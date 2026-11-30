@@ -4,7 +4,7 @@
 import type { calendarAccentColor } from "../../../../../../calendars/calendar-accents.js";
 import type { PositionedBlock } from "../../../../../../calendar-views/timeline-layout.js";
 import type { CalendarViewEvent } from "../../../../../../calendar-views/use-calendar-view.js";
-import type { WeekCardStyle } from "../../constants.js";
+import type { WeekCardStyle } from "../../types.js";
 
 export type WeekAccent = ReturnType<typeof calendarAccentColor>;
 
