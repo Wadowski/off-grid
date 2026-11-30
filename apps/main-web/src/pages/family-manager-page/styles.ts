@@ -7,7 +7,6 @@ import type { CSSProperties } from "react";
 export const familyManagerPageStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[3],
-  width: "100%",
   minWidth: 0,
 };
 

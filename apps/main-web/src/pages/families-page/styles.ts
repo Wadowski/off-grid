@@ -9,6 +9,11 @@ export const familiesPageStyle: CSSProperties = {
   gap: tokens.space[4],
 };
 
+export const centeredFamiliesPageStyle: CSSProperties = {
+  ...familiesPageStyle,
+  textAlign: "center",
+};
+
 export const narrowCardPageStyle: CSSProperties = {
   ...familiesPageStyle,
   maxWidth: "30rem",
