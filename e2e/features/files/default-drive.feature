@@ -11,7 +11,7 @@ Feature: Files opens on the personal drive
   Scenario: Anna opens Files from the sidebar and lands on her personal drive
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive folder "Photos"
-    When Anna opens Files from the sidebar
+    When I open Files from the navigation
     Then the drive "Personal" is the active drive in the sidebar
     And the folder list shows "Photos"
     And the Files Upload button is enabled

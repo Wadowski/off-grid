@@ -10,6 +10,7 @@ import type { WebAccount } from "../support/web-session.js";
 const { When, Then } = createBdd(test);
 
 const FILES_PATH = "/files";
+const FILES_PATH_PATTERN = /^\/files(\/[^/]+\/folder)?$/;
 const SIGN_IN_PATH = "/sign-in";
 
 const accountOf = (world: ScenarioWorld): WebAccount => {
@@ -31,7 +32,7 @@ When("I open Files from the navigation", async ({ page }) => {
     .getByRole("navigation", { name: "Main navigation" })
     .getByRole("link", { name: "Files" })
     .click();
-  await expect.poll(() => new URL(page.url()).pathname).toBe(FILES_PATH);
+  await expect.poll(() => new URL(page.url()).pathname).toMatch(FILES_PATH_PATTERN);
 });
 
 When("I open {string} from the Apps list", async ({ page }, label: string) => {
@@ -59,6 +60,6 @@ Then("the sidebar marks {string} as the current page", async ({ page }, label: s
 Then("after signing in I land on the Files page", async ({ page, world }) => {
   await page.waitForURL(`${webBaseUrl()}${SIGN_IN_PATH}`);
   await submitSignInForm(page, accountOf(world));
-  await page.waitForURL(`${webBaseUrl()}${FILES_PATH}`);
-  expect(new URL(page.url()).pathname).toBe(FILES_PATH);
+  await page.waitForURL((url) => FILES_PATH_PATTERN.test(url.pathname));
+  expect(new URL(page.url()).pathname).toMatch(FILES_PATH_PATTERN);
 });
