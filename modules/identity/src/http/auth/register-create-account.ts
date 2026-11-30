@@ -8,6 +8,7 @@ import { registerAccount } from "../../application/registration/register-account
 import { SIGN_UP_RATE_LIMIT_PER_MINUTE, SIGN_UP_RATE_WINDOW_MS } from "../../constants.js";
 import type { IdentityRouteContext } from "../../types.js";
 import { refreshCookieHeader } from "../cookies/refresh-cookie-header.js";
+import { deviceLabelOf } from "./device-label-of.js";
 import { sendRegistrationError } from "./send-registration-error.js";
 
 export const registerCreateAccount = (
@@ -27,7 +28,9 @@ export const registerCreateAccount = (
         return sendValidationFailed(reply, body.error);
       }
       try {
-        const account = await registerAccount(context.db, body.data);
+        const account = await registerAccount(context.db, body.data, {
+          deviceLabel: deviceLabelOf(request, undefined),
+        });
         reply.header(
           "set-cookie",
           refreshCookieHeader(

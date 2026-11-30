@@ -96,6 +96,10 @@ export interface RegisterAccountInput {
   readonly password: string;
 }
 
+export interface RegisterAccountOptions {
+  readonly deviceLabel?: string;
+}
+
 export interface IssuedSession {
   readonly refreshToken: string;
   readonly expiresAt: Date;
