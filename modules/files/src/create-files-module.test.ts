@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createFilesModule } from "./create-files-module.js";
 
 describe("createFilesModule", () => {
-  it("names the module files and registers the storage integrity sweep and trash purge workers", () => {
+  it("names the module files and registers the storage integrity sweep, content ticket prune and trash purge workers", () => {
     const module = createFilesModule({
       directory: "/data/files",
       maxUploadBytes: 1024,
@@ -22,6 +22,7 @@ describe("createFilesModule", () => {
     expect(module.name).toBe("files");
     expect(workers.map((worker) => worker.name)).toEqual([
       "files-storage-integrity-sweep",
+      "files-content-ticket-prune",
       "files-trash-purge",
     ]);
   });

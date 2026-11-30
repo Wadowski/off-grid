@@ -411,10 +411,11 @@ export const filesOpenApiPaths = {
           description: "The ticket and when it expires.",
           content: jsonContent("ContentTicket"),
         },
-        "400": validationFailed,
+        "400": errorResponse(
+          "IS_FOLDER: the target is a folder and has no content. VALIDATION_FAILED: the id, the version id or the body does not match the request schema.",
+        ),
         "401": unauthenticated,
         "404": notFound,
-        "409": isFolder,
       },
     },
   },

@@ -1629,7 +1629,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED: a path parameter, query value or body does not match the request schema.",
+            "description": "IS_FOLDER: the target is a folder and has no content. VALIDATION_FAILED: the id, the version id or the body does not match the request schema.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1650,16 +1650,6 @@
           },
           "404": {
             "description": "NOT_FOUND: the drive, file or version does not exist or the person cannot see it. Hidden items are never reported as forbidden.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "IS_FOLDER: the target is a folder and has no content.",
             "content": {
               "application/json": {
                 "schema": {

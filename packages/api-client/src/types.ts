@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { fileContentQuerySchema } from "@offgrid/contracts";
 import type { components, paths } from "./generated/schema.js";
 
 export type Notification = components["schemas"]["NotificationList"]["notifications"][number];
@@ -73,7 +72,7 @@ export type UploadFileVersionInput = UploadOptions & {
 };
 
 export type ApiClient = {
-  readonly requestBlob: (path: string) => Promise<Blob>;
+  readonly baseUrl: string;
   readonly request: (
     method: HttpMethod,
     path: string,
@@ -103,10 +102,8 @@ export type TrashListOptions = NonNullable<
   paths["/drives/{id}/trash"]["get"]["parameters"]["query"]
 >;
 
-type FileContentQuery = ReturnType<typeof fileContentQuerySchema.parse>;
-
 export type FileContentOptions = {
-  readonly disposition: FileContentQuery["disposition"];
+  readonly disposition: "attachment" | "inline";
   readonly versionId?: string;
 };
 
