@@ -334,3 +334,8 @@ export interface ChangePasswordInput {
 export interface RegeneratedRecoveryCode {
   readonly recoveryCode: string;
 }
+
+export interface DevicePattern {
+  readonly name: string;
+  readonly token: RegExp;
+}
