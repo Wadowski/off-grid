@@ -150,5 +150,31 @@ describe("tokens", () => {
     expect(tokensStylesheet).toContain(
       "*, *::before, *::after { animation-duration: var(--og-motion-duration-instant) !important; transition-duration: var(--og-motion-duration-instant) !important; animation-iteration-count: 1 !important; scroll-behavior: auto; }",
     );
+    expect(tokensStylesheet.split("@media (prefers-reduced-motion: reduce)")).toHaveLength(2);
+  });
+
+  it("drives the switch, progress fill and skeleton pulse from motion tokens", () => {
+    expect(tokensStylesheet).toContain(
+      "transition: background-color var(--og-motion-duration-fast) var(--og-motion-ease-standard);",
+    );
+    expect(tokensStylesheet).toContain(
+      "transition: transform var(--og-motion-duration-fast) var(--og-motion-ease-standard);",
+    );
+    expect(tokensStylesheet).toContain(
+      ".og-progress-fill { transition: width var(--og-motion-duration-fast) var(--og-motion-ease-standard); }",
+    );
+    expect(tokensStylesheet).toContain(
+      ".og-pulse { animation: og-pulse var(--og-motion-duration-slow) var(--og-motion-ease-standard) infinite; }",
+    );
+    expect(tokensStylesheet).not.toContain("--og-motion-duration-pulse");
+  });
+
+  it("keeps literal durations out of transition and animation declarations", () => {
+    const motionDeclarations = tokensStylesheet.match(/(?:transition|animation)[^;{}]*/g) ?? [];
+    const literalDurations = motionDeclarations.filter((declaration) =>
+      /\b\d*\.?\d+m?s\b/.test(declaration),
+    );
+
+    expect(literalDurations).toEqual([]);
   });
 });
