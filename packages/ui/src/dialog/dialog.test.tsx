@@ -46,6 +46,26 @@ describe("Dialog", () => {
     expect(screen.getByRole("dialog", { name: "Invite" })).toBeInTheDocument();
   });
 
+  it("renders the glossy backdrop without any prop", () => {
+    render(
+      <Dialog labelledBy="title" onClose={vi.fn()} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    expect(screen.getByTestId("dialog")).toHaveClass("og-dialog-glossy");
+  });
+
+  it("keeps a caller className next to the glossy backdrop", () => {
+    render(
+      <Dialog labelledBy="title" onClose={vi.fn()} className="wide" testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    expect(screen.getByTestId("dialog")).toHaveClass("og-dialog-glossy", "wide");
+  });
+
   it("calls onClose when the dialog closes", () => {
     const onClose = vi.fn();
     render(
