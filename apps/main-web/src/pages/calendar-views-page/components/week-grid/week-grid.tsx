@@ -1,28 +1,27 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text } from "@offgrid/ui";
-import { Fragment, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { splitAllDay } from "../../../../calendar-views/events-by-calendar.js";
-import { formatGmtOffset, zonedMomentOf } from "../../../../calendar-views/time-format.js";
+import { zonedMomentOf } from "../../../../calendar-views/time-format.js";
 import { weekGridRange } from "../../../../calendar-views/week-grid-range.js";
-import { mondayIndexOf } from "../../../../calendar-views/week-days.js";
 import { nowMinutesOnDate } from "../../../../calendar-views/timeline-layout.js";
 import { weekdayLetters, weekdayShortLabels } from "../../../../calendar-views/weekday-letters.js";
-import { WeekAllDayRow } from "./components/week-all-day-row/week-all-day-row.js";
 import { WeekDayColumn } from "./components/week-day-column/week-day-column.js";
-import { WeekDayHeader } from "./components/week-day-header/week-day-header.js";
+import { WeekHeaderRows } from "./components/week-header-rows/week-header-rows.js";
 import { WeekNowLine } from "./components/week-now-line/week-now-line.js";
 import { MINUTES_PER_HOUR, PHONE_WEEK_SIZE } from "./constants.js";
+import { useScrollbarWidth } from "./use-scrollbar-width.js";
 import {
   weekBodyStyle,
-  weekDesktopDayCellStyle,
-  weekGridScrollStyle,
-  weekGutterLabelStyle,
-  weekHeaderRowStyle,
+  weekDesktopBodyStyle,
+  weekDesktopFixedRowsStyle,
+  weekDesktopPanelStyle,
+  weekDesktopSectionStyle,
   weekHourLabelStyle,
   weekHourLineStyle,
+  weekPhoneScrollStyle,
 } from "./styles.js";
 import type { WeekGridProps } from "./types.js";
 
@@ -40,6 +39,7 @@ export const WeekGrid = ({
 }: WeekGridProps) => {
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollbarWidth = useScrollbarWidth(scrollRef);
   const dates = days.map((day) => day.date);
   const allTimed = days.flatMap((day) => splitAllDay(day.events).timed);
   const allDay = dedupeById(days.flatMap((day) => splitAllDay(day.events).allDay));
@@ -67,90 +67,82 @@ export const WeekGrid = ({
     }
   }, [firstDate, scrollTargetPx]);
 
-  return (
-    <section aria-label={t("calendar.mobileViews.weekGridLabel")}>
-      <div
-        ref={scrollRef}
-        style={weekGridScrollStyle(size.scrollHeight, desktop)}
-        tabIndex={size.scrollFocusable ? 0 : undefined}
-        data-testid="week-grid"
-      >
-        <div style={weekHeaderRowStyle(size.gutter)}>
-          <div style={weekGutterLabelStyle}>
-            <Text
-              variant="caption"
-              value={t("calendar.mobileViews.gmtOffset", {
-                offset: formatGmtOffset(selectedDate, timeZone),
-              })}
-            />
-          </div>
-          {days.map((day) => {
-            const header = (
-              <WeekDayHeader
-                date={day.date}
-                label={dayLetters[mondayIndexOf(day.date)] ?? ""}
-                selected={day.date === selectedDate}
-                today={day.date === todayDate}
-                desktop={desktop}
-              />
-            );
-            return size.card === "detailed" ? (
-              <div key={day.date} style={weekDesktopDayCellStyle}>
-                {header}
-              </div>
-            ) : (
-              <Fragment key={day.date}>{header}</Fragment>
-            );
-          })}
+  const headerRows = (
+    <WeekHeaderRows
+      days={days}
+      allDay={allDay}
+      dayLetters={dayLetters}
+      selectedDate={selectedDate}
+      todayDate={todayDate}
+      timeZone={timeZone}
+      gutter={size.gutter}
+      desktop={desktop}
+    />
+  );
+
+  const hourGrid = (
+    <div style={weekBodyStyle(bodyHeight, size.gutter)}>
+      <div style={{ position: "relative" }}>
+        {Array.from({ length: hourCount }, (_, index) => (
+          <span key={index} style={weekHourLabelStyle(index, size.hourPx, desktop)}>
+            {hourLabel(startHour + index)}
+          </span>
+        ))}
+      </div>
+      {!desktop &&
+        Array.from({ length: hourCount }, (_, index) => (
+          <span key={`line-${index}`} style={weekHourLineStyle(index, size)} />
+        ))}
+      {days.map((day) => (
+        <WeekDayColumn
+          key={day.date}
+          date={day.date}
+          events={day.events}
+          startHour={startHour}
+          timeZone={timeZone}
+          now={now}
+          hourPx={size.hourPx}
+          card={size.card}
+          today={day.date === todayDate}
+        />
+      ))}
+      {todayMinute !== null && (
+        <WeekNowLine
+          topPx={(todayMinute - startHour * MINUTES_PER_HOUR) * (size.hourPx / MINUTES_PER_HOUR)}
+          gutter={size.gutter}
+          now={now}
+          timeZone={timeZone}
+        />
+      )}
+    </div>
+  );
+
+  if (!desktop) {
+    return (
+      <section aria-label={t("calendar.mobileViews.weekGridLabel")}>
+        <div
+          ref={scrollRef}
+          style={weekPhoneScrollStyle(size.scrollHeight)}
+          data-testid="week-grid"
+        >
+          {headerRows}
+          {hourGrid}
         </div>
-        {allDay.length > 0 && (
-          <div>
-            {allDay.map((event) => (
-              <WeekAllDayRow
-                key={event.id}
-                event={event}
-                dates={dates}
-                timeZone={timeZone}
-                gutter={size.gutter}
-              />
-            ))}
-          </div>
-        )}
-        <div style={weekBodyStyle(bodyHeight, size.gutter)}>
-          <div style={{ position: "relative" }}>
-            {Array.from({ length: hourCount }, (_, index) => (
-              <span key={index} style={weekHourLabelStyle(index, size.hourPx, desktop)}>
-                {hourLabel(startHour + index)}
-              </span>
-            ))}
-          </div>
-          {!desktop &&
-            Array.from({ length: hourCount }, (_, index) => (
-              <span key={`line-${index}`} style={weekHourLineStyle(index, size)} />
-            ))}
-          {days.map((day) => (
-            <WeekDayColumn
-              key={day.date}
-              date={day.date}
-              events={day.events}
-              startHour={startHour}
-              timeZone={timeZone}
-              now={now}
-              hourPx={size.hourPx}
-              card={size.card}
-              today={day.date === todayDate}
-            />
-          ))}
-          {todayMinute !== null && (
-            <WeekNowLine
-              topPx={
-                (todayMinute - startHour * MINUTES_PER_HOUR) * (size.hourPx / MINUTES_PER_HOUR)
-              }
-              gutter={size.gutter}
-              now={now}
-              timeZone={timeZone}
-            />
-          )}
+      </section>
+    );
+  }
+
+  return (
+    <section aria-label={t("calendar.mobileViews.weekGridLabel")} style={weekDesktopSectionStyle}>
+      <div style={weekDesktopPanelStyle} data-testid="week-grid">
+        <div style={weekDesktopFixedRowsStyle(scrollbarWidth)}>{headerRows}</div>
+        <div
+          ref={scrollRef}
+          style={weekDesktopBodyStyle}
+          tabIndex={size.scrollFocusable ? 0 : undefined}
+          data-testid="week-grid-body"
+        >
+          {hourGrid}
         </div>
       </div>
     </section>
