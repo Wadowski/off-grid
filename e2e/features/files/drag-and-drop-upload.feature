@@ -4,7 +4,7 @@
 @module:files @ui
 Feature: Dropping files onto the Files page to upload them
 
-  Anna drops files from her computer onto the file area of the Files page.
+  Anna drops files from her computer onto the content area of the Files page, beside the sidebar.
   The files go into the folder she has open, exactly like the Upload button.
   Files above the upload limit are not sent, and a failed upload can be retried
   or dismissed from the upload queue.
