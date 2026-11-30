@@ -3,6 +3,7 @@
 
 import { useFileDragState } from "../../../../files/use-file-drag-state.js";
 import { DropOverlay } from "./components/drop-overlay/drop-overlay.js";
+import { isDragFromDialog } from "./is-drag-from-dialog.js";
 import {
   fileDropZoneAnimatedContentStyle,
   fileDropZoneContentStyle,
@@ -23,10 +24,18 @@ export const FileDropZone = ({
     <div
       style={fileDropZoneStyle}
       data-testid="files-drop-zone"
-      onDragEnter={drag.onDragEnter}
-      onDragOver={drag.onDragOver}
-      onDragLeave={drag.onDragLeave}
-      onDrop={drag.onDrop}
+      onDragEnter={(event) => {
+        if (!isDragFromDialog(event)) drag.onDragEnter(event);
+      }}
+      onDragOver={(event) => {
+        if (!isDragFromDialog(event)) drag.onDragOver(event);
+      }}
+      onDragLeave={(event) => {
+        if (!isDragFromDialog(event)) drag.onDragLeave(event);
+      }}
+      onDrop={(event) => {
+        if (!isDragFromDialog(event)) drag.onDrop(event);
+      }}
     >
       <div style={{ ...contentStyle, ...fileDropZoneAnimatedContentStyle }}>{children}</div>
       {drag.isDragging ? <DropOverlay folderName={folderName} /> : null}

@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { CSSProperties } from "react";
-import { cssVar } from "@offgrid/ui";
+import { cssVar, tokens } from "@offgrid/ui";
 
 export const fileDropZoneStyle: CSSProperties = {
   position: "relative",
-  overflow: "hidden",
   borderRadius: cssVar("radius-lg"),
   minWidth: 0,
-  minHeight: "24rem",
+  minHeight: `calc(100dvh - ${tokens.size.header} - ${tokens.space[4]} - ${tokens.space[6]})`,
 };
 
 export const fileDropZoneContentStyle: CSSProperties = {

@@ -11,6 +11,7 @@ import type { DroppedFile } from "./types.js";
 const { When, Then } = createBdd(test);
 
 const UPLOAD_TIMEOUT_MS = 15_000;
+const BOTTOM_EDGE_TOLERANCE_PX = 40;
 const INTERNAL_ERROR_BODY = JSON.stringify({ code: "INTERNAL", message: "Internal server error" });
 
 const uploadRequestCounts = new WeakMap<Page, number>();
@@ -69,20 +70,58 @@ const createDataTransfer = (page: Page, files: readonly DroppedFile[]): Promise<
     return transfer;
   }, files);
 
-const dispatchDrag = async (
+const dispatchDragOn = async (
+  target: Locator,
   page: Page,
   type: "dragenter" | "dragover" | "dragleave" | "drop",
   files: readonly DroppedFile[],
 ): Promise<void> => {
+  await expect(page.getByTestId("files-upload-button")).toBeEnabled({
+    timeout: UPLOAD_TIMEOUT_MS,
+  });
   const transfer = await createDataTransfer(page, files);
-  await dropZone(page).dispatchEvent(type, { dataTransfer: transfer });
+  await target.dispatchEvent(type, { dataTransfer: transfer });
 };
 
-const dropFiles = async (page: Page, files: readonly DroppedFile[]): Promise<void> => {
-  await dispatchDrag(page, "dragenter", files);
-  await dispatchDrag(page, "dragover", files);
-  await dispatchDrag(page, "drop", files);
+const dropFilesOn = async (
+  target: Locator,
+  page: Page,
+  files: readonly DroppedFile[],
+): Promise<void> => {
+  await dispatchDragOn(target, page, "dragenter", files);
+  await dispatchDragOn(target, page, "dragover", files);
+  await dispatchDragOn(target, page, "drop", files);
 };
+
+const dispatchDrag = (
+  page: Page,
+  type: "dragenter" | "dragover" | "dragleave" | "drop",
+  files: readonly DroppedFile[],
+): Promise<void> => dispatchDragOn(dropZone(page), page, type, files);
+
+const dropFiles = (page: Page, files: readonly DroppedFile[]): Promise<void> =>
+  dropFilesOn(dropZone(page), page, files);
+
+Then(
+  "the drop zone covers the whole content area including the drive switcher",
+  async ({ page }) => {
+    const overlay = await dropOverlay(page).boundingBox();
+    const switcher = await page.getByTestId("drive-switcher").boundingBox();
+    const viewport = page.viewportSize();
+    expect(overlay).not.toBeNull();
+    expect(switcher).not.toBeNull();
+    expect(viewport).not.toBeNull();
+    if (overlay === null || switcher === null || viewport === null) {
+      return;
+    }
+    expect(overlay.y).toBeLessThanOrEqual(switcher.y);
+    expect(overlay.x).toBeLessThanOrEqual(switcher.x);
+    expect(overlay.x + overlay.width).toBeGreaterThanOrEqual(switcher.x + switcher.width);
+    expect(overlay.y + overlay.height).toBeGreaterThanOrEqual(
+      viewport.height - BOTTOM_EDGE_TOLERANCE_PX,
+    );
+  },
+);
 
 When(/^Anna drops the files (".*") on the Files page$/, async ({ page }, list: string) => {
   countUploadRequests(page);
@@ -103,6 +142,24 @@ When(
 When(/^Anna drags the files "([^"]*)" over the Files page$/, async ({ page }, name: string) => {
   await dispatchDrag(page, "dragenter", textFiles([name]));
   await dispatchDrag(page, "dragover", textFiles([name]));
+});
+
+When(
+  /^Anna drags the files "([^"]*)" over the Files page on a phone$/,
+  async ({ page }, name: string) => {
+    const filesPage = page.getByTestId("files-page");
+    await filesPage.dispatchEvent("dragenter", {
+      dataTransfer: await createDataTransfer(page, textFiles([name])),
+    });
+    await filesPage.dispatchEvent("dragover", {
+      dataTransfer: await createDataTransfer(page, textFiles([name])),
+    });
+  },
+);
+
+When(/^Anna drops the file "([^"]*)" on the drive switcher$/, async ({ page }, name: string) => {
+  countUploadRequests(page);
+  await dropFilesOn(page.getByTestId("drive-switcher"), page, textFiles([name]));
 });
 
 When("Anna cancels the drag over the Files page", async ({ page }) => {

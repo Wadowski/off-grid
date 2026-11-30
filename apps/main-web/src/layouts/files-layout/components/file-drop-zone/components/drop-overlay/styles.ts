@@ -2,16 +2,17 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { CSSProperties } from "react";
-import { cssVar } from "@offgrid/ui";
+import { cssVar, tokens } from "@offgrid/ui";
 
 export const dropOverlayLayerStyle: CSSProperties = {
   position: "absolute",
   inset: 0,
   zIndex: 1,
   display: "flex",
-  alignItems: "center",
+  alignItems: "flex-start",
   justifyContent: "center",
   padding: cssVar("space-6"),
+  borderRadius: cssVar("radius-lg"),
   background: `color-mix(in srgb, ${cssVar("color-surface")} 60%, transparent)`,
   backdropFilter: "blur(8px)",
   pointerEvents: "none",
@@ -23,9 +24,11 @@ export const dropOverlayTargetStyle: CSSProperties = {
   alignItems: "center",
   justifyContent: "center",
   textAlign: "center",
+  position: "sticky",
+  top: `calc(${tokens.size.header} + ${tokens.space[4]})`,
   width: "100%",
   maxWidth: "28rem",
-  height: "100%",
+  height: `calc(100dvh - ${tokens.size.header} - ${tokens.space[4]} - 3 * ${tokens.space[6]})`,
   padding: cssVar("space-6"),
   borderRadius: cssVar("radius-lg"),
   border: `2px dashed ${cssVar("color-primary")}`,
