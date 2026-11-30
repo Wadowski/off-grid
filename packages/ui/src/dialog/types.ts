@@ -9,7 +9,6 @@ export type DialogProps = {
   readonly dialogRef?: RefObject<HTMLDialogElement | null>;
   readonly className?: string;
   readonly style?: CSSProperties;
-  readonly backdrop?: "plain" | "glossy";
   readonly dismissOnBackdropClick?: boolean;
   readonly testId?: string;
   readonly children: ReactNode;

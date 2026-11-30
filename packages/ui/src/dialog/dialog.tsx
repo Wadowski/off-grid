@@ -5,12 +5,8 @@ import { useEffect, useRef } from "react";
 import { dialogBaseStyle } from "./styles.js";
 import type { DialogProps } from "./types.js";
 
-const dialogClassName = (glossy: boolean, className: string | undefined): string | undefined => {
-  if (!glossy) {
-    return className;
-  }
-  return className === undefined ? "og-dialog-glossy" : `og-dialog-glossy ${className}`;
-};
+const dialogClassName = (className: string | undefined): string =>
+  className === undefined ? "og-dialog-glossy" : `og-dialog-glossy ${className}`;
 
 export const Dialog = ({
   labelledBy,
@@ -18,7 +14,6 @@ export const Dialog = ({
   dialogRef,
   className,
   style,
-  backdrop = "plain",
   dismissOnBackdropClick = false,
   testId,
   children,
@@ -34,7 +29,7 @@ export const Dialog = ({
     <dialog
       ref={ref}
       aria-labelledby={labelledBy}
-      className={dialogClassName(backdrop === "glossy", className)}
+      className={dialogClassName(className)}
       style={{ ...dialogBaseStyle, ...style }}
       onClose={onClose}
       onClick={
