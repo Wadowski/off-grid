@@ -113,4 +113,42 @@ describe("tokens", () => {
       `outline: ${cssVar("focus-ring-width")} solid ${cssVar("color-accent")};`,
     );
   });
+
+  it("defines four motion durations and three motion easings", () => {
+    expect(tokens.motion.duration).toEqual({
+      instant: "75ms",
+      fast: "150ms",
+      base: "200ms",
+      slow: "300ms",
+    });
+    expect(tokens.motion.ease).toEqual({
+      standard: "ease-in-out",
+      enter: "cubic-bezier(0, 0, 0.2, 1)",
+      exit: "cubic-bezier(0.4, 0, 1, 1)",
+    });
+  });
+
+  it("declares motion tokens as CSS variables in the shared :root block", () => {
+    const sharedRootBlock = tokensStylesheet.slice(
+      0,
+      tokensStylesheet.indexOf("@media (prefers-color-scheme: dark)"),
+    );
+
+    expect(sharedRootBlock).toContain("--og-motion-duration-instant: 75ms;");
+    expect(sharedRootBlock).toContain("--og-motion-duration-fast: 150ms;");
+    expect(sharedRootBlock).toContain("--og-motion-duration-base: 200ms;");
+    expect(sharedRootBlock).toContain("--og-motion-duration-slow: 300ms;");
+    expect(sharedRootBlock).toContain("--og-motion-ease-standard: ease-in-out;");
+    expect(sharedRootBlock).toContain("--og-motion-ease-enter: cubic-bezier(0, 0, 0.2, 1);");
+    expect(sharedRootBlock).toContain("--og-motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);");
+  });
+
+  it("collapses every motion duration and caps transitions and loops under reduced motion", () => {
+    expect(tokensStylesheet).toContain(
+      "@media (prefers-reduced-motion: reduce) { :root { --og-motion-duration-instant: 0.01ms; --og-motion-duration-fast: 0.01ms; --og-motion-duration-base: 0.01ms; --og-motion-duration-slow: 0.01ms; }",
+    );
+    expect(tokensStylesheet).toContain(
+      "*, *::before, *::after { animation-duration: var(--og-motion-duration-instant) !important; transition-duration: var(--og-motion-duration-instant) !important; animation-iteration-count: 1 !important; scroll-behavior: auto; }",
+    );
+  });
 });

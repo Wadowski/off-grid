@@ -15,4 +15,6 @@ export const sharedDeclarations = [
   declarations("elevation", tokens.elevation),
   declarations("focus-ring", tokens.focusRing),
   declarations("selected-row", tokens.selectedRow),
+  declarations("motion-duration", tokens.motion.duration),
+  declarations("motion-ease", tokens.motion.ease),
 ].join(" ");

@@ -11,6 +11,7 @@ export const tokensStylesheet = [
   `:root { ${sharedDeclarations} ${lightColors} }`,
   `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${darkColors} } }`,
   `:root[data-theme="dark"] { ${darkColors} }`,
+  `@media (prefers-reduced-motion: reduce) { :root { --og-motion-duration-instant: 0.01ms; --og-motion-duration-fast: 0.01ms; --og-motion-duration-base: 0.01ms; --og-motion-duration-slow: 0.01ms; } *, *::before, *::after { animation-duration: var(--og-motion-duration-instant) !important; transition-duration: var(--og-motion-duration-instant) !important; animation-iteration-count: 1 !important; scroll-behavior: auto; } }`,
   `@keyframes og-pulse { 50% { opacity: 0.35; } }`,
   `.og-pulse { animation: og-pulse 1.5s ease-in-out infinite; }`,
   `@media (prefers-reduced-motion: reduce) { .og-pulse { animation: none; } }`,
