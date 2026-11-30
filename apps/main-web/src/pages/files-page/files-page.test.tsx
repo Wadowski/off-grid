@@ -17,6 +17,7 @@ import type { Drive } from "../../files/types.js";
 import { FilesLayout } from "../../layouts/files-layout/files-layout.js";
 import { UploadQueueProvider } from "../../uploads/index.js";
 import { FilesPage } from "./files-page.js";
+import { FilesIndexRedirect } from "./components/files-index-redirect/files-index-redirect.js";
 
 vi.mock("../../files/files-api.js", () => ({
   getFile: vi.fn(),
@@ -85,7 +86,7 @@ const renderAt = (path: string) =>
       <UploadQueueProvider>
         <Routes>
           <Route path="/files" element={<FilesLayout />}>
-            <Route index element={<FilesPage />} />
+            <Route index element={<FilesIndexRedirect />} />
             <Route path=":driveId/folder/:folderId?" element={<FilesPage />} />
           </Route>
         </Routes>
@@ -120,26 +121,22 @@ describe("FilesPage", () => {
     vi.clearAllMocks();
   });
 
-  it("shows the Files heading on the index without loading data", () => {
+  it("opens the personal drive from the index without a folder id", async () => {
     renderAt("/files");
 
-    expect(screen.getByTestId("files-page")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Files" })).toBeInTheDocument();
-    expect(listDriveChildren).not.toHaveBeenCalled();
-    expect(listFileChildren).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(screen.getByTestId("files-breadcrumbs")).toHaveTextContent("Personal"),
+    );
+    expect(listDriveChildren).toHaveBeenCalled();
   });
 
-  it("shows the choose-a-drive hint at the index and sends no upload when files are picked", () => {
+  it("enables Upload once the personal drive opens from the index", async () => {
     const restore = withPhoneWidth(false);
     try {
       renderAt("/files");
 
-      expect(screen.getByText("Select a drive in the panel to upload files.")).toBeInTheDocument();
-      fireEvent.change(screen.getByTestId("files-upload-input"), {
-        target: { files: [new File(["a"], "a.txt")] },
-      });
-
-      expect(uploadFile).not.toHaveBeenCalled();
+      await waitFor(() => expect(screen.getByTestId("files-upload-button")).toBeEnabled());
+      expect(screen.getByTestId("files-new-folder-button")).toBeEnabled();
     } finally {
       restore();
     }
@@ -186,8 +183,8 @@ describe("FilesPage", () => {
       renderAt("/files");
 
       expect(await screen.findByTestId("files-top-bar-drive-name")).toHaveTextContent("Personal");
-      expect(screen.getByTestId("files-top-bar-upload")).toBeDisabled();
-      expect(screen.getByTestId("files-top-bar-new-folder")).toBeDisabled();
+      await waitFor(() => expect(screen.getByTestId("files-top-bar-upload")).toBeEnabled());
+      expect(screen.getByTestId("files-top-bar-new-folder")).toBeEnabled();
       expect(screen.queryByTestId("files-drives-link")).not.toBeInTheDocument();
     } finally {
       restore();

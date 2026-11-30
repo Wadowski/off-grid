@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { driveIdSchema } from "@offgrid/contracts";
+import { toPersonalDriveId } from "../../files/to-personal-drive-id.js";
 import type { Drive } from "../../files/types.js";
 
 export const toActiveDriveId = (
@@ -11,5 +12,5 @@ export const toActiveDriveId = (
   if (routeDriveId !== undefined) {
     return driveIdSchema.safeParse(routeDriveId).data ?? null;
   }
-  return drives.find((drive) => drive.familyId === null)?.id ?? null;
+  return toPersonalDriveId(drives);
 };
