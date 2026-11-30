@@ -52,7 +52,6 @@ export const ConfirmDialog = ({
     <Dialog
       dialogRef={dialogRef}
       style={confirmDialogStyle(narrow)}
-      backdrop="glossy"
       dismissOnBackdropClick={!pending}
       labelledBy={headingId}
       onClose={onCancel}

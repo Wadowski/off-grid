@@ -30,7 +30,6 @@ export const RenameEntryDialog = ({ entry, onRenamed, onClose }: RenameEntryDial
     <Dialog
       dialogRef={dialogRef}
       labelledBy="rename-entry-heading"
-      backdrop="glossy"
       dismissOnBackdropClick
       style={renameEntryDialogStyle}
       onClose={onClose}

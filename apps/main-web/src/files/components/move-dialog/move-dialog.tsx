@@ -50,7 +50,6 @@ export const MoveDialog = ({
     <Dialog
       dialogRef={dialogRef}
       style={moveDialogStyle(narrow)}
-      backdrop="glossy"
       dismissOnBackdropClick={!pending}
       labelledBy="move-dialog-heading"
       onClose={onClose}

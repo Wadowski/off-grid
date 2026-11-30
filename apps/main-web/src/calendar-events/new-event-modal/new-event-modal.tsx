@@ -302,7 +302,6 @@ export const NewEventModal = ({
     <Dialog
       dialogRef={dialogRef}
       style={eventDialogStyle(narrow)}
-      backdrop="glossy"
       labelledBy="new-event-heading"
       onClose={onClose}
       dismissOnBackdropClick

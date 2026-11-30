@@ -12,7 +12,6 @@ import type { UpdateConfirmDialogProps } from "./types.js";
 export const UpdateConfirmDialog = ({ version, onCancel, onConfirm }: UpdateConfirmDialogProps) => (
   <Dialog
     style={updateConfirmDialogStyle}
-    backdrop="glossy"
     labelledBy="admin-update-confirm-heading"
     onClose={onCancel}
     testId="admin-update-confirm"

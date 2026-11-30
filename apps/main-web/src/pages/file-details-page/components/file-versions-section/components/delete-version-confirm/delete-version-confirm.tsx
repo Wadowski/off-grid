@@ -17,7 +17,6 @@ export const DeleteVersionConfirm = ({
   return (
     <Dialog
       dialogRef={dialogRef}
-      backdrop="glossy"
       labelledBy={headingId}
       onClose={onCancel}
       testId="delete-version-confirm"
