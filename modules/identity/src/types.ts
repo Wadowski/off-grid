@@ -96,6 +96,10 @@ export interface RegisterAccountInput {
   readonly password: string;
 }
 
+export interface RegisterAccountOptions {
+  readonly deviceLabel?: string;
+}
+
 export interface IssuedSession {
   readonly refreshToken: string;
   readonly expiresAt: Date;
@@ -333,4 +337,9 @@ export interface ChangePasswordInput {
 
 export interface RegeneratedRecoveryCode {
   readonly recoveryCode: string;
+}
+
+export interface DevicePattern {
+  readonly name: string;
+  readonly token: RegExp;
 }

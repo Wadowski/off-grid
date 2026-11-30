@@ -17,6 +17,8 @@ const RENAMED = "Anna Kowalska";
 const FAMILY_NAME = "Rostova Family";
 const UNAUTHORIZED = 401;
 const SETTINGS_PATH = /^\/settings(\/|$)/;
+const FIREFOX_LINUX_USER_AGENT =
+  "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0";
 
 const ownAccountOf = (world: ScenarioWorld) => {
   if (world.ownAccount === undefined) {
@@ -191,6 +193,27 @@ Then("only this device stays signed in", async ({ page, world }) => {
   await expect(deviceRows(page)).toHaveCount(1);
   const response = await accessWithToken(world.api, phoneTokenOf(world));
   expect(response.status()).toBe(UNAUTHORIZED);
+});
+
+Given("I sign in from a Firefox browser on Linux", async ({ page, world }) => {
+  const account = await createOwnAccount(world);
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": scenarioClientAddress() });
+  await page.route("**/api/auth/sign-in", (route) =>
+    route.continue({
+      headers: { ...route.request().headers(), "user-agent": FIREFOX_LINUX_USER_AGENT },
+    }),
+  );
+  await signInThroughUi(page, account.email, account.password);
+  await createFirstFamilyIfAsked(page);
+});
+
+When("I open the devices in Settings", async ({ page }) => {
+  await openSettingsSection(page, "Devices and sessions");
+});
+
+Then("I see {string} for this device", async ({ page }, label: string) => {
+  await expect.poll(() => deviceRows(page).count()).toBeGreaterThanOrEqual(1);
+  await expect(deviceRows(page).filter({ hasText: label })).toHaveCount(1);
 });
 
 When("I confirm my password and generate a new recovery code", async ({ page, world }) => {
