@@ -39,7 +39,6 @@ Feature: Account and security screens
     When I choose "Sign out of all other devices" and confirm
     Then only this device stays signed in
 
-  @wip
   Scenario: A new device is named after its browser and system
     Given I sign in from a Firefox browser on Linux
     When I open the devices in Settings
