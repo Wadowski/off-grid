@@ -96,9 +96,7 @@ describe("FilesIndexRedirect", () => {
 
   it("shows the retry view with the error when the drives fail to load", () => {
     const onRetry = vi.fn();
-    renderIndexWith(
-      contextWith({ status: "failed", errorTextId: "files.errors.failed", onRetry }),
-    );
+    renderIndexWith(contextWith({ status: "failed", errorTextId: "files.errors.failed", onRetry }));
 
     expect(screen.getByTestId("files-load-failed")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("files-retry"));

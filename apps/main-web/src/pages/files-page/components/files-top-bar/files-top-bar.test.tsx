@@ -78,5 +78,4 @@ describe("FilesTopBar", () => {
       "Loading drives...",
     );
   });
-
 });

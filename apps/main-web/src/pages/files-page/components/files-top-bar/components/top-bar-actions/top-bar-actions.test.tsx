@@ -85,5 +85,4 @@ describe("TopBarActions", () => {
 
     expect(screen.queryByTestId("files-top-bar-trash")).not.toBeInTheDocument();
   });
-
 });
