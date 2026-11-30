@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { useCallback, useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import { FolderLoadFailed } from "../../errors/folder-load-failed/folder-load-failed.js";
@@ -22,7 +23,6 @@ import { BackLink } from "./components/back-link/back-link.js";
 import { Breadcrumbs } from "./components/breadcrumbs/breadcrumbs.js";
 import { FilesHeader } from "./components/files-header/files-header.js";
 import { FilesTopBar } from "./components/files-top-bar/files-top-bar.js";
-import { FileDropZone } from "./components/file-drop-zone/file-drop-zone.js";
 import { FolderContents } from "./components/folder-contents/folder-contents.js";
 import { FolderLoading } from "./components/folder-loading/folder-loading.js";
 import { ViewControls } from "./components/view-controls/view-controls.js";
@@ -47,11 +47,26 @@ export const FilesPage = () => {
 
   const queue = useUploadQueueContext();
   const uploadDisabled = folder.status !== "ready";
-  const enqueueFiles = (files: readonly File[]) => {
-    if (folder.driveId !== null) {
-      queue.enqueue(files, { driveId: folder.driveId, folderId: folder.folderId });
+  const enqueueFiles = useCallback(
+    (files: readonly File[]) => {
+      if (folder.driveId !== null) {
+        queue.enqueue(files, { driveId: folder.driveId, folderId: folder.folderId });
+      }
+    },
+    [queue, folder.driveId, folder.folderId],
+  );
+  const dropFolderName =
+    folder.folderId === null ? null : (folder.breadcrumbs.at(-1)?.name ?? null);
+  const { onDropTargetChange } = switcher;
+  const isDropTargetReady = folder.status === "ready" && folder.driveId !== null;
+  useEffect(() => {
+    if (!isDropTargetReady) {
+      onDropTargetChange(null);
+      return;
     }
-  };
+    onDropTargetChange({ folderName: dropFolderName, onFilesDropped: enqueueFiles });
+    return () => onDropTargetChange(null);
+  }, [isDropTargetReady, dropFolderName, enqueueFiles, onDropTargetChange]);
   useRefreshOnUploadDone(folder.driveId, folder.folderId, contents.refreshQuietly);
   useRefreshOnFilesChanged(switcher.filesChangedCount, contents.refreshQuietly);
   const newFolder = useNewFolderDialog();
@@ -65,7 +80,6 @@ export const FilesPage = () => {
     folder.driveId === null ? null : toParentFolderPath(folder.driveId, folder.breadcrumbs);
   const parentName = folder.breadcrumbs.at(-2)?.name;
   const driveName = folder.breadcrumbs.at(0)?.name;
-  const folderName = folder.folderId === null ? null : (folder.breadcrumbs.at(-1)?.name ?? null);
   const clearSelectionIfLeft = (fileId: FileListItem["id"]) => {
     if (toTrashClearsSelection(fileId, switcher.selectedFileId, folder.breadcrumbs)) {
       switcher.onClearSelection();
@@ -147,19 +161,9 @@ export const FilesPage = () => {
           onRetry={() => void folder.refresh()}
         />
       ) : null}
-      {folder.status === "ready" && folder.driveId !== null ? (
-        phone ? (
-          renderFolderContents(folder.driveId)
-        ) : (
-          <FileDropZone
-            enabled={!uploadDisabled}
-            folderName={folderName}
-            onFilesDropped={enqueueFiles}
-          >
-            {renderFolderContents(folder.driveId)}
-          </FileDropZone>
-        )
-      ) : null}
+      {folder.status === "ready" && folder.driveId !== null
+        ? renderFolderContents(folder.driveId)
+        : null}
     </div>
   );
 };

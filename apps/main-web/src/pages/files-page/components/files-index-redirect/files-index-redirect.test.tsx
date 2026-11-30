@@ -35,6 +35,7 @@ const contextWith = (overrides: Partial<FilesOutletContext>): FilesOutletContext
   onSelectFile: vi.fn(),
   onClearSelection: vi.fn(),
   onFilesChanged: vi.fn(),
+  onDropTargetChange: vi.fn(),
   ...overrides,
 });
 

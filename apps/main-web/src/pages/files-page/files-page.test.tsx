@@ -468,6 +468,55 @@ describe("FilesPage", () => {
   });
 });
 
+describe("FilesPage drop target", () => {
+  beforeEach(() => {
+    vi.mocked(listDrives).mockResolvedValue([DRIVE]);
+    vi.mocked(getFile).mockResolvedValue({
+      file: FOLDER,
+      breadcrumbs: ANCESTOR_BREADCRUMBS,
+    } as never);
+    vi.mocked(listFileChildren).mockResolvedValue(CHILDREN_PAGE as never);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("shows the drop overlay for files dragged over the open folder", async () => {
+    renderAt(FOLDER_PATH);
+
+    await screen.findByText("Summer");
+    fireEvent.dragEnter(screen.getByTestId("files-page"), {
+      dataTransfer: {
+        types: ["Files"],
+        items: [],
+        files: [new File(["a"], "a.txt")],
+        dropEffect: "none",
+      },
+    });
+
+    expect(screen.getByTestId("files-drop-overlay")).toBeInTheDocument();
+  });
+
+  it("uploads files dropped on the page into the open folder", async () => {
+    renderAt(FOLDER_PATH);
+
+    await screen.findByText("Summer");
+    const file = new File(["a"], "a.txt");
+    const transfer = {
+      types: ["Files"],
+      items: [{ kind: "file", getAsFile: () => file }],
+      files: [file],
+      dropEffect: "none",
+    };
+    fireEvent.dragEnter(screen.getByTestId("files-page"), { dataTransfer: transfer });
+    fireEvent.drop(screen.getByTestId("files-page"), { dataTransfer: transfer });
+
+    await waitFor(() => expect(uploadFile).toHaveBeenCalledTimes(1));
+  });
+});
+
 describe("FilesPage view and sort controls", () => {
   beforeEach(() => {
     vi.mocked(listDrives).mockResolvedValue([DRIVE]);
