@@ -156,6 +156,13 @@ Then("the invitation code is shown only in the invite dialog", async ({ page, wo
   await expect(page.getByTestId(MEMBER_LIST)).not.toContainText(code);
 });
 
+Then("the open dialog has the glossy backdrop", async ({ page }) => {
+  const backdropFilter = await page
+    .getByTestId(INVITE_DIALOG)
+    .evaluate((dialog) => getComputedStyle(dialog, "::backdrop").backdropFilter);
+  expect(backdropFilter, "the dialog backdrop is not blurred").toContain("blur");
+});
+
 When("I revoke the invitation from the invite dialog", async ({ page }) => {
   const dialog = page.getByTestId(INVITE_DIALOG);
   await dialog.getByRole("button", { name: REVOKE_BUTTON }).click();
