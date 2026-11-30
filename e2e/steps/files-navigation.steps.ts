@@ -47,8 +47,8 @@ Then("I see the Files page", async ({ page }) => {
   await expect(page.getByTestId("files-page")).toBeVisible();
 });
 
-Then("I see the Files heading", async ({ page }) => {
-  await expect(page.getByRole("heading", { name: "Files", exact: true })).toBeVisible();
+Then(/^I see the personal drive "([^"]*)" as the heading$/, async ({ page }, name: string) => {
+  await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
 });
 
 Then("the sidebar marks {string} as the current page", async ({ page }, label: string) => {
