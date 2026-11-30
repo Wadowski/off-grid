@@ -22,6 +22,8 @@ This page says, in plain language, what the local Offgrid server does with your 
 - **No telemetry.** There are no analytics, tracking or crash-reporting SDKs, and no usage data is collected. `pnpm check:no-telemetry` runs in CI and fails the build if one is added. It scans for known packages and hosts only; the no-usage-data rule is a project policy that review enforces.
 - **No accounts with third parties.** Offgrid does not sign you in with an outside identity provider, and it does not need an account with anyone to run.
 
+When you sign in or create an account, the server stores a coarse device label for that session, such as "Firefox on Linux", so you can recognise it in Settings and end it. The label comes from the browser's User-Agent header. The server does not store or log the header itself.
+
 Sign-in is planned to send traffic over plain HTTP on your local network. Anyone on the same network segment can read passwords and session tokens in that traffic. See [ADR 0016](adr/0016-local-authentication-model.md) for the decision and its trade-offs.
 
 ## Sign-in is not built yet

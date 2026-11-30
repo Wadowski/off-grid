@@ -7,4 +7,5 @@ import { describeDevice } from "../../domain/device/describe-device.js";
 export const deviceLabelOf = (
   request: FastifyRequest,
   explicitLabel: string | undefined,
-): string | undefined => explicitLabel ?? describeDevice(request.headers["user-agent"]) ?? undefined;
+): string | undefined =>
+  explicitLabel ?? describeDevice(request.headers["user-agent"]) ?? undefined;
