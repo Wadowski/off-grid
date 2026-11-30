@@ -13,6 +13,7 @@ import { calendarIdOf } from "../support/world-calendar-id.js";
 const { When, Then, Given } = createBdd(test);
 
 const DESKTOP_HEIGHT = 900;
+const NEW_EVENT_BAR_CLEARANCE_PX = 120;
 const SIDEBAR = "calendar-sidebar";
 const AGENDA_PATHS = ["/calendar", "/calendar/agenda"];
 
@@ -198,7 +199,7 @@ Then("the week grid fills the window down to the New Event bar", async ({ page }
   if (viewport === null) {
     throw new Error("The viewport is not set.");
   }
-  expect(box.y + box.height).toBeGreaterThan(viewport.height - 120);
+  expect(box.y + box.height).toBeGreaterThan(viewport.height - NEW_EVENT_BAR_CLEARANCE_PX);
 });
 
 Then("the page does not scroll vertically", async ({ page }) => {

@@ -7,14 +7,16 @@ export const useScrollbarWidth = (ref: RefObject<HTMLElement | null>): number =>
   const [width, setWidth] = useState(0);
 
   useLayoutEffect(() => {
-    const measure = () => {
-      const element = ref.current;
-      setWidth(element === null ? 0 : element.offsetWidth - element.clientWidth);
-    };
+    const element = ref.current;
+    if (element === null) {
+      return undefined;
+    }
+    const measure = () => setWidth(element.offsetWidth - element.clientWidth);
     measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  });
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
 
   return width;
 };

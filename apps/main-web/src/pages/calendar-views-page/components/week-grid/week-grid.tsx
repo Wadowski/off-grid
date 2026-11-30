@@ -8,6 +8,7 @@ import { zonedMomentOf } from "../../../../calendar-views/time-format.js";
 import { weekGridRange } from "../../../../calendar-views/week-grid-range.js";
 import { nowMinutesOnDate } from "../../../../calendar-views/timeline-layout.js";
 import { weekdayLetters, weekdayShortLabels } from "../../../../calendar-views/weekday-letters.js";
+import { calendarViewsFillSectionStyle } from "../../styles.js";
 import { WeekDayColumn } from "./components/week-day-column/week-day-column.js";
 import { WeekHeaderRows } from "./components/week-header-rows/week-header-rows.js";
 import { WeekNowLine } from "./components/week-now-line/week-now-line.js";
@@ -18,7 +19,6 @@ import {
   weekDesktopBodyStyle,
   weekDesktopFixedRowsStyle,
   weekDesktopPanelStyle,
-  weekDesktopSectionStyle,
   weekHourLabelStyle,
   weekHourLineStyle,
   weekPhoneScrollStyle,
@@ -133,7 +133,10 @@ export const WeekGrid = ({
   }
 
   return (
-    <section aria-label={t("calendar.mobileViews.weekGridLabel")} style={weekDesktopSectionStyle}>
+    <section
+      aria-label={t("calendar.mobileViews.weekGridLabel")}
+      style={calendarViewsFillSectionStyle}
+    >
       <div style={weekDesktopPanelStyle} data-testid="week-grid">
         <div style={weekDesktopFixedRowsStyle(scrollbarWidth)}>{headerRows}</div>
         <div

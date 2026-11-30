@@ -18,13 +18,6 @@ export const weekPhoneScrollStyle = (scrollHeight: string): CSSProperties => ({
   background: cssVar("color-surface-low"),
 });
 
-export const weekDesktopSectionStyle: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  flex: 1,
-  minHeight: 0,
-};
-
 export const weekDesktopPanelStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
@@ -45,6 +38,7 @@ export const weekDesktopBodyStyle: CSSProperties = {
   overflowY: "auto",
   overflowX: "hidden",
   scrollbarGutter: "stable",
+  paddingTop: tokens.space[3],
   paddingRight: DESKTOP_NOW_BADGE_GUTTER,
 };
 
