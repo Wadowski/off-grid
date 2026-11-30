@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:files @wip
+@module:files
 Feature: Downloading a large file through a one-time link
 
   A person downloads a file through a link that the server issues for that

@@ -109,13 +109,6 @@ Given(
   },
 );
 
-Given(/^Anna has a folder "([^"]*)" in her personal drive$/, async ({ world }, name: string) => {
-  const session = await sessionOf(world, "Anna");
-  const driveId = await personalDriveIdAs(world.api, session);
-  const response = await postAs(world.api, session, `/api/drives/${driveId}/folders`, { name });
-  expect(response.status, `Anna has the folder ${name}`).toBe(201);
-});
-
 When(/^Anna gets a download link for "([^"]*)"$/, async ({ world }, name: string) => {
   await issueLink(world, "Anna", await fileIdNamed(world, name));
 });
