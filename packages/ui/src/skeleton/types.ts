@@ -1,11 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-export type SkeletonShape = "rounded" | "circle";
+export type SkeletonVariant = "line" | "block" | "circle" | "avatar";
 
-export type SkeletonProps = {
+export type SkeletonVariantDefaults = {
   readonly width: string;
   readonly height: string;
-  readonly shape?: SkeletonShape;
+  readonly radius: string;
+};
+
+export type SkeletonProps = {
+  readonly variant?: SkeletonVariant;
+  readonly width?: string;
+  readonly height?: string;
   readonly testId?: string;
 };
