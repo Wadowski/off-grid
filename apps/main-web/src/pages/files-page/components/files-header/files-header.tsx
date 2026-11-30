@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, FilePickerButton, MaterialIcon, Text, cssVar } from "@offgrid/ui";
-import { NoDriveHint } from "../no-drive-hint/no-drive-hint.js";
 import { filesHeaderActionsStyle, filesHeaderStyle } from "./styles.js";
 import type { FilesHeaderProps } from "./types.js";
 
@@ -12,8 +11,6 @@ export const FilesHeader = ({
   onFilesPicked,
   newFolderDisabled,
   onNewFolder,
-  noDrive = false,
-  describedBy,
   viewControls,
 }: FilesHeaderProps) => {
   return (
@@ -29,7 +26,6 @@ export const FilesHeader = ({
           size="medium"
           disabled={newFolderDisabled}
           onClick={onNewFolder}
-          aria-describedby={describedBy}
           data-testid="files-new-folder-button"
         >
           <MaterialIcon name="create_new_folder" size="1.125rem" color={cssVar("color-fg")} />
@@ -39,7 +35,6 @@ export const FilesHeader = ({
           variant="primary"
           size="medium"
           disabled={uploadDisabled}
-          ariaDescribedBy={describedBy}
           onFilesPicked={onFilesPicked}
           testId="files-upload-button"
           inputTestId="files-upload-input"
@@ -49,7 +44,6 @@ export const FilesHeader = ({
         </FilePickerButton>
         {viewControls}
       </div>
-      {noDrive ? <NoDriveHint /> : null}
     </div>
   );
 };
