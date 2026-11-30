@@ -30,7 +30,7 @@ Decision D1, approved by the user: the skeleton pulse uses `slow` with `standard
 - Every current and future component inherits reduced motion from one rule. Reviewers check one stylesheet, not each component.
 - Under reduced motion, transitions end at once and loops run for one iteration. `animationend`-driven logic still fires, because durations are `0.01ms` rather than `0`. The skeleton pulse ends at full opacity, which matches the former static look.
 - The `!important` safety net also clamps third-party and inline animations under reduced motion. This is intended.
-- The skeleton pulse is visibly faster in normal motion (D1). It is the one behaviour change in this decision and should be watched in review.
+- The skeleton pulse is visibly faster in normal motion (D1). It is the one behaviour change in this decision and should be watched in review. The quality review flagged the faster infinite loop (about 3 Hz) as a possible accessibility concern (flash rate, distraction). The user kept 300ms knowingly; a follow-up may restore a slower pulse if it proves distracting.
 - The check is line-based. A duration on a different line from its `transition` key in a multi-line template string is not flagged. Reviewers and the stylesheet unit tests cover that gap.
 - Guidance on which token to use, and what never animates, lives in [docs/motion.md](../motion.md). Rules for agents live in `.claude/rules/motion.md`.
 - Rollback is a revert of the branch. There is no data, migration or API change.
