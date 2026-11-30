@@ -33,8 +33,6 @@ const familyIdNamed = (world: ScenarioWorld, name: string): string => {
 const memberRow = (page: Page, name: string) =>
   page.getByTestId(MEMBER_ROW).filter({ hasText: name });
 
-// Names reach the family module through events, so a member can show as unnamed
-// for a moment after they join or sign up. Wait for the copies before the page loads.
 const waitForNames = async (world: ScenarioWorld, familyId: string): Promise<void> => {
   await eventually(async () => {
     const response = await world.api.get(`/api/families/${familyId}/members`, {
@@ -69,7 +67,6 @@ When(
   },
 );
 
-// Outside manage mode a row shows its role as a tag; in manage mode it shows the role select.
 const expectRole = async (page: Page, name: string, role: string): Promise<void> => {
   const row = memberRow(page, name);
   const select = row.getByTestId(ROLE_SELECT);
