@@ -85,6 +85,25 @@ Feature: Dropping files onto the Files page to upload them
     Then the Retry button of "Holiday.txt" is focused
     And the Dismiss button of "Holiday.txt" can be reached with the keyboard
 
+  @screen:files-drop-zone-full-height
+  Scenario: The drop zone covers the whole content area beside the sidebar
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna opens her personal drive in the browser
+    And Anna drags the files "Holiday.txt" over the Files page
+    Then the drop zone covers the whole content area including the drive switcher
+
+  Scenario: Files dropped on the drive switcher are uploaded to the open folder
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna opens her personal drive in the browser
+    And Anna drops the file "Notes.txt" on the drive switcher
+    Then the folder lists the file "Notes.txt"
+
+  Scenario: The drop zone is not shown on a phone
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna opens her personal drive on a phone
+    And Anna drags the files "Holiday.txt" over the Files page on a phone
+    Then the drop zone is hidden
+
   @a11y
   Scenario: The Files page with a failed upload in the queue has no serious accessibility violations
     Given I am signed in as "Anna Kowalska", a regular member
