@@ -18,6 +18,8 @@ const ROUTE_CALL = /\bapi\.(get|post|patch|put|delete)\(/g;
 const COLOUR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\(/;
 const COLOUR_SOURCES =
   /(^|\/)(light-colors|dark-colors|color-themes|tokens|tokens-stylesheet)\.ts$/;
+const MOTION_DURATION = /(?:transition|animation)[A-Za-z-]*["']?\s*:[^;]*?\b\d*\.?\d+m?s\b/;
+const MOTION_SOURCES = /(^|\/)(tokens|tokens-stylesheet)\.ts$/;
 const NETWORK_CALL = /\bfetch\(|new XMLHttpRequest|from "axios"/;
 const SHIPPED_CODE = /^(apps|modules|packages)\/.*\.(ts|tsx)$/;
 const ENTRY_FILE = /(^|\/)(index|main)\.(ts|tsx)$/;
@@ -122,6 +124,16 @@ const lineChecks = [
       /\.(ts|tsx)$/.test(path),
     test: (text) => COLOUR_LITERAL.test(text),
     message: "Use design tokens instead of colour literals (frontend.md).",
+  },
+  {
+    id: "hard-coded-motion-duration",
+    applies: (path) =>
+      /^(apps\/main-web|packages\/ui)\/src\//.test(path) &&
+      !TEST_FILE.test(path) &&
+      !MOTION_SOURCES.test(path) &&
+      /\.(ts|tsx)$/.test(path),
+    test: (text) => MOTION_DURATION.test(text),
+    message: "Use motion tokens instead of a hard-coded duration (motion.md).",
   },
 ];
 

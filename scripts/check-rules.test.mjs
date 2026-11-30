@@ -76,3 +76,36 @@ test("exportedNames and findUnusedExports respect usage and entry files", () => 
   );
   assert.deepEqual(findUnusedExports("/", "packages/x/src/index.ts", source, lines, usage), []);
 });
+
+test("checkFile flags hard-coded motion durations in the web app and ui package", () => {
+  assert.deepEqual(rulesOf("packages/ui/src/card/styles.ts", 'transition: "opacity 200ms ease",'), [
+    "hard-coded-motion-duration",
+  ]);
+  assert.deepEqual(rulesOf("apps/main-web/src/x.ts", 'animation: "spin 1.5s infinite",'), [
+    "hard-coded-motion-duration",
+  ]);
+  assert.deepEqual(rulesOf("packages/ui/src/card/styles.ts", 'transitionDuration: "0.3s",'), [
+    "hard-coded-motion-duration",
+  ]);
+});
+
+test("checkFile allows motion tokens and skips token files, tests and other packages", () => {
+  assert.deepEqual(
+    rulesOf(
+      "packages/ui/src/card/styles.ts",
+      'transition: `opacity ${cssVar("motion-duration-fast")} ease`,',
+    ),
+    [],
+  );
+  assert.deepEqual(
+    rulesOf(
+      "packages/ui/src/card/styles.ts",
+      'transition: "opacity var(--og-motion-duration-base) ease";',
+    ),
+    [],
+  );
+  assert.deepEqual(rulesOf("packages/ui/src/tokens.ts", 'const d = { fast: "150ms" };'), []);
+  assert.deepEqual(rulesOf("packages/ui/src/tokens-stylesheet.ts", 'transition: "x 150ms";'), []);
+  assert.deepEqual(rulesOf("packages/ui/src/card/card.test.tsx", 'transition: "x 150ms";'), []);
+  assert.deepEqual(rulesOf("modules/a/src/x.ts", 'transition: "x 150ms";'), []);
+});

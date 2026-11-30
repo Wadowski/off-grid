@@ -1,0 +1,41 @@
+# Motion
+
+Motion in Offgrid is a set of design tokens in `packages/ui`, not a library. Every animated element reads its duration and easing from the tokens, and reduced motion is handled once, globally. Decision and trade-offs: [ADR 0045](adr/0045-motion-tokens-and-reduced-motion.md).
+
+## Tokens
+
+| Token                          | Value                      | Use for                                                                            |
+| ------------------------------ | -------------------------- | ---------------------------------------------------------------------------------- |
+| `--og-motion-duration-instant` | 75ms                       | Press and hover feedback, and state flips with no travel                           |
+| `--og-motion-duration-fast`    | 150ms                      | Small controls: switch, switch thumb, progress fill, checkbox, chips               |
+| `--og-motion-duration-base`    | 200ms                      | Menus, popovers and tooltips                                                       |
+| `--og-motion-duration-slow`    | 300ms                      | Dialogs, sheets, larger surface changes, the file drop zone and the skeleton pulse |
+| `--og-motion-ease-standard`    | ease-in-out                | A state changing in place                                                          |
+| `--og-motion-ease-enter`       | cubic-bezier(0, 0, 0.2, 1) | Something appearing (decelerates into place)                                       |
+| `--og-motion-ease-exit`        | cubic-bezier(0.4, 0, 1, 1) | Something leaving (accelerates away)                                               |
+
+Use them in styles as `transition: ... ${cssVar("motion-duration-fast")} ${cssVar("motion-ease-standard")}`. Do not write a literal `ms` or `s` duration in a `transition` or `animation`; `pnpm check:rules` flags it. The token files and tests are the only exceptions.
+
+## Reduced motion
+
+`tokensStylesheet` has one `prefers-reduced-motion: reduce` rule. Under it:
+
+- every duration token becomes `0.01ms`;
+- `animation-duration` and `transition-duration` are capped at the instant token with `!important`;
+- `animation-iteration-count` is `1` with `!important`, so loops run once and stop;
+- `scroll-behavior` is `auto`.
+
+Components do not opt out and do not add their own reduced-motion queries or hooks. Motion is never the only way to convey state: the end state must read correctly with motion off.
+
+## What does not animate
+
+- Layout properties that cause reflow in lists and tables (for example the width or height of a table row).
+- Text content.
+- Focus rings.
+- Anything essential to meaning.
+- Looping decorative motion, except the skeleton pulse.
+- The first paint of data in a table or list.
+
+## Skeleton pulse
+
+The skeleton pulse loop moved from 1.5s to the `slow` token (300ms), approved as decision D1 in [ADR 0045](adr/0045-motion-tokens-and-reduced-motion.md). It is about five times faster than before and looks busier. This is the only visible change in normal-motion mode. If it looks wrong in review, the fix is a follow-up decision, not a literal duration.
