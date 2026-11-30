@@ -57,6 +57,8 @@ import { fileDetailsSchema } from "./file-details-schema.js";
 import { breadcrumbSchema } from "./breadcrumb-schema.js";
 import { fileVersionSchema } from "./file-version-schema.js";
 import { fileVersionListSchema } from "./file-version-list-schema.js";
+import { contentTicketSchema } from "./content-ticket-schema.js";
+import { contentTicketRequestSchema } from "./content-ticket-request-schema.js";
 import { createFolderRequestSchema } from "./create-folder-request-schema.js";
 import { renameFileRequestSchema } from "./rename-file-request-schema.js";
 import { moveFileRequestSchema } from "./move-file-request-schema.js";
@@ -127,6 +129,8 @@ export const openApiComponentSchemas = {
   FileVersion: fileVersionSchema,
   FileVersionList: fileVersionListSchema,
   CreateFolderRequest: createFolderRequestSchema,
+  ContentTicket: contentTicketSchema,
+  ContentTicketRequest: contentTicketRequestSchema,
   RenameFileRequest: renameFileRequestSchema,
   MoveFileRequest: moveFileRequestSchema,
   MoveFileResult: moveFileResultSchema,

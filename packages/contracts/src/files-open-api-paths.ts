@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { z } from "zod";
+import { contentTicketParamsSchema } from "./content-ticket-params-schema.js";
+import { contentTicketRequestSchema } from "./content-ticket-request-schema.js";
 import { driveParamsSchema } from "./drive-params-schema.js";
 import { fileIdSchema } from "./file-id-schema.js";
 import { fileContentQuerySchema } from "./file-content-query-schema.js";
@@ -154,6 +156,14 @@ const uploadParentIdHeader = {
   required: false,
   description: "The id of the folder that receives the file. Absent means the root of the drive.",
   schema: z.toJSONSchema(fileIdSchema),
+};
+
+const ticketParameter = {
+  name: "ticket",
+  in: "path",
+  required: true,
+  description: "The one-time link value from POST /files/{id}/content-tickets.",
+  schema: z.toJSONSchema(contentTicketParamsSchema.shape.ticket),
 };
 
 const contentHeaders = {
@@ -386,6 +396,42 @@ export const filesOpenApiPaths = {
       summary: "Download the current version of a file",
       parameters: [fileIdParameter, contentDispositionParameter, rangeHeaderParameter],
       responses: downloadResponses,
+    },
+  },
+  "/files/{id}/content-tickets": {
+    post: {
+      operationId: "createContentTicket",
+      summary: "Issue a one-time link to the content of a file or one of its versions",
+      description:
+        "An attachment ticket is single use and lives 60 seconds. An inline ticket can be used again and lives 5 minutes. The link is GET /file-content/{ticket}. It needs no bearer token, because a browser loads it directly. The ticket is never logged and is stored only as a hash.",
+      parameters: [fileIdParameter],
+      requestBody: { required: true, content: jsonContent("ContentTicketRequest") },
+      responses: {
+        "201": {
+          description: "The ticket and when it expires.",
+          content: jsonContent("ContentTicket"),
+        },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "404": notFound,
+        "409": isFolder,
+      },
+    },
+  },
+  "/file-content/{ticket}": {
+    get: {
+      operationId: "getFileContentByTicket",
+      summary: "Read the content of a file through a one-time link",
+      description:
+        "The request has no Authorization header and no cookie. An expired, unknown, malformed or already used ticket answers 404 NOT_FOUND with the same body. The response sends Referrer-Policy: no-referrer and never sets a cookie. Headers and Range handling are the same as GET /files/{id}/content.",
+      security: [],
+      parameters: [ticketParameter, rangeHeaderParameter],
+      responses: {
+        "200": downloadResponses["200"],
+        "206": downloadResponses["206"],
+        "404": notFound,
+        "416": downloadResponses["416"],
+      },
     },
   },
   "/files/{id}/trash": {
