@@ -28,11 +28,7 @@ export const FileDropZone = ({
       onDragLeave={drag.onDragLeave}
       onDrop={drag.onDrop}
     >
-      <div
-        style={{ ...contentStyle, ...fileDropZoneAnimatedContentStyle }}
-      >
-        {children}
-      </div>
+      <div style={{ ...contentStyle, ...fileDropZoneAnimatedContentStyle }}>{children}</div>
       {drag.isDragging ? <DropOverlay folderName={folderName} /> : null}
     </div>
   );
