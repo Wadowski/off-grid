@@ -24,3 +24,15 @@ export const selectAccentStyle = (accent: SelectAccent | undefined): CSSProperti
         color: accent.color,
         fontWeight: cssVar("font-weight-semibold"),
       };
+
+export const selectFieldDecoratedStyle = (
+  swatch: string,
+  tint: string | undefined,
+): CSSProperties => ({
+  appearance: "none",
+  paddingInlineStart: cssVar("space-9"),
+  paddingInlineEnd: cssVar("space-10"),
+  background: tint,
+  boxShadow: `inset 0.25rem 0 0 ${swatch}, inset 0 0 0 1px ${cssVar("color-outline")}`,
+  fontWeight: cssVar("font-weight-semibold"),
+});

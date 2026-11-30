@@ -90,4 +90,32 @@ describe("Select", () => {
 
     expect(screen.getByRole("combobox")).toHaveClass("og-focusable", "og-select-field");
   });
+
+  it("draws the swatch beside a decorated field and keeps its name", () => {
+    renderWithI18n(
+      <Select
+        labelTextId="role.label"
+        options={ROLE_OPTIONS}
+        variant="field"
+        swatch="#0f9488"
+        tint="#0f948826"
+      />,
+    );
+
+    expect(screen.getByTestId("select-swatch")).toHaveStyle({ backgroundColor: "#0f9488" });
+    expect(screen.getByRole("combobox", { name: "Role" })).toHaveClass("og-select-field");
+  });
+
+  it("renders no swatch for the default variant even when one is given", () => {
+    renderWithI18n(<Select labelTextId="role.label" options={ROLE_OPTIONS} swatch="#0f9488" />);
+
+    expect(screen.queryByTestId("select-swatch")).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Role" })).toBeInTheDocument();
+  });
+
+  it("renders no swatch for a field without one, so other fields keep their look", () => {
+    renderWithI18n(<Select labelTextId="role.label" options={ROLE_OPTIONS} variant="field" />);
+
+    expect(screen.queryByTestId("select-swatch")).not.toBeInTheDocument();
+  });
 });
