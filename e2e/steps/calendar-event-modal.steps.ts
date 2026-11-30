@@ -72,6 +72,19 @@ Then("I see the new event modal at phone width", async ({ page }) => {
   );
 });
 
+Then(
+  "the calendar picker in the new event modal shows {string} at phone width",
+  async ({ page }, calendarName: string) => {
+    const picker = modal(page).getByRole("combobox", { name: "Calendar", exact: true });
+    await expect(picker).toBeVisible();
+    await expect(picker.locator("option:checked")).toHaveText(calendarName);
+    const box = await picker.boundingBox();
+    expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(PHONE_WIDTH_PX);
+    await captureScreen(page, "new event calendar picker", FEATURE);
+  },
+);
+
 When("I type {string} as the event title", async ({ page }, title: string) => {
   await page.getByLabel("Title", { exact: true }).fill(title);
 });

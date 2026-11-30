@@ -23,5 +23,5 @@ export const fileDropZoneDimmedContentStyle: CSSProperties = {
 };
 
 export const fileDropZoneAnimatedContentStyle: CSSProperties = {
-  transition: "filter 300ms ease-in-out, opacity 300ms ease-in-out",
+  transition: `filter ${cssVar("motion-duration-slow")} ${cssVar("motion-ease-standard")}, opacity ${cssVar("motion-duration-slow")} ${cssVar("motion-ease-standard")}`,
 };

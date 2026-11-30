@@ -21,6 +21,13 @@ Feature: New event modal
     When I open the new event modal from the calendar footer on a phone
     Then I see the new event modal at phone width
 
+  Scenario: The calendar picker shows the chosen calendar on a phone
+    Given I am a user with a family named "The Smiths"
+    And I have a personal calendar named "Studio" with the color "teal"
+    When I open the new event modal from the calendar footer on a phone
+    And I choose the calendar "Studio" in the new event modal
+    Then the calendar picker in the new event modal shows "Studio" at phone width
+
   Scenario: I close the new event modal without saving and no event is stored
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Studio" with the color "teal"

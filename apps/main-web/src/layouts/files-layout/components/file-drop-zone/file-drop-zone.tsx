@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useFileDragState } from "../../../../files/use-file-drag-state.js";
-import { useMediaQuery } from "../../../../media/use-media-query.js";
 import { DropOverlay } from "./components/drop-overlay/drop-overlay.js";
 import { isDragFromDialog } from "./is-drag-from-dialog.js";
 import {
@@ -13,8 +12,6 @@ import {
 } from "./styles.js";
 import type { FileDropZoneProps } from "./types.js";
 
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-
 export const FileDropZone = ({
   enabled,
   folderName,
@@ -22,7 +19,6 @@ export const FileDropZone = ({
   children,
 }: FileDropZoneProps) => {
   const drag = useFileDragState(enabled, onFilesDropped);
-  const reduceMotion = useMediaQuery(REDUCED_MOTION_QUERY);
   const contentStyle = drag.isDragging ? fileDropZoneDimmedContentStyle : fileDropZoneContentStyle;
   return (
     <div
@@ -41,13 +37,7 @@ export const FileDropZone = ({
         if (!isDragFromDialog(event)) drag.onDrop(event);
       }}
     >
-      <div
-        style={
-          reduceMotion ? contentStyle : { ...contentStyle, ...fileDropZoneAnimatedContentStyle }
-        }
-      >
-        {children}
-      </div>
+      <div style={{ ...contentStyle, ...fileDropZoneAnimatedContentStyle }}>{children}</div>
       {drag.isDragging ? <DropOverlay folderName={folderName} /> : null}
     </div>
   );

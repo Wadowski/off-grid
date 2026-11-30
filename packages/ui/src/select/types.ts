@@ -33,6 +33,8 @@ export type SelectProps = Omit<
   readonly options: readonly SelectOption[];
   readonly accent?: SelectAccent;
   readonly variant?: SelectVariant;
+  readonly swatch?: string;
+  readonly tint?: string;
 };
 
 export type Translate = (key: string) => string;
