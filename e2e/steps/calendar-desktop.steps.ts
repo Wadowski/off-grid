@@ -188,3 +188,39 @@ Then(
     );
   },
 );
+
+Then("the week grid fills the window down to the New Event bar", async ({ page }) => {
+  const box = await page.getByTestId("week-grid").boundingBox();
+  const viewport = page.viewportSize();
+  if (box === null) {
+    throw new Error("The week grid is not on the page.");
+  }
+  if (viewport === null) {
+    throw new Error("The viewport is not set.");
+  }
+  expect(box.y + box.height).toBeGreaterThan(viewport.height - 120);
+});
+
+Then("the page does not scroll vertically", async ({ page }) => {
+  const overflows = await page.evaluate(
+    "document.documentElement.scrollHeight > document.documentElement.clientHeight",
+  );
+  expect(overflows).toBe(false);
+});
+
+When("I scroll the week grid to the end", async ({ page }) => {
+  await page
+    .getByTestId("week-grid-body")
+    .evaluate((element) => element.scrollTo(0, element.scrollHeight));
+  await expect
+    .poll(() => page.getByTestId("week-grid-body").evaluate((element) => element.scrollTop))
+    .toBeGreaterThan(0);
+});
+
+Then(
+  "I still see the all-day bar {string} and the day headers",
+  async ({ page }, title: string) => {
+    await expect(page.getByTestId("week-grid").getByText(title, { exact: true })).toBeInViewport();
+    await expect(page.getByTestId("week-day-headers")).toBeInViewport();
+  },
+);
