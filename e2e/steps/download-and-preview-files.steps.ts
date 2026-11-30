@@ -153,7 +153,7 @@ Then(/^the preview dialog shows the PDF "([^"]*)"$/, async ({ page }, name: stri
   const frame = previewDialogOf(page).locator("iframe");
   await expect(frame).toBeVisible();
   await expect(frame).toHaveAttribute("title", `Preview of ${name}`);
-  await expect(frame).toHaveAttribute("src", /^blob:/);
+  await expect(frame).toHaveAttribute("src", /\/file-content\//);
 });
 
 Then("the preview dialog is not shown", async ({ page }) => {

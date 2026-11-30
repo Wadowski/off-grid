@@ -84,11 +84,10 @@ export const deleteFileVersion = (
   versionId: FileVersion["id"],
 ): Promise<void> => webFilesClient.deleteFileVersion(fileId, versionId);
 
-export const getFileVersionContent = (
-  fileId: FileEntry["id"],
-  versionId: FileVersion["id"],
-): Promise<Blob> => webFilesClient.downloadFileVersion(fileId, versionId);
-export const getFileContent = (
+export const getContentTicketUrl = async (
   fileId: FileEntry["id"],
   options: FileContentOptions,
-): Promise<Blob> => webFilesClient.getFileContent(fileId, options);
+): Promise<string> => {
+  const { ticket } = await webFilesClient.createContentTicket(fileId, options);
+  return webFilesClient.contentTicketUrl(ticket);
+};

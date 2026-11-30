@@ -3,11 +3,11 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getFileContent } from "../../../../files-api.js";
+import { getContentTicketUrl } from "../../../../files-api.js";
 import type { FileDownload, RegularFileEntry } from "../../../../types.js";
 import { FilePreviewDialog } from "./file-preview-dialog.js";
 
-vi.mock("../../../../files-api.js", () => ({ getFileContent: vi.fn() }));
+vi.mock("../../../../files-api.js", () => ({ getContentTicketUrl: vi.fn() }));
 
 const IMAGE = {
   id: "7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a",
@@ -18,9 +18,7 @@ const IDLE_DOWNLOAD: FileDownload = { status: "idle", errorTextId: null, downloa
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(getFileContent).mockResolvedValue(new Blob(["x"], { type: "image/png" }));
-  URL.createObjectURL = vi.fn(() => "blob:http://localhost/preview");
-  URL.revokeObjectURL = vi.fn();
+  vi.mocked(getContentTicketUrl).mockResolvedValue("http://localhost/api/file-content/ticket");
   HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
     this.setAttribute("open", "");
   });
