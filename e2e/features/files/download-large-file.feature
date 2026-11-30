@@ -43,8 +43,11 @@ Feature: Downloading a large file through a one-time link
     When Anna gets a download link for the folder "Photos"
     Then Anna sees that the item is a folder
 
-  Scenario: A large file downloads from the details panel with its name and size
-    Given a new person Anna signs up
+  @ui
+  Scenario: Anna downloads a 64 MiB file from the details panel and the browser saves all of it
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a 64 MiB file "Large.bin" in her personal drive
-    When Anna downloads "Large.bin" from its details panel
+    When Anna opens the files page on a desktop screen
+    And Anna selects the table row "Large.bin"
+    And Anna downloads the file from its details
     Then the browser saves "Large.bin" with 64 MiB of content

@@ -3,7 +3,6 @@
 
 import { z } from "zod";
 import { contentTicketParamsSchema } from "./content-ticket-params-schema.js";
-import { contentTicketRequestSchema } from "./content-ticket-request-schema.js";
 import { driveParamsSchema } from "./drive-params-schema.js";
 import { fileIdSchema } from "./file-id-schema.js";
 import { fileContentQuerySchema } from "./file-content-query-schema.js";
