@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@wip @module:shell @a11y @ui
+@module:shell @a11y @ui
 Feature: Route transitions, scroll and focus
 
   Moving between pages of the same kind fades the page. Opening a folder or a
