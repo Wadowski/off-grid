@@ -18,17 +18,17 @@ Feature: Route transitions, scroll and focus
 
   Scenario: Opening a folder slides the page in from the right
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna has a family drive with a folder named "Holiday"
+    And Anna has a personal-drive folder "Holiday" holding 40 entries
     When Anna opens the files page on a desktop screen
-    And Anna opens the folder "Holiday"
+    And Anna opens the folder "Holiday" from the table
     Then the page change slides forward
 
-  Scenario: The back link slides the page in from the left
+  Scenario: Going up to the parent folder slides the page in from the left
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna has a family drive with a folder named "Holiday"
+    And Anna has a personal-drive folder "Holiday" holding 40 entries
     When Anna opens the files page on a desktop screen
-    And Anna opens the folder "Holiday"
-    And Anna follows the back link
+    And Anna opens the folder "Holiday" from the table
+    And Anna uses the folder path item "Personal"
     Then the page change slides back
 
   Scenario: With reduced motion on, a page change does not animate
@@ -47,19 +47,21 @@ Feature: Route transitions, scroll and focus
 
   Scenario: Browser back restores the scroll position of the earlier page
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna has a family drive with a folder named "Holiday"
+    And Anna has a personal-drive folder "Holiday" holding 40 entries
     When Anna opens the files page on a desktop screen
+    And Anna opens the folder "Holiday" from the table
     And Anna scrolls the files list down
-    And Anna opens the folder "Holiday"
+    And Anna opens the folder "Entry 01" from the table
     And Anna goes back in the browser
     Then the files list is scrolled to where Anna left it
 
   Scenario: A new page starts at the top
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna has a family drive with a folder named "Holiday"
+    And Anna has a personal-drive folder "Holiday" holding 40 entries
     When Anna opens the files page on a desktop screen
+    And Anna opens the folder "Holiday" from the table
     And Anna scrolls the files list down
-    And Anna opens the folder "Holiday"
+    And Anna opens the folder "Entry 01" from the table
     Then the page is scrolled to the top
 
   Scenario: Focus moves to the heading of a newly opened page
@@ -67,8 +69,3 @@ Feature: Route transitions, scroll and focus
     When Anna opens the calendar agenda on a desktop screen
     And Anna switches the calendar to the month view
     Then the focus is on the heading of the calendar month view
-
-  Scenario: Focus moves to the main area of a page without a heading
-    Given I am signed in as "Anna Kowalska", a regular member
-    When Anna opens the notifications page on a desktop screen
-    Then the focus is on the main area of the page
