@@ -12,6 +12,7 @@ import type {
   VersionUploadTarget,
 } from "../types.js";
 import { createCheckedUploadItem } from "./create-checked-upload-item.js";
+import { createUploadId } from "./create-upload-id.js";
 import { isActiveUploadItem } from "./is-active-upload-item.js";
 import { isRetryableUploadItem } from "./is-retryable-upload-item.js";
 import { nextQueuedItem } from "./next-queued-item.js";
@@ -65,7 +66,7 @@ export const useUploadQueue = (): UploadQueue => {
         type: "enqueued",
         items: files.map((file) =>
           createCheckedUploadItem(
-            crypto.randomUUID(),
+            createUploadId(),
             file,
             target,
             activeFamilyId,
@@ -84,7 +85,7 @@ export const useUploadQueue = (): UploadQueue => {
         type: "enqueued",
         items: [
           createCheckedUploadItem(
-            crypto.randomUUID(),
+            createUploadId(),
             file,
             target,
             activeFamilyId,
