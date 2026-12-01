@@ -74,13 +74,15 @@ const signInThroughUi = async (page: Page, email: string, password: string): Pro
   await page.getByTestId("sign-in-email").fill(email);
   await page.getByTestId("sign-in-password").fill(password);
   await page.getByTestId("sign-in-submit").click();
-  const accountMenu = page.getByRole("button", { name: /Account menu/ });
+  const signedInShell = page
+    .getByRole("button", { name: /Account menu/ })
+    .or(page.getByTestId("mobile-tab-bar"));
   const firstFamilyHeading = page.getByRole("heading", { name: "Create a Family Space" });
-  await expect(accountMenu.or(firstFamilyHeading)).toBeVisible();
+  await expect(signedInShell.or(firstFamilyHeading)).toBeVisible();
   if (await firstFamilyHeading.count()) {
     await page.getByTestId("create-family-name").fill(FAMILY_NAME);
     await page.getByTestId("create-family-submit").click();
-    await expect(accountMenu).toBeVisible();
+    await expect(signedInShell).toBeVisible();
   }
 };
 
