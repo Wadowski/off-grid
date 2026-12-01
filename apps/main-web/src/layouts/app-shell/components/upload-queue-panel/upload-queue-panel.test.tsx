@@ -6,6 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { uploadFile } from "../../../../files/files-api.js";
 import { setSessionState } from "../../../../session/set-session-state.js";
+import { NARROW_MEDIA_QUERY, PHONE_CHROME_MEDIA_QUERY } from "../../../../constants.js";
 import { useUploadQueueContext } from "../../../../uploads/index.js";
 import { UploadQueueProvider } from "../../../../uploads/index.js";
 import { UploadQueuePanel } from "./upload-queue-panel.js";
@@ -26,10 +27,10 @@ const EnqueueButton = ({ path }: { path: string }) => {
   );
 };
 
-let narrow = false;
+let matchingQueries: readonly string[] = [];
 
-const stubNarrow = (value: boolean) => {
-  narrow = value;
+const stubMatchingQueries = (queries: readonly string[]) => {
+  matchingQueries = queries;
 };
 
 const renderAt = (route: string) =>
@@ -50,11 +51,11 @@ const addFile = () => {
 const originalMatchMedia = window.matchMedia;
 
 beforeEach(() => {
-  stubNarrow(false);
+  stubMatchingQueries([]);
   window.matchMedia = (query: string) =>
     ({
       get matches() {
-        return narrow && query.includes("max-width");
+        return matchingQueries.includes(query);
       },
       media: query,
       onchange: null,
@@ -86,10 +87,11 @@ describe("UploadQueuePanel", () => {
     expect(screen.queryByTestId("upload-queue-panel")).toBeNull();
   });
 
-  it("opens expanded on the desktop on the Files page and on other pages", () => {
+  it("opens expanded in the corner on the desktop on the Files page and on other pages", () => {
     renderAt("/files");
     addFile();
 
+    expect(screen.getByTestId("upload-queue-panel")).toHaveAttribute("data-placement", "corner");
     expect(screen.getByTestId("upload-queue-panel-toggle")).toHaveAttribute(
       "aria-expanded",
       "true",
@@ -98,15 +100,40 @@ describe("UploadQueuePanel", () => {
   });
 
   it("starts minimized on a narrow screen", () => {
-    stubNarrow(true);
+    stubMatchingQueries([NARROW_MEDIA_QUERY, PHONE_CHROME_MEDIA_QUERY]);
     renderAt("/files");
     addFile();
 
+    expect(screen.getByTestId("upload-queue-panel")).toHaveAttribute("data-placement", "sheet");
     expect(screen.getByTestId("upload-queue-panel-toggle")).toHaveAttribute(
       "aria-expanded",
       "false",
     );
     expect(screen.queryByTestId("upload-queue-panel-row")).toBeNull();
+  });
+
+  it("starts minimized as a sheet on a tablet, where the tab bar is shown", () => {
+    stubMatchingQueries([PHONE_CHROME_MEDIA_QUERY]);
+    renderAt("/files");
+    addFile();
+
+    expect(screen.getByTestId("upload-queue-panel")).toHaveAttribute("data-placement", "sheet");
+    expect(screen.getByTestId("upload-queue-panel-toggle")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("expands into a sheet card on a tablet", () => {
+    stubMatchingQueries([PHONE_CHROME_MEDIA_QUERY]);
+    renderAt("/files");
+    addFile();
+
+    fireEvent.click(screen.getByTestId("upload-queue-panel-toggle"));
+
+    expect(screen.getByTestId("upload-queue-panel")).toHaveAttribute("data-placement", "sheet");
+    expect(screen.getByTestId("upload-queue-panel")).toHaveAttribute("data-shape", "card");
+    expect(screen.getByTestId("upload-queue-panel-row")).toHaveTextContent("Holiday.txt");
   });
 
   it("toggles between expanded and minimized", () => {
