@@ -5,6 +5,8 @@ import type { FastifyInstance } from "fastify";
 import type { FilesRouteContext } from "../../types.js";
 import { registerCreateFolder } from "./register-create-folder.js";
 import { registerDownloadFile } from "./register-download-file.js";
+import { registerCreateContentTicket } from "./register-create-content-ticket.js";
+import { registerGetContentByTicket } from "./register-get-content-by-ticket.js";
 import { registerDownloadFileVersion } from "./register-download-file-version.js";
 import { registerGetFile } from "./register-get-file.js";
 import { registerGetUploadLimit } from "./register-get-upload-limit.js";
@@ -26,6 +28,8 @@ export const registerFilesRoutes = (api: FastifyInstance, context: FilesRouteCon
   registerGetUploadLimit(api, context);
   registerGetFile(api, context);
   registerDownloadFile(api, context);
+  registerCreateContentTicket(api, context);
+  registerGetContentByTicket(api, context);
   registerDownloadFileVersion(api, context);
   registerListFileChildren(api, context);
   registerCreateFolder(api, context);

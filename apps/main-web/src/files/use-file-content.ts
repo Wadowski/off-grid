@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useEffect, useState } from "react";
-import { getFileContent } from "./files-api.js";
+import { getContentTicketUrl } from "./files-api.js";
 import { toFilesErrorTextId } from "./to-files-error-text-id.js";
 import { toPreviewKind } from "./to-preview-kind.js";
 import type { FileContent, FileContentState, RegularFileEntry } from "./types.js";
@@ -13,24 +13,17 @@ export const useFileContent = (file: RegularFileEntry): FileContent => {
 
   useEffect(() => {
     let isCurrent = true;
-    let objectUrl: string | null = null;
-    if (toPreviewKind(file.mimeType) === null) {
+    const kind = toPreviewKind(file.mimeType);
+    if (kind === null) {
       setState({ status: "unsupported" });
       return undefined;
     }
     setState({ status: "loading" });
-    getFileContent(file.id, { disposition: "inline" })
-      .then((blob) => {
-        const kind = toPreviewKind(blob.type);
-        if (!isCurrent) {
-          return;
+    getContentTicketUrl(file.id, { disposition: "inline" })
+      .then((src) => {
+        if (isCurrent) {
+          setState({ status: "ready", kind, src });
         }
-        if (kind === null) {
-          setState({ status: "unsupported" });
-          return;
-        }
-        objectUrl = URL.createObjectURL(blob);
-        setState({ status: "ready", kind, objectUrl });
       })
       .catch((error: unknown) => {
         if (isCurrent) {
@@ -39,13 +32,14 @@ export const useFileContent = (file: RegularFileEntry): FileContent => {
       });
     return () => {
       isCurrent = false;
-      if (objectUrl !== null) {
-        URL.revokeObjectURL(objectUrl);
-      }
     };
   }, [file.id, file.mimeType, attempt]);
 
   const retry = useCallback(() => setAttempt((previous) => previous + 1), []);
+  const reportFailure = useCallback(
+    () => setState({ status: "failed", errorTextId: "files.errors.failed" }),
+    [],
+  );
 
-  return { state, retry };
+  return { state, retry, reportFailure };
 };

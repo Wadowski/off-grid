@@ -43,6 +43,8 @@ export type ScenarioWorld = {
   member?: Member;
   response?: JsonResponse;
   download?: DownloadResponse;
+  downloadLink?: { status: number; body: string; path: string };
+  fetchedContent?: { status: number; headers: Record<string, string>; body: Buffer };
   browserDownload?: { name: string; content: string };
   issuedCode?: string;
   invitationCode?: string;

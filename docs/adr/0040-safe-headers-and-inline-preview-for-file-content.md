@@ -40,6 +40,6 @@ A file or version the caller cannot see answers 404 `NOT_FOUND`, as for every fi
 
 ### 7. Consequences
 
-- `<img>` and `<iframe>` elements cannot send the bearer header. The web issue (OG-137) must fetch the bytes into a blob, or add a cookie path. This change does not add a cookie or a query token.
+- `<img>` and `<iframe>` elements cannot send the bearer header. The web issue (OG-137) must fetch the bytes into a blob, or add a cookie path. This change does not add a cookie or a query token. The follow-up that removes the blob path is recorded in [ADR 0046](0046-streamed-file-content-through-one-time-tickets.md).
 - Content is streamed from storage outside the database transaction, so a slow client does not hold a pooled connection.
 - Rollback is a revert of the routes. There is no migration and no event.

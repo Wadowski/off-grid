@@ -8,13 +8,13 @@ import { PREVIEWERS } from "./previewer-registry.js";
 import type { FilePreviewBodyProps } from "./types.js";
 
 export const FilePreviewBody = ({ file, download }: FilePreviewBodyProps) => {
-  const { state, retry } = useFileContent(file);
+  const { state, retry, reportFailure } = useFileContent(file);
 
   if (state.status === "ready") {
     const Previewer = PREVIEWERS[state.kind];
     return (
       <div style={filePreviewBodyStyle}>
-        <Previewer objectUrl={state.objectUrl} name={file.name} download={download} />
+        <Previewer src={state.src} name={file.name} download={download} onFailure={reportFailure} />
       </div>
     );
   }

@@ -4,11 +4,11 @@
 import { ApiError } from "@offgrid/api-client";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getFileContent } from "../../../../../../files-api.js";
+import { getContentTicketUrl } from "../../../../../../files-api.js";
 import type { RegularFileEntry } from "../../../../../../types.js";
 import { FilePreviewBody } from "./file-preview-body.js";
 
-vi.mock("../../../../../../files-api.js", () => ({ getFileContent: vi.fn() }));
+vi.mock("../../../../../../files-api.js", () => ({ getContentTicketUrl: vi.fn() }));
 
 const IMAGE = {
   id: "7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a",
@@ -19,15 +19,13 @@ const PDF = { ...IMAGE, name: "Plan.pdf", mimeType: "application/pdf" } as Regul
 
 beforeEach(() => {
   vi.resetAllMocks();
-  URL.createObjectURL = vi.fn(() => "blob:http://localhost/preview");
-  URL.revokeObjectURL = vi.fn();
 });
 
 afterEach(cleanup);
 
 describe("FilePreviewBody", () => {
   it("shows a loading status while the content loads", () => {
-    vi.mocked(getFileContent).mockReturnValue(new Promise<Blob>(() => undefined));
+    vi.mocked(getContentTicketUrl).mockReturnValue(new Promise<string>(() => undefined));
 
     render(<FilePreviewBody file={IMAGE} download={vi.fn()} />);
 
@@ -35,18 +33,18 @@ describe("FilePreviewBody", () => {
   });
 
   it("shows an image with the viewer of the image kind", async () => {
-    vi.mocked(getFileContent).mockResolvedValue(new Blob(["x"], { type: "image/png" }));
+    vi.mocked(getContentTicketUrl).mockResolvedValue("http://localhost/api/file-content/ticket");
 
     render(<FilePreviewBody file={IMAGE} download={vi.fn()} />);
 
     expect(await screen.findByRole("img", { name: "Beach.png" })).toHaveAttribute(
       "src",
-      "blob:http://localhost/preview",
+      "http://localhost/api/file-content/ticket",
     );
   });
 
   it("shows a PDF with the viewer of the pdf kind", async () => {
-    vi.mocked(getFileContent).mockResolvedValue(new Blob(["x"], { type: "application/pdf" }));
+    vi.mocked(getContentTicketUrl).mockResolvedValue("http://localhost/api/file-content/ticket");
 
     render(<FilePreviewBody file={PDF} download={vi.fn()} />);
 
@@ -54,31 +52,17 @@ describe("FilePreviewBody", () => {
   });
 
   it("shows the error with Try again, and loads again on Try again", async () => {
-    vi.mocked(getFileContent).mockRejectedValueOnce(new ApiError(404, "NOT_FOUND", "gone"));
+    vi.mocked(getContentTicketUrl).mockRejectedValueOnce(new ApiError(404, "NOT_FOUND", "gone"));
     render(<FilePreviewBody file={IMAGE} download={vi.fn()} />);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "This file or folder is no longer available.",
     );
-    vi.mocked(getFileContent).mockResolvedValueOnce(new Blob(["x"], { type: "image/png" }));
+    vi.mocked(getContentTicketUrl).mockResolvedValueOnce(
+      "http://localhost/api/file-content/ticket",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByRole("img", { name: "Beach.png" })).toBeInTheDocument();
-  });
-
-  it("offers the download when the server does not send the file inline", async () => {
-    const download = vi.fn();
-    vi.mocked(getFileContent).mockResolvedValue(
-      new Blob(["x"], { type: "application/octet-stream" }),
-    );
-    render(<FilePreviewBody file={IMAGE} download={download} />);
-
-    expect(await screen.findByTestId("file-preview-unsupported")).toHaveTextContent(
-      "This file type can't be previewed. Download it instead.",
-    );
-    expect(screen.queryByRole("img")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Download" }));
-
-    expect(download).toHaveBeenCalledOnce();
   });
 });
