@@ -21,6 +21,7 @@ const { Given, When, Then } = createBdd(test);
 
 const ADMIN_PATH = "/admin";
 const EMAIL_PATH = "/admin/email";
+const SETTINGS_PATH = "/settings";
 const FAMILY_NAME = "Rostova Family";
 const CATCHER_HOST = "mail";
 const CATCHER_PORT = 1025;
@@ -91,6 +92,12 @@ const openEmailPage = async (page: Page): Promise<void> => {
   await page.goto(`${webBaseUrl()}${EMAIL_PATH}`);
 };
 
+const openSettingsPage = async (page: Page): Promise<void> => {
+  await page.goto(`${webBaseUrl()}${SETTINGS_PATH}`);
+};
+
+const settingsLink = (page: Page, label: string) => page.getByRole("link", { name: label });
+
 const personRow = (page: Page, member: Member) => page.getByTestId(`admin-person-${member.userId}`);
 
 Given("I am a regular member signed in to the web app", async ({ page, world }) => {
@@ -106,6 +113,30 @@ Then("the user menu has no {string}", async ({ page }, label: string) => {
 
 When("I open the admin settings page", async ({ page }) => {
   await openAdminPage(page);
+});
+
+When("I open the settings page", async ({ page }) => {
+  await openSettingsPage(page);
+});
+
+Then("the settings page offers {string}", async ({ page }, label: string) => {
+  await expect(settingsLink(page, label)).toBeVisible();
+});
+
+Then("the settings page does not offer {string}", async ({ page }, label: string) => {
+  await expect(settingsLink(page, label)).toHaveCount(0);
+});
+
+When("I choose {string} on the settings page", async ({ page }, label: string) => {
+  await settingsLink(page, label).click();
+});
+
+Then("I am on the admin settings page", async ({ page }) => {
+  await expect(page).toHaveURL(`${webBaseUrl()}${ADMIN_PATH}`);
+});
+
+Then("I am on the settings page", async ({ page }) => {
+  await expect(page).toHaveURL(`${webBaseUrl()}${SETTINGS_PATH}`);
 });
 
 Given("I am the admin signed in to the web app", async ({ page, world }) => {

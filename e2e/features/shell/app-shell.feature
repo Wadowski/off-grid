@@ -5,8 +5,8 @@
 Feature: App shell
 
   The app frame shows who is signed in and gives access to the places that
-  person can use: the family screen, account settings and, for admins, admin
-  settings.
+  person can use: the family screen and account settings. Admin settings are
+  reached from the settings page.
 
  
   Scenario: Header shows who I am
@@ -16,10 +16,10 @@ Feature: App shell
     Then I see my name, my email and the badge "Member"
 
  
-  Scenario: Admin sees admin settings
+  Scenario: Admin does not see admin settings in the user menu
     Given I am signed in as the admin
     When I open the user menu
-    Then I see "Admin settings"
+    Then I do not see "Admin settings"
 
  
   Scenario: Regular user does not see admin settings
