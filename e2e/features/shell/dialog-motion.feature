@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@wip @module:shell @ui
+@module:shell @ui
 Feature: Animated dialogs
 
   A dialog fades and scales in when it opens, and fades and scales out when it

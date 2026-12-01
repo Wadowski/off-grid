@@ -65,8 +65,9 @@ When("I open the new event modal from the calendar footer on a phone", async ({ 
 
 Then("I see the new event modal at phone width", async ({ page }) => {
   await expect(modal(page)).toBeVisible();
-  const box = await modal(page).boundingBox();
-  expect(box?.width ?? 0).toBeGreaterThanOrEqual(PHONE_WIDTH_PX - 1);
+  await expect
+    .poll(async () => (await modal(page).boundingBox())?.width ?? 0)
+    .toBeGreaterThanOrEqual(PHONE_WIDTH_PX - 1);
   expect(await page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")).toBe(
     true,
   );
