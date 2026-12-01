@@ -24,8 +24,6 @@ export const en = {
     familyCount_other: "{{count}} families",
   },
   userMenu: {
-    trigger: "Account menu",
-    label: "Account",
     roleAdmin: "Admin",
     roleMember: "Member",
     accountAndSecurity: "Account and security",

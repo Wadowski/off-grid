@@ -44,9 +44,9 @@ Feature: Admin settings screens
     Then I am on the settings page
 
   @ui
-  Scenario: The user menu does not offer Admin settings to an admin
+  Scenario: The sidebar account links to settings, not to Admin settings
     Given I am the admin signed in to the web app
-    Then the user menu has no "Admin settings"
+    Then the sidebar account links to the settings page
 
   @ui
   Scenario: Disabling an account

@@ -18,9 +18,8 @@ Feature: Accessibility of the authentication screens and the shell
       | forgot password  |
       | reset password   |
 
-  # The signed-in screens fail the scan on the user menu trigger and on
-  # the account settings colour contrast. They stay @wip until the design
-  # decides the trigger's accessible name and the settings text colours.
+  # The account settings screen fails the scan on its text colour contrast.
+  # It stays @wip until the design decides the settings text colours.
   @wip
   Scenario: The account settings screen has no serious accessibility violations
     When I open the "account settings" screen

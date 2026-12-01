@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { registerAccount, STRONG_PASSWORD, uniqueEmail } from "./factories/identity.js";
 import { ensureRunAdmin, RUN_ADMIN_EMAIL, signInWith } from "./factories/instance-admin.js";
 import type { APIRequestContext } from "@playwright/test";
@@ -54,13 +54,19 @@ export const signInThroughUi = async (page: Page, account: WebAccount): Promise<
   await page.getByTestId("sign-in-password").fill(account.password);
   await page.getByTestId("sign-in-submit").click();
   await expect(
-    page
-      .getByRole("button", { name: /Account menu/ })
-      .or(page.getByRole("heading", { name: "Create a Family Space" })),
+    sidebarAccountLink(page).or(page.getByRole("heading", { name: "Create a Family Space" })),
   ).toBeVisible();
 };
 
-export const openUserMenu = async (page: Page): Promise<void> => {
-  await page.getByRole("button", { name: /Account menu/ }).click();
-  await expect(page.getByRole("menu")).toBeVisible();
+export const sidebarAccountLink = (page: Page): Locator =>
+  page.getByRole("link", { name: /Account and security/ });
+
+export const openSettingsFromSidebar = async (page: Page): Promise<void> => {
+  await sidebarAccountLink(page).click();
+  await page.waitForURL(`${webBaseUrl()}/settings`);
+};
+
+export const signOutFromSettings = async (page: Page): Promise<void> => {
+  await openSettingsFromSidebar(page);
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
 };

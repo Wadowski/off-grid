@@ -5,5 +5,4 @@ import type { CurrentUser } from "../../../../types.js";
 
 export type UserMenuProps = {
   readonly user: CurrentUser;
-  readonly onSignOut: () => void;
 };

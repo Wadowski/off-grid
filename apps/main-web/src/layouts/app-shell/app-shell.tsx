@@ -4,7 +4,6 @@
 import { Outlet, useOutletContext } from "react-router-dom";
 import { useCalendars } from "../../calendars/use-calendars.js";
 import { NotificationsInboxProvider } from "../../notifications/index.js";
-import { signOut } from "../../session/sign-out.js";
 import { useSession } from "../../session/use-session.js";
 import { UploadQueueProvider } from "../../uploads/index.js";
 import { UploadQueuePanel } from "./components/upload-queue-panel/upload-queue-panel.js";
@@ -33,11 +32,7 @@ export const AppShell = () => {
       <UploadQueueProvider>
         <div style={appShellStyle}>
           <style>{appShellCss}</style>
-          <AppSidebar
-            user={user}
-            families={familiesState.families}
-            onSignOut={() => void signOut()}
-          />
+          <AppSidebar user={user} families={familiesState.families} />
           <AppHeader />
           <main className="og-shell-main" tabIndex={-1}>
             <Outlet context={shellContext} />

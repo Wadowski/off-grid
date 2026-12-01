@@ -15,6 +15,7 @@ import {
 import { APP_PASSWORD, saveMailSettings } from "../support/factories/mail-setup.js";
 import { expect, test, type ScenarioWorld } from "../support/fixtures.js";
 import { scenarioClientAddress } from "../support/scenario-client-address.js";
+import { sidebarAccountLink } from "../support/web-session.js";
 import { webBaseUrl } from "../support/stack.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -74,8 +75,7 @@ const signInThroughUi = async (page: Page, email: string, password: string): Pro
   await page.getByTestId("sign-in-email").fill(email);
   await page.getByTestId("sign-in-password").fill(password);
   await page.getByTestId("sign-in-submit").click();
-  const signedInShell = page
-    .getByRole("button", { name: /Account menu/ })
+  const signedInShell = sidebarAccountLink(page)
     .or(page.getByTestId("mobile-tab-bar"))
     .filter({ visible: true });
   const firstFamilyHeading = page.getByRole("heading", { name: "Create a Family Space" });
@@ -109,9 +109,8 @@ Given("I am a regular member signed in to the web app", async ({ page, world }) 
   await signInThroughUi(page, member.email, member.password);
 });
 
-Then("the user menu has no {string}", async ({ page }, label: string) => {
-  await page.getByRole("button", { name: /Account menu/ }).click();
-  await expect(page.getByRole("menuitem", { name: label, exact: true })).toHaveCount(0);
+Then("the sidebar account links to the settings page", async ({ page }) => {
+  await expect(sidebarAccountLink(page)).toHaveAttribute("href", SETTINGS_PATH);
 });
 
 When("I open the admin settings page", async ({ page }) => {

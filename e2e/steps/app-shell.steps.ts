@@ -6,8 +6,9 @@ import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import {
   createWebAccount,
-  openUserMenu,
+  openSettingsFromSidebar,
   runAdminAccount,
+  sidebarAccountLink,
   signInThroughUi,
   type WebAccount,
 } from "../support/web-session.js";
@@ -30,8 +31,6 @@ const signedInAs = async (page: Page, world: ScenarioWorld, account: WebAccount)
   world.ownAccount = { ...account, email: account.email, password: account.password };
   await signInThroughUi(page, account);
 };
-
-const menuOf = (page: Page) => page.getByRole("menu");
 
 const isFocused = (locator: Locator): Promise<boolean> =>
   expect(locator)
@@ -58,24 +57,20 @@ Given("a {int} px wide screen", async ({ page }, width: number) => {
   await page.setViewportSize({ width, height });
 });
 
-When("I open the user menu", async ({ page }) => {
-  await openUserMenu(page);
-});
-
 When("I use only the keyboard", async ({ page }) => {
-  const trigger = page.getByRole("button", { name: /Account menu/ });
+  const link = sidebarAccountLink(page);
   for (let press = 0; press < SHELL_KEYBOARD_TAB_LIMIT; press++) {
-    if (await isFocused(trigger)) {
+    if (await isFocused(link)) {
       return;
     }
     await page.keyboard.press("Tab");
   }
-  throw new Error("The keyboard could not reach the account menu.");
+  throw new Error("The keyboard could not reach the link to my settings.");
 });
 
 When("I choose {string} in the user menu", async ({ page }, item: string) => {
-  await openUserMenu(page);
-  await menuOf(page).getByRole("menuitem", { name: item }).click();
+  await openSettingsFromSidebar(page);
+  await page.getByRole("button", { name: item, exact: true }).click();
 });
 
 Then("the header shows my initials", async ({ page, world }) => {
@@ -83,7 +78,6 @@ Then("the header shows my initials", async ({ page, world }) => {
     .displayName.split(" ")
     .map((part) => part.charAt(0).toUpperCase())
     .join("");
-  // The initials are drawn by a CSS pseudo-element, so read the rendered content.
   await expect
     .poll(() =>
       page.evaluate(
@@ -93,20 +87,14 @@ Then("the header shows my initials", async ({ page, world }) => {
     .toBe(`"${initials}"`);
 });
 
-Then("I see my name, my email and the badge {string}", async ({ page, world }, badge: string) => {
-  const account = accountOf(world);
-  await expect(menuOf(page)).toContainText(account.displayName);
-  await expect(menuOf(page)).toContainText(account.email);
-  await expect(menuOf(page)).toContainText(badge);
-});
-
-Then("I see {string}", async ({ page }, label: string) => {
-  await expect(page.getByRole("menuitem", { name: label })).toBeVisible();
-});
-
-Then("I do not see {string}", async ({ page }, label: string) => {
-  await expect(page.getByRole("menuitem", { name: label })).toHaveCount(0);
-});
+Then(
+  "the sidebar account shows my name and the badge {string}",
+  async ({ page, world }, badge: string) => {
+    const link = sidebarAccountLink(page);
+    await expect(link).toContainText(accountOf(world).displayName);
+    await expect(link).toContainText(badge);
+  },
+);
 
 Then(
   "the bottom navigation shows {string}, {string} and {string}",
@@ -135,9 +123,7 @@ Then("the sidebar shows {string} and {string}", async ({ page }, first: string, 
 
 Then("the sidebar shows my name and the families I belong to", async ({ page, world }) => {
   await expect(page.getByTestId("sidebar-family-card")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Account menu/ })).toContainText(
-    accountOf(world).displayName,
-  );
+  await expect(sidebarAccountLink(page)).toContainText(accountOf(world).displayName);
 });
 
 Then("the header shows the title of the page I am on", async ({ page }) => {
@@ -145,15 +131,14 @@ Then("the header shows the title of the page I am on", async ({ page }) => {
 });
 
 Then(
-  "I can reach the navigation and the user menu and close the menu with Escape",
+  "I can reach the navigation and my account link to settings with the keyboard",
   async ({ page }) => {
     await expect(
       page.getByTestId("app-nav").or(page.getByTestId("mobile-tab-bar")).first(),
     ).toBeVisible();
-    await page.keyboard.press("Enter");
-    await expect(menuOf(page)).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(menuOf(page)).toHaveCount(0);
+    const link = sidebarAccountLink(page);
+    await expect(link).toBeFocused();
+    await expect(link).toHaveAttribute("href", "/settings");
   },
 );
 
