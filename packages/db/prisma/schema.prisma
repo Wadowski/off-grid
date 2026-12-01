@@ -448,6 +448,23 @@ model FilesFileVersion {
   @@schema("files")
 }
 
+model FilesContentTicket {
+  contentTicketId String    @id @map("content_ticket_id") @db.Uuid
+  ticketHash      String    @unique @map("ticket_hash") @db.Text
+  userId          String    @map("user_id") @db.Uuid
+  fileId          String    @map("file_id") @db.Uuid
+  versionId       String?   @map("version_id") @db.Uuid
+  disposition     String    @db.Text
+  singleUse       Boolean   @map("single_use")
+  usedAt          DateTime? @map("used_at") @db.Timestamptz(6)
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([expiresAt], map: "content_ticket_expires_at_idx")
+  @@map("content_ticket")
+  @@schema("files")
+}
+
 model FilesFamilyMembership {
   familyId      String  @map("family_id") @db.Uuid
   userId        String  @map("user_id") @db.Uuid

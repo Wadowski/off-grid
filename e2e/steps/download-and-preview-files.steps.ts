@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { readFile } from "node:fs/promises";
-import { expect, type Download, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import {
   findItemAcrossDrives,
@@ -12,12 +12,11 @@ import {
 } from "../support/factories/files.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { ownSessionOf } from "../support/own-session.js";
+import { rememberSavedDownload, savedDownloadOf } from "../support/saved-downloads.js";
 import { samplePdf } from "../support/sample-pdf.js";
 import { samplePng } from "../support/sample-png.js";
 
 const { Given, When, Then } = createBdd(test);
-
-const savedDownloads = new WeakMap<Page, Download>();
 
 const uploadPersonalFile = async (
   world: ScenarioWorld,
@@ -38,15 +37,7 @@ const uploadPersonalFile = async (
 
 const downloadAfter = async (page: Page, trigger: Locator): Promise<void> => {
   const [download] = await Promise.all([page.waitForEvent("download"), trigger.click()]);
-  savedDownloads.set(page, download);
-};
-
-const savedDownloadOf = (page: Page): Download => {
-  const download = savedDownloads.get(page);
-  if (download === undefined) {
-    throw new Error("The browser has not saved a file in this scenario.");
-  }
-  return download;
+  rememberSavedDownload(page, download);
 };
 
 const previewDialogOf = (page: Page): Locator => page.getByTestId("file-preview-dialog");
@@ -153,7 +144,7 @@ Then(/^the preview dialog shows the PDF "([^"]*)"$/, async ({ page }, name: stri
   const frame = previewDialogOf(page).locator("iframe");
   await expect(frame).toBeVisible();
   await expect(frame).toHaveAttribute("title", `Preview of ${name}`);
-  await expect(frame).toHaveAttribute("src", /^blob:/);
+  await expect(frame).toHaveAttribute("src", /\/file-content\//);
 });
 
 Then("the preview dialog is not shown", async ({ page }) => {

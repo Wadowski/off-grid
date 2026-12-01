@@ -459,3 +459,61 @@ export interface RestoreTrashedFileInput {
   readonly parentId: string | null;
   readonly updatedAt: Date;
 }
+
+export interface ContentTicketPolicy {
+  readonly lifetimeMs: number;
+  readonly singleUse: boolean;
+}
+
+export interface IssueContentTicketInput {
+  readonly fileId: string;
+  readonly versionId: string | null;
+  readonly disposition: ContentDisposition;
+}
+
+export interface IssuedContentTicket {
+  readonly ticket: string;
+  readonly expiresAt: Date;
+}
+
+export type IssueContentTicketOutcome =
+  | { readonly outcome: "found"; readonly value: IssuedContentTicket }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "folder" };
+
+export interface ContentTicketInsertInput {
+  readonly ticketHash: string;
+  readonly userId: string;
+  readonly fileId: string;
+  readonly versionId: string;
+  readonly disposition: ContentDisposition;
+  readonly singleUse: boolean;
+  readonly expiresAt: Date;
+}
+
+export interface ContentTicketRecord {
+  readonly userId: string;
+  readonly fileId: string;
+  readonly versionId: string | null;
+  readonly disposition: ContentDisposition;
+  readonly singleUse: boolean;
+}
+
+export interface RedeemedContentTicket {
+  readonly userId: string;
+  readonly fileId: string;
+  readonly versionId: string | null;
+  readonly disposition: ContentDisposition;
+}
+
+export type RedeemContentTicketOutcome =
+  | { readonly outcome: "found"; readonly value: RedeemedContentTicket }
+  | { readonly outcome: "not-found" };
+
+export interface ContentTicketPruneWorkerOptions {
+  readonly db: ModuleDatabase;
+  readonly logger: Logger;
+  readonly now: () => Date;
+  readonly intervalMs: number;
+  readonly firstRunDelayMs: number;
+}

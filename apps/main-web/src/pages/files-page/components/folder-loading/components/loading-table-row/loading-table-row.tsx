@@ -6,7 +6,7 @@ import { loadingTableRowStyle } from "./styles.js";
 
 export const LoadingTableRow = () => (
   <div style={loadingTableRowStyle}>
-    <Skeleton width="1.25rem" height="1.25rem" shape="circle" />
+    <Skeleton width="1.25rem" height="1.25rem" variant="circle" />
     <Skeleton width="60%" height="0.875rem" />
     <Skeleton width="5rem" height="0.75rem" />
     <Skeleton width="3.5rem" height="0.75rem" />

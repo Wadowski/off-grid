@@ -8,8 +8,7 @@ import {
   createFolder,
   emptyDriveTrash,
   getFile,
-  getFileContent,
-  getFileVersionContent,
+  getContentTicketUrl,
   listDriveChildren,
   listDriveTrash,
   listDrives,
@@ -168,19 +167,21 @@ describe("files API", () => {
     expect(remove).toHaveBeenCalledWith(FOLDER_ID, VERSION_ID);
   });
 
-  it("returns the content of a version from the files client as a blob", async () => {
-    const content = new Blob(["hello"]);
-    const download = vi.spyOn(webFilesClient, "downloadFileVersion").mockResolvedValue(content);
+  it("creates a content ticket for the file and returns its one-time URL", async () => {
+    const create = vi
+      .spyOn(webFilesClient, "createContentTicket")
+      .mockResolvedValue({ ticket: "t", expiresAt: "2026-12-01T00:01:00.000Z" });
+    const urlOf = vi
+      .spyOn(webFilesClient, "contentTicketUrl")
+      .mockReturnValue("http://localhost/api/file-content/t");
 
-    await expect(getFileVersionContent(FOLDER_ID, VERSION_ID)).resolves.toBe(content);
-    expect(download).toHaveBeenCalledWith(FOLDER_ID, VERSION_ID);
-  });
-
-  it("passes the file id and the disposition to the files client and returns the blob", async () => {
-    const blob = new Blob(["hello"]);
-    const read = vi.spyOn(webFilesClient, "getFileContent").mockResolvedValue(blob);
-
-    await expect(getFileContent(FOLDER_ID, { disposition: "inline" })).resolves.toBe(blob);
-    expect(read).toHaveBeenCalledWith(FOLDER_ID, { disposition: "inline" });
+    await expect(
+      getContentTicketUrl(FOLDER_ID, { disposition: "attachment", versionId: VERSION_ID }),
+    ).resolves.toBe("http://localhost/api/file-content/t");
+    expect(create).toHaveBeenCalledWith(FOLDER_ID, {
+      disposition: "attachment",
+      versionId: VERSION_ID,
+    });
+    expect(urlOf).toHaveBeenCalledWith("t");
   });
 });

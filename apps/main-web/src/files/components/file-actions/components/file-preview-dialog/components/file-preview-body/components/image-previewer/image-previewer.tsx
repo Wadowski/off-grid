@@ -4,6 +4,12 @@
 import { imagePreviewerStyle } from "./styles.js";
 import type { PreviewerProps } from "../../types.js";
 
-export const ImagePreviewer = ({ objectUrl, name }: PreviewerProps) => (
-  <img src={objectUrl} alt={name} style={imagePreviewerStyle} data-testid="file-preview-image" />
+export const ImagePreviewer = ({ src, name, onFailure }: PreviewerProps) => (
+  <img
+    src={src}
+    alt={name}
+    onError={onFailure}
+    style={imagePreviewerStyle}
+    data-testid="file-preview-image"
+  />
 );

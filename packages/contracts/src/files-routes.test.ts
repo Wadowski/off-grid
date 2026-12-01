@@ -26,6 +26,8 @@ describe("filesRoutes", () => {
       fileChildren: "/files/:id/children",
       fileMove: "/files/:id/move",
       fileContent: "/files/:id/content",
+      fileContentTickets: "/files/:id/content-tickets",
+      fileContentByTicket: "/file-content/:ticket",
       fileTrash: "/files/:id/trash",
       fileRestore: "/files/:id/restore",
       fileVersions: "/files/:id/versions",

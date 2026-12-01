@@ -14,6 +14,7 @@ import {
   fileSchema,
   fileVersionListSchema,
   filesRoutes,
+  contentTicketSchema,
   moveFileResultSchema,
   uploadLimitSchema,
   uploadSchema,
@@ -118,9 +119,6 @@ export const createFilesClient = (client: ApiClient) => ({
       ),
     ),
 
-  downloadFileVersion: (fileId: string, versionId: string): Promise<Blob> =>
-    client.requestBlob(fillRoute(filesRoutes.fileVersionContent, { id: fileId, versionId })),
-
   deleteFileVersion: async (fileId: string, versionId: string): Promise<void> => {
     await client.request("DELETE", fillRoute(filesRoutes.fileVersion, { id: fileId, versionId }));
   },
@@ -133,19 +131,16 @@ export const createFilesClient = (client: ApiClient) => ({
       ),
     ),
 
-  downloadUrl: (fileId: string, versionId?: string): string =>
-    versionId === undefined
-      ? fillRoute(filesRoutes.fileContent, { id: fileId })
-      : fillRoute(filesRoutes.fileVersionContent, { id: fileId, versionId }),
-
-  getFileContent: (fileId: string, { disposition, versionId }: FileContentOptions): Promise<Blob> =>
-    client.requestBlob(
-      `${
-        versionId === undefined
-          ? fillRoute(filesRoutes.fileContent, { id: fileId })
-          : fillRoute(filesRoutes.fileVersionContent, { id: fileId, versionId })
-      }?${new URLSearchParams({ disposition }).toString()}`,
+  createContentTicket: async (fileId: string, options: FileContentOptions) =>
+    contentTicketSchema.parse(
+      await client.request("POST", fillRoute(filesRoutes.fileContentTickets, { id: fileId }), {
+        disposition: options.disposition,
+        versionId: options.versionId,
+      }),
     ),
+
+  contentTicketUrl: (ticket: string): string =>
+    `${client.baseUrl}${fillRoute(filesRoutes.fileContentByTicket, { ticket })}`,
 
   createUpload: async (input: CreateUploadRequest) =>
     uploadSchema.parse(await client.request("POST", filesRoutes.uploads, input)),

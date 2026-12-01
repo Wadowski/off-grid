@@ -39,3 +39,13 @@ Components do not opt out and do not add their own reduced-motion queries or hoo
 ## Skeleton pulse
 
 The skeleton pulse loop moved from 1.5s to the `slow` token (300ms), approved as decision D1 in [ADR 0045](adr/0045-motion-tokens-and-reduced-motion.md). It is about five times faster than before and looks busier. This is the only visible change in normal-motion mode. If it looks wrong in review, the fix is a follow-up decision, not a literal duration.
+
+## Skeleton
+
+`Skeleton` is a decorative placeholder shape. `SkeletonGroup` wraps shapes while content loads.
+
+- Variants: `line` (text line, default `100%` x `0.875rem`), `block` (default `100%` x `4rem`), `circle` (`1.25rem` square), `avatar` (`2.5rem` square, same as `Avatar`). The default variant is `block`.
+- `width` and `height` override the variant defaults. Pass the size of the loaded content so the layout does not shift when content arrives.
+- The shape pulses with the `og-pulse` class (the `slow` and `standard` motion tokens). Reduced motion is handled only by the global rule.
+- Colour is `color-surface-high` in both themes.
+- `SkeletonGroup` renders `role="status"` with `aria-busy="true"`, hides its shapes from assistive technology, and holds one visually hidden "Loading…" label from the catalog key `skeleton.loading`. Its default test id is `skeleton-group`; pass `testId` to override it.

@@ -8,7 +8,7 @@ import type { PreviewerProps } from "../../types.js";
 
 const isKnownToLackPdfViewer = (): boolean => navigator.pdfViewerEnabled === false;
 
-export const PdfPreviewer = ({ objectUrl, name, download }: PreviewerProps) => {
+export const PdfPreviewer = ({ src, name, download }: PreviewerProps) => {
   const { t } = useTranslation();
 
   if (isKnownToLackPdfViewer()) {
@@ -29,7 +29,7 @@ export const PdfPreviewer = ({ objectUrl, name, download }: PreviewerProps) => {
 
   return (
     <iframe
-      src={objectUrl}
+      src={src}
       title={t("files.preview.pdfTitle", { name })}
       style={pdfPreviewerStyle}
       data-testid="file-preview-pdf"

@@ -127,7 +127,7 @@ describe("FilesPage", () => {
     await waitFor(() =>
       expect(screen.getByTestId("files-breadcrumbs")).toHaveTextContent("Personal"),
     );
-    expect(listDriveChildren).toHaveBeenCalled();
+    await waitFor(() => expect(listDriveChildren).toHaveBeenCalled());
   });
 
   it("enables Upload once the personal drive opens from the index", async () => {

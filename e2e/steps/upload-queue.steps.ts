@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, type FileChooser, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { webBaseUrl } from "../support/stack.js";
@@ -70,10 +73,16 @@ When(
 When(
   /^Anna uploads an oversized file "([^"]*)" together with "([^"]*)" with the Upload button$/,
   async ({ page }, oversized: string, other: string) => {
-    await uploadInput(page).setInputFiles([
-      { name: oversized, mimeType: "image/jpeg", buffer: Buffer.alloc(E2E_UPLOAD_LIMIT_BYTES + 1) },
-      textFile(other, "notes"),
-    ]);
+    const folder = await mkdtemp(join(tmpdir(), "offgrid-oversized-"));
+    const oversizedPath = join(folder, oversized);
+    const otherPath = join(folder, other);
+    await writeFile(oversizedPath, Buffer.alloc(E2E_UPLOAD_LIMIT_BYTES + 1));
+    await writeFile(otherPath, "notes");
+    try {
+      await uploadInput(page).setInputFiles([oversizedPath, otherPath]);
+    } finally {
+      await rm(folder, { recursive: true, force: true });
+    }
   },
 );
 

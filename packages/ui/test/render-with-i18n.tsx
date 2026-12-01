@@ -12,6 +12,7 @@ await i18n.init({
   resources: {
     en: {
       translation: {
+        skeleton: { loading: "Loading…" },
         files: {
           kind: {
             folder: "Folder",

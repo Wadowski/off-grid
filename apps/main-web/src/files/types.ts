@@ -296,11 +296,12 @@ export type FileContentState =
   | { readonly status: "loading" }
   | { readonly status: "failed"; readonly errorTextId: FilesErrorTextId }
   | { readonly status: "unsupported" }
-  | { readonly status: "ready"; readonly kind: PreviewKind; readonly objectUrl: string };
+  | { readonly status: "ready"; readonly kind: PreviewKind; readonly src: string };
 
 export type FileContent = {
   readonly state: FileContentState;
   readonly retry: () => void;
+  readonly reportFailure: () => void;
 };
 
 export type FileDownloadStatus = "idle" | "downloading" | "failed";
