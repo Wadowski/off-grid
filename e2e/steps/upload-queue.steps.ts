@@ -209,11 +209,9 @@ Then("the floating upload panel is shown", async ({ page }) => {
 });
 
 Then("the floating upload panel is in the corner", async ({ page }) => {
-  await expect(page.getByTestId("upload-queue-panel")).toHaveAttribute(
-    "data-placement",
-    "corner",
-    { timeout: PANEL_TIMEOUT_MS },
-  );
+  await expect(page.getByTestId("upload-queue-panel")).toHaveAttribute("data-placement", "corner", {
+    timeout: PANEL_TIMEOUT_MS,
+  });
 });
 
 Then("the upload sheet is fully visible above the tab bar", async ({ page }) => {
