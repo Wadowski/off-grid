@@ -81,11 +81,6 @@ export const UserMenu = ({ user, onSignOut }: UserMenuProps) => {
           <Link role="menuitem" to="/settings" style={userMenuItemStyle} onClick={closeMenu}>
             {t("userMenu.accountAndSecurity")}
           </Link>
-          {user.role === "admin" && (
-            <Link role="menuitem" to="/admin" style={userMenuItemStyle} onClick={closeMenu}>
-              {t("userMenu.adminSettings")}
-            </Link>
-          )}
           <Button role="menuitem" variant="ghost" onClick={onSignOut}>
             <Text variant="label" textId="userMenu.signOut" />
           </Button>

@@ -38,14 +38,10 @@ describe("UserMenu", () => {
     expect(menu).toHaveTextContent("Member");
   });
 
-  it("offers admin settings only to admins", () => {
-    const { unmount } = renderMenu(admin);
+  it("never offers admin settings, not even to admins", () => {
+    renderMenu(admin);
     fireEvent.click(screen.getByRole("button", { name: /Account menu/ }));
-    expect(screen.getByRole("menuitem", { name: "Admin settings" })).toBeInTheDocument();
-    unmount();
 
-    renderMenu(member);
-    fireEvent.click(screen.getByRole("button", { name: /Account menu/ }));
     expect(screen.queryByRole("menuitem", { name: "Admin settings" })).not.toBeInTheDocument();
   });
 

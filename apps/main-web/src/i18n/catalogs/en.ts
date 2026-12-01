@@ -29,7 +29,6 @@ export const en = {
     roleAdmin: "Admin",
     roleMember: "Member",
     accountAndSecurity: "Account and security",
-    adminSettings: "Admin settings",
     signOut: "Sign out",
   },
   apps: {
@@ -524,7 +523,6 @@ export const en = {
   },
   admin: {
     heading: "Admin settings",
-    noAccess: "You do not have access",
     loadFailed: "Admin settings could not be loaded. Try again.",
     registrationHeading: "New accounts",
     registrationToggle: "Allow people on this network to create an account",

@@ -41,7 +41,7 @@ Feature: System update
   Scenario: Regular user cannot check for updates
     Given I am a regular user
     When I open the system update screen
-    Then I see that only an admin can check for updates
+    Then I am sent to the settings page and only an admin can check for updates
 
   Scenario: Regular user cannot start an update
     Given I am a regular user
