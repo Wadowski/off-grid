@@ -76,7 +76,8 @@ const signInThroughUi = async (page: Page, email: string, password: string): Pro
   await page.getByTestId("sign-in-submit").click();
   const signedInShell = page
     .getByRole("button", { name: /Account menu/ })
-    .or(page.getByTestId("mobile-tab-bar"));
+    .or(page.getByTestId("mobile-tab-bar"))
+    .filter({ visible: true });
   const firstFamilyHeading = page.getByRole("heading", { name: "Create a Family Space" });
   await expect(signedInShell.or(firstFamilyHeading)).toBeVisible();
   if (await firstFamilyHeading.count()) {
