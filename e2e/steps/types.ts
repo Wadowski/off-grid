@@ -6,3 +6,5 @@ export type DroppedFile = {
   readonly text: string;
   readonly sizeBytes: number;
 };
+
+export type RouteTransitionRecord = { motion: string; newPageSeconds: number | null };

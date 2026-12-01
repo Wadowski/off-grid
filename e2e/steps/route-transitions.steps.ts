@@ -6,6 +6,7 @@ import { createBdd } from "playwright-bdd";
 import { test } from "../support/fixtures.js";
 import { rowActivatorNamed } from "../support/files-table.js";
 import { webBaseUrl } from "../support/stack.js";
+import type { RouteTransitionRecord } from "./types.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -16,8 +17,6 @@ const INSTANT_TRANSITION_SECONDS = 0.075;
 const ROUTE_TIMEOUT_MS = 10_000;
 const MONTH_VIEW_PATH = "/calendar/month";
 const LAST_ENTRY_NAME = "Entry 40";
-
-type RouteTransitionRecord = { motion: string; newPageSeconds: number | null };
 
 const recordedScrollOf = new WeakMap<Page, number>();
 
