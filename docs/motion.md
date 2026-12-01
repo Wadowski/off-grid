@@ -27,6 +27,12 @@ Use them in styles as `transition: ... ${cssVar("motion-duration-fast")} ${cssVa
 
 Components do not opt out and do not add their own reduced-motion queries or hooks. Motion is never the only way to convey state: the end state must read correctly with motion off.
 
+## Dialogs
+
+Every `Dialog` fades and scales in and out with the `slow` token: the panel scales from 0.96 to 1 and the backdrop fades (and its blur grows), using `enter` on open and `exit` on close. The rules live in `tokensStylesheet`, behind `@supports (transition-behavior: allow-discrete)`, so browsers without it open and close instantly.
+
+Closing is deferred in JavaScript, not in CSS. The native dialog closes at once, so focus returns and the page is released immediately. `Dialog` calls `onClose` after the exit has played, or after the `slow` duration plus a margin if `transitionend` never fires, and calls it once. Reduced motion and browsers without the exit transition call `onClose` at once. Decision and trade-offs: [ADR 0047](adr/0047-deferred-dialog-close-for-exit-motion.md).
+
 ## What does not animate
 
 - Layout properties that cause reflow in lists and tables (for example the width or height of a table row).
