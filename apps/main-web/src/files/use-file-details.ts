@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ListStatus } from "../types.js";
 import { getFile } from "./files-api.js";
 import { toFilesErrorTextId } from "./to-files-error-text-id.js";
 import type { Breadcrumb, FileDetailsState, FileEntry, FilesErrorTextId } from "./types.js";
+import type { AsyncStatus } from "../async-resource/types.js";
 
 export const useFileDetails = (
   fileId: FileEntry["id"] | null,
@@ -13,7 +13,7 @@ export const useFileDetails = (
 ): FileDetailsState => {
   const [file, setFile] = useState<FileEntry | null>(null);
   const [breadcrumbs, setBreadcrumbs] = useState<readonly Breadcrumb[]>([]);
-  const [status, setStatus] = useState<ListStatus>("loading");
+  const [status, setStatus] = useState<AsyncStatus>("loading");
   const [errorTextId, setErrorTextId] = useState<FilesErrorTextId | null>(null);
   const [loadedFor, setLoadedFor] = useState<FileEntry["id"] | null>(null);
   const latestRequest = useRef(0);

@@ -7,11 +7,12 @@ import { useEffect, useState } from "react";
 import { webAuthClient } from "../../api/web-api-client.js";
 import { SettingsSubpage } from "../../layouts/settings-subpage/settings-subpage.js";
 import { settingsDeviceListStyle, settingsDeviceRowStyle } from "./styles.js";
-import type { DeviceListStatus, DeviceSession } from "./types.js";
+import type { DeviceSession } from "./types.js";
+import type { AsyncStatus } from "../../async-resource/types.js";
 
 export const SettingsDevicesPage = () => {
   const [sessions, setSessions] = useState<readonly DeviceSession[]>([]);
-  const [listStatus, setListStatus] = useState<DeviceListStatus>("loading");
+  const [listStatus, setListStatus] = useState<AsyncStatus>("loading");
   const [confirmingSignOutOthers, setConfirmingSignOutOthers] = useState(false);
   const otherSessions = sessions.filter((session) => !session.current);
 

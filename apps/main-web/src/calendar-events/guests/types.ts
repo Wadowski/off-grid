@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { AsyncStatus } from "../../async-resource/types.js";
+
 export type GuestCandidate = {
   readonly userId: string;
   readonly name: string | undefined;
@@ -13,21 +15,19 @@ export type GuestCandidateGroup = {
   readonly candidates: readonly GuestCandidate[];
 };
 
-export type LoadStatus = "loading" | "ready" | "failed";
-
 export type EventGuestRow = {
   readonly userId: string;
   readonly invitedAt: string;
 };
 
 export type EventGuestsState = {
-  readonly status: LoadStatus;
+  readonly status: AsyncStatus;
   readonly guests: readonly EventGuestRow[];
   readonly retry: () => void;
 };
 
 export type GuestCandidatesState = {
-  readonly status: LoadStatus;
+  readonly status: AsyncStatus;
   readonly candidates: readonly GuestCandidate[];
   readonly retry: () => void;
 };

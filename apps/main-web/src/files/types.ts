@@ -17,8 +17,9 @@ import type {
 } from "@offgrid/contracts";
 import type { DragEvent } from "react";
 import type { FileKind } from "@offgrid/ui";
-import type { ListStatus, SessionUser } from "../types.js";
+import type { SessionUser } from "../types.js";
 import type { filesViewSchema } from "./files-view-preference-schema.js";
+import type { AsyncStatus } from "../async-resource/types.js";
 
 export type Drive = ReturnType<typeof driveSchema.parse>;
 export type FileEntry = ReturnType<typeof fileSchema.parse>;
@@ -80,14 +81,14 @@ export type NewFolderDialogState = {
 
 export type DrivesState = {
   readonly drives: readonly Drive[];
-  readonly status: ListStatus;
+  readonly status: AsyncStatus;
   readonly errorTextId: FilesErrorTextId | null;
   readonly refresh: () => Promise<void>;
 };
 
 export type FolderContentsState = {
   readonly items: readonly FileListItem[];
-  readonly status: ListStatus;
+  readonly status: AsyncStatus;
   readonly errorTextId: FilesErrorTextId | null;
   readonly hasMore: boolean;
   readonly isLoadingMore: boolean;
@@ -116,7 +117,7 @@ export type TrashEntryState = {
 
 export type DriveTrashState = {
   readonly items: readonly FileListItem[];
-  readonly status: ListStatus;
+  readonly status: AsyncStatus;
   readonly errorTextId: FilesErrorTextId | null;
   readonly refresh: () => Promise<void>;
   readonly refreshQuietly: () => Promise<void>;
@@ -125,7 +126,7 @@ export type DriveTrashState = {
 
 export type DriveTrashSnapshot = {
   readonly items: readonly FileListItem[];
-  readonly status: ListStatus;
+  readonly status: AsyncStatus;
   readonly errorTextId: FilesErrorTextId | null;
 };
 
@@ -151,7 +152,7 @@ export type EmptyTrashState = {
 export type FolderContentsSnapshot = {
   readonly items: readonly FileListItem[];
   readonly nextCursor: string | null;
-  readonly status: ListStatus;
+  readonly status: AsyncStatus;
   readonly errorTextId: FilesErrorTextId | null;
   readonly isLoadingMore: boolean;
 };
@@ -167,14 +168,14 @@ export type FileRowValues = {
 export type FileDetailsState = {
   readonly file: FileEntry | null;
   readonly breadcrumbs: readonly Breadcrumb[];
-  readonly status: ListStatus;
+  readonly status: AsyncStatus;
   readonly errorTextId: FilesErrorTextId | null;
   readonly refresh: () => Promise<void>;
   readonly refreshQuietly: () => Promise<void>;
 };
 
 export type CurrentFolderState = {
-  readonly status: ListStatus | "not-found";
+  readonly status: AsyncStatus | "not-found";
   readonly driveId: Drive["id"] | null;
   readonly folderId: FileEntry["id"] | null;
   readonly breadcrumbs: readonly Breadcrumb[];
@@ -229,7 +230,7 @@ export type FamilyMemberEntry = ReturnType<typeof familyMemberSchema.parse>;
 
 export type FileVersionsState = {
   readonly versions: readonly FileVersion[];
-  readonly status: ListStatus;
+  readonly status: AsyncStatus;
   readonly errorTextId: FilesErrorTextId | null;
   readonly refresh: () => Promise<void>;
   readonly refreshQuietly: () => Promise<void>;
@@ -260,7 +261,7 @@ export type FileVersionActionsState = {
 
 export type FamilyMembersState = {
   readonly members: readonly FamilyMemberEntry[];
-  readonly status: ListStatus;
+  readonly status: AsyncStatus;
   readonly refresh: () => Promise<void>;
 };
 
@@ -283,9 +284,9 @@ export type FileDetailsScreenState = {
   readonly details: FileDetailsState;
   readonly versions: FileVersionsState;
   readonly drive: Drive | null;
-  readonly drivesStatus: ListStatus;
+  readonly drivesStatus: AsyncStatus;
   readonly members: readonly FamilyMemberEntry[];
-  readonly membersStatus: ListStatus;
+  readonly membersStatus: AsyncStatus;
   readonly refreshMembers: () => Promise<void>;
   readonly viewer: SessionUser | null;
 };
@@ -315,7 +316,7 @@ export type FileDownload = {
 export type FolderNodeState = {
   readonly driveId: Drive["id"];
   readonly folderId: FileEntry["id"] | null;
-  readonly status: ListStatus;
+  readonly status: AsyncStatus;
   readonly folders: readonly FileListItem[];
   readonly nextCursor: string | null;
   readonly isLoadingMore: boolean;

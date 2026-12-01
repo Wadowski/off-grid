@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ListStatus } from "../types.js";
 import { listFileVersions } from "./files-api.js";
 import { toFilesErrorTextId } from "./to-files-error-text-id.js";
 import type { FileEntry, FilesErrorTextId, FileVersion, FileVersionsState } from "./types.js";
+import type { AsyncStatus } from "../async-resource/types.js";
 
 export const useFileVersions = (
   fileId: FileEntry["id"] | null,
   enabled: boolean,
 ): FileVersionsState => {
   const [versions, setVersions] = useState<readonly FileVersion[]>([]);
-  const [status, setStatus] = useState<ListStatus>("loading");
+  const [status, setStatus] = useState<AsyncStatus>("loading");
   const [errorTextId, setErrorTextId] = useState<FilesErrorTextId | null>(null);
   const latestRequest = useRef(0);
 

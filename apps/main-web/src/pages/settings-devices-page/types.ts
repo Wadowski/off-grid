@@ -7,5 +7,3 @@ export type DeviceSession = {
   readonly lastUsedAt: string;
   readonly current: boolean;
 };
-
-export type DeviceListStatus = "loading" | "ready" | "failed";

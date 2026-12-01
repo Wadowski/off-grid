@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ListStatus } from "../types.js";
 import { listDrives } from "./files-api.js";
 import { toFilesErrorTextId } from "./to-files-error-text-id.js";
 import type { Drive, DrivesState, FilesErrorTextId } from "./types.js";
+import type { AsyncStatus } from "../async-resource/types.js";
 
 const FAMILY_DRIVE_RETRY_DELAY_MS = 500;
 const FAMILY_DRIVE_RETRY_LIMIT = 30;
 
 export const useDrives = (enabled: boolean, expectedFamilyCount = 0): DrivesState => {
   const [drives, setDrives] = useState<readonly Drive[]>([]);
-  const [status, setStatus] = useState<ListStatus>("loading");
+  const [status, setStatus] = useState<AsyncStatus>("loading");
   const [errorTextId, setErrorTextId] = useState<FilesErrorTextId | null>(null);
   const latestRequest = useRef(0);
   const familyDriveRetries = useRef(0);

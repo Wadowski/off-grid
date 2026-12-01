@@ -3,17 +3,17 @@
 
 import { useEffect, useState } from "react";
 import { webCalendarClient } from "../api/web-api-client.js";
-import type { ListStatus } from "../types.js";
 import { UTC_TIME_ZONE } from "./time-format.js";
+import type { AsyncStatus } from "../async-resource/types.js";
 
 export type CalendarTimeZoneState = {
-  readonly status: ListStatus;
+  readonly status: AsyncStatus;
   readonly timeZone: string;
 };
 
 export const useCalendarTimeZone = (enabled: boolean): CalendarTimeZoneState => {
   const [timeZone, setTimeZone] = useState(UTC_TIME_ZONE);
-  const [status, setStatus] = useState<ListStatus>("loading");
+  const [status, setStatus] = useState<AsyncStatus>("loading");
 
   useEffect(() => {
     if (!enabled) {

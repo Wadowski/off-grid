@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CreateFamilyStatus, FamilyAppearance, FamilySpace, ListStatus } from "../types.js";
+import type { CreateFamilyStatus, FamilyAppearance, FamilySpace } from "../types.js";
 import { createFamily } from "./create-family.js";
 import { listFamilies } from "./list-families.js";
+import type { AsyncStatus } from "../async-resource/types.js";
 
 export const useFamilies = () => {
   const [families, setFamilies] = useState<readonly FamilySpace[]>([]);
-  const [listStatus, setListStatus] = useState<ListStatus>("loading");
+  const [listStatus, setListStatus] = useState<AsyncStatus>("loading");
   const [createStatus, setCreateStatus] = useState<CreateFamilyStatus>("idle");
   const latestListRequest = useRef(0);
 

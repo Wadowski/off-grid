@@ -3,12 +3,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { listFamilyMembers } from "../families/list-family-members.js";
-import type { ListStatus } from "../types.js";
 import type { FamilyMemberEntry, FamilyMembersState } from "./types.js";
+import type { AsyncStatus } from "../async-resource/types.js";
 
 export const useFamilyMembers = (familyId: string | null): FamilyMembersState => {
   const [members, setMembers] = useState<readonly FamilyMemberEntry[]>([]);
-  const [status, setStatus] = useState<ListStatus>("loading");
+  const [status, setStatus] = useState<AsyncStatus>("loading");
   const latestRequest = useRef(0);
 
   const refresh = useCallback(async () => {
