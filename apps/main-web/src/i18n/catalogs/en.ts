@@ -638,6 +638,10 @@ export const en = {
   skeleton: {
     loading: "Loading…",
   },
+  asyncResource: {
+    failed: "Something went wrong. Try again.",
+    retry: "Try again",
+  },
   files: {
     kind: {
       folder: "Folder",
