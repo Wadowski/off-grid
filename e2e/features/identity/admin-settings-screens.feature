@@ -9,6 +9,12 @@ Feature: Admin settings screens
   told they have no access.
 
   @ui @screen:settings-admin
+  Scenario: An admin sees Admin settings on the settings page
+    Given I am the admin signed in to the web app
+    When I open the settings page
+    Then the settings page offers "Admin settings"
+
+  @ui
   Scenario: An admin opens Admin settings from the settings page
     Given I am the admin signed in to the web app
     When I open the settings page
