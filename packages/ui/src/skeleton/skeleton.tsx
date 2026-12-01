@@ -4,11 +4,11 @@
 import { skeletonStyle } from "./styles.js";
 import type { SkeletonProps } from "./types.js";
 
-export const Skeleton = ({ width, height, shape = "rounded", testId }: SkeletonProps) => (
+export const Skeleton = ({ variant = "block", width, height, testId }: SkeletonProps) => (
   <span
     className="og-pulse"
     aria-hidden="true"
-    style={skeletonStyle(width, height, shape)}
+    style={skeletonStyle(variant, width, height)}
     data-testid={testId}
   />
 );

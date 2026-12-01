@@ -3,7 +3,7 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { renderWithI18n } from "../test/render-with-i18n.js";
 import {
   Button,
@@ -18,6 +18,8 @@ import {
   FileTypeIcon,
   FloatingPanel,
   ProgressBar,
+  Skeleton,
+  SkeletonGroup,
   TextField,
   Tree,
 } from "./index.js";
@@ -26,6 +28,10 @@ import { VisuallyHidden } from "./visually-hidden/visually-hidden.js";
 const AXE_RUN_TIMEOUT_MS = 30_000;
 
 describe("accessibility", () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute("data-theme");
+  });
+
   it(
     "has no axe violations for the shared components",
     async () => {
@@ -210,6 +216,27 @@ describe("accessibility", () => {
             trailing={<Checkbox label="Select Photo.jpg" />}
           />
           <FileCard name="Notes" kind="folder" itemCount={1} onActivate={() => undefined} />
+        </main>,
+      );
+
+      const results = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+
+      expect(results.violations).toEqual([]);
+    },
+    AXE_RUN_TIMEOUT_MS,
+  );
+  it.each(["light", "dark"] as const)(
+    "has no axe violations for a skeleton group of every variant in the %s theme",
+    async (theme) => {
+      document.documentElement.setAttribute("data-theme", theme);
+      const { container } = renderWithI18n(
+        <main>
+          <SkeletonGroup>
+            <Skeleton variant="line" />
+            <Skeleton variant="block" />
+            <Skeleton variant="circle" />
+            <Skeleton variant="avatar" />
+          </SkeletonGroup>
         </main>,
       );
 

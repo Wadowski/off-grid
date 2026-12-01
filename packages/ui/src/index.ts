@@ -27,6 +27,7 @@ export { Text } from "./text/text.js";
 export { IconTile } from "./icon-tile/icon-tile.js";
 export { VisuallyHidden } from "./visually-hidden/visually-hidden.js";
 export { Skeleton } from "./skeleton/skeleton.js";
+export { SkeletonGroup } from "./skeleton-group/skeleton-group.js";
 export { Dialog } from "./dialog/dialog.js";
 export { Tree } from "./tree/tree.js";
 export type { TreeNode, TreeProps } from "./tree/types.js";

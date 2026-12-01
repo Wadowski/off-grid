@@ -11,6 +11,7 @@ Owner: platform team
 - Motion tokens: `--og-motion-duration-{instant,fast,base,slow}` (75ms, 150ms, 200ms, 300ms) and `--og-motion-ease-{standard,enter,exit}`, declared once on `:root` for every theme. See [docs/motion.md](../../docs/motion.md).
 - Reduced motion: one global `prefers-reduced-motion: reduce` rule in `tokensStylesheet` collapses every motion token to `0.01ms` and caps transitions and loops. Components do not handle it themselves.
 - `Button`, `TextField`, `Card`, `VisuallyHidden`: accessible components that style themselves only with tokens.
+- `Skeleton` and `SkeletonGroup`: decorative loading placeholders (`line`, `block`, `circle`, `avatar` variants). A group announces loading to assistive technology once. See [docs/motion.md](../../docs/motion.md#skeleton).
 - `MaterialIcon`: decorative Material Symbols glyph. Import `@offgrid/ui/material-icons.css` once at the app root; the font is bundled, nothing loads from the network.
 - `FileTypeIcon`, `FileRow`, `FileCard`: a file or folder as an icon, a list row or a grid card, with selected state, an optional trailing slot and optional `onActivate`. `FileCard` takes an optional `media` slot.
 - `fileKindFromMimeType` and the `FileKind` type: maps an IANA media type to one of nine file kinds.

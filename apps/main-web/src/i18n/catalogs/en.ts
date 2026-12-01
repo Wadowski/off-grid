@@ -635,6 +635,9 @@ export const en = {
       },
     },
   },
+  skeleton: {
+    loading: "Loading…",
+  },
   files: {
     kind: {
       folder: "Folder",

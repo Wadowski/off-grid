@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { cssVar } from "./css-var.js";
 import type { FileKind } from "./files/types.js";
 import type {
   FileTableColumn,
@@ -8,6 +9,7 @@ import type {
   FileTableVariant,
 } from "./file-table/types.js";
 import type { FileTypeIconSize } from "./file-type-icon/types.js";
+import type { SkeletonVariant, SkeletonVariantDefaults } from "./skeleton/types.js";
 import type { TextVariant } from "./text/types.js";
 
 export const TEXT_VARIANT_ELEMENTS: Record<TextVariant, "h1" | "h2" | "p" | "span"> = {
@@ -21,6 +23,13 @@ export const TEXT_VARIANT_ELEMENTS: Record<TextVariant, "h1" | "h2" | "p" | "spa
   link: "span",
   error: "p",
   caption: "span",
+};
+
+export const SKELETON_VARIANT_DEFAULTS: Record<SkeletonVariant, SkeletonVariantDefaults> = {
+  line: { width: "100%", height: cssVar("space-3"), radius: cssVar("radius-sm") },
+  block: { width: "100%", height: "4rem", radius: cssVar("radius-sm") },
+  circle: { width: cssVar("space-5"), height: cssVar("space-5"), radius: cssVar("radius-full") },
+  avatar: { width: cssVar("space-10"), height: cssVar("space-10"), radius: cssVar("radius-full") },
 };
 
 export const FILE_SIZE_UNITS = ["B", "KB", "MB", "GB"] as const;
