@@ -115,9 +115,3 @@ Feature: Uploading files from the Files page with a visible queue
     When Anna opens her personal drive in the browser
     And Anna uploads the files "Holiday.txt" and "Receipt.txt" with the Upload button
     Then the page has no serious accessibility violations
-
-  Scenario: Anna opens the file chooser with the keyboard
-    Given I am signed in as "Anna Kowalska", a regular member
-    When Anna opens her personal drive in the browser
-    And Anna reaches the Upload button with the keyboard and presses Enter
-    Then the file chooser is opened

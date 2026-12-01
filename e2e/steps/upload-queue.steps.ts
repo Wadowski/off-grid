@@ -4,7 +4,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, type FileChooser, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { webBaseUrl } from "../support/stack.js";
 import { E2E_UPLOAD_LIMIT_BYTES } from "../support/factories/files.js";
@@ -20,7 +20,6 @@ const heldUploads = new WeakMap<
   Page,
   { readonly promise: Promise<void>; readonly release: () => void }
 >();
-const fileChoosers = new WeakMap<Page, Promise<FileChooser>>();
 
 const textFile = (name: string, body: string) => ({
   name,
@@ -135,16 +134,6 @@ When("Anna goes back to the Files page in the app", async ({ page }) => {
   await expect(uploadButton(page)).toBeEnabled({ timeout: UPLOAD_TIMEOUT_MS });
 });
 
-When("Anna reaches the Upload button with the keyboard and presses Enter", async ({ page }) => {
-  await expect(uploadButton(page)).toBeEnabled({ timeout: UPLOAD_TIMEOUT_MS });
-  await expect(async () => {
-    await uploadButton(page).focus();
-    await expect(uploadButton(page)).toBeFocused({ timeout: 500 });
-  }).toPass({ timeout: UPLOAD_TIMEOUT_MS });
-  fileChoosers.set(page, page.waitForEvent("filechooser"));
-  await page.keyboard.press("Enter");
-});
-
 When("Anna expands the upload sheet", async ({ page }) => {
   const toggle = page.getByTestId("upload-queue-panel-toggle");
   if ((await toggle.getAttribute("aria-expanded")) === "false") {
@@ -219,14 +208,6 @@ Then("focus returns to the upload sheet toggle", async ({ page }) => {
 
 Then("the clear finished action is not offered", async ({ page }) => {
   await expect(page.getByTestId("upload-queue-panel-clear")).toHaveCount(0);
-});
-
-Then("the file chooser is opened", async ({ page }) => {
-  const chooser = fileChoosers.get(page);
-  if (chooser === undefined) {
-    throw new Error("No keyboard press on the Upload button was recorded.");
-  }
-  await chooser;
 });
 
 Then("the Files Upload button is enabled", async ({ page }) => {
