@@ -29,7 +29,6 @@ export const FamilyManagerPage = () => {
   const [membersStatus, setMembersStatus] = useState<AsyncStatus>("loading");
   const [errorTextId, setErrorTextId] = useState<FamilyManagerErrorTextId | undefined>(undefined);
   const [inviteOpen, setInviteOpen] = useState(false);
-  // Kept in the URL: a family refresh remounts this page, which would drop local state.
   const [searchParams, setSearchParams] = useSearchParams();
   const isManaging = searchParams.get("manage") === "true";
   const toggleManaging = () =>
