@@ -55,3 +55,14 @@ The skeleton pulse loop moved from 1.5s to the `slow` token (300ms), approved as
 - The shape pulses with the `og-pulse` class (the `slow` and `standard` motion tokens). Reduced motion is handled only by the global rule.
 - Colour is `color-surface-high` in both themes.
 - `SkeletonGroup` renders `role="status"` with `aria-busy="true"`, hides its shapes from assistive technology, and holds one visually hidden "Loading…" label from the catalog key `skeleton.loading`. Its default test id is `skeleton-group`; pass `testId` to override it.
+
+## Minimum skeleton time
+
+`AsyncResourceView` (in `apps/main-web/src/async-resource/`) shows its skeleton while a resource loads, and holds it for at least the `motion.skeletonMinimum` token (150ms, a JavaScript-readable value in `tokens.ts`) once it has appeared. This prevents a skeleton that flashes for a few milliseconds.
+
+- A load that ends after the minimum shows its content at once, with no extra delay.
+- A load that ends earlier is held until the minimum has elapsed, then shows its result (ready or failed).
+- A retry (failed to loading) shows the skeleton again and applies the minimum again.
+- A resource that starts ready never shows a skeleton.
+
+This is a display-timing rule for state changes, not an animation. The hook `useMinimumSkeletonTime` sets no transition, duration or easing, and the skeleton pulse still reads its duration from the motion tokens. It is recorded only here, not in an ADR. Reviewers who read `.claude/rules/motion.md` should treat it as state display, not a motion helper.
