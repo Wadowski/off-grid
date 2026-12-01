@@ -6,7 +6,7 @@ Feature: Admin settings screens
 
   The admin of the server manages who can join, helps people who are locked out
   and connects an outgoing mail account, all from the web app. Everyone else is
-  told they have no access.
+  sent to the settings page instead.
 
   @ui @screen:settings-admin
   Scenario: An admin sees Admin settings on the settings page
