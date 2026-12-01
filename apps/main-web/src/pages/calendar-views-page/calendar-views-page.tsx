@@ -4,6 +4,7 @@
 import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useRouteMotionNavigate } from "../../route-transitions/use-route-motion-navigate.js";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import { useOpenNewEvent } from "../../calendar-events/use-open-new-event.js";
 import { EventOpenContext } from "../../calendar-events/event-open-context.js";
@@ -50,6 +51,7 @@ import type { CalendarViewsPageProps } from "./types.js";
 export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const navigateWithMotion = useRouteMotionNavigate();
   const openNewEvent = useOpenNewEvent();
   const openEvent = useOpenEventRoute();
   const layout = useCalendarLayout();
@@ -79,7 +81,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
   };
 
   const goToView = (nextView: CalendarViewKind) =>
-    navigate({ pathname: `/calendar/${nextView}`, search: `?date=${date}` });
+    navigateWithMotion({ pathname: `/calendar/${nextView}`, search: `?date=${date}` }, "fade");
 
   const bleedStyle = view === "week" || view === "day" ? calendarViewsBleedStyle(phone) : undefined;
   const desktopDay = view === "day" && !narrow;

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { MaterialIcon, Text } from "@offgrid/ui";
-import { Link } from "react-router-dom";
+import { RouteMotionLink } from "../../route-transitions/route-motion-link/route-motion-link.js";
 import {
   settingsBackLinkStyle,
   settingsSubpageContentStyle,
@@ -12,10 +12,10 @@ import type { SettingsSubpageProps } from "./types.js";
 
 export const SettingsSubpage = ({ titleTextId, children }: SettingsSubpageProps) => (
   <div style={settingsSubpageStyle}>
-    <Link to="/settings" style={settingsBackLinkStyle}>
+    <RouteMotionLink motion="fade" to="/settings" style={settingsBackLinkStyle}>
       <MaterialIcon name="arrow_back" size="18px" color="currentColor" />
       <Text variant="action" textId="settings.back" />
-    </Link>
+    </RouteMotionLink>
     <Text variant="heading" textId={titleTextId} />
     <div style={settingsSubpageContentStyle}>{children}</div>
   </div>

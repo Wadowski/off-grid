@@ -33,6 +33,10 @@ Every `Dialog` fades and scales in and out with the `slow` token: the panel scal
 
 Closing is deferred in JavaScript, not in CSS. The native dialog closes at once, so focus returns and the page is released immediately. `Dialog` calls `onClose` after the exit has played, or after the `slow` duration plus a margin if `transitionend` never fires, and calls it once. Reduced motion and browsers without the exit transition call `onClose` at once. Decision and trade-offs: [ADR 0047](adr/0047-deferred-dialog-close-for-exit-motion.md).
 
+## Route transitions
+
+Page changes use the View Transitions API through React Router's `viewTransition` option. Sibling pages (settings sub-pages and calendar views) fade with `base`. Drill-down pages (opening a folder or file, the breadcrumb and back links up) slide with `slow`: forward slides in from the right and back slides in from the left, with a 2rem travel and the `enter` and `exit` easings. Only `.og-shell-main` animates. The header and sidebar stay still, and top-level sidebar navigation is instant. Browser back and forward restore scroll without a slide. Under reduced motion, the global block caps every view transition duration at `instant`. Decision: [ADR 0048](adr/0048-route-transitions-with-view-transitions-api.md).
+
 ## What does not animate
 
 - Layout properties that cause reflow in lists and tables (for example the width or height of a table row).

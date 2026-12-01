@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { IconTile, MaterialIcon, Text } from "@offgrid/ui";
-import { Link } from "react-router-dom";
+import { RouteMotionLink } from "../../../../route-transitions/route-motion-link/route-motion-link.js";
 import { linkRowIcon, linkRowStyle, linkTextStyle, settingsIconColors } from "./styles.js";
 import type { SettingsLinkRowProps } from "./types.js";
 
 export const SettingsLinkRow = ({ link, isFirst }: SettingsLinkRowProps) => (
-  <Link to={link.path} style={linkRowStyle(isFirst)}>
+  <RouteMotionLink motion="fade" to={link.path} style={linkRowStyle(isFirst)}>
     <span style={{ display: "flex", alignItems: "center", gap: "0.75rem", minWidth: 0 }}>
       <IconTile size="2rem" {...settingsIconColors(link.tone)}>
         <MaterialIcon name={link.iconName} size="19px" color="currentColor" />
@@ -18,5 +18,5 @@ export const SettingsLinkRow = ({ link, isFirst }: SettingsLinkRowProps) => (
       </span>
     </span>
     <MaterialIcon name="chevron_right" size="19px" color={linkRowIcon.chevron} />
-  </Link>
+  </RouteMotionLink>
 );

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { cssVar, MaterialIcon, Text } from "@offgrid/ui";
-import { Link } from "react-router-dom";
+import { RouteMotionLink } from "../../../../../../route-transitions/route-motion-link/route-motion-link.js";
 import { toFolderPath } from "../../../../../../files/to-folder-path.js";
 import {
   breadcrumbItemStyle,
@@ -31,9 +31,14 @@ export const BreadcrumbItem = ({ driveId, crumb, index, isCurrent }: BreadcrumbI
           style={breadcrumbTextStyle}
         />
       ) : (
-        <Link to={path} className="og-focusable" style={breadcrumbLinkStyle}>
+        <RouteMotionLink
+          motion="slide-back"
+          to={path}
+          className="og-focusable"
+          style={breadcrumbLinkStyle}
+        >
           <Text variant="link" value={crumb.name} style={breadcrumbTextStyle} />
-        </Link>
+        </RouteMotionLink>
       )}
     </li>
   );
