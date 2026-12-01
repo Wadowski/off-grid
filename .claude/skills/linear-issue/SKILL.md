@@ -52,6 +52,10 @@ Launch a `general-purpose` Agent. Prompt: "Read `<repo>/.claude/skills/linear-is
 
 Run [pre-pr-verify](../pre-pr-verify/SKILL.md) on the worktree branch. It needs the Agent tool, so it runs here. Keep its `review-summary`. Do not push until it passes.
 
+### 4a. Docker cleanup - main session
+
+Run [Docker cleanup](#docker-cleanup) once verification is done, before the PR is opened. The e2e runs leave stopped containers, unused volumes and build cache behind, and the root disk fills up fast.
+
 ### 5. Open the PR - main session
 
 No subagent: the work is a few commands.
@@ -88,4 +92,20 @@ Act only on an explicit **"merge"** in chat.
    - For each one, `get_issue` with `includeRelations: true`. An issue is unblocked when it has no "blocked by" relation to an issue that is neither Done nor Canceled.
    - `save_issue` each unblocked issue to the team's Todo state. Skip issues that are already in Todo or further along.
    - Keep the list of issues moved, and the Backlog issues left with their open blockers, for the report.
-6. Tell the user: PR merged, issue Done, what was removed, with links; the issues moved to Todo; and the Backlog issues still blocked, with the blocker for each.
+6. Run [Docker cleanup](#docker-cleanup) again, so the merged branch's stack and images do not stay on disk.
+7. Tell the user: PR merged, issue Done, what was removed, with links; the issues moved to Todo; the Backlog issues still blocked, with the blocker for each; and the Docker space freed.
+
+## Docker cleanup
+
+Used by steps 4a and 7.6. The user approved this cleanup for the whole machine, so it runs without asking. It only removes things nothing is using: running containers and volumes attached to them are kept.
+
+1. Stop this issue's e2e stack if it is still up: `pnpm e2e:stack:down`.
+2. Run these in the main checkout, one at a time, each with a 120 s timeout. If one times out, run it in the background and wait for the notification before the next one:
+   - `docker container prune -f` (stopped containers)
+   - `docker volume prune -a -f` (volumes no container uses)
+   - `docker image prune -a -f` (images no container uses)
+   - `docker builder prune -a -f` (build cache)
+   - `docker network prune -f`
+3. Report the before and after numbers from `docker system df` and `df -h /`. If a command fails, say so and continue with the rest.
+
+Do not remove running containers, volumes in use, or anything outside Docker.

@@ -117,10 +117,17 @@ A release is a `vX.Y.Z` tag on a commit of `main`. The release workflow in `.git
 
 1. Make sure `main` is green and contains the change to release.
 2. Change `MINIMUM_UPDATE_FROM` only when installations older than the new version cannot update through it, for example after a migration that cannot be skipped. The file holds one semver line and starts at `0.0.0`.
-3. Tag the commit and push the tag:
+3. Tag the commit with a signed tag and push the tag. A GPG key or an SSH signing key is accepted. With GPG:
 
    ```bash
    git tag -s v1.2.3 -m "OffGrid 1.2.3"
+   git push origin v1.2.3
+   ```
+
+   With an SSH key (`gpg.format=ssh`):
+
+   ```bash
+   git -c gpg.format=ssh -c user.signingkey=~/.ssh/id_ed25519.pub tag -s v1.2.3 -m "OffGrid 1.2.3"
    git push origin v1.2.3
    ```
 
