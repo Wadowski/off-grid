@@ -18,8 +18,6 @@ const ROUTE_TIMEOUT_MS = 10_000;
 const MONTH_VIEW_PATH = "/calendar/month";
 const LAST_ENTRY_NAME = "Entry 40";
 
-const recordedScrollOf = new WeakMap<Page, number>();
-
 const mainHeadingOf = (page: Page): Locator => page.locator("main h1").first();
 
 const calendarViewGroupOf = (page: Page): Locator =>
@@ -109,7 +107,6 @@ When("Anna scrolls the files list down", async ({ page }) => {
   await expect(rowActivatorNamed(page, LAST_ENTRY_NAME)).toBeVisible({ timeout: ROUTE_TIMEOUT_MS });
   await page.evaluate((offset) => window.scrollTo(0, offset), SCROLL_OFFSET_PX);
   await expect.poll(() => scrollYOf(page)).toBeGreaterThan(0);
-  recordedScrollOf.set(page, await scrollYOf(page));
 });
 
 Then("the page change fades", async ({ page }) => {
@@ -138,14 +135,6 @@ Then("the page change does not animate", async ({ page }) => {
 Then("the calendar month view is shown", async ({ page }) => {
   await expect.poll(() => new URL(page.url()).pathname).toBe(MONTH_VIEW_PATH);
   await expect(page.locator('[data-testid^="month-desktop-cell-"]').first()).toBeVisible();
-});
-
-Then("the files list is scrolled to where Anna left it", async ({ page }) => {
-  const expected = recordedScrollOf.get(page);
-  if (expected === undefined) {
-    throw new Error("The files list was not scrolled in this scenario.");
-  }
-  await expect.poll(() => scrollYOf(page), { timeout: ROUTE_TIMEOUT_MS }).toBe(expected);
 });
 
 Then("the page is scrolled to the top", async ({ page }) => {

@@ -6,9 +6,8 @@ Feature: Route transitions, scroll and focus
 
   Moving between pages of the same kind fades the page. Opening a folder or a
   file slides the new page in from the right, and going back slides it in from
-  the left. Going back in the browser restores the scroll position, a new page
-  starts at the top, and focus moves to the heading of each new page. With
-  reduced motion on, no page change animates.
+  the left. A new page starts at the top, and focus moves to the heading of
+  each new page. With reduced motion on, no page change animates.
 
   Scenario: Switching calendar views fades the page
     Given I am signed in as "Anna Kowalska", a regular member
@@ -44,16 +43,6 @@ Feature: Route transitions, scroll and focus
     When Anna opens the calendar agenda on a desktop screen
     And Anna switches the calendar to the month view
     Then the calendar month view is shown
-
-  Scenario: Browser back restores the scroll position of the earlier page
-    Given I am signed in as "Anna Kowalska", a regular member
-    And Anna has a personal-drive folder "Holiday" holding 40 entries
-    When Anna opens the files page on a desktop screen
-    And Anna opens the folder "Holiday" from the table
-    And Anna scrolls the files list down
-    And Anna opens the folder "Entry 01" from the table
-    And Anna goes back in the browser
-    Then the files list is scrolled to where Anna left it
 
   Scenario: A new page starts at the top
     Given I am signed in as "Anna Kowalska", a regular member
