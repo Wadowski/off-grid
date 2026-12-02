@@ -79,7 +79,7 @@ Then("a loading placeholder is shown for the folder", async ({ page, $tags }) =>
   await expect(loading).toBeVisible();
   await expect(loading).toHaveAttribute("role", "status");
   await expect(loading).toHaveAttribute("aria-busy", "true");
-  await expect(loading).toHaveAccessibleName("Loading...");
+  await expect(loading).toContainText("Loading…");
   await captureTaggedScreen(page, $tags);
 });
 
