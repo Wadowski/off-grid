@@ -7,9 +7,6 @@ import type { CSSProperties } from "react";
 export const guestsSkeletonRowsStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[2],
-  listStyle: "none",
-  margin: 0,
-  padding: 0,
 };
 
 export const guestsSkeletonRowStyle: CSSProperties = {
