@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useEffect, useRef, type SyntheticEvent } from "react";
-import { readExitDurationMs } from "./read-exit-duration-ms.js";
-import { scheduleDeferredClose } from "./schedule-deferred-close.js";
+import { readExitDurationMs } from "../exit-motion/read-exit-duration-ms.js";
+import { scheduleDeferredClose } from "../exit-motion/schedule-deferred-close.js";
 
 export const useDeferredClose = (onClose: () => void) => {
   const cancelPendingRef = useRef<() => void>(() => undefined);
