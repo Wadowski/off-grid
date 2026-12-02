@@ -388,7 +388,6 @@ export const en = {
     confirmSignOutOthers: "Yes, sign out other devices",
     cancel: "Cancel",
     devicesEmpty: "No other devices are signed in.",
-    devicesLoading: "Loading devices…",
     devicesFailed: "Your devices could not be loaded.",
     recoveryHeading: "Generate a new recovery code",
     recoveryBody:
