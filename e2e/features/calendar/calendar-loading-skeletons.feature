@@ -15,15 +15,15 @@ Feature: Loading skeletons on the calendar screens
     And I have a personal calendar named "Work" with the color "blue"
     And the event "Standup" is in "Work" from 2026-11-18 09:00 to 09:30 in UTC
     And the calendar views load slowly
-    When I open the agenda view for 2026-11-18 at a phone width of 375 pixels
+    When I open the agenda view for 2026-11-18 on a phone
     Then the agenda view shows a loading skeleton
     When the calendar views finish loading
     Then I see the event "Standup" in the agenda for 2026-11-18
 
-  Scenario Outline: A slow <view> view at a <width> width shows a loading skeleton
+  Scenario Outline: A slow <view> view on a <width> shows a loading skeleton
     Given I am a user with a family named "The Smiths"
     And the calendar views load slowly
-    When I open the <view> calendar view for 2026-11-18 at a <width> width
+    When I open the <view> view for 2026-11-18 on a <width>
     Then the <view> view shows a loading skeleton
 
     Examples:
@@ -37,7 +37,7 @@ Feature: Loading skeletons on the calendar screens
   Scenario: The view tabs stay usable while the agenda loads
     Given I am a user with a family named "The Smiths"
     And the calendar views load slowly
-    When I open the agenda view for 2026-11-18 at a phone width of 375 pixels
+    When I open the agenda view for 2026-11-18 on a phone
     Then the agenda view shows a loading skeleton
     And I see the view tabs
     When I choose the week view in the view tabs
@@ -46,7 +46,7 @@ Feature: Loading skeletons on the calendar screens
   Scenario: The date navigator stays usable while the events load
     Given I am a user with a family named "The Smiths"
     And the calendar views load slowly
-    When I open the week view for 2026-11-18 at a phone width of 375 pixels
+    When I open the week view for 2026-11-18 on a phone
     Then the week view shows a loading skeleton
     When I choose the next period in the date navigator
     Then the week view shows a loading skeleton
@@ -54,23 +54,23 @@ Feature: Loading skeletons on the calendar screens
   Scenario: The New event action stays usable while the events load
     Given I am a user with a family named "The Smiths"
     And the calendar views load slowly
-    When I open the agenda view for 2026-11-18 at a phone width of 375 pixels
+    When I open the agenda view for 2026-11-18 on a phone
     Then the agenda view shows a loading skeleton
-    When I choose New Event in the calendar footer while the page loads
-    Then I see the new event modal at phone width
+    When I choose New Event
+    Then I see the new event modal on a phone
 
   @a11y
   Scenario: The loading state of the calendar views has no serious accessibility violations
     Given I am a user with a family named "The Smiths"
     And the calendar views load slowly
-    When I open the week view for 2026-11-18 at a phone width of 375 pixels
+    When I open the week view for 2026-11-18 on a phone
     Then the week view shows a loading skeleton
     And the page has no serious accessibility violations in the light theme
 
   Scenario: The week grid keeps its size when the events arrive
     Given I am a user with a family named "The Smiths"
     And the calendar views load slowly
-    When I open the week view for 2026-11-18 at a phone width of 375 pixels
+    When I open the week view for 2026-11-18 on a phone
     Then the week view shows a loading skeleton
     When I record the height of the calendar area
     And the calendar views finish loading
@@ -81,7 +81,7 @@ Feature: Loading skeletons on the calendar screens
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"
     And the calendar list loads slowly
-    When I open the calendars list at a phone width of 375 pixels
+    When I open the calendars list on a phone
     Then the calendars list shows a loading skeleton
     When the calendar list finishes loading
     Then I see the calendars list with "Work"
@@ -89,7 +89,7 @@ Feature: Loading skeletons on the calendar screens
   Scenario: The calendars heading and New calendar action stay usable while the list loads
     Given I am a user with a family named "The Smiths"
     And the calendar list loads slowly
-    When I open the calendars list at a phone width of 375 pixels
+    When I open the calendars list on a phone
     Then the calendars list shows a loading skeleton
     And I see the New calendar action
 
@@ -129,11 +129,14 @@ Feature: Loading skeletons on the calendar screens
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"
     And I have a timed event named "Standup" on the calendar "Work"
+    And Ben joins the family "The Smiths" as a guest
+    And Ben is invited as a guest to a timed event named "Standup" on the calendar "Work"
     And the event guests load slowly
     When I open the event "Standup" from the agenda on a desktop
     Then the guests section shows a loading skeleton
     When the event guests finish loading
     Then the guests section has no loading skeleton
+    And I see the guests section listing Ben
 
   Scenario: The guest candidates in the new event form show a skeleton while they load
     Given I am a user with a family named "The Smiths"

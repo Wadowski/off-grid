@@ -14,6 +14,7 @@ const SCREEN_TAG = "@screen:";
 const PHONE_VIEWPORT = { width: 375, height: 812 };
 const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
 
+const CALENDARS_PATH = "/calendar/calendars";
 const VIEWS_ROUTE = "**/api/calendar/views/**";
 const CALENDARS_ROUTE = /\/api\/calendars$/;
 const EVENT_ROUTE = "**/api/events/*";
@@ -103,23 +104,36 @@ Given("the guest candidates load slowly", async ({ page }) => {
   await holdGetUntilReleased(page, "candidates", MEMBERS_ROUTE);
 });
 
+const viewportOf = (width: string) => (width === "phone" ? PHONE_VIEWPORT : DESKTOP_VIEWPORT);
+
 When(
-  "I open the {word} calendar view for {word} at a {word} width",
+  "I open the {word} view for {word} on a {word}",
   async ({ page }, view: string, date: string, width: string) => {
-    await openCalendarPath(
-      page,
-      pathFor(view, date),
-      width === "phone" ? PHONE_VIEWPORT : DESKTOP_VIEWPORT,
-    );
+    await openCalendarPath(page, pathFor(view, date), viewportOf(width));
   },
 );
+
+When("I open the calendars list on a phone", async ({ page }) => {
+  await openCalendarPath(page, CALENDARS_PATH, PHONE_VIEWPORT);
+});
 
 When("I choose the next period in the date navigator", async ({ page }) => {
   await page.getByRole("button", { name: "Next", exact: true }).click();
 });
 
-When("I choose New Event in the calendar footer while the page loads", async ({ page }) => {
+When("I choose New Event", async ({ page }) => {
   await page.getByRole("button", { name: "New Event", exact: true }).click();
+});
+
+Then("I see the new event modal on a phone", async ({ page }) => {
+  const modal = page.getByTestId("new-event-modal");
+  await expect(modal).toBeVisible();
+  await expect
+    .poll(async () => (await modal.boundingBox())?.width ?? 0)
+    .toBeGreaterThanOrEqual(PHONE_VIEWPORT.width - 1);
+  expect(await page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")).toBe(
+    true,
+  );
 });
 
 When("I record the height of the calendar area", async ({ page }) => {
