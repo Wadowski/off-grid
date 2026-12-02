@@ -13,6 +13,7 @@ export type FloatingPanelProps = {
   readonly placement: FloatingPanelPlacement;
   readonly shape?: FloatingPanelShape;
   readonly tone?: FloatingPanelTone;
+  readonly open?: boolean;
   readonly labelledBy: string;
   readonly onEscape?: () => void;
   readonly testId?: string;

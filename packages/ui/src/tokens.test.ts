@@ -218,6 +218,36 @@ describe("tokens", () => {
     expect(tokensStylesheet).toContain("transition-timing-function: var(--og-motion-ease-enter)");
   });
 
+  it("fades and scales menus in and out from the side they open on, with the base motion token", () => {
+    expect(tokensStylesheet).toContain(
+      ".og-menu-panel { opacity: 0; transform: scale(0.96); transition: opacity var(--og-motion-duration-base) var(--og-motion-ease-exit), transform var(--og-motion-duration-base) var(--og-motion-ease-exit), overlay var(--og-motion-duration-base) allow-discrete, display var(--og-motion-duration-base) allow-discrete; }",
+    );
+    expect(tokensStylesheet).toContain(
+      ".og-menu-panel:popover-open { opacity: 1; transform: scale(1); transition-timing-function: var(--og-motion-ease-enter); }",
+    );
+    expect(tokensStylesheet).toContain(
+      "@starting-style { .og-menu-panel:popover-open { opacity: 0; transform: scale(0.96); } }",
+    );
+    expect(tokensStylesheet).toContain(
+      '.og-menu-panel[data-placement="below"] { transform-origin: top right; }',
+    );
+    expect(tokensStylesheet).toContain(
+      '.og-menu-panel[data-placement="above"] { transform-origin: bottom right; }',
+    );
+  });
+
+  it("enters floating panels with the base motion token and exits them with the exit easing", () => {
+    expect(tokensStylesheet).toContain(
+      ".og-floating-panel { transition: opacity var(--og-motion-duration-base) var(--og-motion-ease-exit), transform var(--og-motion-duration-base) var(--og-motion-ease-exit); }",
+    );
+    expect(tokensStylesheet).toContain(
+      '.og-floating-panel[data-state="open"] { animation: og-floating-panel-in var(--og-motion-duration-base) var(--og-motion-ease-enter); }',
+    );
+    expect(tokensStylesheet).toContain(
+      '.og-floating-panel[data-state="closed"] { opacity: 0; transform: scale(0.96); }',
+    );
+  });
+
   it("fades the backdrop of open dialogs in light, dark-by-preference and dark-by-attribute", () => {
     expect(tokensStylesheet).toContain(
       ".og-dialog-glossy[open]::backdrop { background: color-mix(in srgb, var(--og-color-fg) 15%, transparent); backdrop-filter: blur(4px); }",
