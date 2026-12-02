@@ -4,8 +4,9 @@
 import { ApiError } from "@offgrid/api-client";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  createFolder,
   getFile,
   listDriveChildren,
   listDrives,
@@ -16,6 +17,7 @@ import type { Drive } from "../../files/types.js";
 import { FilesLayout } from "../../layouts/files-layout/files-layout.js";
 import { UploadQueueProvider } from "../../uploads/index.js";
 import { FilesPage } from "./files-page.js";
+import { FilesIndexRedirect } from "./components/files-index-redirect/files-index-redirect.js";
 
 vi.mock("../../files/files-api.js", () => ({
   getFile: vi.fn(),
@@ -23,6 +25,7 @@ vi.mock("../../files/files-api.js", () => ({
   listDriveChildren: vi.fn(),
   listFileChildren: vi.fn(),
   uploadFile: vi.fn(),
+  createFolder: vi.fn(),
 }));
 
 const DRIVE_ID = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
@@ -83,7 +86,7 @@ const renderAt = (path: string) =>
       <UploadQueueProvider>
         <Routes>
           <Route path="/files" element={<FilesLayout />}>
-            <Route index element={<FilesPage />} />
+            <Route index element={<FilesIndexRedirect />} />
             <Route path=":driveId/folder/:folderId?" element={<FilesPage />} />
           </Route>
         </Routes>
@@ -92,6 +95,17 @@ const renderAt = (path: string) =>
   );
 
 describe("FilesPage", () => {
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+      this.querySelector<HTMLElement>("input, button, [tabindex]")?.focus();
+    };
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    };
+  });
+
   beforeEach(() => {
     vi.mocked(listDrives).mockResolvedValue([DRIVE]);
     vi.mocked(getFile).mockResolvedValue({
@@ -107,13 +121,25 @@ describe("FilesPage", () => {
     vi.clearAllMocks();
   });
 
-  it("shows the Files heading on the index without loading data", () => {
+  it("opens the personal drive from the index without a folder id", async () => {
     renderAt("/files");
 
-    expect(screen.getByTestId("files-page")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Files" })).toBeInTheDocument();
-    expect(listDriveChildren).not.toHaveBeenCalled();
-    expect(listFileChildren).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(screen.getByTestId("files-breadcrumbs")).toHaveTextContent("Personal"),
+    );
+    await waitFor(() => expect(listDriveChildren).toHaveBeenCalled());
+  });
+
+  it("enables Upload once the personal drive opens from the index", async () => {
+    const restore = withPhoneWidth(false);
+    try {
+      renderAt("/files");
+
+      await waitFor(() => expect(screen.getByTestId("files-upload-button")).toBeEnabled());
+      expect(screen.getByTestId("files-new-folder-button")).toBeEnabled();
+    } finally {
+      restore();
+    }
   });
 
   it("shows the drive name as the heading on a wide screen once the folder is loaded", async () => {
@@ -157,8 +183,8 @@ describe("FilesPage", () => {
       renderAt("/files");
 
       expect(await screen.findByTestId("files-top-bar-drive-name")).toHaveTextContent("Personal");
-      expect(screen.getByTestId("files-top-bar-upload")).toBeDisabled();
-      expect(screen.getByTestId("files-top-bar-new-folder")).toBeDisabled();
+      await waitFor(() => expect(screen.getByTestId("files-top-bar-upload")).toBeEnabled());
+      expect(screen.getByTestId("files-top-bar-new-folder")).toBeEnabled();
       expect(screen.queryByTestId("files-drives-link")).not.toBeInTheDocument();
     } finally {
       restore();
@@ -180,7 +206,7 @@ describe("FilesPage", () => {
   it("shows the loading text while the folder is requested", () => {
     renderAt(FOLDER_PATH);
 
-    expect(screen.getByText("Loading...")).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading..." })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Folder path" })).toHaveAttribute(
       "aria-busy",
       "true",
@@ -208,7 +234,7 @@ describe("FilesPage", () => {
     } as never);
     renderAt(FOLDER_PATH);
 
-    expect(await screen.findByTestId("files-empty")).toHaveTextContent("This folder is empty.");
+    expect(await screen.findByTestId("files-empty")).toHaveTextContent("This folder is empty");
   });
 
   it("shows a back control on a phone inside a folder that goes to the drive root", async () => {
@@ -264,6 +290,18 @@ describe("FilesPage", () => {
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong. Try again."),
     );
+  });
+
+  it("reloads the folder details when Try again is pressed after they failed", async () => {
+    vi.mocked(getFile)
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValue({ file: FOLDER, breadcrumbs: ANCESTOR_BREADCRUMBS } as never);
+    renderAt(FOLDER_PATH);
+
+    fireEvent.click(await screen.findByTestId("files-retry"));
+
+    expect(await screen.findByRole("navigation", { name: "Folder path" })).toBeInTheDocument();
+    expect(getFile).toHaveBeenCalledTimes(2);
   });
 
   it("marks the selected file row and clears the selection when another folder is opened", async () => {
@@ -393,6 +431,89 @@ describe("FilesPage", () => {
 
     await waitFor(() => expect(listFileChildren).toHaveBeenCalledTimes(2));
     expect(screen.getByRole("table", { name: "Folder contents" })).toBeInTheDocument();
+  });
+
+  it("creates a folder in the open folder from the dialog and refreshes the folder quietly", async () => {
+    vi.mocked(createFolder).mockResolvedValue({
+      id: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+    } as never);
+    renderAt(FOLDER_PATH);
+    await screen.findByRole("table", { name: "Folder contents" });
+
+    fireEvent.click(screen.getByTestId("files-new-folder-button"));
+    fireEvent.change(screen.getByTestId("new-folder-name"), { target: { value: "Beach" } });
+    fireEvent.click(screen.getByTestId("new-folder-submit"));
+
+    await waitFor(() =>
+      expect(createFolder).toHaveBeenCalledWith(DRIVE_ID, { parentId: FOLDER_ID, name: "Beach" }),
+    );
+    await waitFor(() => expect(listFileChildren).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByTestId("new-folder-dialog")).not.toBeInTheDocument());
+  });
+
+  it("creates a folder at the drive root with a null parent", async () => {
+    vi.mocked(createFolder).mockResolvedValue({
+      id: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+    } as never);
+    renderAt(`/files/${DRIVE_ID}/folder`);
+    await screen.findByRole("table", { name: "Folder contents" });
+
+    fireEvent.click(screen.getByTestId("files-new-folder-button"));
+    fireEvent.change(screen.getByTestId("new-folder-name"), { target: { value: "Holiday" } });
+    fireEvent.click(screen.getByTestId("new-folder-submit"));
+
+    await waitFor(() =>
+      expect(createFolder).toHaveBeenCalledWith(DRIVE_ID, { parentId: null, name: "Holiday" }),
+    );
+  });
+});
+
+describe("FilesPage drop target", () => {
+  beforeEach(() => {
+    vi.mocked(listDrives).mockResolvedValue([DRIVE]);
+    vi.mocked(getFile).mockResolvedValue({
+      file: FOLDER,
+      breadcrumbs: ANCESTOR_BREADCRUMBS,
+    } as never);
+    vi.mocked(listFileChildren).mockResolvedValue(CHILDREN_PAGE as never);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("shows the drop overlay for files dragged over the open folder", async () => {
+    renderAt(FOLDER_PATH);
+
+    await screen.findByText("Summer");
+    fireEvent.dragEnter(screen.getByTestId("files-page"), {
+      dataTransfer: {
+        types: ["Files"],
+        items: [],
+        files: [new File(["a"], "a.txt")],
+        dropEffect: "none",
+      },
+    });
+
+    expect(screen.getByTestId("files-drop-overlay")).toBeInTheDocument();
+  });
+
+  it("uploads files dropped on the page into the open folder", async () => {
+    renderAt(FOLDER_PATH);
+
+    await screen.findByText("Summer");
+    const file = new File(["a"], "a.txt");
+    const transfer = {
+      types: ["Files"],
+      items: [{ kind: "file", getAsFile: () => file }],
+      files: [file],
+      dropEffect: "none",
+    };
+    fireEvent.dragEnter(screen.getByTestId("files-page"), { dataTransfer: transfer });
+    fireEvent.drop(screen.getByTestId("files-page"), { dataTransfer: transfer });
+
+    await waitFor(() => expect(uploadFile).toHaveBeenCalledTimes(1));
   });
 });
 

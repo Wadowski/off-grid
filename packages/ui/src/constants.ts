@@ -1,9 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { cssVar } from "./css-var.js";
 import type { FileKind } from "./files/types.js";
-import type { FileTableColumn } from "./file-table/types.js";
+import type {
+  FileTableColumn,
+  FileTableLabelTextId,
+  FileTableVariant,
+} from "./file-table/types.js";
 import type { FileTypeIconSize } from "./file-type-icon/types.js";
+import type { SkeletonVariant, SkeletonVariantDefaults } from "./skeleton/types.js";
 import type { TextVariant } from "./text/types.js";
 
 export const TEXT_VARIANT_ELEMENTS: Record<TextVariant, "h1" | "h2" | "p" | "span"> = {
@@ -17,6 +23,13 @@ export const TEXT_VARIANT_ELEMENTS: Record<TextVariant, "h1" | "h2" | "p" | "spa
   link: "span",
   error: "p",
   caption: "span",
+};
+
+export const SKELETON_VARIANT_DEFAULTS: Record<SkeletonVariant, SkeletonVariantDefaults> = {
+  line: { width: "100%", height: cssVar("space-3"), radius: cssVar("radius-sm") },
+  block: { width: "100%", height: "4rem", radius: cssVar("radius-sm") },
+  circle: { width: cssVar("space-5"), height: cssVar("space-5"), radius: cssVar("radius-full") },
+  avatar: { width: cssVar("space-10"), height: cssVar("space-10"), radius: cssVar("radius-full") },
 };
 
 export const FILE_SIZE_UNITS = ["B", "KB", "MB", "GB"] as const;
@@ -81,7 +94,28 @@ export const FILE_TABLE_COLUMNS: readonly FileTableColumn[] = [
   { key: "type", textId: "files.table.type", align: "start", width: "9rem" },
 ];
 
-export const FILE_TABLE_ACTIONS_WIDTH = "3rem";
+const FILE_TRASH_TABLE_COLUMNS: readonly FileTableColumn[] = [
+  { key: "name", textId: "files.table.name", align: "start", width: "auto" },
+  { key: "modified", textId: "files.table.deleted", align: "start", width: "7rem" },
+  { key: "size", textId: "files.table.size", align: "end", width: "5rem" },
+];
+
+export const FILE_TABLE_COLUMNS_BY_VARIANT: Readonly<
+  Record<FileTableVariant, readonly FileTableColumn[]>
+> = {
+  files: FILE_TABLE_COLUMNS,
+  trash: FILE_TRASH_TABLE_COLUMNS,
+};
+
+export const FILE_TABLE_LABEL_TEXT_IDS: Readonly<Record<FileTableVariant, FileTableLabelTextId>> = {
+  files: "files.list.label",
+  trash: "files.trash.tableLabel",
+};
+
+export const FILE_TABLE_ACTIONS_WIDTH_BY_VARIANT: Readonly<Record<FileTableVariant, string>> = {
+  files: "3rem",
+  trash: "16rem",
+};
 
 export const FLOATING_PANEL_Z_INDEX = 20;
 

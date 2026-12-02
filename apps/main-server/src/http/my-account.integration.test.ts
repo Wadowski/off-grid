@@ -35,6 +35,9 @@ const BEN = {
   password: "quiet mountain harbor bridge",
 };
 const tokenSchema = z.object({ accessToken: z.string() });
+const FIREFOX_LINUX = "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0";
+const CHROME_ANDROID =
+  "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36";
 
 const sha256Hex = (value: string): string => createHash("sha256").update(value).digest("hex");
 
@@ -102,10 +105,12 @@ describe("my account on the real stack", { timeout: 120_000 }, () => {
   const signIn = async (
     account: { email: string; password: string },
     deviceLabel?: string,
+    userAgent?: string,
   ): Promise<string> => {
     const response = await app.inject({
       method: "POST",
       url: "/api/auth/sign-in",
+      headers: userAgent === undefined ? undefined : { "user-agent": userAgent },
       payload: { ...account, deviceLabel },
     });
     if (response.statusCode !== 200) {
@@ -235,6 +240,43 @@ describe("my account on the real stack", { timeout: 120_000 }, () => {
     expect(sessions.filter((session) => session.current)).toEqual([
       expect.objectContaining({ deviceLabel: "laptop" }),
     ]);
+  });
+
+  it("names a new session after its browser and system when no label is sent", async () => {
+    const token = await signIn(ANNA, undefined, FIREFOX_LINUX);
+
+    expect(await currentSessionOf(token)).toMatchObject({ deviceLabel: "Firefox on Linux" });
+  });
+
+  it("keeps an explicit device label over the User-Agent", async () => {
+    const token = await signIn(ANNA, "laptop", FIREFOX_LINUX);
+
+    expect(await currentSessionOf(token)).toMatchObject({ deviceLabel: "laptop" });
+  });
+
+  it("leaves the device label empty when the User-Agent is not recognised", async () => {
+    const token = await signIn(ANNA, undefined, "curl/8.7.1");
+
+    expect(await currentSessionOf(token)).toMatchObject({ deviceLabel: null });
+  });
+
+  it("names the session created by registration after its browser and system", async () => {
+    const registered = await app.inject({
+      method: "POST",
+      url: "/api/auth/register",
+      headers: { "user-agent": CHROME_ANDROID },
+      payload: BEN,
+    });
+    expect(registered.statusCode).toBe(201);
+
+    const rows = await admin.query<{ device_label: string | null }>(
+      `SELECT s.device_label FROM identity.session s
+         JOIN identity.user_account u ON u.user_id = s.user_id
+        WHERE u.email = $1`,
+      [BEN.email],
+    );
+
+    expect(rows.rows).toEqual([{ device_label: "Chrome on Android" }]);
   });
 
   it("ends one of my other sessions", async () => {

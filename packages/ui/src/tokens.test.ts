@@ -113,4 +113,99 @@ describe("tokens", () => {
       `outline: ${cssVar("focus-ring-width")} solid ${cssVar("color-accent")};`,
     );
   });
+
+  it("defines four motion durations and three motion easings", () => {
+    expect(tokens.motion.duration).toEqual({
+      instant: "75ms",
+      fast: "150ms",
+      base: "200ms",
+      slow: "300ms",
+    });
+    expect(tokens.motion.ease).toEqual({
+      standard: "ease-in-out",
+      enter: "cubic-bezier(0, 0, 0.2, 1)",
+      exit: "cubic-bezier(0.4, 0, 1, 1)",
+    });
+  });
+
+  it("declares motion tokens as CSS variables in the shared :root block", () => {
+    const sharedRootBlock = tokensStylesheet.slice(
+      0,
+      tokensStylesheet.indexOf("@media (prefers-color-scheme: dark)"),
+    );
+
+    expect(sharedRootBlock).toContain("--og-motion-duration-instant: 75ms;");
+    expect(sharedRootBlock).toContain("--og-motion-duration-fast: 150ms;");
+    expect(sharedRootBlock).toContain("--og-motion-duration-base: 200ms;");
+    expect(sharedRootBlock).toContain("--og-motion-duration-slow: 300ms;");
+    expect(sharedRootBlock).toContain("--og-motion-ease-standard: ease-in-out;");
+    expect(sharedRootBlock).toContain("--og-motion-ease-enter: cubic-bezier(0, 0, 0.2, 1);");
+    expect(sharedRootBlock).toContain("--og-motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);");
+  });
+
+  it("collapses every motion duration and caps transitions and loops under reduced motion", () => {
+    expect(tokensStylesheet).toContain(
+      "@media (prefers-reduced-motion: reduce) { :root { --og-motion-duration-instant: 0.01ms; --og-motion-duration-fast: 0.01ms; --og-motion-duration-base: 0.01ms; --og-motion-duration-slow: 0.01ms; }",
+    );
+    expect(tokensStylesheet).toContain(
+      "*, *::before, *::after { animation-duration: var(--og-motion-duration-instant) !important; transition-duration: var(--og-motion-duration-instant) !important; animation-iteration-count: 1 !important; scroll-behavior: auto; }",
+    );
+    expect(tokensStylesheet.split("@media (prefers-reduced-motion: reduce)")).toHaveLength(2);
+  });
+
+  it("drives the switch, progress fill and skeleton pulse from motion tokens", () => {
+    expect(tokensStylesheet).toContain(
+      "transition: background-color var(--og-motion-duration-fast) var(--og-motion-ease-standard);",
+    );
+    expect(tokensStylesheet).toContain(
+      "transition: transform var(--og-motion-duration-fast) var(--og-motion-ease-standard);",
+    );
+    expect(tokensStylesheet).toContain(
+      ".og-progress-fill { transition: width var(--og-motion-duration-fast) var(--og-motion-ease-standard); }",
+    );
+    expect(tokensStylesheet).toContain(
+      ".og-pulse { animation: og-pulse var(--og-motion-duration-slow) var(--og-motion-ease-standard) infinite; }",
+    );
+    expect(tokensStylesheet).not.toContain("--og-motion-duration-pulse");
+  });
+
+  it("keeps literal durations out of transition and animation declarations", () => {
+    const motionDeclarations = tokensStylesheet.match(/(?:transition|animation)[^;{}]*/g) ?? [];
+    const literalDurations = motionDeclarations.filter((declaration) =>
+      /\b\d*\.?\d+m?s\b/.test(declaration),
+    );
+
+    expect(literalDurations).toEqual([]);
+  });
+
+  it("animates dialogs in and out with the slow motion token, behind a feature query", () => {
+    expect(tokensStylesheet).toContain("@supports (transition-behavior: allow-discrete)");
+    expect(tokensStylesheet).toContain(
+      "@starting-style { dialog[open] { opacity: 0; transform: scale(0.96); } }",
+    );
+    expect(tokensStylesheet).toContain(
+      "transition: opacity var(--og-motion-duration-slow) var(--og-motion-ease-exit)",
+    );
+    expect(tokensStylesheet).toContain("display var(--og-motion-duration-slow) allow-discrete");
+    expect(tokensStylesheet).toContain("transition-timing-function: var(--og-motion-ease-enter)");
+  });
+
+  it("fades the backdrop of open dialogs in light, dark-by-preference and dark-by-attribute", () => {
+    expect(tokensStylesheet).toContain(
+      ".og-dialog-glossy[open]::backdrop { background: color-mix(in srgb, var(--og-color-fg) 15%, transparent); backdrop-filter: blur(4px); }",
+    );
+    expect(tokensStylesheet).toContain(
+      `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .og-dialog-glossy[open]::backdrop`,
+    );
+    expect(tokensStylesheet).toContain(
+      `:root[data-theme="dark"] .og-dialog-glossy[open]::backdrop`,
+    );
+    expect(tokensStylesheet).toContain("@keyframes og-dialog-backdrop-in");
+  });
+});
+
+describe("page column size", () => {
+  it("sets the shared content column to 40rem", () => {
+    expect(tokens.size.pageColumn).toBe("40rem");
+  });
 });

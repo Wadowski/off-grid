@@ -58,6 +58,7 @@ const contentsWith = (
   refresh: vi.fn(async () => undefined),
   refreshQuietly: vi.fn(async () => undefined),
   removeItem: vi.fn(),
+  replaceItem: vi.fn(),
   ...overrides,
 });
 
@@ -71,13 +72,17 @@ const renderContents = (
   render(
     <MemoryRouter>
       <FolderContents
+        drives={[]}
+        folderId={null}
         driveId={DRIVE_ID}
         contents={contents}
         phone={phone}
         view={view}
         selectedId={selectedId}
         onSelect={onSelect}
+        onEntryLeft={vi.fn()}
         onEntryTrashed={vi.fn()}
+        onEntryRenamed={vi.fn()}
       />
     </MemoryRouter>,
   );
@@ -110,8 +115,29 @@ describe("FolderContents", () => {
   it("shows the empty text when the folder has no entries", () => {
     renderContents(false, contentsWith({ items: [] }));
 
-    expect(screen.getByTestId("files-empty")).toHaveTextContent("This folder is empty.");
+    expect(screen.getByTestId("files-empty")).toHaveTextContent("This folder is empty");
     expect(screen.queryByTestId("files-table")).not.toBeInTheDocument();
+  });
+
+  it("shows the loading placeholder while the entries load", () => {
+    renderContents(false, contentsWith({ status: "loading", items: [] }));
+
+    expect(screen.getByTestId("files-folder-loading")).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByTestId("files-empty")).not.toBeInTheDocument();
+  });
+
+  it("offers to try again when the entries cannot load, and reloads them", () => {
+    const contents = contentsWith({
+      status: "failed",
+      errorTextId: "files.errors.failed",
+      items: [],
+    });
+    renderContents(false, contents);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong. Try again.");
+    fireEvent.click(screen.getByTestId("files-retry"));
+
+    expect(contents.refresh).toHaveBeenCalledTimes(1);
   });
 
   it("shows each entry as a card in grid view", () => {
@@ -133,13 +159,17 @@ describe("FolderContents", () => {
     rerender(
       <MemoryRouter>
         <FolderContents
+          drives={[]}
+          folderId={null}
           driveId={DRIVE_ID}
           contents={contentsWith({ items: [FILE_ENTRY] })}
           phone={false}
           view="grid"
           selectedId={FILE_ENTRY.id}
           onSelect={vi.fn()}
+          onEntryLeft={vi.fn()}
           onEntryTrashed={vi.fn()}
+          onEntryRenamed={vi.fn()}
         />
       </MemoryRouter>,
     );
@@ -184,13 +214,17 @@ describe("FolderContents", () => {
     render(
       <MemoryRouter>
         <FolderContents
+          drives={[]}
+          folderId={null}
           driveId={DRIVE_ID}
           contents={contentsWith({ removeItem })}
           phone={false}
           view="list"
           selectedId={null}
           onSelect={vi.fn()}
+          onEntryLeft={vi.fn()}
           onEntryTrashed={onEntryTrashed}
+          onEntryRenamed={vi.fn()}
         />
       </MemoryRouter>,
     );
@@ -219,13 +253,17 @@ describe("FolderContents", () => {
     rerender(
       <MemoryRouter>
         <FolderContents
+          drives={[]}
+          folderId={null}
           driveId={DRIVE_ID}
           contents={contents}
           phone
           view="list"
           selectedId={null}
           onSelect={vi.fn()}
+          onEntryLeft={vi.fn()}
           onEntryTrashed={vi.fn()}
+          onEntryRenamed={vi.fn()}
         />
       </MemoryRouter>,
     );
@@ -251,5 +289,34 @@ describe("FolderContents", () => {
 
     expect(trash).not.toHaveBeenCalled();
     expect(screen.queryByTestId("delete-entry-dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens the rename dialog for the entry chosen from its actions menu", () => {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    render(
+      <MemoryRouter>
+        <FolderContents
+          driveId={DRIVE_ID}
+          folderId={null}
+          contents={contentsWith()}
+          phone={false}
+          view="list"
+          selectedId={null}
+          onSelect={vi.fn()}
+          drives={[]}
+          onEntryLeft={vi.fn()}
+          onEntryTrashed={vi.fn()}
+          onEntryRenamed={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+
+    const row = screen.getByRole("button", { name: "Actions for Trip.pdf" }).closest("tr");
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Trip.pdf" }));
+    fireEvent.click(within(row as HTMLElement).getByTestId("file-action-rename"));
+
+    expect(screen.getByTestId("rename-entry-name")).toHaveValue("Trip.pdf");
   });
 });

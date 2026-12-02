@@ -3,7 +3,8 @@
 
 import { FloatingPanel } from "@offgrid/ui";
 import { useRef, useState } from "react";
-import { useIsNarrow } from "../../../../media/use-is-narrow.js";
+import { PHONE_CHROME_MEDIA_QUERY } from "../../../../constants.js";
+import { useMediaQuery } from "../../../../media/use-media-query.js";
 import { UploadQueueList } from "../../../../uploads/components/upload-queue-list/upload-queue-list.js";
 import { UploadQueueLiveRegion } from "../../../../uploads/components/upload-queue-live-region/upload-queue-live-region.js";
 import { isActiveUploadItem, useUploadQueueContext } from "../../../../uploads/index.js";
@@ -16,12 +17,12 @@ const PANEL_LIST_ID = "upload-queue-panel-list";
 
 export const UploadQueuePanel = () => {
   const queue = useUploadQueueContext();
-  const isNarrow = useIsNarrow();
+  const isTabBarShown = useMediaQuery(PHONE_CHROME_MEDIA_QUERY);
   const newestId = queue.items.at(-1)?.id ?? null;
   const [choice, setChoice] = useState<ExpandChoice | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const choiceKey = newestId ?? "";
-  const expanded = choice?.key === choiceKey ? choice.expanded : !isNarrow;
+  const expanded = choice?.key === choiceKey ? choice.expanded : !isTabBarShown;
   const setExpanded = (next: boolean) => setChoice({ key: choiceKey, expanded: next });
   const activeCount = queue.items.filter(isActiveUploadItem).length;
 
@@ -30,9 +31,9 @@ export const UploadQueuePanel = () => {
     toggleRef.current?.focus();
   };
 
-  const placement = isNarrow ? "sheet" : "corner";
+  const placement = isTabBarShown ? "sheet" : "corner";
   const shape = expanded ? "card" : "pill";
-  const tone = isNarrow && !expanded ? "inverse" : "surface";
+  const tone = isTabBarShown && !expanded ? "inverse" : "surface";
 
   return (
     <>
@@ -54,7 +55,7 @@ export const UploadQueuePanel = () => {
             summary={toPanelSummary(queue.items)}
             activeCount={activeCount}
             expanded={expanded}
-            sheet={isNarrow}
+            sheet={isTabBarShown}
             controlsId={PANEL_LIST_ID}
             isIdle={queue.isIdle}
             toggleRef={toggleRef}
@@ -68,6 +69,9 @@ export const UploadQueuePanel = () => {
                 testIdPrefix="upload-queue-panel"
                 isIdle={queue.isIdle}
                 onClearFinished={queue.clearFinished}
+                canRetry={queue.isRetryable}
+                onRetry={queue.retry}
+                onDismiss={queue.dismiss}
               />
             </div>
           ) : null}

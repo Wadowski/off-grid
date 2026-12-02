@@ -21,19 +21,11 @@ const pathOf = (page: Page): string => new URL(page.url()).pathname;
 
 const modal = (page: Page) => page.getByTestId("new-event-modal");
 
-const shownTimeZone = (page: Page): Promise<string> =>
-  modal(page)
-    .getByText("Time zone", { exact: true })
-    .locator("xpath=following-sibling::*[1]")
-    .innerText();
-
-const todayIsoIn = (timeZone: string): string =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
+const localTodayIso = (): string => {
+  const now = new Date();
+  const pad = (value: number): string => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
 
 const openFromSidebar = async (page: Page): Promise<void> => {
   await page.setViewportSize(DESKTOP_VIEWPORT);
@@ -47,7 +39,7 @@ const fillTimes = async (
   page: Page,
   times: { startTime: string; endTime: string },
 ): Promise<void> => {
-  const today = todayIsoIn(await shownTimeZone(page));
+  const today = localTodayIso();
   await page.getByLabel("Start date", { exact: true }).fill(today);
   await page.getByLabel("Start time", { exact: true }).fill(times.startTime);
   await page.getByLabel("End date", { exact: true }).fill(today);
@@ -73,12 +65,26 @@ When("I open the new event modal from the calendar footer on a phone", async ({ 
 
 Then("I see the new event modal at phone width", async ({ page }) => {
   await expect(modal(page)).toBeVisible();
-  const box = await modal(page).boundingBox();
-  expect(box?.width ?? 0).toBeGreaterThanOrEqual(PHONE_WIDTH_PX - 1);
+  await expect
+    .poll(async () => (await modal(page).boundingBox())?.width ?? 0)
+    .toBeGreaterThanOrEqual(PHONE_WIDTH_PX - 1);
   expect(await page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")).toBe(
     true,
   );
 });
+
+Then(
+  "the calendar picker in the new event modal shows {string} at phone width",
+  async ({ page }, calendarName: string) => {
+    const picker = modal(page).getByRole("combobox", { name: "Calendar", exact: true });
+    await expect(picker).toBeVisible();
+    await expect(picker.locator("option:checked")).toHaveText(calendarName);
+    const box = await picker.boundingBox();
+    expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(PHONE_WIDTH_PX);
+    await captureScreen(page, "new event calendar picker", FEATURE);
+  },
+);
 
 When("I type {string} as the event title", async ({ page }, title: string) => {
   await page.getByLabel("Title", { exact: true }).fill(title);

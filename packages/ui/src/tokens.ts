@@ -68,6 +68,7 @@ export const tokens = {
     popoverGutter: "1.5rem",
     detailsPanel: "22.5rem",
     fileTableMin: "36rem",
+    pageColumn: "40rem",
   },
   radius: { sm: "0.25rem", md: "0.5rem", lg: "0.75rem", full: "9999px" },
   elevation: {
@@ -78,4 +79,12 @@ export const tokens = {
   },
   focusRing: { width: "3px", offset: "2px" },
   selectedRow: { barWidth: "3px" },
+  motion: {
+    duration: { instant: "75ms", fast: "150ms", base: "200ms", slow: "300ms" },
+    ease: {
+      standard: "ease-in-out",
+      enter: "cubic-bezier(0, 0, 0.2, 1)",
+      exit: "cubic-bezier(0.4, 0, 1, 1)",
+    },
+  },
 } as const;

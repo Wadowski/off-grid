@@ -12,6 +12,7 @@ await i18n.init({
   resources: {
     en: {
       translation: {
+        skeleton: { loading: "Loading…" },
         files: {
           kind: {
             folder: "Folder",
@@ -28,8 +29,15 @@ await i18n.init({
           itemCount_other: "{{count}} items",
           date: { today: "Today {{time}}", yesterday: "Yesterday" },
           list: { label: "Folder contents" },
+          trash: { tableLabel: "Trashed items" },
           entryActions: { columnHeader: "Actions", open: "Open", delete: "Delete" },
-          table: { name: "Name", modified: "Modified", size: "Size", type: "Type" },
+          table: {
+            name: "Name",
+            modified: "Modified",
+            deleted: "Deleted",
+            size: "Size",
+            type: "Type",
+          },
         },
       },
     },

@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { useEffect } from "react";
 import { driveSchema } from "@offgrid/contracts";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useOutletContext } from "react-router-dom";
+import { UploadQueueProvider } from "../../uploads/index.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NARROW_MEDIA_QUERY } from "../../constants.js";
+import { NARROW_MEDIA_QUERY, PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import { getFile, listDrives } from "../../files/files-api.js";
 import type { FileListItem } from "../../files/types.js";
 import { FilesLayout } from "./files-layout.js";
@@ -14,6 +16,7 @@ import type { FilesOutletContext } from "./types.js";
 vi.mock("../../files/files-api.js", () => ({
   listDrives: vi.fn(),
   getFile: vi.fn(),
+  listFileVersions: vi.fn(async () => []),
 }));
 
 const PERSONAL = driveSchema.parse({
@@ -43,12 +46,14 @@ const withNarrowScreen = (isNarrow: boolean) => {
 const renderAt = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="files" element={<FilesLayout />}>
-          <Route index element={<p>Files index content</p>} />
-          <Route path=":driveId/*" element={<p>Drive content</p>} />
-        </Route>
-      </Routes>
+      <UploadQueueProvider>
+        <Routes>
+          <Route path="files" element={<FilesLayout />}>
+            <Route index element={<p>Files index content</p>} />
+            <Route path=":driveId/*" element={<p>Drive content</p>} />
+          </Route>
+        </Routes>
+      </UploadQueueProvider>
     </MemoryRouter>,
   );
 
@@ -86,11 +91,13 @@ const SelectionRow = () => {
 const renderSelectable = () =>
   render(
     <MemoryRouter initialEntries={[FOLDER_PATH]}>
-      <Routes>
-        <Route path="files" element={<FilesLayout />}>
-          <Route path=":driveId/folder/:folderId" element={<SelectionRow />} />
-        </Route>
-      </Routes>
+      <UploadQueueProvider>
+        <Routes>
+          <Route path="files" element={<FilesLayout />}>
+            <Route path=":driveId/folder/:folderId" element={<SelectionRow />} />
+          </Route>
+        </Routes>
+      </UploadQueueProvider>
     </MemoryRouter>,
   );
 
@@ -199,5 +206,113 @@ describe("FilesLayout", () => {
 
     expect(screen.queryByTestId("file-details-panel")).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByTestId("selection-row")).toHaveFocus());
+  });
+});
+
+const onFilesDroppedSpy = vi.fn();
+
+const DropTargetRegistrar = () => {
+  const { onDropTargetChange } = useOutletContext<FilesOutletContext>();
+  useEffect(() => {
+    onDropTargetChange({ folderName: "Photos", onFilesDropped: onFilesDroppedSpy });
+    return () => onDropTargetChange(null);
+  }, [onDropTargetChange]);
+  return <p>Registered content</p>;
+};
+
+const renderWithDropTarget = (path: string) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <UploadQueueProvider>
+        <Routes>
+          <Route path="files" element={<FilesLayout />}>
+            <Route index element={<DropTargetRegistrar />} />
+          </Route>
+        </Routes>
+      </UploadQueueProvider>
+    </MemoryRouter>,
+  );
+
+const withMediaQueryMatching = (query: string) => {
+  const original = window.matchMedia;
+  window.matchMedia = (candidate: string) => ({
+    ...original(candidate),
+    matches: candidate === query,
+  });
+  return () => {
+    window.matchMedia = original;
+  };
+};
+
+const filesDragTransfer = () => {
+  const file = new File(["a"], "a.txt");
+  return {
+    types: ["Files"],
+    items: [{ kind: "file", getAsFile: () => file }],
+    files: [file],
+    dropEffect: "none",
+  };
+};
+
+describe("FilesLayout drop zone", () => {
+  beforeEach(() => {
+    vi.mocked(listDrives).mockResolvedValue([PERSONAL, FAMILY]);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("wraps the folder contents and the drive switcher in the drop zone", async () => {
+    renderAt("/files");
+
+    const zone = screen.getByTestId("files-drop-zone");
+    expect(zone).toContainElement(screen.getByText("Files index content"));
+    expect(zone).toContainElement(await screen.findByTestId("drive-switcher"));
+  });
+
+  it("shows the overlay over the whole layout once a drop target is registered", async () => {
+    renderWithDropTarget("/files");
+
+    const sidebar = await screen.findByTestId("drive-switcher");
+    fireEvent.dragEnter(sidebar, { dataTransfer: filesDragTransfer() });
+
+    expect(screen.getByTestId("files-drop-overlay")).toBeInTheDocument();
+    expect(screen.getByTestId("files-drop-zone")).toContainElement(
+      screen.getByTestId("files-drop-overlay"),
+    );
+  });
+
+  it("uploads files dropped anywhere in the layout to the registered target", async () => {
+    renderWithDropTarget("/files");
+
+    const sidebar = await screen.findByTestId("drive-switcher");
+    fireEvent.dragEnter(sidebar, { dataTransfer: filesDragTransfer() });
+    fireEvent.drop(sidebar, { dataTransfer: filesDragTransfer() });
+
+    expect(onFilesDroppedSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no overlay when no drop target is registered", () => {
+    renderAt("/files");
+
+    fireEvent.dragEnter(screen.getByTestId("files-drop-zone"), {
+      dataTransfer: filesDragTransfer(),
+    });
+
+    expect(screen.queryByTestId("files-drop-overlay")).not.toBeInTheDocument();
+  });
+
+  it("renders no drop zone on a phone", () => {
+    const restore = withMediaQueryMatching(PHONE_CHROME_MEDIA_QUERY);
+    try {
+      renderWithDropTarget("/files");
+
+      expect(screen.queryByTestId("files-drop-zone")).not.toBeInTheDocument();
+      expect(screen.getByText("Registered content")).toBeInTheDocument();
+    } finally {
+      restore();
+    }
   });
 });

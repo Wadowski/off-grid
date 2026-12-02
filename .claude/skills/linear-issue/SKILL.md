@@ -56,6 +56,10 @@ Run [pre-pr-verify](../pre-pr-verify/SKILL.md) on the worktree branch. It needs 
 
 Run [Docker cleanup](#docker-cleanup) once verification is done, before the PR is opened. The UI screen captures and image builds leave stopped containers, unused volumes and build cache behind, and the root disk fills up fast.
 
+### 4a. Docker cleanup - main session
+
+Run [Docker cleanup](#docker-cleanup) once verification is done, before the PR is opened. The e2e runs leave stopped containers, unused volumes and build cache behind, and the root disk fills up fast.
+
 ### 5. Open the PR - main session
 
 No subagent: the work is a few commands.

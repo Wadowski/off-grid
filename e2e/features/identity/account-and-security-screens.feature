@@ -39,6 +39,11 @@ Feature: Account and security screens
     When I choose "Sign out of all other devices" and confirm
     Then only this device stays signed in
 
+  Scenario: A new device is named after its browser and system
+    Given I sign in from a Firefox browser on Linux
+    When I open the devices in Settings
+    Then I see "Firefox on Linux" for this device
+
   @ui
   Scenario: New recovery code
     Given I am signed in
@@ -50,3 +55,15 @@ Feature: Account and security screens
     Given I am signed in
     When I choose "Sign out" in Settings
     Then I am taken to the sign-in page
+
+  @ui
+  Scenario: Settings pages share one centered column on desktop
+    Given I am signed in
+    When I open each settings page on a laptop
+    Then every opened page shows one centered column of the shared width
+
+  @ui
+  Scenario: Settings pages do not scroll sideways on a phone
+    Given I am signed in
+    When I open each settings page on a phone
+    Then no opened page scrolls sideways

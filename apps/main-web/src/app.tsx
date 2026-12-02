@@ -27,10 +27,12 @@ import { CalendarViewsPage } from "./pages/calendar-views-page/calendar-views-pa
 import { CalendarLayout } from "./layouts/calendar-layout/calendar-layout.js";
 import { FilesLayout } from "./layouts/files-layout/files-layout.js";
 import { FilesPage } from "./pages/files-page/files-page.js";
+import { FilesTrashPage } from "./pages/files-trash-page/files-trash-page.js";
 import { FileDetailsPage } from "./pages/file-details-page/file-details-page.js";
 import { FilesDrivesPage } from "./pages/files-drives-page/files-drives-page.js";
 import { NotificationsPage } from "./pages/notifications-page/notifications-page.js";
 import { DriveRootRedirect } from "./pages/files-page/components/drive-root-redirect/drive-root-redirect.js";
+import { FilesIndexRedirect } from "./pages/files-page/components/files-index-redirect/files-index-redirect.js";
 import { CreateCalendarPage } from "./pages/create-calendar-page/create-calendar-page.js";
 import { EditCalendarPage } from "./pages/edit-calendar-page/edit-calendar-page.js";
 import { NewCalendarEventPage } from "./pages/new-calendar-event-page/new-calendar-event-page.js";
@@ -81,9 +83,10 @@ export const App = () => {
                   <Route path={EVENT_DETAILS_ROUTE} element={<CalendarEventDetailsPage />} />
                 </Route>
                 <Route path="files" element={<FilesLayout />}>
-                  <Route index element={<FilesPage />} />
+                  <Route index element={<FilesIndexRedirect />} />
                   <Route path="drives" element={<FilesDrivesPage />} />
                   <Route path=":driveId" element={<DriveRootRedirect />} />
+                  <Route path=":driveId/trash" element={<FilesTrashPage />} />
                   <Route path=":driveId/folder/:folderId?" element={<FilesPage />} />
                   <Route path=":driveId/file/:fileId" element={<FileDetailsPage />} />
                 </Route>

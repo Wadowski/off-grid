@@ -5,7 +5,8 @@ import { Text } from "@offgrid/ui";
 import { useState } from "react";
 import { Link, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { removeCalendar, updateCalendar } from "../../calendars/calendar-api.js";
-import { narrowCardPageStyle } from "../families-page/styles.js";
+import { PageColumn } from "../../layouts/page-column/page-column.js";
+import { centeredFamiliesPageStyle } from "../families-page/styles.js";
 import {
   toCalendarErrorTextId,
   type CalendarErrorTextId,
@@ -33,17 +34,21 @@ export const EditCalendarPage = () => {
 
   if (calendars.listStatus === "loading") {
     return (
-      <div style={calendarStateStyle} role="status">
-        <Text variant="body" textId="calendar.calendars.loading" />
-      </div>
+      <PageColumn>
+        <div style={calendarStateStyle} role="status">
+          <Text variant="body" textId="calendar.calendars.loading" />
+        </div>
+      </PageColumn>
     );
   }
 
   if (calendars.listStatus === "failed") {
     return (
-      <div style={calendarStateStyle} role="alert">
-        <Text variant="error" textId="calendar.calendars.loadFailed" />
-      </div>
+      <PageColumn>
+        <div style={calendarStateStyle} role="alert">
+          <Text variant="error" textId="calendar.calendars.loadFailed" />
+        </div>
+      </PageColumn>
     );
   }
 
@@ -56,12 +61,12 @@ export const EditCalendarPage = () => {
 
   if (calendar === undefined) {
     return (
-      <div style={narrowCardPageStyle}>
+      <PageColumn>
         <div style={calendarStateStyle} role="alert">
           <Text variant="error" textId="calendar.errors.notFound" />
           {backLink}
         </div>
-      </div>
+      </PageColumn>
     );
   }
 
@@ -99,33 +104,35 @@ export const EditCalendarPage = () => {
       : families.find((family) => family.id === calendar.familyId)?.name;
 
   return (
-    <div style={narrowCardPageStyle}>
-      <AccountIntro
-        icon="calendar_today"
-        pillTextId="calendar.heading"
-        headingTextId="calendar.calendars.editHeading"
-      />
-      <CalendarForm
-        mode="edit"
-        ownerFamilyName={ownerFamilyName}
-        initialValues={{ name: calendar.name, color: calendar.color }}
-        status={saveStatus}
-        errorTextId={saveErrorTextId}
-        submitTextId="calendar.actions.save"
-        onSubmit={saveCalendar}
-        footer={
-          <>
-            {backLink}
-            {!calendar.isDefault && (
-              <DeleteCalendarPanel
-                deleting={deleting}
-                errorTextId={deleteErrorTextId}
-                onConfirm={deleteCalendar}
-              />
-            )}
-          </>
-        }
-      />
-    </div>
+    <PageColumn>
+      <div style={centeredFamiliesPageStyle}>
+        <AccountIntro
+          icon="calendar_today"
+          pillTextId="calendar.heading"
+          headingTextId="calendar.calendars.editHeading"
+        />
+        <CalendarForm
+          mode="edit"
+          ownerFamilyName={ownerFamilyName}
+          initialValues={{ name: calendar.name, color: calendar.color }}
+          status={saveStatus}
+          errorTextId={saveErrorTextId}
+          submitTextId="calendar.actions.save"
+          onSubmit={saveCalendar}
+          footer={
+            <>
+              {backLink}
+              {!calendar.isDefault && (
+                <DeleteCalendarPanel
+                  deleting={deleting}
+                  errorTextId={deleteErrorTextId}
+                  onConfirm={deleteCalendar}
+                />
+              )}
+            </>
+          }
+        />
+      </div>
+    </PageColumn>
   );
 };

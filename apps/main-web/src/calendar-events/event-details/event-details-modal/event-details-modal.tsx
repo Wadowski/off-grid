@@ -37,7 +37,6 @@ export const EventDetailsModal = ({
     <Dialog
       dialogRef={dialogRef}
       style={eventDialogStyle(false)}
-      backdrop="glossy"
       labelledBy="event-details-heading"
       onClose={onClose}
       dismissOnBackdropClick

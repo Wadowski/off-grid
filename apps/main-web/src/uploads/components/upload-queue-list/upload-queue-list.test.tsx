@@ -14,6 +14,7 @@ const itemNamed = (name: string, status: UploadItem["status"]): UploadItem => ({
   sizeBytes: 1,
   driveId: "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d" as UploadItem["driveId"],
   folderId: null,
+  fileId: null,
   status,
   percent: status === "done" ? 100 : 0,
   errorTextId: null,
@@ -28,6 +29,9 @@ describe("UploadQueueList", () => {
         testIdPrefix="upload-queue-panel"
         isIdle={false}
         onClearFinished={vi.fn()}
+        canRetry={() => true}
+        onRetry={vi.fn()}
+        onDismiss={vi.fn()}
       />,
     );
 
@@ -42,6 +46,9 @@ describe("UploadQueueList", () => {
         testIdPrefix="upload-queue-panel"
         isIdle={false}
         onClearFinished={vi.fn()}
+        canRetry={() => true}
+        onRetry={vi.fn()}
+        onDismiss={vi.fn()}
       />,
     );
     expect(screen.queryByTestId("upload-queue-panel-clear")).toBeNull();
@@ -52,6 +59,9 @@ describe("UploadQueueList", () => {
         testIdPrefix="upload-queue-panel"
         isIdle
         onClearFinished={vi.fn()}
+        canRetry={() => true}
+        onRetry={vi.fn()}
+        onDismiss={vi.fn()}
       />,
     );
     expect(screen.getByTestId("upload-queue-panel-clear")).toHaveTextContent("Clear finished");
@@ -65,11 +75,35 @@ describe("UploadQueueList", () => {
         testIdPrefix="upload-queue-panel"
         isIdle
         onClearFinished={onClearFinished}
+        canRetry={() => true}
+        onRetry={vi.fn()}
+        onDismiss={vi.fn()}
       />,
     );
 
     fireEvent.click(screen.getByTestId("upload-queue-panel-clear"));
 
     expect(onClearFinished).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes the dismissed row id to onDismiss", () => {
+    const onDismiss = vi.fn();
+    render(
+      <UploadQueueList
+        items={[
+          { ...itemNamed("a.txt", "queued"), status: "failed", errorTextId: "files.errors.failed" },
+        ]}
+        testIdPrefix="upload-queue-panel"
+        isIdle
+        onClearFinished={vi.fn()}
+        canRetry={() => false}
+        onRetry={vi.fn()}
+        onDismiss={onDismiss}
+      />,
+    );
+
+    screen.getByRole("button", { name: "Dismiss a.txt" }).click();
+
+    expect(onDismiss).toHaveBeenCalledWith("a.txt");
   });
 });

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useRef, useState } from "react";
-import { getFileContent } from "./files-api.js";
-import { saveBlobAsFile } from "../downloads/save-blob-as-file.js";
+import { getContentTicketUrl } from "./files-api.js";
+import { startNativeDownload } from "../downloads/start-native-download.js";
 import { toFilesErrorTextId } from "./to-files-error-text-id.js";
 import type {
   FileDownload,
@@ -25,7 +25,10 @@ export const useFileDownload = (file: RegularFileEntry): FileDownload => {
     setStatus("downloading");
     setErrorTextId(null);
     try {
-      saveBlobAsFile(await getFileContent(file.id, { disposition: "attachment" }), file.name);
+      startNativeDownload(
+        await getContentTicketUrl(file.id, { disposition: "attachment" }),
+        file.name,
+      );
       setStatus("idle");
     } catch (error) {
       setErrorTextId(toFilesErrorTextId(error));

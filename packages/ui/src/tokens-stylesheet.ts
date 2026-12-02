@@ -11,9 +11,9 @@ export const tokensStylesheet = [
   `:root { ${sharedDeclarations} ${lightColors} }`,
   `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${darkColors} } }`,
   `:root[data-theme="dark"] { ${darkColors} }`,
+  `@media (prefers-reduced-motion: reduce) { :root { --og-motion-duration-instant: 0.01ms; --og-motion-duration-fast: 0.01ms; --og-motion-duration-base: 0.01ms; --og-motion-duration-slow: 0.01ms; } *, *::before, *::after { animation-duration: var(--og-motion-duration-instant) !important; transition-duration: var(--og-motion-duration-instant) !important; animation-iteration-count: 1 !important; scroll-behavior: auto; } }`,
   `@keyframes og-pulse { 50% { opacity: 0.35; } }`,
-  `.og-pulse { animation: og-pulse 1.5s ease-in-out infinite; }`,
-  `@media (prefers-reduced-motion: reduce) { .og-pulse { animation: none; } }`,
+  `.og-pulse { animation: og-pulse var(--og-motion-duration-slow) var(--og-motion-ease-standard) infinite; }`,
   `.og-focusable:focus-visible { outline: var(--og-focus-ring-width) solid var(--og-color-accent); outline-offset: var(--og-focus-ring-offset); }`,
   `.og-text-field-shell { position: relative; }`,
   `.og-text-field-shell .og-input { width: 100%; min-width: 0; padding: var(--og-space-2) var(--og-space-8); border: none; border-radius: var(--og-radius-md); background: var(--og-color-surface-low); box-shadow: inset 0 0 0 1px var(--og-color-outline); color: var(--og-color-fg); outline: none; font-family: var(--og-font-family-base); font-size: var(--og-font-size-body-md); line-height: var(--og-line-height-body-md); letter-spacing: var(--og-letter-spacing-body-md); }`,
@@ -30,18 +30,25 @@ export const tokensStylesheet = [
   `.og-text-field-leading { left: var(--og-space-8); pointer-events: none; }`,
   `.og-text-field-trailing { right: var(--og-space-2); }`,
   `.og-text-field-invalid .og-input { box-shadow: 0 0 0 1px var(--og-color-danger); }`,
-  `.og-switch { appearance: none; position: relative; flex-shrink: 0; width: 2.25rem; height: 1.25rem; margin: 0; border-radius: 9999px; background: color-mix(in srgb, var(--og-color-muted) 35%, transparent); cursor: pointer; transition: background-color 150ms ease-in-out; }`,
-  `.og-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 1rem; height: 1rem; border-radius: 9999px; background: var(--og-color-surface); box-shadow: var(--og-elevation-1); transition: transform 150ms ease-in-out; }`,
+  `.og-switch { appearance: none; position: relative; flex-shrink: 0; width: 2.25rem; height: 1.25rem; margin: 0; border-radius: 9999px; background: color-mix(in srgb, var(--og-color-muted) 35%, transparent); cursor: pointer; transition: background-color var(--og-motion-duration-fast) var(--og-motion-ease-standard); }`,
+  `.og-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 1rem; height: 1rem; border-radius: 9999px; background: var(--og-color-surface); box-shadow: var(--og-elevation-1); transition: transform var(--og-motion-duration-fast) var(--og-motion-ease-standard); }`,
   `.og-switch:checked { background: var(--og-color-accent); }`,
   `.og-switch:checked::after { transform: translateX(1rem); }`,
-  `.og-progress-fill { transition: width 150ms ease-in-out; }`,
-  `@media (prefers-reduced-motion: reduce) { .og-progress-fill { transition: none; } }`,
+  `.og-progress-fill { transition: width var(--og-motion-duration-fast) var(--og-motion-ease-standard); }`,
   `.og-dialog-glossy { color-scheme: light; }`,
   `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .og-dialog-glossy { color-scheme: dark; } }`,
   `:root[data-theme="dark"] .og-dialog-glossy { color-scheme: dark; }`,
-  `.og-dialog-glossy::backdrop { background: color-mix(in srgb, var(--og-color-fg) 15%, transparent); backdrop-filter: blur(4px); }`,
-  `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .og-dialog-glossy::backdrop { background: color-mix(in srgb, var(--og-color-bg) 65%, transparent); backdrop-filter: blur(12px); } }`,
-  `:root[data-theme="dark"] .og-dialog-glossy::backdrop { background: color-mix(in srgb, var(--og-color-bg) 65%, transparent); backdrop-filter: blur(12px); }`,
+  `.og-dialog-glossy[open]::backdrop { background: color-mix(in srgb, var(--og-color-fg) 15%, transparent); backdrop-filter: blur(4px); }`,
+  `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .og-dialog-glossy[open]::backdrop { background: color-mix(in srgb, var(--og-color-bg) 65%, transparent); backdrop-filter: blur(12px); } }`,
+  `:root[data-theme="dark"] .og-dialog-glossy[open]::backdrop { background: color-mix(in srgb, var(--og-color-bg) 65%, transparent); backdrop-filter: blur(12px); }`,
+  `@supports (transition-behavior: allow-discrete) {
+  dialog { opacity: 0; transform: scale(0.96); transition: opacity var(--og-motion-duration-slow) var(--og-motion-ease-exit), transform var(--og-motion-duration-slow) var(--og-motion-ease-exit), overlay var(--og-motion-duration-slow) allow-discrete, display var(--og-motion-duration-slow) allow-discrete; }
+  dialog[open] { opacity: 1; transform: scale(1); transition-timing-function: var(--og-motion-ease-enter); }
+  @starting-style { dialog[open] { opacity: 0; transform: scale(0.96); } }
+  dialog::backdrop { background: transparent; backdrop-filter: blur(0px); transition: background-color var(--og-motion-duration-slow) var(--og-motion-ease-exit), backdrop-filter var(--og-motion-duration-slow) var(--og-motion-ease-exit); }
+  dialog[open]::backdrop { background: color-mix(in srgb, var(--og-color-fg) 15%, transparent); animation: og-dialog-backdrop-in var(--og-motion-duration-slow) var(--og-motion-ease-enter); }
+  @keyframes og-dialog-backdrop-in { from { background-color: transparent; backdrop-filter: blur(0px); } }
+}`,
   `@media (max-width: 639px) {
   .og-text-field-shell { position: relative; display: flex; align-items: center; gap: var(--og-space-7); padding: var(--og-space-8) var(--og-space-3); border-radius: var(--og-radius-lg); background: var(--og-color-surface-2); box-shadow: var(--og-elevation-1), inset 0 0 0 1px var(--og-color-outline); }
   .og-text-field-shell:focus-within { background: var(--og-color-surface); box-shadow: var(--og-elevation-focus); }

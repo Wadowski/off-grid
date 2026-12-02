@@ -18,7 +18,9 @@ export const FileGrid = ({
   onLoadMore,
   selectedId,
   onSelect,
+  onRename,
   onDelete,
+  onMove,
 }: FileGridProps) => {
   const navigate = useNavigate();
   const { folders, files } = splitFoldersAndFiles(items);
@@ -41,7 +43,9 @@ export const FileGrid = ({
             items={folders}
             selectedId={selectedId}
             onActivate={activate}
+            onRename={onRename}
             onDelete={onDelete}
+            onMove={onMove}
           />
         ) : null}
         {files.length > 0 ? (
@@ -51,7 +55,9 @@ export const FileGrid = ({
             items={files}
             selectedId={selectedId}
             onActivate={activate}
+            onRename={onRename}
             onDelete={onDelete}
+            onMove={onMove}
           />
         ) : null}
       </div>

@@ -23,7 +23,6 @@ import { AgendaList } from "./components/agenda-list/agenda-list.js";
 import { CalendarMultiSelect } from "./components/calendar-multi-select/calendar-multi-select.js";
 import { DateNavigator } from "./components/date-navigator/date-navigator.js";
 import { DayTimeline } from "./components/day-timeline/day-timeline.js";
-import { timelineFillSectionStyle } from "./components/day-timeline/styles.js";
 import { MonthGrid } from "./components/month-grid/month-grid.js";
 import { MonthGridDesktop } from "./components/month-grid-desktop/month-grid-desktop.js";
 import { DESKTOP_WEEK_SIZE, PHONE_WEEK_SIZE } from "./components/week-grid/constants.js";
@@ -33,6 +32,7 @@ import { WeekStrip } from "./components/week-strip/week-strip.js";
 import {
   calendarViewsBleedStyle,
   calendarViewsDayCommandStyle,
+  calendarViewsFillSectionStyle,
   calendarViewsFilterStyle,
   calendarViewsFooterButtonStyle,
   calendarViewsFooterStyle,
@@ -83,11 +83,15 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
 
   const bleedStyle = view === "week" || view === "day" ? calendarViewsBleedStyle(phone) : undefined;
   const desktopDay = view === "day" && !narrow;
+  const desktopWeek = view === "week" && !narrow;
   const viewTabs = <ViewTabs value={view} onChange={goToView} />;
 
   return (
     <EventOpenContext.Provider value={openEvent}>
-      <section className={PAGE_CLASS} style={calendarViewsPageStyle(phone, desktopDay)}>
+      <section
+        className={PAGE_CLASS}
+        style={calendarViewsPageStyle(phone, desktopDay, desktopWeek)}
+      >
         <header style={calendarViewsHeaderStyle}>
           <div style={calendarViewsTitleStyle}>
             <Text variant="heading" textId="calendar.heading" />
@@ -163,7 +167,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
             />
           ))}
         {view === "week" && status === "ready" && (
-          <div style={bleedStyle}>
+          <div style={desktopWeek ? calendarViewsFillSectionStyle : bleedStyle}>
             <WeekGrid
               days={visibleDays}
               selectedDate={date}
@@ -175,7 +179,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
           </div>
         )}
         {view === "day" && status === "ready" && (
-          <div style={desktopDay ? timelineFillSectionStyle : bleedStyle}>
+          <div style={desktopDay ? calendarViewsFillSectionStyle : bleedStyle}>
             <DayTimeline events={selectedEvents} date={date} timeZone={timeZone} now={new Date()} />
           </div>
         )}

@@ -49,6 +49,7 @@ import { timestampSchema } from "./timestamp-schema.js";
 import { userIdSchema } from "./user-id-schema.js";
 import { driveSchema } from "./drive-schema.js";
 import { driveListSchema } from "./drive-list-schema.js";
+import { uploadLimitSchema } from "./upload-limit-schema.js";
 import { fileSchema } from "./file-schema.js";
 import { fileListSchema } from "./file-list-schema.js";
 import { fileListItemSchema } from "./file-list-item-schema.js";
@@ -56,6 +57,8 @@ import { fileDetailsSchema } from "./file-details-schema.js";
 import { breadcrumbSchema } from "./breadcrumb-schema.js";
 import { fileVersionSchema } from "./file-version-schema.js";
 import { fileVersionListSchema } from "./file-version-list-schema.js";
+import { contentTicketSchema } from "./content-ticket-schema.js";
+import { contentTicketRequestSchema } from "./content-ticket-request-schema.js";
 import { createFolderRequestSchema } from "./create-folder-request-schema.js";
 import { renameFileRequestSchema } from "./rename-file-request-schema.js";
 import { moveFileRequestSchema } from "./move-file-request-schema.js";
@@ -117,6 +120,7 @@ export const openApiComponentSchemas = {
   NotificationsMarkAllRead: notificationMarkAllReadSchema,
   Drive: driveSchema,
   DriveList: driveListSchema,
+  UploadLimit: uploadLimitSchema,
   File: fileSchema,
   FileListItem: fileListItemSchema,
   FileList: fileListSchema,
@@ -125,6 +129,8 @@ export const openApiComponentSchemas = {
   FileVersion: fileVersionSchema,
   FileVersionList: fileVersionListSchema,
   CreateFolderRequest: createFolderRequestSchema,
+  ContentTicket: contentTicketSchema,
+  ContentTicketRequest: contentTicketRequestSchema,
   RenameFileRequest: renameFileRequestSchema,
   MoveFileRequest: moveFileRequestSchema,
   MoveFileResult: moveFileResultSchema,
