@@ -164,7 +164,9 @@ describe("Family manager screen", () => {
       target: { value: "member" },
     });
 
-    expect(await screen.findByText("A family must keep at least one admin.")).toBeInTheDocument();
+    expect(await within(await screen.findByRole("main")).findByRole("alert")).toHaveTextContent(
+      "A family must keep at least one admin.",
+    );
   });
 
   it("removes a member from the list", async () => {

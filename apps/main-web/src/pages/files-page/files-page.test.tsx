@@ -291,7 +291,9 @@ describe("FilesPage", () => {
     renderAt(FOLDER_PATH);
 
     await waitFor(() =>
-      expect(screen.getByText("Something went wrong. Try again.")).toBeInTheDocument(),
+      expect(within(screen.getByTestId("files-load-failed")).getByRole("alert")).toHaveTextContent(
+        "Something went wrong. Try again.",
+      ),
     );
   });
 
