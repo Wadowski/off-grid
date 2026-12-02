@@ -126,7 +126,8 @@ describe("web session routes", () => {
 
     render(<App />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("You were signed out");
+    const message = await screen.findByText("You were signed out");
+    expect(message.closest('[role="alert"]')).not.toBeNull();
     expect(window.location.pathname).toBe("/sign-in");
   });
 
