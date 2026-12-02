@@ -1,6 +1,6 @@
 # 0034. Files: family or user drives, row-level access, soft-delete trash and immutable versions
 
-- **Status:** Proposed
+- **Status:** Accepted
 
 ## Context
 
