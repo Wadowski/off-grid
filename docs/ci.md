@@ -22,8 +22,7 @@ branch is cancelled when a new commit lands.
 | `e2e-plan`          | Counts the `@smoke` and affected scenarios and cuts them into shards of about 150 tests    | `node scripts/e2e-affected.mjs --matrix --with-smoke`                                                         |
 | `e2e (n/total)`     | One shard: builds the stack, runs its share of the `@smoke` and affected scenarios         | `pnpm --filter @offgrid/e2e e2e:stack:up && node scripts/e2e-affected.mjs --run --with-smoke --shard=n/total` |
 | `e2e-smoke`         | Gate for the shards above: passes when every shard passed (or none was needed)             | none, it only reads the results of `e2e-plan` and `e2e`                                                       |
-| `e2e-full`          | Builds the stack, runs every non-`@wip` scenario of the main project, reports stack memory | `pnpm --filter @offgrid/e2e e2e:stack:up && pnpm --filter @offgrid/e2e e2e -- --project=chromium`             |
-| `e2e-system-update` | Builds the stack and runs the update and install scenarios against a fake release source   | `pnpm --filter @offgrid/e2e e2e:stack:up && pnpm --filter @offgrid/e2e e2e -- --project=system-update`        |
+| `e2e-full (n)`      | One job per Playwright project (`chromium`, `system-update`): builds the stack, runs the project's non-`@wip` scenarios, reports stack memory | `pnpm --filter @offgrid/e2e e2e:stack:up && pnpm --filter @offgrid/e2e exec playwright test --grep-invert @wip --project=n` |
 | `stack-guard`       | Stack with no outbound network still answers `/api/health/ready`                           | `pnpm check:stack-egress` (needs Docker)                                                                      |
 
 `stack-guard` runs on changes to `infra/`, `apps/`, `modules/`, `packages/`,
@@ -47,8 +46,13 @@ job when the stack's total memory goes over that number, in MiB. The variable is
 unset by default, so the job only reports. The owner sets the budget; do not
 guess one. The job also records how long the full suite took.
 
-`e2e-full` runs one shard by default. To split the suite, change the `shard` and
-`total` matrix lists in `ci.yml` together.
+`e2e-full` is a matrix over the Playwright projects. Each project runs in its own job:
+`chromium` (the main suite) and `system-update` (the update and install scenarios, which
+need a fake release source). Add a project to the `project` list in `ci.yml` to run it.
+
+The job calls `playwright test` directly. `pnpm e2e -- --project=...` does not work:
+pnpm passes `--project` on after `--`, so Playwright reads it as a file filter and runs
+every project.
 
 `pnpm test` builds `@offgrid/test-db`, then starts one shared `postgres:17-alpine`
 container, runs the package tests through Turborepo against it and then runs
