@@ -157,6 +157,16 @@ describe("tokens", () => {
     expect(tokensStylesheet.split("@media (prefers-reduced-motion: reduce)")).toHaveLength(2);
   });
 
+  it("lays dialog sheets out only inside the phone media query, with the slide read from motion tokens", () => {
+    const phoneQuery = tokensStylesheet.indexOf("@media (max-width: 639px)");
+    const sheetRule = tokensStylesheet.indexOf("dialog.og-dialog-sheet {");
+    expect(phoneQuery).toBeGreaterThan(-1);
+    expect(sheetRule).toBeGreaterThan(phoneQuery);
+    expect(tokensStylesheet.slice(sheetRule)).toContain(
+      "transform var(--og-motion-duration-slow) var(--og-motion-ease-exit)",
+    );
+  });
+
   it("drives the switch, progress fill and skeleton pulse from motion tokens", () => {
     expect(tokensStylesheet).toContain(
       "transition: background-color var(--og-motion-duration-fast) var(--og-motion-ease-standard);",

@@ -32,6 +32,47 @@ const dispatchTransitionEnd = (target: EventTarget, propertyName: string): void 
   target.dispatchEvent(event);
 };
 
+const stubPointerEvent = (): void => {
+  class PointerEventStub extends MouseEvent {
+    readonly pointerId: number;
+
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 1;
+    }
+  }
+  vi.stubGlobal("PointerEvent", PointerEventStub);
+  HTMLElement.prototype.setPointerCapture = () => undefined;
+};
+
+const stubViewport = (narrow: boolean): void => {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: narrow,
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+};
+
+const renderSheet = (onClose: () => void) =>
+  render(
+    <Dialog labelledBy="title" onClose={onClose} placement="sheet" testId="dialog">
+      <h2 id="title">Invite</h2>
+    </Dialog>,
+  );
+
+const sheetHeightOf = (element: HTMLDialogElement, height: number): void => {
+  Object.defineProperty(element, "offsetHeight", { value: height, configurable: true });
+};
+
+const dragHandleOf = (): HTMLElement => screen.getByTestId("dialog-sheet-handle");
+
+const dragDown = (fromY: number, toY: number): void => {
+  fireEvent.pointerDown(dragHandleOf(), { clientY: fromY, pointerId: 1 });
+  fireEvent.pointerMove(dragHandleOf(), { clientY: toY, pointerId: 1 });
+  fireEvent.pointerUp(dragHandleOf(), { clientY: toY, pointerId: 1 });
+};
+
 describe("Dialog", () => {
   beforeEach(() => {
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -46,6 +87,7 @@ describe("Dialog", () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     vi.useRealTimers();
     HTMLDialogElement.prototype.showModal = originalShowModal;
     HTMLDialogElement.prototype.close = originalClose;
@@ -237,5 +279,101 @@ describe("Dialog", () => {
 
     fireEvent.click(screen.getByTestId("dialog"));
     expect(screen.getByTestId("dialog")).not.toHaveAttribute("open");
+  });
+
+  it("adds the sheet class and a drag handle only for a sheet placement", () => {
+    renderSheet(vi.fn());
+
+    expect(screen.getByTestId("dialog")).toHaveClass("og-dialog-glossy", "og-dialog-sheet");
+    expect(dragHandleOf()).toBeInTheDocument();
+  });
+
+  it("stays a centred dialog with no handle by default", () => {
+    render(
+      <Dialog labelledBy="title" onClose={vi.fn()} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    expect(screen.getByTestId("dialog")).not.toHaveClass("og-dialog-sheet");
+    expect(screen.queryByTestId("dialog-sheet-handle")).not.toBeInTheDocument();
+  });
+
+  it("hides the drag handle from assistive technology and keeps it out of the tab order", () => {
+    renderSheet(vi.fn());
+
+    expect(dragHandleOf()).toHaveAttribute("aria-hidden", "true");
+    expect(dragHandleOf()).not.toHaveAttribute("tabindex");
+  });
+
+  it("closes a sheet dragged past the threshold", () => {
+    stubPointerEvent();
+    stubViewport(true);
+    const onClose = vi.fn();
+    renderSheet(onClose);
+    sheetHeightOf(dialogElementOf(), 400);
+
+    dragDown(100, 300);
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("snaps a short drag back and keeps the sheet open", () => {
+    stubPointerEvent();
+    stubViewport(true);
+    const onClose = vi.fn();
+    renderSheet(onClose);
+    const element = dialogElementOf();
+    sheetHeightOf(element, 400);
+
+    dragDown(100, 120);
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(element.style.transform).toBe("");
+    expect(element).toHaveAttribute("open");
+  });
+
+  it("does not drag a sheet on a wide viewport", () => {
+    stubPointerEvent();
+    stubViewport(false);
+    const onClose = vi.fn();
+    renderSheet(onClose);
+    const element = dialogElementOf();
+    sheetHeightOf(element, 400);
+
+    dragDown(100, 300);
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(element.style.transform).toBe("");
+  });
+
+  it("keeps a sheet open when a cancel listener prevents the drag close", () => {
+    stubPointerEvent();
+    stubViewport(true);
+    const onClose = vi.fn();
+    renderSheet(onClose);
+    const element = dialogElementOf();
+    sheetHeightOf(element, 400);
+    element.addEventListener("cancel", (event) => event.preventDefault());
+
+    dragDown(100, 300);
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(element.style.transform).toBe("");
+    expect(element).toHaveAttribute("open");
+  });
+
+  it("finishes a sheet exit on its transform, not on its opacity", () => {
+    spyOnExitDuration("0.3s");
+    const onClose = vi.fn();
+    renderSheet(onClose);
+    const element = dialogElementOf();
+    element.close();
+
+    dispatchTransitionEnd(element, "opacity");
+    expect(onClose).not.toHaveBeenCalled();
+
+    dispatchTransitionEnd(element, "transform");
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
