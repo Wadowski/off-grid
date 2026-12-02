@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Outlet, useOutletContext } from "react-router-dom";
+import { Outlet, useLocation, useOutletContext } from "react-router-dom";
 import { useCalendars } from "../../calendars/use-calendars.js";
 import { NotificationsInboxProvider } from "../../notifications/index.js";
 import { useSession } from "../../session/use-session.js";
@@ -18,6 +18,7 @@ export const AppShell = () => {
   const session = useSession();
   const familiesState = useOutletContext<FamiliesContext>();
   const calendarsState = useCalendars(session.status === "signedIn");
+  const { pathname } = useLocation();
   const shellContext: ShellContext = { ...familiesState, calendars: calendarsState };
   if (session.status !== "signedIn") {
     return null;
@@ -36,7 +37,7 @@ export const AppShell = () => {
           <AppSidebar user={user} families={familiesState.families} />
           <AppHeader />
           <main className="og-shell-main" tabIndex={-1}>
-            <RouteChunkBoundary variant="page">
+            <RouteChunkBoundary key={pathname} variant="page">
               <Outlet context={shellContext} />
             </RouteChunkBoundary>
           </main>
