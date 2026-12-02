@@ -8,3 +8,5 @@ export type RouteGroupPathRule = {
   readonly group: RouteGroupName;
   readonly matchesChildren: boolean;
 };
+
+export type RouteGroupPrefetchLoader = () => Promise<unknown>;
