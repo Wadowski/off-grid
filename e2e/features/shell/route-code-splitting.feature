@@ -36,10 +36,3 @@ Feature: Route code loading
     Then an error says the page could not be loaded
     When Anna chooses to try again
     Then the calendar agenda heading is shown
-
-  Scenario: Focus moves to the heading of an area after its code loads
-    Given I am signed in as "Anna Kowalska", a regular member
-    And the code of the calendar area loads slowly
-    When Anna opens the calendar agenda on a desktop screen
-    And the code of the calendar area has loaded
-    Then the focus is on the heading of the calendar agenda

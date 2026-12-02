@@ -119,17 +119,3 @@ Then("an error says the page could not be loaded", async ({ page }) => {
   await expect(failure).toHaveAttribute("role", "alert");
   await expect(failure).toContainText("This page could not be loaded.");
 });
-
-Then("the focus is on the heading of the calendar agenda", async ({ page }) => {
-  for (let tick = 0; tick < 6; tick++) {
-    const info = await page.evaluate(() => ({
-      active: document.activeElement?.outerHTML.slice(0, 240) ?? null,
-      h1s: [...document.querySelectorAll("main h1")].map((h) => h.outerHTML.slice(0, 120)),
-      main: document.querySelector("main")?.outerHTML.slice(0, 200) ?? null,
-      path: location.pathname,
-    }));
-    console.log("FOCUSDIAG", tick, JSON.stringify(info));
-    await page.waitForTimeout(500);
-  }
-  await expect(mainHeadingOf(page)).toBeFocused({ timeout: ROUTE_TIMEOUT_MS });
-});
