@@ -5,4 +5,5 @@ import type { ReactNode } from "react";
 
 export type NotificationsInboxProviderProps = {
   readonly children: ReactNode;
+  readonly idle?: boolean;
 };

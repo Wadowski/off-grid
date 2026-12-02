@@ -70,6 +70,8 @@ When(
 );
 
 When("I remember the header that is on screen", async ({ page }) => {
+  await expect(page.getByTestId("session-pending")).toHaveCount(0);
+  await expect(page.getByTestId("shell-content-skeleton")).toBeVisible();
   await page.getByRole("banner").evaluate((header, mark) => {
     header.setAttribute(`data-${mark}`, "kept");
   }, HEADER_MARK);

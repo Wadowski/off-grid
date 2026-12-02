@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@a11y @ui @module:shell @wip
+@a11y @ui @module:shell
 Feature: Shell loading
 
   The app frame stays on screen while the family list loads. The page area

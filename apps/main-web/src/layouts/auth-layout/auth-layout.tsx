@@ -5,6 +5,7 @@ import { Text } from "@offgrid/ui";
 import { Outlet, useOutletContext } from "react-router-dom";
 import markUrl from "../../media/offgrid-mark-64.png";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
+import { AuthCardSkeleton } from "./components/auth-card-skeleton/auth-card-skeleton.js";
 import { LanguageLabel } from "./components/language-label/language-label.js";
 import {
   authLayoutStyle,
@@ -20,8 +21,9 @@ import {
   headerStyle,
   mainStyle,
 } from "./styles.js";
+import type { AuthLayoutProps } from "./types.js";
 
-export const AuthLayout = () => {
+export const AuthLayout = ({ pending = false }: AuthLayoutProps) => {
   const narrow = useIsNarrow();
   const outletContext = useOutletContext<unknown>();
 
@@ -45,7 +47,7 @@ export const AuthLayout = () => {
       </header>
       <main style={mainStyle(narrow)}>
         <section style={cardStyle(narrow)}>
-          <Outlet context={outletContext} />
+          {pending ? <AuthCardSkeleton /> : <Outlet context={outletContext} />}
         </section>
       </main>
       <footer style={footerStyle(narrow)}>

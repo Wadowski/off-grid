@@ -12,7 +12,7 @@ import { markAllReadWithReload } from "./mark-all-read-with-reload.js";
 import { markReadWithRollback } from "./mark-read-with-rollback.js";
 import type { InboxAction, InboxFilters, InboxState, NotificationsInbox } from "./types.js";
 
-export const useNotificationsInbox = (): NotificationsInbox => {
+export const useNotificationsInbox = (idle = false): NotificationsInbox => {
   const [state, dispatch] = useReducer(
     inboxReducer,
     INITIAL_INBOX_FILTERS,
@@ -37,10 +37,15 @@ export const useNotificationsInbox = (): NotificationsInbox => {
   const reload = useCallback(() => loadWithFilters(latestState.current.filters), [loadWithFilters]);
 
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    if (!idle) {
+      void reload();
+    }
+  }, [idle, reload]);
 
   useEffect(() => {
+    if (idle) {
+      return undefined;
+    }
     const controller = new AbortController();
     void subscribeToNotificationStream({
       signal: controller.signal,
@@ -50,7 +55,7 @@ export const useNotificationsInbox = (): NotificationsInbox => {
       onError: () => dispatchInbox({ type: "streamFailed" }),
     });
     return () => controller.abort();
-  }, [reload, dispatchInbox]);
+  }, [idle, reload, dispatchInbox]);
 
   const setFilters = useCallback(
     (filters: InboxFilters) => {

@@ -5,8 +5,11 @@ import { useNotificationsInbox } from "../inbox-store/use-notifications-inbox.js
 import { NotificationsInboxContext } from "./notifications-inbox-context.js";
 import type { NotificationsInboxProviderProps } from "./types.js";
 
-export const NotificationsInboxProvider = ({ children }: NotificationsInboxProviderProps) => {
-  const inbox = useNotificationsInbox();
+export const NotificationsInboxProvider = ({
+  children,
+  idle = false,
+}: NotificationsInboxProviderProps) => {
+  const inbox = useNotificationsInbox(idle);
   return (
     <NotificationsInboxContext.Provider value={inbox}>
       {children}

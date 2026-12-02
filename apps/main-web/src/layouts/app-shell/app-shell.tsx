@@ -3,15 +3,10 @@
 
 import { Outlet, useOutletContext } from "react-router-dom";
 import { useCalendars } from "../../calendars/use-calendars.js";
-import { NotificationsInboxProvider } from "../../notifications/index.js";
 import { useSession } from "../../session/use-session.js";
-import { UploadQueueProvider } from "../../uploads/index.js";
-import { UploadQueuePanel } from "./components/upload-queue-panel/upload-queue-panel.js";
 import type { CurrentUser, FamiliesContext, ShellContext } from "../../types.js";
-import { AppHeader } from "./components/app-header/app-header.js";
-import { AppSidebar } from "./components/app-sidebar/app-sidebar.js";
-import { MobileTabBar } from "./components/mobile-tab-bar/mobile-tab-bar.js";
-import { appShellCss, appShellStyle } from "./styles.js";
+import { AppShellFrame } from "./components/app-shell-frame/app-shell-frame.js";
+import { ShellContentSkeleton } from "./components/shell-content-skeleton/shell-content-skeleton.js";
 
 export const AppShell = () => {
   const session = useSession();
@@ -28,19 +23,12 @@ export const AppShell = () => {
   };
 
   return (
-    <NotificationsInboxProvider>
-      <UploadQueueProvider>
-        <div style={appShellStyle}>
-          <style>{appShellCss}</style>
-          <AppSidebar user={user} families={familiesState.families} />
-          <AppHeader />
-          <main className="og-shell-main" tabIndex={-1}>
-            <Outlet context={shellContext} />
-          </main>
-          <MobileTabBar />
-          <UploadQueuePanel />
-        </div>
-      </UploadQueueProvider>
-    </NotificationsInboxProvider>
+    <AppShellFrame user={user} families={familiesState.families}>
+      {familiesState.listStatus === "loading" ? (
+        <ShellContentSkeleton />
+      ) : (
+        <Outlet context={shellContext} />
+      )}
+    </AppShellFrame>
   );
 };

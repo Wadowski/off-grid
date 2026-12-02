@@ -4,6 +4,6 @@
 import type { CurrentUser, FamilySummary } from "../../../../types.js";
 
 export type AppSidebarProps = {
-  readonly user: CurrentUser;
+  readonly user: CurrentUser | undefined;
   readonly families: readonly FamilySummary[];
 };

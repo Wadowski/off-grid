@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text } from "@offgrid/ui";
 import { useState } from "react";
+import { AuthCardSkeleton } from "../../layouts/auth-layout/components/auth-card-skeleton/auth-card-skeleton.js";
 import { CreateAccountForm } from "../../forms/create-account-form/create-account-form.js";
 import { RECOVERY_INTRO } from "../../constants.js";
 import { completeRegistration } from "../../session/complete-registration.js";
@@ -17,7 +17,7 @@ export const CreateAccountPage = () => {
   const [step, setStep] = useState<CreateAccountStep>({ kind: "form" });
 
   if (registration.status === "loading") {
-    return <Text variant="body" textId="session.loading" />;
+    return <AuthCardSkeleton />;
   }
   if (step.kind === "recovery") {
     return (
