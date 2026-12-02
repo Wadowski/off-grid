@@ -7,6 +7,7 @@ import { Link, useNavigate, useOutletContext, useParams } from "react-router-dom
 import { removeCalendar, updateCalendar } from "../../calendars/calendar-api.js";
 import { PageColumn } from "../../layouts/page-column/page-column.js";
 import { centeredFamiliesPageStyle } from "../families-page/styles.js";
+import { CalendarListSkeleton } from "../calendars-page/components/calendar-list-skeleton/calendar-list-skeleton.js";
 import {
   toCalendarErrorTextId,
   type CalendarErrorTextId,
@@ -35,9 +36,7 @@ export const EditCalendarPage = () => {
   if (calendars.listStatus === "loading") {
     return (
       <PageColumn>
-        <div style={calendarStateStyle} role="status">
-          <Text variant="body" textId="calendar.calendars.loading" />
-        </div>
+        <CalendarListSkeleton />
       </PageColumn>
     );
   }

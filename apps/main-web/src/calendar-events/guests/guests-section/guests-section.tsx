@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { detailsCardStyle } from "../../event-details/event-details-body/styles.js";
 import { initialsOf } from "../../../session/initials-of.js";
 import { GuestName } from "../guest-name/guest-name.js";
+import { GuestsSkeleton } from "../components/guests-skeleton/guests-skeleton.js";
 import { guestCardStyle, guestRowStyle, guestRowsStyle, guestsSectionStyle } from "./styles.js";
 import type { GuestsSectionProps } from "./types.js";
 
@@ -32,7 +33,7 @@ export const GuestsSection = ({ state, nameOf, readOnly }: GuestsSectionProps) =
         </Tag>
       </div>
 
-      {state.status === "loading" && <Text variant="body" textId="calendar.guests.loading" />}
+      {state.status === "loading" && <GuestsSkeleton rows={2} testId="guests-skeleton" />}
 
       {state.status === "failed" && (
         <div role="alert" style={guestsSectionStyle}>

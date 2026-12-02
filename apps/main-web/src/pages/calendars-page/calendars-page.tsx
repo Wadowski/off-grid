@@ -3,8 +3,11 @@
 
 import { Button, Text } from "@offgrid/ui";
 import { useNavigate, useOutletContext } from "react-router-dom";
+import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
+import { toAsyncResource } from "../../async-resource/to-async-resource.js";
 import { PageColumn } from "../../layouts/page-column/page-column.js";
 import type { ShellContext } from "../../types.js";
+import { CalendarListSkeleton } from "./components/calendar-list-skeleton/calendar-list-skeleton.js";
 import { CalendarRow } from "./components/calendar-row/calendar-row.js";
 import {
   calendarListStyle,
@@ -31,31 +34,34 @@ export const CalendarsPage = () => {
             <Text variant="action" textId="calendar.calendars.create" />
           </Button>
         </div>
-        {listStatus === "loading" && (
-          <div style={statusStyle} role="status">
-            <Text variant="body" textId="calendar.calendars.loading" />
-          </div>
-        )}
         {listStatus === "failed" && (
           <div style={statusStyle} role="alert">
             <Text variant="error" textId="calendar.calendars.loadFailed" />
             <Text variant="error" textId="calendar.errors.failed" />
           </div>
         )}
-        {listStatus === "ready" && calendars.length === 0 && (
-          <Text variant="body" textId="calendar.calendars.empty" />
-        )}
-        {listStatus === "ready" && calendars.length > 0 && (
-          <ul style={calendarListStyle} data-testid="calendar-list">
-            {calendars.map((calendar) => (
-              <li key={calendar.id}>
-                <CalendarRow
-                  calendar={calendar}
-                  familyName={families.find((family) => family.id === calendar.familyId)?.name}
-                />
-              </li>
-            ))}
-          </ul>
+        {listStatus !== "failed" && (
+          <AsyncResourceView
+            resource={toAsyncResource(listStatus, calendars)}
+            skeleton={<CalendarListSkeleton />}
+            isEmpty={(items) => items.length === 0}
+            empty={<Text variant="body" textId="calendar.calendars.empty" />}
+            errorTextId="calendar.calendars.loadFailed"
+            onRetry={() => undefined}
+          >
+            {(items) => (
+              <ul style={calendarListStyle} data-testid="calendar-list">
+                {items.map((calendar) => (
+                  <li key={calendar.id}>
+                    <CalendarRow
+                      calendar={calendar}
+                      familyName={families.find((family) => family.id === calendar.familyId)?.name}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </AsyncResourceView>
         )}
       </div>
     </PageColumn>

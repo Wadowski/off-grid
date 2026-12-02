@@ -12,6 +12,7 @@ import {
   guestsSectionStyle,
 } from "../guests-section/styles.js";
 import { GuestName } from "../guest-name/guest-name.js";
+import { GuestsSkeleton } from "../components/guests-skeleton/guests-skeleton.js";
 import type { FamilyMembersSectionProps } from "./types.js";
 
 export const FamilyMembersSection = ({ state, familyId }: FamilyMembersSectionProps) => {
@@ -20,7 +21,7 @@ export const FamilyMembersSection = ({ state, familyId }: FamilyMembersSectionPr
 
   return (
     <section data-testid="event-family-section" style={detailsCardStyle}>
-      {state.status === "loading" && <Text variant="body" textId="calendar.guests.loading" />}
+      {state.status === "loading" && <GuestsSkeleton rows={1} testId="family-members-skeleton" />}
 
       {state.status === "failed" && (
         <div role="alert" style={guestsSectionStyle}>

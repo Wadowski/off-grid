@@ -5,6 +5,7 @@ import { Button, cssVar, MaterialIcon, Tag, Text, VisuallyHidden } from "@offgri
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GuestName } from "../guest-name/guest-name.js";
+import { GuestsSkeleton } from "../components/guests-skeleton/guests-skeleton.js";
 import { guestNameOf } from "../guest-names.js";
 import { CandidateOptions } from "./components/candidate-options/candidate-options.js";
 import { guestChipStyle, guestChipsStyle, guestFieldStyle } from "./styles.js";
@@ -69,7 +70,7 @@ export const GuestField = ({
       )}
 
       {!disabled && candidatesState.status === "loading" && (
-        <Text variant="body" textId="calendar.guests.loading" />
+        <GuestsSkeleton rows={1} testId="guest-candidates-skeleton" />
       )}
 
       {!disabled && candidatesState.status === "failed" && (

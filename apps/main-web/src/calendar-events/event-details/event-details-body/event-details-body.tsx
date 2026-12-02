@@ -17,6 +17,7 @@ import { GuestsSection } from "../../guests/guests-section/guests-section.js";
 import { useEventGuests } from "../../guests/use-event-guests.js";
 import { useGuestCandidates } from "../../guests/use-guest-candidates.js";
 import { GuestReminders } from "../components/guest-reminders/guest-reminders.js";
+import { GuestsSkeleton } from "../../guests/components/guests-skeleton/guests-skeleton.js";
 import {
   detailsBodyStyle,
   detailsCardStyle,
@@ -64,7 +65,7 @@ export const EventDetailsBody = ({ event, timeZone, onSaveReminders }: EventDeta
       )}
       {calendarsState.listStatus === "loading" && (
         <div style={detailsCardStyle}>
-          <Text variant="body" textId="calendar.guests.loading" />
+          <GuestsSkeleton rows={1} testId="event-calendars-skeleton" />
         </div>
       )}
       {calendarsState.listStatus !== "loading" && familyId === null && (

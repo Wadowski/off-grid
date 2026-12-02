@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, Text } from "@offgrid/ui";
+import { EventDetailsSkeleton } from "../components/event-details-skeleton/event-details-skeleton.js";
 import { detailsStatusStyle } from "./styles.js";
 import type { EventDetailsStateProps } from "./types.js";
 
 export const EventDetailsState = ({ status, retry }: EventDetailsStateProps) => {
   if (status === "loading") {
-    return <Text variant="status" role="status" textId="calendar.eventDetails.loading" />;
+    return <EventDetailsSkeleton />;
   }
   if (status === "notFound") {
     return (
