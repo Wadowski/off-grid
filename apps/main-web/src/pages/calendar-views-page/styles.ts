@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 
 const SHELL_SIDEBAR_WIDTH = "16rem";
 const SHELL_PHONE_GUTTER = tokens.space[4];
-const BODY_MARGIN = "0.5rem";
+const BODY_MARGIN = "0px";
 const PAGE_GUTTER = tokens.space[2];
 const NEW_EVENT_BAR_HEIGHT = "4rem";
 const TAB_BAR_HEIGHT = "4.5rem";
