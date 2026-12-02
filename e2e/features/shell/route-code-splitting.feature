@@ -10,7 +10,6 @@ Feature: Route code loading
   of the area it leads to. When that code cannot load, the page shows an error
   with a retry.
 
-  @wip
   Scenario: Opening an area shows a skeleton while its code loads
     Given I am signed in as "Anna Kowalska", a regular member
     And the code of the calendar area loads slowly
@@ -20,19 +19,16 @@ Feature: Route code loading
     When the code of the calendar area has loaded
     Then the calendar agenda heading is shown
 
-  @wip
   Scenario: Hovering a link loads the code of its area before the click
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna hovers the link to the files area on a desktop screen
     Then the code of the files area has been requested
 
-  @wip
   Scenario: Focusing a link with the keyboard loads the code of its area
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna moves keyboard focus to the link to the files area on a desktop screen
     Then the code of the files area has been requested
 
-  @wip
   Scenario: An area whose code fails to load can be retried
     Given I am signed in as "Anna Kowalska", a regular member
     And the next code load of the calendar area fails
@@ -41,7 +37,6 @@ Feature: Route code loading
     When Anna chooses to try again
     Then the calendar agenda heading is shown
 
-  @wip
   Scenario: Focus moves to the heading of an area after its code loads
     Given I am signed in as "Anna Kowalska", a regular member
     And the code of the calendar area loads slowly
