@@ -84,4 +84,11 @@ describe("GuestField", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(retry).toHaveBeenCalledTimes(1);
   });
+
+  it("shows a candidates skeleton and no add control while the candidates load", () => {
+    renderField({ state: { status: "loading", candidates: [], retry: vi.fn() } });
+
+    expect(screen.getByTestId("guest-candidates-skeleton")).toBeInTheDocument();
+    expect(screen.queryByTestId("guest-field-add")).not.toBeInTheDocument();
+  });
 });

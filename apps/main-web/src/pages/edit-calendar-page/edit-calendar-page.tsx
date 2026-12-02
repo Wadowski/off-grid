@@ -5,8 +5,10 @@ import { Text } from "@offgrid/ui";
 import { useState } from "react";
 import { Link, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { removeCalendar, updateCalendar } from "../../calendars/calendar-api.js";
+import { useMinimumSkeletonTime } from "../../async-resource/use-minimum-skeleton-time.js";
 import { PageColumn } from "../../layouts/page-column/page-column.js";
 import { centeredFamiliesPageStyle } from "../families-page/styles.js";
+import { CalendarListSkeleton } from "../../calendars/components/calendar-list-skeleton/calendar-list-skeleton.js";
 import {
   toCalendarErrorTextId,
   type CalendarErrorTextId,
@@ -31,18 +33,17 @@ export const EditCalendarPage = () => {
   const [deleteErrorTextId, setDeleteErrorTextId] = useState<CalendarErrorTextId | undefined>(
     undefined,
   );
+  const displayedListStatus = useMinimumSkeletonTime(calendars.listStatus);
 
-  if (calendars.listStatus === "loading") {
+  if (displayedListStatus === "loading") {
     return (
       <PageColumn>
-        <div style={calendarStateStyle} role="status">
-          <Text variant="body" textId="calendar.calendars.loading" />
-        </div>
+        <CalendarListSkeleton />
       </PageColumn>
     );
   }
 
-  if (calendars.listStatus === "failed") {
+  if (displayedListStatus === "failed") {
     return (
       <PageColumn>
         <div style={calendarStateStyle} role="alert">

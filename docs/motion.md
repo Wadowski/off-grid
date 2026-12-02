@@ -72,13 +72,24 @@ The skeleton pulse loop moved from 1.5s to the `slow` token (300ms), approved as
 - Colour is `color-surface-high` in both themes.
 - `SkeletonGroup` renders `role="status"` with `aria-busy="true"`, hides its shapes from assistive technology, and holds one visually hidden "Loading…" label from the catalog key `skeleton.loading`. Its default test id is `skeleton-group`; pass `testId` to override it.
 
+The Calendar loaders are one `SkeletonGroup` each, with a stable test id, and each mirrors the real layout with the same shared size constants so the content does not move when it arrives:
+
+- Views page (`calendar-views-page/components/`): `calendar-agenda-skeleton` (event cards), `calendar-day-skeleton` (hour gutter and event blocks on the day timeline grid), `calendar-week-skeleton` (week grid, phone and desktop sizes) and `calendar-month-skeleton` (month grid, phone and desktop). `calendar-view-skeleton` picks one by view and width.
+- Calendars page and edit-calendar page: `CalendarListSkeleton` (in `calendars/components/calendar-list-skeleton/`), test id `calendars-skeleton` (calendar rows).
+- Event details, modal and page: `event-details-skeleton` (title, date and time, location and guests cards).
+- Guests and guest pickers: `GuestsSkeleton` (avatar rows with a line each, in `calendar-events/guests/components/guests-skeleton/`) is reused with a different `testId` prop per screen: `guests-skeleton` (guests section), `family-members-skeleton` (family members section), `guest-candidates-skeleton` (guest field candidates) and `event-calendars-skeleton` (event details body, while the calendar list loads).
+
 ## Minimum skeleton time
 
-`AsyncResourceView` (in `apps/main-web/src/async-resource/`) shows its skeleton while a resource loads, and holds it for at least the `motion.skeletonMinimum` token (150ms, a JavaScript-readable value in `tokens.ts`) once it has appeared. This prevents a skeleton that flashes for a few milliseconds.
+Every Calendar skeleton holds for at least the `motion.skeletonMinimum` token (150ms, a JavaScript-readable value in `tokens.ts`) once it has appeared. This prevents a skeleton that flashes for a few milliseconds. Two mechanisms apply it:
+
+- `AsyncResourceView` (in `apps/main-web/src/async-resource/`) shows its skeleton while a resource loads. The calendars and views screens use it.
+- Screens whose error or not-found markup differs from `AsyncResourceView` call `useMinimumSkeletonTime(status)` directly and branch on the returned status: the event details modal and page, the event details body, the guests and family members sections, the guest candidates field and the edit-calendar page. Their error, empty and not-found texts stay as they were.
 
 - A load that ends after the minimum shows its content at once, with no extra delay.
 - A load that ends earlier is held until the minimum has elapsed, then shows its result (ready or failed).
 - A retry (failed to loading) shows the skeleton again and applies the minimum again.
 - A resource that starts ready never shows a skeleton.
+- A load that fails early keeps the skeleton until the minimum has elapsed, so a failure does not flash the skeleton away either.
 
 This is a display-timing rule for state changes, not an animation. The hook `useMinimumSkeletonTime` sets no transition, duration or easing, and the skeleton pulse still reads its duration from the motion tokens. It is recorded only here, not in an ADR. Reviewers who read `.claude/rules/motion.md` should treat it as state display, not a motion helper.
