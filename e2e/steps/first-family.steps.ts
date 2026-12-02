@@ -50,6 +50,8 @@ const createFamilyThroughForm = async (page: Page, name: string): Promise<void> 
 const signOutFromHome = async (page: Page): Promise<void> => {
   await signOutFromSettings(page);
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await page.goto(webBaseUrl());
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 };
 
 const expectCreateFamilyStep = async (page: Page): Promise<void> => {
