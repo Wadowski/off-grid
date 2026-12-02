@@ -7,6 +7,7 @@ import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { registerAccount, STRONG_PASSWORD, uniqueEmail } from "../support/factories/identity.js";
 import { accessWithToken, signInWith } from "../support/factories/instance-admin.js";
 import { scenarioClientAddress } from "../support/scenario-client-address.js";
+import { openSettingsFromSidebar, sidebarAccountLink } from "../support/web-session.js";
 import { webBaseUrl } from "../support/stack.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -55,15 +56,15 @@ const signInThroughUi = async (page: Page, email: string, password: string): Pro
 };
 
 const createFirstFamilyIfAsked = async (page: Page): Promise<void> => {
-  const accountMenu = page.getByRole("button", { name: /Account menu/ });
+  const accountLink = sidebarAccountLink(page);
   const firstFamilyHeading = page.getByRole("heading", { name: "Create a Family Space" });
-  await expect(accountMenu.or(firstFamilyHeading)).toBeVisible();
-  if (await accountMenu.isVisible()) {
+  await expect(accountLink.or(firstFamilyHeading)).toBeVisible();
+  if (await accountLink.isVisible()) {
     return;
   }
   await page.getByTestId("create-family-name").fill(FAMILY_NAME);
   await page.getByTestId("create-family-submit").click();
-  await expect(accountMenu).toBeVisible();
+  await expect(accountLink).toBeVisible();
 };
 
 const signInOnLaptop = async (page: Page, world: ScenarioWorld): Promise<void> => {
@@ -82,8 +83,7 @@ const openSettings = async (page: Page): Promise<void> => {
   if (SETTINGS_PATH.test(pathOf(page))) {
     await page.getByRole("link", { name: "Back to settings" }).click();
   } else {
-    await page.getByRole("button", { name: /Account menu/ }).click();
-    await page.getByRole("menuitem", { name: "Account and security" }).click();
+    await openSettingsFromSidebar(page);
   }
   await page.waitForURL(`${webBaseUrl()}/settings`);
 };
@@ -136,10 +136,9 @@ When("I change my display name and save", async ({ page, world }) => {
   ownAccountOf(world).displayName = RENAMED;
 });
 
-Then("the header and menu show the new name", async ({ page }) => {
+Then("the header and sidebar show the new name", async ({ page }) => {
   await expect(page.getByText(RENAMED, { exact: true }).first()).toBeVisible();
-  await page.getByRole("button", { name: /Account menu/ }).click();
-  await expect(page.getByRole("menu").getByText(RENAMED, { exact: true })).toBeVisible();
+  await expect(sidebarAccountLink(page)).toContainText(RENAMED);
 });
 
 When("I give my current password and a valid new one", async ({ page, world }) => {

@@ -6,14 +6,47 @@ Feature: Admin settings screens
 
   The admin of the server manages who can join, helps people who are locked out
   and connects an outgoing mail account, all from the web app. Everyone else is
-  told they have no access.
+  sent to the settings page instead.
+
+  @ui @screen:settings-admin
+  Scenario: An admin sees Admin settings on the settings page
+    Given I am the admin signed in to the web app
+    When I open the settings page
+    Then the settings page offers "Admin settings"
 
   @ui
-  Scenario: Only admins see Admin settings
+  Scenario: An admin opens Admin settings from the settings page
+    Given I am the admin signed in to the web app
+    When I open the settings page
+    Then the settings page offers "Admin settings"
+    When I choose "Admin settings" on the settings page
+    Then I am on the admin settings page
+
+  @ui
+  Scenario: An admin opens Admin settings from the settings page on a phone
+    Given a 390 px wide screen
+    And I am the admin signed in to the web app
+    When I open the settings page
+    Then the settings page offers "Admin settings"
+    When I choose "Admin settings" on the settings page
+    Then I am on the admin settings page
+
+  @ui @screen:settings-member
+  Scenario: A member does not see Admin settings on the settings page
     Given I am a regular member signed in to the web app
-    Then the user menu has no "Admin settings"
+    When I open the settings page
+    Then the settings page does not offer "Admin settings"
+
+  @ui
+  Scenario: A member who opens the admin settings page is sent to the settings page
+    Given I am a regular member signed in to the web app
     When I open the admin settings page
-    Then the page says "You do not have access"
+    Then I am on the settings page
+
+  @ui
+  Scenario: The sidebar account links to settings, not to Admin settings
+    Given I am the admin signed in to the web app
+    Then the sidebar account links to the settings page
 
   @ui
   Scenario: Disabling an account

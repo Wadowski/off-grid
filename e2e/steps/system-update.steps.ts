@@ -14,7 +14,6 @@ import { checkForUpdatesOnScreen } from "../support/system-update/check-for-upda
 import {
   CHECK_BUTTON_ID,
   NIGHTLY_TOGGLE_ID,
-  NO_ACCESS_TEXT,
   PROGRESS_ID,
   RESULT_ID,
   UPDATE_FINISH_TIMEOUT_MS,
@@ -171,12 +170,15 @@ Then("I can see that the update was rolled back", async ({ page }) => {
   await expect(page.getByTestId(RESULT_ID)).toContainText("went back to the previous version");
 });
 
-Then("I see that only an admin can check for updates", async ({ page, world }) => {
-  await expect(page.getByText(NO_ACCESS_TEXT)).toBeVisible();
-  await expect(page.getByTestId(CHECK_BUTTON_ID)).toHaveCount(0);
-  const { session } = await memberSession(world);
-  expect((await requestUpdateCheck(world.api, session)).status()).toBe(403);
-});
+Then(
+  "I am sent to the settings page and only an admin can check for updates",
+  async ({ page, world }) => {
+    await expect(page).toHaveURL(/\/settings$/);
+    await expect(page.getByTestId(CHECK_BUTTON_ID)).toHaveCount(0);
+    const { session } = await memberSession(world);
+    expect((await requestUpdateCheck(world.api, session)).status()).toBe(403);
+  },
+);
 
 Then("I see that only an admin can start an update", async ({ world }) => {
   expect(world.response?.status).toBe(403);

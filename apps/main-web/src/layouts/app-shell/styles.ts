@@ -184,15 +184,6 @@ export const appShellCss = `
   text-align: start;
 }
 
-.og-user-menu-expand {
-  display: inline-flex;
-  color: var(--og-color-muted);
-}
-
-.og-user-menu > button {
-  width: 100%;
-}
-
 .og-settings-link {
   display: flex;
   align-items: center;

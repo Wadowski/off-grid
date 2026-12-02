@@ -5,27 +5,24 @@
 Feature: App shell
 
   The app frame shows who is signed in and gives access to the places that
-  person can use: the family screen, account settings and, for admins, admin
-  settings.
+  person can use: the family screen and account settings. Admin settings are
+  reached from the settings page.
 
  
   Scenario: Header shows who I am
     Given I am signed in as "Anna Kowalska", a regular member
     Then the header shows my initials
-    When I open the user menu
-    Then I see my name, my email and the badge "Member"
+    And the sidebar account shows my name and the badge "Member"
 
- 
-  Scenario: Admin sees admin settings
+
+  Scenario: The sidebar account of an admin links to settings
     Given I am signed in as the admin
-    When I open the user menu
-    Then I see "Admin settings"
+    Then the sidebar account links to the settings page
 
- 
-  Scenario: Regular user does not see admin settings
+
+  Scenario: The sidebar account of a regular user links to settings
     Given I am signed in as a regular member
-    When I open the user menu
-    Then I do not see "Admin settings"
+    Then the sidebar account links to the settings page
 
  
   Scenario: Navigation on a phone
@@ -54,10 +51,10 @@ Feature: App shell
   Scenario: Keyboard use
     Given I am signed in as "Anna Kowalska", a regular member
     When I use only the keyboard
-    Then I can reach the navigation and the user menu and close the menu with Escape
+    Then I can reach the navigation and my account link to settings with the keyboard
 
- 
-  Scenario: Sign out from the menu
+
+  Scenario: Sign out from my settings
     Given I am signed in as "Anna Kowalska", a regular member
     When I choose "Sign out" in the user menu
     Then I am signed out

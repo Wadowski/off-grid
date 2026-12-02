@@ -43,6 +43,7 @@ import { FamilyDataLayout } from "./families/family-data-layout/family-data-layo
 import { FamilyOnboardingGate } from "./families/family-onboarding-gate/family-onboarding-gate.js";
 import { FIRST_FAMILY_PATH, JOIN_FAMILY_PATH } from "./constants.js";
 import { RedirectIfSignedIn } from "./session/guards/redirect-if-signed-in/redirect-if-signed-in.js";
+import { RequireAdmin } from "./session/guards/require-admin/require-admin.js";
 import { RequireSignedIn } from "./session/guards/require-signed-in/require-signed-in.js";
 
 export const appRoutes = createRoutesFromElements(
@@ -95,8 +96,10 @@ export const appRoutes = createRoutesFromElements(
             <Route path="settings/password" element={<SettingsPasswordPage />} />
             <Route path="settings/devices" element={<SettingsDevicesPage />} />
             <Route path="settings/recovery-code" element={<SettingsRecoveryCodePage />} />
-            <Route path="admin" element={<AdminPage />} />
-            <Route path="admin/email" element={<AdminEmailPage />} />
+            <Route element={<RequireAdmin />}>
+              <Route path="admin" element={<AdminPage />} />
+              <Route path="admin/email" element={<AdminEmailPage />} />
+            </Route>
           </Route>
         </Route>
       </Route>

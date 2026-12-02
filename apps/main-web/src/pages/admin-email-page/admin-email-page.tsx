@@ -41,13 +41,6 @@ export const AdminEmailPage = () => {
   if (session.status !== "signedIn") {
     return null;
   }
-  if (session.user.instanceRole !== "admin") {
-    return (
-      <SettingsSubpage titleTextId="admin.emailHeading">
-        <Text variant="body" textId="admin.noAccess" />
-      </SettingsSubpage>
-    );
-  }
   return <AdminEmailForm />;
 };
 

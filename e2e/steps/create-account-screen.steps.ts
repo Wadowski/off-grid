@@ -98,6 +98,10 @@ Then("the strength meter shows that it is too weak and says why", async ({ page 
   await captureScreen(page, "password too weak", FEATURE);
 });
 
+Then("I see {string}", async ({ page }, text: string) => {
+  await expect(page.getByText(text, { exact: true }).first()).toBeVisible();
+});
+
 Then("I see {string} and no account is created", async ({ page, world }, message: string) => {
   await expect(page.getByText(message)).toBeVisible();
   await expect(page.getByTestId("recovery-code")).toHaveCount(0);
