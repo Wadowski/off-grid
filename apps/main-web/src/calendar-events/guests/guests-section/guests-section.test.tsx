@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EventGuestsState } from "../types.js";
 import { GuestsSection } from "./guests-section.js";
@@ -70,6 +70,18 @@ describe("GuestsSection", () => {
 
     expect(screen.getByTestId("guests-skeleton")).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+
+  it("hides the guest count while the guests load", () => {
+    render(
+      <GuestsSection
+        state={stateWith({ status: "loading", guests: [] })}
+        nameOf={() => "Ben"}
+        readOnly={false}
+      />,
+    );
+
+    expect(within(screen.getByTestId("event-guests-section")).queryByText("0")).toBeNull();
   });
 
   it("keeps the guests skeleton for the minimum time before showing guests that arrive early", () => {

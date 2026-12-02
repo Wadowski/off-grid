@@ -30,9 +30,11 @@ export const GuestsSection = ({ state, nameOf, readOnly }: GuestsSectionProps) =
         <span id="event-guests-heading">
           <Text variant="label" textId="calendar.guests.heading" />
         </span>
-        <Tag>
-          <Text variant="caption" value={String(state.guests.length)} />
-        </Tag>
+        {displayedStatus === "ready" && (
+          <Tag>
+            <Text variant="caption" value={String(state.guests.length)} />
+          </Tag>
+        )}
       </div>
 
       {displayedStatus === "loading" && <GuestsSkeleton rows={2} testId="guests-skeleton" />}
