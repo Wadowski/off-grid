@@ -17,7 +17,6 @@ import { localDateOf, mondayOf, weekDates } from "../../calendar-views/week-days
 import { parseDateParam, periodLabel, shiftDate } from "../../calendar-views/view-navigation.js";
 import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
 import { toAsyncResource } from "../../async-resource/to-async-resource.js";
-import { useMinimumSkeletonTime } from "../../async-resource/use-minimum-skeleton-time.js";
 import { useCalendarLayout } from "../../layouts/calendar-layout/calendar-layout-context.js";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
@@ -65,7 +64,6 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const date = parseDateParam(searchParams.get("date")) ?? localDateOf(new Date());
   const { status, days, retry } = useCalendarView(view, date);
-  const displayedStatus = useMinimumSkeletonTime(status);
   const { timeZone } = useCalendarTimeZone(session.status === "signedIn");
   const today = localDateOf(new Date());
   const visibleDays = days.map((day) => ({
@@ -171,7 +169,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
         ) : (
           <DateNavigator label={periodLabel(view, date)} {...navigatorHandlers} />
         )}
-        {displayedStatus === "failed" && (
+        {status === "failed" && (
           <div role="alert" style={calendarViewsStatusStyle}>
             <Text variant="error" textId="calendar.mobileViews.loadFailed" />
             <Button variant="secondary" size="small" onClick={retry}>
@@ -189,9 +187,9 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
             />
           </div>
         )}
-        {displayedStatus !== "failed" && (
+        {status !== "failed" && (
           <AsyncResourceView
-            resource={toAsyncResource(displayedStatus, visibleDays)}
+            resource={toAsyncResource(status, visibleDays)}
             skeleton={<CalendarViewSkeleton view={view} phone={phone} narrow={narrow} />}
             errorTextId="calendar.mobileViews.loadFailed"
             onRetry={retry}
