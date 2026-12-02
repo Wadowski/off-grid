@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { useSession } from "../../session/use-session.js";
-import { EMPTY_UPLOAD_QUEUE_STATE } from "../constants.js";
+import { EMPTY_UPLOAD_QUEUE_STATE, UPLOAD_ID_BYTES } from "../constants.js";
 import type {
   RunningUpload,
   UploadItem,
@@ -12,7 +12,7 @@ import type {
   VersionUploadTarget,
 } from "../types.js";
 import { createCheckedUploadItem } from "./create-checked-upload-item.js";
-import { createUploadId } from "./create-upload-id.js";
+import { createRandomHexId } from "../../ids/create-random-hex-id.js";
 import { isActiveUploadItem } from "./is-active-upload-item.js";
 import { isRetryableUploadItem } from "./is-retryable-upload-item.js";
 import { nextQueuedItem } from "./next-queued-item.js";
@@ -66,7 +66,7 @@ export const useUploadQueue = (): UploadQueue => {
         type: "enqueued",
         items: files.map((file) =>
           createCheckedUploadItem(
-            createUploadId(),
+            createRandomHexId(UPLOAD_ID_BYTES),
             file,
             target,
             activeFamilyId,
@@ -85,7 +85,7 @@ export const useUploadQueue = (): UploadQueue => {
         type: "enqueued",
         items: [
           createCheckedUploadItem(
-            createUploadId(),
+            createRandomHexId(UPLOAD_ID_BYTES),
             file,
             target,
             activeFamilyId,

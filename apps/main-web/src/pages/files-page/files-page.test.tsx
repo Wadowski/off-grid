@@ -17,6 +17,7 @@ import type { Drive } from "../../files/types.js";
 import { FilesLayout } from "../../layouts/files-layout/files-layout.js";
 import { UploadQueueProvider } from "../../uploads/index.js";
 import { FilesPage } from "./files-page.js";
+import { ToastProvider } from "../../toasts/index.js";
 import { FilesIndexRedirect } from "./components/files-index-redirect/files-index-redirect.js";
 
 vi.mock("../../files/files-api.js", () => ({
@@ -83,14 +84,16 @@ const withPhoneWidth = (isPhone: boolean) => {
 const renderAt = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
-      <UploadQueueProvider>
-        <Routes>
-          <Route path="/files" element={<FilesLayout />}>
-            <Route index element={<FilesIndexRedirect />} />
-            <Route path=":driveId/folder/:folderId?" element={<FilesPage />} />
-          </Route>
-        </Routes>
-      </UploadQueueProvider>
+      <ToastProvider placement="bottom-start">
+        <UploadQueueProvider>
+          <Routes>
+            <Route path="/files" element={<FilesLayout />}>
+              <Route index element={<FilesIndexRedirect />} />
+              <Route path=":driveId/folder/:folderId?" element={<FilesPage />} />
+            </Route>
+          </Routes>
+        </UploadQueueProvider>
+      </ToastProvider>
     </MemoryRouter>,
   );
 
@@ -288,7 +291,9 @@ describe("FilesPage", () => {
     renderAt(FOLDER_PATH);
 
     await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong. Try again."),
+      expect(within(screen.getByTestId("files-load-failed")).getByRole("alert")).toHaveTextContent(
+        "Something went wrong. Try again.",
+      ),
     );
   });
 

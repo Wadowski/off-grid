@@ -120,3 +120,5 @@ export const FILE_TABLE_ACTIONS_WIDTH_BY_VARIANT: Readonly<Record<FileTableVaria
 export const FLOATING_PANEL_Z_INDEX = 20;
 
 export const PROGRESS_BAR_HEIGHT = "0.375rem";
+
+export const TOAST_Z_INDEX = 60;

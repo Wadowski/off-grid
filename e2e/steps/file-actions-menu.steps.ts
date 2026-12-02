@@ -145,9 +145,7 @@ Then(/^the table still lists "([^"]*)"$/, async ({ page }, name: string) => {
 });
 
 Then(/^Anna is told "([^"]*)" was moved to the trash$/, async ({ page }, name: string) => {
-  await expect(page.getByTestId("files-trash-notice")).toContainText(
-    `"${name}" was moved to the trash.`,
-  );
+  await expect(page.getByTestId("toast")).toContainText(`"${name}" was moved to the trash.`);
 });
 
 Then(/^Anna sees "([^"]*)" in her personal drive$/, async ({ world }, name: string) => {

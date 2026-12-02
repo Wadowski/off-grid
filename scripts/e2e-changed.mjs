@@ -24,15 +24,13 @@ const TOOLING_PATH = /^scripts\//;
 const MODULE_TAG = /@module:([a-z-]+)/g;
 const FEATURE_TITLE = /^Feature:\s*(.+)$/m;
 
-// Shared UI code is traced to the pages that use it. These files affect every screen
-// through means an import trace cannot see, so they always run the full suite.
 const SHARED_PATH = /^packages\/ui\//;
 const SHARED_TEST = /\.test\.tsx?$/;
+const SHARED_TEST_SUPPORT = /^packages\/ui\/test\//;
 const SHARED_ALWAYS_FULL =
   /^packages\/ui\/src\/(index|color-themes|dark-colors|light-colors|css-var|declarations)\.tsx?$/;
 const IMPORT_CLAUSE = /\b(import|export)\s+((?:type\s+)?[^;]*?)\s+from\s+["']([^"']+)["']/g;
 
-// The names a clause brings in: "all" for a namespace, default or star clause.
 const namePairs = (body) => {
   const braces = /^\{([\s\S]*)\}$/.exec(body.trim().replace(/^type\s+/, ""));
   if (!braces) return "all";
@@ -46,7 +44,6 @@ const namePairs = (body) => {
     });
 };
 
-// Names a module exports, or null when they cannot be listed (default or star exports).
 export const exportedNames = (content) => {
   if (/export\s+default\b/.test(content) || /export\s*\*/.test(content)) return null;
   const names = new Set();
@@ -65,10 +62,6 @@ export const exportedNames = (content) => {
 
 const stemOf = (specifier) => basename(specifier).replace(/\.(js|ts|tsx)$/, "");
 
-// The web files that use a shared UI file, found by following imports and re-exports.
-// Returns null when the use cannot be traced, so the caller falls back to the full suite.
-// `read` returns a file's text; `candidates(base)` lists the files that mention the
-// shared package or the module's name.
 export const sharedUsersOf = (file, { read, candidates }) => {
   const initial = exportedNames(read(file));
   if (!initial || initial.length === 0) return null;
@@ -133,8 +126,6 @@ export const planChanged = (files, ctx) => {
   let fullReason = null;
 
   const addBackend = (name) => withConsumers(name).forEach((m) => backendModules.add(m));
-  // A web folder belongs to the module it is named after: calendar-events, calendars and
-  // calendar-views belong to calendar, families to family. Other folders map to nothing.
   const moduleForFolder = (folder) =>
     [...ctx.knownModules].find(
       (m) =>
@@ -211,7 +202,7 @@ export const planChanged = (files, ctx) => {
     }
 
     if (SHARED_PATH.test(file)) {
-      if (SHARED_TEST.test(file)) {
+      if (SHARED_TEST.test(file) || SHARED_TEST_SUPPORT.test(file)) {
         reasons.push(`${file} is a UI unit test; no scenario depends on it`);
         continue;
       }

@@ -4,6 +4,10 @@
 export const en = {
   appName: "Offgrid",
   navLabel: "Main navigation",
+  toast: {
+    regionLabel: "Notifications",
+    dismiss: "Dismiss",
+  },
   nav: {
     apps: "Apps",
     family: "Family",
@@ -725,6 +729,9 @@ export const en = {
       confirm: "Move to trash",
       notice: '"{{name}}" was moved to the trash.',
       noticeDismiss: "Dismiss",
+      noticeUndo: "Undo",
+      undoDone: '"{{name}}" was restored.',
+      undoFailed: "Couldn't undo. Open the trash to restore it.",
     },
     dropZone: {
       title: "Drop files to upload",
@@ -743,6 +750,8 @@ export const en = {
       announceStart: "Uploading {{name}}",
       announceDone: "{{name}} uploaded",
       announceFailed: "{{name}} could not be uploaded.",
+      toastDone: '"{{name}}" was uploaded.',
+      toastFailed: '"{{name}}" could not be uploaded.',
       summaryActive: "Uploading {{done}} of {{total}}",
       summaryDone: "{{count}} uploaded",
       summaryUploading: "Uploading {{count}} files • {{percent}}%",

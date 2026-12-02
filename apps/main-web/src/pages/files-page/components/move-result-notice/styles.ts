@@ -4,7 +4,7 @@
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
-export const trashNoticeStyle: CSSProperties = {
+export const noticeStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
@@ -16,6 +16,6 @@ export const trashNoticeStyle: CSSProperties = {
   color: cssVar("color-fg"),
 };
 
-export const trashNoticeTextStyle: CSSProperties = {
+export const noticeTextStyle: CSSProperties = {
   minWidth: 0,
 };
