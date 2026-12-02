@@ -3,9 +3,11 @@
 
 import { Outlet, ScrollRestoration } from "react-router-dom";
 import { useFocusOnRouteChange } from "./use-focus-on-route-change.js";
+import { usePrefetchOnIntent } from "../route-loading/use-prefetch-on-intent/use-prefetch-on-intent.js";
 
 export const RouteEffects = () => {
   useFocusOnRouteChange();
+  usePrefetchOnIntent();
   return (
     <>
       <ScrollRestoration />

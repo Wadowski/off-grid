@@ -12,7 +12,7 @@ const FAMILY_ID = "9f1c2a4e-8d3b-4c6a-9e2f-1a2b3c4d5e6f";
 const SAM_ID = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 const INVITATION_ID = "5b6c7d8e-9f01-4a2b-8c3d-4e5f6a7b8c9d";
 const CODE = "ABCD-EFGH-IJKL";
-const SLOW_CI_LIST_LOAD_TIMEOUT_MS = 5000;
+const SLOW_CI_LIST_LOAD_TIMEOUT_MS = 15_000;
 
 const SMITHS_ADMIN = {
   id: FAMILY_ID,
@@ -71,6 +71,9 @@ describe("Family manager screen", () => {
   beforeEach(async () => {
     vi.resetModules();
     ({ App } = await import("../../app.js"));
+    // The family manager is lazy-loaded with the settings route group. Load that
+    // chunk before the first test so its cold transform is not counted in the wait.
+    await import("../../route-loading/route-groups/settings-pages.js");
     window.history.pushState({}, "", `/settings/families/${FAMILY_ID}`);
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
       this.setAttribute("open", "");
