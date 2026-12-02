@@ -6,11 +6,11 @@ import {
   desktopMonthCardStyle,
   desktopMonthCellStyle,
   desktopMonthDaysGridStyle,
-  desktopMonthScrollStyle,
   desktopMonthWeekdayCellStyle,
   desktopMonthWeekdayRowStyle,
 } from "../../../month-grid-desktop/styles.js";
 import { MONTH_SKELETON_COLUMNS, MONTH_SKELETON_ROWS } from "../../constants.js";
+import { desktopMonthSkeletonScrollStyle } from "../../styles.js";
 
 export const DesktopMonthSkeleton = () => (
   <div style={desktopMonthCardStyle}>
@@ -21,7 +21,7 @@ export const DesktopMonthSkeleton = () => (
         </span>
       ))}
     </div>
-    <div style={{ ...desktopMonthScrollStyle, overflowY: "hidden" }}>
+    <div style={desktopMonthSkeletonScrollStyle}>
       <div style={desktopMonthDaysGridStyle}>
         {MONTH_SKELETON_ROWS.map((row) =>
           MONTH_SKELETON_COLUMNS.map((column) => (
