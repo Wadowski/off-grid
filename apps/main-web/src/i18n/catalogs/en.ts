@@ -271,7 +271,6 @@ export const en = {
     nameTooLong: "Use 100 characters or fewer.",
     createFailed: "The family could not be created. Try again.",
     listHeading: "Your families",
-    loading: "Loading families…",
     listFailed: "Your families could not be loaded.",
     empty: "You are not in any family yet.",
     managerHeading: "Family Spaces & Members",
