@@ -98,7 +98,7 @@ Feature: Toast notifications
     And Anna uploads the files "Holiday.txt" with the Upload button
     Then the notification is announced in a polite status region
 
-  @a11y @wip
+  @a11y
   Scenario: An error notification is announced assertively
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens her personal drive in the browser
