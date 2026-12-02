@@ -108,7 +108,9 @@ describe("EventDetailsModal", () => {
 
     expect(screen.getByTestId("event-details-skeleton")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close" })).toBeEnabled();
-    expect(screen.getByTestId("event-details-skeleton")).toContainElement(screen.getByText(/Loading/));
+    expect(screen.getByTestId("event-details-skeleton")).toContainElement(
+      screen.getByText(/Loading/),
+    );
   });
 
   it("calls the delete handler when the delete control is pressed", () => {

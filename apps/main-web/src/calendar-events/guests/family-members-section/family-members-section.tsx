@@ -23,7 +23,9 @@ export const FamilyMembersSection = ({ state, familyId }: FamilyMembersSectionPr
 
   return (
     <section data-testid="event-family-section" style={detailsCardStyle}>
-      {displayedStatus === "loading" && <GuestsSkeleton rows={1} testId="family-members-skeleton" />}
+      {displayedStatus === "loading" && (
+        <GuestsSkeleton rows={1} testId="family-members-skeleton" />
+      )}
 
       {displayedStatus === "failed" && (
         <div role="alert" style={guestsSectionStyle}>

@@ -3,26 +3,16 @@
 
 import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
-import { DAY_SKELETON_HOURS } from "./constants.js";
 import {
   HOUR_HEIGHT_PX,
   TIMELINE_GUTTER,
   TIMELINE_TOP_OFFSET_PX,
 } from "../day-timeline/constants.js";
+import { timelineFillScrollStyle, timelinePhoneScrollStyle } from "../day-timeline/styles.js";
 
-export const dayTimelineSkeletonStyle = (desktop: boolean): CSSProperties => ({
-  position: "relative",
-  width: "100%",
-  height: HOUR_HEIGHT_PX * DAY_SKELETON_HOURS.length + TIMELINE_TOP_OFFSET_PX,
-  paddingInline: desktop ? tokens.space[4] : tokens.space[3],
-  boxSizing: "border-box",
-});
-
-export const dayHourLabelStyle = (hour: number): CSSProperties => ({
-  position: "absolute",
-  left: 0,
-  top: hour * HOUR_HEIGHT_PX + TIMELINE_TOP_OFFSET_PX,
-  width: TIMELINE_GUTTER,
+export const dayTimelineScrollStyle = (desktop: boolean): CSSProperties => ({
+  ...(desktop ? timelineFillScrollStyle : timelinePhoneScrollStyle),
+  overflow: "hidden",
 });
 
 export const dayBlockStyle = (startHour: number, durationHours: number): CSSProperties => ({

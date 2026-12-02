@@ -1,31 +1,38 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Skeleton, SkeletonGroup } from "@offgrid/ui";
-import { WEEK_SKELETON_BLOCKS, WEEK_SKELETON_DAYS } from "./constants.js";
-import { weekBlockStyle, weekBodyStyle, weekHeadCellStyle, weekSkeletonStyle } from "./styles.js";
+import { SkeletonGroup } from "@offgrid/ui";
+import { DESKTOP_WEEK_SIZE, PHONE_WEEK_SIZE } from "../week-grid/constants.js";
+import {
+  weekDesktopBodyStyle,
+  weekDesktopFixedRowsStyle,
+  weekDesktopPanelStyle,
+  weekPhoneScrollStyle,
+} from "../week-grid/styles.js";
+import { WeekSkeletonBody } from "./components/week-skeleton-body/week-skeleton-body.js";
+import { WeekSkeletonHead } from "./components/week-skeleton-head/week-skeleton-head.js";
+import { weekSkeletonOverflowStyle } from "./styles.js";
 import type { WeekGridSkeletonProps } from "./types.js";
 
-export const WeekGridSkeleton = ({ narrow }: WeekGridSkeletonProps) => (
-  <SkeletonGroup testId="calendar-week-skeleton">
-    <div style={weekSkeletonStyle(narrow)}>
-      <div />
-      {WEEK_SKELETON_DAYS.map((day) => (
-        <div key={day} style={weekHeadCellStyle}>
-          <Skeleton variant="line" width="2rem" height="0.625rem" />
-          <Skeleton variant="circle" width="1.5rem" height="1.5rem" />
+export const WeekGridSkeleton = ({ narrow }: WeekGridSkeletonProps) => {
+  const size = narrow ? PHONE_WEEK_SIZE : DESKTOP_WEEK_SIZE;
+  return (
+    <SkeletonGroup testId="calendar-week-skeleton">
+      {narrow ? (
+        <div style={{ ...weekPhoneScrollStyle(size.scrollHeight), ...weekSkeletonOverflowStyle }}>
+          <WeekSkeletonHead gutter={size.gutter} />
+          <WeekSkeletonBody gutter={size.gutter} hourPx={size.hourPx} />
         </div>
-      ))}
-      <div style={weekBodyStyle(narrow)}>
-        {WEEK_SKELETON_BLOCKS.map((block) => (
-          <div
-            key={`${block.column}-${block.startHour}`}
-            style={weekBlockStyle(block.column, block.startHour, block.durationHours, narrow)}
-          >
-            <Skeleton variant="block" width="100%" height="100%" />
+      ) : (
+        <div style={weekDesktopPanelStyle}>
+          <div style={weekDesktopFixedRowsStyle(0)}>
+            <WeekSkeletonHead gutter={size.gutter} />
           </div>
-        ))}
-      </div>
-    </div>
-  </SkeletonGroup>
-);
+          <div style={{ ...weekDesktopBodyStyle, ...weekSkeletonOverflowStyle }}>
+            <WeekSkeletonBody gutter={size.gutter} hourPx={size.hourPx} />
+          </div>
+        </div>
+      )}
+    </SkeletonGroup>
+  );
+};

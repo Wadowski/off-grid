@@ -162,14 +162,16 @@ describe("CalendarViewsPage", () => {
     renderPage("/calendar/week?date=2025-10-23", "week");
 
     expect(screen.getByTestId("calendar-week-skeleton")).toBeInTheDocument();
-    expect(screen.getByTestId("calendar-week-skeleton")).toContainElement(screen.getByText(/Loading/));
+    expect(screen.getByTestId("calendar-week-skeleton")).toContainElement(
+      screen.getByText(/Loading/),
+    );
     expect(screen.getByRole("group", { name: "Calendar view" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByTestId("location")).toHaveTextContent("/calendar/week?date=2025-10-30");
     expect(screen.getByTestId("calendar-week-skeleton")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Agenda", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Agenda" }));
     expect(screen.getByTestId("location")).toHaveTextContent("/calendar/agenda?date=2025-10-30");
   });
 
