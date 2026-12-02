@@ -20,12 +20,6 @@ const heldUploads = new WeakMap<
   { readonly promise: Promise<void>; readonly release: () => void }
 >();
 
-type OversizedPair = {
-  readonly oversizedName: string;
-  readonly oversizedBytes: number;
-  readonly otherName: string;
-};
-
 const textFile = (name: string, body: string) => ({
   name,
   mimeType: "text/plain",
@@ -78,7 +72,10 @@ When(
   /^Anna uploads an oversized file "([^"]*)" together with "([^"]*)" with the Upload button$/,
   async ({ page }, oversized: string, other: string) => {
     await uploadInput(page).evaluate(
-      (input: HTMLInputElement, files: OversizedPair) => {
+      (
+        input: HTMLInputElement,
+        files: { oversizedName: string; oversizedBytes: number; otherName: string },
+      ) => {
         const transfer = new DataTransfer();
         transfer.items.add(
           new File([new Uint8Array(files.oversizedBytes)], files.oversizedName, {
