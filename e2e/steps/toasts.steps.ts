@@ -14,8 +14,10 @@ const HOVER_HOLD_MS = 9_000;
 const NO_MOTION_SECONDS = 0.001;
 
 const toastOf = (page: Page): Locator => page.getByTestId("toast");
-const statusRegionOf = (page: Page): Locator => page.getByRole("status");
-const alertRegionOf = (page: Page): Locator => page.getByRole("alert");
+const statusRegionOf = (page: Page): Locator =>
+  page.getByTestId("toast-region").getByRole("status");
+const alertRegionOf = (page: Page): Locator =>
+  page.getByTestId("toast-region").getByRole("alert");
 
 const longestTransitionSeconds = (locator: Locator): Promise<number> =>
   locator.evaluate((element) =>
@@ -47,7 +49,7 @@ const moveToTrash = async (page: Page, name: string): Promise<void> => {
   await page.getByTestId("delete-entry-confirm").click();
 };
 
-When(/^Anna moves the file "([^"]*)" to the trash$/, async ({ page }, name: string) => {
+When(/^Anna moves the file "([^"]*)" to the trash from the files page$/, async ({ page }, name: string) => {
   await moveToTrash(page, name);
 });
 
@@ -66,6 +68,10 @@ When("Anna points at the notification until its normal time has passed", async (
 
 When("Anna moves the pointer away from the notification", async ({ page }) => {
   await page.mouse.move(0, 0);
+});
+
+When("Anna chooses the close control of the notification", async ({ page }) => {
+  await toastOf(page).getByTestId("toast-dismiss").click();
 });
 
 When("Anna moves focus into the notification with the keyboard", async ({ page }) => {
@@ -105,6 +111,20 @@ Then(
 Then("the notification is gone", async ({ page }) => {
   await expect(toastOf(page)).toHaveCount(0, { timeout: TOAST_TIMEOUT_MS });
 });
+
+Then(/^Anna sees (\d+) notifications$/, async ({ page }, count: string) => {
+  await expect(toastOf(page)).toHaveCount(Number(count));
+});
+
+Then(
+  /^the notification that "([^"]*)" was moved to the trash is gone$/,
+  async ({ page }, name: string) => {
+    await expect(toastOf(page).filter({ hasText: `"${name}" was moved to the trash.` })).toHaveCount(
+      0,
+      { timeout: TOAST_TIMEOUT_MS },
+    );
+  },
+);
 
 Then("the notification is still on screen", async ({ page }) => {
   await expect(toastOf(page)).toBeVisible();
