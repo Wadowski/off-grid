@@ -36,7 +36,7 @@ Feature: Empty, loading and failed states of a folder
     Then a loading placeholder is shown for the folder
     And the folder lists "Insurance policy.txt" once it has loaded
 
-  @screen:files-desktop-error
+  @screen:files-desktop-error @screen-desktop-only
   Scenario: A folder whose entries fail to load says so and Try again loads them
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive folder "Photos"
@@ -47,7 +47,7 @@ Feature: Empty, loading and failed states of a folder
     When Anna chooses Try again
     Then the folder lists "Insurance policy.txt" once it has loaded
 
-  @screen:files-desktop-details-error
+  @screen:files-desktop-details-error @screen-desktop-only
   Scenario: A folder whose details fail to load says so and Try again loads it
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive folder "Photos"

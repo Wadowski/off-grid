@@ -4,7 +4,7 @@
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test } from "../support/fixtures.js";
-import { captureScreen } from "../support/screenshots.js";
+import { captureScreen, screenOptionsFor } from "../support/screenshots.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -60,7 +60,13 @@ const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise
   if (screenTag === undefined) {
     return;
   }
-  await captureScreen(page, screenTag.slice(SCREEN_TAG.length), FEATURE);
+  await captureScreen(
+    page,
+    screenTag.slice(SCREEN_TAG.length),
+    FEATURE,
+    undefined,
+    screenOptionsFor(tags),
+  );
 };
 
 Given("the folder contents load slowly", async ({ page }) => {

@@ -67,7 +67,7 @@ Feature: Loading skeletons on the Files screens
     When the Files requests finish loading
     Then the trash view lists "Old notes.txt"
 
-  @screen:files-preview-loading
+  @screen:files-preview-loading @screen-desktop-only
   Scenario: A slow preview shows a skeleton in the dialog and then the image
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive image "Beach.png"
@@ -80,7 +80,7 @@ Feature: Loading skeletons on the Files screens
     When the Files requests finish loading
     Then the preview dialog shows the image "Beach.png"
 
-  @screen:files-move-dialog-loading
+  @screen:files-move-dialog-loading @screen-desktop-only
   Scenario: The folders of the move dialog show a skeleton while they load and then the folders
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive folder "Photos"
