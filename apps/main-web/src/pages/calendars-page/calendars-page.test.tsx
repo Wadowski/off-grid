@@ -87,6 +87,18 @@ describe("CalendarsPage", () => {
     expect(screen.getByText("Something went wrong. Try again.")).toBeInTheDocument();
   });
 
+  it("shows a list skeleton with the New calendar button while the calendars load", () => {
+    renderPage({
+      calendars: [],
+      listStatus: "loading",
+      refreshCalendars: vi.fn(async () => undefined),
+    });
+
+    expect(screen.getByTestId("calendars-skeleton")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "New calendar" })).toBeEnabled();
+    expect(screen.getByTestId("calendars-skeleton")).toContainElement(screen.getByText(/Loading/));
+  });
+
   it("offers a new calendar button", () => {
     renderPage(ready([]));
 
