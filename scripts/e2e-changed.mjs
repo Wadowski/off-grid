@@ -28,6 +28,8 @@ const FEATURE_TITLE = /^Feature:\s*(.+)$/m;
 // through means an import trace cannot see, so they always run the full suite.
 const SHARED_PATH = /^packages\/ui\//;
 const SHARED_TEST = /\.test\.tsx?$/;
+// Test helpers under packages/ui/test are only imported by UI unit tests.
+const SHARED_TEST_SUPPORT = /^packages\/ui\/test\//;
 const SHARED_ALWAYS_FULL =
   /^packages\/ui\/src\/(index|color-themes|dark-colors|light-colors|css-var|declarations)\.tsx?$/;
 const IMPORT_CLAUSE = /\b(import|export)\s+((?:type\s+)?[^;]*?)\s+from\s+["']([^"']+)["']/g;
@@ -211,7 +213,7 @@ export const planChanged = (files, ctx) => {
     }
 
     if (SHARED_PATH.test(file)) {
-      if (SHARED_TEST.test(file)) {
+      if (SHARED_TEST.test(file) || SHARED_TEST_SUPPORT.test(file)) {
         reasons.push(`${file} is a UI unit test; no scenario depends on it`);
         continue;
       }
