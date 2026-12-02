@@ -80,7 +80,9 @@ const signInThroughUi = async (page: Page, email: string, password: string): Pro
     .filter({ visible: true });
   const firstFamilyHeading = page.getByRole("heading", { name: "Create a Family Space" });
   await expect(signedInShell.or(firstFamilyHeading)).toBeVisible();
-  if (await firstFamilyHeading.count()) {
+  await expect(page.getByTestId("shell-content-skeleton")).toHaveCount(0);
+  await expect(signedInShell.or(firstFamilyHeading)).toBeVisible();
+  if (await firstFamilyHeading.isVisible()) {
     await page.getByTestId("create-family-name").fill(FAMILY_NAME);
     await page.getByTestId("create-family-submit").click();
     await expect(signedInShell).toBeVisible();

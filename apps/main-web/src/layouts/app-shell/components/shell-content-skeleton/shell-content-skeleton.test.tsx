@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { tokens } from "@offgrid/ui";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
@@ -30,12 +31,13 @@ describe("ShellContentSkeleton", () => {
     });
   });
 
-  it("sits in the shared page column", () => {
+  it("has the shared page column width and never claims the page column test id", () => {
     render(<ShellContentSkeleton />);
 
-    expect(screen.getByTestId("page-column")).toContainElement(
-      screen.getByTestId("shell-content-skeleton"),
+    expect(screen.getByTestId("shell-content-skeleton").parentElement?.style.maxWidth).toBe(
+      tokens.size.pageColumn,
     );
+    expect(screen.queryByTestId("page-column")).not.toBeInTheDocument();
   });
 
   it("has no axe violations", async () => {

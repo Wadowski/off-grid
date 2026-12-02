@@ -56,6 +56,10 @@ export const signInThroughUi = async (page: Page, account: WebAccount): Promise<
   await expect(
     sidebarAccountLink(page).or(page.getByRole("heading", { name: "Create a Family Space" })),
   ).toBeVisible();
+  await expect(page.getByTestId("shell-content-skeleton")).toHaveCount(0);
+  await expect(
+    sidebarAccountLink(page).or(page.getByRole("heading", { name: "Create a Family Space" })),
+  ).toBeVisible();
 };
 
 export const sidebarAccountLink = (page: Page): Locator =>

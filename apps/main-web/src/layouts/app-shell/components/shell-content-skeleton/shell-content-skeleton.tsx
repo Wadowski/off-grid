@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Skeleton, SkeletonGroup } from "@offgrid/ui";
-import { PageColumn } from "../../../page-column/page-column.js";
+import { pageColumnStyle } from "../../../page-column/styles.js";
 import {
   SKELETON_CARD_HEIGHT,
   SKELETON_HEADING_WIDTH,
@@ -13,7 +13,7 @@ import {
 } from "./styles.js";
 
 export const ShellContentSkeleton = () => (
-  <PageColumn>
+  <div style={pageColumnStyle}>
     <SkeletonGroup testId="shell-content-skeleton">
       <div style={shellContentSkeletonStyle}>
         <div style={shellContentSkeletonTitleStyle}>
@@ -27,5 +27,5 @@ export const ShellContentSkeleton = () => (
         </div>
       </div>
     </SkeletonGroup>
-  </PageColumn>
+  </div>
 );
