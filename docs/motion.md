@@ -75,9 +75,9 @@ The skeleton pulse loop moved from 1.5s to the `slow` token (300ms), approved as
 The Calendar loaders are one `SkeletonGroup` each, with a stable test id, and each mirrors the real layout with the same shared size constants so the content does not move when it arrives:
 
 - Views page (`calendar-views-page/components/`): `calendar-agenda-skeleton` (event cards), `calendar-day-skeleton` (hour gutter and event blocks on the day timeline grid), `calendar-week-skeleton` (week grid, phone and desktop sizes) and `calendar-month-skeleton` (month grid, phone and desktop). `calendar-view-skeleton` picks one by view and width.
-- Calendars page and edit-calendar page: `calendars-skeleton` (calendar rows).
+- Calendars page and edit-calendar page: `CalendarListSkeleton` (in `calendars/components/calendar-list-skeleton/`), test id `calendars-skeleton` (calendar rows).
 - Event details, modal and page: `event-details-skeleton` (title, date and time, location and guests cards).
-- Guests, family members and guest candidates: `guests-skeleton`, `family-members-skeleton` and `guest-candidates-skeleton` (avatar rows and a header line), plus `event-calendars-skeleton` in the event details body while the calendar list loads.
+- Guests and guest pickers: `GuestsSkeleton` (avatar rows with a line each, in `calendar-events/guests/components/guests-skeleton/`) is reused with a different `testId` prop per screen: `guests-skeleton` (guests section), `family-members-skeleton` (family members section), `guest-candidates-skeleton` (guest field candidates) and `event-calendars-skeleton` (event details body, while the calendar list loads).
 
 ## Minimum skeleton time
 
