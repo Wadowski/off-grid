@@ -3,28 +3,31 @@
 
 import type { KeyboardEvent } from "react";
 import { useLayoutEffect, useRef } from "react";
+import { moveFocusToMainIfInside } from "./move-focus-to-main-if-inside.js";
 import { floatingPanelStyle } from "./styles.js";
 import type { FloatingPanelProps } from "./types.js";
+import { useExitPresence } from "./use-exit-presence.js";
 
 export const FloatingPanel = ({
   placement,
   shape = "card",
   tone = "surface",
+  open = true,
   labelledBy,
   onEscape,
   testId,
   children,
 }: FloatingPanelProps) => {
   const panelRef = useRef<HTMLElement>(null);
+  const isRendered = useExitPresence(open, panelRef);
 
   useLayoutEffect(() => {
     const panel = panelRef.current;
-    return () => {
-      if (panel?.contains(document.activeElement) === true) {
-        document.querySelector<HTMLElement>("main")?.focus();
-      }
-    };
-  }, []);
+    if (!isRendered || panel === null) {
+      return undefined;
+    }
+    return () => moveFocusToMainIfInside(panel);
+  }, [isRendered]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === "Escape" && onEscape !== undefined) {
@@ -32,6 +35,10 @@ export const FloatingPanel = ({
       onEscape();
     }
   };
+
+  if (!isRendered) {
+    return null;
+  }
 
   return (
     <section
@@ -43,6 +50,8 @@ export const FloatingPanel = ({
       data-testid={testId}
       data-placement={placement}
       data-shape={shape}
+      data-state={open ? "open" : "closed"}
+      className="og-floating-panel"
     >
       {children}
     </section>

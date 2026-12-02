@@ -23,7 +23,10 @@ export type MenuProps = {
   readonly triggerRef?: RefObject<HTMLButtonElement | null>;
 };
 
+export type MenuPlacement = "below" | "above";
+
 export type MenuPosition = {
+  readonly placement: MenuPlacement;
   readonly top: number;
   readonly left: number;
 };
