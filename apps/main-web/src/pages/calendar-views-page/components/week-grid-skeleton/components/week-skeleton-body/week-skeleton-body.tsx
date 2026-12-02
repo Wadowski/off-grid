@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Skeleton } from "@offgrid/ui";
+import { HOURS_PER_DAY } from "../../../day-timeline/constants.js";
 import { weekBodyStyle } from "../../../week-grid/styles.js";
-import { WEEK_SKELETON_BLOCKS, WEEK_SKELETON_HOURS_PER_DAY } from "../../constants.js";
+import { WEEK_SKELETON_BLOCKS } from "../../constants.js";
 import { weekSkeletonBlockStyle } from "../../styles.js";
 import type { WeekSkeletonBodyProps } from "./types.js";
 
 export const WeekSkeletonBody = ({ gutter, hourPx }: WeekSkeletonBodyProps) => (
-  <div style={weekBodyStyle(WEEK_SKELETON_HOURS_PER_DAY * hourPx, gutter)}>
+  <div style={weekBodyStyle(HOURS_PER_DAY * hourPx, gutter)}>
     {WEEK_SKELETON_BLOCKS.map((block) => (
       <div
         key={`${block.column}-${block.startHour}`}
