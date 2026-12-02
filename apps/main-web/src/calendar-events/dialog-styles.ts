@@ -21,6 +21,9 @@ export const eventDialogStyle = (narrow: boolean): CSSProperties =>
         overflow: "hidden",
       };
 
+export const newEventDialogStyle = (narrow: boolean): CSSProperties =>
+  narrow ? { ...eventDialogStyle(true), height: "90dvh" } : eventDialogStyle(false);
+
 export const eventDialogShellStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",

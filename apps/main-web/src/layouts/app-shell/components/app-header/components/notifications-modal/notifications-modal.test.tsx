@@ -81,6 +81,12 @@ describe("NotificationsModal", () => {
     cleanup();
   });
 
+  it("opens as a bottom sheet on a phone", () => {
+    renderModal(inboxWith());
+
+    expect(screen.getByTestId("notifications-modal")).toHaveClass("og-dialog-sheet");
+  });
+
   it("renders the title, mark all, close, the four filters and a card per notice", () => {
     renderModal(inboxWith());
 
