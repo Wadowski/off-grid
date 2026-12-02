@@ -88,7 +88,11 @@ describe("Family manager screen", () => {
   it("shows an admin each member with their name and role", async () => {
     await renderManager([SMITHS_ADMIN], [me, sam]);
 
-    const rows = await screen.findAllByTestId("family-member-row", {}, { timeout: SLOW_CI_LIST_LOAD_TIMEOUT_MS });
+    const rows = await screen.findAllByTestId(
+      "family-member-row",
+      {},
+      { timeout: SLOW_CI_LIST_LOAD_TIMEOUT_MS },
+    );
     expect(within(rows[0] as HTMLElement).getByText("Anna Kowalska")).toBeInTheDocument();
     expect(within(rows[1] as HTMLElement).getByText("Sam Smith")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Manage" }));

@@ -55,7 +55,9 @@ await i18n.init({
   },
 });
 
-const withI18n = (element: ReactElement) => <I18nextProvider i18n={i18n}>{element}</I18nextProvider>;
+const withI18n = (element: ReactElement) => (
+  <I18nextProvider i18n={i18n}>{element}</I18nextProvider>
+);
 
 export const renderWithI18n = (element: ReactElement) => {
   const result = render(withI18n(element));

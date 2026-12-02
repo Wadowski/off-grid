@@ -16,8 +16,7 @@ const NO_MOTION_SECONDS = 0.001;
 const toastOf = (page: Page): Locator => page.getByTestId("toast");
 const statusRegionOf = (page: Page): Locator =>
   page.getByTestId("toast-region").getByRole("status");
-const alertRegionOf = (page: Page): Locator =>
-  page.getByTestId("toast-region").getByRole("alert");
+const alertRegionOf = (page: Page): Locator => page.getByTestId("toast-region").getByRole("alert");
 
 const longestTransitionSeconds = (locator: Locator): Promise<number> =>
   locator.evaluate((element) =>
@@ -49,9 +48,12 @@ const moveToTrash = async (page: Page, name: string): Promise<void> => {
   await page.getByTestId("delete-entry-confirm").click();
 };
 
-When(/^Anna moves the file "([^"]*)" to the trash from the files page$/, async ({ page }, name: string) => {
-  await moveToTrash(page, name);
-});
+When(
+  /^Anna moves the file "([^"]*)" to the trash from the files page$/,
+  async ({ page }, name: string) => {
+    await moveToTrash(page, name);
+  },
+);
 
 When("Anna chooses Undo in the notification", async ({ page }) => {
   await toastOf(page).getByTestId("toast-action").click();
@@ -119,10 +121,9 @@ Then(/^Anna sees (\d+) notifications$/, async ({ page }, count: string) => {
 Then(
   /^the notification that "([^"]*)" was moved to the trash is gone$/,
   async ({ page }, name: string) => {
-    await expect(toastOf(page).filter({ hasText: `"${name}" was moved to the trash.` })).toHaveCount(
-      0,
-      { timeout: TOAST_TIMEOUT_MS },
-    );
+    await expect(
+      toastOf(page).filter({ hasText: `"${name}" was moved to the trash.` }),
+    ).toHaveCount(0, { timeout: TOAST_TIMEOUT_MS });
   },
 );
 
