@@ -1,0 +1,11 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+export type PageColumnMeasurement = {
+  readonly path: string;
+  readonly columnCount: number;
+  readonly width: number;
+  readonly leftGap: number;
+  readonly rightGap: number;
+  readonly scrollsSideways: boolean;
+};

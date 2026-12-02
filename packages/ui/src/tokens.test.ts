@@ -227,3 +227,9 @@ describe("tokens", () => {
     expect(tokensStylesheet).toContain("@keyframes og-dialog-backdrop-in");
   });
 });
+
+describe("page column size", () => {
+  it("sets the shared content column to 40rem", () => {
+    expect(tokens.size.pageColumn).toBe("40rem");
+  });
+});

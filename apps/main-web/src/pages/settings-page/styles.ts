@@ -7,8 +7,6 @@ import type { CSSProperties } from "react";
 export const settingsPageStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[4],
-  maxWidth: "40rem",
-  minWidth: 0,
 };
 
 export const signOutRowStyle: CSSProperties = {

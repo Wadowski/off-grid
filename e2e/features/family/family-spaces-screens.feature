@@ -68,3 +68,15 @@ Feature: Create a family space and see the spaces I belong to
     Given I am a user with a family named "The Smiths"
     When I create a family space named "Lake House" choosing the "teal" accent colour and the "Getaway" space purpose
     Then "Lake House" is saved with the "teal" accent colour and the "Getaway" space purpose
+
+  @ui
+  Scenario: Family pages use the same centered column as settings on desktop
+    Given I am a user with a family named "The Smiths"
+    When I open each family page on a laptop
+    Then every opened page shows one centered column of the shared width
+
+  @ui
+  Scenario: Family pages do not scroll sideways on a phone
+    Given I am a user with a family named "The Smiths"
+    When I open each family page on a phone
+    Then no opened page scrolls sideways

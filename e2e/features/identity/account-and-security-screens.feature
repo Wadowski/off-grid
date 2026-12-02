@@ -55,3 +55,15 @@ Feature: Account and security screens
     Given I am signed in
     When I choose "Sign out" in Settings
     Then I am taken to the sign-in page
+
+  @ui
+  Scenario: Settings pages share one centered column on desktop
+    Given I am signed in
+    When I open each settings page on a laptop
+    Then every opened page shows one centered column of the shared width
+
+  @ui
+  Scenario: Settings pages do not scroll sideways on a phone
+    Given I am signed in
+    When I open each settings page on a phone
+    Then no opened page scrolls sideways
