@@ -97,7 +97,7 @@ A link may point at a folder. [ADR 0031](0031-cross-entity-links.md) allows only
 
 A cross-owner move of a folder ([ADR 0037](0037-cross-owner-move-copy-and-removal.md)) copies the subtree under new ids and removes the source with one `file-removed-v1` per entry. A link to the old folder id is not moved to the copy. The user who wants the link on the new folder creates it again.
 
-The decision for a cross-owner move is that the link is hidden and not deleted, the same as for trash. This is not yet implementable. The `file-removed-v1` payload has no reason field, so the handler cannot tell a cross-owner move from a purge. Under Decision 1 both delete the file owner's links. Keeping move-hidden behaviour needs a reason on the removal, which changes the released payload and therefore needs a new event version and its own ADR. This is an open item, and Decision 1 applies until it is settled.
+The decision for a cross-owner move is that it is treated as a removal for the old owner: the file owner's links are deleted, as in Decision 1. The `file-removed-v1` payload has no reason field, so the handler cannot tell a cross-owner move from a purge, and this decision keeps the released payload unchanged. Hiding links through a move instead would need a reason on the removal event, which is a new event version and its own ADR. That change is a follow-up and is not part of this ADR.
 
 We chose to make folders valid targets with one table, one event and one visibility rule, because a folder is a file row with `is_folder` set ([ADR 0034](0034-files-access-model-trash-and-versions.md) section 5). Rejected alternative: a separate `folder` link type, which would duplicate the contract, the projection and the type enum for the same rule.
 
@@ -119,7 +119,7 @@ Each of them needs its own decision. Public share links and guest access to file
 - Harder: relations keeps a second projection next to `relations.linkable_entity`. The two have different columns, so the list query reads both.
 - Harder: the ancestor walk runs on every list of links to files. It is bounded by the depth cap and by the number of links shown, and the indexes on `parent_id` and the owner columns must be added with the projection.
 - Consequence: a permanent removal deletes the file owner's links. Links created by other people to that file remain as hidden rows until their creator deletes them, as in [ADR 0031](0031-cross-entity-links.md).
-- Open: a cross-owner move is meant to hide links, not delete them (Decision 4), but the removal event cannot tell a move from a purge. Until that is settled, the owner's links are deleted on a move too.
+- Consequence: a cross-owner move deletes the old owner's links, because the removal event cannot tell a move from a purge (Decision 4). Hiding links through a move is a follow-up that needs a new event version.
 - Follow-up: the restore code and [ADR 0034](0034-files-access-model-trash-and-versions.md) section 6 disagree on writing `deleted_at` to the remaining children on restore. The files module must settle it. This ADR does not depend on the outcome.
 - Follow-up (OG-210): scenarios for a folder link, hiding on trash and restore, and a folder link that does not expose its contents.
 - Follow-up (OG-211): the projection table, the link end schema with `isFolder`, link-create validation that accepts files and folders, and tests for a folder link, a trashed folder and a file under a trashed folder.
