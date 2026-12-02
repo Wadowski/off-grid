@@ -307,7 +307,6 @@ export const en = {
   familyManager: {
     heading: "Family members",
     description: "See who is in this family, change their roles, and invite new people.",
-    loading: "Loading members…",
     loadFailed: "The members could not be loaded. Try again.",
     notFound: "This family could not be found.",
     unnamed: "Name not shared yet",
