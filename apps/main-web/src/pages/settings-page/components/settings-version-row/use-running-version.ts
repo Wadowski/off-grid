@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
 import { useCallback, useEffect, useState } from "react";
 import { webSystemClient } from "../../../../api/web-api-client.js";
 import type { AsyncResource } from "../../../../async-resource/types.js";
