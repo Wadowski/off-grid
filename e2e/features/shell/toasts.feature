@@ -10,7 +10,7 @@ Feature: Toast notifications
   Anna can reach and dismiss a toast with the keyboard, and screen readers hear
   the message without Anna moving focus.
 
-  @wip
+  @screen:toast-trash-undo
   Scenario: Moving a file to the trash confirms it with an Undo action
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Insurance policy.txt"
@@ -18,7 +18,6 @@ Feature: Toast notifications
     And Anna moves the file "Insurance policy.txt" to the trash
     Then Anna sees a notification that "Insurance policy.txt" was moved to the trash with an Undo action
 
-  @wip
   Scenario: Anna undoes moving a file to the trash
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Insurance policy.txt"
@@ -28,7 +27,6 @@ Feature: Toast notifications
     Then the file "Insurance policy.txt" is listed in the folder again
     And Anna sees a notification that "Insurance policy.txt" was restored
 
-  @wip
   Scenario: A notification leaves by itself after a while
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Insurance policy.txt"
@@ -37,7 +35,6 @@ Feature: Toast notifications
     And Anna does not interact with the notification
     Then the notification is gone
 
-  @wip
   Scenario: Hovering a notification keeps it on screen
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Insurance policy.txt"
@@ -48,7 +45,6 @@ Feature: Toast notifications
     When Anna moves the pointer away from the notification
     Then the notification is gone
 
-  @wip
   Scenario: Escape on a focused notification dismisses it and returns focus to the page
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Insurance policy.txt"
@@ -59,30 +55,29 @@ Feature: Toast notifications
     Then the notification is gone
     And the main content of the page has focus
 
-  @wip
+  @screen:toast-upload-done
   Scenario: A finished upload confirms with a notification
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens her personal drive in the browser
     And Anna uploads the files "Holiday.txt" with the Upload button
     Then Anna sees a notification that "Holiday.txt" was uploaded
 
-  @wip
+  @screen:toast-upload-failed
   Scenario: A failed upload shows an error notification with the reason
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens her personal drive in the browser
-    And Anna uploads a file that is too large with the Upload button
+    And Anna uploads an oversized file "Large video.mp4" together with "Holiday.txt" with the Upload button
     Then Anna sees an error notification that "Large video.mp4" could not be uploaded with the reason "This file is too large to upload."
 
-  @wip @a11y
+  @a11y
   Scenario: Success notifications are announced politely and error notifications assertively
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens her personal drive in the browser
     And Anna uploads the files "Holiday.txt" with the Upload button
     Then the notification is announced in a polite status region
-    When Anna uploads a file that is too large with the Upload button
+    When Anna uploads an oversized file "Large video.mp4" together with "Holiday.txt" with the Upload button
     Then the error notification is announced in an alert region
 
-  @wip
   Scenario: With reduced motion on, a notification appears without a slide
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has turned on reduced motion
