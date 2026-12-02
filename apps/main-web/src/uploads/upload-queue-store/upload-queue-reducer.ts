@@ -16,8 +16,8 @@ export const uploadQueueReducer = (
 ): UploadQueueState => {
   switch (action.type) {
     case "enqueued": {
-      const lastItem = action.items.at(-1);
-      if (lastItem?.status !== "failed") {
+      const lastRejected = action.items.filter((item) => item.status === "failed").at(-1);
+      if (lastRejected === undefined) {
         return { ...state, items: [...state.items, ...action.items] };
       }
       return {
@@ -26,8 +26,8 @@ export const uploadQueueReducer = (
         announcement: toUploadAnnouncement(
           state.announcement,
           "files.upload.announceFailed",
-          lastItem,
-          lastItem.errorTextId,
+          lastRejected,
+          lastRejected.errorTextId,
         ),
       };
     }
