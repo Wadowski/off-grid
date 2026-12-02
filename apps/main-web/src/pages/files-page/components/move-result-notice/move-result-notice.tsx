@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, MaterialIcon, Text, cssVar } from "@offgrid/ui";
-import { trashNoticeStyle, trashNoticeTextStyle } from "../trash-notice/styles.js";
+import { noticeStyle, noticeTextStyle } from "./styles.js";
 import type { MoveResultNoticeProps } from "./types.js";
 
 export const MoveResultNotice = ({ notice, onDismiss }: MoveResultNoticeProps) => {
@@ -10,8 +10,8 @@ export const MoveResultNotice = ({ notice, onDismiss }: MoveResultNoticeProps) =
     return null;
   }
   return (
-    <div role="status" style={trashNoticeStyle} data-testid="files-move-notice">
-      <span style={trashNoticeTextStyle}>
+    <div role="status" style={noticeStyle} data-testid="files-move-notice">
+      <span style={noticeTextStyle}>
         <Text
           variant="status"
           textId={notice.crossOwnerNotice ? "files.move.crossOwnerNotice" : "files.move.notice"}

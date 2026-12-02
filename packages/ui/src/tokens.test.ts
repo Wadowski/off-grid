@@ -258,6 +258,18 @@ describe("tokens", () => {
     );
   });
 
+  it("slides toasts in and out with the base motion token and the enter and exit easings", () => {
+    expect(tokensStylesheet).toContain(
+      ".og-toast { transition: opacity var(--og-motion-duration-base) var(--og-motion-ease-exit), transform var(--og-motion-duration-base) var(--og-motion-ease-exit); }",
+    );
+    expect(tokensStylesheet).toContain(
+      '.og-toast[data-state="open"] { animation: og-toast-in var(--og-motion-duration-base) var(--og-motion-ease-enter); }',
+    );
+    expect(tokensStylesheet).toContain(
+      '.og-toast[data-state="closed"] { opacity: 0; transform: translateY(var(--og-toast-slide)); }',
+    );
+  });
+
   it("fades the backdrop of open dialogs in light, dark-by-preference and dark-by-attribute", () => {
     expect(tokensStylesheet).toContain(
       ".og-dialog-glossy[open]::backdrop { background: color-mix(in srgb, var(--og-color-fg) 15%, transparent); backdrop-filter: blur(4px); }",

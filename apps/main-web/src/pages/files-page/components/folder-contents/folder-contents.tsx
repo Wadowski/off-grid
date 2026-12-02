@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { MoveDialog } from "../../../../files/components/move-dialog/move-dialog.js";
+import { useUndoTrash } from "../../../../files/use-undo-trash.js";
 import type { FileEntry, FileListItem, MoveNotice } from "../../../../files/types.js";
 import { FileGrid } from "../../lists/file-grid/file-grid.js";
 import { FileList } from "../../lists/file-list/file-list.js";
@@ -13,7 +14,6 @@ import { FolderEmpty } from "../folder-empty/folder-empty.js";
 import { FolderList } from "../folder-list/folder-list.js";
 import { FolderLoading } from "../folder-loading/folder-loading.js";
 import { MoveResultNotice } from "../move-result-notice/move-result-notice.js";
-import { TrashNotice } from "../trash-notice/trash-notice.js";
 import { toFolderLoadingLayout } from "../../to-folder-loading-layout.js";
 import { folderContentsListStyle, folderContentsStyle } from "./styles.js";
 import type {
@@ -36,7 +36,7 @@ export const FolderContents = ({
   onEntryTrashed,
   onEntryRenamed,
 }: FolderContentsProps) => {
-  const [trashedName, setTrashedName] = useState<string | null>(null);
+  const showTrashed = useUndoTrash(() => void contents.refreshQuietly());
   const [pendingTrash, setPendingTrash] = useState<PendingTrash | null>(null);
   const [pendingRename, setPendingRename] = useState<PendingRename | null>(null);
   const [pendingMove, setPendingMove] = useState<PendingEntryAction | null>(null);
@@ -61,7 +61,7 @@ export const FolderContents = ({
   const trashed = (entry: FileListItem) => {
     setPendingTrash(null);
     contents.removeItem(entry.id);
-    setTrashedName(entry.name);
+    showTrashed(entry);
     onEntryTrashed(entry.id);
   };
   const closeMove = () => setPendingMove(null);
@@ -93,7 +93,6 @@ export const FolderContents = ({
   };
   return (
     <div style={folderContentsStyle} data-testid="files-folder-contents">
-      <TrashNotice name={trashedName} onDismiss={() => setTrashedName(null)} />
       <MoveResultNotice notice={moveNotice} onDismiss={() => setMoveNotice(null)} />
       {contents.items.length > 0 ? (
         <div style={folderContentsListStyle}>
