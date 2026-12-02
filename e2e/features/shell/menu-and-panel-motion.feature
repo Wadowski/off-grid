@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:shell @ui @wip
+@module:shell @ui
 Feature: Animated menus and floating panels
 
   An actions menu fades and scales in from the side of its trigger it opens on,
