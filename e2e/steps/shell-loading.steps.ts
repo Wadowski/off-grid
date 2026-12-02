@@ -7,6 +7,7 @@ import { test } from "../support/fixtures.js";
 import { registerAccount, STRONG_PASSWORD, uniqueEmail } from "../support/factories/identity.js";
 import { sidebarAccountLink, signInThroughUi } from "../support/web-session.js";
 import { webBaseUrl } from "../support/stack.js";
+import type { HeldRequests } from "../support/types.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -14,8 +15,6 @@ const FAMILY_LIST_API = /\/api\/families(\?.*)?$/;
 const REGISTRATION_STATUS_API = /\/api\/auth\/registration-status(\?.*)?$/;
 const HEADER_MARK = "shellLoadingHeaderMark";
 const FIRST_FAMILY_PATH = "/welcome";
-
-type HeldRequests = { releases: Array<() => void>; released: boolean };
 
 const heldRequests = new WeakMap<Page, HeldRequests>();
 
