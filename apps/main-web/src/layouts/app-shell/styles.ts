@@ -254,6 +254,7 @@ export const appShellCss = `
   min-height: 100vh;
   margin-left: ${SIDEBAR_WIDTH};
   padding: calc(${HEADER_HEIGHT} + ${tokens.space[4]}) 1.5rem ${tokens.space[6]};
+  view-transition-name: og-main;
 }
 
 @media (max-width: 767px) {

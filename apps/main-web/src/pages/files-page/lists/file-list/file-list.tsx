@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, FileTable, FileTableRow, Text } from "@offgrid/ui";
-import { useNavigate } from "react-router-dom";
 import { toFileRowValues } from "../../../../files/to-file-row-values.js";
 import { toFolderPath } from "../../../../files/to-folder-path.js";
 import type { FileListItem } from "../../../../files/types.js";
+import { useRouteMotionNavigate } from "../../../../route-transitions/use-route-motion-navigate.js";
 import { FileActionsMenu } from "../../components/file-actions-menu/file-actions-menu.js";
 import { fileListStyle, fileListTableStyle } from "./styles.js";
 import type { FileListProps } from "./types.js";
@@ -22,10 +22,10 @@ export const FileList = ({
   onDelete,
   onMove,
 }: FileListProps) => {
-  const navigate = useNavigate();
+  const navigateWithMotion = useRouteMotionNavigate();
   const activate = (item: FileListItem) => {
     if (item.isFolder) {
-      navigate(toFolderPath(driveId, item.id));
+      navigateWithMotion(toFolderPath(driveId, item.id), "slide-forward");
       return;
     }
     onSelect(item.id);

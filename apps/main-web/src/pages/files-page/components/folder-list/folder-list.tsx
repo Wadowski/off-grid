@@ -3,9 +3,9 @@
 
 import { Button, FileRow, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 import { toFileRowValues } from "../../../../files/to-file-row-values.js";
 import { toEntryPath } from "../../../../files/to-entry-path.js";
+import { useRouteMotionNavigate } from "../../../../route-transitions/use-route-motion-navigate.js";
 import { FileActionsMenu } from "../file-actions-menu/file-actions-menu.js";
 import { folderListItemsStyle, folderListRowStyle, folderListStyle } from "./styles.js";
 import type { FolderListProps } from "./types.js";
@@ -21,7 +21,7 @@ export const FolderList = ({
   onMove,
 }: FolderListProps) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const navigateWithMotion = useRouteMotionNavigate();
 
   return (
     <div style={folderListStyle} data-testid="files-folder-list">
@@ -35,11 +35,11 @@ export const FolderList = ({
           <li key={item.id} style={folderListRowStyle}>
             <FileRow
               {...toFileRowValues(item)}
-              onActivate={() => navigate(toEntryPath(driveId, item))}
+              onActivate={() => navigateWithMotion(toEntryPath(driveId, item), "slide-forward")}
               trailing={
                 <FileActionsMenu
                   entry={item}
-                  onOpen={() => navigate(toEntryPath(driveId, item))}
+                  onOpen={() => navigateWithMotion(toEntryPath(driveId, item), "slide-forward")}
                   onRename={onRename}
                   onDelete={onDelete}
                   onMove={onMove}

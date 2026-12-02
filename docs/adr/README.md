@@ -62,3 +62,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0045](0045-motion-tokens-and-reduced-motion.md)                    | Motion tokens and one global reduced-motion rule                                                 | Accepted                  |
 | [0046](0046-streamed-file-content-through-one-time-tickets.md)      | Streamed file content through one-time content tickets                                           | Accepted                  |
 | [0047](0047-deferred-dialog-close-for-exit-motion.md)               | Deferred dialog close for exit motion                                                            | Accepted                  |
+| [0048](0048-route-transitions-with-view-transitions-api.md)         | Route transitions with the View Transitions API                                                  | Accepted                  |

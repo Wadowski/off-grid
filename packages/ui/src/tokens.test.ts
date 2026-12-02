@@ -173,6 +173,30 @@ describe("tokens", () => {
     expect(tokensStylesheet).not.toContain("--og-motion-duration-pulse");
   });
 
+  it("animates only the main area on route changes, from the motion tokens", () => {
+    expect(tokensStylesheet).toContain(
+      'html[data-route-motion="fade"]::view-transition-old(og-main) { animation: og-route-fade-out var(--og-motion-duration-base) var(--og-motion-ease-standard) both; }',
+    );
+    expect(tokensStylesheet).toContain(
+      'html[data-route-motion="slide-forward"]::view-transition-new(og-main) { animation: og-route-slide-in-from-right var(--og-motion-duration-slow) var(--og-motion-ease-enter) both; }',
+    );
+    expect(tokensStylesheet).toContain(
+      'html[data-route-motion="slide-back"]::view-transition-old(og-main) { animation: og-route-slide-out-to-right var(--og-motion-duration-slow) var(--og-motion-ease-exit) both; }',
+    );
+    expect(tokensStylesheet).toContain(
+      "::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(og-main), ::view-transition-old(og-main), ::view-transition-new(og-main) { animation: none; }",
+    );
+  });
+
+  it("caps view transition animations under reduced motion inside the reduced-motion block", () => {
+    const reducedMotionBlock = tokensStylesheet.slice(
+      tokensStylesheet.indexOf("@media (prefers-reduced-motion: reduce)"),
+    );
+    expect(reducedMotionBlock).toContain(
+      "::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--og-motion-duration-instant) !important; }",
+    );
+  });
+
   it("keeps literal durations out of transition and animation declarations", () => {
     const motionDeclarations = tokensStylesheet.match(/(?:transition|animation)[^;{}]*/g) ?? [];
     const literalDurations = motionDeclarations.filter((declaration) =>

@@ -3,7 +3,7 @@
 
 import { cssVar, MaterialIcon, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { RouteMotionLink } from "../../../../route-transitions/route-motion-link/route-motion-link.js";
 import { fileDetailsBackLinkStyle, fileDetailsHeaderStyle } from "./styles.js";
 import type { FileDetailsHeaderProps } from "./types.js";
 
@@ -13,7 +13,8 @@ export const FileDetailsHeader = ({ backTarget }: FileDetailsHeaderProps) => {
   return (
     <header style={fileDetailsHeaderStyle} data-testid="file-details-header">
       {backTarget === null ? null : (
-        <Link
+        <RouteMotionLink
+          motion="slide-back"
           to={backTarget.to}
           className="og-focusable"
           aria-label={t("files.details.back", { name: backTarget.name })}
@@ -21,7 +22,7 @@ export const FileDetailsHeader = ({ backTarget }: FileDetailsHeaderProps) => {
           data-testid="file-details-back"
         >
           <MaterialIcon name="arrow_back" size="24px" color={cssVar("color-primary")} />
-        </Link>
+        </RouteMotionLink>
       )}
       <Text variant="heading" textId="files.details.heading" />
     </header>

@@ -11,7 +11,7 @@ export const tokensStylesheet = [
   `:root { ${sharedDeclarations} ${lightColors} }`,
   `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${darkColors} } }`,
   `:root[data-theme="dark"] { ${darkColors} }`,
-  `@media (prefers-reduced-motion: reduce) { :root { --og-motion-duration-instant: 0.01ms; --og-motion-duration-fast: 0.01ms; --og-motion-duration-base: 0.01ms; --og-motion-duration-slow: 0.01ms; } *, *::before, *::after { animation-duration: var(--og-motion-duration-instant) !important; transition-duration: var(--og-motion-duration-instant) !important; animation-iteration-count: 1 !important; scroll-behavior: auto; } }`,
+  `@media (prefers-reduced-motion: reduce) { :root { --og-motion-duration-instant: 0.01ms; --og-motion-duration-fast: 0.01ms; --og-motion-duration-base: 0.01ms; --og-motion-duration-slow: 0.01ms; } *, *::before, *::after { animation-duration: var(--og-motion-duration-instant) !important; transition-duration: var(--og-motion-duration-instant) !important; animation-iteration-count: 1 !important; scroll-behavior: auto; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--og-motion-duration-instant) !important; } }`,
   `@keyframes og-pulse { 50% { opacity: 0.35; } }`,
   `.og-pulse { animation: og-pulse var(--og-motion-duration-slow) var(--og-motion-ease-standard) infinite; }`,
   `.og-focusable:focus-visible { outline: var(--og-focus-ring-width) solid var(--og-color-accent); outline-offset: var(--og-focus-ring-offset); }`,
@@ -49,6 +49,22 @@ export const tokensStylesheet = [
   dialog[open]::backdrop { background: color-mix(in srgb, var(--og-color-fg) 15%, transparent); animation: og-dialog-backdrop-in var(--og-motion-duration-slow) var(--og-motion-ease-enter); }
   @keyframes og-dialog-backdrop-in { from { background-color: transparent; backdrop-filter: blur(0px); } }
 }`,
+  `@supports (view-transition-name: none) {
+  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(og-main), ::view-transition-old(og-main), ::view-transition-new(og-main) { animation: none; }
+  html[data-route-motion="fade"]::view-transition-old(og-main) { animation: og-route-fade-out var(--og-motion-duration-base) var(--og-motion-ease-standard) both; }
+  html[data-route-motion="fade"]::view-transition-new(og-main) { animation: og-route-fade-in var(--og-motion-duration-base) var(--og-motion-ease-standard) both; }
+  html[data-route-motion="slide-forward"]::view-transition-old(og-main) { animation: og-route-slide-out-to-left var(--og-motion-duration-slow) var(--og-motion-ease-exit) both; }
+  html[data-route-motion="slide-forward"]::view-transition-new(og-main) { animation: og-route-slide-in-from-right var(--og-motion-duration-slow) var(--og-motion-ease-enter) both; }
+  html[data-route-motion="slide-back"]::view-transition-old(og-main) { animation: og-route-slide-out-to-right var(--og-motion-duration-slow) var(--og-motion-ease-exit) both; }
+  html[data-route-motion="slide-back"]::view-transition-new(og-main) { animation: og-route-slide-in-from-left var(--og-motion-duration-slow) var(--og-motion-ease-enter) both; }
+  @keyframes og-route-fade-in { from { opacity: 0; } }
+  @keyframes og-route-fade-out { to { opacity: 0; } }
+  @keyframes og-route-slide-in-from-right { from { opacity: 0; transform: translateX(2rem); } }
+  @keyframes og-route-slide-in-from-left { from { opacity: 0; transform: translateX(-2rem); } }
+  @keyframes og-route-slide-out-to-left { to { opacity: 0; transform: translateX(-2rem); } }
+  @keyframes og-route-slide-out-to-right { to { opacity: 0; transform: translateX(2rem); } }
+}`,
+  `h1[tabindex="-1"]:focus:not(:focus-visible), main[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }`,
   `@media (max-width: 639px) {
   .og-text-field-shell { position: relative; display: flex; align-items: center; gap: var(--og-space-7); padding: var(--og-space-8) var(--og-space-3); border-radius: var(--og-radius-lg); background: var(--og-color-surface-2); box-shadow: var(--og-elevation-1), inset 0 0 0 1px var(--og-color-outline); }
   .og-text-field-shell:focus-within { background: var(--og-color-surface); box-shadow: var(--og-elevation-focus); }
