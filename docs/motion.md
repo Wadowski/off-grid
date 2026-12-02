@@ -33,6 +33,12 @@ Every `Dialog` fades and scales in and out with the `slow` token: the panel scal
 
 Closing is deferred in JavaScript, not in CSS. The native dialog closes at once, so focus returns and the page is released immediately. `Dialog` calls `onClose` after the exit has played, or after the `slow` duration plus a margin if `transitionend` never fires, and calls it once. Reduced motion and browsers without the exit transition call `onClose` at once. Decision and trade-offs: [ADR 0047](adr/0047-deferred-dialog-close-for-exit-motion.md).
 
+## Sheets
+
+On a phone (below 640px) the new event, delete confirmation and notifications dialogs are sheets. A sheet is a `Dialog` with `placement="sheet"`. It is anchored to the bottom edge, full width, with rounded top corners (`radius-lg`) and an elevation-2 surface. It slides up on open and down on close with the `slow` token, `enter` on open and `exit` on close. Its closed state moves it 100% down and its open state at rest; the opacity stays at 1. The same rules sit behind `@supports (transition-behavior: allow-discrete)`, and reduced motion removes the slide through the global rule.
+
+Dragging the handle at the top of a sheet closes it when the drag passes 30% of the sheet height, or when a flick passes the velocity threshold over at least 10% of the height. A shorter drag snaps back. A pending confirmation prevents the drag close the same way it prevents Escape. The handle is decorative (`aria-hidden`, not focusable) and has a 44px hit area. Escape, the close control and the backdrop keep working. At 640px and wider the class has no effect and the dialog is centred. Decision: [ADR 0050](adr/0050-mobile-bottom-sheet-dialogs.md).
+
 ## Menus and floating panels
 
 A `Menu` panel fades and scales in and out with the `base` token: it scales from 0.96 to 1, using `enter` on open and `exit` on close. The transform origin is the corner nearest its trigger: `top right` when the panel opens below the trigger, `bottom right` when it flips above. The panel is always mounted, so closing is CSS only: the popover hides at once, `aria-expanded` flips and focus returns to the trigger without waiting for the exit.

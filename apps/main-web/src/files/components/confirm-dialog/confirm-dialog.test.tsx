@@ -52,6 +52,12 @@ describe("ConfirmDialog", () => {
     expect(screen.getByText(/Old receipt\.pdf/)).toBeInTheDocument();
   });
 
+  it("opens as a bottom sheet that a phone can drag shut", () => {
+    renderDialog();
+
+    expect(screen.getByTestId("purge-dialog")).toHaveClass("og-dialog-sheet");
+  });
+
   it("uses a test id built from its prefix", () => {
     renderDialog();
 

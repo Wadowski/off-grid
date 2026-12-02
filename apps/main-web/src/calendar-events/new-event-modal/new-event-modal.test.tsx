@@ -141,6 +141,12 @@ describe("NewEventModal", () => {
     HTMLDialogElement.prototype.close = originalClose;
   });
 
+  it("opens as a bottom sheet on a phone", () => {
+    renderModal();
+
+    expect(screen.getByTestId("new-event-modal")).toHaveClass("og-dialog-sheet");
+  });
+
   it("shows the new event form with the calendar picked and the save action", () => {
     renderModal();
 

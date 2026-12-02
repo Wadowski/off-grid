@@ -19,6 +19,7 @@ export const DeleteVersionConfirm = ({
       dialogRef={dialogRef}
       labelledBy={headingId}
       onClose={onCancel}
+      placement="sheet"
       testId="delete-version-confirm"
     >
       <div style={deleteVersionConfirmBodyStyle} onKeyDown={(event) => event.stopPropagation()}>

@@ -10,7 +10,7 @@ import { webCalendarClient } from "../../api/web-api-client.js";
 import { useSession } from "../../session/use-session.js";
 import { createCalendarEvent } from "../create-calendar-event.js";
 import { FORM_ID } from "../constants.js";
-import { eventDialogShellStyle, eventDialogStyle } from "../dialog-styles.js";
+import { eventDialogShellStyle, newEventDialogStyle } from "../dialog-styles.js";
 import { notifyEventsChanged } from "../notify-events-changed.js";
 import { defaultEventForm, toCreateEventRequest, withField } from "../event-form.js";
 import { toUpdateEventRequest } from "../to-update-event-request.js";
@@ -301,7 +301,8 @@ export const NewEventModal = ({
   return (
     <Dialog
       dialogRef={dialogRef}
-      style={eventDialogStyle(narrow)}
+      style={newEventDialogStyle(narrow)}
+      placement="sheet"
       labelledBy="new-event-heading"
       onClose={onClose}
       dismissOnBackdropClick
