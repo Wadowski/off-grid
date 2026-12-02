@@ -8,29 +8,35 @@ branch is cancelled when a new commit lands.
 
 ## Jobs
 
-| Job                 | What it checks                                                                             | Local command                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `lint`              | ESLint across the workspace, Prettier formatting, and the telemetry denylist               | `pnpm lint && pnpm format:check && pnpm check:no-telemetry`                                            |
-| `typecheck`         | TypeScript across the workspace                                                            | `pnpm typecheck`                                                                                       |
-| `test`              | Vitest in every package, and the repo script tests                                         | `pnpm test`                                                                                            |
-| `contracts`         | Released event schemas and the committed `openapi.json`                                    | `pnpm check:contracts`                                                                                 |
-| `boundaries`        | Module boundary rules, see `docs/architecture/boundaries.md`                               | `pnpm check:boundaries`                                                                                |
-| `license`           | SPDX headers, REUSE compliance and the DCO sign-off                                        | `pnpm license:headers:check && pnpm reuse:lint && pnpm dco:check`                                      |
-| `secrets`           | gitleaks over the full git history                                                         | `gitleaks git --config .gitleaks.toml --redact --exit-code 1 .` (or the Docker command in `ci.yml`)    |
-| `audit`             | Known vulnerabilities in dependencies, high severity and up                                | `pnpm audit:deps`                                                                                      |
-| `wip-tags`          | Changed feature files that still carry `@wip` are named in the PR body                     | `pnpm check:wip-tags` (reads `BASE_REF` and `PR_BODY` from the environment)                            |
-| `e2e-smoke`         | Builds the server image, starts the compose stack, runs `@smoke` scenarios                 | `pnpm --filter @offgrid/e2e e2e:stack:up && pnpm e2e:smoke`                                            |
-| `e2e-full`          | Builds the stack, runs every non-`@wip` scenario of the main project, reports stack memory | `pnpm --filter @offgrid/e2e e2e:stack:up && pnpm --filter @offgrid/e2e e2e -- --project=chromium`      |
-| `e2e-system-update` | Builds the stack and runs the update and install scenarios against a fake release source   | `pnpm --filter @offgrid/e2e e2e:stack:up && pnpm --filter @offgrid/e2e e2e -- --project=system-update` |
-| `stack-guard`       | Stack with no outbound network still answers `/api/health/ready`                           | `pnpm check:stack-egress` (needs Docker)                                                               |
+| Job                 | What it checks                                                                             | Local command                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `lint`              | ESLint across the workspace, Prettier formatting, and the telemetry denylist               | `pnpm lint && pnpm format:check && pnpm check:no-telemetry`                                                   |
+| `typecheck`         | TypeScript across the workspace                                                            | `pnpm typecheck`                                                                                              |
+| `test`              | Vitest in every package, and the repo script tests                                         | `pnpm test`                                                                                                   |
+| `contracts`         | Released event schemas and the committed `openapi.json`                                    | `pnpm check:contracts`                                                                                        |
+| `boundaries`        | Module boundary rules, see `docs/architecture/boundaries.md`                               | `pnpm check:boundaries`                                                                                       |
+| `license`           | SPDX headers, REUSE compliance and the DCO sign-off                                        | `pnpm license:headers:check && pnpm reuse:lint && pnpm dco:check`                                             |
+| `secrets`           | gitleaks over the full git history                                                         | `gitleaks git --config .gitleaks.toml --redact --exit-code 1 .` (or the Docker command in `ci.yml`)           |
+| `audit`             | Known vulnerabilities in dependencies, high severity and up                                | `pnpm audit:deps`                                                                                             |
+| `wip-tags`          | Changed feature files that still carry `@wip` are named in the PR body                     | `pnpm check:wip-tags` (reads `BASE_REF` and `PR_BODY` from the environment)                                   |
+| `e2e-plan`          | Counts the `@smoke` and affected scenarios and cuts them into shards of about 150 tests    | `node scripts/e2e-affected.mjs --matrix --with-smoke`                                                         |
+| `e2e (n/total)`     | One shard: builds the stack, runs its share of the `@smoke` and affected scenarios         | `pnpm --filter @offgrid/e2e e2e:stack:up && node scripts/e2e-affected.mjs --run --with-smoke --shard=n/total` |
+| `e2e-smoke`         | Gate for the shards above: passes when every shard passed (or none was needed)             | none, it only reads the results of `e2e-plan` and `e2e`                                                       |
+| `e2e-full`          | Builds the stack, runs every non-`@wip` scenario of the main project, reports stack memory | `pnpm --filter @offgrid/e2e e2e:stack:up && pnpm --filter @offgrid/e2e e2e -- --project=chromium`             |
+| `e2e-system-update` | Builds the stack and runs the update and install scenarios against a fake release source   | `pnpm --filter @offgrid/e2e e2e:stack:up && pnpm --filter @offgrid/e2e e2e -- --project=system-update`        |
+| `stack-guard`       | Stack with no outbound network still answers `/api/health/ready`                           | `pnpm check:stack-egress` (needs Docker)                                                                      |
 
 `stack-guard` runs on changes to `infra/`, `apps/`, `modules/`, `packages/`,
 `pnpm-lock.yaml` or a `Dockerfile`, and always on nightly and manual runs. On other
 changes it reports success without starting the stack, so the required check
 is never left pending.
 
-`e2e-smoke` runs on pull requests. `e2e-full` runs on pushes to `main`, nightly
-and on manual dispatch. On a failure, `e2e-smoke` and `e2e-full` add the last
+`e2e-plan`, `e2e` and `e2e-smoke` run on pull requests. The shards of `e2e` run at
+the same time, each on its own runner with its own stack, and no shard holds more
+than 300 tests (`MAX_TESTS_PER_RUN` in `scripts/e2e-affected.mjs`; the planner
+aims for 150 per shard, `SHARD_SIZE`). End-to-end scenarios are not run on a
+developer machine for correctness; CI is where they run. `e2e-full` runs on
+pushes to `main`, nightly and on manual dispatch. On a failure, `e2e` and `e2e-full` add the last
 200 lines of the service logs to the job summary and upload the Playwright
 traces and the service logs as an artifact kept for 7 days. Videos and
 screenshots are not uploaded.

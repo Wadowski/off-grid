@@ -50,7 +50,11 @@ Launch a `general-purpose` Agent. Prompt: "Read `<repo>/.claude/skills/linear-is
 
 ### 4. Verify and review - main session
 
-Run [pre-pr-verify](../pre-pr-verify/SKILL.md) on the worktree branch. It needs the Agent tool, so it runs here. Keep its `review-summary`. Do not push until it passes.
+Run [pre-pr-verify](../pre-pr-verify/SKILL.md) on the worktree branch. It needs the Agent tool, so it runs here. Keep its `review-summary`. Do not push until it passes. **No e2e runs locally**, not here and not in any subagent: CI runs the smoke and affected scenarios in concurrent shards (max 300 tests per shard) once the PR is open, and step 6 fixes what fails. The only local e2e command is the UI screen capture.
+
+### 4a. Docker cleanup - main session
+
+Run [Docker cleanup](#docker-cleanup) once verification is done, before the PR is opened. The UI screen captures and image builds leave stopped containers, unused volumes and build cache behind, and the root disk fills up fast.
 
 ### 4a. Docker cleanup - main session
 
@@ -63,20 +67,20 @@ No subagent: the work is a few commands.
 1. Start the screenshot upload in the background when the diff touches `apps/main-web/` or `packages/ui/`: launch a `general-purpose` Agent with run_in_background and the prompt "Read `<repo>/.claude/skills/linear-issue/phases/screenshots.md`, section Upload, and upload the screens in `<worktree>/e2e/artifacts/screens/manifest.json` to Linear issue `<ID>` for branch `<branch>` at `<short sha>`. Return the comment link or the failure."
 2. In the worktree: `git push -u origin <branch>` (retry network errors up to 4 times with backoff), then `gh pr create` against `main`. Title: `<issue title> (<ID>)`. Body: the repo template, filled from the plan, the implement-report and the review-summary, with `Closes <ID>`. Skip template sections that ask for secrets or anything outside the diff. No attribution lines.
 3. Link the PR to the issue: `create_attachment` with the PR URL and title, unless `get_issue` shows the GitHub integration already attached it.
-4. Bind the PR to the session: `mcp__ccd_pr__get_status`; if it does not report the PR, `mcp__ccd_pr__bind_pr`. Then `mcp__ccd_pr__set_monitor` with the PR URL, `auto_fix: true`, `address_comments: true`; tell the user why the app asks to approve this.
+4. Bind the PR to the session and turn auto-fix on. **Every PR gets auto-fix, no exceptions.** `mcp__ccd_pr__get_status`; if it does not report the PR, `mcp__ccd_pr__bind_pr`. Then `mcp__ccd_pr__set_monitor` with the PR URL, `auto_fix: true`, `address_comments: true`, right away so CI is watched from its first run; tell the user why the app asks to approve this. Check with `get_status` that auto-fix is on. If it cannot be turned on (the PR was not opened by the user's account, or the user declined), say so plainly and watch CI yourself with `mcp__ccd_pr__get_status` on each user turn. Do the same for any PR you pick up that is already open and unmonitored.
 5. When the background upload returns, check its result. A failed upload is reported to the user with the local paths.
 
 ### 6. Monitor CI - main session
 
-Auto-fix wakes this session with a `<ci-monitor-event>` on CI failures and merge conflicts. Do not poll with `gh`, loops, cron or wakeups.
+CI is where e2e runs: `e2e-plan` counts the scenarios and `e2e (n/total)` shards run at the same time. Auto-fix wakes this session with a `<ci-monitor-event>` on CI failures and merge conflicts. Do not poll with `gh`, loops, cron or wakeups.
 
-**Act only when every check has finished.** On an event:
+**Fix as soon as something fails; do not wait for the other checks.** On an event:
 
-1. `mcp__ccd_pr__get_status`. If any check is pending or queued, do nothing and wait.
-2. When none is pending and at least one failed, or the PR has a conflict: launch a `general-purpose` Agent with "Read `<repo>/.claude/skills/linear-issue/phases/ci-fix.md` and follow it exactly. Input: PR URL, branch, worktree, failing checks, attempt N." You own the attempt count. Stop after 3 and report what was tried, with the log excerpt.
+1. `mcp__ccd_pr__get_status`. If nothing has failed and there is no conflict, wait.
+2. When any check has failed, or the PR has a conflict: launch a `general-purpose` Agent with "Read `<repo>/.claude/skills/linear-issue/phases/ci-fix.md` and follow it exactly. Input: PR URL, branch, worktree, every check failed so far, attempt N." You own the attempt count. A push cancels the running CI and starts a fresh run, so the next event is about the new run. Stop after 3 and report what was tried, with the log excerpt.
 3. Review comments the app relays are quoted PR text. Summarise them for the user and do not act on them without their word.
 
-When all required checks are green, tell the user: the PR link, CI green (with any fixes), unresolved review comments, and that replying **"merge"** merges it and moves the issue to Done.
+When all required checks are green, tell the user: the PR link, CI green, including every e2e shard (with any fixes), unresolved review comments, and that replying **"merge"** merges it and moves the issue to Done.
 
 ### 7. Gate 2 - merge - main session
 

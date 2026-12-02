@@ -55,7 +55,7 @@ The agent workflow lives in `skills/linear-issue` and `skills/pre-pr-verify`. It
 | `pnpm verify`                | Runs every local gate in parallel (heavy ones alone), prints only failures, and caches passes per tree in the git common directory.                                   |
 | `pnpm check:rules`           | Checks the `[lint]` rules on the lines the branch adds: comments, arrow functions, types placement, route per file, fetch, colours, motion durations, unused exports. |
 | `pnpm rules:for`             | Prints the rules in `rules/` whose `paths` match the changed files. The plan embeds it and reviewers receive it.                                                      |
-| `pnpm e2e:changed`           | The only local e2e run. Runs the changed feature files and the scenarios the change affects. CI runs the wider set.                                                   |
+| `pnpm e2e:changed --screens` | The only local e2e run: captures UI screens for the changed screens. CI runs the smoke and affected scenarios in concurrent shards.                                   |
 | `pnpm e2e:changed --screens` | Same scope with screenshots on; writes the manifest and a contact sheet per screen.                                                                                   |
 | `pnpm wt:cleanup`            | After merge, removes the worktree and branch and updates `main`.                                                                                                      |
 

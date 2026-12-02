@@ -25,7 +25,7 @@ UI must match the plan's UI design 1 to 1 for the scope the plan names; leave th
 ## Before you report
 
 1. `pnpm verify`. It runs every gate CI runs, in parallel, caches by tree, and prints only failures. Fix and re-run until it passes; a passing result is cached, so the verify step that follows is free if you change nothing.
-2. `pnpm e2e:changed`: the only local e2e command. It runs the changed feature files and the scenarios the change affects. Do not run `pnpm e2e`, `pnpm e2e:affected` or `playwright test` directly; CI runs the wider set.
+2. Do not run e2e locally (`pnpm e2e*`, `playwright test`). CI runs it on the PR in concurrent shards and the main session fixes failures. The only exception is the UI screen capture above.
 3. Commit everything. `pnpm verify` fingerprints the working tree, so commit before the final run if you changed anything.
 
 ## Report
@@ -46,7 +46,6 @@ acceptance-criteria:
 - <criterion>: met | not met | not verified, with evidence
 checks:
 - pnpm verify: pass | fail (failing checks)
-- pnpm e2e:changed: pass | fail | nothing to run
 not-verified:
 - ...
 assumptions:

@@ -1,6 +1,6 @@
 ---
 name: pre-pr-verify
-description: Run every verification gate before opening a pull request - pnpm verify, the changed feature scenarios, the no-@wip rule, the review subagents and the PR template. Use before creating or marking a PR ready, or when the user asks to verify the branch before review or merge.
+description: Run every verification gate before opening a pull request - pnpm verify, the no-@wip rule, the review subagents and the PR template. Use before creating or marking a PR ready, or when the user asks to verify the branch before review or merge.
 ---
 
 # pre-pr-verify
@@ -14,12 +14,11 @@ The Definition of Done is in [CLAUDE.md](../../../CLAUDE.md). Run this from the 
 2. **`pnpm verify`.** One command runs lint, typecheck, format, tests, boundaries, agent config, telemetry, licence headers, DCO, `@wip` tags, `check:rules`, and `lint:features`, `check:contracts` and `build` when they apply. It runs in parallel and prints only failures. If the implement step already passed on this exact tree the result is cached and costs nothing.
    Verify: it prints `verify: pass`. A failure names the check; fix and re-run. Only failed checks run again.
 
-3. **Changed scenarios.** `pnpm e2e:changed` is the only local e2e command. It runs the feature files this branch changed and the scenarios of the modules its code changes affect, and says why each was chosen. Do not run `pnpm e2e`, `pnpm e2e:smoke`, `pnpm e2e:wip`, `pnpm e2e:affected` or `playwright test` directly; the wider affected set is CI's job.
-   Verify: it exits 0, or says no scenario is affected.
+3. **No local e2e.** Do not run `pnpm e2e:changed`, `pnpm e2e`, `pnpm e2e:smoke`, `pnpm e2e:affected` or `playwright test` for correctness. CI runs the smoke and affected scenarios in concurrent shards once the PR is open, and the session fixes failures from there. The one exception is the UI screen capture in step 5.
 
 4. **No `@wip` on finished work.** `pnpm check:wip-tags` (part of verify) fails on a changed feature with `@wip` that the PR body does not list. List each open `@wip` scenario in the PR body with the reason.
 
-5. **UI screens, when the diff touches `apps/main-web/` or `packages/ui/`.** `pnpm e2e:changed --screens` captures once, with the same scope as step 3, as [screenshots.md](../linear-issue/phases/screenshots.md) says. Never take screenshots any other way. Upload happens at PR time, per [screenshots.md](../linear-issue/phases/screenshots.md).
+5. **UI screens, when the diff touches `apps/main-web/` or `packages/ui/`.** `pnpm e2e:changed --screens` captures once, scoped to the changed screens, as [screenshots.md](../linear-issue/phases/screenshots.md) says. Never take screenshots any other way. Upload happens at PR time, per [screenshots.md](../linear-issue/phases/screenshots.md).
    Verify: `e2e/artifacts/screens/manifest.json` lists every changed screen.
 
 6. **Review, once, in parallel.** Get the inputs once:
@@ -41,4 +40,4 @@ The Definition of Done is in [CLAUDE.md](../../../CLAUDE.md). Run this from the 
 
 ## Report (`review-summary`)
 
-State each gate's result: `verify`, `e2e:changed` (or none), screens captured, each reviewer's Blocking and Advisory outcome, and rounds used. A gate that was skipped is reported as skipped with the reason. Never report a gate as passing if it did not run.
+State each gate's result: `verify`, screens captured, each reviewer's Blocking and Advisory outcome, and rounds used. A gate that was skipped is reported as skipped with the reason. Never report a gate as passing if it did not run.
