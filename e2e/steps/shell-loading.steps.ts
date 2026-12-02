@@ -5,7 +5,7 @@ import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test } from "../support/fixtures.js";
 import { registerAccount, STRONG_PASSWORD, uniqueEmail } from "../support/factories/identity.js";
-import { signInThroughUi } from "../support/web-session.js";
+import { sidebarAccountLink, signInThroughUi } from "../support/web-session.js";
 import { webBaseUrl } from "../support/stack.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -15,23 +15,33 @@ const REGISTRATION_STATUS_API = /\/api\/auth\/registration-status(\?.*)?$/;
 const HEADER_MARK = "shellLoadingHeaderMark";
 const FIRST_FAMILY_PATH = "/welcome";
 
-const heldRequests = new WeakMap<Page, Array<() => void>>();
+type HeldRequests = { releases: Array<() => void>; released: boolean };
+
+const heldRequests = new WeakMap<Page, HeldRequests>();
 
 const holdRequestsMatching = async (page: Page, pattern: RegExp): Promise<void> => {
-  const releases: Array<() => void> = [];
-  heldRequests.set(page, releases);
+  const held: HeldRequests = { releases: [], released: false };
+  heldRequests.set(page, held);
   await page.route(pattern, async (route) => {
-    if (route.request().method() !== "GET") {
+    if (route.request().method() !== "GET" || held.released) {
       await route.continue();
       return;
     }
-    await new Promise<void>((release) => releases.push(release));
+    await new Promise<void>((release) => held.releases.push(release));
     await route.continue();
   });
 };
 
-const releaseHeldRequests = (page: Page): void => {
-  (heldRequests.get(page) ?? []).splice(0).forEach((release) => release());
+const releaseHeldRequests = async (page: Page): Promise<void> => {
+  const held = heldRequests.get(page);
+  if (held === undefined) {
+    throw new Error("No request is being held for this page.");
+  }
+  await expect
+    .poll(() => held.releases.length, { message: "no request was held" })
+    .toBeGreaterThan(0);
+  held.released = true;
+  held.releases.splice(0).forEach((release) => release());
 };
 
 const openPathWithoutWaiting = async (page: Page, path: string): Promise<void> => {
@@ -70,22 +80,23 @@ When(
 );
 
 When("I remember the header that is on screen", async ({ page }) => {
-  await expect(page.getByTestId("session-pending")).toHaveCount(0);
+  await expect(sidebarAccountLink(page)).toBeVisible();
   await expect(page.getByTestId("shell-content-skeleton")).toBeVisible();
   await page.getByRole("banner").evaluate((header, mark) => {
     header.setAttribute(`data-${mark}`, "kept");
   }, HEADER_MARK);
 });
 
-When("the family list finishes loading", ({ page }) => {
-  releaseHeldRequests(page);
+When("the family list finishes loading", async ({ page }) => {
+  await releaseHeldRequests(page);
 });
 
-When("the registration status finishes loading", ({ page }) => {
-  releaseHeldRequests(page);
+When("the registration status finishes loading", async ({ page }) => {
+  await releaseHeldRequests(page);
 });
 
 Then("the header and navigation are on screen", async ({ page }) => {
+  await expect(sidebarAccountLink(page)).toBeVisible();
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByTestId("app-nav")).toBeVisible();
 });
