@@ -11,6 +11,7 @@ import {
   guestRowStyle,
   guestsSectionStyle,
 } from "../guests-section/styles.js";
+import { useMinimumSkeletonTime } from "../../../async-resource/use-minimum-skeleton-time.js";
 import { GuestName } from "../guest-name/guest-name.js";
 import { GuestsSkeleton } from "../components/guests-skeleton/guests-skeleton.js";
 import type { FamilyMembersSectionProps } from "./types.js";
@@ -18,12 +19,13 @@ import type { FamilyMembersSectionProps } from "./types.js";
 export const FamilyMembersSection = ({ state, familyId }: FamilyMembersSectionProps) => {
   const [open, setOpen] = useState(false);
   const members = state.candidates.filter((candidate) => candidate.familyId === familyId);
+  const displayedStatus = useMinimumSkeletonTime(state.status);
 
   return (
     <section data-testid="event-family-section" style={detailsCardStyle}>
-      {state.status === "loading" && <GuestsSkeleton rows={1} testId="family-members-skeleton" />}
+      {displayedStatus === "loading" && <GuestsSkeleton rows={1} testId="family-members-skeleton" />}
 
-      {state.status === "failed" && (
+      {displayedStatus === "failed" && (
         <div role="alert" style={guestsSectionStyle}>
           <Text variant="error" textId="calendar.guests.loadFailed" />
           <Button type="button" variant="ghost" onClick={state.retry}>
@@ -32,7 +34,7 @@ export const FamilyMembersSection = ({ state, familyId }: FamilyMembersSectionPr
         </div>
       )}
 
-      {state.status === "ready" && (
+      {displayedStatus === "ready" && (
         <>
           <Button
             type="button"

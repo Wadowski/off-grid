@@ -4,6 +4,7 @@
 import { Button, cssVar, MaterialIcon, Tag, Text, VisuallyHidden } from "@offgrid/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMinimumSkeletonTime } from "../../../async-resource/use-minimum-skeleton-time.js";
 import { GuestName } from "../guest-name/guest-name.js";
 import { GuestsSkeleton } from "../components/guests-skeleton/guests-skeleton.js";
 import { guestNameOf } from "../guest-names.js";
@@ -23,6 +24,7 @@ export const GuestField = ({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const candidates = candidatesState.candidates;
+  const displayedCandidatesStatus = useMinimumSkeletonTime(candidatesState.status);
 
   const chipLabel = (userId: string) =>
     nameOrUnknown(guestNameOf(candidates, userId), t("calendar.guests.unknownName"));
@@ -69,11 +71,11 @@ export const GuestField = ({
         </div>
       )}
 
-      {!disabled && candidatesState.status === "loading" && (
+      {!disabled && displayedCandidatesStatus === "loading" && (
         <GuestsSkeleton rows={1} testId="guest-candidates-skeleton" />
       )}
 
-      {!disabled && candidatesState.status === "failed" && (
+      {!disabled && displayedCandidatesStatus === "failed" && (
         <div role="alert">
           <Text variant="error" textId="calendar.guests.loadFailed" />
           <Button type="button" variant="ghost" onClick={candidatesState.retry}>
@@ -82,11 +84,11 @@ export const GuestField = ({
         </div>
       )}
 
-      {!disabled && candidatesState.status === "ready" && candidates.length === 0 && (
+      {!disabled && displayedCandidatesStatus === "ready" && candidates.length === 0 && (
         <Text variant="body" textId="calendar.guests.noCandidates" />
       )}
 
-      {!disabled && candidatesState.status === "ready" && candidates.length > 0 && (
+      {!disabled && displayedCandidatesStatus === "ready" && candidates.length > 0 && (
         <>
           <Button
             type="button"

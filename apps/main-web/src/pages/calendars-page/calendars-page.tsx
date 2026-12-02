@@ -4,6 +4,7 @@
 import { Button, Text } from "@offgrid/ui";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
+import { useMinimumSkeletonTime } from "../../async-resource/use-minimum-skeleton-time.js";
 import { toAsyncResource } from "../../async-resource/to-async-resource.js";
 import { PageColumn } from "../../layouts/page-column/page-column.js";
 import type { ShellContext } from "../../types.js";
@@ -20,6 +21,7 @@ export const CalendarsPage = () => {
   const { calendars: calendarsState, families } = useOutletContext<ShellContext>();
   const navigate = useNavigate();
   const { calendars, listStatus } = calendarsState;
+  const displayedStatus = useMinimumSkeletonTime(listStatus);
 
   return (
     <PageColumn>
@@ -34,15 +36,15 @@ export const CalendarsPage = () => {
             <Text variant="action" textId="calendar.calendars.create" />
           </Button>
         </div>
-        {listStatus === "failed" && (
+        {displayedStatus === "failed" && (
           <div style={statusStyle} role="alert">
             <Text variant="error" textId="calendar.calendars.loadFailed" />
             <Text variant="error" textId="calendar.errors.failed" />
           </div>
         )}
-        {listStatus !== "failed" && (
+        {displayedStatus !== "failed" && (
           <AsyncResourceView
-            resource={toAsyncResource(listStatus, calendars)}
+            resource={toAsyncResource(displayedStatus, calendars)}
             skeleton={<CalendarListSkeleton />}
             isEmpty={(items) => items.length === 0}
             empty={<Text variant="body" textId="calendar.calendars.empty" />}

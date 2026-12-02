@@ -10,6 +10,7 @@ import {
   formatDayHeading,
   zonedMomentOf,
 } from "../../../calendar-views/time-format.js";
+import { useMinimumSkeletonTime } from "../../../async-resource/use-minimum-skeleton-time.js";
 import { useCalendars } from "../../../calendars/use-calendars.js";
 import { FamilyMembersSection } from "../../guests/family-members-section/family-members-section.js";
 import { guestNameOf } from "../../guests/guest-names.js";
@@ -31,6 +32,7 @@ export const EventDetailsBody = ({ event, timeZone, onSaveReminders }: EventDeta
   const guests = useEventGuests(event.id);
   const candidates = useGuestCandidates();
   const calendarsState = useCalendars(true);
+  const displayedCalendarsStatus = useMinimumSkeletonTime(calendarsState.listStatus);
   const familyId =
     calendarsState.calendars.find((calendar) => calendar.id === event.calendarId)?.familyId ?? null;
   const dateLine = event.isAllDay
@@ -63,19 +65,19 @@ export const EventDetailsBody = ({ event, timeZone, onSaveReminders }: EventDeta
           </div>
         </div>
       )}
-      {calendarsState.listStatus === "loading" && (
+      {displayedCalendarsStatus === "loading" && (
         <div style={detailsCardStyle}>
           <GuestsSkeleton rows={1} testId="event-calendars-skeleton" />
         </div>
       )}
-      {calendarsState.listStatus !== "loading" && familyId === null && (
+      {displayedCalendarsStatus !== "loading" && familyId === null && (
         <GuestsSection
           state={guests}
           readOnly={event.readOnly}
           nameOf={(userId) => guestNameOf(candidates.candidates, userId)}
         />
       )}
-      {calendarsState.listStatus !== "loading" && familyId !== null && (
+      {displayedCalendarsStatus !== "loading" && familyId !== null && (
         <FamilyMembersSection state={candidates} familyId={familyId} />
       )}
       {event.description !== null && (

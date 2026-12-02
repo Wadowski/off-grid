@@ -3,9 +3,10 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { MIN_SKELETON_MS } from "./constants.js";
-import type { AsyncStatus } from "./types.js";
 
-export const useMinimumSkeletonTime = (status: AsyncStatus): AsyncStatus => {
+export const useMinimumSkeletonTime = <Status extends string>(
+  status: Status,
+): Status | "loading" => {
   const loadingStartedAt = useRef<number | null>(null);
   const [isHeld, setIsHeld] = useState(false);
 
