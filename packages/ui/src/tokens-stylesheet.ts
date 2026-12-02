@@ -49,6 +49,13 @@ export const tokensStylesheet = [
   dialog[open]::backdrop { background: color-mix(in srgb, var(--og-color-fg) 15%, transparent); animation: og-dialog-backdrop-in var(--og-motion-duration-slow) var(--og-motion-ease-enter); }
   @keyframes og-dialog-backdrop-in { from { background-color: transparent; backdrop-filter: blur(0px); } }
 }`,
+  `@supports (transition-behavior: allow-discrete) {
+  .og-menu-panel { opacity: 0; transform: scale(0.96); transition: opacity var(--og-motion-duration-base) var(--og-motion-ease-exit), transform var(--og-motion-duration-base) var(--og-motion-ease-exit), overlay var(--og-motion-duration-base) allow-discrete, display var(--og-motion-duration-base) allow-discrete; }
+  .og-menu-panel:popover-open { opacity: 1; transform: scale(1); transition-timing-function: var(--og-motion-ease-enter); }
+  @starting-style { .og-menu-panel:popover-open { opacity: 0; transform: scale(0.96); } }
+  .og-menu-panel[data-placement="below"] { transform-origin: top right; }
+  .og-menu-panel[data-placement="above"] { transform-origin: bottom right; }
+}`,
   `@supports (view-transition-name: none) {
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(og-main), ::view-transition-old(og-main), ::view-transition-new(og-main) { animation: none; }
   html[data-route-motion="fade"]::view-transition-old(og-main) { animation: og-route-fade-out var(--og-motion-duration-base) var(--og-motion-ease-standard) both; }
