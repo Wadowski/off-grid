@@ -1,13 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@a11y @ui @module:shell
+@a11y @module:shell
 Feature: Shell loading
 
   The app frame stays on screen while the family list loads. The page area
   shows a skeleton shaped like the final content, and people are still sent
   to the right page once the list arrives.
 
+  @ui @screen:shell-loading
   Scenario: The shell stays on screen while families load
     Given I am signed in as a regular member
     And the family list is slow to load
@@ -39,11 +40,17 @@ Feature: Shell loading
     When the family list finishes loading
     Then I am taken to the home page
 
+  @ui @screen:auth-card-loading
   Scenario: The create-account page shows a card skeleton while registration status loads
     Given I am not signed in
     And the registration status is slow to load
     When I open the create-account page while the registration status is loading
     Then the page shows a card skeleton
+
+  Scenario: The create-account form replaces the card skeleton
+    Given I am not signed in
+    And the registration status is slow to load
+    And I open the create-account page while the registration status is loading
     When the registration status finishes loading
     Then I see the create-account form
 
