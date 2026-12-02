@@ -15,7 +15,7 @@ export const weekSkeletonBlockStyle = (
   hourPx: number,
 ): CSSProperties => ({
   position: "absolute",
-  gridColumn: `${column + 2}`,
+  gridColumn: `${column + 2} / ${column + 3}`,
   gridRow: "1",
   top: startHour * hourPx,
   height: `calc(${durationHours * hourPx}px - ${tokens.space[1]})`,
