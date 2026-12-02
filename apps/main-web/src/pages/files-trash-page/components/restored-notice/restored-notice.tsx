@@ -3,7 +3,7 @@
 
 import { Button, cssVar, MaterialIcon, Text } from "@offgrid/ui";
 import { Link } from "react-router-dom";
-import { trashNoticeStyle } from "../../../files-page/components/trash-notice/styles.js";
+import { trashNoticeStyle } from "../../../files-page/components/move-result-notice/styles.js";
 import { restoredNoticeActionsStyle } from "./styles.js";
 import type { RestoredNoticeProps } from "./types.js";
 

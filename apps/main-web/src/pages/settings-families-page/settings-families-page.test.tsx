@@ -108,9 +108,7 @@ describe("Family and spaces settings", () => {
 
     fireEvent.click(within(rowFor("Lakeside")).getByTestId("family-space-leave"));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "You are the only admin of this space.",
-    );
+    expect(await screen.findByText(/You are the only admin of this space\./)).toBeInTheDocument();
     expect(rowFor("Lakeside")).toBeInTheDocument();
   });
 

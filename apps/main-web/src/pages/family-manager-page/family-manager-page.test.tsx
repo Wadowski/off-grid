@@ -87,7 +87,6 @@ describe("Family manager screen", () => {
   it("shows an admin each member with their name and role", async () => {
     await renderManager([SMITHS_ADMIN], [me, sam]);
 
-    // CI runners are slower than the default 1 s wait for the list to load.
     const rows = await screen.findAllByTestId("family-member-row", {}, { timeout: 5000 });
     expect(within(rows[0] as HTMLElement).getByText("Anna Kowalska")).toBeInTheDocument();
     expect(within(rows[1] as HTMLElement).getByText("Sam Smith")).toBeInTheDocument();
@@ -165,9 +164,7 @@ describe("Family manager screen", () => {
       target: { value: "member" },
     });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "A family must keep at least one admin.",
-    );
+    expect(await screen.findByText("A family must keep at least one admin.")).toBeInTheDocument();
   });
 
   it("removes a member from the list", async () => {

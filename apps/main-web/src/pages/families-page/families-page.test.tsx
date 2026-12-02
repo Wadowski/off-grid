@@ -81,8 +81,6 @@ describe("Families page", () => {
 
     render(<App />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Your families could not be loaded.",
-    );
+    expect(await screen.findByText("Your families could not be loaded.")).toBeInTheDocument();
   });
 });

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, MaterialIcon, Text, cssVar } from "@offgrid/ui";
-import { trashNoticeStyle, trashNoticeTextStyle } from "../trash-notice/styles.js";
+import { trashNoticeStyle, trashNoticeTextStyle } from "./styles.js";
 import type { MoveResultNoticeProps } from "./types.js";
 
 export const MoveResultNotice = ({ notice, onDismiss }: MoveResultNoticeProps) => {

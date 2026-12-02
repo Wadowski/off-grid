@@ -4,15 +4,20 @@
 import { Text, VisuallyHidden } from "@offgrid/ui";
 import type { UploadQueueLiveRegionProps } from "./types.js";
 
-export const UploadQueueLiveRegion = ({ announcement }: UploadQueueLiveRegionProps) => (
-  <div role="status" aria-live="polite" data-testid="upload-announcer">
-    {announcement === null ? null : (
-      <VisuallyHidden key={announcement.sequence}>
-        <Text variant="caption" textId={announcement.textId} values={{ name: announcement.name }} />
-        {announcement.reasonTextId === null ? null : (
-          <Text variant="caption" textId={announcement.reasonTextId} />
-        )}
-      </VisuallyHidden>
-    )}
-  </div>
-);
+export const UploadQueueLiveRegion = ({ announcement }: UploadQueueLiveRegionProps) => {
+  const startAnnouncement =
+    announcement?.textId === "files.upload.announceStart" ? announcement : null;
+  return (
+    <div role="status" aria-live="polite" data-testid="upload-announcer">
+      {startAnnouncement === null ? null : (
+        <VisuallyHidden key={startAnnouncement.sequence}>
+          <Text
+            variant="caption"
+            textId={startAnnouncement.textId}
+            values={{ name: startAnnouncement.name }}
+          />
+        </VisuallyHidden>
+      )}
+    </div>
+  );
+};
