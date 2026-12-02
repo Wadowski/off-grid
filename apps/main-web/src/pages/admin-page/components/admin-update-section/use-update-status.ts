@@ -20,6 +20,11 @@ export const useUpdateStatus = () => {
     }
   }, []);
 
+  const retry = useCallback(() => {
+    setState({ status: "loading" });
+    void reload();
+  }, [reload]);
+
   const markRunning = useCallback(() => {
     setState((current) =>
       current.status === "ready"
@@ -46,5 +51,5 @@ export const useUpdateStatus = () => {
     return () => clearTimeout(timer);
   }, [running, state, reload]);
 
-  return { state, reload, markRunning };
+  return { state, reload, markRunning, retry };
 };

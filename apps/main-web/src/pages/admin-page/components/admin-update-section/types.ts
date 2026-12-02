@@ -24,3 +24,5 @@ export type UpdateErrorTextId =
   | "admin.update.errors.releaseSourceUnreachable"
   | "admin.update.errors.currentVersionUnknown"
   | "admin.update.errors.generic";
+
+export type UpdateReadyState = Extract<UpdateStatusState, { readonly status: "ready" }>;
