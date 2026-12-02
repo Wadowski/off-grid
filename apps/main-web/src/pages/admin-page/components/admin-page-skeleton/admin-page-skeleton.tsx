@@ -4,7 +4,13 @@
 import { Skeleton, SkeletonGroup } from "@offgrid/ui";
 import { settingsSubpageContentStyle } from "../../../../layouts/settings-subpage/styles.js";
 import { linkRowStyle } from "../../../settings-page/components/settings-link-row/styles.js";
-import { adminRowMainStyle, adminRowStyle, adminRowTextStyle, adminActionsStyle, adminChipRowStyle } from "../../styles.js";
+import {
+  adminRowMainStyle,
+  adminRowStyle,
+  adminRowTextStyle,
+  adminActionsStyle,
+  adminChipRowStyle,
+} from "../../styles.js";
 import { UpdateSectionSkeletonRows } from "../admin-update-section/components/update-section-skeleton/update-section-skeleton-rows.js";
 import { AdminSectionSkeleton } from "../admin-section-skeleton/admin-section-skeleton.js";
 import { ADMIN_PERSON_SKELETON_ROWS } from "./constants.js";

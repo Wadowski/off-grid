@@ -66,7 +66,10 @@ export const SettingsDevicesPage = () => {
                       ) : (
                         <Text variant="label" value={session.deviceLabel} />
                       )}
-                      <Text variant="status" value={new Date(session.lastUsedAt).toLocaleString()} />
+                      <Text
+                        variant="status"
+                        value={new Date(session.lastUsedAt).toLocaleString()}
+                      />
                     </div>
                     {session.current ? (
                       <Text variant="status" textId="settings.thisDevice" />

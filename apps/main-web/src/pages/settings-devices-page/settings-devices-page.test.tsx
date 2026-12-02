@@ -64,7 +64,9 @@ describe("SettingsDevicesPage", () => {
 
     expect(await screen.findByTestId("settings-device-list")).toHaveTextContent("Kitchen tablet");
     expect(screen.queryByTestId("settings-devices-skeleton")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sign out of all other devices" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Sign out of all other devices" }),
+    ).toBeInTheDocument();
   });
 
   it("says when no other device is signed in", async () => {
@@ -73,15 +75,15 @@ describe("SettingsDevicesPage", () => {
     renderDevices();
 
     expect(await screen.findByText("No other devices are signed in.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Sign out of all other devices" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Sign out of all other devices" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows the failure with a retry that loads the devices again", async () => {
     vi.mocked(webAuthClient.sessions).mockRejectedValueOnce(new Error("down"));
     renderDevices();
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Your devices could not be loaded.",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your devices could not be loaded.");
     vi.mocked(webAuthClient.sessions).mockResolvedValueOnce({ sessions: [CURRENT, PHONE] });
 
     fireEvent.click(screen.getByTestId("async-resource-retry"));

@@ -18,7 +18,12 @@ import { findRunningStep } from "../../find-running-step.js";
 import type { UpdateErrorTextId } from "../../types.js";
 import type { UpdateSectionBodyProps } from "./types.js";
 
-export const UpdateSectionBody = ({ update, unreachable, reload, markRunning }: UpdateSectionBodyProps) => {
+export const UpdateSectionBody = ({
+  update,
+  unreachable,
+  reload,
+  markRunning,
+}: UpdateSectionBodyProps) => {
   const [checking, setChecking] = useState(false);
   const [checkFailed, setCheckFailed] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
