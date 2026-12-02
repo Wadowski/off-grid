@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useEffect, useState, type RefObject } from "react";
-import { readExitDurationMs } from "../exit-motion/read-exit-duration-ms.js";
-import { scheduleDeferredClose } from "../exit-motion/schedule-deferred-close.js";
+import { readExitDurationMs } from "./read-exit-duration-ms.js";
+import { scheduleDeferredClose } from "./schedule-deferred-close.js";
 import { moveFocusToMainIfInside } from "./move-focus-to-main-if-inside.js";
 
 export const useExitPresence = (
