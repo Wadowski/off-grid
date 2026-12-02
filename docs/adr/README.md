@@ -48,7 +48,7 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0031](0031-cross-entity-links.md)                                  | Cross-entity links: owner-scoped links, projected titles, guests read through a projection       | Accepted                  |
 | [0032](0032-outbound-update-check-and-image-pull.md)                | Outbound update check and image pull, with a separate updater and a module that owns updates     | Proposed                  |
 | [0033](0033-file-bytes-on-a-disk-volume.md)                         | File bytes live on a disk volume behind a storage port                                           | Accepted                  |
-| [0034](0034-files-access-model-trash-and-versions.md)               | Files: family or user drives, row-level access, soft-delete trash and immutable versions         | Proposed                  |
+| [0034](0034-files-access-model-trash-and-versions.md)               | Files: family or user drives, row-level access, soft-delete trash and immutable versions         | Accepted                  |
 | [0035](0035-realtime-notifications-over-sse.md)                     | Realtime notifications over server-sent events                                                   | Proposed                  |
 | [0036](0036-migrator-owns-database-objects.md)                      | The migrator owns the database and the init-created objects                                      | Proposed                  |
 | [0037](0037-cross-owner-move-copy-and-removal.md)                   | Cross-owner moves copy the subtree and remove the source, with an entry limit                    | Accepted                  |
@@ -63,3 +63,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0046](0046-streamed-file-content-through-one-time-tickets.md)      | Streamed file content through one-time content tickets                                           | Accepted                  |
 | [0047](0047-deferred-dialog-close-for-exit-motion.md)               | Deferred dialog close for exit motion                                                            | Accepted                  |
 | [0048](0048-route-transitions-with-view-transitions-api.md)         | Route transitions with the View Transitions API                                                  | Accepted                  |
+| [0049](0049-files-as-linkable-entities.md)                          | Files as linkable entities: narrow projection, trash and visibility rules, folders               | Accepted                  |
