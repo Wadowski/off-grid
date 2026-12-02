@@ -1,0 +1,91 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { fireEvent, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { renderWithI18n } from "../../test/render-with-i18n.js";
+import type { ToastRegionEntry } from "./types.js";
+import { ToastRegion } from "./toast-region.js";
+
+const entry = (
+  id: string,
+  tone: ToastRegionEntry["tone"],
+  textId: ToastRegionEntry["textId"] = "toastTest.moved",
+): ToastRegionEntry => ({
+  id,
+  tone,
+  textId,
+  values: { name: id },
+  durationMs: 5000,
+  open: true,
+});
+
+describe("ToastRegion", () => {
+  it("has a labelled region with polite and alert live regions before any toast", () => {
+    renderWithI18n(
+      <ToastRegion placement="bottom-start" toasts={[]} onDismiss={vi.fn()} onExited={vi.fn()} />,
+    );
+
+    expect(screen.getByRole("region", { name: "Notifications" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
+    expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+  });
+
+  it("puts success and info toasts in the polite status region", () => {
+    renderWithI18n(
+      <ToastRegion
+        placement="bottom-start"
+        toasts={[entry("a", "success"), entry("b", "info")]}
+        onDismiss={vi.fn()}
+        onExited={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent('"a" was moved to the trash.');
+    expect(screen.getByRole("status")).toHaveTextContent('"b" was moved to the trash.');
+  });
+
+  it("puts error toasts in the alert region", () => {
+    renderWithI18n(
+      <ToastRegion
+        placement="top"
+        toasts={[entry("c", "error", "toastTest.failed")]}
+        onDismiss={vi.fn()}
+        onExited={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not undo.");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("reports the id of the toast whose dismiss control was used", () => {
+    const onDismiss = vi.fn();
+    renderWithI18n(
+      <ToastRegion
+        placement="bottom-start"
+        toasts={[entry("first", "success"), entry("second", "success")]}
+        onDismiss={onDismiss}
+        onExited={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getAllByTestId("toast-dismiss")[1]!);
+
+    expect(onDismiss).toHaveBeenCalledWith("second");
+  });
+
+  it("reports the id of a toast once its exit has finished", () => {
+    const onExited = vi.fn();
+    renderWithI18n(
+      <ToastRegion
+        placement="bottom-start"
+        toasts={[{ ...entry("gone", "info"), open: false }]}
+        onDismiss={vi.fn()}
+        onExited={onExited}
+      />,
+    );
+
+    expect(onExited).toHaveBeenCalledWith("gone");
+  });
+});
