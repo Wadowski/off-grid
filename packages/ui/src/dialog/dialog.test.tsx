@@ -9,6 +9,29 @@ import { Dialog } from "./dialog.js";
 const originalShowModal = HTMLDialogElement.prototype.showModal;
 const originalClose = HTMLDialogElement.prototype.close;
 
+const spyOnExitDuration = (transitionDuration: string): void => {
+  const realComputedStyle = window.getComputedStyle.bind(window);
+  vi.spyOn(window, "getComputedStyle").mockImplementation((element: Element) =>
+    element instanceof HTMLDialogElement
+      ? ({ transitionDuration } as CSSStyleDeclaration)
+      : realComputedStyle(element),
+  );
+};
+
+const dialogElementOf = (): HTMLDialogElement => {
+  const element = screen.getByTestId("dialog");
+  if (!(element instanceof HTMLDialogElement)) {
+    throw new Error("expected the dialog element");
+  }
+  return element;
+};
+
+const dispatchTransitionEnd = (target: EventTarget, propertyName: string): void => {
+  const event = new Event("transitionend", { bubbles: true });
+  Object.defineProperty(event, "propertyName", { value: propertyName });
+  target.dispatchEvent(event);
+};
+
 describe("Dialog", () => {
   beforeEach(() => {
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -22,8 +45,99 @@ describe("Dialog", () => {
 
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
     HTMLDialogElement.prototype.showModal = originalShowModal;
     HTMLDialogElement.prototype.close = originalClose;
+  });
+
+  it("waits for the panel fade before calling onClose when the exit has a duration", () => {
+    spyOnExitDuration("0.3s");
+    const onClose = vi.fn();
+    render(
+      <Dialog labelledBy="title" onClose={onClose} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    const element = dialogElementOf();
+    element.close();
+
+    expect(element).not.toHaveAttribute("open");
+    expect(onClose).not.toHaveBeenCalled();
+
+    dispatchTransitionEnd(element, "opacity");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores transition ends of other properties and of descendants", () => {
+    spyOnExitDuration("0.3s");
+    const onClose = vi.fn();
+    render(
+      <Dialog labelledBy="title" onClose={onClose} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+    const element = dialogElementOf();
+    element.close();
+
+    dispatchTransitionEnd(element, "transform");
+    dispatchTransitionEnd(screen.getByRole("heading", { name: "Invite" }), "opacity");
+    expect(onClose).not.toHaveBeenCalled();
+
+    dispatchTransitionEnd(element, "opacity");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls onClose once after the fallback timer when the fade never ends", () => {
+    vi.useFakeTimers();
+    spyOnExitDuration("0.3s");
+    const onClose = vi.fn();
+    render(
+      <Dialog labelledBy="title" onClose={onClose} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+    dialogElementOf().close();
+
+    vi.advanceTimersByTime(299);
+    expect(onClose).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1000);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls onClose at once when the exit duration is the reduced-motion instant", () => {
+    spyOnExitDuration("0.00001s");
+    const onClose = vi.fn();
+    render(
+      <Dialog labelledBy="title" onClose={onClose} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    dialogElementOf().close();
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not call onClose after unmounting during the exit", () => {
+    vi.useFakeTimers();
+    spyOnExitDuration("0.3s");
+    const onClose = vi.fn();
+    const { unmount } = render(
+      <Dialog labelledBy="title" onClose={onClose} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+    const element = dialogElementOf();
+    element.close();
+
+    unmount();
+    dispatchTransitionEnd(element, "opacity");
+    vi.advanceTimersByTime(1000);
+
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("opens as a modal as soon as it is shown", () => {

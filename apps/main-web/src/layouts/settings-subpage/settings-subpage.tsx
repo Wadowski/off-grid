@@ -3,6 +3,7 @@
 
 import { MaterialIcon, Text } from "@offgrid/ui";
 import { Link } from "react-router-dom";
+import { PageColumn } from "../page-column/page-column.js";
 import {
   settingsBackLinkStyle,
   settingsSubpageContentStyle,
@@ -11,12 +12,14 @@ import {
 import type { SettingsSubpageProps } from "./types.js";
 
 export const SettingsSubpage = ({ titleTextId, children }: SettingsSubpageProps) => (
-  <div style={settingsSubpageStyle}>
-    <Link to="/settings" style={settingsBackLinkStyle}>
-      <MaterialIcon name="arrow_back" size="18px" color="currentColor" />
-      <Text variant="action" textId="settings.back" />
-    </Link>
-    <Text variant="heading" textId={titleTextId} />
-    <div style={settingsSubpageContentStyle}>{children}</div>
-  </div>
+  <PageColumn>
+    <div style={settingsSubpageStyle}>
+      <Link to="/settings" style={settingsBackLinkStyle}>
+        <MaterialIcon name="arrow_back" size="18px" color="currentColor" />
+        <Text variant="action" textId="settings.back" />
+      </Link>
+      <Text variant="heading" textId={titleTextId} />
+      <div style={settingsSubpageContentStyle}>{children}</div>
+    </div>
+  </PageColumn>
 );

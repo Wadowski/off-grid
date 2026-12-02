@@ -4,7 +4,7 @@
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { changedFiles, repoRoot, resolveBase } from "./changed-lines.mjs";
 import { CONSUMERS } from "./e2e-affected.mjs";
@@ -24,6 +24,103 @@ const TOOLING_PATH = /^scripts\//;
 const MODULE_TAG = /@module:([a-z-]+)/g;
 const FEATURE_TITLE = /^Feature:\s*(.+)$/m;
 
+// Shared UI code is traced to the pages that use it. These files affect every screen
+// through means an import trace cannot see, so they always run the full suite.
+const SHARED_PATH = /^packages\/ui\//;
+const SHARED_TEST = /\.test\.tsx?$/;
+const SHARED_ALWAYS_FULL =
+  /^packages\/ui\/src\/(index|color-themes|dark-colors|light-colors|css-var|declarations)\.tsx?$/;
+const IMPORT_CLAUSE = /\b(import|export)\s+((?:type\s+)?[^;]*?)\s+from\s+["']([^"']+)["']/g;
+
+// The names a clause brings in: "all" for a namespace, default or star clause.
+const namePairs = (body) => {
+  const braces = /^\{([\s\S]*)\}$/.exec(body.trim().replace(/^type\s+/, ""));
+  if (!braces) return "all";
+  return braces[1]
+    .split(",")
+    .map((part) => part.trim().replace(/^type\s+/, ""))
+    .filter(Boolean)
+    .map((part) => {
+      const [original, alias] = part.split(/\s+as\s+/);
+      return { original, alias: alias ?? original };
+    });
+};
+
+// Names a module exports, or null when they cannot be listed (default or star exports).
+export const exportedNames = (content) => {
+  if (/export\s+default\b/.test(content) || /export\s*\*/.test(content)) return null;
+  const names = new Set();
+  for (const m of content.matchAll(
+    /export\s+(?:declare\s+)?(?:async\s+)?(?:const|let|var|function|class|type|interface|enum)\s+(\w+)/g,
+  )) {
+    names.add(m[1]);
+  }
+  for (const m of content.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)) {
+    const pairs = namePairs(`{${m[1]}}`);
+    if (pairs === "all") return null;
+    pairs.forEach((pair) => names.add(pair.alias));
+  }
+  return [...names];
+};
+
+const stemOf = (specifier) => basename(specifier).replace(/\.(js|ts|tsx)$/, "");
+
+// The web files that use a shared UI file, found by following imports and re-exports.
+// Returns null when the use cannot be traced, so the caller falls back to the full suite.
+// `read` returns a file's text; `candidates(base)` lists the files that mention the
+// shared package or the module's name.
+export const sharedUsersOf = (file, { read, candidates }) => {
+  const initial = exportedNames(read(file));
+  if (!initial || initial.length === 0) return null;
+  const users = new Set();
+  const seen = new Set();
+  let referenced = false;
+  let unsafe = false;
+
+  const visit = (module, names) => {
+    const key = `${module}|${names.join(",")}`;
+    if (seen.has(key) || unsafe) return;
+    seen.add(key);
+    const wanted = new Set(names);
+    const base = stemOf(module);
+    for (const candidate of candidates(base)) {
+      if (candidate === module || SHARED_TEST.test(candidate)) continue;
+      const web = candidate.startsWith("apps/main-web/");
+      for (const [, kind, body, specifier] of read(candidate).matchAll(IMPORT_CLAUSE)) {
+        const isModule = web
+          ? specifier === "@offgrid/ui"
+          : candidate.startsWith("packages/ui/") &&
+            specifier.startsWith(".") &&
+            stemOf(specifier) === base;
+        if (!isModule) continue;
+        const pairs = namePairs(body);
+        const matching = pairs === "all" ? null : pairs.filter((p) => wanted.has(p.original));
+        if (matching && matching.length === 0) continue;
+        referenced = true;
+        if (web) {
+          users.add(candidate);
+          continue;
+        }
+        if (kind === "export") {
+          const next = matching ? matching.map((p) => p.alias) : names;
+          if (next.length) visit(candidate, next);
+        } else {
+          const inner = exportedNames(read(candidate));
+          if (!inner) {
+            unsafe = true;
+            return;
+          }
+          if (inner.length) visit(candidate, inner);
+        }
+      }
+    }
+  };
+
+  visit(file, initial);
+  if (unsafe || !referenced) return null;
+  return [...users].sort();
+};
+
 const escapePattern = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const withConsumers = (name) => [name, ...(CONSUMERS[name] ?? [])];
@@ -36,11 +133,21 @@ export const planChanged = (files, ctx) => {
   let fullReason = null;
 
   const addBackend = (name) => withConsumers(name).forEach((m) => backendModules.add(m));
+  // A web folder belongs to the module it is named after: calendar-events, calendars and
+  // calendar-views belong to calendar, families to family. Other folders map to nothing.
+  const moduleForFolder = (folder) =>
+    [...ctx.knownModules].find(
+      (m) =>
+        folder === m ||
+        folder === `${m}s` ||
+        folder === `${m.replace(/y$/, "ie")}s` ||
+        folder.startsWith(`${m}-`),
+    ) ?? null;
   const uiModuleOf = (file) => {
     const page = UI_PAGE_PATH.exec(file);
     if (page) return page[1];
-    const module = UI_MODULE_PATH.exec(file);
-    return module && ctx.knownModules.has(module[1]) ? module[1] : null;
+    const folder = UI_MODULE_PATH.exec(file);
+    return folder ? moduleForFolder(folder[1]) : null;
   };
 
   for (const file of files) {
@@ -100,6 +207,32 @@ export const planChanged = (files, ctx) => {
 
     if (TEXT_PATH.test(file)) {
       reasons.push(`${file} changes text only; scenarios follow the components that render it`);
+      continue;
+    }
+
+    if (SHARED_PATH.test(file)) {
+      if (SHARED_TEST.test(file)) {
+        reasons.push(`${file} is a UI unit test; no scenario depends on it`);
+        continue;
+      }
+      const users =
+        SHARED_ALWAYS_FULL.test(file) || !ctx.sharedUsersOf ? null : ctx.sharedUsersOf(file);
+      if (users === null) {
+        fullReason = `${file} is shared UI code with no traceable use`;
+        continue;
+      }
+      const modules = [];
+      for (const user of users) {
+        const ui = uiModuleOf(user);
+        if (!ui) {
+          fullReason = `${user} uses ${file} outside a known module`;
+          break;
+        }
+        modules.push(ui);
+        uiModules.add(ui);
+      }
+      if (users.length === 0) reasons.push(`${file} is used by no page`);
+      else reasons.push(`${file} is used by ${[...new Set(modules)].join(", ")}`);
       continue;
     }
 
@@ -170,9 +303,41 @@ const realContext = (root, base) => {
       .map((entry) => entry.name),
   );
   features.forEach((path) => modulesOf(path).forEach((m) => knownModules.add(m)));
+  const readOrEmpty = (path) => {
+    try {
+      return contentOf(path);
+    } catch {
+      return "";
+    }
+  };
+  const candidates = (base) => {
+    try {
+      return execFileSync(
+        "git",
+        [
+          "grep",
+          "-F",
+          "-l",
+          "-e",
+          "@offgrid/ui",
+          "-e",
+          base,
+          "--",
+          "apps/main-web/src",
+          "packages/ui/src",
+        ],
+        { cwd: root, encoding: "utf8" },
+      )
+        .split("\n")
+        .filter(Boolean);
+    } catch {
+      return [];
+    }
+  };
   return {
     knownModules,
     onlyScriptsChanged,
+    sharedUsersOf: (file) => sharedUsersOf(file, { read: readOrEmpty, candidates }),
     featureTitle: (path) => contentOf(path).match(FEATURE_TITLE)?.[1].trim() ?? path,
     featuresForStep: (name) => features.filter((path) => path.endsWith(`/${name}.feature`)),
     importersOf: (name) => {

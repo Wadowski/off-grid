@@ -7,9 +7,6 @@ import { familiesPageStyle } from "../families-page/styles.js";
 
 export const calendarsPageStyle: CSSProperties = {
   ...familiesPageStyle,
-  maxWidth: "40rem",
-  minWidth: 0,
-  marginInline: "auto",
 };
 
 export const calendarsHeaderStyle: CSSProperties = {

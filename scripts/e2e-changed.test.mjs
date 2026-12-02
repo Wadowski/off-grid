@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { grepFor, planChanged } from "./e2e-changed.mjs";
+import { exportedNames, grepFor, planChanged, sharedUsersOf } from "./e2e-changed.mjs";
 
 const ctx = (overrides = {}) => ({
   knownModules: new Set(["calendar", "family", "files", "identity"]),
@@ -144,5 +144,118 @@ describe("planChanged", () => {
 
     assert.equal(plan.mode, "none");
     assert.equal(grepFor(plan, featureTitle), null);
+  });
+});
+
+const uiFiles = {
+  "packages/ui/src/button/button.tsx": "export function Button() {}\nexport const buttonSize = 1;",
+  "packages/ui/src/dialog/dialog.tsx":
+    'import { Button } from "../button/button.js";\nexport function Dialog() {}',
+  "packages/ui/src/index.ts":
+    'export { Button, buttonSize } from "./button/button.js";\nexport { Dialog } from "./dialog/dialog.js";',
+  "packages/ui/src/orphan/orphan.tsx": "export const Orphan = 1;",
+  "packages/ui/src/star/star.tsx": 'export * from "./button/button.js";',
+  "apps/main-web/src/pages/a-page/a.tsx": 'import { Button } from "@offgrid/ui";',
+  "apps/main-web/src/pages/b-page/b.tsx": 'import { Dialog } from "@offgrid/ui";',
+  "apps/main-web/src/pages/c-page/c.tsx": 'import { Tabs } from "@offgrid/ui";',
+};
+const sharedRead = (path) => uiFiles[path] ?? "";
+const sharedCandidates = (base) =>
+  Object.keys(uiFiles).filter(
+    (path) =>
+      uiFiles[path].includes("@offgrid/ui") ||
+      uiFiles[path].includes(base) ||
+      path.includes(`/${base}`),
+  );
+const users = (file) => sharedUsersOf(file, { read: sharedRead, candidates: sharedCandidates });
+
+describe("exportedNames", () => {
+  it("lists declared, named and aliased exports", () => {
+    assert.deepEqual(
+      exportedNames("export const a = 1;\nexport function b() {}\nexport { c as d, e };").sort(),
+      ["a", "b", "d", "e"],
+    );
+  });
+
+  it("gives up on default and star exports", () => {
+    assert.equal(exportedNames("export default X;"), null);
+    assert.equal(exportedNames('export * from "./x.js";'), null);
+  });
+});
+
+describe("sharedUsersOf", () => {
+  it("finds the pages that use a shared component directly or through another component", () => {
+    assert.deepEqual(users("packages/ui/src/button/button.tsx"), [
+      "apps/main-web/src/pages/a-page/a.tsx",
+      "apps/main-web/src/pages/b-page/b.tsx",
+    ]);
+  });
+
+  it("finds only the pages that use a component that nothing else in the package uses", () => {
+    assert.deepEqual(users("packages/ui/src/dialog/dialog.tsx"), [
+      "apps/main-web/src/pages/b-page/b.tsx",
+    ]);
+  });
+
+  it("returns null when the use cannot be traced", () => {
+    assert.equal(users("packages/ui/src/orphan/orphan.tsx"), null);
+    assert.equal(users("packages/ui/src/star/star.tsx"), null);
+  });
+});
+
+describe("planChanged with shared UI code", () => {
+  it("runs only the @ui scenarios of the pages that use the changed component", () => {
+    const plan = planChanged(
+      ["packages/ui/src/button/button.tsx"],
+      ctx({ sharedUsersOf: () => ["apps/main-web/src/pages/a-page/a.tsx"] }),
+    );
+
+    assert.equal(plan.mode, "scoped");
+    assert.deepEqual(plan.uiModules, ["a"]);
+  });
+
+  it("runs the full suite when a page outside a known module uses the component", () => {
+    const plan = planChanged(
+      ["packages/ui/src/button/button.tsx"],
+      ctx({ sharedUsersOf: () => ["apps/main-web/src/components/menu.tsx"] }),
+    );
+
+    assert.equal(plan.mode, "full");
+  });
+
+  it("runs the full suite for the barrel and the global style files", () => {
+    for (const file of [
+      "packages/ui/src/index.ts",
+      "packages/ui/src/css-var.ts",
+      "packages/ui/src/light-colors.ts",
+    ]) {
+      const plan = planChanged(
+        [file],
+        ctx({ sharedUsersOf: () => ["apps/main-web/src/pages/a-page/a.tsx"] }),
+      );
+      assert.equal(plan.mode, "full", file);
+    }
+  });
+
+  it("maps a feature folder named after a module to that module", () => {
+    const plan = planChanged(
+      ["packages/ui/src/button/button.tsx"],
+      ctx({
+        sharedUsersOf: () => [
+          "apps/main-web/src/calendar-events/dialog-styles.ts",
+          "apps/main-web/src/families/family-card.tsx",
+        ],
+      }),
+    );
+
+    assert.equal(plan.mode, "scoped");
+    assert.deepEqual(plan.uiModules, ["calendar", "family"]);
+  });
+
+  it("notes a UI unit test without running anything for it", () => {
+    const plan = planChanged(["packages/ui/src/button/button.test.tsx"], ctx());
+
+    assert.equal(plan.mode, "none");
+    assert.equal(plan.reasons.length, 1);
   });
 });

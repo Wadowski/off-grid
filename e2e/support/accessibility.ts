@@ -8,6 +8,8 @@ const require = createRequire(import.meta.url);
 const AXE_SOURCE_PATH = require.resolve("axe-core/axe.min.js");
 const BLOCKING_IMPACTS = ["serious", "critical"];
 const RUN_AXE_SCRIPT = "(async () => (await window.axe.run(document)).violations)()";
+const SETTLE_FINITE_ANIMATIONS_SCRIPT =
+  "Promise.all(document.getAnimations().filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity).map((animation) => animation.finished.catch(() => undefined)))";
 
 type AxeViolation = {
   id: string;
@@ -18,6 +20,7 @@ type AxeViolation = {
 
 export const blockingViolationDescriptions = async (page: Page): Promise<string[]> => {
   await page.addScriptTag({ path: AXE_SOURCE_PATH });
+  await page.evaluate(SETTLE_FINITE_ANIMATIONS_SCRIPT);
   const violations = (await page.evaluate(RUN_AXE_SCRIPT)) as AxeViolation[];
   return violations
     .filter((violation) => BLOCKING_IMPACTS.includes(violation.impact ?? ""))

@@ -177,4 +177,35 @@ describe("tokens", () => {
 
     expect(literalDurations).toEqual([]);
   });
+
+  it("animates dialogs in and out with the slow motion token, behind a feature query", () => {
+    expect(tokensStylesheet).toContain("@supports (transition-behavior: allow-discrete)");
+    expect(tokensStylesheet).toContain(
+      "@starting-style { dialog[open] { opacity: 0; transform: scale(0.96); } }",
+    );
+    expect(tokensStylesheet).toContain(
+      "transition: opacity var(--og-motion-duration-slow) var(--og-motion-ease-exit)",
+    );
+    expect(tokensStylesheet).toContain("display var(--og-motion-duration-slow) allow-discrete");
+    expect(tokensStylesheet).toContain("transition-timing-function: var(--og-motion-ease-enter)");
+  });
+
+  it("fades the backdrop of open dialogs in light, dark-by-preference and dark-by-attribute", () => {
+    expect(tokensStylesheet).toContain(
+      ".og-dialog-glossy[open]::backdrop { background: color-mix(in srgb, var(--og-color-fg) 15%, transparent); backdrop-filter: blur(4px); }",
+    );
+    expect(tokensStylesheet).toContain(
+      `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .og-dialog-glossy[open]::backdrop`,
+    );
+    expect(tokensStylesheet).toContain(
+      `:root[data-theme="dark"] .og-dialog-glossy[open]::backdrop`,
+    );
+    expect(tokensStylesheet).toContain("@keyframes og-dialog-backdrop-in");
+  });
+});
+
+describe("page column size", () => {
+  it("sets the shared content column to 40rem", () => {
+    expect(tokens.size.pageColumn).toBe("40rem");
+  });
 });

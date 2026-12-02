@@ -4,6 +4,7 @@
 import { useEffect, useRef } from "react";
 import { dialogBaseStyle } from "./styles.js";
 import type { DialogProps } from "./types.js";
+import { useDeferredClose } from "./use-deferred-close.js";
 
 const dialogClassName = (className: string | undefined): string =>
   className === undefined ? "og-dialog-glossy" : `og-dialog-glossy ${className}`;
@@ -20,6 +21,7 @@ export const Dialog = ({
 }: DialogProps) => {
   const ownRef = useRef<HTMLDialogElement>(null);
   const ref = dialogRef ?? ownRef;
+  const handleClose = useDeferredClose(onClose);
 
   useEffect(() => {
     ref.current?.showModal();
@@ -31,7 +33,7 @@ export const Dialog = ({
       aria-labelledby={labelledBy}
       className={dialogClassName(className)}
       style={{ ...dialogBaseStyle, ...style }}
-      onClose={onClose}
+      onClose={handleClose}
       onClick={
         dismissOnBackdropClick
           ? (event) => {
