@@ -5,7 +5,7 @@ import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 import { weekDesktopBodyStyle, weekPhoneScrollStyle } from "../week-grid/styles.js";
 
-export const weekSkeletonOverflowStyle: CSSProperties = {
+const weekSkeletonOverflowStyle: CSSProperties = {
   overflowY: "hidden",
 };
 
