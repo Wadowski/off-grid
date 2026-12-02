@@ -17,6 +17,15 @@ export const measureContentPage = async (
   await page.goto(`${webBaseUrl()}${path}`);
   const columns = page.getByTestId("page-column");
   await expect(columns.first(), `${path} shows a page column`).toBeVisible();
+  // A column can be visible before it has a layout box (mid-transition); poll until both are laid out.
+  await expect
+    .poll(
+      async () =>
+        (await columns.first().boundingBox()) !== null &&
+        (await page.locator("main").first().boundingBox()) !== null,
+      { message: `${path} lays out a page column` },
+    )
+    .toBe(true);
   const columnBox = await columns.first().boundingBox();
   const mainBox = await page.locator("main").first().boundingBox();
   if (columnBox === null || mainBox === null) {
