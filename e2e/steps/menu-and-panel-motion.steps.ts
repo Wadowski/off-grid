@@ -37,23 +37,23 @@ const longestAnimationSeconds = (locator: Locator): Promise<number> =>
     ),
   );
 
-const transformOriginFractionOf = (
-  locator: Locator,
-): Promise<{ readonly x: number; readonly y: number }> =>
-  locator.evaluate((element) => {
-    const [x = "0", y = "0"] = getComputedStyle(element).transformOrigin.split(" ");
-    const { width, height } = element.getBoundingClientRect();
-    return { x: parseFloat(x) / width, y: parseFloat(y) / height };
-  });
-
+// The transform origin is in unscaled layout pixels, so it is compared with the
+// layout size (offsetWidth/offsetHeight), not the animated bounding box.
 const expectOrigin = async (
   locator: Locator,
   expected: { readonly x: number; readonly y: number },
 ): Promise<void> => {
-  const actual = await transformOriginFractionOf(locator);
-  const size = await locator.evaluate((element) => element.getBoundingClientRect());
-  expect(Math.abs(actual.x - expected.x) * size.width).toBeLessThanOrEqual(ORIGIN_TOLERANCE_PX);
-  expect(Math.abs(actual.y - expected.y) * size.height).toBeLessThanOrEqual(ORIGIN_TOLERANCE_PX);
+  const actual = await locator.evaluate((element) => {
+    const [x = "0", y = "0"] = getComputedStyle(element).transformOrigin.split(" ");
+    return {
+      x: parseFloat(x),
+      y: parseFloat(y),
+      width: (element as HTMLElement).offsetWidth,
+      height: (element as HTMLElement).offsetHeight,
+    };
+  });
+  expect(Math.abs(actual.x - expected.x * actual.width)).toBeLessThanOrEqual(ORIGIN_TOLERANCE_PX);
+  expect(Math.abs(actual.y - expected.y * actual.height)).toBeLessThanOrEqual(ORIGIN_TOLERANCE_PX);
 };
 
 Then("the actions menu animates its opening", async ({ page }) => {
