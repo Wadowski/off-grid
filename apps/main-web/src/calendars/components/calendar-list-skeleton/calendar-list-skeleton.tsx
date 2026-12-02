@@ -2,13 +2,16 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Skeleton, SkeletonGroup } from "@offgrid/ui";
-import { calendarListStyle } from "../../styles.js";
 import { CALENDAR_LIST_SKELETON_ROWS } from "./constants.js";
-import { calendarRowSkeletonStyle, calendarRowSkeletonTextStyle } from "./styles.js";
+import {
+  calendarListSkeletonStyle,
+  calendarRowSkeletonStyle,
+  calendarRowSkeletonTextStyle,
+} from "./styles.js";
 
 export const CalendarListSkeleton = () => (
   <SkeletonGroup testId="calendars-skeleton">
-    <div style={calendarListStyle}>
+    <div style={calendarListSkeletonStyle}>
       {CALENDAR_LIST_SKELETON_ROWS.map((row) => (
         <div key={row} style={calendarRowSkeletonStyle}>
           <Skeleton variant="circle" width="0.75rem" height="0.75rem" />

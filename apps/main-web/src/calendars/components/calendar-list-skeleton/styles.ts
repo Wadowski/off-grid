@@ -4,6 +4,11 @@
 import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
+export const calendarListSkeletonStyle: CSSProperties = {
+  display: "grid",
+  gap: tokens.space[2],
+};
+
 export const calendarRowSkeletonStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
