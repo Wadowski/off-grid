@@ -33,6 +33,12 @@ Every `Dialog` fades and scales in and out with the `slow` token: the panel scal
 
 Closing is deferred in JavaScript, not in CSS. The native dialog closes at once, so focus returns and the page is released immediately. `Dialog` calls `onClose` after the exit has played, or after the `slow` duration plus a margin if `transitionend` never fires, and calls it once. Reduced motion and browsers without the exit transition call `onClose` at once. Decision and trade-offs: [ADR 0047](adr/0047-deferred-dialog-close-for-exit-motion.md).
 
+## Sheets
+
+On a phone (below 640px) the new event, delete confirmation and notifications dialogs are sheets. A sheet is a `Dialog` with `placement="sheet"`. It is anchored to the bottom edge, full width, with rounded top corners (`radius-lg`) and an elevation-2 surface. It slides up on open and down on close with the `slow` token, `enter` on open and `exit` on close. Its closed state moves it 100% down and its open state at rest; the opacity stays at 1. The same rules sit behind `@supports (transition-behavior: allow-discrete)`, and reduced motion removes the slide through the global rule.
+
+Dragging the handle at the top of a sheet closes it when the drag passes 30% of the sheet height, or when a flick passes the velocity threshold over at least 10% of the height. A shorter drag snaps back. A pending confirmation prevents the drag close the same way it prevents Escape. The handle is decorative (`aria-hidden`, not focusable) and has a 44px hit area. Escape, the close control and the backdrop keep working. At 640px and wider the class has no effect and the dialog is centred. Decision: [ADR 0049](adr/0049-mobile-bottom-sheet-dialogs.md).
+
 ## Route transitions
 
 Page changes use the View Transitions API through React Router's `viewTransition` option. Sibling pages (settings sub-pages and calendar views) fade with `base`. Drill-down pages (opening a folder or file, the breadcrumb and back links up) slide with `slow`: forward slides in from the right and back slides in from the left, with a 2rem travel and the `enter` and `exit` easings. Only `.og-shell-main` animates. The header and sidebar stay still, and top-level sidebar navigation is instant. Browser back and forward restore scroll without a slide. Under reduced motion, the global block caps every view transition duration at `instant`. Decision: [ADR 0048](adr/0048-route-transitions-with-view-transitions-api.md).
