@@ -14,18 +14,7 @@ const ownTextLayout: CSSProperties = {
 
 export const confirmDialogStyle = (narrow: boolean): CSSProperties =>
   narrow
-    ? {
-        ...ownTextLayout,
-        width: "100vw",
-        maxWidth: "100vw",
-        height: "100dvh",
-        maxHeight: "100dvh",
-        border: "none",
-        borderRadius: 0,
-        background: cssVar("color-surface"),
-        padding: 0,
-        overflow: "hidden",
-      }
+    ? { ...ownTextLayout, overflow: "hidden" }
     : {
         ...ownTextLayout,
         width: `min(${tokens.size.popover}, calc(100vw - 2rem))`,

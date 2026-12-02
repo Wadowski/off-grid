@@ -18,6 +18,20 @@ afterEach(() => {
 });
 
 describe("DeleteConfirm", () => {
+  it("opens as a bottom sheet on a phone", () => {
+    render(
+      <DeleteConfirm
+        narrow
+        deleting={false}
+        failed={false}
+        onCancel={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId("delete-event-confirm")).toHaveClass("og-dialog-sheet");
+  });
+
   it("asks before deleting and only the confirm action deletes", () => {
     const onConfirm = vi.fn();
     const onCancel = vi.fn();

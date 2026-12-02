@@ -9,17 +9,7 @@ export const dividerColor = (percent: number): string =>
 
 export const eventDialogStyle = (narrow: boolean): CSSProperties =>
   narrow
-    ? {
-        width: "100vw",
-        maxWidth: "100vw",
-        height: "100dvh",
-        maxHeight: "100dvh",
-        border: "none",
-        borderRadius: 0,
-        background: cssVar("color-surface"),
-        padding: 0,
-        overflow: "hidden",
-      }
+    ? { overflow: "hidden" }
     : {
         width: "min(624px, calc(100vw - 2rem))",
         maxHeight: "calc(100vh - 3rem)",

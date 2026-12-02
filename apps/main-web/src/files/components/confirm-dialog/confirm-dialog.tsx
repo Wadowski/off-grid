@@ -53,6 +53,7 @@ export const ConfirmDialog = ({
       dialogRef={dialogRef}
       style={confirmDialogStyle(narrow)}
       dismissOnBackdropClick={!pending}
+      placement="sheet"
       labelledBy={headingId}
       onClose={onCancel}
       testId={`${testIdPrefix}-dialog`}
