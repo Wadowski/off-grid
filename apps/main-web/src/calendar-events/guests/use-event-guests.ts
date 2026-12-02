@@ -4,11 +4,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { webCalendarClient } from "../../api/web-api-client.js";
 import { subscribeEventsChanged } from "../subscribe-events-changed.js";
-import type { EventGuestRow, EventGuestsState, LoadStatus } from "./types.js";
+import type { EventGuestRow, EventGuestsState } from "./types.js";
+import type { AsyncStatus } from "../../async-resource/types.js";
 
 export const useEventGuests = (eventId: string | undefined): EventGuestsState => {
   const [guests, setGuests] = useState<readonly EventGuestRow[]>([]);
-  const [status, setStatus] = useState<LoadStatus>("loading");
+  const [status, setStatus] = useState<AsyncStatus>("loading");
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {

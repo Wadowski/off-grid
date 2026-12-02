@@ -4,12 +4,11 @@
 import type { FamilyAccent, FamilyPurpose } from "@offgrid/contracts";
 import type { HiddenCalendars } from "./calendar-views/events-by-calendar.js";
 import type { Calendar } from "./calendars/types.js";
+import type { AsyncStatus } from "./async-resource/types.js";
 export type FamilySummary = {
   readonly id: string;
   readonly name: string;
 };
-
-export type ListStatus = "loading" | "ready" | "failed";
 
 export type CreateFamilyStatus = "idle" | "submitting" | "failed";
 
@@ -28,7 +27,7 @@ export type FamilyAppearance = {
 
 export type FamiliesContext = {
   readonly families: readonly FamilySpace[];
-  readonly listStatus: ListStatus;
+  readonly listStatus: AsyncStatus;
   readonly createStatus: CreateFamilyStatus;
   readonly submitFamily: (name: string, appearance?: FamilyAppearance) => Promise<boolean>;
   readonly refreshFamilies: () => Promise<void>;
@@ -36,7 +35,7 @@ export type FamiliesContext = {
 
 export type CalendarsState = {
   readonly calendars: readonly Calendar[];
-  readonly listStatus: ListStatus;
+  readonly listStatus: AsyncStatus;
   readonly refreshCalendars: () => Promise<void>;
 };
 

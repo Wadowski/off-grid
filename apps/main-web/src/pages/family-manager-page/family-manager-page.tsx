@@ -11,13 +11,14 @@ import { listFamilyMembers } from "../../families/list-family-members.js";
 import { removeFamilyMember } from "../../families/remove-family-member.js";
 import { FamilyMemberList } from "../../lists/family-member-list/family-member-list.js";
 import { useSession } from "../../session/use-session.js";
-import type { CurrentUserRole, FamilyMember, FamiliesContext, ListStatus } from "../../types.js";
+import type { CurrentUserRole, FamilyMember, FamiliesContext } from "../../types.js";
 import type { FamilyManagerErrorTextId } from "./types.js";
 import {
   familyManagerActionsStyle,
   familyManagerHeaderStyle,
   familyManagerPageStyle,
 } from "./styles.js";
+import type { AsyncStatus } from "../../async-resource/types.js";
 
 export const FamilyManagerPage = () => {
   const { familyId = "" } = useParams();
@@ -25,10 +26,9 @@ export const FamilyManagerPage = () => {
   const { families, listStatus, refreshFamilies } = useOutletContext<FamiliesContext>();
   const session = useSession();
   const [members, setMembers] = useState<readonly FamilyMember[]>([]);
-  const [membersStatus, setMembersStatus] = useState<ListStatus>("loading");
+  const [membersStatus, setMembersStatus] = useState<AsyncStatus>("loading");
   const [errorTextId, setErrorTextId] = useState<FamilyManagerErrorTextId | undefined>(undefined);
   const [inviteOpen, setInviteOpen] = useState(false);
-  // Kept in the URL: a family refresh remounts this page, which would drop local state.
   const [searchParams, setSearchParams] = useSearchParams();
   const isManaging = searchParams.get("manage") === "true";
   const toggleManaging = () =>

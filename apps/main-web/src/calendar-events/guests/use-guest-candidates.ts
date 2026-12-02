@@ -4,7 +4,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { listFamilies } from "../../families/list-families.js";
 import { listFamilyMembers } from "../../families/list-family-members.js";
-import type { GuestCandidate, GuestCandidatesState, LoadStatus } from "./types.js";
+import type { GuestCandidate, GuestCandidatesState } from "./types.js";
+import type { AsyncStatus } from "../../async-resource/types.js";
 
 const candidatesOfFamilies = async (): Promise<readonly GuestCandidate[]> => {
   const families = await listFamilies();
@@ -24,7 +25,7 @@ const candidatesOfFamilies = async (): Promise<readonly GuestCandidate[]> => {
 
 export const useGuestCandidates = (): GuestCandidatesState => {
   const [candidates, setCandidates] = useState<readonly GuestCandidate[]>([]);
-  const [status, setStatus] = useState<LoadStatus>("loading");
+  const [status, setStatus] = useState<AsyncStatus>("loading");
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
