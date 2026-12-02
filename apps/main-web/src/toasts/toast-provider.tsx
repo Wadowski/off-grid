@@ -4,9 +4,10 @@
 import { ToastRegion } from "@offgrid/ui";
 import { useCallback, useMemo, useReducer } from "react";
 import { ToastContext } from "./toast-context.js";
-import { createToastId } from "./create-toast-id.js";
+import { createRandomHexId } from "../ids/create-random-hex-id.js";
 import { toToastEntry } from "./to-toast-entry.js";
 import { toastReducer } from "./toast-reducer.js";
+import { TOAST_ID_BYTES } from "./constants.js";
 import type { ShowToastInput, ToastProviderProps, ToastState } from "./types.js";
 
 const INITIAL_TOAST_STATE: ToastState = { toasts: [] };
@@ -15,7 +16,7 @@ export const ToastProvider = ({ placement, children }: ToastProviderProps) => {
   const [state, dispatch] = useReducer(toastReducer, INITIAL_TOAST_STATE);
 
   const showToast = useCallback((input: ShowToastInput): string => {
-    const id = createToastId();
+    const id = createRandomHexId(TOAST_ID_BYTES);
     dispatch({ type: "added", toast: toToastEntry(id, input) });
     return id;
   }, []);
