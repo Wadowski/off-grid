@@ -20,12 +20,12 @@ The plan's "Rules that apply" section is a checklist, and every line binds you. 
 
 ## UI
 
-UI must match the plan's UI design 1 to 1 for the scope the plan names; leave the rest of any page alone. If the plan has a screen with no design, stop and report it. After the UI changes, follow [screenshots.md](screenshots.md): run `pnpm ui:screens`, compare each changed screen with its design, and fix until they match. Record each comparison in the report.
+UI must match the plan's UI design 1 to 1 for the scope the plan names; leave the rest of any page alone. If the plan has a screen with no design, stop and report it. After the UI changes, follow [screenshots.md](screenshots.md): run `pnpm e2e:changed --screens`, compare each changed screen with its design, and fix until they match. Record each comparison in the report.
 
 ## Before you report
 
 1. `pnpm verify`. It runs every gate CI runs, in parallel, caches by tree, and prints only failures. Fix and re-run until it passes; a passing result is cached, so the verify step that follows is free if you change nothing.
-2. `pnpm e2e:changed`: the scenarios of the feature files this branch changed. Do not run the full suite or `e2e:affected`; CI runs the affected set.
+2. Do not run e2e locally (`pnpm e2e*`, `playwright test`). CI runs it on the PR in concurrent shards and the main session fixes failures. The only exception is the UI screen capture above.
 3. Commit everything. `pnpm verify` fingerprints the working tree, so commit before the final run if you changed anything.
 
 ## Report
@@ -46,7 +46,6 @@ acceptance-criteria:
 - <criterion>: met | not met | not verified, with evidence
 checks:
 - pnpm verify: pass | fail (failing checks)
-- pnpm e2e:changed: pass | fail | nothing to run
 not-verified:
 - ...
 assumptions:
