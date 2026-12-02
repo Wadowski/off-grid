@@ -3,7 +3,7 @@
 
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { focusTargetOf } from "./focus-target-of.js";
+import { focusRouteHeading } from "./focus-route-heading.js";
 
 export const useFocusOnRouteChange = () => {
   const { pathname } = useLocation();
@@ -14,8 +14,8 @@ export const useFocusOnRouteChange = () => {
     const hasChangedPath = previousPathname.current !== pathname;
     previousPathname.current = pathname;
     if (isFirstRender || !hasChangedPath) {
-      return;
+      return undefined;
     }
-    focusTargetOf(document)?.focus({ preventScroll: true });
+    return focusRouteHeading(document);
   }, [pathname]);
 };
