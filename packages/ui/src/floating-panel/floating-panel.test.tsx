@@ -145,16 +145,18 @@ describe("FloatingPanel", () => {
 
     const stubExitDuration = (duration: string) => {
       const realComputedStyle = window.getComputedStyle.bind(window);
-      vi.stubGlobal("getComputedStyle", (element: Element) =>
-        new Proxy(realComputedStyle(element), {
-          get: (style, property) => {
-            if (property === "transitionDuration") {
-              return duration;
-            }
-            const value: unknown = Reflect.get(style, property, style);
-            return typeof value === "function" ? value.bind(style) : value;
-          },
-        }),
+      vi.stubGlobal(
+        "getComputedStyle",
+        (element: Element) =>
+          new Proxy(realComputedStyle(element), {
+            get: (style, property) => {
+              if (property === "transitionDuration") {
+                return duration;
+              }
+              const value: unknown = Reflect.get(style, property, style);
+              return typeof value === "function" ? value.bind(style) : value;
+            },
+          }),
       );
     };
 
@@ -231,10 +233,7 @@ describe("FloatingPanel", () => {
         vi.advanceTimersByTime(300);
       });
 
-      expect(screen.getByRole("region", { name: "Uploads" })).toHaveAttribute(
-        "data-state",
-        "open",
-      );
+      expect(screen.getByRole("region", { name: "Uploads" })).toHaveAttribute("data-state", "open");
     });
   });
 });

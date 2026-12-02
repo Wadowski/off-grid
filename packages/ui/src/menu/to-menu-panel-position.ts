@@ -17,11 +17,8 @@ const clamp = (value: number, min: number, max: number): number =>
 const toLeft = (trigger: MenuTriggerRect, panel: MenuPanelSize, viewport: MenuViewport): number =>
   clamp(trigger.right - panel.width, MENU_GUTTER_PX, viewport.width - panel.width - MENU_GUTTER_PX);
 
-const toTop = (
-  placement: MenuPlacement,
-  trigger: MenuTriggerRect,
-  panel: MenuPanelSize,
-): number => (placement === "above" ? trigger.top - MENU_GAP_PX - panel.height : trigger.bottom + MENU_GAP_PX);
+const toTop = (placement: MenuPlacement, trigger: MenuTriggerRect, panel: MenuPanelSize): number =>
+  placement === "above" ? trigger.top - MENU_GAP_PX - panel.height : trigger.bottom + MENU_GAP_PX;
 
 export const toMenuPanelPosition = (
   trigger: MenuTriggerRect,

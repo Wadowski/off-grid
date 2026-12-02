@@ -11,11 +11,9 @@ const MOTION_BASE_SECONDS = 0.2;
 const NO_MOTION_SECONDS = 0.001;
 const ORIGIN_TOLERANCE_PX = 1;
 
-type OriginFraction = { readonly x: number; readonly y: number };
-
-const TOP_RIGHT: OriginFraction = { x: 1, y: 0 };
-const BOTTOM_RIGHT: OriginFraction = { x: 1, y: 1 };
-const BOTTOM_CENTRE: OriginFraction = { x: 0.5, y: 1 };
+const TOP_RIGHT = { x: 1, y: 0 };
+const BOTTOM_RIGHT = { x: 1, y: 1 };
+const BOTTOM_CENTRE = { x: 0.5, y: 1 };
 
 const actionsMenuOf = (page: Page): Locator => page.getByRole("menu");
 
@@ -39,14 +37,19 @@ const longestAnimationSeconds = (locator: Locator): Promise<number> =>
     ),
   );
 
-const transformOriginFractionOf = (locator: Locator): Promise<OriginFraction> =>
+const transformOriginFractionOf = (
+  locator: Locator,
+): Promise<{ readonly x: number; readonly y: number }> =>
   locator.evaluate((element) => {
     const [x = "0", y = "0"] = getComputedStyle(element).transformOrigin.split(" ");
     const { width, height } = element.getBoundingClientRect();
     return { x: parseFloat(x) / width, y: parseFloat(y) / height };
   });
 
-const expectOrigin = async (locator: Locator, expected: OriginFraction): Promise<void> => {
+const expectOrigin = async (
+  locator: Locator,
+  expected: { readonly x: number; readonly y: number },
+): Promise<void> => {
   const actual = await transformOriginFractionOf(locator);
   const size = await locator.evaluate((element) => element.getBoundingClientRect());
   expect(Math.abs(actual.x - expected.x) * size.width).toBeLessThanOrEqual(ORIGIN_TOLERANCE_PX);
@@ -69,12 +72,15 @@ Then("the actions menu opens below its trigger from the top right corner", async
   await expectOrigin(menu, TOP_RIGHT);
 });
 
-Then("the floating upload panel animates its opening from the bottom right corner", async ({ page }) => {
-  const panel = uploadPanelOf(page);
-  await expect(panel).toHaveAttribute("data-placement", "corner");
-  expect(await longestAnimationSeconds(panel)).toBeCloseTo(MOTION_BASE_SECONDS, 2);
-  await expectOrigin(panel, BOTTOM_RIGHT);
-});
+Then(
+  "the floating upload panel animates its opening from the bottom right corner",
+  async ({ page }) => {
+    const panel = uploadPanelOf(page);
+    await expect(panel).toHaveAttribute("data-placement", "corner");
+    expect(await longestAnimationSeconds(panel)).toBeCloseTo(MOTION_BASE_SECONDS, 2);
+    await expectOrigin(panel, BOTTOM_RIGHT);
+  },
+);
 
 Then("the floating upload panel animates its opening from the bottom centre", async ({ page }) => {
   const panel = uploadPanelOf(page);
