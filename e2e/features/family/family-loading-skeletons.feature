@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:family @ui @wip
+@module:family @ui
 Feature: Loading skeletons on the family manager screen
 
   While the members of a family load, the family manager shows placeholders

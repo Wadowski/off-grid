@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:identity @ui @wip
+@module:identity @ui
 Feature: Loading skeletons on the settings and admin screens
 
   While the devices, the running version, the admin page, the update status and
