@@ -6,15 +6,14 @@ import { ShellContentSkeleton } from "../../../layouts/app-shell/components/shel
 import { AuthLayout } from "../../../layouts/auth-layout/auth-layout.js";
 import { wasSignedIn } from "../../signed-in-marker.js";
 
-export const SessionPending = () =>
-  wasSignedIn() ? (
-    <div data-testid="session-pending">
+export const SessionPending = () => (
+  <div data-testid="session-pending">
+    {wasSignedIn() ? (
       <AppShellFrame user={undefined} families={[]}>
         <ShellContentSkeleton />
       </AppShellFrame>
-    </div>
-  ) : (
-    <div data-testid="session-pending">
+    ) : (
       <AuthLayout pending />
-    </div>
-  );
+    )}
+  </div>
+);
