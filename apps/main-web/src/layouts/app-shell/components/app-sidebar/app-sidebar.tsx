@@ -8,14 +8,14 @@ import { SidebarFamilyCard } from "./components/sidebar-family-card/sidebar-fami
 import { SidebarSettingsLink } from "./components/sidebar-settings-link/sidebar-settings-link.js";
 import type { AppSidebarProps } from "./types.js";
 
-export const AppSidebar = ({ user, families, onSignOut }: AppSidebarProps) => (
+export const AppSidebar = ({ user, families }: AppSidebarProps) => (
   <aside className="og-sidebar">
     <SidebarBrand />
     <div className="og-sidebar-divider" aria-hidden="true" />
     <AppNav />
     <div className="og-sidebar-bottom">
       <SidebarFamilyCard families={families} />
-      <UserMenu user={user} onSignOut={onSignOut} />
+      <UserMenu user={user} />
       <SidebarSettingsLink />
     </div>
   </aside>

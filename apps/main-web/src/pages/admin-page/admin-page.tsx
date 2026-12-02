@@ -18,13 +18,6 @@ export const AdminPage = () => {
   if (session.status !== "signedIn") {
     return null;
   }
-  if (session.user.instanceRole !== "admin") {
-    return (
-      <SettingsSubpage titleTextId="admin.heading">
-        <Text variant="body" textId="admin.noAccess" />
-      </SettingsSubpage>
-    );
-  }
   return <AdminContent />;
 };
 

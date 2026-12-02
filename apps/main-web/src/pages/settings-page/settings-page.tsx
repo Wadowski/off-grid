@@ -9,7 +9,7 @@ import { useSession } from "../../session/use-session.js";
 import { SettingsProfileCard } from "./components/settings-profile-card/settings-profile-card.js";
 import { SettingsSection } from "./components/settings-section/settings-section.js";
 import { SettingsVersionRow } from "./components/settings-version-row/settings-version-row.js";
-import { SETTINGS_SECTIONS } from "./constants.js";
+import { ADMIN_SETTINGS_SECTION, SETTINGS_SECTIONS } from "./constants.js";
 import { settingsPageStyle, signOutIconColor, signOutRowStyle } from "./styles.js";
 
 export const SettingsPage = () => {
@@ -32,6 +32,7 @@ export const SettingsPage = () => {
         {SETTINGS_SECTIONS.map((section) => (
           <SettingsSection key={section.labelTextId} section={section} />
         ))}
+        {instanceRole === "admin" && <SettingsSection section={ADMIN_SETTINGS_SECTION} />}
         <div style={signOutRowStyle}>
           <Button variant="ghost" onClick={() => void signOut()}>
             <MaterialIcon name="lock_reset" size="20px" color={signOutIconColor} />

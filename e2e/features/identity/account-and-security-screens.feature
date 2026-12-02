@@ -17,7 +17,7 @@ Feature: Account and security screens
   Scenario: Renaming myself
     Given I am signed in
     When I change my display name and save
-    Then the header and menu show the new name
+    Then the header and sidebar show the new name
 
   @ui
   Scenario: Changing my password

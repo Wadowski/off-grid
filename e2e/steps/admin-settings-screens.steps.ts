@@ -15,12 +15,14 @@ import {
 import { APP_PASSWORD, saveMailSettings } from "../support/factories/mail-setup.js";
 import { expect, test, type ScenarioWorld } from "../support/fixtures.js";
 import { scenarioClientAddress } from "../support/scenario-client-address.js";
+import { sidebarAccountLink } from "../support/web-session.js";
 import { webBaseUrl } from "../support/stack.js";
 
 const { Given, When, Then } = createBdd(test);
 
 const ADMIN_PATH = "/admin";
 const EMAIL_PATH = "/admin/email";
+const SETTINGS_PATH = "/settings";
 const FAMILY_NAME = "Rostova Family";
 const CATCHER_HOST = "mail";
 const CATCHER_PORT = 1025;
@@ -73,13 +75,15 @@ const signInThroughUi = async (page: Page, email: string, password: string): Pro
   await page.getByTestId("sign-in-email").fill(email);
   await page.getByTestId("sign-in-password").fill(password);
   await page.getByTestId("sign-in-submit").click();
-  const accountMenu = page.getByRole("button", { name: /Account menu/ });
+  const signedInShell = sidebarAccountLink(page)
+    .or(page.getByTestId("mobile-tab-bar"))
+    .filter({ visible: true });
   const firstFamilyHeading = page.getByRole("heading", { name: "Create a Family Space" });
-  await expect(accountMenu.or(firstFamilyHeading)).toBeVisible();
+  await expect(signedInShell.or(firstFamilyHeading)).toBeVisible();
   if (await firstFamilyHeading.count()) {
     await page.getByTestId("create-family-name").fill(FAMILY_NAME);
     await page.getByTestId("create-family-submit").click();
-    await expect(accountMenu).toBeVisible();
+    await expect(signedInShell).toBeVisible();
   }
 };
 
@@ -91,6 +95,12 @@ const openEmailPage = async (page: Page): Promise<void> => {
   await page.goto(`${webBaseUrl()}${EMAIL_PATH}`);
 };
 
+const openSettingsPage = async (page: Page): Promise<void> => {
+  await page.goto(`${webBaseUrl()}${SETTINGS_PATH}`);
+};
+
+const settingsLink = (page: Page, label: string) => page.getByRole("link", { name: label });
+
 const personRow = (page: Page, member: Member) => page.getByTestId(`admin-person-${member.userId}`);
 
 Given("I am a regular member signed in to the web app", async ({ page, world }) => {
@@ -99,13 +109,36 @@ Given("I am a regular member signed in to the web app", async ({ page, world }) 
   await signInThroughUi(page, member.email, member.password);
 });
 
-Then("the user menu has no {string}", async ({ page }, label: string) => {
-  await page.getByRole("button", { name: /Account menu/ }).click();
-  await expect(page.getByRole("menuitem", { name: label, exact: true })).toHaveCount(0);
+Then("the sidebar account links to the settings page", async ({ page }) => {
+  await expect(sidebarAccountLink(page)).toHaveAttribute("href", SETTINGS_PATH);
 });
 
 When("I open the admin settings page", async ({ page }) => {
   await openAdminPage(page);
+});
+
+When("I open the settings page", async ({ page }) => {
+  await openSettingsPage(page);
+});
+
+Then("the settings page offers {string}", async ({ page }, label: string) => {
+  await expect(settingsLink(page, label)).toBeVisible();
+});
+
+Then("the settings page does not offer {string}", async ({ page }, label: string) => {
+  await expect(settingsLink(page, label)).toHaveCount(0);
+});
+
+When("I choose {string} on the settings page", async ({ page }, label: string) => {
+  await settingsLink(page, label).click();
+});
+
+Then("I am on the admin settings page", async ({ page }) => {
+  await expect(page).toHaveURL(`${webBaseUrl()}${ADMIN_PATH}`);
+});
+
+Then("I am on the settings page", async ({ page }) => {
+  await expect(page).toHaveURL(`${webBaseUrl()}${SETTINGS_PATH}`);
 });
 
 Given("I am the admin signed in to the web app", async ({ page, world }) => {

@@ -24,12 +24,9 @@ export const en = {
     familyCount_other: "{{count}} families",
   },
   userMenu: {
-    trigger: "Account menu",
-    label: "Account",
     roleAdmin: "Admin",
     roleMember: "Member",
     accountAndSecurity: "Account and security",
-    adminSettings: "Admin settings",
     signOut: "Sign out",
   },
   apps: {
@@ -357,6 +354,9 @@ export const en = {
     devicesDescription: "Where you are signed in",
     recoveryLabel: "Recovery code",
     recoveryDescription: "Get back in if you forget your password",
+    adminSection: "Administration",
+    adminLabel: "Admin settings",
+    adminDescription: "People, new accounts, email and updates",
     familySection: "Family",
     familyLabel: "Family & Spaces",
     familyDescription: "Your spaces and your role in each",
@@ -521,7 +521,6 @@ export const en = {
   },
   admin: {
     heading: "Admin settings",
-    noAccess: "You do not have access",
     loadFailed: "Admin settings could not be loaded. Try again.",
     registrationHeading: "New accounts",
     registrationToggle: "Allow people on this network to create an account",
