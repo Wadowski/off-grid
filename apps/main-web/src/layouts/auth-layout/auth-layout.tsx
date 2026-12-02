@@ -6,6 +6,7 @@ import { Outlet, useOutletContext } from "react-router-dom";
 import markUrl from "../../media/offgrid-mark-64.png";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { LanguageLabel } from "./components/language-label/language-label.js";
+import { RouteChunkBoundary } from "../../route-loading/route-chunk-boundary/route-chunk-boundary.js";
 import {
   authLayoutStyle,
   backdropStyle,
@@ -45,7 +46,9 @@ export const AuthLayout = () => {
       </header>
       <main style={mainStyle(narrow)}>
         <section style={cardStyle(narrow)}>
-          <Outlet context={outletContext} />
+          <RouteChunkBoundary variant="card">
+            <Outlet context={outletContext} />
+          </RouteChunkBoundary>
         </section>
       </main>
       <footer style={footerStyle(narrow)}>

@@ -401,6 +401,7 @@ export const en = {
   },
   errors: {
     unexpected: "Something went wrong.",
+    chunkLoadFailed: "This page could not be loaded. Check your connection and try again.",
     retry: "Try again",
   },
   session: {

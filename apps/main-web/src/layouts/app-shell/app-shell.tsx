@@ -7,6 +7,7 @@ import { NotificationsInboxProvider } from "../../notifications/index.js";
 import { useSession } from "../../session/use-session.js";
 import { UploadQueueProvider } from "../../uploads/index.js";
 import { UploadQueuePanel } from "./components/upload-queue-panel/upload-queue-panel.js";
+import { RouteChunkBoundary } from "../../route-loading/route-chunk-boundary/route-chunk-boundary.js";
 import type { CurrentUser, FamiliesContext, ShellContext } from "../../types.js";
 import { AppHeader } from "./components/app-header/app-header.js";
 import { AppSidebar } from "./components/app-sidebar/app-sidebar.js";
@@ -35,7 +36,9 @@ export const AppShell = () => {
           <AppSidebar user={user} families={familiesState.families} />
           <AppHeader />
           <main className="og-shell-main" tabIndex={-1}>
-            <Outlet context={shellContext} />
+            <RouteChunkBoundary variant="page">
+              <Outlet context={shellContext} />
+            </RouteChunkBoundary>
           </main>
           <MobileTabBar />
           <UploadQueuePanel />
