@@ -233,7 +233,10 @@ When("I delete the event after confirming", async ({ page }) => {
   await confirm.getByRole("button", { name: "Delete event", exact: true }).click();
   await expect.poll(() => pathOf(page)).toBe(AGENDA_PATH);
   await expect(page.getByRole("group", { name: "Calendar view", exact: true })).toBeVisible();
-  await expect(page.getByText("Loading events", { exact: true })).toHaveCount(0);
+  await expect(page.getByTestId("calendar-agenda-skeleton")).toHaveCount(0);
+  await expect(page.getByTestId("calendar-day-skeleton")).toHaveCount(0);
+  await expect(page.getByTestId("calendar-week-skeleton")).toHaveCount(0);
+  await expect(page.getByTestId("calendar-month-skeleton")).toHaveCount(0);
 });
 
 When("I cancel the delete confirmation", async ({ page }) => {
