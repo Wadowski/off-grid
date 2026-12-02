@@ -21,7 +21,7 @@ export const FolderList = ({
   onMove,
 }: FolderListProps) => {
   const { t } = useTranslation();
-  const navigate = useRouteMotionNavigate();
+  const navigateWithMotion = useRouteMotionNavigate();
 
   return (
     <div style={folderListStyle} data-testid="files-folder-list">
@@ -35,11 +35,11 @@ export const FolderList = ({
           <li key={item.id} style={folderListRowStyle}>
             <FileRow
               {...toFileRowValues(item)}
-              onActivate={() => navigate(toEntryPath(driveId, item), "slide-forward")}
+              onActivate={() => navigateWithMotion(toEntryPath(driveId, item), "slide-forward")}
               trailing={
                 <FileActionsMenu
                   entry={item}
-                  onOpen={() => navigate(toEntryPath(driveId, item), "slide-forward")}
+                  onOpen={() => navigateWithMotion(toEntryPath(driveId, item), "slide-forward")}
                   onRename={onRename}
                   onDelete={onDelete}
                   onMove={onMove}

@@ -18,7 +18,9 @@ describe("focusTargetOf", () => {
 
   it("returns the main area when it has no heading", () => {
     document.body.innerHTML = "<main><p>Text</p></main>";
-    expect(focusTargetOf(document)?.tagName).toBe("MAIN");
+    const target = focusTargetOf(document);
+    expect(target?.tagName).toBe("MAIN");
+    expect(target?.tabIndex).toBe(-1);
   });
 
   it("returns null when there is no main area", () => {

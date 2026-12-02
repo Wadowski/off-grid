@@ -3,9 +3,9 @@
 
 export const focusTargetOf = (root: ParentNode): HTMLElement | null => {
   const heading = root.querySelector<HTMLElement>("main h1");
-  if (heading !== null) {
-    heading.tabIndex = -1;
-    return heading;
+  const target = heading ?? root.querySelector<HTMLElement>("main");
+  if (target !== null) {
+    target.tabIndex = -1;
   }
-  return root.querySelector<HTMLElement>("main");
+  return target;
 };
