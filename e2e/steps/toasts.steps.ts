@@ -14,6 +14,8 @@ const HOVER_HOLD_MS = 9_000;
 const NO_MOTION_SECONDS = 0.001;
 
 const toastOf = (page: Page): Locator => page.getByTestId("toast");
+const toastWithText = (page: Page, text: string): Locator =>
+  toastOf(page).filter({ hasText: text });
 const statusRegionOf = (page: Page): Locator =>
   page.getByTestId("toast-region").getByRole("status");
 const alertRegionOf = (page: Page): Locator => page.getByTestId("toast-region").getByRole("alert");
@@ -56,7 +58,7 @@ When(
 );
 
 When("Anna chooses Undo in the notification", async ({ page }) => {
-  await toastOf(page).getByTestId("toast-action").click();
+  await toastWithText(page, "was moved to the trash.").getByTestId("toast-action").click();
 });
 
 When("Anna does not interact with the notification", async ({ page }) => {
@@ -95,7 +97,7 @@ Then(
 );
 
 Then(/^Anna sees a notification that "([^"]*)" was restored$/, async ({ page }, name: string) => {
-  await expect(toastOf(page)).toContainText(`"${name}" was restored.`);
+  await expect(toastWithText(page, `"${name}" was restored.`)).toBeVisible();
 });
 
 Then(/^Anna sees a notification that "([^"]*)" was uploaded$/, async ({ page }, name: string) => {
