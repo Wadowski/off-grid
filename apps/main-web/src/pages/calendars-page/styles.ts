@@ -24,9 +24,3 @@ export const calendarListStyle: CSSProperties = {
   margin: 0,
   padding: 0,
 };
-
-export const statusStyle: CSSProperties = {
-  display: "grid",
-  gap: tokens.space[1],
-  color: cssVar("color-muted"),
-};
