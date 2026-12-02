@@ -13,6 +13,17 @@ await i18n.init({
     en: {
       translation: {
         skeleton: { loading: "Loading…" },
+        toast: { dismiss: "Dismiss", regionLabel: "Notifications" },
+        toastTest: {
+          moved: '"{{name}}" was moved to the trash.',
+          undo: "Undo",
+          reason: "This file is too large to upload.",
+          failed: "Could not undo.",
+          uploaded: '"{{name}}" was uploaded.',
+          second: "Second",
+          third: "Third",
+          fourth: "Fourth",
+        },
         files: {
           kind: {
             folder: "Folder",
