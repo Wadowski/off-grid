@@ -3,6 +3,7 @@
 
 import { Text } from "@offgrid/ui";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
+import { PageColumn } from "../../layouts/page-column/page-column.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
 import {
   browserTimeZone,
@@ -29,26 +30,28 @@ export const NotificationsPage = () => {
   const groups = groupByDay(inbox.items, new Date(), browserTimeZone());
   const markAllRead = () => void inbox.markAllRead();
   return (
-    <div style={notificationsPageStyle} data-testid="notifications-page">
-      {layout === "phone" ? (
-        <NotificationsMobileHeader
-          unreadCount={inbox.unreadCount}
-          onBack={leave}
-          onMarkAllRead={markAllRead}
+    <PageColumn>
+      <div style={notificationsPageStyle} data-testid="notifications-page">
+        {layout === "phone" ? (
+          <NotificationsMobileHeader
+            unreadCount={inbox.unreadCount}
+            onBack={leave}
+            onMarkAllRead={markAllRead}
+          />
+        ) : (
+          <NotificationsHeader unreadCount={inbox.unreadCount} onMarkAllRead={markAllRead} />
+        )}
+        <NotificationsFilterBar
+          layout={layout}
+          selectedOption={optionForFilters(inbox.filters)}
+          totalForSelected={inbox.total}
+          onSelect={(option) => inbox.setFilters(filterForOption(option))}
         />
-      ) : (
-        <NotificationsHeader unreadCount={inbox.unreadCount} onMarkAllRead={markAllRead} />
-      )}
-      <NotificationsFilterBar
-        layout={layout}
-        selectedOption={optionForFilters(inbox.filters)}
-        totalForSelected={inbox.total}
-        onSelect={(option) => inbox.setFilters(filterForOption(option))}
-      />
-      {inbox.errorKind === "stream" ? (
-        <Text variant="status" textId="notifications.liveUpdatesUnavailable" />
-      ) : null}
-      <NotificationsBody layout={layout} inbox={inbox} groups={groups} onOpen={openNotice} />
-    </div>
+        {inbox.errorKind === "stream" ? (
+          <Text variant="status" textId="notifications.liveUpdatesUnavailable" />
+        ) : null}
+        <NotificationsBody layout={layout} inbox={inbox} groups={groups} onOpen={openNotice} />
+      </div>
+    </PageColumn>
   );
 };
