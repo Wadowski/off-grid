@@ -88,4 +88,24 @@ describe("ToastRegion", () => {
 
     expect(onExited).toHaveBeenCalledWith("gone");
   });
+
+  it("reports a closed toast only once, even when the region renders again", () => {
+    const onExited = vi.fn();
+    const closedToasts = [{ ...entry("gone", "info"), open: false }];
+    const renderRegion = () => (
+      <ToastRegion
+        placement="bottom-start"
+        toasts={closedToasts}
+        onDismiss={vi.fn()}
+        onExited={(id) => onExited(id)}
+      />
+    );
+    const { rerender } = renderWithI18n(renderRegion());
+
+    rerender(renderRegion());
+    rerender(renderRegion());
+
+    expect(onExited).toHaveBeenCalledTimes(1);
+    expect(onExited).toHaveBeenCalledWith("gone");
+  });
 });
