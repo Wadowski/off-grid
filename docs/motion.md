@@ -45,6 +45,23 @@ A `Menu` panel fades and scales in and out with the `base` token: it scales from
 
 A `FloatingPanel` fades and scales in on mount with the `base` token from its corner: `bottom right` for a `corner` panel and `bottom center` for a `sheet`. The panel takes an `open` prop (default `true`). When `open` turns false, the panel keeps its content while the exit plays, then unmounts. Focus moves to `main` as the exit starts if focus was inside. Callers that unmount the panel themselves keep working unchanged; the upload queue panel still mounts only while it has uploads, so its exit plays once that call site passes `open` (OG-196). The deferred unmount reuses the dialog mechanism from [ADR 0047](adr/0047-deferred-dialog-close-for-exit-motion.md): the generic helpers live in `packages/ui/src/exit-motion/`, shared by `Dialog` and `FloatingPanel`, and no copy is kept. Under reduced motion or with no exit duration, the panel unmounts at once. No new ADR was written for this extension.
 
+## Toasts
+
+A `Toast` slides and fades in with the `base` token and the `enter` easing, and slides and fades out with `base` and the `exit` easing (`.og-toast` in `tokens-stylesheet.ts`). The slide distance is the `--og-toast-slide` variable set by `ToastRegion`: it rises from below on the desktop corner and falls from above on the phone's top placement. The exiting toast keeps its box until it unmounts, so the stack never animates its layout. The exit reuses the same deferred unmount as `FloatingPanel` (`exit-motion/`), and an evicted toast plays its exit before it is removed.
+
+| Tone      | Icon           | Colour token   | Auto-dismiss               |
+| --------- | -------------- | -------------- | -------------------------- |
+| `success` | `check_circle` | `color-good`   | 5 s, or 8 s with an action |
+| `info`    | `info`         | `color-accent` | 5 s, or 8 s with an action |
+| `error`   | `error`        | `color-danger` | 8 s                        |
+
+- The timer pauses while the pointer is over a toast or focus is inside it, and resumes with the time that was left when both leave.
+- At most three toasts are open; a fourth closes the oldest.
+- Success and info toasts sit in a polite `role="status"` region, error toasts in a `role="alert"` region. Both regions exist before the first toast.
+- The durations are JavaScript timer values, not CSS durations, so they are kept in `apps/main-web/src/toasts/constants.ts`.
+- Toasts do not animate their layout, text or focus ring, and reduced motion is handled only by the global rule.
+- Toasts are placed fixed at the bottom left on the desktop and below the app header on a phone. They sit in the ordinary fixed layer, not the top layer, so a toast raised while a modal dialog is open is hidden behind it. No first use fires during a dialog.
+
 ## Route transitions
 
 Page changes use the View Transitions API through React Router's `viewTransition` option. Sibling pages (settings sub-pages and calendar views) fade with `base`. Drill-down pages (opening a folder or file, the breadcrumb and back links up) slide with `slow`: forward slides in from the right and back slides in from the left, with a 2rem travel and the `enter` and `exit` easings. Only `.og-shell-main` animates. The header and sidebar stay still, and top-level sidebar navigation is instant. Browser back and forward restore scroll without a slide. Under reduced motion, the global block caps every view transition duration at `instant`. Decision: [ADR 0048](adr/0048-route-transitions-with-view-transitions-api.md).
