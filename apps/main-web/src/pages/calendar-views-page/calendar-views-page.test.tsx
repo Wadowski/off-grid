@@ -154,6 +154,27 @@ describe("CalendarViewsPage", () => {
     await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(viewCalls));
   });
 
+  it("keeps the view tabs and the date navigator usable while the view loads", () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise<Response>(() => undefined)),
+    );
+    renderPage("/calendar/week?date=2025-10-23", "week");
+
+    expect(screen.getByTestId("calendar-week-skeleton")).toBeInTheDocument();
+    expect(screen.getByTestId("calendar-week-skeleton")).toContainElement(
+      screen.getByText(/Loading/),
+    );
+    expect(screen.getByRole("group", { name: "Calendar view" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/calendar/week?date=2025-10-30");
+    expect(screen.getByTestId("calendar-week-skeleton")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Agenda" }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/calendar/agenda?date=2025-10-30");
+  });
+
   it("switches to another view from the view tabs and keeps the date", () => {
     stubApi();
     renderPage("/calendar/agenda?date=2025-10-23", "agenda");

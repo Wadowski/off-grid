@@ -15,6 +15,8 @@ import { useCalendarTimeZone } from "../../calendar-views/use-calendar-time-zone
 import { useCalendarView } from "../../calendar-views/use-calendar-view.js";
 import { localDateOf, mondayOf, weekDates } from "../../calendar-views/week-days.js";
 import { parseDateParam, periodLabel, shiftDate } from "../../calendar-views/view-navigation.js";
+import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
+import { toAsyncResource } from "../../async-resource/to-async-resource.js";
 import { useCalendarLayout } from "../../layouts/calendar-layout/calendar-layout-context.js";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
@@ -22,6 +24,7 @@ import { useSession } from "../../session/use-session.js";
 import type { CalendarViewKind } from "@offgrid/contracts";
 import { AgendaList } from "./components/agenda-list/agenda-list.js";
 import { CalendarMultiSelect } from "./components/calendar-multi-select/calendar-multi-select.js";
+import { CalendarViewSkeleton } from "./components/calendar-view-skeleton/calendar-view-skeleton.js";
 import { DateNavigator } from "./components/date-navigator/date-navigator.js";
 import { DayTimeline } from "./components/day-timeline/day-timeline.js";
 import { MonthGrid } from "./components/month-grid/month-grid.js";
@@ -88,6 +91,48 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
   const desktopWeek = view === "week" && !narrow;
   const viewTabs = <ViewTabs value={view} onChange={goToView} />;
 
+  const viewBody = (
+    <>
+      {view === "agenda" && <AgendaList events={selectedEvents} timeZone={timeZone} />}
+      {view === "month" &&
+        (phone ? (
+          <MonthGrid
+            days={visibleDays}
+            selectedDate={date}
+            todayDate={today}
+            timeZone={timeZone}
+            selectedEvents={selectedEvents}
+            onSelect={goToDate}
+          />
+        ) : (
+          <MonthGridDesktop
+            days={visibleDays}
+            selectedDate={date}
+            todayDate={today}
+            timeZone={timeZone}
+            onOpenDay={goToDay}
+          />
+        ))}
+      {view === "week" && (
+        <div style={desktopWeek ? calendarViewsFillSectionStyle : bleedStyle}>
+          <WeekGrid
+            days={visibleDays}
+            selectedDate={date}
+            todayDate={today}
+            timeZone={timeZone}
+            now={new Date()}
+            size={narrow ? PHONE_WEEK_SIZE : DESKTOP_WEEK_SIZE}
+          />
+        </div>
+      )}
+      {view === "day" && (
+        <div style={desktopDay ? calendarViewsFillSectionStyle : bleedStyle}>
+          <DayTimeline events={selectedEvents} date={date} timeZone={timeZone} now={new Date()} />
+        </div>
+      )}
+    </>
+  );
+
   return (
     <EventOpenContext.Provider value={openEvent}>
       <section
@@ -124,9 +169,6 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
         ) : (
           <DateNavigator label={periodLabel(view, date)} {...navigatorHandlers} />
         )}
-        {status === "loading" && (
-          <Text variant="status" role="status" textId="calendar.mobileViews.loading" />
-        )}
         {status === "failed" && (
           <div role="alert" style={calendarViewsStatusStyle}>
             <Text variant="error" textId="calendar.mobileViews.loadFailed" />
@@ -145,45 +187,15 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
             />
           </div>
         )}
-        {view === "agenda" && status === "ready" && (
-          <AgendaList events={selectedEvents} timeZone={timeZone} />
-        )}
-        {view === "month" &&
-          status === "ready" &&
-          (phone ? (
-            <MonthGrid
-              days={visibleDays}
-              selectedDate={date}
-              todayDate={today}
-              timeZone={timeZone}
-              selectedEvents={selectedEvents}
-              onSelect={goToDate}
-            />
-          ) : (
-            <MonthGridDesktop
-              days={visibleDays}
-              selectedDate={date}
-              todayDate={today}
-              timeZone={timeZone}
-              onOpenDay={goToDay}
-            />
-          ))}
-        {view === "week" && status === "ready" && (
-          <div style={desktopWeek ? calendarViewsFillSectionStyle : bleedStyle}>
-            <WeekGrid
-              days={visibleDays}
-              selectedDate={date}
-              todayDate={today}
-              timeZone={timeZone}
-              now={new Date()}
-              size={narrow ? PHONE_WEEK_SIZE : DESKTOP_WEEK_SIZE}
-            />
-          </div>
-        )}
-        {view === "day" && status === "ready" && (
-          <div style={desktopDay ? calendarViewsFillSectionStyle : bleedStyle}>
-            <DayTimeline events={selectedEvents} date={date} timeZone={timeZone} now={new Date()} />
-          </div>
+        {status !== "failed" && (
+          <AsyncResourceView
+            resource={toAsyncResource(status, visibleDays)}
+            skeleton={<CalendarViewSkeleton view={view} phone={phone} narrow={narrow} />}
+            errorTextId="calendar.mobileViews.loadFailed"
+            onRetry={retry}
+          >
+            {() => viewBody}
+          </AsyncResourceView>
         )}
         <div data-testid="calendar-views-footer" style={calendarViewsFooterStyle(phone)}>
           <div style={calendarViewsFooterButtonStyle}>

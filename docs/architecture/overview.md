@@ -70,6 +70,10 @@ The rules are enforced by `pnpm check:boundaries`. See [boundaries.md](boundarie
 | Shared API types              | `packages/contracts/` (schemas and OpenAPI), `packages/api-client/` (typed client)                     |
 | End-to-end tests              | `e2e/` (Playwright-BDD, [ADR 0007](../adr/0007-e2e-playwright-bdd.md))                                 |
 
+## Route chunks
+
+The web app loads each area of routes as its own chunk the first time it is opened: auth, families (home), calendar, files, settings and admin. The route definitions in `apps/main-web/src/routes.tsx` wrap each page with `lazyPage`, which loads the area's barrel in `apps/main-web/src/route-loading/route-groups/`. The app shell and the auth card stay mounted, and a skeleton shows in the page column while a chunk loads. Hovering or focusing a link to an area starts loading its chunk, so the click usually finds it ready. When a chunk fails to load, the page shows an error with a retry that loads the chunk again. Other errors pass on to the error boundary in `main.tsx`.
+
 ## Related
 
 - [Module boundaries](boundaries.md)

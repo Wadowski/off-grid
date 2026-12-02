@@ -98,7 +98,10 @@ When("I close the new event modal without saving", async ({ page }) => {
 
 Then("no event named {string} is listed", async ({ page }, title: string) => {
   await expect(page.getByRole("group", { name: "Calendar view", exact: true })).toBeVisible();
-  await expect(page.getByText("Loading events", { exact: true })).toHaveCount(0);
+  await expect(page.getByTestId("calendar-agenda-skeleton")).toHaveCount(0);
+  await expect(page.getByTestId("calendar-day-skeleton")).toHaveCount(0);
+  await expect(page.getByTestId("calendar-week-skeleton")).toHaveCount(0);
+  await expect(page.getByTestId("calendar-month-skeleton")).toHaveCount(0);
   await expect(page.getByText(title, { exact: true })).toHaveCount(0);
 });
 

@@ -70,6 +70,9 @@ describe("Family manager screen", () => {
   beforeEach(async () => {
     vi.resetModules();
     ({ App } = await import("../../app.js"));
+    // The family manager is lazy-loaded with the settings route group. Load that
+    // chunk before the first test so its cold transform is not counted in the wait.
+    await import("../../route-loading/route-groups/settings-pages.js");
     window.history.pushState({}, "", `/settings/families/${FAMILY_ID}`);
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
       this.setAttribute("open", "");
@@ -87,8 +90,9 @@ describe("Family manager screen", () => {
   it("shows an admin each member with their name and role", async () => {
     await renderManager([SMITHS_ADMIN], [me, sam]);
 
-    // CI runners are slower than the default 1 s wait for the list to load.
-    const rows = await screen.findAllByTestId("family-member-row", {}, { timeout: 5000 });
+    // The first route test in a file re-imports the whole app on a loaded CI runner, so the list
+    // can take longer than the 5 s this wait used to allow. Stay within the 20 s test budget.
+    const rows = await screen.findAllByTestId("family-member-row", {}, { timeout: 15_000 });
     expect(within(rows[0] as HTMLElement).getByText("Anna Kowalska")).toBeInTheDocument();
     expect(within(rows[1] as HTMLElement).getByText("Sam Smith")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Manage" }));

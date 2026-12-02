@@ -8,3 +8,8 @@ export type DroppedFile = {
 };
 
 export type RouteTransitionRecord = { motion: string; newPageSeconds: number | null };
+
+export type RouteCodeReleaseGate = {
+  readonly open: () => void;
+  readonly promise: Promise<void>;
+};

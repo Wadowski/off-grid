@@ -62,7 +62,6 @@ export const en = {
       edit: "Edit calendar",
       delete: "Delete calendar",
       deleteConfirm: "Delete this calendar and its events? This cannot be undone.",
-      loading: "Loading calendars…",
       empty: "You have no calendars yet.",
       loadFailed: "Your calendars could not be loaded.",
       newHeading: "Create a calendar",
@@ -162,7 +161,6 @@ export const en = {
       deleteBody: "This cannot be undone.",
       deleteConfirm: "Delete event",
       deleteFailed: "We could not delete this event. Try again.",
-      loading: "Loading event…",
       notFound: "This event is no longer available.",
       loadFailed: "We could not load this event.",
       readOnly: "You can view this event. Only its owner or family editors can change it.",
@@ -186,7 +184,6 @@ export const en = {
       familyHint: "Guests can only be invited to personal events.",
       loadFailed: "Guests could not be loaded",
       partialFailure: "Event saved, but some guests could not be invited. Try again.",
-      loading: "Loading guests",
       retry: "Try again",
     },
     mobileViews: {
@@ -203,7 +200,6 @@ export const en = {
       newEvent: "New Event",
       events_one: "{{count}} Event",
       events_other: "{{count}} Events",
-      loading: "Loading events",
       loadFailed: "We could not load this view.",
       retry: "Try again",
       allDay: "All day",
@@ -401,6 +397,7 @@ export const en = {
   },
   errors: {
     unexpected: "Something went wrong.",
+    chunkLoadFailed: "This page could not be loaded. Check your connection and try again.",
     retry: "Try again",
   },
   session: {

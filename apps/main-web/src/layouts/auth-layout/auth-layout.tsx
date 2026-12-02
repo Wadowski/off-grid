@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Text } from "@offgrid/ui";
-import { Outlet, useOutletContext } from "react-router-dom";
+import { Outlet, useLocation, useOutletContext } from "react-router-dom";
 import markUrl from "../../media/offgrid-mark-64.png";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { AuthCardSkeleton } from "./components/auth-card-skeleton/auth-card-skeleton.js";
 import { LanguageLabel } from "./components/language-label/language-label.js";
+import { RouteChunkBoundary } from "../../route-loading/route-chunk-boundary/route-chunk-boundary.js";
 import {
   authLayoutStyle,
   backdropStyle,
@@ -26,6 +27,7 @@ import type { AuthLayoutProps } from "./types.js";
 export const AuthLayout = ({ pending = false }: AuthLayoutProps) => {
   const narrow = useIsNarrow();
   const outletContext = useOutletContext<unknown>();
+  const { pathname } = useLocation();
 
   return (
     <div style={authLayoutStyle}>
@@ -47,7 +49,13 @@ export const AuthLayout = ({ pending = false }: AuthLayoutProps) => {
       </header>
       <main style={mainStyle(narrow)}>
         <section style={cardStyle(narrow)}>
-          {pending ? <AuthCardSkeleton /> : <Outlet context={outletContext} />}
+          {pending ? (
+            <AuthCardSkeleton />
+          ) : (
+            <RouteChunkBoundary key={pathname} variant="card">
+              <Outlet context={outletContext} />
+            </RouteChunkBoundary>
+          )}
         </section>
       </main>
       <footer style={footerStyle(narrow)}>

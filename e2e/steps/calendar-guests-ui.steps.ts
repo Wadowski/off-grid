@@ -26,7 +26,7 @@ const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
 const GUESTS_SECTION = "event-guests-section";
 
 const settleGuests = async (page: Page): Promise<void> => {
-  await expect(page.getByText("Loading guests", { exact: true })).toHaveCount(0, {
+  await expect(page.getByTestId("guests-skeleton")).toHaveCount(0, {
     timeout: 10_000,
   });
 };
