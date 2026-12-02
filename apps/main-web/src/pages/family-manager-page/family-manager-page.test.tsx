@@ -70,6 +70,9 @@ describe("Family manager screen", () => {
   beforeEach(async () => {
     vi.resetModules();
     ({ App } = await import("../../app.js"));
+    // The family manager is lazy-loaded with the settings route group. Load that
+    // chunk before the first test so its cold transform is not counted in the wait.
+    await import("../../route-loading/route-groups/settings-pages.js");
     window.history.pushState({}, "", `/settings/families/${FAMILY_ID}`);
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
       this.setAttribute("open", "");
