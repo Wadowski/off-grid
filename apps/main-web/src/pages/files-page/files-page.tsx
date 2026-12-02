@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useEffect } from "react";
+import { useMinimumSkeletonTime } from "../../async-resource/use-minimum-skeleton-time.js";
 import { useOutletContext } from "react-router-dom";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import { FolderLoadFailed } from "../../errors/folder-load-failed/folder-load-failed.js";
@@ -71,6 +72,7 @@ export const FilesPage = () => {
   useRefreshOnFilesChanged(switcher.filesChangedCount, contents.refreshQuietly);
   const newFolder = useNewFolderDialog();
   const newFolderDisabled = uploadDisabled;
+  const shownFolderStatus = useMinimumSkeletonTime(folder.status);
 
   if (folder.status === "not-found") {
     return <ItemNotFound kind="folder" />;
@@ -152,7 +154,7 @@ export const FilesPage = () => {
           onClose={newFolder.close}
         />
       ) : null}
-      {folder.status === "loading" ? (
+      {shownFolderStatus === "loading" ? (
         <FolderLoading layout={toFolderLoadingLayout(phone, preference.view)} />
       ) : null}
       {folder.status === "failed" ? (
@@ -161,7 +163,7 @@ export const FilesPage = () => {
           onRetry={() => void folder.refresh()}
         />
       ) : null}
-      {folder.status === "ready" && folder.driveId !== null
+      {shownFolderStatus === "ready" && folder.driveId !== null
         ? renderFolderContents(folder.driveId)
         : null}
     </div>

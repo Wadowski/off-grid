@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useId } from "react";
+import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import { useTranslation } from "react-i18next";
 import { FileActions } from "../../../../files/components/file-actions/file-actions.js";
 import { toFileDetailsValues } from "../../../../files/to-file-details-values.js";
@@ -10,6 +11,7 @@ import { useRefreshOnFilesChanged } from "../../../../files/use-refresh-on-files
 import { FileDetailsPanelBody } from "./components/file-details-panel-body/file-details-panel-body.js";
 import { FileDetailsPanelVersions } from "./components/file-details-panel-versions/file-details-panel-versions.js";
 import { FileDetailsPanelHeader } from "./components/file-details-panel-header/file-details-panel-header.js";
+import { FileDetailsPanelSkeleton } from "./components/file-details-panel-skeleton/file-details-panel-skeleton.js";
 import { FileDetailsPanelStatus } from "./components/file-details-panel-status/file-details-panel-status.js";
 import { fileDetailsPanelStyle } from "./styles.js";
 import { toFileDetailsPanelView } from "./to-file-details-panel-view.js";
@@ -28,6 +30,7 @@ export const FileDetailsPanel = ({
   const details = useFileDetails(fileId, true);
   useRefreshOnFilesChanged(changeCount, details.refreshQuietly);
   const view = toFileDetailsPanelView(details);
+  const shownKind = useMinimumSkeletonTime(view.kind);
   const values = view.kind === "ready" ? toFileDetailsValues(view.file) : null;
   const summary = values === null ? null : { name: values.name, kind: values.kind };
 
@@ -44,7 +47,11 @@ export const FileDetailsPanel = ({
       }}
     >
       <FileDetailsPanelHeader nameId={nameId} summary={summary} onClose={onClose} />
-      {view.kind === "ready" ? (
+      {shownKind === "loading" ? <FileDetailsPanelSkeleton /> : null}
+      {shownKind !== "loading" && view.kind === "failed" ? (
+        <FileDetailsPanelStatus {...view} />
+      ) : null}
+      {shownKind !== "loading" && view.kind === "ready" ? (
         <>
           <FileDetailsPanelBody
             file={view.file}
@@ -59,9 +66,7 @@ export const FileDetailsPanel = ({
           />
           <FileActions file={view.file} move={{ drives, onMoved: onFileMoved }} />
         </>
-      ) : (
-        <FileDetailsPanelStatus {...view} />
-      )}
+      ) : null}
     </section>
   );
 };

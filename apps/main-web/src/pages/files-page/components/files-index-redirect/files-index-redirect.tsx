@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Navigate, useOutletContext } from "react-router-dom";
+import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import { ItemNotFound } from "../../../../errors/item-not-found/item-not-found.js";
 import { FolderLoadFailed } from "../../../../errors/folder-load-failed/folder-load-failed.js";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../../../constants.js";
@@ -18,8 +19,9 @@ export const FilesIndexRedirect = () => {
   const phone = useMediaQuery(PHONE_CHROME_MEDIA_QUERY);
   const { preference } = useFilesViewPreference();
   const personalDriveId = toPersonalDriveId(switcher.drives);
+  const shownStatus = useMinimumSkeletonTime(switcher.status);
 
-  if (switcher.status === "loading") {
+  if (shownStatus === "loading") {
     return <FolderLoading layout={toFolderLoadingLayout(phone, preference.view)} />;
   }
   if (switcher.status === "failed") {

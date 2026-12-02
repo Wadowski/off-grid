@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useState } from "react";
+import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import { MoveDialog } from "../../../../files/components/move-dialog/move-dialog.js";
 import type { FileEntry, FileListItem, MoveNotice } from "../../../../files/types.js";
 import { FileGrid } from "../../lists/file-grid/file-grid.js";
@@ -41,7 +42,8 @@ export const FolderContents = ({
   const [pendingRename, setPendingRename] = useState<PendingRename | null>(null);
   const [pendingMove, setPendingMove] = useState<PendingEntryAction | null>(null);
   const [moveNotice, setMoveNotice] = useState<MoveNotice | null>(null);
-  if (contents.status === "loading") {
+  const shownContentsStatus = useMinimumSkeletonTime(contents.status);
+  if (shownContentsStatus === "loading") {
     return <FolderLoading layout={toFolderLoadingLayout(phone, view)} />;
   }
   const cancelTrash = () => {

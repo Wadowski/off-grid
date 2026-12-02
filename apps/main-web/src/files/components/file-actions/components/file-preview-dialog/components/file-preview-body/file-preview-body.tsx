@@ -2,31 +2,29 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, Text } from "@offgrid/ui";
+import { useMinimumSkeletonTime } from "../../../../../../../async-resource/use-minimum-skeleton-time.js";
 import { useFileContent } from "../../../../../../use-file-content.js";
+import { PreviewSkeleton } from "./components/preview-skeleton/preview-skeleton.js";
 import { filePreviewBodyStyle, filePreviewStatusStyle } from "./styles.js";
 import { PREVIEWERS } from "./previewer-registry.js";
 import type { FilePreviewBodyProps } from "./types.js";
 
 export const FilePreviewBody = ({ file, download }: FilePreviewBodyProps) => {
   const { state, retry, reportFailure } = useFileContent(file);
+  const shownStatus = useMinimumSkeletonTime(state.status);
 
+  if (shownStatus === "loading") {
+    return (
+      <div style={filePreviewBodyStyle}>
+        <PreviewSkeleton />
+      </div>
+    );
+  }
   if (state.status === "ready") {
     const Previewer = PREVIEWERS[state.kind];
     return (
       <div style={filePreviewBodyStyle}>
         <Previewer src={state.src} name={file.name} download={download} onFailure={reportFailure} />
-      </div>
-    );
-  }
-  if (state.status === "loading") {
-    return (
-      <div style={filePreviewBodyStyle}>
-        <Text
-          variant="body"
-          role="status"
-          textId="files.preview.loading"
-          data-testid="file-preview-loading"
-        />
       </div>
     );
   }

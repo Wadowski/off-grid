@@ -69,7 +69,7 @@ describe("FilesDrivesPage", () => {
     renderAt("/files/drives");
 
     const page = await screen.findByTestId("files-drives-page");
-    const rows = within(page).getAllByTestId("drive-switcher-row");
+    const rows = await within(page).findAllByTestId("drive-switcher-row");
     expect(rows.map((row) => row.textContent)).toEqual([
       expect.stringContaining("Personal"),
       expect.stringContaining("The Smiths"),
@@ -88,7 +88,10 @@ describe("FilesDrivesPage", () => {
     renderAt("/files/drives");
 
     await screen.findByTestId("files-drives-page");
-    expect(screen.getByRole("link", { name: "Personal" })).toHaveAttribute("aria-current", "page");
+    expect(await screen.findByRole("link", { name: "Personal" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
   it("sends a desktop visit back to the Files page", async () => {

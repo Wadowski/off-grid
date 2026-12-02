@@ -654,7 +654,6 @@ export const en = {
       heading: "Files",
     },
     topBar: {
-      driveLoading: "Loading drives...",
       driveUnknown: "Drives",
       actionsLabel: "Folder actions",
     },
@@ -689,7 +688,6 @@ export const en = {
       hint: "Choose where to put it.",
       currentLocation: "Current location",
       otherOwner: "Other owner",
-      loading: "Loading folders...",
       emptyFolder: "No folders here",
       loadMore: "Load more",
       loadFailed: "Could not load this folder.",
@@ -769,7 +767,6 @@ export const en = {
       family: "Family disks ({{count}})",
       active: "Active",
       trash: "Trash",
-      loading: "Loading drives...",
       emptyFamily: "No family drives yet.",
       page: "Drives",
       backToFiles: "Back to Files",
@@ -778,7 +775,6 @@ export const en = {
       label: "Folder path",
     },
     folder: {
-      loading: "Loading...",
       emptyHeading: "This folder is empty",
       emptyHint: "Use Upload or New folder to add something.",
       loadMore: "Load more",
@@ -788,7 +784,6 @@ export const en = {
     trash: {
       heading: "Trash",
       tableLabel: "Trashed items",
-      loading: "Loading trash...",
       empty: "Trash is empty",
       emptyHint: "Items you delete show up here so you can restore them.",
       restore: "Restore",
@@ -919,7 +914,6 @@ export const en = {
     },
     preview: {
       close: "Close preview",
-      loading: "Loading preview",
       retry: "Try again",
       unsupported: "This file type can't be previewed. Download it instead.",
       pdfTitle: "Preview of {{name}}",

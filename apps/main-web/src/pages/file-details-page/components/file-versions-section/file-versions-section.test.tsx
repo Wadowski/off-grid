@@ -129,10 +129,10 @@ describe("FileVersionsSection", () => {
     expect(screen.getAllByTestId("file-version-row")).toHaveLength(2);
   });
 
-  it("shows the loading text while the versions load", () => {
+  it("shows the versions skeleton while the versions load", () => {
     render(<FileVersionsSection {...sectionWith({ rows: [], status: "loading" })} />);
 
-    expect(screen.getByText("Loading...")).toBeInTheDocument();
+    expect(screen.getByTestId("file-versions-skeleton")).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByTestId("file-version-row")).toBeNull();
   });
 

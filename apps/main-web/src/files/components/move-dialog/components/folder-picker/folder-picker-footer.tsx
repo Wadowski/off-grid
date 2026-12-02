@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, Text } from "@offgrid/ui";
+import { useMinimumSkeletonTime } from "../../../../../async-resource/use-minimum-skeleton-time.js";
+import { MoveFoldersSkeleton } from "./components/move-folders-skeleton/move-folders-skeleton.js";
 import { folderPickerFooterStyle } from "./styles.js";
 import type { FolderPickerFooterProps } from "./types.js";
 
@@ -11,12 +13,13 @@ export const FolderPickerFooter = ({
   onRetry,
   onLoadMore,
 }: FolderPickerFooterProps) => {
-  if (state === undefined || (state.status === "loading" && !state.isLoadingMore)) {
-    return (
-      <div style={folderPickerFooterStyle}>
-        <Text variant="caption" textId="files.move.loading" />
-      </div>
-    );
+  const isInitialLoad = state === undefined || (state.status === "loading" && !state.isLoadingMore);
+  const shownLoad = useMinimumSkeletonTime(isInitialLoad ? "loading" : "settled");
+  if (shownLoad === "loading") {
+    return <MoveFoldersSkeleton />;
+  }
+  if (state === undefined) {
+    return null;
   }
   if (state.status === "failed") {
     return (

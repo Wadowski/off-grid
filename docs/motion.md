@@ -79,6 +79,19 @@ The Calendar loaders are one `SkeletonGroup` each, with a stable test id, and ea
 - Event details, modal and page: `event-details-skeleton` (title, date and time, location and guests cards).
 - Guests and guest pickers: `GuestsSkeleton` (avatar rows with a line each, in `calendar-events/guests/components/guests-skeleton/`) is reused with a different `testId` prop per screen: `guests-skeleton` (guests section), `family-members-skeleton` (family members section), `guest-candidates-skeleton` (guest field candidates) and `event-calendars-skeleton` (event details body, while the calendar list loads).
 
+The Files loaders follow the same rule: one `SkeletonGroup` per loader, a stable test id, and the sizes come from the shared file layout constants in `packages/ui/src/constants.ts` (`FILE_ROW_HEIGHT`, `FILE_CARD_MIN_WIDTH`, `FILE_CARD_MEDIA_MIN_HEIGHT`, `FILE_GRID_TEMPLATE_COLUMNS`, the table columns) that the real rows, cards and grid also use:
+
+- Folder list (`pages/files-page/components/folder-loading/`): `files-folder-loading`, with table rows (`FILE_ROW_HEIGHT`, the table column widths), grid cards (the card minimum width, media height and grid template) and phone rows. Six table rows, eight cards and six phone rows.
+- Breadcrumbs (`pages/files-page/components/breadcrumbs-skeleton/`): `files-breadcrumbs-skeleton`, shown while the path loads without crumbs.
+- Drive switcher (`layouts/files-layout/components/drive-switcher/components/drive-switcher-skeleton/`): `drive-switcher-skeleton`, and the drives page on a phone uses it too. The phone drive control shows `drive-control-skeleton`, a line the width of the drive name.
+- Trash (`pages/files-trash-page/components/trash-skeleton/`): `trash-skeleton`, table rows on desktop and phone rows on a phone.
+- File details page (`pages/file-details-page/components/file-details-skeleton/`): `file-details-skeleton` (summary, actions, tabs, properties, access and versions blocks). The access, activity and versions sections of the details page use `file-access-skeleton`, `file-activity-skeleton` and `file-versions-skeleton` inside their existing cards, so their headings stay.
+- File details panel (`pages/files-page/components/file-details-panel/components/file-details-panel-skeleton/`): `file-details-panel-skeleton`.
+- Preview dialog (`files/components/file-actions/components/file-preview-dialog/components/file-preview-body/components/preview-skeleton/`): `file-preview-skeleton`, one block of fixed height for both images and PDFs.
+- Move dialog folder picker (`files/components/move-dialog/components/folder-picker/components/move-folders-skeleton/`): `move-folders-skeleton`, four folder lines.
+
+The Files screens hold their skeletons with `useMinimumSkeletonTime` or `AsyncResourceView`, so each skeleton stays for at least the minimum above. Their error, empty and not-found texts are unchanged.
+
 ## Minimum skeleton time
 
 Every Calendar skeleton holds for at least the `motion.skeletonMinimum` token (150ms, a JavaScript-readable value in `tokens.ts`) once it has appeared. This prevents a skeleton that flashes for a few milliseconds. Two mechanisms apply it:

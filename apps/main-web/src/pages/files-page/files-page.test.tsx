@@ -160,7 +160,7 @@ describe("FilesPage", () => {
 
       await screen.findByTestId("files-breadcrumb-current");
       expect(screen.queryByRole("heading", { name: "Files" })).not.toBeInTheDocument();
-      expect(screen.getByTestId("files-top-bar-drive-name")).toHaveTextContent("Personal");
+      expect(await screen.findByTestId("files-top-bar-drive-name")).toHaveTextContent("Personal");
     } finally {
       restore();
     }
@@ -203,14 +203,11 @@ describe("FilesPage", () => {
     }
   });
 
-  it("shows the loading text while the folder is requested", () => {
+  it("shows the folder skeleton and the path skeleton while the folder is requested", () => {
     renderAt(FOLDER_PATH);
 
-    expect(screen.getByRole("status", { name: "Loading..." })).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Folder path" })).toHaveAttribute(
-      "aria-busy",
-      "true",
-    );
+    expect(screen.getByTestId("files-folder-loading")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByTestId("files-breadcrumbs-skeleton")).toBeInTheDocument();
   });
 
   it("shows the folder path and the entries of the folder once it is loaded", async () => {
@@ -392,7 +389,9 @@ describe("FilesPage", () => {
       fireEvent.click(within(tripRow).getByTestId("file-table-activate"));
 
       expect(await screen.findByTestId("file-details-panel-name")).toHaveTextContent("Trip.pdf");
-      expect(screen.getByTestId("file-details-property-location")).toHaveTextContent("Personal");
+      expect(await screen.findByTestId("file-details-property-location")).toHaveTextContent(
+        "Personal",
+      );
 
       fireEvent.click(screen.getByTestId("file-details-panel-close"));
 

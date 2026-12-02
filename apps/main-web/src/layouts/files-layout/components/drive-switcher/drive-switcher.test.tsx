@@ -93,10 +93,10 @@ describe("DriveSwitcher", () => {
     expect(screen.getAllByTestId("drive-switcher-row")).toHaveLength(1);
   });
 
-  it("shows a loading status without a list while the drives load", () => {
+  it("shows a skeleton without a list while the drives load", () => {
     renderSwitcher({ drives: [], status: "loading" });
 
-    expect(screen.getByTestId("drive-switcher-loading")).toHaveTextContent("Loading drives...");
+    expect(screen.getByTestId("drive-switcher-skeleton")).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByTestId("drive-switcher-row")).not.toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Drives" })).toHaveAttribute("aria-busy", "true");
   });

@@ -24,12 +24,12 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("FilePreviewBody", () => {
-  it("shows a loading status while the content loads", () => {
+  it("shows a preview skeleton while the content loads", () => {
     vi.mocked(getContentTicketUrl).mockReturnValue(new Promise<string>(() => undefined));
 
     render(<FilePreviewBody file={IMAGE} download={vi.fn()} />);
 
-    expect(screen.getByRole("status")).toHaveTextContent("Loading preview");
+    expect(screen.getByTestId("file-preview-skeleton")).toHaveAttribute("aria-busy", "true");
   });
 
   it("shows an image with the viewer of the image kind", async () => {
