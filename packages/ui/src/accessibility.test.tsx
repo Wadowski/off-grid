@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   Checkbox,
+  EntityLinkList,
   FileCard,
   FileRow,
   FilePickerButton,
@@ -23,7 +24,6 @@ import {
   TextField,
   Tree,
 } from "./index.js";
-import { EntityLinkList } from "./entity-link-list/entity-link-list.js";
 import { VisuallyHidden } from "./visually-hidden/visually-hidden.js";
 
 const AXE_RUN_TIMEOUT_MS = 30_000;
@@ -270,7 +270,7 @@ describe("accessibility", () => {
     AXE_RUN_TIMEOUT_MS,
   );
 
-  it("moves focus through activatable entity link rows in DOM order", () => {
+  it("lists activatable entity link rows in DOM order", () => {
     const onActivate = vi.fn();
     const { container } = renderWithI18n(
       <EntityLinkList

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithI18n } from "../../test/render-with-i18n.js";
 import { EntityLinkRow } from "./entity-link-row.js";
@@ -70,8 +70,8 @@ describe("EntityLinkRow", () => {
 
       const row = screen.getByTestId("entity-link-row");
       expect(row.style.minHeight).toBe(rowHeight);
-      const tile = row.querySelector<HTMLElement>("span[aria-hidden='true']");
-      expect(tile?.style.width).toBe(tileSize);
+      const tile = within(row).getByTestId("entity-link-tile").firstElementChild as HTMLElement;
+      expect(tile.style.width).toBe(tileSize);
     },
   );
 

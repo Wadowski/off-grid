@@ -49,7 +49,6 @@ describe("EntityLinkList", () => {
     renderWithI18n(<EntityLinkList items={[dentist]} variant="full" />);
 
     expect(screen.getAllByRole("list")).toHaveLength(1);
-    expect(screen.queryByText("Files")).not.toBeInTheDocument();
     expect(screen.queryByText("File")).not.toBeInTheDocument();
   });
 

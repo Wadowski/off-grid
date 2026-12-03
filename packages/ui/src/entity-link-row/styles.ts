@@ -23,7 +23,7 @@ export const entityLinkTextStyle: CSSProperties = {
   minWidth: 0,
 };
 
-export const entityLinkTitleStyle: CSSProperties = {
+export const entityLinkEllipsisStyle: CSSProperties = {
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
@@ -33,5 +33,4 @@ export const entityLinkTrailingStyle: CSSProperties = {
   display: "grid",
   placeItems: "center",
   flexShrink: 0,
-  color: cssVar("color-muted"),
 };

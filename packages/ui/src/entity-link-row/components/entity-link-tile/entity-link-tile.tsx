@@ -14,8 +14,10 @@ export const EntityLinkTile = ({ tone, variant }: EntityLinkTileProps) => {
   const size = ENTITY_LINK_TILE_SIZE_BY_VARIANT[variant];
   const colors = ENTITY_LINK_TONE_COLORS[tone];
   return (
-    <IconTile size={size.tile} background={colors.background} color={colors.color}>
-      <MaterialIcon name={ENTITY_LINK_TONE_ICONS[tone]} size={size.glyph} color={colors.color} />
-    </IconTile>
+    <span data-testid="entity-link-tile" style={{ display: "contents" }}>
+      <IconTile size={size.tile} background={colors.background} color={colors.color}>
+        <MaterialIcon name={ENTITY_LINK_TONE_ICONS[tone]} size={size.glyph} color={colors.color} />
+      </IconTile>
+    </span>
   );
 };

@@ -160,6 +160,11 @@ export const ENTITY_LINK_TONE_COLORS: Readonly<
   file: { background: cssVar("color-file-generic-soft"), color: cssVar("color-file-generic") },
 };
 
+export const ENTITY_LINK_TRAILING_ICONS: Readonly<Record<EntityLinkVariant, string>> = {
+  compact: "chevron_right",
+  full: "arrow_forward",
+};
+
 export const ENTITY_LINK_TONE_ICONS: Readonly<Record<EntityLinkTone, string>> = {
   event: "event",
   folder: "folder",

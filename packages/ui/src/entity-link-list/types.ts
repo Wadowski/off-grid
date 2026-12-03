@@ -16,13 +16,13 @@ export type EntityLinkListProps = {
   readonly variant: EntityLinkVariant;
 };
 
-export type EntityLinkGroup = {
+export type EntityLinkGroupData = {
   readonly entityType: EntityLinkType;
   readonly items: readonly EntityLinkItem[];
 };
 
 export type EntityLinkGroupTextId = "entityLinks.group.calendar-event" | "entityLinks.group.file";
 
-export type EntityLinkGroupProps = EntityLinkGroup & {
+export type EntityLinkGroupProps = EntityLinkGroupData & {
   readonly variant: EntityLinkVariant;
 };
