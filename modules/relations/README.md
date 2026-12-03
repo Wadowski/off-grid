@@ -1,12 +1,12 @@
 # @offgrid/relations
 
-Purpose: links between items across modules. A link end is a calendar event or a file; a folder is a file end with `isFolder` set. The contracts accept file ends in create and list requests and type each list item's other end (`end`, with `title` kept as the other end's title). Server support for file ends follows in later issues. Notes will add their own type ([ADR 0031](../../docs/adr/0031-cross-entity-links.md), [ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md)).
+Purpose: links between items across modules. A link end is a calendar event or a file; a folder is a file end with `isFolder` set. Each list item carries its other end as `end` (`type`, `id`, `title`, and `isFolder` for a file), and `title` repeats that end's title. Notes will add their own type ([ADR 0031](../../docs/adr/0031-cross-entity-links.md), [ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md)).
 
 Public API: `relationsModule` from `src/index.ts`. HTTP routes under `/api/links`:
 
-- `POST /api/links` creates a link, or returns the existing one (200).
-- `GET /api/links?entityType=calendar-event&entityId=<id>` (or `entityType=file`) lists the visible links of an entity, with the other end's title and typed end.
-- `DELETE /api/links/:id` removes a link the caller's context owns.
+- `POST /api/links` creates a link (201), or returns the existing one for the same ordered pair (200). It answers 404 with one identical body when an end is missing, hidden, trashed, under a trashed folder or in another family's or person's drive. It answers 409 when the pair exists but the caller cannot see the link, and 422 for a link of an end to itself, a file included.
+- `GET /api/links?entityType=calendar-event&entityId=<id>` (or `entityType=file`) lists the visible links of an entity, with the other end's title and typed end. A link whose file, or a folder above it, is trashed is not listed until it is restored. Listing a trashed or hidden file answers 404.
+- `DELETE /api/links/:id` removes a link the caller's context owns (204, then 404).
 
 Owned tables (schema `relations`):
 
@@ -25,6 +25,10 @@ Consumed events (subscribers run as `relations`, `onFailure: halt`):
 - `file-removed-v1`: keeps the `linkable_file` row as a tombstone dated at the event's `occurredAt`, and deletes the owner's links of that file. A removal for a file with no row writes nothing.
 
 File ends are visible only while the file row and every ancestor row have `deleted_at` unset. The walk loads the chain one depth level at a time (one query per level for all ends of a list), stops at 256 ancestors ([ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md)), and treats a missing row, a repeated id or a chain deeper than the cap as hidden. Trash and restore write nothing to `cross_entity_link`. A hidden file end returns not-found, as a removed calendar event does.
+
+A file end is visible to a member of the owning family and to the owning user only ([ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md) decision 3). A guest of an event sees a file end only under that rule, so a guest who is not a member of the owning family does not see the file, and its name is not revealed. A link is stored family-owned when the request names the family with `x-offgrid-family-id`.
+
+Migration `20261212000000_relations_link_file_ends` widens the `source_type` and `target_type` checks of `cross_entity_link` to `calendar-event` and `file`.
 
 Privacy: event titles are copied into `relations.linkable_entity`, and file and folder names into `relations.linkable_file`. They are never logged. A tombstone keeps its last name until a later retention decision. No outbound calls.
 
