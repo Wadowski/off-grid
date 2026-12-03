@@ -3,10 +3,10 @@
 
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { UploadItem } from "../../types.js";
+import type { ExitingUploadItem, UploadItem } from "../../types.js";
 import { UploadQueueRow } from "./upload-queue-row.js";
 
-const ITEM: UploadItem = {
+const ITEM: ExitingUploadItem = {
   id: "1",
   familyId: null,
   name: "Holiday.txt",
@@ -19,9 +19,10 @@ const ITEM: UploadItem = {
   percent: 0,
   errorTextId: null,
   file: null,
+  exiting: false,
 };
 
-const renderRow = (overrides: Partial<UploadItem>) =>
+const renderRow = (overrides: Partial<ExitingUploadItem>) =>
   render(
     <ul>
       <UploadQueueRow
@@ -30,6 +31,7 @@ const renderRow = (overrides: Partial<UploadItem>) =>
         canRetry={true}
         onRetry={vi.fn()}
         onDismiss={vi.fn()}
+        onExited={vi.fn()}
       />
     </ul>,
   );
@@ -56,11 +58,49 @@ describe("UploadQueueRow", () => {
     );
   });
 
-  it("shows uploaded with a check when the file is done", () => {
+  it("shows uploaded with a check and a full progress bar in the good colour when the file is done", () => {
     renderRow({ status: "done", percent: 100 });
 
     expect(screen.getByText("Uploaded")).toBeInTheDocument();
-    expect(screen.queryByTestId("upload-queue-panel-progress")).toBeNull();
+    expect(screen.getByTestId("upload-queue-panel-progress")).toHaveAttribute(
+      "aria-valuenow",
+      "100",
+    );
+    expect(screen.getByTestId("upload-queue-panel-progress").firstElementChild).toHaveAttribute(
+      "data-tone",
+      "good",
+    );
+  });
+
+  it("marks the row open while it is in the queue", () => {
+    renderRow({ status: "uploading", percent: 10 });
+
+    expect(screen.getByTestId("upload-queue-panel-row")).toHaveAttribute("data-state", "open");
+  });
+
+  it("closes the row when it is exiting and reports the exit once it has played", () => {
+    const onExited = vi.fn();
+    render(
+      <ul>
+        <UploadQueueRow
+          item={{ ...ITEM, status: "done", percent: 100, exiting: true }}
+          testIdPrefix="upload-queue-panel"
+          canRetry={false}
+          onRetry={vi.fn()}
+          onDismiss={vi.fn()}
+          onExited={onExited}
+        />
+      </ul>,
+    );
+
+    expect(screen.getByTestId("upload-queue-panel-row")).toHaveAttribute("data-state", "closed");
+    expect(onExited).toHaveBeenCalledWith("1");
+  });
+
+  it("gives the status its own fading element so each new status fades in", () => {
+    renderRow({ status: "done", percent: 100 });
+
+    expect(screen.getByText("Uploaded").closest(".og-upload-status")).not.toBeNull();
   });
 
   it("shows the error text of a failed file with an empty progress track", () => {
@@ -102,6 +142,7 @@ describe("UploadQueueRow", () => {
           canRetry={true}
           onRetry={onRetry}
           onDismiss={onDismiss}
+          onExited={vi.fn()}
         />
       </ul>,
     );
@@ -122,6 +163,7 @@ describe("UploadQueueRow", () => {
           canRetry={false}
           onRetry={vi.fn()}
           onDismiss={vi.fn()}
+          onExited={vi.fn()}
         />
       </ul>,
     );

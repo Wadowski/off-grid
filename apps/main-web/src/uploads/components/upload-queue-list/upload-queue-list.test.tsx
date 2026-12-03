@@ -3,10 +3,10 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { UploadItem } from "../../types.js";
+import type { ExitingUploadItem, UploadItem } from "../../types.js";
 import { UploadQueueList } from "./upload-queue-list.js";
 
-const itemNamed = (name: string, status: UploadItem["status"]): UploadItem => ({
+const itemNamed = (name: string, status: UploadItem["status"]): ExitingUploadItem => ({
   id: name,
   familyId: null,
   name,
@@ -19,6 +19,7 @@ const itemNamed = (name: string, status: UploadItem["status"]): UploadItem => ({
   percent: status === "done" ? 100 : 0,
   errorTextId: null,
   file: null,
+  exiting: false,
 });
 
 describe("UploadQueueList", () => {
@@ -32,6 +33,7 @@ describe("UploadQueueList", () => {
         canRetry={() => true}
         onRetry={vi.fn()}
         onDismiss={vi.fn()}
+        onExited={vi.fn()}
       />,
     );
 
@@ -49,6 +51,7 @@ describe("UploadQueueList", () => {
         canRetry={() => true}
         onRetry={vi.fn()}
         onDismiss={vi.fn()}
+        onExited={vi.fn()}
       />,
     );
     expect(screen.queryByTestId("upload-queue-panel-clear")).toBeNull();
@@ -62,6 +65,7 @@ describe("UploadQueueList", () => {
         canRetry={() => true}
         onRetry={vi.fn()}
         onDismiss={vi.fn()}
+        onExited={vi.fn()}
       />,
     );
     expect(screen.getByTestId("upload-queue-panel-clear")).toHaveTextContent("Clear finished");
@@ -78,6 +82,7 @@ describe("UploadQueueList", () => {
         canRetry={() => true}
         onRetry={vi.fn()}
         onDismiss={vi.fn()}
+        onExited={vi.fn()}
       />,
     );
 
@@ -99,6 +104,7 @@ describe("UploadQueueList", () => {
         canRetry={() => false}
         onRetry={vi.fn()}
         onDismiss={onDismiss}
+        onExited={vi.fn()}
       />,
     );
 

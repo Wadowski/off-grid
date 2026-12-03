@@ -175,7 +175,7 @@ describe("tokens", () => {
       "transition: transform var(--og-motion-duration-fast) var(--og-motion-ease-standard);",
     );
     expect(tokensStylesheet).toContain(
-      ".og-progress-fill { transition: width var(--og-motion-duration-fast) var(--og-motion-ease-standard); }",
+      ".og-progress-fill { transition: width var(--og-motion-duration-fast) var(--og-motion-ease-standard), background-color var(--og-motion-duration-fast) var(--og-motion-ease-standard); }",
     );
     expect(tokensStylesheet).toContain(
       ".og-pulse { animation: og-pulse var(--og-motion-duration-slow) var(--og-motion-ease-standard) infinite; }",
@@ -248,7 +248,7 @@ describe("tokens", () => {
 
   it("enters floating panels with the base motion token and exits them with the exit easing", () => {
     expect(tokensStylesheet).toContain(
-      ".og-floating-panel { transition: opacity var(--og-motion-duration-base) var(--og-motion-ease-exit), transform var(--og-motion-duration-base) var(--og-motion-ease-exit); }",
+      ".og-floating-panel { transition: opacity var(--og-motion-duration-base) var(--og-motion-ease-exit), transform var(--og-motion-duration-base) var(--og-motion-ease-exit), border-radius var(--og-motion-duration-base) var(--og-motion-ease-standard); }",
     );
     expect(tokensStylesheet).toContain(
       '.og-floating-panel[data-state="open"] { animation: og-floating-panel-in var(--og-motion-duration-base) var(--og-motion-ease-enter); }',
@@ -287,5 +287,14 @@ describe("tokens", () => {
 describe("page column size", () => {
   it("sets the shared content column to 40rem", () => {
     expect(tokens.size.pageColumn).toBe("40rem");
+  });
+
+  it("reads the upload queue motion rules only from motion tokens", () => {
+    const uploadRules = tokensStylesheet.split("\n").filter((line) => line.includes("og-upload-"));
+
+    expect(uploadRules.length).toBeGreaterThan(0);
+    for (const rule of uploadRules) {
+      expect(rule).not.toMatch(/\d(\.\d+)?m?s\b/);
+    }
   });
 });

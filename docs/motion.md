@@ -43,7 +43,20 @@ Dragging the handle at the top of a sheet closes it when the drag passes 30% of 
 
 A `Menu` panel fades and scales in and out with the `base` token: it scales from 0.96 to 1, using `enter` on open and `exit` on close. The transform origin is the corner nearest its trigger: `top right` when the panel opens below the trigger, `bottom right` when it flips above. The panel is always mounted, so closing is CSS only: the popover hides at once, `aria-expanded` flips and focus returns to the trigger without waiting for the exit.
 
-A `FloatingPanel` fades and scales in on mount with the `base` token from its corner: `bottom right` for a `corner` panel and `bottom center` for a `sheet`. The panel takes an `open` prop (default `true`). When `open` turns false, the panel keeps its content while the exit plays, then unmounts. Focus moves to `main` as the exit starts if focus was inside. Callers that unmount the panel themselves keep working unchanged; the upload queue panel still mounts only while it has uploads, so its exit plays once that call site passes `open` (OG-196). The deferred unmount reuses the dialog mechanism from [ADR 0047](adr/0047-deferred-dialog-close-for-exit-motion.md): the generic helpers live in `packages/ui/src/exit-motion/`, shared by `Dialog` and `FloatingPanel`, and no copy is kept. Under reduced motion or with no exit duration, the panel unmounts at once. No new ADR was written for this extension.
+A `FloatingPanel` fades and scales in on mount with the `base` token from its corner: `bottom right` for a `corner` panel and `bottom center` for a `sheet`. The panel takes an `open` prop (default `true`). When `open` turns false, the panel keeps its content while the exit plays, then unmounts. Focus moves to `main` as the exit starts if focus was inside. Callers that unmount the panel themselves keep working unchanged. The upload queue panel passes `open` (see Upload queue below), so its exit plays when the last upload is cleared. The deferred unmount reuses the dialog mechanism from [ADR 0047](adr/0047-deferred-dialog-close-for-exit-motion.md): the generic helpers live in `packages/ui/src/exit-motion/`, shared by `Dialog` and `FloatingPanel`, and no copy is kept. Under reduced motion or with no exit duration, the panel unmounts at once. No new ADR was written for this extension.
+
+## Upload queue
+
+The upload queue panel (`UploadQueuePanel`) and its rows use the same tokens. The rules live in `tokensStylesheet` under the `og-upload-*` and `og-floating-panel` selectors, and components set only `className` and `data-state`.
+
+- Panel exit: the panel stays mounted with its last rows and summary while it fades and scales out (`base`, `exit`). Its `open` prop is `items.length > 0`, and the rows shown during the exit are the last non-empty list.
+- Panel shape: the card and pill shapes change `border-radius` with `base` and `standard`, next to the existing `opacity` and `transform` transitions.
+- Collapse and expand: the panel body is a CSS grid whose rows animate from `1fr` to `0fr` with `base` and `standard`. Its inner element has `min-height: 0` and `overflow: hidden`. Its `visibility` animates with the same duration, so the body stays visible until the collapse ends and is hidden from assistive technology and the tab order after it. Its `inert` state is set at once, and `aria-controls` always points at it. This animates the floating panel's own height, not a list of rows, which is the one deliberate exception to the layout rule above.
+- Row enter: a new row fades in and moves up 0.5rem with `base` and `enter`. Row exit (dismiss, clear finished) sets `data-state="closed"`, which fades it out with `base` and `exit`; the row is removed when that transition ends, or after the duration plus a margin if `transitionend` never fires. Siblings move up when a row is removed. Rows never animate height, width or margin.
+- Status: a row's status (uploaded, failed, uploading, waiting) fades in with `fast` and `enter` each time its status changes. Text content is not animated, only its container.
+- Progress: the fill animates its width and its colour with `fast` and `standard`. A finished row keeps a full bar in `color-good`; a failed row's bar returns to 0 in the accent colour.
+- Reduced motion needs no code: the global rule makes every state change instant, and the removal does not wait.
+- The helpers that defer a removal (`scheduleDeferredClose` and `readExitDurationMs`) come from `packages/ui/src/exit-motion/` and are exported from the `ui` index, as for `FloatingPanel`. The row exit reuses them and keeps no copy. The decision to animate rows with CSS and no motion library follows ADR 0045. No new ADR was written.
 
 ## Toasts
 
@@ -81,7 +94,7 @@ The active destination in the desktop sidebar (`app-nav`) and in the phone botto
 
 ## What does not animate
 
-- Layout properties that cause reflow in lists and tables (for example the width or height of a table row).
+- Layout properties that cause reflow in lists and tables (for example the width or height of a table row). The upload queue body is the one exception: its panel height animates, and its rows do not.
 - Text content.
 - Focus rings.
 - Anything essential to meaning.

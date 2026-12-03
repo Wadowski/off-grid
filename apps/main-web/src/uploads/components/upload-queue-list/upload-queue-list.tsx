@@ -17,6 +17,7 @@ export const UploadQueueList = ({
   canRetry,
   onRetry,
   onDismiss,
+  onExited,
 }: UploadQueueListProps) => {
   const { t } = useTranslation();
   const listRef = useRef<HTMLUListElement>(null);
@@ -45,6 +46,7 @@ export const UploadQueueList = ({
             canRetry={canRetry(item)}
             onRetry={retryAndKeepFocus}
             onDismiss={dismissAndKeepFocus}
+            onExited={onExited}
           />
         ))}
       </ul>
