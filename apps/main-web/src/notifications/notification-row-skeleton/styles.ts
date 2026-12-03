@@ -37,3 +37,7 @@ export const notificationRowSkeletonTextStyle: CSSProperties = {
   flex: 1,
   minWidth: 0,
 };
+
+export const notificationRowSkeletonHeaderStyle: CSSProperties = {
+  padding: `${cssVar("space-1")} 0`,
+};

@@ -9,6 +9,7 @@ import {
 } from "./constants.js";
 import {
   notificationRowSkeletonActivatorStyle,
+  notificationRowSkeletonHeaderStyle,
   notificationRowSkeletonRootStyle,
   notificationRowSkeletonTextStyle,
 } from "./styles.js";
@@ -26,11 +27,13 @@ export const NotificationRowSkeleton = ({ density }: NotificationRowSkeletonProp
         height={NOTIFICATION_ROW_SKELETON_ICON_SIZE}
       />
       <div style={notificationRowSkeletonTextStyle}>
-        <Skeleton
-          variant="line"
-          width={NOTIFICATION_ROW_SKELETON_LINE_WIDTHS.header}
-          height={cssVar("line-height-label-sm")}
-        />
+        <div style={notificationRowSkeletonHeaderStyle}>
+          <Skeleton
+            variant="line"
+            width={NOTIFICATION_ROW_SKELETON_LINE_WIDTHS.header}
+            height={cssVar("line-height-label-sm")}
+          />
+        </div>
         <Skeleton
           variant="line"
           width={NOTIFICATION_ROW_SKELETON_LINE_WIDTHS.title}
