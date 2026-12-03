@@ -3,12 +3,13 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithI18n } from "../test/render-with-i18n.js";
 import {
   Button,
   Card,
   Checkbox,
+  EntityLinkList,
   FileCard,
   FileRow,
   FilePickerButton,
@@ -246,4 +247,47 @@ describe("accessibility", () => {
     },
     AXE_RUN_TIMEOUT_MS,
   );
+  it.each(["light", "dark"] as const)(
+    "has no axe violations for an entity link list in both variants in the %s theme",
+    async (theme) => {
+      document.documentElement.setAttribute("data-theme", theme);
+      const items = [
+        { id: "1", entityType: "calendar-event" as const, title: "Dentist", onActivate: vi.fn() },
+        { id: "2", entityType: "file" as const, title: "Invoice.pdf" },
+        { id: "3", entityType: "file" as const, isFolder: true, title: "Receipts" },
+      ];
+      const { container } = renderWithI18n(
+        <main>
+          <EntityLinkList items={items} variant="full" />
+          <EntityLinkList items={items} variant="compact" />
+        </main>,
+      );
+
+      const results = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+
+      expect(results.violations).toEqual([]);
+    },
+    AXE_RUN_TIMEOUT_MS,
+  );
+
+  it("lists activatable entity link rows in DOM order", () => {
+    const onActivate = vi.fn();
+    const { container } = renderWithI18n(
+      <EntityLinkList
+        items={[
+          { id: "1", entityType: "file", title: "Invoice.pdf", onActivate },
+          { id: "2", entityType: "calendar-event", title: "Dentist", onActivate },
+          { id: "3", entityType: "file", title: "Receipts", onActivate },
+        ]}
+        variant="full"
+      />,
+    );
+
+    const focusable = Array.from(container.querySelectorAll('[role="button"][tabindex="0"]'));
+    expect(focusable.map((element) => element.getAttribute("aria-label"))).toEqual([
+      "Dentist, Event",
+      "Invoice.pdf, File",
+      "Receipts, File",
+    ]);
+  });
 });

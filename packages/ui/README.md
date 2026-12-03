@@ -14,6 +14,7 @@ Owner: platform team
 - `Skeleton` and `SkeletonGroup`: decorative loading placeholders (`line`, `block`, `circle`, `avatar` variants). A group announces loading to assistive technology once. See [docs/motion.md](../../docs/motion.md#skeleton).
 - `MaterialIcon`: decorative Material Symbols glyph. Import `@offgrid/ui/material-icons.css` once at the app root; the font is bundled, nothing loads from the network.
 - `FileTypeIcon`, `FileRow`, `FileCard`: a file or folder as an icon, a list row or a grid card, with selected state, an optional trailing slot and optional `onActivate`. `FileCard` takes an optional `media` slot.
+- `EntityLinkList`: the links of one entity grouped by type (events, then files and folders) with a count per group, in `compact` or `full` variant. Rows take `title`, an optional `subtitle` and an optional `onActivate`; the list fetches nothing and navigates nowhere, the caller decides.
 - `fileKindFromMimeType` and the `FileKind` type: maps an IANA media type to one of nine file kinds.
 
 Colours in `tokens` are checked against WCAG 2.2 AA contrast by `src/tokens.test.ts`.
