@@ -116,7 +116,7 @@ describe("FileDetailsPanel", () => {
 
     renderPanel();
 
-    expect(screen.getByTestId("file-details-panel-loading")).toHaveTextContent("Loading...");
+    expect(screen.getByTestId("file-details-panel-skeleton")).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByTestId("file-details-panel-name")).not.toBeInTheDocument();
   });
 
@@ -125,8 +125,8 @@ describe("FileDetailsPanel", () => {
 
     renderPanel();
 
-    expect(await screen.findByTestId("file-details-panel-name")).toHaveTextContent("Trip.pdf");
-    expect(screen.getByTestId("file-details-property-type")).toHaveTextContent("PDF");
+    expect(await screen.findByTestId("file-details-property-type")).toHaveTextContent("PDF");
+    expect(screen.getByTestId("file-details-panel-name")).toHaveTextContent("Trip.pdf");
     expect(screen.getByTestId("file-details-property-size")).toHaveTextContent("2.0 KB");
     expect(screen.getByTestId("file-details-property-modified")).toBeInTheDocument();
     expect(screen.getByTestId("file-details-property-created")).toBeInTheDocument();

@@ -79,7 +79,7 @@ Then("a loading placeholder is shown for the folder", async ({ page, $tags }) =>
   await expect(loading).toBeVisible();
   await expect(loading).toHaveAttribute("role", "status");
   await expect(loading).toHaveAttribute("aria-busy", "true");
-  await expect(loading).toHaveAccessibleName("Loading...");
+  await expect(loading).toContainText("Loading…");
   await captureTaggedScreen(page, $tags);
 });
 
@@ -89,7 +89,8 @@ Then(/^the folder lists "([^"]*)" once it has loaded$/, async ({ page }, name: s
 });
 
 Then("the folder says it could not be loaded and offers to try again", async ({ page, $tags }) => {
-  await expect(page.getByRole("alert")).toBeVisible();
+  const failure = page.getByTestId("files-load-failed");
+  await expect(failure.getByRole("alert")).toBeVisible();
   await expect(retryButtonOf(page)).toHaveText("Try again");
   await captureTaggedScreen(page, $tags);
 });

@@ -9,8 +9,6 @@ export type DriveControlProps = {
 };
 
 export type DriveControlText =
-  | {
-      readonly kind: "text";
-      readonly textId: "files.topBar.driveLoading" | "files.topBar.driveUnknown";
-    }
+  | { readonly kind: "loading" }
+  | { readonly kind: "text"; readonly textId: "files.topBar.driveUnknown" }
   | { readonly kind: "name"; readonly name: string };

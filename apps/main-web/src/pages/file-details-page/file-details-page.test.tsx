@@ -155,11 +155,11 @@ describe("FileDetailsPage", () => {
     cleanup();
   });
 
-  it("shows the loading text, then the file details", async () => {
+  it("shows the details skeleton, then the file details", async () => {
     vi.mocked(getFile).mockResolvedValue(regularFile() as never);
     renderAt(FILE_PATH);
 
-    expect(screen.getByTestId("file-details-loading")).toBeInTheDocument();
+    expect(screen.getByTestId("file-details-skeleton")).toBeInTheDocument();
     expect(await screen.findByTestId("file-details-ready")).toBeInTheDocument();
     expect(screen.getByTestId("file-details-name")).toHaveTextContent("Beach.jpg");
     expect(screen.getByRole("link", { name: "Back to Photos" })).toHaveAttribute(

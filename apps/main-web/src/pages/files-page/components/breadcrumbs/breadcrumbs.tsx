@@ -3,11 +3,16 @@
 
 import { useTranslation } from "react-i18next";
 import { BreadcrumbItem } from "./components/breadcrumb-item/breadcrumb-item.js";
+import { BreadcrumbsSkeleton } from "../breadcrumbs-skeleton/breadcrumbs-skeleton.js";
 import { breadcrumbListStyle, breadcrumbsStyle } from "./styles.js";
 import type { BreadcrumbsProps } from "./types.js";
 
 export const Breadcrumbs = ({ driveId, breadcrumbs, isBusy, phone }: BreadcrumbsProps) => {
   const { t } = useTranslation();
+
+  if (isBusy && breadcrumbs.length === 0) {
+    return <BreadcrumbsSkeleton />;
+  }
 
   return (
     <nav

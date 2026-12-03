@@ -3,7 +3,7 @@
 
 import type { CSSProperties } from "react";
 import { cssVar } from "../css-var.js";
-import { FILE_TABLE_ACTIONS_WIDTH_BY_VARIANT } from "../constants.js";
+import { FILE_TABLE_ACTIONS_WIDTH_BY_VARIANT, FILE_TABLE_HEADER_HEIGHT } from "../constants.js";
 import type { FileTableColumn, FileTableVariant } from "./types.js";
 
 export const fileTableStyle: CSSProperties = {
@@ -16,6 +16,7 @@ export const fileTableStyle: CSSProperties = {
 
 export const fileTableHeaderCellStyle = (column: FileTableColumn): CSSProperties => ({
   width: column.width,
+  height: FILE_TABLE_HEADER_HEIGHT,
   padding: `${cssVar("space-2")} ${cssVar("space-3")}`,
   textAlign: column.align,
   whiteSpace: "nowrap",

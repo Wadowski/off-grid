@@ -3,10 +3,11 @@
 
 import type { CSSProperties } from "react";
 import { cssVar } from "../css-var.js";
+import { FILE_ROW_HEIGHT } from "../constants.js";
 import { fileNameStyle } from "../files/styles.js";
 
 export const fileTableRowStyle = (selected: boolean): CSSProperties => ({
-  height: "3.5rem",
+  height: FILE_ROW_HEIGHT,
   background: selected ? cssVar("color-accent-soft") : "transparent",
   color: cssVar("color-fg"),
 });

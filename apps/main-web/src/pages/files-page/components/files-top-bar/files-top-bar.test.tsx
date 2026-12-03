@@ -63,7 +63,7 @@ describe("FilesTopBar", () => {
     expect(screen.getByTestId("files-top-bar-drive-control")).toHaveTextContent("Drives");
   });
 
-  it("shows the loading text while the drives load", () => {
+  it("shows a skeleton while the drives load", () => {
     renderTopBar({
       drives: [],
       status: "loading",
@@ -74,8 +74,6 @@ describe("FilesTopBar", () => {
       onNewFolder: () => undefined,
     });
 
-    expect(screen.getByTestId("files-top-bar-drive-control")).toHaveTextContent(
-      "Loading drives...",
-    );
+    expect(screen.getByTestId("drive-control-skeleton")).toHaveAttribute("aria-busy", "true");
   });
 });

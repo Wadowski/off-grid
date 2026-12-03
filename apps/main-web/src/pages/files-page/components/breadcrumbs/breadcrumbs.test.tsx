@@ -69,13 +69,10 @@ describe("Breadcrumbs", () => {
     expect(screen.queryByRole("link", { name: "Summer" })).not.toBeInTheDocument();
   });
 
-  it("marks the list busy while the path is loading", () => {
+  it("marks the skeleton busy while the path is loading with no crumbs yet", () => {
     renderBreadcrumbs([], true);
 
-    expect(screen.getByRole("navigation", { name: "Folder path" })).toHaveAttribute(
-      "aria-busy",
-      "true",
-    );
+    expect(screen.getByTestId("files-breadcrumbs-skeleton")).toHaveAttribute("aria-busy", "true");
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 });

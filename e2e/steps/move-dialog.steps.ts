@@ -16,7 +16,7 @@ const KEYBOARD_TAB_LIMIT = 60;
 const KEYBOARD_ARROW_LIMIT = 30;
 const MENU_ENTRY_ROWS =
   '[data-testid="file-table-row"], [data-testid="file-row"], [data-testid="file-card"]';
-const LOADING_TEXT = "Loading folders...";
+const FOLDERS_SKELETON = '[data-testid="move-folders-skeleton"]';
 const OTHER_OWNER_TEXT = "Other owner";
 const CURRENT_LOCATION_TEXT = "Current location";
 
@@ -49,7 +49,7 @@ const isFocusedRowNamed = async (page: Page, name: string): Promise<boolean> =>
 
 const waitForChildrenLoaded = async (item: Locator): Promise<void> => {
   await expect(item).toHaveAttribute("aria-expanded", "true", { timeout: DIALOG_TIMEOUT_MS });
-  await expect(item.getByText(LOADING_TEXT, { exact: true })).toHaveCount(0, {
+  await expect(item.locator(FOLDERS_SKELETON)).toHaveCount(0, {
     timeout: DIALOG_TIMEOUT_MS,
   });
 };
@@ -86,7 +86,7 @@ const chooseInDialog = async (page: Page, name: string): Promise<void> => {
 
 const expandInDialog = async (page: Page, name: string): Promise<void> => {
   const row = await revealRow(page, name);
-  await expandRow(page, row);
+  await toggleOf(row).click();
 };
 
 const actionsTriggerOf = (page: Page, name: string): Locator =>

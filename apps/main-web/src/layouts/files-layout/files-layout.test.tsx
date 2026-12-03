@@ -136,7 +136,7 @@ describe("FilesLayout", () => {
     renderAt("/files");
 
     const sidebar = await screen.findByTestId("drive-switcher");
-    expect(within(sidebar).getByRole("link", { name: "Personal" })).toBeInTheDocument();
+    expect(await within(sidebar).findByRole("link", { name: "Personal" })).toBeInTheDocument();
     expect(within(sidebar).getByRole("link", { name: "The Smiths" })).toBeInTheDocument();
     expect(screen.getByTestId("files-layout")).toContainElement(sidebar);
   });

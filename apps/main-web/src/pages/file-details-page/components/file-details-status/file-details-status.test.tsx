@@ -18,10 +18,10 @@ describe("FileDetailsStatus", () => {
     cleanup();
   });
 
-  it("shows the loading text while the file loads", () => {
+  it("shows the details skeleton while the file loads", () => {
     renderStatus({ status: "loading" });
 
-    expect(screen.getByText("Loading...")).toBeInTheDocument();
+    expect(screen.getByTestId("file-details-skeleton")).toHaveAttribute("aria-busy", "true");
   });
 
   it("shows the mapped error and retries on request", async () => {

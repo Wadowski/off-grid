@@ -39,6 +39,17 @@ export { FileTable } from "./file-table/file-table.js";
 export { FileTableRow } from "./file-table-row/file-table-row.js";
 export { formatFileSize } from "./files/format-file-size.js";
 export { FileCard } from "./file-card/file-card.js";
+export {
+  FILE_CARD_MEDIA_MIN_HEIGHT,
+  FILE_CARD_MIN_WIDTH,
+  FILE_GRID_TEMPLATE_COLUMNS,
+  FILE_TYPE_ICON_SIZES,
+  FILE_ROW_HEIGHT,
+  FILE_TABLE_ACTIONS_WIDTH_BY_VARIANT,
+  FILE_TABLE_COLUMNS,
+  FILE_TABLE_COLUMNS_BY_VARIANT,
+  FILE_TABLE_HEADER_HEIGHT,
+} from "./constants.js";
 export { baseMimeType } from "./files/base-mime-type.js";
 export { fileKindFromMimeType } from "./files/file-kind-from-mime-type.js";
 export type { FileKind } from "./files/types.js";

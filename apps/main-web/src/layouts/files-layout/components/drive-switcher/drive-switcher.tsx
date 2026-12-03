@@ -3,6 +3,8 @@
 
 import { Button, cssVar, MaterialIcon, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
+import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
+import { DriveSwitcherSkeleton } from "./components/drive-switcher-skeleton/drive-switcher-skeleton.js";
 import { DriveSwitcherGroup } from "./components/drive-switcher-group/drive-switcher-group.js";
 import { DriveSwitcherTrashLink } from "./components/drive-switcher-trash-link/drive-switcher-trash-link.js";
 import { toTrashPath } from "../../../../files/to-trash-path.js";
@@ -28,6 +30,7 @@ export const DriveSwitcher = ({
   const { t } = useTranslation();
   const { personal, family } = splitDrivesByKind(drives);
   const driveMarkedActive = trashActive ? null : activeDriveId;
+  const shownStatus = useMinimumSkeletonTime(status);
 
   return (
     <aside
@@ -40,7 +43,7 @@ export const DriveSwitcher = ({
           <MaterialIcon name="database" size="20px" color={cssVar("color-primary")} />
           <Text variant="subheading" element="span" textId="files.drives.heading" />
         </div>
-        {status === "ready" ? (
+        {shownStatus === "ready" ? (
           <Text
             variant="label"
             element="span"
@@ -53,18 +56,11 @@ export const DriveSwitcher = ({
       </div>
       <nav
         aria-label={t("files.drives.nav")}
-        aria-busy={status === "loading"}
+        aria-busy={shownStatus === "loading"}
         style={driveSwitcherNavStyle}
       >
-        {status === "loading" && (
-          <Text
-            variant="body"
-            textId="files.drives.loading"
-            role="status"
-            data-testid="drive-switcher-loading"
-          />
-        )}
-        {status === "failed" && (
+        {shownStatus === "loading" && <DriveSwitcherSkeleton />}
+        {shownStatus === "failed" && (
           <div style={driveSwitcherErrorStyle}>
             <Text
               variant="error"
@@ -77,7 +73,7 @@ export const DriveSwitcher = ({
             </Button>
           </div>
         )}
-        {status === "ready" && (
+        {shownStatus === "ready" && (
           <>
             <DriveSwitcherGroup
               captionTextId="files.drives.personal"

@@ -5,6 +5,7 @@ import { driveIdSchema } from "@offgrid/contracts";
 import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { useEffect, useRef, useState } from "react";
 import { useOutletContext, useParams } from "react-router-dom";
+import { useMinimumSkeletonTime } from "../../async-resource/use-minimum-skeleton-time.js";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import { ItemNotFound } from "../../errors/item-not-found/item-not-found.js";
 import { useDriveTrash } from "../../files/use-drive-trash.js";
@@ -17,6 +18,7 @@ import type { FilesOutletContext } from "../../layouts/files-layout/types.js";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
 import { EmptyTrashDialog } from "./components/empty-trash-dialog/empty-trash-dialog.js";
+import { TrashSkeleton } from "./components/trash-skeleton/trash-skeleton.js";
 import { PurgeEntryDialog } from "./components/purge-entry-dialog/purge-entry-dialog.js";
 import { RestoredNotice } from "./components/restored-notice/restored-notice.js";
 import { TrashHeader } from "./components/trash-header/trash-header.js";
@@ -60,6 +62,8 @@ export const FilesTrashPage = () => {
     target.focus();
     setFocusId(null);
   }, [focusId, trash.items]);
+
+  const shownTrashStatus = useMinimumSkeletonTime(trash.status);
 
   if (driveId === null) {
     return <ItemNotFound kind="folder" />;
@@ -133,15 +137,15 @@ export const FilesTrashPage = () => {
       <TrashHeader
         driveId={driveId}
         driveName={drive?.name ?? null}
-        showEmptyTrash={trash.status === "ready" && trash.items.length > 0}
+        showEmptyTrash={shownTrashStatus === "ready" && trash.items.length > 0}
         emptying={emptying}
         onEmptyTrash={() => setIsEmptyTrashOpen(true)}
       />
       {notice === null ? null : (
         <RestoredNotice name={notice.name} path={notice.path} onDismiss={() => setNotice(null)} />
       )}
-      {trash.status === "loading" ? <Text variant="body" textId="files.trash.loading" /> : null}
-      {trash.status === "failed" ? (
+      {shownTrashStatus === "loading" ? <TrashSkeleton phone={phone} /> : null}
+      {shownTrashStatus === "failed" ? (
         <div style={trashErrorActionStyle}>
           <Text
             variant="error"
@@ -163,13 +167,13 @@ export const FilesTrashPage = () => {
           data-testid="trash-restore-error"
         />
       )}
-      {trash.status === "ready" && trash.items.length === 0 ? (
+      {shownTrashStatus === "ready" && trash.items.length === 0 ? (
         <div style={trashEmptyStyle} tabIndex={-1} data-testid="trash-empty">
           <Text variant="subheading" textId="files.trash.empty" />
           <Text variant="caption" textId="files.trash.emptyHint" />
         </div>
       ) : null}
-      {trash.status === "ready" && trash.items.length > 0 ? (
+      {shownTrashStatus === "ready" && trash.items.length > 0 ? (
         phone ? (
           <TrashPhoneList
             items={trash.items}

@@ -117,6 +117,16 @@ export const FILE_TABLE_ACTIONS_WIDTH_BY_VARIANT: Readonly<Record<FileTableVaria
   trash: "16rem",
 };
 
+export const FILE_ROW_HEIGHT = "3.5rem";
+
+export const FILE_TABLE_HEADER_HEIGHT = "3.5rem";
+
+export const FILE_CARD_MIN_WIDTH = "10rem";
+
+export const FILE_CARD_MEDIA_MIN_HEIGHT = "7.5rem";
+
+export const FILE_GRID_TEMPLATE_COLUMNS = `repeat(auto-fill, minmax(${FILE_CARD_MIN_WIDTH}, 1fr))`;
+
 export const FLOATING_PANEL_Z_INDEX = 20;
 
 export const PROGRESS_BAR_HEIGHT = "0.375rem";

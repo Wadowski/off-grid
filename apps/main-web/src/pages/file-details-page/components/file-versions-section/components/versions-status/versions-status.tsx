@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, Text } from "@offgrid/ui";
+import { VersionsSkeleton } from "../versions-skeleton/versions-skeleton.js";
 import { versionsStatusStyle } from "./styles.js";
 import type { VersionsStatusProps } from "./types.js";
 
 export const VersionsStatus = ({ status, errorTextId, onRetry }: VersionsStatusProps) => {
   if (status === "loading") {
-    return <Text variant="body" textId="files.folder.loading" />;
+    return <VersionsSkeleton />;
   }
   return (
     <div style={versionsStatusStyle}>

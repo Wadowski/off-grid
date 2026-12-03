@@ -5,11 +5,8 @@ import { describe, expect, it } from "vitest";
 import { toDriveControlText } from "./to-drive-control-text.js";
 
 describe("toDriveControlText", () => {
-  it("shows the loading text while the drives are requested", () => {
-    expect(toDriveControlText("loading", "Personal")).toEqual({
-      kind: "text",
-      textId: "files.topBar.driveLoading",
-    });
+  it("asks for a skeleton while the drives are requested", () => {
+    expect(toDriveControlText("loading", "Personal")).toEqual({ kind: "loading" });
   });
 
   it("shows the generic drives label when no active drive is resolved", () => {

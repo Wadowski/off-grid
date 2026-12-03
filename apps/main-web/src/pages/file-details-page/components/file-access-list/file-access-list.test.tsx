@@ -55,6 +55,6 @@ describe("FileAccessList", () => {
       />,
     );
 
-    expect(screen.getByText("Loading...")).toBeInTheDocument();
+    expect(screen.getByTestId("file-access-skeleton")).toHaveAttribute("aria-busy", "true");
   });
 });
