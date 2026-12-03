@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { ApiError } from "@offgrid/api-client";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getFile, listFileVersions } from "../../../../files/files-api.js";
 import type { Drive, FileEntry, FileVersion } from "../../../../files/types.js";
@@ -70,19 +70,34 @@ const BREADCRUMBS = [
   { kind: "folder", id: FOLDER_ID, name: "Photos" },
 ];
 
-const renderPanel = (onClose = vi.fn()) =>
-  render(
-    <UploadQueueProvider>
-      <FileDetailsPanel
-        onFileChanged={vi.fn()}
-        onFileMoved={vi.fn()}
-        drives={[]}
-        changeCount={0}
-        fileId={FILE_ID}
-        onClose={onClose}
-      />
-    </UploadQueueProvider>,
-  );
+const OTHER_FILE_ID = "2f3a4b5c-6d7e-4f8a-9b0c-1d2e3f4a5b6c" as FileEntry["id"];
+
+const OTHER_FILE = {
+  ...REGULAR_FILE,
+  id: OTHER_FILE_ID,
+  name: "Zulu.pdf",
+  currentVersionId: "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+};
+
+const panelFor = (fileId: FileEntry["id"], onClose = vi.fn()) => (
+  <UploadQueueProvider>
+    <FileDetailsPanel
+      onFileChanged={vi.fn()}
+      onFileMoved={vi.fn()}
+      drives={[]}
+      changeCount={0}
+      fileId={fileId}
+      onClose={onClose}
+    />
+  </UploadQueueProvider>
+);
+
+const renderPanel = (onClose = vi.fn()) => render(panelFor(FILE_ID, onClose));
+
+const tabLabels = () =>
+  within(screen.getByRole("group", { name: "File sections" }))
+    .getAllByRole("button")
+    .map((tab) => tab.textContent);
 
 const originalShowModal = HTMLDialogElement.prototype.showModal;
 const originalClose = HTMLDialogElement.prototype.close;
@@ -229,6 +244,65 @@ describe("FileDetailsPanel", () => {
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+  it("shows the Details, Links and Activity tabs once the details are ready", async () => {
+    vi.mocked(getFile).mockResolvedValue({ file: REGULAR_FILE, breadcrumbs: BREADCRUMBS } as never);
+
+    renderPanel();
+
+    await screen.findByRole("group", { name: "File sections" });
+    expect(tabLabels()).toEqual(["Details", "Links", "Activity0"]);
+  });
+
+  it("shows no tabs while the details load or when they fail", async () => {
+    vi.mocked(getFile).mockRejectedValue(new ApiError(404, "NOT_FOUND", "missing"));
+
+    renderPanel();
+
+    await screen.findByTestId("file-details-panel-error");
+    expect(screen.queryByRole("group", { name: "File sections" })).not.toBeInTheDocument();
+  });
+
+  it("shows the empty Links text on the Links tab and no link count", async () => {
+    vi.mocked(getFile).mockResolvedValue({ file: REGULAR_FILE, breadcrumbs: BREADCRUMBS } as never);
+
+    renderPanel();
+    fireEvent.click(await screen.findByTestId("segmented-option-links"));
+
+    expect(screen.getByTestId("file-links-empty")).toHaveTextContent("No links yet.");
+    expect(screen.queryByTestId("file-details-links-count")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("file-details-property-type")).not.toBeInTheDocument();
+  });
+
+  it("lists the versions newest first on the Activity tab with the count beside it", async () => {
+    vi.mocked(getFile).mockResolvedValue({ file: REGULAR_FILE, breadcrumbs: BREADCRUMBS } as never);
+    vi.mocked(listFileVersions).mockResolvedValue([OLDER_VERSION, CURRENT_VERSION]);
+
+    renderPanel();
+    fireEvent.click(await screen.findByTestId("segmented-option-activity"));
+
+    const rows = await screen.findAllByTestId("file-activity-row");
+    expect(rows[0]).toHaveTextContent("saved version 3");
+    expect(rows[1]).toHaveTextContent("added the file");
+    expect(screen.queryByTestId("file-details-property-type")).not.toBeInTheDocument();
+  });
+
+  it("keeps the selected tab when another file is selected", async () => {
+    vi.mocked(getFile).mockImplementation(
+      (fileId: FileEntry["id"]) =>
+        Promise.resolve({
+          file: fileId === OTHER_FILE_ID ? OTHER_FILE : REGULAR_FILE,
+          breadcrumbs: BREADCRUMBS,
+        }) as never,
+    );
+
+    const { rerender } = renderPanel();
+    fireEvent.click(await screen.findByTestId("segmented-option-links"));
+    rerender(panelFor(OTHER_FILE_ID));
+
+    expect(await screen.findByTestId("file-links-empty")).toBeInTheDocument();
+    expect(screen.getByTestId("segmented-option-links")).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("does not close the panel when Escape is pressed inside the delete version dialog", async () => {
     vi.mocked(getFile).mockResolvedValue({ file: REGULAR_FILE, breadcrumbs: BREADCRUMBS } as never);
     vi.mocked(listFileVersions).mockResolvedValue([CURRENT_VERSION, OLDER_VERSION]);

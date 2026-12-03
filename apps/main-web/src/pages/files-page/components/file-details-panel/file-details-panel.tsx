@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import { useTranslation } from "react-i18next";
 import { FileActions } from "../../../../files/components/file-actions/file-actions.js";
@@ -9,6 +9,10 @@ import { toFileDetailsValues } from "../../../../files/to-file-details-values.js
 import { useFileDetails } from "../../../../files/use-file-details.js";
 import { useFileVersions } from "../../../../files/use-file-versions.js";
 import { useRefreshOnFilesChanged } from "../../../../files/use-refresh-on-files-changed.js";
+import { FileDetailsTabs } from "../../../file-details-page/components/file-details-tabs/file-details-tabs.js";
+import type { FileDetailsTab } from "../../../file-details-page/components/file-details-tabs/types.js";
+import { FileLinksEmpty } from "../../../file-details-page/components/file-links-empty/file-links-empty.js";
+import { FileDetailsPanelActivity } from "./components/file-details-panel-activity/file-details-panel-activity.js";
 import { FileDetailsPanelBody } from "./components/file-details-panel-body/file-details-panel-body.js";
 import { FileDetailsPanelVersions } from "./components/file-details-panel-versions/file-details-panel-versions.js";
 import { FileDetailsPanelHeader } from "./components/file-details-panel-header/file-details-panel-header.js";
@@ -28,6 +32,7 @@ export const FileDetailsPanel = ({
 }: FileDetailsPanelProps) => {
   const { t } = useTranslation();
   const nameId = useId();
+  const [tab, setTab] = useState<FileDetailsTab>("details");
   const details = useFileDetails(fileId, true);
   useRefreshOnFilesChanged(changeCount, details.refreshQuietly);
   const view = toFileDetailsPanelView(details);
@@ -55,18 +60,30 @@ export const FileDetailsPanel = ({
       ) : null}
       {shownKind !== "loading" && view.kind === "ready" ? (
         <>
-          <FileDetailsPanelBody
-            file={view.file}
-            breadcrumbs={view.breadcrumbs}
-            versionsSection={
-              <FileDetailsPanelVersions
-                file={view.file}
-                versions={versions}
-                onFileChanged={onFileChanged}
-                onDetailsChanged={details.refreshQuietly}
-              />
-            }
+          <FileDetailsTabs
+            value={tab}
+            linkCount={null}
+            activityCount={versions.status === "ready" ? versions.versions.length : null}
+            onChange={setTab}
           />
+          {tab === "details" ? (
+            <FileDetailsPanelBody
+              file={view.file}
+              breadcrumbs={view.breadcrumbs}
+              versionsSection={
+                <FileDetailsPanelVersions
+                  file={view.file}
+                  versions={versions}
+                  onFileChanged={onFileChanged}
+                  onDetailsChanged={details.refreshQuietly}
+                />
+              }
+            />
+          ) : null}
+          {tab === "links" ? <FileLinksEmpty /> : null}
+          {tab === "activity" ? (
+            <FileDetailsPanelActivity file={view.file} versions={versions} />
+          ) : null}
           <FileActions file={view.file} move={{ drives, onMoved: onFileMoved }} />
         </>
       ) : null}
