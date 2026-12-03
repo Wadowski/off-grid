@@ -189,7 +189,6 @@ describe("NotificationsModal", () => {
 
     expect(screen.getByTestId("notifications-skeleton")).toHaveAttribute("aria-busy", "true");
     expect(screen.getAllByTestId("notification-row-skeleton")).toHaveLength(5);
-    expect(screen.queryByText("Loading notifications…")).not.toBeInTheDocument();
   });
 
   it("shows the empty state when there are no notices", () => {

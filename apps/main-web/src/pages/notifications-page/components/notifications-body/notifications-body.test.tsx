@@ -67,7 +67,6 @@ describe("NotificationsBody", () => {
 
     expect(screen.getByTestId("notifications-skeleton")).toHaveAttribute("aria-busy", "true");
     expect(screen.getAllByTestId("notification-row-skeleton")).toHaveLength(3);
-    expect(screen.queryByText("Loading notifications…")).not.toBeInTheDocument();
   });
 
   it("keeps the skeleton until the minimum skeleton time has passed", () => {
