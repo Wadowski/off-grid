@@ -11,3 +11,24 @@ export type PageColumnMeasurement = {
 };
 
 export type HeldRequests = { releases: Array<() => void>; released: boolean };
+
+export type LinkEndpointKind = "calendar-event" | "file";
+
+export type LinkEndpointRef = {
+  readonly entityType: LinkEndpointKind;
+  readonly entityId: string;
+};
+
+export type RecordedLink = {
+  readonly id: string;
+  readonly sourceId: string;
+  readonly targetId: string;
+  readonly hasFile: boolean;
+  readonly familyName: string | undefined;
+};
+
+export type LinkScenario = {
+  readonly links: RecordedLink[];
+  readonly familyOfEntity: Map<string, string>;
+  readonly fileIds: Map<string, string>;
+};

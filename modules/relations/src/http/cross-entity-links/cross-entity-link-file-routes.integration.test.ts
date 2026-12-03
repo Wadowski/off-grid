@@ -128,10 +128,10 @@ describe("cross-entity link routes with file ends", { timeout: 60_000 }, () => {
   };
 
   const setFileDeletedAt = (fileId: string, deletedAt: string | null) =>
-    db.admin.query("UPDATE relations.linkable_file SET deleted_at = $2, source_version = source_version + 1 WHERE file_id = $1", [
-      fileId,
-      deletedAt,
-    ]);
+    db.admin.query(
+      "UPDATE relations.linkable_file SET deleted_at = $2, source_version = source_version + 1 WHERE file_id = $1",
+      [fileId, deletedAt],
+    );
 
   const annaHome: Actor = { userId: anna, familyId: home };
   const benHome: Actor = { userId: ben, familyId: home };
