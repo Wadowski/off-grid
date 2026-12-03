@@ -3,8 +3,6 @@
 
 import { useState } from "react";
 
-// Keeps the last real position while the index is -1 (no item is active), so a
-// hidden indicator fades out and back in at its last place instead of sliding.
 export const useRetainedNavIndex = (index: number): number => {
   const [retained, setRetained] = useState(Math.max(index, 0));
 

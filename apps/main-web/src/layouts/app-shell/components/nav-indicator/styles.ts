@@ -3,8 +3,6 @@
 
 import type { CSSProperties } from "react";
 
-// The position and item count are unitless custom properties read by the
-// indicator rules in appShellCss. React sets them; CSS does the geometry.
 export const navIndicatorStyle = (index: number, count: number): CSSProperties =>
   ({
     "--og-nav-index": String(index),

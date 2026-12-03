@@ -4,7 +4,6 @@
 import { describe, expect, it } from "vitest";
 import { appShellCss } from "./styles.js";
 
-// The declaration block of the first rule whose selector is exactly `selector`.
 const ruleBodyOf = (selector: string): string => {
   const start = appShellCss.indexOf(`${selector} {`);
   expect(start, `rule ${selector} exists`).toBeGreaterThanOrEqual(0);

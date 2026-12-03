@@ -19,7 +19,6 @@ const tabIndicatorOf = (page: Page): Locator => page.getByTestId("mobile-tab-bar
 const activeIndicatorOf = async (page: Page): Promise<Locator> =>
   (await tabBarOf(page).isVisible()) ? tabIndicatorOf(page) : sidebarIndicatorOf(page);
 
-// Reads one property's transition duration in seconds from the computed style.
 const transitionSecondsOf = (locator: Locator, property: string): Promise<number> =>
   locator.evaluate((element, wanted) => {
     const style = getComputedStyle(element);
@@ -32,7 +31,6 @@ const transitionSecondsOf = (locator: Locator, property: string): Promise<number
     return durations[index] ?? durations[0] ?? 0;
   }, property);
 
-// The indicator's position is the index of the active item among the nav's items.
 const indicatorMatchesActiveItem = (
   page: Page,
   navTestId: string,

@@ -14,8 +14,6 @@ const indexFor = (path: string, items = appNavItems) => {
   return renderHook(() => useActiveNavIndex(items), { wrapper }).result.current;
 };
 
-// appNavItems: 0 Family, 1 Calendar, 2 Notes (no path), 3 Smart lists (no path),
-// 4 Files, 5 Meals (no path).
 describe("useActiveNavIndex", () => {
   it.each([
     ["/", 0],
