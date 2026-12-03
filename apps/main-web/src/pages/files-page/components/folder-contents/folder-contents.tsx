@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { findFocusTargetPastItem } from "@offgrid/ui";
 import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import { MoveDialog } from "../../../../files/components/move-dialog/move-dialog.js";
 import { useUndoTrash } from "../../../../files/use-undo-trash.js";
@@ -42,6 +43,18 @@ export const FolderContents = ({
   const [pendingRename, setPendingRename] = useState<PendingRename | null>(null);
   const [pendingMove, setPendingMove] = useState<PendingEntryAction | null>(null);
   const [moveNotice, setMoveNotice] = useState<MoveNotice | null>(null);
+  const focusAfterTrash = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const opener = focusAfterTrash.current;
+    if (pendingTrash !== null || opener === null) {
+      return;
+    }
+    focusAfterTrash.current = null;
+    const row = opener.closest<HTMLElement>("[data-state]");
+    if (row !== null) {
+      findFocusTargetPastItem(row)?.focus();
+    }
+  }, [pendingTrash]);
   const shownContentsStatus = useMinimumSkeletonTime(contents.status);
   if (shownContentsStatus === "loading") {
     return <FolderLoading layout={toFolderLoadingLayout(phone, view)} />;
@@ -61,7 +74,7 @@ export const FolderContents = ({
     onEntryRenamed(entry);
   };
   const trashed = (entry: FileListItem) => {
-    pendingTrash?.returnFocusTo?.focus();
+    focusAfterTrash.current = pendingTrash?.returnFocusTo ?? null;
     setPendingTrash(null);
     contents.removeItem(entry.id);
     showTrashed(entry);

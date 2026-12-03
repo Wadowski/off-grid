@@ -17,6 +17,7 @@ export { useEnteringIds } from "./exit-motion/use-entering-ids.js";
 export { ListItem } from "./list-item/list-item.js";
 export type { ListItemProps } from "./list-item/types.js";
 export { useListItemMotion } from "./list-item/use-list-item-motion.js";
+export { findFocusTargetPastItem } from "./list-item/find-focus-target-past-item.js";
 export { CrossFade } from "./cross-fade/cross-fade.js";
 export type { ExitingItem } from "./exit-motion/types.js";
 export type { ListItemMotion } from "./list-item/types.js";

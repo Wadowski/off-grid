@@ -23,7 +23,7 @@ Feature: Animated list items
     Then "Holiday plan.pdf" is no longer listed for assistive technology
     And the "Holiday plan.pdf" row animates out
 
-  @wip @a11y
+  @a11y
   Scenario: Trashing the focused file moves focus to the next file
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a file "Holiday plan.pdf" with the content "Summer plans" in her personal drive
@@ -32,7 +32,7 @@ Feature: Animated list items
     And Anna focuses "Holiday plan.pdf" and moves it to the trash
     Then the focus is on "Budget.xlsx"
 
-  @wip @a11y
+  @a11y
   Scenario: Trashing the last file moves focus to the previous file
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a file "Holiday plan.pdf" with the content "Summer plans" in her personal drive
