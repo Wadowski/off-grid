@@ -8,6 +8,7 @@ import { nextAncestorIds } from "./next-ancestor-ids.js";
 const row = (fileId: string, parentId: string | null): LinkableFileRow => ({
   fileId,
   name: fileId,
+  isFolder: true,
   parentId,
   deletedAt: null,
 });

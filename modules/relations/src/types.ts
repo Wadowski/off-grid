@@ -42,10 +42,18 @@ export interface CrossEntityLinkRecord {
   readonly createdAt: Date;
 }
 
+export type LinkableEnd =
+  | { readonly entityType: "calendar-event"; readonly entityId: string; readonly title: string }
+  | {
+      readonly entityType: "file";
+      readonly entityId: string;
+      readonly title: string;
+      readonly isFolder: boolean;
+    };
+
 export interface CrossEntityLinkWithTitle {
   readonly link: CrossEntityLinkRecord;
-  readonly otherEnd: LinkEndpoint;
-  readonly title: string;
+  readonly end: LinkableEnd;
 }
 
 export type CrossEntityLinkOutcome<Value> =
@@ -131,9 +139,11 @@ export interface LinkableFileChainRow {
 export interface LinkableFileRow extends LinkableFileChainRow {
   readonly fileId: string;
   readonly name: string;
+  readonly isFolder: boolean;
 }
 
 export interface VisibleLinkableFile {
   readonly fileId: string;
   readonly name: string;
+  readonly isFolder: boolean;
 }
