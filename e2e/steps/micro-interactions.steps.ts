@@ -74,8 +74,7 @@ const sizeOf = (locator: Locator): Promise<{ width: number; height: number }> =>
     return { width: box.width, height: box.height };
   });
 
-const statusTextOf = (page: Page): Locator =>
-  createButtonOf(page).getByTestId(LIVE_STATUS_TEST_ID);
+const statusTextOf = (page: Page): Locator => createButtonOf(page).getByTestId(LIVE_STATUS_TEST_ID);
 
 const familyNameShellOf = (page: Page): Locator =>
   page.locator(".og-text-field-shell").filter({ has: page.getByLabel(FAMILY_NAME_FIELD_LABEL) });
