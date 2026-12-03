@@ -64,7 +64,22 @@ A `Toast` slides and fades in with the `base` token and the `enter` easing, and 
 
 ## Route transitions
 
-Page changes use the View Transitions API through React Router's `viewTransition` option. Sibling pages (settings sub-pages and calendar views) fade with `base`. Drill-down pages (opening a folder or file, the breadcrumb and back links up) slide with `slow`: forward slides in from the right and back slides in from the left, with a 2rem travel and the `enter` and `exit` easings. Only `.og-shell-main` animates. The header and sidebar stay still, and top-level sidebar navigation swaps the main area instantly; the sidebar indicator moves in place (see Navigation). Browser back and forward restore scroll without a slide. Under reduced motion, the global block caps every view transition duration at `instant`. Decision: [ADR 0048](adr/0048-route-transitions-with-view-transitions-api.md).
+Page changes use the View Transitions API through React Router's `viewTransition` option. Sibling pages (settings sub-pages) fade with `base`. Calendar view switches no longer fade the whole page; they fade only the view body (see View switches). Drill-down pages (opening a folder or file, the breadcrumb and back links up) slide with `slow`: forward slides in from the right and back slides in from the left, with a 2rem travel and the `enter` and `exit` easings. Only `.og-shell-main` animates. The header and sidebar stay still, and top-level sidebar navigation swaps the main area instantly; the sidebar indicator moves in place (see Navigation). Browser back and forward restore scroll without a slide. Under reduced motion, the global block caps every view transition duration at `instant`. Decision: [ADR 0048](adr/0048-route-transitions-with-view-transitions-api.md).
+
+## View switches
+
+Switches inside a page move only the content that changes. The named element `og-view` is the view body: the Files folder contents (list and grid) and the calendar view body (agenda, day, week and month). The header, breadcrumbs, view tabs, view toggle and date navigator stay still, because `og-main` has `animation: none` during these transitions.
+
+- Switching the Files list and grid, and switching the calendar view, cross-fade `og-view` with `base` and the `standard` easing (`view-fade`). The Files toggle runs the change through `runViewTransition` (`apps/main-web/src/route-transitions/run-view-transition.ts`) because it is local state, not a route. The calendar view switch is a route change with the same kind.
+- Calendar date steps slide `og-view` in the direction of travel with `base`, `exit` for the leaving content and `enter` for the arriving content, over a 2rem travel: `date-next` leaves to the left and enters from the right, and `date-previous` does the opposite. The direction comes from one pure function, `motionKindForDateChange`, which compares the current and next dates. The same date has no transition at all. This applies to Previous and Next, Today and the week strip. Month cell selection on the phone stays instant.
+- Browsers without `document.startViewTransition` change the view or the date at once, with no error.
+- Reduced motion needs no code: the global rule caps the duration of every view transition at `instant`.
+
+Decision: [ADR 0051](adr/0051-in-page-view-transitions.md).
+
+## Segmented thumb
+
+`SegmentedControl` draws one decorative thumb (`.og-segmented-thumb`, `aria-hidden`, no pointer events) under the selected option. It is used by the calendar view tabs, the file details tabs and the Files list and grid toggle. The thumb moves with `transform` and the `base` token and the `standard` easing. Its position comes from two custom properties that React sets on the control, `--og-segment-index` and `--og-segment-count`, so nothing is measured in JavaScript. Options keep equal width, and the selected option changes its label colour only. The selected state is still conveyed by `aria-pressed`, not by the thumb. Compact controls (`size="compact"`) hold square icon options, such as the Files toggle.
 
 ## Navigation
 

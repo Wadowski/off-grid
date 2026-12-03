@@ -4,17 +4,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runViewTransition } from "./run-view-transition.js";
 
-type StartViewTransition = (callback: () => void) => unknown;
-
 const originalStartViewTransition = document.startViewTransition;
 
-const setStartViewTransition = (value: StartViewTransition | undefined): void => {
+const setStartViewTransition = (value: ((callback: () => void) => unknown) | undefined): void => {
   Object.defineProperty(document, "startViewTransition", { value, configurable: true });
 };
 
 describe("runViewTransition", () => {
   afterEach(() => {
-    setStartViewTransition(originalStartViewTransition as StartViewTransition | undefined);
+    setStartViewTransition(
+      originalStartViewTransition as ((callback: () => void) => unknown) | undefined,
+    );
     delete document.documentElement.dataset.routeMotion;
   });
 
