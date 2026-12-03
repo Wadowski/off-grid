@@ -42,6 +42,11 @@ export const calendarViewsFillSectionStyle: CSSProperties = {
   minHeight: 0,
 };
 
+export const calendarViewBodyStyle = (fill: boolean): CSSProperties => ({
+  viewTransitionName: "og-view",
+  ...(fill ? calendarViewsFillSectionStyle : {}),
+});
+
 export const calendarViewsBleedStyle = (phone: boolean): CSSProperties | undefined =>
   phone ? { marginLeft: `-${PAGE_GUTTER}`, marginRight: `-${PAGE_GUTTER}` } : undefined;
 

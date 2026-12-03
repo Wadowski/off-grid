@@ -4,12 +4,14 @@
 import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { setRouteMotion } from "../../route-transitions/set-route-motion.js";
 import { useRouteMotionNavigate } from "../../route-transitions/use-route-motion-navigate.js";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import { useOpenNewEvent } from "../../calendar-events/use-open-new-event.js";
 import { EventOpenContext } from "../../calendar-events/event-open-context.js";
 import { useOpenEventRoute } from "../../calendar-events/use-open-event-route.js";
 import { filterByCalendar } from "../../calendar-views/events-by-calendar.js";
+import { motionKindForDateChange } from "../../calendar-views/motion-kind-for-date-change.js";
 import { formatDayHeading } from "../../calendar-views/time-format.js";
 import { useCalendarTimeZone } from "../../calendar-views/use-calendar-time-zone.js";
 import { useCalendarView } from "../../calendar-views/use-calendar-view.js";
@@ -34,6 +36,7 @@ import { WeekGrid } from "./components/week-grid/week-grid.js";
 import { ViewTabs } from "./components/view-tabs/view-tabs.js";
 import { WeekStrip } from "./components/week-strip/week-strip.js";
 import {
+  calendarViewBodyStyle,
   calendarViewsBleedStyle,
   calendarViewsDayCommandStyle,
   calendarViewsFillSectionStyle,
@@ -72,7 +75,17 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
   }));
   const selectedEvents = visibleDays.find((day) => day.date === date)?.events ?? [];
 
-  const goToDate = (nextDate: string) => setSearchParams({ date: nextDate });
+  const selectDate = (nextDate: string) => setSearchParams({ date: nextDate });
+
+  const goToDate = (nextDate: string) => {
+    const kind = motionKindForDateChange(date, nextDate);
+    if (kind === undefined) {
+      selectDate(nextDate);
+      return;
+    }
+    setRouteMotion(kind);
+    setSearchParams({ date: nextDate }, { viewTransition: true });
+  };
 
   const goToDay = (nextDate: string) =>
     navigate({ pathname: "/calendar/day", search: `?date=${nextDate}` });
@@ -84,7 +97,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
   };
 
   const goToView = (nextView: CalendarViewKind) =>
-    navigateWithMotion({ pathname: `/calendar/${nextView}`, search: `?date=${date}` }, "fade");
+    navigateWithMotion({ pathname: `/calendar/${nextView}`, search: `?date=${date}` }, "view-fade");
 
   const bleedStyle = view === "week" || view === "day" ? calendarViewsBleedStyle(phone) : undefined;
   const desktopDay = view === "day" && !narrow;
@@ -102,7 +115,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
             todayDate={today}
             timeZone={timeZone}
             selectedEvents={selectedEvents}
-            onSelect={goToDate}
+            onSelect={selectDate}
           />
         ) : (
           <MonthGridDesktop
@@ -194,7 +207,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
             errorTextId="calendar.mobileViews.loadFailed"
             onRetry={retry}
           >
-            {() => viewBody}
+            {() => <div style={calendarViewBodyStyle(desktopDay || desktopWeek)}>{viewBody}</div>}
           </AsyncResourceView>
         )}
         <div data-testid="calendar-views-footer" style={calendarViewsFooterStyle(phone)}>

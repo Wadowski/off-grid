@@ -285,6 +285,38 @@ const renderMonthPage = () => {
   );
 };
 
+describe("CalendarViewsPage view motion", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    window.localStorage.clear();
+    delete document.documentElement.dataset.routeMotion;
+  });
+
+  it("slides the body forward from the next arrow and backward from the previous arrow", () => {
+    stubApi();
+    renderPage("/calendar/week?date=2025-10-23", "week");
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(document.documentElement.dataset.routeMotion).toBe("date-next");
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    expect(document.documentElement.dataset.routeMotion).toBe("date-previous");
+    expect(screen.getByText("Oct 13 - 19")).toBeInTheDocument();
+  });
+
+  it("marks a view switch as a view-body fade and keeps the date", () => {
+    stubApi();
+    renderPage("/calendar/agenda?date=2025-10-23", "agenda");
+
+    fireEvent.click(screen.getByRole("button", { name: "Month" }));
+
+    expect(document.documentElement.dataset.routeMotion).toBe("view-fade");
+    expect(screen.getByTestId("location")).toHaveTextContent("/calendar/month?date=2025-10-23");
+  });
+});
+
 describe("CalendarViewsPage month view", () => {
   afterEach(() => {
     cleanup();
