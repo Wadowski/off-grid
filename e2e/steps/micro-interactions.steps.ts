@@ -69,7 +69,10 @@ const openCreateFamily = async (page: Page): Promise<void> => {
 const createButtonOf = (page: Page): Locator => page.getByTestId(CREATE_BUTTON_TEST_ID);
 
 const sizeOf = (locator: Locator): Promise<{ width: number; height: number }> =>
-  locator.evaluate((element) => ({ width: element.offsetWidth, height: element.offsetHeight }));
+  locator.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return { width: box.width, height: box.height };
+  });
 
 const statusTextOf = (page: Page): Locator => page.getByTestId(LIVE_STATUS_TEST_ID);
 
@@ -141,10 +144,12 @@ When("Anna hovers the create family button", async ({ page }) => {
 });
 
 Then("the create family button changes its colour with a short transition", async ({ page }) => {
-  expect(await transitionSecondsOf(createButtonOf(page), "background-color")).toBeCloseTo(
-    INSTANT_SECONDS,
-    3,
-  );
+  const overlay = await createButtonOf(page).evaluate((element) => {
+    const style = getComputedStyle(element, "::before");
+    return { opacity: style.opacity, seconds: parseFloat(style.transitionDuration) };
+  });
+  expect(overlay.opacity).toBe("1");
+  expect(overlay.seconds).toBeCloseTo(INSTANT_SECONDS, 3);
 });
 
 When("Anna opens the calendar filter picker", async ({ page }) => {
