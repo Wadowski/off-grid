@@ -9,7 +9,7 @@ Feature: Loading skeletons for notifications
   takes the place of the notices without moving the layout, and no loading text
   is shown. When the inbox fails to load, the error and its retry stay as they are.
 
-  @wip @screen:notifications-page-loading
+  @screen:notifications-page-loading
   Scenario: A slow notifications page shows row skeletons, then the notices
     Given Anna is signed in
     And Anna belongs to a family of her own
@@ -20,7 +20,6 @@ Feature: Loading skeletons for notifications
     When the notifications inbox finishes loading
     Then the notifications page on a desktop lists her 3 notices
 
-  @wip
   Scenario: The notification row skeleton has the same height as a notice card
     Given Anna is signed in
     And Anna belongs to a family of her own
@@ -31,7 +30,7 @@ Feature: Loading skeletons for notifications
     When the notifications inbox finishes loading
     Then the first notice card is as tall as the recorded notification row skeleton
 
-  @wip @screen:notifications-popover-loading
+  @screen:notifications-popover-loading
   Scenario: A slow notifications popover shows row skeletons, then the notices
     Given Anna is signed in
     And Anna belongs to a family of her own
@@ -42,7 +41,7 @@ Feature: Loading skeletons for notifications
     When the notifications inbox finishes loading
     Then the notifications popover lists her 3 latest notices
 
-  @wip @screen:notifications-modal-loading
+  @screen:notifications-modal-loading
   Scenario: A slow notifications modal shows row skeletons, then the notices
     Given Anna is signed in
     And Anna belongs to a family of her own
@@ -53,7 +52,6 @@ Feature: Loading skeletons for notifications
     When the notifications inbox finishes loading
     Then the notifications modal lists her 3 latest notices
 
-  @wip
   Scenario: No loading text is shown on the notification surfaces while the inbox loads
     Given Anna is signed in
     And Anna belongs to a family of her own
@@ -62,7 +60,6 @@ Feature: Loading skeletons for notifications
     When Anna opens the notifications page on a desktop screen while the inbox loads
     Then I do not see any loading text on the notification surfaces
 
-  @wip
   Scenario: A failed inbox shows the error and a retry that shows the skeleton again
     Given Anna is signed in
     And Anna belongs to a family of her own
@@ -75,7 +72,6 @@ Feature: Loading skeletons for notifications
     When the notifications inbox finishes loading
     Then the notifications page on a desktop lists her 3 notices
 
-  @wip
   Scenario: An empty inbox shows the caught-up message after loading
     Given Anna is signed in
     And Anna belongs to a family of her own
