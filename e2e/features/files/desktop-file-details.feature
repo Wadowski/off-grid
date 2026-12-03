@@ -6,10 +6,13 @@ Feature: File details panel on the desktop Files page
 
   On a desktop screen selecting a file row opens a details panel beside the
   table. The panel shows the name, type, size, modified and created dates and
-  the location of the file. While the panel is open it takes the place of the
-  drive switcher on the right, and the table keeps all its columns. Selecting
-  another file replaces the details, and closing the panel clears the selection
-  and brings the drive switcher back.
+  the location of the file. The panel has three tabs in this order: Details,
+  Links and Activity. Details shows the file properties and its versions, Links
+  shows the links to the file and Activity lists its versions, newest first.
+  While the panel is open it takes the place of the drive switcher on the right,
+  and the table keeps all its columns. Selecting another file replaces the
+  details but keeps the tab that is selected, and closing the panel clears the
+  selection and brings the drive switcher back.
 
   @screen:files-desktop-file-details
   Scenario: Selecting a file shows its details
@@ -71,7 +74,47 @@ Feature: File details panel on the desktop Files page
     And Anna opens the folder "Photos" from the table
     Then the file details panel is not shown
 
-  Scenario: The panel shows the versions and no link sections
+  Scenario: The panel shows the Details, Links and Activity tabs in that order
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal-drive file "Insurance policy.txt"
+    When Anna opens the files page on a desktop screen
+    And Anna selects the table row "Insurance policy.txt"
+    Then the file details panel shows the tabs "Details", "Links" and "Activity" in that order
+
+  @screen:files-desktop-file-activity
+  Scenario: The Activity tab lists the versions, newest first, with who saved each
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna is a member of the family "Kowalski" with a family drive
+    And Ben becomes a member of the family "Kowalski"
+    And Ben has uploaded the file "Holiday plan.pdf" to the family drive of "Kowalski"
+    And Ben has saved a new version of "Holiday plan.pdf" in the family drive of "Kowalski"
+    When Anna opens the family drive "Kowalski" on a desktop screen
+    And Anna selects the table row "Holiday plan.pdf"
+    And Anna opens the Activity tab
+    Then the Activity list reads "Ben saved version 2" then "Ben added the file"
+
+  @screen:files-desktop-file-links
+  Scenario: The Links tab shows that there are no links yet
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal-drive file "Insurance policy.txt"
+    When Anna opens the files page on a desktop screen
+    And Anna selects the table row "Insurance policy.txt"
+    And Anna opens the Links tab
+    Then the Links tab shows the empty message "No links yet."
+    And the Links tab shows no count
+
+  Scenario: Selecting another file keeps the current tab
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal-drive file "Alpha.txt"
+    And Anna has a personal-drive file "Zulu.txt"
+    When Anna opens the files page on a desktop screen
+    And Anna selects the table row "Alpha.txt"
+    And Anna opens the Links tab
+    And Anna selects the table row "Zulu.txt"
+    Then the file details panel shows the name "Zulu.txt"
+    And the Links tab is selected
+
+  Scenario: The Details tab shows the versions and no link sections
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Insurance policy.txt"
     When Anna opens the files page on a desktop screen

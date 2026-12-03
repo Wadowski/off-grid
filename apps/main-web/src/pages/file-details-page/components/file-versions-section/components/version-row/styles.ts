@@ -16,10 +16,9 @@ const versionRowBaseStyle: CSSProperties = {
 
 export const versionRowStyles: Record<VersionsSectionVariant, CSSProperties> = {
   panel: {
-    display: "grid",
-    gap: tokens.space[1],
+    ...versionRowBaseStyle,
+    flexWrap: "nowrap",
     padding: `${tokens.space[2]} 0`,
-    minWidth: 0,
   },
   screen: {
     ...versionRowBaseStyle,

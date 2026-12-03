@@ -874,6 +874,7 @@ export const en = {
       tabs: {
         label: "File sections",
         details: "Details",
+        links: "Links",
         activity: "Activity",
       },
       access: {
@@ -886,6 +887,9 @@ export const en = {
         familyDrive_other: "{{name}}, {{count}} members",
         failed: "The list of people could not be loaded.",
         unnamed: "Family member",
+      },
+      links: {
+        empty: "No links yet.",
       },
       activity: {
         added: "{{name}} added the file",

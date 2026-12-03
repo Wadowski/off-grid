@@ -3,10 +3,15 @@
 
 import { SegmentedControl, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { tabCountStyle, tabLabelStyle } from "./styles.js";
+import { TabLabel } from "./components/tab-label/tab-label.js";
 import type { FileDetailsTab, FileDetailsTabsProps } from "./types.js";
 
-export const FileDetailsTabs = ({ value, activityCount, onChange }: FileDetailsTabsProps) => {
+export const FileDetailsTabs = ({
+  value,
+  linkCount,
+  activityCount,
+  onChange,
+}: FileDetailsTabsProps) => {
   const { t } = useTranslation();
 
   return (
@@ -20,20 +25,23 @@ export const FileDetailsTabs = ({ value, activityCount, onChange }: FileDetailsT
           label: <Text variant="action" element="span" textId="files.details.tabs.details" />,
         },
         {
+          value: "links",
+          label: (
+            <TabLabel
+              textId="files.details.tabs.links"
+              count={linkCount}
+              countTestId="file-details-links-count"
+            />
+          ),
+        },
+        {
           value: "activity",
           label: (
-            <span style={tabLabelStyle}>
-              <Text variant="action" element="span" textId="files.details.tabs.activity" />
-              {activityCount === null ? null : (
-                <Text
-                  variant="caption"
-                  element="span"
-                  value={String(activityCount)}
-                  style={tabCountStyle}
-                  data-testid="file-details-activity-count"
-                />
-              )}
-            </span>
+            <TabLabel
+              textId="files.details.tabs.activity"
+              count={activityCount}
+              countTestId="file-details-activity-count"
+            />
           ),
         },
       ]}
