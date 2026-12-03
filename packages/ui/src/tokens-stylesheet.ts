@@ -78,6 +78,13 @@ export const tokensStylesheet = [
   @keyframes og-route-slide-in-from-left { from { opacity: 0; transform: translateX(-2rem); } }
   @keyframes og-route-slide-out-to-left { to { opacity: 0; transform: translateX(-2rem); } }
   @keyframes og-route-slide-out-to-right { to { opacity: 0; transform: translateX(2rem); } }
+  html[data-route-motion="view-fade"]::view-transition-old(og-view) { animation: og-route-fade-out var(--og-motion-duration-base) var(--og-motion-ease-standard) both; }
+  html[data-route-motion="view-fade"]::view-transition-new(og-view) { animation: og-route-fade-in var(--og-motion-duration-base) var(--og-motion-ease-standard) both; }
+  html[data-route-motion="date-next"]::view-transition-old(og-view) { animation: og-route-slide-out-to-left var(--og-motion-duration-base) var(--og-motion-ease-exit) both; }
+  html[data-route-motion="date-next"]::view-transition-new(og-view) { animation: og-route-slide-in-from-right var(--og-motion-duration-base) var(--og-motion-ease-enter) both; }
+  html[data-route-motion="date-previous"]::view-transition-old(og-view) { animation: og-route-slide-out-to-right var(--og-motion-duration-base) var(--og-motion-ease-exit) both; }
+  html[data-route-motion="date-previous"]::view-transition-new(og-view) { animation: og-route-slide-in-from-left var(--og-motion-duration-base) var(--og-motion-ease-enter) both; }
+  ::view-transition-group(og-view) { animation: none; }
 }`,
   `h1[tabindex="-1"]:focus:not(:focus-visible), main[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }`,
   `.og-dialog-sheet-handle { display: none; }`,

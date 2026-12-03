@@ -198,6 +198,19 @@ describe("tokens", () => {
     );
   });
 
+  it("animates only the named view body on view switches and date steps", () => {
+    expect(tokensStylesheet).toContain(
+      'html[data-route-motion="view-fade"]::view-transition-new(og-view) { animation: og-route-fade-in var(--og-motion-duration-base) var(--og-motion-ease-standard) both; }',
+    );
+    expect(tokensStylesheet).toContain(
+      'html[data-route-motion="date-next"]::view-transition-old(og-view) { animation: og-route-slide-out-to-left var(--og-motion-duration-base) var(--og-motion-ease-exit) both; }',
+    );
+    expect(tokensStylesheet).toContain(
+      'html[data-route-motion="date-previous"]::view-transition-new(og-view) { animation: og-route-slide-in-from-left var(--og-motion-duration-base) var(--og-motion-ease-enter) both; }',
+    );
+    expect(tokensStylesheet).toContain("::view-transition-group(og-view) { animation: none; }");
+  });
+
   it("caps view transition animations under reduced motion inside the reduced-motion block", () => {
     const reducedMotionBlock = tokensStylesheet.slice(
       tokensStylesheet.indexOf("@media (prefers-reduced-motion: reduce)"),
