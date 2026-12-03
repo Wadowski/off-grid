@@ -28,4 +28,32 @@ describe("MobileTabBar", () => {
       "/settings",
     );
   });
+
+  it.each([
+    ["/apps", "0"],
+    ["/", "1"],
+    ["/settings", "2"],
+  ])("places the tab indicator on the tab for %s", (path, position) => {
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <MobileTabBar />
+      </MemoryRouter>,
+    );
+
+    const indicator = screen.getByTestId("mobile-tab-bar-indicator");
+    expect(indicator).toHaveAttribute("aria-hidden", "true");
+    expect(indicator).toHaveAttribute("data-active", "true");
+    expect(indicator.style.getPropertyValue("--og-nav-index")).toBe(position);
+    expect(indicator.style.getPropertyValue("--og-nav-count")).toBe("3");
+  });
+
+  it("hides the tab indicator on a route that no tab marks", () => {
+    render(
+      <MemoryRouter initialEntries={["/calendar/agenda"]}>
+        <MobileTabBar />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId("mobile-tab-bar-indicator")).toHaveAttribute("data-active", "false");
+  });
 });
