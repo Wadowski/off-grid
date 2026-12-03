@@ -2,6 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { cssVar } from "./css-var.js";
+import type {
+  EntityLinkTone,
+  EntityLinkType,
+  EntityLinkTypeTextId,
+  EntityLinkVariant,
+} from "./entity-link-row/types.js";
+import type { EntityLinkGroupTextId } from "./entity-link-list/types.js";
 import type { FileKind } from "./files/types.js";
 import type {
   FileTableColumn,
@@ -132,3 +139,42 @@ export const FLOATING_PANEL_Z_INDEX = 20;
 export const PROGRESS_BAR_HEIGHT = "0.375rem";
 
 export const TOAST_Z_INDEX = 60;
+
+export const ENTITY_LINK_ROW_HEIGHT_BY_VARIANT: Readonly<Record<EntityLinkVariant, string>> = {
+  compact: "3rem",
+  full: "3.5rem",
+};
+
+export const ENTITY_LINK_TILE_SIZE_BY_VARIANT: Readonly<
+  Record<EntityLinkVariant, { readonly tile: string; readonly glyph: string }>
+> = {
+  compact: { tile: "2rem", glyph: "1.25rem" },
+  full: { tile: "2.5rem", glyph: "1.5rem" },
+};
+
+export const ENTITY_LINK_TONE_COLORS: Readonly<
+  Record<EntityLinkTone, { readonly background: string; readonly color: string }>
+> = {
+  event: { background: cssVar("color-accent-soft"), color: cssVar("color-accent") },
+  folder: { background: cssVar("color-file-folder-soft"), color: cssVar("color-file-folder") },
+  file: { background: cssVar("color-file-generic-soft"), color: cssVar("color-file-generic") },
+};
+
+export const ENTITY_LINK_TONE_ICONS: Readonly<Record<EntityLinkTone, string>> = {
+  event: "event",
+  folder: "folder",
+  file: "draft",
+};
+
+export const ENTITY_LINK_TYPE_TEXT_IDS: Readonly<Record<EntityLinkTone, EntityLinkTypeTextId>> = {
+  event: "entityLinks.type.calendar-event",
+  folder: "entityLinks.type.folder",
+  file: "entityLinks.type.file",
+};
+
+export const ENTITY_LINK_GROUP_TEXT_IDS: Readonly<Record<EntityLinkType, EntityLinkGroupTextId>> = {
+  "calendar-event": "entityLinks.group.calendar-event",
+  file: "entityLinks.group.file",
+};
+
+export const ENTITY_LINK_GROUP_ORDER: readonly EntityLinkType[] = ["calendar-event", "file"];

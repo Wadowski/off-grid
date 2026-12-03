@@ -638,6 +638,20 @@ export const en = {
     failed: "Something went wrong. Try again.",
     retry: "Try again",
   },
+  entityLinks: {
+    group: {
+      "calendar-event_one": "Event",
+      "calendar-event_other": "Events",
+      file_one: "File",
+      file_other: "Files",
+    },
+    type: {
+      "calendar-event": "Event",
+      file: "File",
+      folder: "Folder",
+    },
+    rowLabel: "{{title}}, {{type}}",
+  },
   files: {
     kind: {
       folder: "Folder",
