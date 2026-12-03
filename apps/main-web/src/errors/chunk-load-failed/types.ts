@@ -2,5 +2,5 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 export type ChunkLoadFailedProps = {
-  readonly resetErrorBoundary: () => void;
+  readonly onRetry: () => void;
 };
