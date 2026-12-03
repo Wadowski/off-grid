@@ -87,7 +87,7 @@ describe("First family page", () => {
 
     expect(await screen.findByTestId("family-space-row")).toHaveTextContent("Lakeside");
     expect(window.location.pathname).toBe("/");
-    expect(fetchMock).toHaveBeenCalledTimes(9);
+    expect(fetchMock).toHaveBeenCalledTimes(13);
     const postCall = fetchMock.mock.calls.find(
       ([input, init]) => init?.method === "POST" && String(input).endsWith("/api/families"),
     );
@@ -110,7 +110,7 @@ describe("First family page", () => {
     submitForm();
 
     expect(await screen.findByText("Enter a family name.")).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(7);
   });
 
   it("shows a failure message and keeps the name when the family cannot be created", async () => {

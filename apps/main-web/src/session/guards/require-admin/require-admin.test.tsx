@@ -50,11 +50,12 @@ describe("RequireAdmin", () => {
     expect(screen.queryByText("Admin screen")).not.toBeInTheDocument();
   });
 
-  it("shows the loading view while the session loads", () => {
+  it("shows the content skeleton while the session loads", () => {
     vi.mocked(useSession).mockReturnValue({ status: "loading" } as ReturnType<typeof useSession>);
 
     renderGuardedAt("/admin");
 
+    expect(screen.getByTestId("shell-content-skeleton")).toBeInTheDocument();
     expect(screen.queryByText("Admin screen")).not.toBeInTheDocument();
     expect(screen.queryByText("Settings screen")).not.toBeInTheDocument();
   });

@@ -53,6 +53,7 @@ export const signInThroughUi = async (page: Page, account: WebAccount): Promise<
   await page.getByTestId("sign-in-email").fill(account.email);
   await page.getByTestId("sign-in-password").fill(account.password);
   await page.getByTestId("sign-in-submit").click();
+  await expect(page.getByTestId("shell-content-skeleton")).toHaveCount(0);
   await expect(
     sidebarAccountLink(page).or(page.getByRole("heading", { name: "Create a Family Space" })),
   ).toBeVisible();

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { SessionLoading } from "../../components/session-loading/session-loading.js";
+import { SessionPending } from "../../components/session-pending/session-pending.js";
 import { useSession } from "../../use-session.js";
 
 export const RequireSignedIn = () => {
@@ -10,7 +10,7 @@ export const RequireSignedIn = () => {
   const location = useLocation();
 
   if (session.status === "loading") {
-    return <SessionLoading />;
+    return <SessionPending />;
   }
   if (session.status === "signedOut") {
     if (session.freshServer) {

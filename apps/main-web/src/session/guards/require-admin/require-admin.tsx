@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Navigate, Outlet } from "react-router-dom";
-import { SessionLoading } from "../../components/session-loading/session-loading.js";
+import { ShellContentSkeleton } from "../../../layouts/app-shell/components/shell-content-skeleton/shell-content-skeleton.js";
 import { useSession } from "../../use-session.js";
 
 export const RequireAdmin = () => {
   const session = useSession();
 
   if (session.status === "loading") {
-    return <SessionLoading />;
+    return <ShellContentSkeleton />;
   }
   if (session.status !== "signedIn") {
     return null;

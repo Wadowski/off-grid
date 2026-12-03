@@ -9,3 +9,5 @@ export type PageColumnMeasurement = {
   readonly rightGap: number;
   readonly scrollsSideways: boolean;
 };
+
+export type HeldRequests = { releases: Array<() => void>; released: boolean };

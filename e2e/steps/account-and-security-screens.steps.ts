@@ -59,6 +59,8 @@ const createFirstFamilyIfAsked = async (page: Page): Promise<void> => {
   const accountLink = sidebarAccountLink(page);
   const firstFamilyHeading = page.getByRole("heading", { name: "Create a Family Space" });
   await expect(accountLink.or(firstFamilyHeading)).toBeVisible();
+  await expect(page.getByTestId("shell-content-skeleton")).toHaveCount(0);
+  await expect(accountLink.or(firstFamilyHeading)).toBeVisible();
   if (await accountLink.isVisible()) {
     return;
   }

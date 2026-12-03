@@ -405,7 +405,6 @@ export const en = {
     retry: "Try again",
   },
   session: {
-    loading: "Loading…",
     signedOut: "You were signed out",
   },
   authLayout: {
