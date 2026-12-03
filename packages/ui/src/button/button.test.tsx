@@ -145,10 +145,10 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: /Saved/ })).not.toHaveAttribute("aria-busy");
   });
 
-  it("renders no status region while idle so idle buttons add no live region", () => {
+  it("keeps an empty status region mounted while idle so it exists before the state changes", () => {
     render(<Button>Save</Button>);
 
-    expect(screen.queryByTestId("button-live-status")).not.toBeInTheDocument();
+    expect(screen.getByTestId("button-live-status")).toBeEmptyDOMElement();
   });
 
   it("announces the saving state through the status region while loading", () => {

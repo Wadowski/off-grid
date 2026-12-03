@@ -16,13 +16,11 @@ export const ButtonStatus = ({ state }: ButtonStatusProps) => (
         <MaterialIcon name="check" size="18px" color="currentColor" />
       </span>
     )}
-    {state !== "idle" && (
-      <VisuallyHidden>
-        <span role="status" aria-live="polite" data-testid="button-live-status">
-          {state === "loading" && <Text variant="label" element="span" textId="button.saving" />}
-          {state === "saved" && <Text variant="label" element="span" textId="button.saved" />}
-        </span>
-      </VisuallyHidden>
-    )}
+    <VisuallyHidden>
+      <span role="status" aria-live="polite" data-testid="button-live-status">
+        {state === "loading" && <Text variant="label" element="span" textId="button.saving" />}
+        {state === "saved" && <Text variant="label" element="span" textId="button.saved" />}
+      </span>
+    </VisuallyHidden>
   </>
 );
