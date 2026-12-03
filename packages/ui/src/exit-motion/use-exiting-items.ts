@@ -3,7 +3,7 @@
 
 import { useCallback, useState } from "react";
 import { mergeExitingItems } from "./merge-exiting-items.js";
-import type { ExitingItem, IdentifiedItem } from "./types.js";
+import type { IdentifiedItem } from "./types.js";
 
 export const useExitingItems = <Item extends IdentifiedItem>(items: readonly Item[]) => {
   const [tracked, setTracked] = useState(() => ({
