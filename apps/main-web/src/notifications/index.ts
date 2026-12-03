@@ -15,5 +15,6 @@ export { sliceFirstPage } from "./slice-first-page.js";
 export { NotificationsEmptyState } from "./notifications-empty-state/notifications-empty-state.js";
 export { NotificationsErrorState } from "./notifications-error-state/notifications-error-state.js";
 export { NotificationsListSkeleton } from "./notifications-list-skeleton/notifications-list-skeleton.js";
+export { isInboxLoading } from "./is-inbox-loading.js";
 export { useOpenNotice } from "./use-open-notice.js";
 export type { NotificationItem, NotificationsInbox } from "./inbox-store/types.js";
