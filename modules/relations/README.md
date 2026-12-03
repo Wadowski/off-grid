@@ -13,6 +13,7 @@ Owned tables (schema `relations`):
 - `cross_entity_link`: links by id and ends, owned by a family or a user (`family-or-user`).
 - `linkable_entity`: projection of calendar events, with the title and a removal tombstone (`family-or-user`, read-only for the module's routes).
 - `linkable_entity_guest`: projection of guest invitations (`user`, the guest's id).
+- `linkable_file`: projection of files and folders, with the name, parent, folder flag, trash marker and a removal tombstone (`family-or-user`, read-only for the module's routes).
 - `family_member`: projection of family membership (`family`).
 
 Consumed events (subscribers run as `relations`, `onFailure: halt`):
@@ -20,8 +21,10 @@ Consumed events (subscribers run as `relations`, `onFailure: halt`):
 - `calendar-event-created-v1`, `calendar-event-updated-v1`, `calendar-event-removed-v1`: maintain `linkable_entity`. A removal also deletes the event's guest rows and links.
 - `calendar-event-guest-invited-v1`: records a guest row under the host's user context.
 - `family-member-added-v1`, `family-member-removed-v1`: maintain `family_member`.
+- `file-created-v1`, `file-updated-v1`: upsert `linkable_file` with the name, parent, folder flag and owner. A trash sets `deletedAt` and a restore clears it through `file-updated-v1`.
+- `file-removed-v1`: keeps the `linkable_file` row as a tombstone dated at the event's `occurredAt`, and deletes the owner's links of that file. A removal for a file with no row writes nothing.
 
-Privacy: event titles are copied into `relations.linkable_entity`. They are never logged. No outbound calls.
+Privacy: event titles are copied into `relations.linkable_entity`, and file and folder names into `relations.linkable_file`. They are never logged. A tombstone keeps its last name until a later retention decision. No outbound calls.
 
 Imports: none from other modules. Other modules read links only through the HTTP API.
 
