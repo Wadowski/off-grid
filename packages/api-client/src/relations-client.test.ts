@@ -52,6 +52,38 @@ describe("createRelationsClient", () => {
     });
   });
 
+  it("lists the links of a file with the typed file end of the other end", async () => {
+    const { links, transport } = relationsWith(
+      jsonResponse({
+        links: [
+          {
+            id: LINK_ID,
+            sourceType: "file",
+            sourceId: EVENT_ID,
+            targetType: "file",
+            targetId: OTHER_ID,
+            createdAt: "2026-11-20T10:00:00.000Z",
+            title: "Invoice.pdf",
+            end: { type: "file", id: OTHER_ID, title: "Invoice.pdf", isFolder: false },
+          },
+        ],
+      }),
+    );
+
+    const listed = await links.listCrossEntityLinks("file", EVENT_ID, FAMILY_ID);
+
+    expect(listed.map((link) => link.title)).toEqual(["Invoice.pdf"]);
+    expect(listed[0]?.end).toEqual({
+      type: "file",
+      id: OTHER_ID,
+      title: "Invoice.pdf",
+      isFolder: false,
+    });
+    expect(transport.mock.calls[0]?.[0]).toBe(
+      `${BASE_URL}/links?entityType=file&entityId=${EVENT_ID}`,
+    );
+  });
+
   it("creates a link between two events", async () => {
     const { links, transport } = relationsWith(
       jsonResponse(
