@@ -71,7 +71,6 @@ Feature: File details panel on the desktop Files page
     And Anna opens the folder "Photos" from the table
     Then the file details panel is not shown
 
-  @wip
   Scenario: The panel shows the Details, Links and Activity tabs in that order
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Insurance policy.txt"
@@ -79,7 +78,6 @@ Feature: File details panel on the desktop Files page
     And Anna selects the table row "Insurance policy.txt"
     Then the file details panel shows the tabs "Details", "Links" and "Activity" in that order
 
-  @wip
   @screen:files-desktop-file-activity
   Scenario: The Activity tab lists the versions, newest first, with who saved each
     Given I am signed in as "Anna Kowalska", a regular member
@@ -92,7 +90,6 @@ Feature: File details panel on the desktop Files page
     And Anna opens the Activity tab
     Then the Activity list reads "Ben saved version 2" then "Ben added the file"
 
-  @wip
   @screen:files-desktop-file-links
   Scenario: The Links tab shows that there are no links yet
     Given I am signed in as "Anna Kowalska", a regular member
@@ -103,7 +100,6 @@ Feature: File details panel on the desktop Files page
     Then the file details panel shows "No links yet."
     And the Links tab shows no count
 
-  @wip
   Scenario: Selecting another file keeps the current tab
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Alpha.txt"
@@ -115,7 +111,6 @@ Feature: File details panel on the desktop Files page
     Then the file details panel shows the name "Zulu.txt"
     And the Links tab is selected
 
-  @wip
   Scenario: The Details tab shows the versions and no link sections
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Insurance policy.txt"
