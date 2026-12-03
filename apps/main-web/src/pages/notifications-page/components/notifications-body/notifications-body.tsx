@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { AsyncResourceView } from "../../../../async-resource/async-resource-view/async-resource-view.js";
-import { toAsyncResource } from "../../../../async-resource/to-async-resource.js";
 import {
-  isInboxLoading,
   NotificationsEmptyState,
   NotificationsErrorState,
   NotificationsListSkeleton,
+  toInboxResource,
 } from "../../../../notifications/index.js";
 import { NotificationsDayGroup } from "../notifications-day-group/notifications-day-group.js";
 import { NotificationsListFooter } from "../notifications-list-footer/notifications-list-footer.js";
@@ -20,7 +19,7 @@ export const NotificationsBody = ({ layout, inbox, groups, onOpen }: Notificatio
   }
   return (
     <AsyncResourceView
-      resource={toAsyncResource(isInboxLoading(inbox) ? "loading" : "ready", inbox.items)}
+      resource={toInboxResource(inbox)}
       skeleton={<NotificationsListSkeleton layout="page" />}
       isEmpty={(items) => items.length === 0}
       empty={<NotificationsEmptyState />}

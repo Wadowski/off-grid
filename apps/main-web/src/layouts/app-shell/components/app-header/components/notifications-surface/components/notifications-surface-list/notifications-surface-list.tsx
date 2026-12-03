@@ -3,14 +3,13 @@
 
 import { Text } from "@offgrid/ui";
 import { AsyncResourceView } from "../../../../../../../../async-resource/async-resource-view/async-resource-view.js";
-import { toAsyncResource } from "../../../../../../../../async-resource/to-async-resource.js";
 import {
-  isInboxLoading,
   NotificationCard,
   NotificationsEmptyState,
   NotificationsErrorState,
   NotificationsListSkeleton,
   sliceFirstPage,
+  toInboxResource,
 } from "../../../../../../../../notifications/index.js";
 import { notificationsSurfaceCardRowStyle, notificationsSurfaceListStyle } from "../../styles.js";
 import type { NotificationsSurfaceListProps } from "./types.js";
@@ -25,7 +24,7 @@ export const NotificationsSurfaceList = ({
   }
   return (
     <AsyncResourceView
-      resource={toAsyncResource(isInboxLoading(inbox) ? "loading" : "ready", inbox.items)}
+      resource={toInboxResource(inbox)}
       skeleton={<NotificationsListSkeleton layout="sheet" />}
       isEmpty={(items) => items.length === 0}
       empty={<NotificationsEmptyState layout="sheet" />}
