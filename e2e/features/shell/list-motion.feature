@@ -16,16 +16,17 @@ Feature: Animated list items
   @wip
   Scenario: Trashing a file animates its row out and the list updates at once
     Given I am signed in as "Anna Kowalska", a regular member
-    And the family has a file called "Holiday plan.pdf" in the shared drive
+    And Anna has a file "Holiday plan.pdf" with the content "Summer plans" in her personal drive
     When Anna opens the files page on a desktop screen
-    And Anna moves "Holiday plan.pdf" to the trash
+    And Anna moves the file "Holiday plan.pdf" to the trash from the files page
     Then "Holiday plan.pdf" is no longer listed for assistive technology
     And the "Holiday plan.pdf" row animates out
 
   @wip @a11y
   Scenario: Trashing the focused file moves focus to the next file
     Given I am signed in as "Anna Kowalska", a regular member
-    And the family has files called "Holiday plan.pdf" and "Budget.xlsx" in the shared drive
+    And Anna has a file "Holiday plan.pdf" with the content "Summer plans" in her personal drive
+    And Anna has a file "Budget.xlsx" with the content "Costs" in her personal drive
     When Anna opens the files page on a desktop screen
     And Anna focuses "Holiday plan.pdf" and moves it to the trash
     Then the focus is on "Budget.xlsx"
@@ -33,7 +34,8 @@ Feature: Animated list items
   @wip @a11y
   Scenario: Trashing the last file moves focus to the previous file
     Given I am signed in as "Anna Kowalska", a regular member
-    And the family has files called "Holiday plan.pdf" and "Budget.xlsx" in the shared drive
+    And Anna has a file "Holiday plan.pdf" with the content "Summer plans" in her personal drive
+    And Anna has a file "Budget.xlsx" with the content "Costs" in her personal drive
     When Anna opens the files page on a desktop screen
     And Anna focuses "Budget.xlsx" and moves it to the trash
     Then the focus is on "Holiday plan.pdf"
@@ -41,8 +43,8 @@ Feature: Animated list items
   @wip
   Scenario: A newly uploaded file animates in
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna has the files page open on a desktop screen
-    When Anna uploads "School photo.jpg" to the shared drive
+    When Anna opens the files page on a desktop screen
+    And Anna uploads the file "School photo.jpg" to her personal drive
     Then the "School photo.jpg" row animates in
 
   @wip
@@ -97,12 +99,12 @@ Feature: Animated list items
     When Anna opens the devices settings on a desktop screen
     Then the loading skeleton fades out while the device list fades in
 
-  @wip @a11y
+  @a11y
   Scenario: With reduced motion on, a removed file is gone at once
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has turned on reduced motion
-    And the family has a file called "Holiday plan.pdf" in the shared drive
+    And Anna has a file "Holiday plan.pdf" with the content "Summer plans" in her personal drive
     When Anna opens the files page on a desktop screen
-    And Anna moves "Holiday plan.pdf" to the trash
-    Then "Holiday plan.pdf" is no longer listed
+    And Anna moves the file "Holiday plan.pdf" to the trash from the files page
+    Then "Holiday plan.pdf" is no longer listed for assistive technology
     And the "Holiday plan.pdf" row does not animate
