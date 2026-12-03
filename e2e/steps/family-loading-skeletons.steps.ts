@@ -47,7 +47,7 @@ const failFirstThenHold = async (page: Page, key: string, pattern: string): Prom
   });
 };
 
-Given("the family members load slowly", async ({ page }) => {
+Given("the family manager members load slowly", async ({ page }) => {
   await holdGetUntilReleased(page, MEMBERS_KEY, MEMBERS_ROUTE);
 });
 
