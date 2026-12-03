@@ -74,7 +74,11 @@ const sizeOf = (locator: Locator): Promise<{ width: number; height: number }> =>
     return { width: box.width, height: box.height };
   });
 
-const statusTextOf = (page: Page): Locator => page.getByTestId(LIVE_STATUS_TEST_ID);
+const statusTextOf = (page: Page): Locator =>
+  createButtonOf(page).getByTestId(LIVE_STATUS_TEST_ID);
+
+const familyNameShellOf = (page: Page): Locator =>
+  page.locator(".og-text-field-shell").filter({ has: page.getByLabel(FAMILY_NAME_FIELD_LABEL) });
 
 const calendarFilterTriggerOf = (page: Page): Locator =>
   page.getByTestId(`${CALENDAR_FILTER_TEST_ID}-trigger`);
@@ -126,7 +130,7 @@ When("Anna submits the create family form with an empty name", async ({ page }) 
 });
 
 Then("the family name field shakes once when the error appears", async ({ page }) => {
-  const shell = page.locator(".og-text-field-shell").first();
+  const shell = familyNameShellOf(page);
   await expect(shell).toHaveClass(/og-text-field-shake/);
   const shake = await shell.evaluate((element) => {
     const style = getComputedStyle(element);
@@ -143,13 +147,15 @@ When("Anna hovers the create family button", async ({ page }) => {
   await createButtonOf(page).hover();
 });
 
-Then("the create family button changes its colour with a short transition", async ({ page }) => {
-  const overlay = await createButtonOf(page).evaluate((element) => {
+const hoverOverlayOf = (page: Page): Promise<{ opacity: string; seconds: number }> =>
+  createButtonOf(page).evaluate((element) => {
     const style = getComputedStyle(element, "::before");
     return { opacity: style.opacity, seconds: parseFloat(style.transitionDuration) };
   });
-  expect(overlay.opacity).toBe("1");
-  expect(overlay.seconds).toBeCloseTo(INSTANT_SECONDS, 3);
+
+Then("the create family button changes its colour with a short transition", async ({ page }) => {
+  await expect.poll(async () => (await hoverOverlayOf(page)).opacity).toBe("1");
+  expect((await hoverOverlayOf(page)).seconds).toBeCloseTo(INSTANT_SECONDS, 3);
 });
 
 When("Anna opens the calendar filter picker", async ({ page }) => {
