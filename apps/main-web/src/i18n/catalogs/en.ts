@@ -963,7 +963,6 @@ export const en = {
       description: "Everything that needs your attention, newest first.",
       sortNewest: "Newest first",
       showing: "Showing {{shown}} of {{total}}",
-      loading: "Loading notifications…",
       back: "Back",
       caughtUp: "You're caught up",
     },
