@@ -90,6 +90,12 @@ Then(/^the "([^"]*)" row does not animate$/, async ({ page }, name: string) => {
 });
 
 Then(/^the focus is on "([^"]*)"$/, async ({ page }, name: string) => {
+  console.log(
+    "FOCUSLOG",
+    JSON.stringify(
+      await page.evaluate(() => (window as unknown as { focusLog?: string[] }).focusLog ?? []),
+    ),
+  );
   await expect.poll(() => focusedRowName(page)).toContain(name);
 });
 

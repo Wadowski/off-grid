@@ -61,6 +61,7 @@ export const FolderContents = ({
     onEntryRenamed(entry);
   };
   const trashed = (entry: FileListItem) => {
+    pendingTrash?.returnFocusTo?.focus();
     setPendingTrash(null);
     contents.removeItem(entry.id);
     showTrashed(entry);
