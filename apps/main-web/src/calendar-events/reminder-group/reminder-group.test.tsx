@@ -57,7 +57,7 @@ describe("ReminderGroup", () => {
     expect(unitOf(0)).toHaveValue("minute");
     expect(onChange).toHaveBeenLastCalledWith([15], true);
     expect(amountOf(0)).toHaveFocus();
-    expect(screen.getByRole("status")).toHaveTextContent("Reminder added");
+    expect(screen.getByTestId("reminder-announcement")).toHaveTextContent("Reminder added");
   });
 
   it("converts a changed number and unit to minutes", () => {
@@ -77,7 +77,7 @@ describe("ReminderGroup", () => {
     expect(onChange).toHaveBeenLastCalledWith([], true);
     expect(screen.queryByTestId("reminder-row-0")).not.toBeInTheDocument();
     expect(addButton()).toHaveFocus();
-    expect(screen.getByRole("status")).toHaveTextContent("Reminder removed");
+    expect(screen.getByTestId("reminder-announcement")).toHaveTextContent("Reminder removed");
   });
 
   it("moves focus to the next row's number field after removing a row in the middle", () => {

@@ -117,6 +117,6 @@ describe("SignInForm", () => {
 
     fireEvent(passwordInput, keyDown);
 
-    expect(screen.getByRole("status")).toHaveTextContent("Caps Lock is on.");
+    expect(screen.getByTestId("caps-lock-status")).toHaveTextContent("Caps Lock is on.");
   });
 });

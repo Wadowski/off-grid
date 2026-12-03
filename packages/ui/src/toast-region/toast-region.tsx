@@ -23,10 +23,15 @@ export const ToastRegion = ({ placement, toasts, onDismiss, onExited }: ToastReg
       style={toastRegionStyle(placement)}
       data-testid="toast-region"
     >
-      <div role="status" aria-live="polite" style={toastStackStyle}>
+      <div
+        role="status"
+        aria-live="polite"
+        style={toastStackStyle}
+        data-testid="toast-polite-region"
+      >
         {politeToasts.map(renderToast)}
       </div>
-      <div role="alert" style={toastStackStyle}>
+      <div role="alert" style={toastStackStyle} data-testid="toast-alert-region">
         {alertToasts.map(renderToast)}
       </div>
     </div>

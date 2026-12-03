@@ -87,7 +87,7 @@ export const FileVersionsSection = ({
           }}
         />
       )}
-      <div role="status" style={versionsAnnouncementStyle}>
+      <div role="status" style={versionsAnnouncementStyle} data-testid="versions-announcement">
         {completed === null || announcementTextId === null ? null : (
           <Text
             variant="caption"

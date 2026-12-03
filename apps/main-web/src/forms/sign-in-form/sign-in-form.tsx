@@ -99,7 +99,7 @@ export const SignInForm = () => {
         onKeyUp={updateCapsLock}
         footer={
           capsLockOn ? (
-            <div role="status" style={statusStyle}>
+            <div role="status" style={statusStyle} data-testid="caps-lock-status">
               <Text variant="status" textId="signIn.capsLock" />
             </div>
           ) : undefined

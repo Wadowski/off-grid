@@ -65,7 +65,9 @@ describe("FileActions", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Download" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Downloading Notes.txt");
+    expect(await screen.findByTestId("file-download-status")).toHaveTextContent(
+      "Downloading Notes.txt",
+    );
     expect(screen.getByRole("button", { name: "Download" })).toBeDisabled();
   });
 
