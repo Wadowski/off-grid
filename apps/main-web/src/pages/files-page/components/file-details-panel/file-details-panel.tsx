@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { FileActions } from "../../../../files/components/file-actions/file-actions.js";
 import { toFileDetailsValues } from "../../../../files/to-file-details-values.js";
 import { useFileDetails } from "../../../../files/use-file-details.js";
+import { useFileVersions } from "../../../../files/use-file-versions.js";
 import { useRefreshOnFilesChanged } from "../../../../files/use-refresh-on-files-changed.js";
 import { FileDetailsPanelBody } from "./components/file-details-panel-body/file-details-panel-body.js";
 import { FileDetailsPanelVersions } from "./components/file-details-panel-versions/file-details-panel-versions.js";
@@ -30,6 +31,7 @@ export const FileDetailsPanel = ({
   const details = useFileDetails(fileId, true);
   useRefreshOnFilesChanged(changeCount, details.refreshQuietly);
   const view = toFileDetailsPanelView(details);
+  const versions = useFileVersions(fileId, view.kind === "ready");
   const shownKind = useMinimumSkeletonTime(view.kind);
   const values = view.kind === "ready" ? toFileDetailsValues(view.file) : null;
   const summary = values === null ? null : { name: values.name, kind: values.kind };
@@ -59,6 +61,7 @@ export const FileDetailsPanel = ({
             versionsSection={
               <FileDetailsPanelVersions
                 file={view.file}
+                versions={versions}
                 onFileChanged={onFileChanged}
                 onDetailsChanged={details.refreshQuietly}
               />
