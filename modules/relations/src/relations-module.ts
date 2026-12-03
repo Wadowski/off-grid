@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { registerCalendarEventSubscribers } from "./events/calendar-events/register-calendar-event-subscribers.js";
-import { registerFileSubscribers } from "./events/files/register-file-subscribers.js";
 import { registerEventGuestSubscribers } from "./events/event-guests/register-event-guest-subscribers.js";
 import { registerFamilyMembershipSubscribers } from "./events/family-membership/register-family-membership-subscribers.js";
+import { registerFileSubscribers } from "./events/files/register-file-subscribers.js";
 import type { FastifyInstance } from "fastify";
 import { registerRelationsRoutes } from "./http/register-relations-routes.js";
 import type { RelationsRouteContext, RelationsSubscriberContext } from "./types.js";
