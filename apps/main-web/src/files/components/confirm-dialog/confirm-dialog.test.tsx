@@ -83,11 +83,13 @@ describe("ConfirmDialog", () => {
     expect(screen.getByTestId("purge-dialog")).not.toHaveAttribute("open");
   });
 
-  it("disables confirm and ignores cancel while pending", () => {
+  it("marks confirm busy, ignores confirm and ignores cancel while pending", () => {
     const props = renderDialog({ pending: true });
     const dialog = screen.getByTestId("purge-dialog");
 
-    expect(screen.getByTestId("purge-confirm")).toBeDisabled();
+    expect(screen.getByTestId("purge-confirm")).toHaveAttribute("aria-busy", "true");
+    fireEvent.click(screen.getByTestId("purge-confirm"));
+    expect(props.onConfirm).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId("purge-cancel"));
     fireEvent.click(dialog);
 

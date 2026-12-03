@@ -304,6 +304,24 @@ describe("tokens", () => {
     );
     expect(tokensStylesheet).toContain("@keyframes og-dialog-backdrop-in");
   });
+
+  it("drives button, checkbox, radio, field, chip and chevron motion from motion tokens and keyframes", () => {
+    const controlRules = tokensStylesheet
+      .split("\n")
+      .filter((line) =>
+        /og-(button|checkbox|radio|chip|segmented-option|select-chevron|multi-select|text-field-shake|tag)/.test(
+          line,
+        ),
+      );
+
+    expect(controlRules.length).toBeGreaterThan(0);
+    for (const rule of controlRules.filter((line) => /transition|animation/.test(line))) {
+      expect(rule).toMatch(/var\(--og-motion-/);
+    }
+    expect(tokensStylesheet).toContain("@keyframes og-shake");
+    expect(tokensStylesheet).toContain("@keyframes og-button-spin");
+    expect(tokensStylesheet.split("@media (prefers-reduced-motion: reduce)")).toHaveLength(2);
+  });
 });
 
 describe("page column size", () => {

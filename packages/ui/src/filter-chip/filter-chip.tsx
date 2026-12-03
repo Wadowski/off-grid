@@ -19,7 +19,7 @@ export const FilterChip = ({
 }: FilterChipProps) => (
   <button
     type="button"
-    className="og-focusable"
+    className="og-focusable og-chip"
     aria-pressed={selected}
     style={selected ? { ...filterChipBaseStyle, ...filterChipSelectedStyle } : filterChipBaseStyle}
     onClick={onToggle}

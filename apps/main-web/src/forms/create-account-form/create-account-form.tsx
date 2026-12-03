@@ -138,7 +138,7 @@ export const CreateAccountForm = ({ onCreated, onRegistrationClosed }: CreateAcc
         <Button
           type="submit"
           data-testid="create-account-submit"
-          disabled={status === "submitting"}
+          state={status === "submitting" ? "loading" : "idle"}
         >
           <Text
             variant="action"

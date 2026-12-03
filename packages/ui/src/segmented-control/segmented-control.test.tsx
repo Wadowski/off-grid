@@ -160,4 +160,20 @@ describe("SegmentedControl", () => {
 
     expect(results.violations).toEqual([]);
   }, 30_000);
+
+  it("gives each option the hover and press class", () => {
+    render(
+      <SegmentedControl
+        label="View"
+        options={[
+          { value: "day", label: "Day" },
+          { value: "week", label: "Week" },
+        ]}
+        value="day"
+        onChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Week" })).toHaveClass("og-segmented-option");
+  });
 });

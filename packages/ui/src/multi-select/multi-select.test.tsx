@@ -69,4 +69,14 @@ describe("MultiSelect", () => {
 
     expect(screen.queryByRole("group", { name: "Filter" })).not.toBeInTheDocument();
   });
+
+  it("rotates the chevron of the trigger while the group is open", () => {
+    renderSelect(new Set(["work"]));
+
+    const trigger = screen.getByRole("button", { name: "Filter: All" });
+    fireEvent.click(trigger);
+
+    expect(screen.getByTestId("filter-chevron")).toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
 });

@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "../button/button.js";
 import { Checkbox } from "../checkbox/checkbox.js";
+import { MaterialIcon } from "../material-icon/material-icon.js";
 import { Text } from "../text/text.js";
 import { multiSelectAdornmentStyle, multiSelectPanelStyle, multiSelectStyle } from "./styles.js";
 import type { MultiSelectProps } from "./types.js";
@@ -65,6 +66,9 @@ export const MultiSelect = ({
         onClick={() => setOpen((current) => !current)}
       >
         <Text variant="action" value={summary} />
+        <span className="og-multi-select-chevron" data-testid={`${testId}-chevron`}>
+          <MaterialIcon name="expand_more" size="1.25rem" color="currentColor" />
+        </span>
       </Button>
       {open && (
         <div
@@ -87,6 +91,7 @@ export const MultiSelect = ({
                   {option.label}
                 </>
               }
+              labelClassName="og-checkbox-label og-multi-select-option"
               checked={selected.has(option.value)}
               onChange={(event) => toggle(option.value, event.target.checked)}
               data-testid={`${testId}-${option.value}`}

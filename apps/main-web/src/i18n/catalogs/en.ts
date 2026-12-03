@@ -4,6 +4,10 @@
 export const en = {
   appName: "Offgrid",
   navLabel: "Main navigation",
+  button: {
+    saving: "Saving…",
+    saved: "Saved",
+  },
   toast: {
     regionLabel: "Notifications",
     dismiss: "Dismiss",

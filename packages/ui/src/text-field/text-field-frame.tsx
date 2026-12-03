@@ -8,6 +8,7 @@ const shellClassName = (invalid: boolean, hasLeading: boolean, hasTrailing: bool
   [
     "og-text-field-shell",
     invalid && "og-text-field-invalid",
+    invalid && "og-text-field-shake",
     hasLeading && "og-text-field-has-leading",
     hasTrailing && "og-text-field-has-trailing",
   ]

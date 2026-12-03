@@ -11,7 +11,9 @@ import { Button } from "./button.js";
 const i18n = i18next.createInstance();
 await i18n.init({
   lng: "en",
-  resources: { en: { translation: { "sort.descending": "Sort descending" } } },
+  resources: {
+    en: { translation: { "sort.descending": "Sort descending", "button.saving": "Saving…", "button.saved": "Saved" } },
+  },
 });
 
 const renderWithI18n = (element: ReactElement) =>
@@ -106,5 +108,46 @@ describe("Button", () => {
     );
 
     expect(screen.getByRole("button", { name: "Sort descending" })).toBeInTheDocument();
+  });
+
+  it("shows a spinner, marks itself busy and ignores clicks while loading", () => {
+    const onClick = vi.fn();
+    render(
+      <Button state="loading" onClick={onClick}>
+        Save
+      </Button>,
+    );
+
+    expect(screen.getByTestId("button-spinner")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Save/ })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: /Save/ })).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(screen.getByRole("button", { name: /Save/ }));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("keeps the label in the DOM while loading so the button keeps its size", () => {
+    render(<Button state="loading">Save</Button>);
+
+    expect(screen.getByText("Save")).toBeInTheDocument();
+  });
+
+  it("shows a check mark while saved and no spinner", () => {
+    renderWithI18n(<Button state="saved">Save</Button>);
+
+    expect(screen.getByTestId("button-saved-mark")).toBeInTheDocument();
+    expect(screen.queryByTestId("button-spinner")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Saved/ })).not.toHaveAttribute("aria-busy");
+  });
+
+  it("renders no status region while idle so idle buttons add no live region", () => {
+    render(<Button>Save</Button>);
+
+    expect(screen.queryByTestId("button-live-status")).not.toBeInTheDocument();
+  });
+
+  it("announces the saving state through the status region while loading", () => {
+    renderWithI18n(<Button state="loading">Save</Button>);
+
+    expect(screen.getByTestId("button-live-status")).toHaveTextContent("Saving…");
   });
 });

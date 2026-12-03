@@ -33,4 +33,17 @@ describe("Checkbox", () => {
 
     expect(screen.getByRole("checkbox")).toHaveClass("og-focusable");
   });
+
+  it("draws the box with the custom checkbox class and keeps the switch variant unchanged", () => {
+    render(<Checkbox label="Weekly digest" />);
+
+    expect(screen.getByRole("checkbox")).toHaveClass("og-checkbox");
+  });
+
+  it("does not draw a switch with the checkbox class", () => {
+    render(<Checkbox label="All day" variant="switch" />);
+
+    expect(screen.getByRole("switch")).toHaveClass("og-switch");
+    expect(screen.getByRole("switch")).not.toHaveClass("og-checkbox");
+  });
 });

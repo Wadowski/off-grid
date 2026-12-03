@@ -11,11 +11,13 @@ import {
 import type { SelectFieldFrameProps } from "./types.js";
 
 export const SelectFieldFrame = ({ swatch, children }: SelectFieldFrameProps) => (
-  <div style={selectFieldFrameStyle}>
+  <div style={selectFieldFrameStyle} className="og-select-field-frame">
     <span data-testid="select-swatch" aria-hidden="true" style={selectFieldSwatchStyle(swatch)} />
     {children}
     <span style={selectFieldChevronStyle}>
-      <MaterialIcon name="expand_more" size="1.25rem" color={cssVar("color-muted")} />
+      <span className="og-select-chevron">
+        <MaterialIcon name="expand_more" size="1.25rem" color={cssVar("color-muted")} />
+      </span>
     </span>
   </div>
 );

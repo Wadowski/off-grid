@@ -13,6 +13,7 @@ await i18n.init({
     en: {
       translation: {
         skeleton: { loading: "Loading…" },
+        role: { label: "Role" },
         toast: { dismiss: "Dismiss", regionLabel: "Notifications" },
         toastTest: {
           moved: '"{{name}}" was moved to the trash.',

@@ -88,7 +88,7 @@ export const ConfirmDialog = ({
           <Button
             type="button"
             variant="danger"
-            disabled={pending}
+            state={pending ? "loading" : "idle"}
             onClick={onConfirm}
             data-testid={`${testIdPrefix}-confirm`}
           >
