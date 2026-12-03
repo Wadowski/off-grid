@@ -7,7 +7,12 @@ export type DroppedFile = {
   readonly sizeBytes: number;
 };
 
-export type RouteTransitionRecord = { motion: string; newPageSeconds: number | null };
+export type RouteTransitionRecord = {
+  motion: string;
+  newPageSeconds: number | null;
+  newViewSeconds: number | null;
+  mainAnimationName: string | null;
+};
 
 export type RouteCodeReleaseGate = {
   readonly open: () => void;

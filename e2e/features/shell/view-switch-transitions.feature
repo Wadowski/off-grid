@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@wip @module:shell @a11y @ui
+@module:shell @a11y @ui
 Feature: View switch transitions for Files and Calendar
 
   Switching between the list and grid of a folder cross-fades only the folder
@@ -77,7 +77,7 @@ Feature: View switch transitions for Files and Calendar
     And Anna has turned on reduced motion
     When Anna opens the calendar agenda on a desktop screen
     And Anna switches the calendar to the month view
-    Then the calendar view body does not animate
+    Then the calendar view body changes at once
 
   Scenario: A browser without view transitions still switches the Files view
     Given I am signed in as "Anna Kowalska", a regular member
