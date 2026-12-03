@@ -128,6 +128,20 @@ describe("tokens", () => {
     });
   });
 
+  it("animates list items and cross-fades from motion tokens, with no literal durations", () => {
+    const listMotionRules = tokensStylesheet
+      .split("\n")
+      .filter(
+        (rule) => /og-(list-item|cross-fade)/.test(rule) && /transition|animation/.test(rule),
+      );
+
+    expect(listMotionRules.length).toBeGreaterThan(0);
+    for (const rule of listMotionRules) {
+      expect(rule).toContain("var(--og-motion-");
+      expect(rule).not.toMatch(/\d(\.\d+)?m?s\b/);
+    }
+  });
+
   it("holds a skeleton on screen for at least 150ms, read by the web app as a timing rule", () => {
     expect(tokens.motion.skeletonMinimum).toBe("150ms");
   });
