@@ -151,12 +151,19 @@ Given("the browser blocks its local storage", async ({ page }) => {
   });
 });
 
+// The view change is applied inside a view transition, so the stored preference
+// is written a frame after the click. Wait for the selected option before the
+// next step, so a following reload cannot run ahead of that write.
 When("Anna switches the view to grid", async ({ page }) => {
-  await page.getByTestId("segmented-option-grid").click();
+  const option = page.getByTestId("segmented-option-grid");
+  await option.click();
+  await expect(option).toHaveAttribute("aria-pressed", "true");
 });
 
 When("Anna switches the view to list", async ({ page }) => {
-  await page.getByTestId("segmented-option-list").click();
+  const option = page.getByTestId("segmented-option-list");
+  await option.click();
+  await expect(option).toHaveAttribute("aria-pressed", "true");
 });
 
 When(/^Anna sorts the entries by (size|modified date)$/, async ({ page }, field: string) => {
