@@ -94,6 +94,70 @@ Feature: Loading skeletons on the Files screens
     When the Files requests finish loading
     Then the move dialog lists the folder "Trips"
 
+  @screen:files-file-details-phone-loading
+  Scenario: A slow file details page on a phone shows a skeleton and then the details
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal-drive file "Insurance policy.txt"
+    And the folder details load slowly
+    When Anna opens the details page of "Insurance policy.txt" on a phone
+    Then the file details page shows a loading skeleton
+    When the Files requests finish loading
+    Then Anna sees the details of "Insurance policy.txt" with type, size, location, modified, created and version
+
+  @screen:files-file-details-loading @screen-desktop-only
+  Scenario: A slow file details page on a desktop screen shows a skeleton and then the details
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal-drive file "Insurance policy.txt"
+    And the folder details load slowly
+    When Anna opens the details page of "Insurance policy.txt" on a desktop screen
+    Then the file details page shows a loading skeleton
+    When the Files requests finish loading
+    Then Anna sees the details of "Insurance policy.txt" with type, size, location, modified, created and version
+
+  @screen:files-details-panel-loading @screen-desktop-only
+  Scenario: A slow details panel beside the table shows a skeleton and then the details
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal-drive file "Insurance policy.txt"
+    And the folder details load slowly
+    When Anna opens the files page on a desktop screen
+    And Anna selects the table row "Insurance policy.txt"
+    Then the file details panel shows a loading skeleton
+    When the Files requests finish loading
+    Then the file details panel shows the name "Insurance policy.txt"
+
+  @screen:files-versions-loading @screen-desktop-only
+  Scenario: A slow versions list shows a skeleton and then the versions
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal-drive file "Insurance policy.txt"
+    And the file versions load slowly
+    When Anna opens the details page of "Insurance policy.txt" on a desktop screen
+    Then the versions section shows a loading skeleton
+    When the Files requests finish loading
+    Then the versions section lists the versions
+
+  @screen:files-activity-loading @screen-desktop-only
+  Scenario: A slow activity list shows a skeleton and then the activity
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal-drive file "Insurance policy.txt"
+    And the file versions load slowly
+    When Anna opens the details page of "Insurance policy.txt" on a desktop screen
+    And Anna opens the Activity tab
+    Then the activity list shows a loading skeleton
+    When the Files requests finish loading
+    Then the activity list shows the entries
+
+  @screen:files-access-loading
+  Scenario: A slow access list shows a skeleton and then the people who can see the file
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna is a member of the family "Kowalski" with a family drive
+    And Ben becomes a member of the family "Kowalski"
+    And Ben has uploaded the file "Holiday plan.pdf" to the family drive of "Kowalski"
+    And the family members load slowly
+    When Anna opens the details page of "Holiday plan.pdf" in the family drive of "Kowalski" on a phone
+    Then the access list shows a loading skeleton
+    When the Files requests finish loading
+    Then the access list shows the people who can see the file
+
   @a11y
   Scenario: The loading state of a folder has no serious accessibility violations
     Given I am signed in as "Anna Kowalska", a regular member
