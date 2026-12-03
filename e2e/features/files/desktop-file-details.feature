@@ -6,10 +6,13 @@ Feature: File details panel on the desktop Files page
 
   On a desktop screen selecting a file row opens a details panel beside the
   table. The panel shows the name, type, size, modified and created dates and
-  the location of the file. While the panel is open it takes the place of the
-  drive switcher on the right, and the table keeps all its columns. Selecting
-  another file replaces the details, and closing the panel clears the selection
-  and brings the drive switcher back.
+  the location of the file. The panel has three tabs in this order: Details,
+  Links and Activity. Details shows the file properties and its versions, Links
+  shows the links to the file and Activity lists its versions, newest first.
+  While the panel is open it takes the place of the drive switcher on the right,
+  and the table keeps all its columns. Selecting another file replaces the
+  details but keeps the tab that is selected, and closing the panel clears the
+  selection and brings the drive switcher back.
 
   @screen:files-desktop-file-details
   Scenario: Selecting a file shows its details
@@ -97,7 +100,7 @@ Feature: File details panel on the desktop Files page
     When Anna opens the files page on a desktop screen
     And Anna selects the table row "Insurance policy.txt"
     And Anna opens the Links tab
-    Then the file details panel shows "No links yet."
+    Then the Links tab shows the empty message "No links yet."
     And the Links tab shows no count
 
   Scenario: Selecting another file keeps the current tab

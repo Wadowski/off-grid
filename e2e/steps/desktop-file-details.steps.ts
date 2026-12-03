@@ -11,6 +11,13 @@ import { rowActivatorNamed } from "../support/files-table.js";
 
 const { Given, When, Then } = createBdd(test);
 
+const DESKTOP_WIDTH = 1280;
+const DESKTOP_HEIGHT = 800;
+const DETAILS_TESTID = "file-details-panel";
+const DETAILS_NAME_TESTID = "file-details-panel-name";
+const DETAILS_CLOSE_TESTID = "file-details-panel-close";
+const LINKS_EMPTY_TESTID = "file-links-empty";
+
 const uploadFamilyFile = async (
   world: ScenarioWorld,
   familyName: string,
@@ -58,12 +65,6 @@ When(
     await expect(page.getByTestId("files-folder-contents")).toBeVisible();
   },
 );
-
-const DESKTOP_WIDTH = 1280;
-const DESKTOP_HEIGHT = 800;
-const DETAILS_TESTID = "file-details-panel";
-const DETAILS_NAME_TESTID = "file-details-panel-name";
-const DETAILS_CLOSE_TESTID = "file-details-panel-close";
 
 When("Anna closes the file details panel", async ({ page }) => {
   await page.getByTestId(DETAILS_CLOSE_TESTID).click();
@@ -155,8 +156,10 @@ Then(
   },
 );
 
-Then(/^the file details panel shows "([^"]*)"$/, async ({ page }, text: string) => {
-  await expect(page.getByTestId(DETAILS_TESTID).getByText(text, { exact: true })).toBeVisible();
+Then(/^the Links tab shows the empty message "([^"]*)"$/, async ({ page }, message: string) => {
+  await expect(page.getByTestId(DETAILS_TESTID).getByTestId(LINKS_EMPTY_TESTID)).toHaveText(
+    message,
+  );
 });
 
 Then("the Links tab shows no count", async ({ page }) => {
