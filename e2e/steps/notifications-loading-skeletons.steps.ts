@@ -112,7 +112,7 @@ Then("the notifications popover shows the notification row skeleton", async ({ p
   const popover = page.getByTestId(POPOVER_TEST_ID);
   await expect(popover.getByTestId(SKELETON_TEST_ID)).toBeVisible();
   await expect(popover.getByTestId(ROW_SKELETON_TEST_ID)).toHaveCount(5);
-  await captureScreen(page, "notifications-popover-loading", FEATURE);
+  await captureScreen(page, "notifications-popover-loading", FEATURE, undefined, { phone: false });
 });
 
 Then("the notifications modal shows the notification row skeleton", async ({ page }) => {
