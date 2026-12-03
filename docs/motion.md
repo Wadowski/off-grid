@@ -109,11 +109,21 @@ The Files loaders follow the same rule: one `SkeletonGroup` per loader, a stable
 
 The Files screens hold their skeletons with `useMinimumSkeletonTime` or `AsyncResourceView`, so each skeleton stays for at least the minimum above. Their error, empty and not-found texts are unchanged.
 
+The Families, Settings and Admin loaders follow the same rule: one `SkeletonGroup` per loading region, a stable test id, and sizes taken from the real layout:
+
+- Family list (`lists/family-space-list/components/family-space-list-skeleton/`): `family-spaces-skeleton` (card grid).
+- Family manager (`pages/family-manager-page/components/family-manager-actions-skeleton/` and `lists/family-member-list/components/family-member-list-skeleton/`): `family-manager-actions-skeleton` (Manage and Invite buttons while the families list loads) and `family-members-skeleton` (member rows while the members load).
+- Devices (`pages/settings-devices-page/components/devices-list-skeleton/`): `settings-devices-skeleton` (device rows).
+- Settings version row (`pages/settings-page/components/settings-version-skeleton/`): `settings-version-skeleton` (one caption-height line).
+- Admin page (`pages/admin-page/components/admin-page-skeleton/`): `admin-skeleton`, which holds the registration, people, mail and update sections. The update section alone shows `admin-update-skeleton` while its status loads.
+- Admin email (`pages/admin-email-page/components/`): `admin-email-status-skeleton` (status card) and `admin-email-skeleton` (form with the real field labels and skeleton inputs and buttons while the mail settings load).
+
 ## Minimum skeleton time
 
 Every Calendar skeleton holds for at least the `motion.skeletonMinimum` token (150ms, a JavaScript-readable value in `tokens.ts`) once it has appeared. This prevents a skeleton that flashes for a few milliseconds. Two mechanisms apply it:
 
 - `AsyncResourceView` (in `apps/main-web/src/async-resource/`) shows its skeleton while a resource loads. The calendars and views screens use it.
+- The Families, Settings and Admin screens use `AsyncResourceView` as well. Their failed states show the existing error text with a "Try again" button (`AsyncResourceFailed`) that reloads the screen. Screens with two resources combine them with `combineAsyncStatuses` so one view covers the region.
 - Screens whose error or not-found markup differs from `AsyncResourceView` call `useMinimumSkeletonTime(status)` directly and branch on the returned status: the event details modal and page, the event details body, the guests and family members sections, the guest candidates field and the edit-calendar page. Their error, empty and not-found texts stay as they were.
 
 - A load that ends after the minimum shows its content at once, with no extra delay.

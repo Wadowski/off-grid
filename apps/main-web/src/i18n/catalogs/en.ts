@@ -271,7 +271,6 @@ export const en = {
     nameTooLong: "Use 100 characters or fewer.",
     createFailed: "The family could not be created. Try again.",
     listHeading: "Your families",
-    loading: "Loading families…",
     listFailed: "Your families could not be loaded.",
     empty: "You are not in any family yet.",
     managerHeading: "Family Spaces & Members",
@@ -308,7 +307,6 @@ export const en = {
   familyManager: {
     heading: "Family members",
     description: "See who is in this family, change their roles, and invite new people.",
-    loading: "Loading members…",
     loadFailed: "The members could not be loaded. Try again.",
     notFound: "This family could not be found.",
     unnamed: "Name not shared yet",
@@ -390,7 +388,6 @@ export const en = {
     confirmSignOutOthers: "Yes, sign out other devices",
     cancel: "Cancel",
     devicesEmpty: "No other devices are signed in.",
-    devicesLoading: "Loading devices…",
     devicesFailed: "Your devices could not be loaded.",
     recoveryHeading: "Generate a new recovery code",
     recoveryBody:

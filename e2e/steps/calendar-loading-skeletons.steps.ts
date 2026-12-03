@@ -3,6 +3,8 @@
 
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { holdGetUntilReleased } from "../support/hold-get-until-released.js";
+import { releaseHeld } from "../support/release-held-get.js";
 import { test } from "../support/fixtures.js";
 import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -28,40 +30,7 @@ const SKELETON_TEST_IDS: Readonly<Record<string, string>> = {
   month: "calendar-month-skeleton",
 };
 
-const releasesOf = new WeakMap<Page, Map<string, () => void>>();
 const heightsOf = new WeakMap<Page, number>();
-
-const registryOf = (page: Page): Map<string, () => void> => {
-  const existing = releasesOf.get(page);
-  if (existing !== undefined) {
-    return existing;
-  }
-  const created = new Map<string, () => void>();
-  releasesOf.set(page, created);
-  return created;
-};
-
-const holdGetUntilReleased = async (
-  page: Page,
-  key: string,
-  pattern: string | RegExp,
-): Promise<void> => {
-  const released = new Promise<void>((resolve) => {
-    registryOf(page).set(key, resolve);
-  });
-  await page.route(pattern, async (route) => {
-    if (route.request().method() !== "GET") {
-      await route.continue();
-      return;
-    }
-    await released;
-    await route.continue();
-  });
-};
-
-const releaseHeld = (page: Page, key: string): void => {
-  registryOf(page).get(key)?.();
-};
 
 const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise<void> => {
   const screenTag = tags.find((tag) => tag.startsWith(SCREEN_TAG));
