@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, cssVar, MaterialIcon, Tag, Text, VisuallyHidden } from "@offgrid/ui";
+import { Button, CrossFade, cssVar, MaterialIcon, Tag, Text, VisuallyHidden } from "@offgrid/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMinimumSkeletonTime } from "../../../async-resource/use-minimum-skeleton-time.js";
@@ -71,43 +71,44 @@ export const GuestField = ({
         </div>
       )}
 
-      {!disabled && displayedCandidatesStatus === "loading" && (
-        <GuestsSkeleton rows={1} testId="guest-candidates-skeleton" />
-      )}
+      <CrossFade
+        isLoading={!disabled && displayedCandidatesStatus === "loading"}
+        skeleton={<GuestsSkeleton rows={1} testId="guest-candidates-skeleton" />}
+      >
+        {!disabled && displayedCandidatesStatus === "failed" && (
+          <div role="alert">
+            <Text variant="error" textId="calendar.guests.loadFailed" />
+            <Button type="button" variant="ghost" onClick={candidatesState.retry}>
+              <Text variant="action" textId="calendar.guests.retry" />
+            </Button>
+          </div>
+        )}
 
-      {!disabled && displayedCandidatesStatus === "failed" && (
-        <div role="alert">
-          <Text variant="error" textId="calendar.guests.loadFailed" />
-          <Button type="button" variant="ghost" onClick={candidatesState.retry}>
-            <Text variant="action" textId="calendar.guests.retry" />
-          </Button>
-        </div>
-      )}
+        {!disabled && displayedCandidatesStatus === "ready" && candidates.length === 0 && (
+          <Text variant="body" textId="calendar.guests.noCandidates" />
+        )}
 
-      {!disabled && displayedCandidatesStatus === "ready" && candidates.length === 0 && (
-        <Text variant="body" textId="calendar.guests.noCandidates" />
-      )}
-
-      {!disabled && displayedCandidatesStatus === "ready" && candidates.length > 0 && (
-        <>
-          <Button
-            type="button"
-            variant="ghost"
-            data-testid="guest-field-add"
-            aria-expanded={open}
-            onClick={() => setOpen((current) => !current)}
-          >
-            <Text variant="action" textId="calendar.guests.add" />
-          </Button>
-          {open && (
-            <CandidateOptions
-              candidates={candidates}
-              selectedIds={selectedIds}
-              onToggle={onToggle}
-            />
-          )}
-        </>
-      )}
+        {!disabled && displayedCandidatesStatus === "ready" && candidates.length > 0 && (
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              data-testid="guest-field-add"
+              aria-expanded={open}
+              onClick={() => setOpen((current) => !current)}
+            >
+              <Text variant="action" textId="calendar.guests.add" />
+            </Button>
+            {open && (
+              <CandidateOptions
+                candidates={candidates}
+                selectedIds={selectedIds}
+                onToggle={onToggle}
+              />
+            )}
+          </>
+        )}
+      </CrossFade>
     </div>
   );
 };

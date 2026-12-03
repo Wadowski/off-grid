@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Avatar, Button, cssVar, MaterialIcon, Tag, Text } from "@offgrid/ui";
+import { Avatar, Button, CrossFade, cssVar, MaterialIcon, Tag, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { detailsCardStyle } from "../../event-details/event-details-body/styles.js";
 import { initialsOf } from "../../../session/initials-of.js";
@@ -37,38 +37,41 @@ export const GuestsSection = ({ state, nameOf, readOnly }: GuestsSectionProps) =
         )}
       </div>
 
-      {displayedStatus === "loading" && <GuestsSkeleton rows={2} testId="guests-skeleton" />}
+      <CrossFade
+        isLoading={displayedStatus === "loading"}
+        skeleton={<GuestsSkeleton rows={2} testId="guests-skeleton" />}
+      >
+        {displayedStatus === "failed" && (
+          <div role="alert" style={guestsSectionStyle}>
+            <Text variant="error" textId="calendar.guests.loadFailed" />
+            <Button type="button" variant="ghost" onClick={state.retry}>
+              <Text variant="action" textId="calendar.guests.retry" />
+            </Button>
+          </div>
+        )}
 
-      {displayedStatus === "failed" && (
-        <div role="alert" style={guestsSectionStyle}>
-          <Text variant="error" textId="calendar.guests.loadFailed" />
-          <Button type="button" variant="ghost" onClick={state.retry}>
-            <Text variant="action" textId="calendar.guests.retry" />
-          </Button>
-        </div>
-      )}
+        {displayedStatus === "ready" && state.guests.length === 0 && (
+          <Text variant="body" textId="calendar.guests.emptyHost" />
+        )}
 
-      {displayedStatus === "ready" && state.guests.length === 0 && (
-        <Text variant="body" textId="calendar.guests.emptyHost" />
-      )}
-
-      {displayedStatus === "ready" && state.guests.length > 0 && (
-        <ul style={guestRowsStyle} aria-label={t("calendar.guests.heading")}>
-          {state.guests.map((guest) => {
-            const name = nameOf(guest.userId);
-            return (
-              <li
-                key={guest.userId}
-                data-testid={`event-guest-${guest.userId}`}
-                style={guestCardStyle}
-              >
-                <Avatar initials={name === undefined ? "?" : initialsOf(name)} size="2rem" />
-                <GuestName name={name} />
-              </li>
-            );
-          })}
-        </ul>
-      )}
+        {displayedStatus === "ready" && state.guests.length > 0 && (
+          <ul style={guestRowsStyle} aria-label={t("calendar.guests.heading")}>
+            {state.guests.map((guest) => {
+              const name = nameOf(guest.userId);
+              return (
+                <li
+                  key={guest.userId}
+                  data-testid={`event-guest-${guest.userId}`}
+                  style={guestCardStyle}
+                >
+                  <Avatar initials={name === undefined ? "?" : initialsOf(name)} size="2rem" />
+                  <GuestName name={name} />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </CrossFade>
     </section>
   );
 };

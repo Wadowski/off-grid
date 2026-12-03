@@ -16,6 +16,7 @@ export { useExitingItems } from "./exit-motion/use-exiting-items.js";
 export { useEnteringIds } from "./exit-motion/use-entering-ids.js";
 export { ListItem } from "./list-item/list-item.js";
 export type { ListItemProps } from "./list-item/types.js";
+export { CrossFade } from "./cross-fade/cross-fade.js";
 export type { ExitingItem } from "./exit-motion/types.js";
 export { TextField } from "./text-field/text-field.js";
 export { Textarea } from "./textarea/textarea.js";
