@@ -148,6 +148,15 @@ describe("FileDetailsReady", () => {
     expect(screen.getByRole("button", { name: "Preview" })).toBeInTheDocument();
   });
 
+  it("shows the Links tab with no links yet and hides the properties", () => {
+    renderReady(nestedFile());
+
+    fireEvent.click(screen.getByTestId("segmented-option-links"));
+
+    expect(screen.getByTestId("file-links-empty")).toHaveTextContent("No links yet.");
+    expect(screen.queryByTestId("file-details-property-type")).not.toBeInTheDocument();
+  });
+
   it("offers no Preview for a file that cannot be previewed", () => {
     renderReady({ ...nestedFile(), name: "Notes.txt", mimeType: "text/plain" });
 

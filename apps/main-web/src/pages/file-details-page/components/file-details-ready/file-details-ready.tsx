@@ -17,6 +17,7 @@ import { toModifiedBy } from "../../../../files/to-modified-by.js";
 import { FileActivityList } from "../file-activity-list/file-activity-list.js";
 import { FileAccessList } from "../file-access-list/file-access-list.js";
 import { FileDetailsTabs } from "../file-details-tabs/file-details-tabs.js";
+import { FileLinksEmpty } from "../file-links-empty/file-links-empty.js";
 import { FileDetailsVersions } from "../file-details-versions/file-details-versions.js";
 import type { FileDetailsTab } from "../file-details-tabs/types.js";
 import { FileProperties } from "../file-properties/file-properties.js";
@@ -109,6 +110,7 @@ export const FileDetailsReady = ({
       <FileActions file={file} />
       <FileDetailsTabs
         value={tab}
+        linkCount={null}
         activityCount={screen.versions.status === "ready" ? activityEntries.length : null}
         onChange={setTab}
       />
@@ -128,13 +130,15 @@ export const FileDetailsReady = ({
             refreshAll={refreshAll}
           />
         </>
-      ) : (
+      ) : null}
+      {tab === "links" ? <FileLinksEmpty /> : null}
+      {tab === "activity" ? (
         <FileActivityList
           status={screen.versions.status}
           entries={activityEntries}
           onRetry={screen.versions.refresh}
         />
-      )}
+      ) : null}
     </div>
   );
 };
