@@ -7,12 +7,21 @@ export type ListItemState = "entering" | "present" | "leaving";
 
 export type SiblingDirection = "nextElementSibling" | "previousElementSibling";
 
-export type ListItemProps = {
-  readonly children: ReactNode;
-  readonly style?: CSSProperties;
-  readonly testId?: string;
+export type ListItemMotion = {
   readonly isEntering: boolean;
   readonly isExiting: boolean;
   readonly onEntered: () => void;
   readonly onExited: () => void;
+};
+
+export type ListItemMotionAttributes = {
+  readonly "data-state": ListItemState;
+  readonly inert: true | undefined;
+  readonly "aria-hidden": true | undefined;
+};
+
+export type ListItemProps = ListItemMotion & {
+  readonly children: ReactNode;
+  readonly style?: CSSProperties;
+  readonly testId?: string;
 };

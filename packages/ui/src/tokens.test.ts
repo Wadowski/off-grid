@@ -128,11 +128,12 @@ describe("tokens", () => {
     });
   });
 
-  it("animates list items and cross-fades from motion tokens, with no literal durations", () => {
+  it("animates list items, list rows and cross-fades from motion tokens, with no literal durations", () => {
     const listMotionRules = tokensStylesheet
       .split("\n")
       .filter(
-        (rule) => /og-(list-item|cross-fade)/.test(rule) && /transition|animation/.test(rule),
+        (rule) =>
+          /og-(list-item|list-row|cross-fade)/.test(rule) && /transition|animation/.test(rule),
       );
 
     expect(listMotionRules.length).toBeGreaterThan(0);
