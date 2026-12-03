@@ -10,6 +10,8 @@ export type { MenuAction } from "./menu/types.js";
 export { FilePickerButton } from "./file-picker-button/file-picker-button.js";
 export { FloatingPanel } from "./floating-panel/floating-panel.js";
 export { ProgressBar } from "./progress-bar/progress-bar.js";
+export { readExitDurationMs } from "./exit-motion/read-exit-duration-ms.js";
+export { scheduleDeferredClose } from "./exit-motion/schedule-deferred-close.js";
 export { TextField } from "./text-field/text-field.js";
 export { Textarea } from "./textarea/textarea.js";
 export { Card } from "./card/card.js";
