@@ -1,0 +1,100 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { ModuleTransaction } from "@offgrid/db";
+import { startRelationsTestDatabase } from "../../../test/start-relations-test-database.js";
+import type { RelationsTestDatabase } from "../../../test/types.js";
+import { setLinkContext } from "../cross-entity-links/set-link-context.js";
+import { findVisibleLinkableTitle } from "./find-visible-linkable-title.js";
+import { findVisibleLinkableTitles } from "./find-visible-linkable-titles.js";
+
+describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
+  let db: RelationsTestDatabase;
+  const home = randomUUID();
+  const anna = randomUUID();
+  const planWeek = randomUUID();
+  const trips = randomUUID();
+  const photo = randomUUID();
+
+  beforeAll(async () => {
+    db = await startRelationsTestDatabase();
+  }, 120_000);
+
+  afterAll(async () => {
+    await db.stop();
+  }, 120_000);
+
+  beforeEach(async () => {
+    await db.reset();
+    await db.admin.query(
+      "INSERT INTO relations.family_member (family_id, user_id, source_version, is_member) VALUES ($1, $2, 1, true)",
+      [home, anna],
+    );
+    await db.admin.query(
+      `INSERT INTO relations.linkable_entity (entity_type, entity_id, family_id, user_id, title, source_version)
+       VALUES ('calendar-event', $1, $2, NULL, 'Plan week', 1)`,
+      [planWeek, home],
+    );
+    await db.admin.query(
+      `INSERT INTO relations.linkable_file (file_id, family_id, user_id, parent_id, is_folder, name, deleted_at, source_version)
+       VALUES ($1, $2, NULL, NULL, true, 'Trips', NULL, 1),
+              ($3, $2, NULL, $1, false, 'Photo.jpg', NULL, 1)`,
+      [trips, home, photo],
+    );
+  });
+
+  const setTrashed = (fileId: string, trashed: boolean) =>
+    db.admin.query("UPDATE relations.linkable_file SET deleted_at = $2 WHERE file_id = $1", [
+      fileId,
+      trashed ? new Date("2026-12-01T10:00:00.000Z") : null,
+    ]);
+
+  const inContext = <Value>(run: (tx: ModuleTransaction) => Promise<Value>) =>
+    db.db.$transaction(async (tx) => {
+      await setLinkContext(tx, { userId: anna, familyId: home });
+      return run(tx);
+    });
+
+  const titleOf = (entityType: "file" | "calendar-event", entityId: string) =>
+    inContext((tx) => findVisibleLinkableTitle(tx, { entityType, entityId }));
+
+  it("returns the name of a live file and nothing once the file is trashed", async () => {
+    expect(await titleOf("file", photo)).toBe("Photo.jpg");
+
+    await setTrashed(photo, true);
+    expect(await titleOf("file", photo)).toBeNull();
+  });
+
+  it("returns nothing for a file whose ancestor folder is trashed", async () => {
+    await setTrashed(trips, true);
+
+    expect(await titleOf("file", photo)).toBeNull();
+  });
+
+  it("still returns calendar event titles", async () => {
+    expect(await titleOf("calendar-event", planWeek)).toBe("Plan week");
+  });
+
+  it("returns titles for a mix of file and calendar ends and omits trashed files", async () => {
+    await setTrashed(photo, true);
+
+    const titles = await inContext((tx) =>
+      findVisibleLinkableTitles(tx, [
+        { entityType: "calendar-event", entityId: planWeek },
+        { entityType: "file", entityId: photo },
+      ]),
+    );
+
+    expect(titles).toEqual([{ entityType: "calendar-event", entityId: planWeek, title: "Plan week" }]);
+  });
+
+  it("returns the file end with its name when it is live", async () => {
+    const titles = await inContext((tx) =>
+      findVisibleLinkableTitles(tx, [{ entityType: "file", entityId: photo }]),
+    );
+
+    expect(titles).toEqual([{ entityType: "file", entityId: photo, title: "Photo.jpg" }]);
+  });
+});

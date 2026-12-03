@@ -1,0 +1,21 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import type { ModuleTransaction } from "@offgrid/db";
+import type { LinkEndpoint } from "../../types.js";
+import { findVisibleLinkableFiles } from "../linkable-files/find-visible-linkable-files.js";
+
+export const findVisibleFileTitles = async (
+  tx: ModuleTransaction,
+  endpoints: readonly LinkEndpoint[],
+): Promise<Array<LinkEndpoint & { readonly title: string }>> => {
+  const fileIds = endpoints
+    .filter((endpoint) => endpoint.entityType === "file")
+    .map((endpoint) => endpoint.entityId);
+  const files = await findVisibleLinkableFiles(tx, fileIds);
+  return files.map((file) => ({
+    entityType: "file",
+    entityId: file.fileId,
+    title: file.name,
+  }));
+};
