@@ -12,7 +12,13 @@ const i18n = i18next.createInstance();
 await i18n.init({
   lng: "en",
   resources: {
-    en: { translation: { "sort.descending": "Sort descending", "button.saving": "Saving…", "button.saved": "Saved" } },
+    en: {
+      translation: {
+        "sort.descending": "Sort descending",
+        "button.saving": "Saving…",
+        "button.saved": "Saved",
+      },
+    },
   },
 });
 

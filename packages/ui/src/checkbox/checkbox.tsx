@@ -4,7 +4,12 @@
 import { checkboxInputStyle, checkboxLabelStyle } from "./styles.js";
 import type { CheckboxProps } from "./types.js";
 
-export const Checkbox = ({ label, variant = "checkbox", labelClassName, ...rest }: CheckboxProps) => (
+export const Checkbox = ({
+  label,
+  variant = "checkbox",
+  labelClassName,
+  ...rest
+}: CheckboxProps) => (
   <label style={checkboxLabelStyle} className={labelClassName ?? "og-checkbox-label"}>
     <input
       type="checkbox"

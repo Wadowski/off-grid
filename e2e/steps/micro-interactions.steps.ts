@@ -179,7 +179,10 @@ Then("the create family button spinner does not loop", async ({ page }) => {
   const spinner = page.getByTestId(SPINNER_TEST_ID);
   const motion = await spinner.evaluate((element) => {
     const style = getComputedStyle(element);
-    return { iterations: style.animationIterationCount, duration: parseFloat(style.animationDuration) };
+    return {
+      iterations: style.animationIterationCount,
+      duration: parseFloat(style.animationDuration),
+    };
   });
   expect(motion.iterations).toBe("1");
   expect(motion.duration).toBeLessThan(NO_MOTION_SECONDS);
