@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { uploadFile } from "../../../../files/files-api.js";
@@ -80,6 +80,23 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+const stubTransitionDuration = (duration: string) => {
+  const realComputedStyle = window.getComputedStyle.bind(window);
+  vi.stubGlobal(
+    "getComputedStyle",
+    (element: Element) =>
+      new Proxy(realComputedStyle(element), {
+        get: (style, property) => {
+          if (property === "transitionDuration") {
+            return duration;
+          }
+          const value: unknown = Reflect.get(style, property, style);
+          return typeof value === "function" ? value.bind(style) : value;
+        },
+      }),
+  );
+};
+
 describe("UploadQueuePanel", () => {
   it("is not shown while the queue is empty", () => {
     renderAt("/notifications");
@@ -109,7 +126,26 @@ describe("UploadQueuePanel", () => {
       "aria-expanded",
       "false",
     );
-    expect(screen.queryByTestId("upload-queue-panel-row")).toBeNull();
+    expect(screen.getByTestId("upload-queue-panel-body")).toHaveAttribute(
+      "data-state",
+      "collapsed",
+    );
+    expect(screen.getByTestId("upload-queue-panel-body")).toHaveAttribute("inert");
+  });
+
+  it("keeps the collapsed body in the page, out of assistive technology, and points the toggle at it", () => {
+    renderAt("/notifications");
+    addFile();
+
+    fireEvent.click(screen.getByTestId("upload-queue-panel-toggle"));
+
+    const body = screen.getByTestId("upload-queue-panel-body");
+    expect(body).toHaveAttribute("data-state", "collapsed");
+    expect(body).toHaveAttribute("inert");
+    expect(screen.getByTestId("upload-queue-panel-toggle")).toHaveAttribute(
+      "aria-controls",
+      body.id,
+    );
   });
 
   it("starts minimized as a sheet on a tablet, where the tab bar is shown", () => {
@@ -179,5 +215,21 @@ describe("UploadQueuePanel", () => {
 
     expect(screen.getAllByRole("status")).toHaveLength(1);
     expect(screen.getByTestId("upload-announcer")).toHaveTextContent("Uploading Holiday.txt");
+  });
+
+  it("stays on screen, closed, while it fades out after the finished uploads are cleared", async () => {
+    stubTransitionDuration("0.2s");
+    vi.mocked(uploadFile).mockResolvedValue({} as never);
+    renderAt("/notifications");
+    addFile();
+
+    fireEvent.click(await screen.findByTestId("upload-queue-panel-clear"));
+
+    expect(screen.getByTestId("upload-queue-panel")).toHaveAttribute("data-state", "closed");
+    expect(screen.getByTestId("upload-queue-panel-row")).toHaveAttribute("data-state", "closed");
+    await waitFor(() => {
+      expect(screen.queryByTestId("upload-queue-panel")).toBeNull();
+    });
+    vi.unstubAllGlobals();
   });
 });
