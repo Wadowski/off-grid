@@ -109,7 +109,7 @@ describe("findVisibleLinkableFiles", { timeout: 120_000 }, () => {
     );
 
   it("shows a file whose row and every ancestor are live", async () => {
-    expect(await visible([fileId])).toEqual([{ fileId, name: "Plan.pdf" }]);
+    expect(await visible([fileId])).toEqual([{ fileId, name: "Plan.pdf", isFolder: false }]);
   });
 
   it("hides a file once it is trashed and shows it again after restore", async () => {

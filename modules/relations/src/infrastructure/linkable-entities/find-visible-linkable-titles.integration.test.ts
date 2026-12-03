@@ -97,6 +97,8 @@ describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
       findVisibleLinkableTitles(tx, [{ entityType: "file", entityId: photo }]),
     );
 
-    expect(titles).toEqual([{ entityType: "file", entityId: photo, title: "Photo.jpg" }]);
+    expect(titles).toEqual([
+      { entityType: "file", entityId: photo, title: "Photo.jpg", isFolder: false },
+    ]);
   });
 });
