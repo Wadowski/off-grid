@@ -33,6 +33,7 @@ describe("buildOpenApiDocument", () => {
       "CreateFolderRequest",
       "CreateUploadRequest",
       "CrossEntityLink",
+      "CrossEntityLinkEnd",
       "CrossEntityLinkList",
       "Drive",
       "DriveList",

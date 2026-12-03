@@ -705,27 +705,47 @@ export interface components {
         };
         CrossEntityLink: {
             id: string;
-            sourceType: "calendar-event";
+            sourceType: "calendar-event" | "file";
             sourceId: string;
-            targetType: "calendar-event";
+            targetType: "calendar-event" | "file";
             targetId: string;
             createdAt: string;
+        };
+        CrossEntityLinkEnd: {
+            type: "calendar-event";
+            id: string;
+            title: string;
+        } | {
+            type: "file";
+            id: string;
+            title: string;
+            isFolder: boolean;
         };
         CrossEntityLinkList: {
             links: {
                 id: string;
-                sourceType: "calendar-event";
+                sourceType: "calendar-event" | "file";
                 sourceId: string;
-                targetType: "calendar-event";
+                targetType: "calendar-event" | "file";
                 targetId: string;
                 createdAt: string;
                 title: string;
+                end?: {
+                    type: "calendar-event";
+                    id: string;
+                    title: string;
+                } | {
+                    type: "file";
+                    id: string;
+                    title: string;
+                    isFolder: boolean;
+                };
             }[];
         };
         CreateCrossEntityLinkRequest: {
-            sourceType: "calendar-event";
+            sourceType: "calendar-event" | "file";
             sourceId: string;
-            targetType: "calendar-event";
+            targetType: "calendar-event" | "file";
             targetId: string;
         };
         CalendarList: {
@@ -3030,7 +3050,7 @@ export interface operations {
     listCrossEntityLinks: {
         parameters: {
             query: {
-                entityType: "calendar-event";
+                entityType: "calendar-event" | "file";
                 entityId: string;
             };
             header?: never;

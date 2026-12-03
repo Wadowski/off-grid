@@ -1,11 +1,11 @@
 # @offgrid/relations
 
-Purpose: links between items across modules. Today a calendar event can be linked to another calendar event, and notes and files will add their own types ([ADR 0031](../../docs/adr/0031-cross-entity-links.md)).
+Purpose: links between items across modules. A link end is a calendar event or a file; a folder is a file end with `isFolder` set. The contracts accept file ends in create and list requests and type each list item's other end (`end`, with `title` kept as the other end's title). Server support for file ends follows in later issues. Notes will add their own type ([ADR 0031](../../docs/adr/0031-cross-entity-links.md), [ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md)).
 
 Public API: `relationsModule` from `src/index.ts`. HTTP routes under `/api/links`:
 
 - `POST /api/links` creates a link, or returns the existing one (200).
-- `GET /api/links?entityType=calendar-event&entityId=<id>` lists the visible links of an event, with the other end's title.
+- `GET /api/links?entityType=calendar-event&entityId=<id>` (or `entityType=file`) lists the visible links of an entity, with the other end's title and typed end.
 - `DELETE /api/links/:id` removes a link the caller's context owns.
 
 Owned tables (schema `relations`):
