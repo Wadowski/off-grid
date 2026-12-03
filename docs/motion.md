@@ -131,6 +131,8 @@ The Families, Settings and Admin loaders follow the same rule: one `SkeletonGrou
 - Admin page (`pages/admin-page/components/admin-page-skeleton/`): `admin-skeleton`, which holds the registration, people, mail and update sections. The update section alone shows `admin-update-skeleton` while its status loads.
 - Admin email (`pages/admin-email-page/components/`): `admin-email-status-skeleton` (status card) and `admin-email-skeleton` (form with the real field labels and skeleton inputs and buttons while the mail settings load).
 
+The Notifications loaders show notification rows while the inbox loads with no items. One `NotificationsListSkeleton` (`notifications/notifications-list-skeleton/`, test id `notifications-skeleton`) is used on all three surfaces and each row is `NotificationRowSkeleton` (`notifications/notification-row-skeleton/`, test id `notification-row-skeleton`), sized from the same tokens as the real card: the page shows three full-density rows under a day heading line, and the popover and the modal show five compact rows, the same limit as the popover. The page body and the surface list hold it through `AsyncResourceView`. The loading text is gone; the empty and error states are unchanged.
+
 ## Minimum skeleton time
 
 Every Calendar skeleton holds for at least the `motion.skeletonMinimum` token (150ms, a JavaScript-readable value in `tokens.ts`) once it has appeared. This prevents a skeleton that flashes for a few milliseconds. Two mechanisms apply it:
