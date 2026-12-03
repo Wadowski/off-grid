@@ -29,14 +29,6 @@ export const notificationsSurfaceCardRowStyle: CSSProperties = {
   boxShadow: cssVar("elevation-1"),
 };
 
-export const notificationsSurfaceStateStyle: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "flex-start",
-  gap: tokens.space[2],
-  padding: tokens.space[4],
-};
-
 export const notificationsSurfaceFooterStyle: CSSProperties = {
   padding: tokens.space[4],
   borderTop: `1px solid ${cssVar("color-surface-high")}`,

@@ -184,10 +184,12 @@ describe("NotificationsModal", () => {
     expect(inbox.markRead).toHaveBeenCalledWith("reminder");
   });
 
-  it("shows the loading state", () => {
+  it("shows the row skeleton while the inbox loads", () => {
     renderModal(inboxWith({ status: "loading", items: [], unreadCount: 0, total: 0 }));
 
-    expect(screen.getByRole("status")).toHaveTextContent("Loading notifications");
+    expect(screen.getByTestId("notifications-skeleton")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getAllByTestId("notification-row-skeleton")).toHaveLength(5);
+    expect(screen.queryByText("Loading notifications…")).not.toBeInTheDocument();
   });
 
   it("shows the empty state when there are no notices", () => {
