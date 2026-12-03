@@ -87,7 +87,9 @@ describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
       ]),
     );
 
-    expect(titles).toEqual([{ entityType: "calendar-event", entityId: planWeek, title: "Plan week" }]);
+    expect(titles).toEqual([
+      { entityType: "calendar-event", entityId: planWeek, title: "Plan week" },
+    ]);
   });
 
   it("returns the file end with its name when it is live", async () => {

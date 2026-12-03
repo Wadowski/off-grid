@@ -71,11 +71,7 @@ describe("findVisibleLinkableFiles", { timeout: 120_000 }, () => {
   const visibleIds = async (ids: readonly string[]) =>
     (await visible(ids)).map((file) => file.fileId);
 
-  const envelope = (
-    type: string,
-    sourceVersion: number,
-    payload: Record<string, unknown>,
-  ) =>
+  const envelope = (type: string, sourceVersion: number, payload: Record<string, unknown>) =>
     ({
       id: randomUUID(),
       type,
@@ -155,9 +151,10 @@ describe("findVisibleLinkableFiles", { timeout: 120_000 }, () => {
   });
 
   it("hides a file whose row is a removal tombstone", async () => {
-    await db.admin.query("UPDATE relations.linkable_file SET deleted_at = now() WHERE file_id = $1", [
-      rootFileId,
-    ]);
+    await db.admin.query(
+      "UPDATE relations.linkable_file SET deleted_at = now() WHERE file_id = $1",
+      [rootFileId],
+    );
     expect(await visibleIds([rootFileId])).toEqual([]);
   });
 

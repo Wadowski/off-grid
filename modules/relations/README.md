@@ -24,6 +24,8 @@ Consumed events (subscribers run as `relations`, `onFailure: halt`):
 - `file-created-v1`, `file-updated-v1`: upsert `linkable_file` with the name, parent, folder flag and owner. A trash sets `deletedAt` and a restore clears it through `file-updated-v1`.
 - `file-removed-v1`: keeps the `linkable_file` row as a tombstone dated at the event's `occurredAt`, and deletes the owner's links of that file. A removal for a file with no row writes nothing.
 
+File ends are visible only while the file row and every ancestor row have `deleted_at` unset. The walk loads the chain one depth level at a time (one query per level for all ends of a list), stops at 256 ancestors ([ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md)), and treats a missing row, a repeated id or a chain deeper than the cap as hidden. Trash and restore write nothing to `cross_entity_link`. A hidden file end returns not-found, as a removed calendar event does.
+
 Privacy: event titles are copied into `relations.linkable_entity`, and file and folder names into `relations.linkable_file`. They are never logged. A tombstone keeps its last name until a later retention decision. No outbound calls.
 
 Imports: none from other modules. Other modules read links only through the HTTP API.

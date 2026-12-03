@@ -33,9 +33,7 @@ describe("isChainLive", () => {
   });
 
   it("is false when the file itself is trashed", () => {
-    const rows = rowsOf([
-      [LEAF, trashed(null)],
-    ]);
+    const rows = rowsOf([[LEAF, trashed(null)]]);
 
     expect(isChainLive(rows, LEAF, CAP)).toBe(false);
   });
