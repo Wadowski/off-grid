@@ -5,6 +5,7 @@ import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
 export const folderContentsStyle: CSSProperties = {
+  viewTransitionName: "og-view",
   display: "grid",
   gap: tokens.space[3],
   minWidth: 0,
