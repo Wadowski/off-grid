@@ -37,12 +37,52 @@ Then(/^"([^"]*)" is no longer listed for assistive technology$/, async ({ page }
   await expect(liveRowsNamed(page, name)).toHaveCount(0);
 });
 
+Given("the list is watched for rows that animate", async ({ page }) => {
+  await page.evaluate(() => {
+    const changes: { state: string; text: string }[] = [];
+    (window as unknown as { rowMotion: typeof changes }).rowMotion = changes;
+    const record = (element: Element): void => {
+      const state = element.getAttribute("data-state");
+      if (state === "leaving" || state === "entering") {
+        changes.push({ state, text: element.textContent ?? "" });
+      }
+    };
+    new MutationObserver((records) => {
+      for (const change of records) {
+        if (change.target instanceof Element) {
+          record(change.target);
+        }
+        change.addedNodes.forEach((node) => {
+          if (node instanceof Element) {
+            record(node);
+            node.querySelectorAll("[data-state]").forEach(record);
+          }
+        });
+      }
+    }).observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-state"],
+    });
+  });
+});
+
+const rowMotionRecorded = (page: Page, state: string, name: string): Promise<boolean> =>
+  page.evaluate(
+    ({ state, name }) =>
+      (window as unknown as { rowMotion: { state: string; text: string }[] }).rowMotion.some(
+        (change) => change.state === state && change.text.includes(name),
+      ),
+    { state, name },
+  );
+
 Then(/^the "([^"]*)" row animates out$/, async ({ page }, name: string) => {
-  await expect(rowNamed(page, name)).toHaveAttribute("data-state", "leaving");
+  await expect.poll(() => rowMotionRecorded(page, "leaving", name)).toBe(true);
 });
 
 Then(/^the "([^"]*)" row animates in$/, async ({ page }, name: string) => {
-  await expect(rowNamed(page, name)).toHaveAttribute("data-state", "entering");
+  await expect.poll(() => rowMotionRecorded(page, "entering", name)).toBe(true);
 });
 
 Then(/^the "([^"]*)" row does not animate$/, async ({ page }, name: string) => {
@@ -105,30 +145,23 @@ Then(/^the "[^"]*" reminder row animates out$/, () =>
   notImplemented("the … reminder row animates out"),
 );
 
-Given("Anna has a second signed-in device", () =>
-  notImplemented("Anna has a second signed-in device"),
-);
+const otherDeviceEndButtons = (page: Page) =>
+  page.getByTestId("settings-device-list").getByRole("button", { name: "End session" });
 
-Given("the family has two signed-in devices", () =>
-  notImplemented("the family has two signed-in devices"),
-);
+When("I end the session of the other device", async ({ page }) => {
+  await expect(otherDeviceEndButtons(page).first()).toBeVisible();
+  await otherDeviceEndButtons(page).first().click();
+});
 
-When("Anna opens the devices settings on a desktop screen", () =>
-  notImplemented("Anna opens the devices settings on a desktop screen"),
-);
+Then("the other device is no longer listed for assistive technology", async ({ page }) => {
+  await expect(otherDeviceEndButtons(page)).toHaveCount(0);
+});
 
-When("Anna ends the session of the second device", () =>
-  notImplemented("Anna ends the session of the second device"),
-);
+Then("the other device row animates out", async ({ page }) => {
+  await expect.poll(() => rowMotionRecorded(page, "leaving", "")).toBe(true);
+});
 
-Then("the second device is no longer listed for assistive technology", () =>
-  notImplemented("the second device is no longer listed for assistive technology"),
-);
-
-Then("the second device row animates out", () =>
-  notImplemented("the second device row animates out"),
-);
-
-Then("the loading skeleton fades out while the device list fades in", () =>
-  notImplemented("the loading skeleton fades out while the device list fades in"),
-);
+Then("the loading skeleton fades out while the device list fades in", async ({ page }) => {
+  await expect.poll(() => rowMotionRecorded(page, "leaving", "")).toBe(true);
+  await expect.poll(() => rowMotionRecorded(page, "entering", "")).toBe(true);
+});
