@@ -45,6 +45,23 @@ A `Menu` panel fades and scales in and out with the `base` token: it scales from
 
 A `FloatingPanel` fades and scales in on mount with the `base` token from its corner: `bottom right` for a `corner` panel and `bottom center` for a `sheet`. The panel takes an `open` prop (default `true`). When `open` turns false, the panel keeps its content while the exit plays, then unmounts. Focus moves to `main` as the exit starts if focus was inside. Callers that unmount the panel themselves keep working unchanged; the upload queue panel still mounts only while it has uploads, so its exit plays once that call site passes `open` (OG-196). The deferred unmount reuses the dialog mechanism from [ADR 0047](adr/0047-deferred-dialog-close-for-exit-motion.md): the generic helpers live in `packages/ui/src/exit-motion/`, shared by `Dialog` and `FloatingPanel`, and no copy is kept. Under reduced motion or with no exit duration, the panel unmounts at once. No new ADR was written for this extension.
 
+## Toasts
+
+A `Toast` slides and fades in with the `base` token and the `enter` easing, and slides and fades out with `base` and the `exit` easing (`.og-toast` in `tokens-stylesheet.ts`). The slide distance is the `--og-toast-slide` variable set by `ToastRegion`: it rises from below on the desktop corner and falls from above on the phone's top placement. The exiting toast keeps its box until it unmounts, so the stack never animates its layout. The exit reuses the same deferred unmount as `FloatingPanel` (`exit-motion/`), and an evicted toast plays its exit before it is removed.
+
+| Tone      | Icon           | Colour token   | Auto-dismiss               |
+| --------- | -------------- | -------------- | -------------------------- |
+| `success` | `check_circle` | `color-good`   | 5 s, or 8 s with an action |
+| `info`    | `info`         | `color-accent` | 5 s, or 8 s with an action |
+| `error`   | `error`        | `color-danger` | 8 s                        |
+
+- The timer pauses while the pointer is over a toast or focus is inside it, and resumes with the time that was left when both leave.
+- At most three toasts are open; a fourth closes the oldest.
+- Success and info toasts sit in a polite `role="status"` region, error toasts in a `role="alert"` region. Both regions exist before the first toast.
+- The durations are JavaScript timer values, not CSS durations, so they are kept in `apps/main-web/src/toasts/constants.ts`.
+- Toasts do not animate their layout, text or focus ring, and reduced motion is handled only by the global rule.
+- Toasts are placed fixed at the bottom left on the desktop and below the app header on a phone. They sit in the ordinary fixed layer, not the top layer, so a toast raised while a modal dialog is open is hidden behind it. No first use fires during a dialog.
+
 ## Route transitions
 
 Page changes use the View Transitions API through React Router's `viewTransition` option. Sibling pages (settings sub-pages and calendar views) fade with `base`. Drill-down pages (opening a folder or file, the breadcrumb and back links up) slide with `slow`: forward slides in from the right and back slides in from the left, with a 2rem travel and the `enter` and `exit` easings. Only `.og-shell-main` animates. The header and sidebar stay still, and top-level sidebar navigation is instant. Browser back and forward restore scroll without a slide. Under reduced motion, the global block caps every view transition duration at `instant`. Decision: [ADR 0048](adr/0048-route-transitions-with-view-transitions-api.md).
@@ -72,13 +89,24 @@ The skeleton pulse loop moved from 1.5s to the `slow` token (300ms), approved as
 - Colour is `color-surface-high` in both themes.
 - `SkeletonGroup` renders `role="status"` with `aria-busy="true"`, hides its shapes from assistive technology, and holds one visually hidden "Loading…" label from the catalog key `skeleton.loading`. Its default test id is `skeleton-group`; pass `testId` to override it.
 
+The Calendar loaders are one `SkeletonGroup` each, with a stable test id, and each mirrors the real layout with the same shared size constants so the content does not move when it arrives:
+
+- Views page (`calendar-views-page/components/`): `calendar-agenda-skeleton` (event cards), `calendar-day-skeleton` (hour gutter and event blocks on the day timeline grid), `calendar-week-skeleton` (week grid, phone and desktop sizes) and `calendar-month-skeleton` (month grid, phone and desktop). `calendar-view-skeleton` picks one by view and width.
+- Calendars page and edit-calendar page: `CalendarListSkeleton` (in `calendars/components/calendar-list-skeleton/`), test id `calendars-skeleton` (calendar rows).
+- Event details, modal and page: `event-details-skeleton` (title, date and time, location and guests cards).
+- Guests and guest pickers: `GuestsSkeleton` (avatar rows with a line each, in `calendar-events/guests/components/guests-skeleton/`) is reused with a different `testId` prop per screen: `guests-skeleton` (guests section), `family-members-skeleton` (family members section), `guest-candidates-skeleton` (guest field candidates) and `event-calendars-skeleton` (event details body, while the calendar list loads).
+
 ## Minimum skeleton time
 
-`AsyncResourceView` (in `apps/main-web/src/async-resource/`) shows its skeleton while a resource loads, and holds it for at least the `motion.skeletonMinimum` token (150ms, a JavaScript-readable value in `tokens.ts`) once it has appeared. This prevents a skeleton that flashes for a few milliseconds.
+Every Calendar skeleton holds for at least the `motion.skeletonMinimum` token (150ms, a JavaScript-readable value in `tokens.ts`) once it has appeared. This prevents a skeleton that flashes for a few milliseconds. Two mechanisms apply it:
+
+- `AsyncResourceView` (in `apps/main-web/src/async-resource/`) shows its skeleton while a resource loads. The calendars and views screens use it.
+- Screens whose error or not-found markup differs from `AsyncResourceView` call `useMinimumSkeletonTime(status)` directly and branch on the returned status: the event details modal and page, the event details body, the guests and family members sections, the guest candidates field and the edit-calendar page. Their error, empty and not-found texts stay as they were.
 
 - A load that ends after the minimum shows its content at once, with no extra delay.
 - A load that ends earlier is held until the minimum has elapsed, then shows its result (ready or failed).
 - A retry (failed to loading) shows the skeleton again and applies the minimum again.
 - A resource that starts ready never shows a skeleton.
+- A load that fails early keeps the skeleton until the minimum has elapsed, so a failure does not flash the skeleton away either.
 
 This is a display-timing rule for state changes, not an animation. The hook `useMinimumSkeletonTime` sets no transition, duration or easing, and the skeleton pulse still reads its duration from the motion tokens. It is recorded only here, not in an ADR. Reviewers who read `.claude/rules/motion.md` should treat it as state display, not a motion helper.

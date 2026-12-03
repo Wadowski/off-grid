@@ -10,6 +10,7 @@ import {
 } from "../../dialog-styles.js";
 import { EventDetailsBody } from "../event-details-body/event-details-body.js";
 import { eventAccentOf } from "../event-accent-of.js";
+import { useMinimumSkeletonTime } from "../../../async-resource/use-minimum-skeleton-time.js";
 import { EventDetailsState } from "../event-details-state/event-details-state.js";
 import {
   detailsActionsStyle,
@@ -32,6 +33,7 @@ export const EventDetailsModal = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const accent = event === undefined ? undefined : eventAccentOf(event);
   const editable = event !== undefined && !event.readOnly;
+  const displayedStatus = useMinimumSkeletonTime(status);
 
   return (
     <Dialog
@@ -70,10 +72,13 @@ export const EventDetailsModal = ({
             </Button>
           </div>
         </div>
-        {event !== undefined && status === "ready" ? (
+        {event !== undefined && displayedStatus === "ready" ? (
           <EventDetailsBody event={event} timeZone={timeZone} onSaveReminders={onSaveReminders} />
         ) : (
-          <EventDetailsState status={status === "ready" ? "failed" : status} retry={retry} />
+          <EventDetailsState
+            status={displayedStatus === "ready" ? "failed" : displayedStatus}
+            retry={retry}
+          />
         )}
         {editable && (
           <div style={eventDialogFooterStyle}>

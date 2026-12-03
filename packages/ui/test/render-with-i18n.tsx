@@ -13,6 +13,17 @@ await i18n.init({
     en: {
       translation: {
         skeleton: { loading: "Loading…" },
+        toast: { dismiss: "Dismiss", regionLabel: "Notifications" },
+        toastTest: {
+          moved: '"{{name}}" was moved to the trash.',
+          undo: "Undo",
+          reason: "This file is too large to upload.",
+          failed: "Could not undo.",
+          uploaded: '"{{name}}" was uploaded.',
+          second: "Second",
+          third: "Third",
+          fourth: "Fourth",
+        },
         files: {
           kind: {
             folder: "Folder",
@@ -44,5 +55,11 @@ await i18n.init({
   },
 });
 
-export const renderWithI18n = (element: ReactElement) =>
-  render(<I18nextProvider i18n={i18n}>{element}</I18nextProvider>);
+const withI18n = (element: ReactElement) => (
+  <I18nextProvider i18n={i18n}>{element}</I18nextProvider>
+);
+
+export const renderWithI18n = (element: ReactElement) => {
+  const result = render(withI18n(element));
+  return { ...result, rerender: (next: ReactElement) => result.rerender(withI18n(next)) };
+};

@@ -8,3 +8,5 @@ export const EMPTY_UPLOAD_QUEUE_STATE: UploadQueueState = {
   lastDone: null,
   announcement: null,
 };
+
+export const UPLOAD_ID_BYTES = 16;

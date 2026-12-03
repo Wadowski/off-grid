@@ -3,6 +3,7 @@
 
 import { fileListItemSchema } from "@offgrid/contracts";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
@@ -13,7 +14,14 @@ import type {
   FolderContentsState,
 } from "../../../../files/types.js";
 import { webFilesClient } from "../../../../api/web-api-client.js";
+import { ToastProvider } from "../../../../toasts/index.js";
 import { FolderContents } from "./folder-contents.js";
+
+const Harness = ({ children }: { readonly children: ReactNode }) => (
+  <MemoryRouter>
+    <ToastProvider placement="bottom-start">{children}</ToastProvider>
+  </MemoryRouter>
+);
 
 const DRIVE_ID = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d" as Drive["id"];
 
@@ -70,7 +78,7 @@ const renderContents = (
   onSelect = vi.fn(),
 ) =>
   render(
-    <MemoryRouter>
+    <Harness>
       <FolderContents
         drives={[]}
         folderId={null}
@@ -84,7 +92,7 @@ const renderContents = (
         onEntryTrashed={vi.fn()}
         onEntryRenamed={vi.fn()}
       />
-    </MemoryRouter>,
+    </Harness>,
   );
 
 const activatorOf = (name: string) =>
@@ -134,7 +142,7 @@ describe("FolderContents", () => {
     });
     renderContents(false, contents);
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong. Try again.");
+    expect(screen.getByText("Something went wrong. Try again.")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("files-retry"));
 
     expect(contents.refresh).toHaveBeenCalledTimes(1);
@@ -157,7 +165,7 @@ describe("FolderContents", () => {
     );
 
     rerender(
-      <MemoryRouter>
+      <Harness>
         <FolderContents
           drives={[]}
           folderId={null}
@@ -171,7 +179,7 @@ describe("FolderContents", () => {
           onEntryTrashed={vi.fn()}
           onEntryRenamed={vi.fn()}
         />
-      </MemoryRouter>,
+      </Harness>,
     );
 
     expect(screen.getByTestId("file-card")).toHaveAttribute("data-selected", "true");
@@ -212,7 +220,7 @@ describe("FolderContents", () => {
       this.setAttribute("open", "");
     };
     render(
-      <MemoryRouter>
+      <Harness>
         <FolderContents
           drives={[]}
           folderId={null}
@@ -226,7 +234,7 @@ describe("FolderContents", () => {
           onEntryTrashed={onEntryTrashed}
           onEntryRenamed={vi.fn()}
         />
-      </MemoryRouter>,
+      </Harness>,
     );
 
     const row = screen.getByRole("button", { name: "Actions for Trip.pdf" }).closest("tr");
@@ -234,11 +242,48 @@ describe("FolderContents", () => {
     fireEvent.click(within(row as HTMLElement).getByTestId("file-action-delete"));
     fireEvent.click(screen.getByTestId("delete-entry-confirm"));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
+    expect(await screen.findByTestId("toast")).toHaveTextContent(
       '"Trip.pdf" was moved to the trash.',
     );
+    expect(screen.queryByTestId("files-trash-notice")).not.toBeInTheDocument();
     expect(removeItem).toHaveBeenCalledWith(FILE_ENTRY.id);
     expect(onEntryTrashed).toHaveBeenCalledWith(FILE_ENTRY.id);
+  });
+
+  it("restores a file from the trash toast when Undo is chosen", async () => {
+    const refreshQuietly = vi.fn();
+    vi.spyOn(webFilesClient, "trashFile").mockResolvedValue({} as FileEntry);
+    const restore = vi.spyOn(webFilesClient, "restoreFile").mockResolvedValue(FILE_ENTRY);
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    render(
+      <Harness>
+        <FolderContents
+          drives={[]}
+          folderId={null}
+          driveId={DRIVE_ID}
+          contents={contentsWith({ refreshQuietly })}
+          phone={false}
+          view="list"
+          selectedId={null}
+          onSelect={vi.fn()}
+          onEntryLeft={vi.fn()}
+          onEntryTrashed={vi.fn()}
+          onEntryRenamed={vi.fn()}
+        />
+      </Harness>,
+    );
+
+    const row = screen.getByRole("button", { name: "Actions for Trip.pdf" }).closest("tr");
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Trip.pdf" }));
+    fireEvent.click(within(row as HTMLElement).getByTestId("file-action-delete"));
+    fireEvent.click(screen.getByTestId("delete-entry-confirm"));
+    fireEvent.click(await screen.findByTestId("toast-action"));
+
+    expect(restore).toHaveBeenCalledWith(FILE_ENTRY.id);
+    expect(await screen.findByTestId("toast")).toHaveTextContent('"Trip.pdf" was restored.');
+    expect(refreshQuietly).toHaveBeenCalled();
   });
 
   it("keeps the move-to-trash confirmation open when the layout switches to the phone list", () => {
@@ -251,7 +296,7 @@ describe("FolderContents", () => {
     fireEvent.click(screen.getByTestId("file-action-delete"));
 
     rerender(
-      <MemoryRouter>
+      <Harness>
         <FolderContents
           drives={[]}
           folderId={null}
@@ -265,7 +310,7 @@ describe("FolderContents", () => {
           onEntryTrashed={vi.fn()}
           onEntryRenamed={vi.fn()}
         />
-      </MemoryRouter>,
+      </Harness>,
     );
 
     expect(screen.getByTestId("files-list")).toBeInTheDocument();
@@ -296,7 +341,7 @@ describe("FolderContents", () => {
       this.setAttribute("open", "");
     };
     render(
-      <MemoryRouter>
+      <Harness>
         <FolderContents
           driveId={DRIVE_ID}
           folderId={null}
@@ -310,7 +355,7 @@ describe("FolderContents", () => {
           onEntryTrashed={vi.fn()}
           onEntryRenamed={vi.fn()}
         />
-      </MemoryRouter>,
+      </Harness>,
     );
 
     const row = screen.getByRole("button", { name: "Actions for Trip.pdf" }).closest("tr");

@@ -258,4 +258,11 @@ describe("planChanged with shared UI code", () => {
     assert.equal(plan.mode, "none");
     assert.equal(plan.reasons.length, 1);
   });
+
+  it("notes a UI test helper without running the full suite", () => {
+    const plan = planChanged(["packages/ui/test/render-with-i18n.tsx"], ctx());
+
+    assert.equal(plan.mode, "none");
+    assert.equal(plan.reasons.length, 1);
+  });
 });

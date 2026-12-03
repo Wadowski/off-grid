@@ -3,10 +3,10 @@
 
 import type { KeyboardEvent } from "react";
 import { useLayoutEffect, useRef } from "react";
-import { moveFocusToMainIfInside } from "./move-focus-to-main-if-inside.js";
+import { moveFocusToMainIfInside } from "../exit-motion/move-focus-to-main-if-inside.js";
 import { floatingPanelStyle } from "./styles.js";
 import type { FloatingPanelProps } from "./types.js";
-import { useExitPresence } from "./use-exit-presence.js";
+import { useExitPresence } from "../exit-motion/use-exit-presence.js";
 
 export const FloatingPanel = ({
   placement,

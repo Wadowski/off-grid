@@ -103,6 +103,16 @@ describe("EventDetailsModal", () => {
     expect(screen.getByText("This event is no longer available.")).toBeInTheDocument();
   });
 
+  it("shows the details skeleton while the event loads and keeps the close control usable", () => {
+    render(<EventDetailsModal event={undefined} status="loading" timeZone="UTC" {...handlers()} />);
+
+    expect(screen.getByTestId("event-details-skeleton")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Close" })).toBeEnabled();
+    expect(screen.getByTestId("event-details-skeleton")).toContainElement(
+      screen.getByText(/Loading/),
+    );
+  });
+
   it("calls the delete handler when the delete control is pressed", () => {
     const props = handlers();
     render(<EventDetailsModal event={EVENT} status="ready" timeZone="UTC" {...props} />);

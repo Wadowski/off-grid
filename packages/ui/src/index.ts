@@ -42,3 +42,6 @@ export { FileCard } from "./file-card/file-card.js";
 export { baseMimeType } from "./files/base-mime-type.js";
 export { fileKindFromMimeType } from "./files/file-kind-from-mime-type.js";
 export type { FileKind } from "./files/types.js";
+export { ToastRegion } from "./toast-region/toast-region.js";
+export type { ToastRegionEntry, ToastRegionPlacement } from "./toast-region/types.js";
+export type { ToastAction, ToastTone } from "./toast/types.js";

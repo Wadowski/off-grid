@@ -115,6 +115,30 @@ describe("uploadQueueReducer", () => {
     });
   });
 
+  it("announces a rejected file even when a valid file is enqueued after it", () => {
+    const rejected = createUploadItem(
+      "id-big.txt",
+      new File(["x"], "big.txt"),
+      TARGET,
+      "family-1",
+      null,
+    );
+    const state = uploadQueueReducer(EMPTY_UPLOAD_QUEUE_STATE, {
+      type: "enqueued",
+      items: [
+        { ...rejected, status: "failed", errorTextId: "files.errors.payloadTooLarge", file: null },
+        createUploadItem("id-ok.txt", new File(["x"], "ok.txt"), TARGET, "family-1", null),
+      ],
+    });
+
+    expect(state.items.map((item) => item.status)).toEqual(["failed", "queued"]);
+    expect(state.announcement).toMatchObject({
+      textId: "files.upload.announceFailed",
+      name: "big.txt",
+      reasonTextId: "files.errors.payloadTooLarge",
+    });
+  });
+
   it("queues a failed item again with its file, clearing the error", () => {
     const failed = uploadQueueReducer(queuedState("a.txt"), {
       type: "failed",

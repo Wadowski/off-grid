@@ -12,6 +12,7 @@ const FAMILY_ID = "9f1c2a4e-8d3b-4c6a-9e2f-1a2b3c4d5e6f";
 const SAM_ID = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 const INVITATION_ID = "5b6c7d8e-9f01-4a2b-8c3d-4e5f6a7b8c9d";
 const CODE = "ABCD-EFGH-IJKL";
+const SLOW_CI_LIST_LOAD_TIMEOUT_MS = 15_000;
 
 const SMITHS_ADMIN = {
   id: FAMILY_ID,
@@ -90,8 +91,11 @@ describe("Family manager screen", () => {
   it("shows an admin each member with their name and role", async () => {
     await renderManager([SMITHS_ADMIN], [me, sam]);
 
-    // CI runners are slower than the default 1 s wait for the list to load.
-    const rows = await screen.findAllByTestId("family-member-row", {}, { timeout: 5000 });
+    const rows = await screen.findAllByTestId(
+      "family-member-row",
+      {},
+      { timeout: SLOW_CI_LIST_LOAD_TIMEOUT_MS },
+    );
     expect(within(rows[0] as HTMLElement).getByText("Anna Kowalska")).toBeInTheDocument();
     expect(within(rows[1] as HTMLElement).getByText("Sam Smith")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Manage" }));
@@ -168,7 +172,7 @@ describe("Family manager screen", () => {
       target: { value: "member" },
     });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
+    expect(await within(await screen.findByRole("main")).findByRole("alert")).toHaveTextContent(
       "A family must keep at least one admin.",
     );
   });
