@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ListItem } from "./list-item.js";
 
@@ -89,6 +89,35 @@ describe("ListItem", () => {
     rerender(<Harness exitingId="second" />);
 
     expect(document.activeElement?.textContent).toBe("third");
+  });
+
+  it("moves focus to the next item when focus is lost after the focused item left (dialog return)", async () => {
+    const Harness = ({ exitingId }: { exitingId: string | null }) => (
+      <>
+        <input aria-label="dialog field" />
+        <ul>
+          {["first", "second", "third"].map((name) => (
+            <ListItem
+              key={name}
+              isEntering={false}
+              isExiting={exitingId === name}
+              onEntered={vi.fn()}
+              onExited={vi.fn()}
+            >
+              <button type="button">{name}</button>
+            </ListItem>
+          ))}
+        </ul>
+      </>
+    );
+    const { rerender } = render(<Harness exitingId={null} />);
+    screen.getByRole("button", { name: "second" }).focus();
+    screen.getByRole("textbox", { name: "dialog field" }).focus();
+
+    rerender(<Harness exitingId="second" />);
+    screen.getByRole("textbox", { name: "dialog field" }).blur();
+
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("third"));
   });
 
   it("moves focus to the previous item when the last item is focused and leaves", () => {

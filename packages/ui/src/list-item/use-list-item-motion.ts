@@ -6,6 +6,7 @@ import { readExitDurationMs } from "../exit-motion/read-exit-duration-ms.js";
 import { scheduleDeferredClose } from "../exit-motion/schedule-deferred-close.js";
 import { listItemStateOf } from "./list-item-state-of.js";
 import { moveFocusPastItem } from "./move-focus-past-item.js";
+import { rescueFocusWhenLost } from "./rescue-focus-when-lost.js";
 import type { ListItemMotion, ListItemMotionAttributes } from "./types.js";
 
 export const useListItemMotion = (
@@ -20,9 +21,11 @@ export const useListItemMotion = (
 
   useLayoutEffect(() => {
     const item = itemRef.current;
-    if (isExiting && item !== null) {
-      moveFocusPastItem(item);
+    if (!isExiting || item === null) {
+      return undefined;
     }
+    moveFocusPastItem(item);
+    return rescueFocusWhenLost(item);
   }, [isExiting, itemRef]);
 
   useEffect(() => {
