@@ -122,3 +122,18 @@ export interface LinkableFileRemoval {
 export interface StoredLinkableFile {
   readonly sourceVersion: number;
 }
+
+export interface LinkableFileChainRow {
+  readonly parentId: string | null;
+  readonly deletedAt: Date | null;
+}
+
+export interface LinkableFileRow extends LinkableFileChainRow {
+  readonly fileId: string;
+  readonly name: string;
+}
+
+export interface VisibleLinkableFile {
+  readonly fileId: string;
+  readonly name: string;
+}

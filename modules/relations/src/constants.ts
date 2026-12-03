@@ -8,3 +8,5 @@ export const EVENT_GUEST_SUBSCRIBER = "relations-event-guests";
 export const FAMILY_MEMBERSHIP_SUBSCRIBER = "relations-family-membership";
 
 export const FILE_SUBSCRIBER = "relations-files";
+
+export const MAX_ANCESTOR_DEPTH = 256;
