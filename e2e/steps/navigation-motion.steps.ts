@@ -52,6 +52,27 @@ const indicatorMatchesActiveItem = (
     { navTestId, indicatorTestId, itemSelector },
   );
 
+const POSITION_TOLERANCE_PX = 2;
+
+const expectIndicatorOnActiveItem = async (page: Page): Promise<void> => {
+  const onPhone = await tabBarOf(page).isVisible();
+  const indicator = onPhone ? tabIndicatorOf(page) : sidebarIndicatorOf(page);
+  const active = (onPhone ? tabBarOf(page) : sidebarNavOf(page)).locator('[aria-current="page"]');
+  await indicator.evaluate(async (element) => {
+    await Promise.all(
+      element.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+    );
+  });
+  const [box, target] = await Promise.all([indicator.boundingBox(), active.boundingBox()]);
+  expect(box, "indicator is rendered").not.toBeNull();
+  expect(target, "active item is rendered").not.toBeNull();
+  if (box === null || target === null) {
+    return;
+  }
+  const offset = onPhone ? Math.abs(box.x - target.x) : Math.abs(box.y - target.y);
+  expect(offset).toBeLessThanOrEqual(POSITION_TOLERANCE_PX);
+};
+
 When("Anna opens {string} from the sidebar", async ({ page }, label: string) => {
   await sidebarNavOf(page).getByRole("link", { name: label }).click();
 });
@@ -83,11 +104,13 @@ Then("the active indicator is hidden", async ({ page }) => {
 });
 
 Then("the active indicator slides to the new destination", async ({ page }) => {
+  await expectIndicatorOnActiveItem(page);
   const indicator = await activeIndicatorOf(page);
   expect(await transitionSecondsOf(indicator, "transform")).toBeCloseTo(BASE_SECONDS, 2);
 });
 
 Then("the active indicator jumps to the new destination", async ({ page }) => {
+  await expectIndicatorOnActiveItem(page);
   const indicator = await activeIndicatorOf(page);
   expect(await transitionSecondsOf(indicator, "transform")).toBeLessThan(NO_MOTION_SECONDS);
 });
