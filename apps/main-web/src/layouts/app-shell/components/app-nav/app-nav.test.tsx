@@ -120,6 +120,10 @@ describe("AppNav", () => {
     const indicator = indicatorOf();
     expect(indicator).toHaveAttribute("data-active", "false");
     expect(indicator.style.getPropertyValue("--og-nav-index")).toBe("4");
-    expect(screen.getByRole("navigation", { name: "Main navigation" }).querySelector('[aria-current="page"]')).toBeNull();
+    expect(
+      screen
+        .getByRole("navigation", { name: "Main navigation" })
+        .querySelector('[aria-current="page"]'),
+    ).toBeNull();
   });
 });
