@@ -102,3 +102,23 @@ export interface StoredLinkableEntity {
   readonly sourceVersion: number;
   readonly isRemoved: boolean;
 }
+
+export interface LinkableFileUpsert {
+  readonly fileId: string;
+  readonly owner: LinkOwner;
+  readonly parentId: string | null;
+  readonly isFolder: boolean;
+  readonly name: string;
+  readonly deletedAt: Date | null;
+  readonly sourceVersion: number;
+}
+
+export interface LinkableFileRemoval {
+  readonly fileId: string;
+  readonly deletedAt: Date;
+  readonly sourceVersion: number;
+}
+
+export interface StoredLinkableFile {
+  readonly sourceVersion: number;
+}

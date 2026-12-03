@@ -6,3 +6,5 @@ export const CALENDAR_EVENT_SUBSCRIBER = "relations-calendar-events";
 export const EVENT_GUEST_SUBSCRIBER = "relations-event-guests";
 
 export const FAMILY_MEMBERSHIP_SUBSCRIBER = "relations-family-membership";
+
+export const FILE_SUBSCRIBER = "relations-files";
