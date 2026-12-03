@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:files @ui @wip
+@module:files @ui
 Feature: Animated upload queue panel
 
   The upload queue moves with the motion tokens. A new row fades and slides in, a
