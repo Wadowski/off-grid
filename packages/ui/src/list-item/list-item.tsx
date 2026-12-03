@@ -10,12 +10,18 @@ import type { ListItemProps } from "./types.js";
 
 export const ListItem = ({
   children,
+  style,
   isEntering,
   isExiting,
   onEntered,
   onExited,
 }: ListItemProps) => {
   const itemRef = useRef<HTMLLIElement>(null);
+  const latestCallbacks = useRef({ onEntered, onExited });
+
+  useLayoutEffect(() => {
+    latestCallbacks.current = { onEntered, onExited };
+  });
 
   useLayoutEffect(() => {
     const item = itemRef.current;
@@ -31,25 +37,30 @@ export const ListItem = ({
     }
     const handleAnimationEnd = (event: Event): void => {
       if (event.target === item) {
-        onEntered();
+        latestCallbacks.current.onEntered();
       }
     };
     item.addEventListener("animationend", handleAnimationEnd);
     return () => item.removeEventListener("animationend", handleAnimationEnd);
-  }, [isEntering, onEntered]);
+  }, [isEntering]);
 
   useEffect(() => {
     const item = itemRef.current;
     if (!isExiting || item === null) {
       return undefined;
     }
-    return scheduleDeferredClose(item, onExited, readExitDurationMs(item));
-  }, [isExiting, onExited]);
+    return scheduleDeferredClose(
+      item,
+      () => latestCallbacks.current.onExited(),
+      readExitDurationMs(item),
+    );
+  }, [isExiting]);
 
   return (
     <li
       ref={itemRef}
       className="og-list-item"
+      style={style}
       data-state={listItemStateOf(isEntering, isExiting)}
       inert={isExiting || undefined}
       aria-hidden={isExiting || undefined}
