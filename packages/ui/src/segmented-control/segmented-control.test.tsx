@@ -100,6 +100,52 @@ describe("SegmentedControl", () => {
     expect(screen.getByRole("button", { name: "Agenda" })).toHaveClass("og-focusable");
   });
 
+  it("draws a decorative thumb under the selected option, hidden from assistive technology", () => {
+    const { rerender } = render(
+      <SegmentedControl label="Calendar view" options={options} value="day" onChange={vi.fn()} />,
+    );
+
+    const thumb = screen.getByTestId("segmented-thumb");
+    expect(thumb).toHaveAttribute("aria-hidden", "true");
+    expect(thumb).toHaveClass("og-segmented-thumb");
+    expect(screen.getByRole("group", { name: "Calendar view" })).toHaveStyle({
+      "--og-segment-index": "1",
+      "--og-segment-count": "3",
+    } as unknown as Record<string, string>);
+
+    rerender(
+      <SegmentedControl label="Calendar view" options={options} value="week" onChange={vi.fn()} />,
+    );
+
+    expect(screen.getByRole("group", { name: "Calendar view" })).toHaveStyle({
+      "--og-segment-index": "2",
+    } as unknown as Record<string, string>);
+  });
+
+  it("names an icon-only option from its aria label text id and keeps the pressed state", () => {
+    renderWithI18n(
+      <SegmentedControl
+        size="compact"
+        labelTextId="calendar.viewControl"
+        options={[
+          {
+            value: "agenda",
+            label: <span aria-hidden="true">A</span>,
+            ariaLabelTextId: "calendar.views.agenda",
+          },
+          { value: "day", label: "D", ariaLabelTextId: "calendar.views.day" },
+        ]}
+        value="day"
+        onChange={vi.fn()}
+      />,
+    );
+
+    const day = screen.getByRole("button", { name: "Day" });
+    expect(day).toHaveAttribute("title", "Day");
+    expect(day).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Agenda" })).toHaveAttribute("aria-pressed", "false");
+  });
+
   it("has no axe violations", async () => {
     const { container } = render(
       <SegmentedControl

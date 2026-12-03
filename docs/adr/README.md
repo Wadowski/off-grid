@@ -65,3 +65,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0048](0048-route-transitions-with-view-transitions-api.md)         | Route transitions with the View Transitions API                                                  | Accepted                  |
 | [0049](0049-files-as-linkable-entities.md)                          | Files as linkable entities: narrow projection, trash and visibility rules, folders               | Accepted                  |
 | [0050](0050-mobile-bottom-sheet-dialogs.md)                         | Mobile bottom sheet dialogs                                                                      | Accepted                  |
+| [0051](0051-in-page-view-transitions.md)                            | In-page view transitions for view switches and date steps                                        | Accepted                  |

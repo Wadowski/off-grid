@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { MaterialIcon, cssVar } from "@offgrid/ui";
+import { MaterialIcon, SegmentedControl, cssVar } from "@offgrid/ui";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { FILES_SORT_FIELDS } from "../../../../files/constants.js";
 import type { FilesSortField, FilesView } from "../../../../files/types.js";
+import { runViewTransition } from "../../../../route-transitions/run-view-transition.js";
 import {
   sortChevronStyle,
   sortDirectionStyle,
@@ -14,8 +15,6 @@ import {
   sortSelectStyle,
   sortTriggerStyle,
   viewControlsStyle,
-  viewToggleOptionStyle,
-  viewToggleStyle,
 } from "./styles.js";
 import type { ViewControlsProps } from "./types.js";
 
@@ -40,39 +39,30 @@ const SORT_OPTIONS = [
   readonly labelTextId: "files.sort.name" | "files.sort.modified" | "files.sort.size";
 }[];
 
+const VIEW_TOGGLE_OPTIONS = VIEW_OPTIONS.map((option) => ({
+  value: option.value,
+  ariaLabelTextId: option.labelTextId,
+  label: <MaterialIcon name={option.icon} size="18px" color="currentColor" />,
+}));
+
 export const ViewControls = ({ view, sort, direction, onChange }: ViewControlsProps) => {
-  const { t } = useTranslation();
   const sortId = useId();
   const isAscending = direction === "asc";
   const directionTextId = isAscending ? "files.sort.descending" : "files.sort.ascending";
+  const { t } = useTranslation();
+
+  const changeView = (nextView: FilesView) =>
+    runViewTransition("view-fade", () => onChange({ view: nextView }));
 
   return (
     <div style={viewControlsStyle} data-testid="files-view-controls">
-      <div role="group" aria-label={t("files.view.label")} style={viewToggleStyle}>
-        {VIEW_OPTIONS.map((option) => {
-          const selected = option.value === view;
-          const label = t(option.labelTextId);
-          return (
-            <button
-              key={option.value}
-              type="button"
-              className="og-focusable"
-              aria-label={label}
-              aria-pressed={selected}
-              title={label}
-              data-testid={`segmented-option-${option.value}`}
-              style={viewToggleOptionStyle(selected)}
-              onClick={() => onChange({ view: option.value })}
-            >
-              <MaterialIcon
-                name={option.icon}
-                size="18px"
-                color={selected ? cssVar("color-fg") : cssVar("color-outline")}
-              />
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedControl
+        labelTextId="files.view.label"
+        options={VIEW_TOGGLE_OPTIONS}
+        value={view}
+        onChange={changeView}
+        size="compact"
+      />
       <div style={sortTriggerStyle}>
         <MaterialIcon name="sort" size="16px" color={cssVar("color-outline")} />
         <label htmlFor={sortId} style={sortLabelStyle}>

@@ -6,15 +6,19 @@ import { createBdd } from "playwright-bdd";
 import { test } from "../support/fixtures.js";
 import { rowActivatorNamed } from "../support/files-table.js";
 import { webBaseUrl } from "../support/stack.js";
-import type { RouteTransitionRecord } from "./types.js";
+import {
+  INSTANT_TRANSITION_SECONDS,
+  installRouteTransitionRecorder,
+  lastTransitionOf,
+  removeStartViewTransition,
+  ROUTE_TIMEOUT_MS,
+} from "../support/route-transition-recorder.js";
 
 const { Given, When, Then } = createBdd(test);
 
 const DESKTOP_WIDTH = 1280;
 const DESKTOP_HEIGHT = 800;
 const SCROLL_OFFSET_PX = 400;
-const INSTANT_TRANSITION_SECONDS = 0.075;
-const ROUTE_TIMEOUT_MS = 10_000;
 const MONTH_VIEW_PATH = "/calendar/month";
 const LAST_ENTRY_NAME = "Entry 40";
 
@@ -23,64 +27,8 @@ const mainHeadingOf = (page: Page): Locator => page.locator("main h1").first();
 const calendarViewGroupOf = (page: Page): Locator =>
   page.getByRole("group", { name: "Calendar view" });
 
-const installRouteTransitionRecorder = (): void => {
-  const recorder = window as unknown as {
-    __ogRouteTransitionLog?: RouteTransitionRecord[];
-  };
-  if (
-    recorder.__ogRouteTransitionLog !== undefined ||
-    typeof document.startViewTransition !== "function"
-  ) {
-    return;
-  }
-  const log: RouteTransitionRecord[] = [];
-  recorder.__ogRouteTransitionLog = log;
-  const startViewTransition = document.startViewTransition.bind(document);
-  document.startViewTransition = (callback) => {
-    const transition = startViewTransition(callback);
-    const record: RouteTransitionRecord = {
-      motion: document.documentElement.dataset.routeMotion ?? "",
-      newPageSeconds: null,
-    };
-    log.push(record);
-    transition.ready.then(
-      () => {
-        record.newPageSeconds = parseFloat(
-          getComputedStyle(document.documentElement, "::view-transition-new(og-main)")
-            .animationDuration,
-        );
-      },
-      () => undefined,
-    );
-    return transition;
-  };
-};
-
-const removeStartViewTransition = (): void => {
-  Object.defineProperty(document, "startViewTransition", { value: undefined, configurable: true });
-};
-
-const readRouteTransitions = (page: Page): Promise<RouteTransitionRecord[]> =>
-  page.evaluate(
-    () =>
-      (window as unknown as { __ogRouteTransitionLog?: RouteTransitionRecord[] })
-        .__ogRouteTransitionLog ?? [],
-  );
-
 const lastRouteMotionOf = (page: Page): Promise<string> =>
   page.evaluate(() => document.documentElement.dataset.routeMotion ?? "");
-
-const lastTransitionOf = async (page: Page): Promise<RouteTransitionRecord> => {
-  await expect
-    .poll(async () => (await readRouteTransitions(page)).length, { timeout: ROUTE_TIMEOUT_MS })
-    .toBeGreaterThan(0);
-  const records = await readRouteTransitions(page);
-  const last = records[records.length - 1];
-  if (last === undefined) {
-    throw new Error("No view transition was started.");
-  }
-  return last;
-};
 
 const scrollYOf = (page: Page): Promise<number> => page.evaluate(() => window.scrollY);
 
@@ -109,9 +57,9 @@ When("Anna scrolls the files list down", async ({ page }) => {
   await expect.poll(() => scrollYOf(page)).toBeGreaterThan(0);
 });
 
-Then("the page change fades", async ({ page }) => {
+Then("the calendar view body fades", async ({ page }) => {
   const transition = await lastTransitionOf(page);
-  expect(transition.motion, "the page change should fade").toBe("fade");
+  expect(transition.motion, "the calendar view body should fade").toBe("view-fade");
 });
 
 Then("the page change slides forward", async ({ page }) => {
@@ -124,7 +72,9 @@ Then("the page change slides back", async ({ page }) => {
 
 Then("the page change does not animate", async ({ page }) => {
   const transition = await lastTransitionOf(page);
-  expect(transition.motion, "the page change should still be marked as a fade").toBe("fade");
+  expect(transition.motion, "the view switch should still be marked as a view fade").toBe(
+    "view-fade",
+  );
   await expect
     .poll(async () => (await lastTransitionOf(page)).newPageSeconds, {
       timeout: ROUTE_TIMEOUT_MS,

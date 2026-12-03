@@ -9,11 +9,11 @@ Feature: Route transitions, scroll and focus
   the left. A new page starts at the top, and focus moves to the heading of
   each new page. With reduced motion on, no page change animates.
 
-  Scenario: Switching calendar views fades the page
+  Scenario: Switching calendar views fades the view body
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the calendar agenda on a desktop screen
     And Anna switches the calendar to the month view
-    Then the page change fades
+    Then the calendar view body fades
 
   Scenario: Opening a folder slides the page in from the right
     Given I am signed in as "Anna Kowalska", a regular member
