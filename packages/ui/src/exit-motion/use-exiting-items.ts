@@ -3,18 +3,18 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { mergeExitingItems } from "./merge-exiting-items.js";
-import type { ExitingUploadItem, UploadItem } from "./types.js";
+import type { ExitingItem, IdentifiedItem } from "./types.js";
 
-export const useExitingItems = (items: readonly UploadItem[]) => {
-  const [rows, setRows] = useState<readonly ExitingUploadItem[]>(() =>
-    mergeExitingItems([], items),
+export const useExitingItems = <Item extends IdentifiedItem>(items: readonly Item[]) => {
+  const [rows, setRows] = useState<readonly ExitingItem<Item>[]>(() =>
+    mergeExitingItems<Item>([], items),
   );
 
   useEffect(() => {
     setRows((previous) => mergeExitingItems(previous, items));
   }, [items]);
 
-  const removeExited = useCallback((id: UploadItem["id"]) => {
+  const removeExited = useCallback((id: Item["id"]) => {
     setRows((previous) => previous.filter((row) => !(row.exiting && row.id === id)));
   }, []);
 
