@@ -58,6 +58,7 @@ export const appShellCss = `
 }
 
 .og-app-nav {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: ${tokens.space[1]};
@@ -65,6 +66,7 @@ export const appShellCss = `
 }
 
 .og-app-nav-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: ${tokens.space[3]};
@@ -72,22 +74,50 @@ export const appShellCss = `
   border-radius: ${tokens.radius.md};
   color: var(--og-color-muted);
   text-decoration: none;
+  transition: background-color var(--og-motion-duration-instant) var(--og-motion-ease-standard), color var(--og-motion-duration-instant) var(--og-motion-ease-standard), transform var(--og-motion-duration-instant) var(--og-motion-ease-standard);
 }
 
-.og-app-nav-item:not(.og-app-nav-item-disabled):hover {
+.og-app-nav-item:not(.og-app-nav-item-disabled):not([aria-current="page"]):hover {
   background: var(--og-color-surface-high);
   color: var(--og-color-fg);
 }
 
+.og-app-nav-item:not(.og-app-nav-item-disabled):not([aria-current="page"]):focus-visible {
+  color: var(--og-color-fg);
+}
+
+.og-app-nav-item:not(.og-app-nav-item-disabled):active {
+  transform: scale(0.97);
+}
+
 .og-app-nav-item[aria-current="page"] {
-  background: var(--og-color-accent);
   color: var(--og-color-accent-fg);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--og-color-fg) 12%, transparent);
 }
 
 .og-app-nav-item-disabled {
   color: var(--og-color-outline);
   cursor: default;
+}
+
+.og-nav-indicator {
+  position: absolute;
+  pointer-events: none;
+  transition: transform var(--og-motion-duration-base) var(--og-motion-ease-standard), opacity var(--og-motion-duration-fast) var(--og-motion-ease-standard);
+}
+
+.og-nav-indicator[data-active="false"] {
+  opacity: 0;
+}
+
+.og-nav-indicator-vertical {
+  top: ${tokens.space[1]};
+  left: ${tokens.space[2]};
+  right: ${tokens.space[2]};
+  height: calc((100% - 2 * ${tokens.space[1]} - (var(--og-nav-count) - 1) * ${tokens.space[1]}) / var(--og-nav-count));
+  border-radius: ${tokens.radius.md};
+  background: var(--og-color-accent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--og-color-fg) 12%, transparent);
+  transform: translateY(calc(var(--og-nav-index) * (100% + ${tokens.space[1]})));
 }
 
 .og-tab-bar {
@@ -249,6 +279,12 @@ export const appShellCss = `
   color: var(--og-color-muted);
 }
 
+@keyframes og-header-bell-badge-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 .og-shell-main {
   box-sizing: border-box;
   min-height: 100vh;
@@ -279,6 +315,7 @@ export const appShellCss = `
   }
 
   .og-tab-bar-item {
+    position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -289,15 +326,31 @@ export const appShellCss = `
     font-size: ${tokens.font.size["label-sm"]};
     font-weight: ${tokens.font.weight.medium};
     text-decoration: none;
+    transition: color var(--og-motion-duration-instant) var(--og-motion-ease-standard), transform var(--og-motion-duration-instant) var(--og-motion-ease-standard);
   }
 
-  .og-tab-bar-item:hover {
+  .og-tab-bar-item:hover,
+  .og-tab-bar-item:focus-visible {
     color: var(--og-color-primary);
+  }
+
+  .og-tab-bar-item:active {
+    transform: scale(0.97);
   }
 
   .og-tab-bar-item[aria-current="page"] {
     color: var(--og-color-primary);
     font-weight: ${tokens.font.weight.semibold};
+  }
+
+  .og-nav-indicator-horizontal {
+    top: ${tokens.space[2]};
+    left: ${tokens.space[4]};
+    width: calc((100% - 2 * ${tokens.space[4]} - (var(--og-nav-count) - 1) * ${tokens.space[2]}) / var(--og-nav-count));
+    height: 2px;
+    border-radius: ${tokens.radius.full};
+    background: var(--og-color-primary);
+    transform: translateX(calc(var(--og-nav-index) * (100% + ${tokens.space[2]})));
   }
 
   .og-header {

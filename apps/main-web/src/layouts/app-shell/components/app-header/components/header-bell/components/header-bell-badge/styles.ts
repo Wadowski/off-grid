@@ -19,4 +19,5 @@ export const headerBellBadgeStyle: CSSProperties = {
   background: cssVar("color-primary"),
   color: cssVar("color-accent-fg"),
   pointerEvents: "none",
+  animation: `og-header-bell-badge-fade ${cssVar("motion-duration-fast")} ${cssVar("motion-ease-enter")}`,
 };

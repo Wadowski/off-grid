@@ -83,6 +83,26 @@ describe("HeaderBell", () => {
     expect(screen.queryByTestId("header-bell-badge")).toBeNull();
   });
 
+  it("fades the badge in again when the count changes, and keeps it when the count is the same", () => {
+    const withCount = (unreadCount: number) => (
+      <NotificationsInboxContext.Provider value={inboxWith({ unreadCount })}>
+        <HeaderBell isOpen={false} onToggle={vi.fn()} />
+      </NotificationsInboxContext.Provider>
+    );
+    const { rerender } = render(withCount(3));
+    const before = screen.getByTestId("header-bell-badge");
+    expect(before.style.animation).toContain("og-header-bell-badge-fade");
+
+    rerender(withCount(3));
+    expect(screen.getByTestId("header-bell-badge")).toBe(before);
+
+    rerender(withCount(4));
+    const after = screen.getByTestId("header-bell-badge");
+    expect(after).not.toBe(before);
+    expect(after).toHaveTextContent("4");
+    expect(after).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("names the button by its real count when notices are unread", () => {
     renderBell(inboxWith({ unreadCount: 120 }));
 

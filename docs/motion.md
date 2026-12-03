@@ -64,7 +64,20 @@ A `Toast` slides and fades in with the `base` token and the `enter` easing, and 
 
 ## Route transitions
 
-Page changes use the View Transitions API through React Router's `viewTransition` option. Sibling pages (settings sub-pages and calendar views) fade with `base`. Drill-down pages (opening a folder or file, the breadcrumb and back links up) slide with `slow`: forward slides in from the right and back slides in from the left, with a 2rem travel and the `enter` and `exit` easings. Only `.og-shell-main` animates. The header and sidebar stay still, and top-level sidebar navigation is instant. Browser back and forward restore scroll without a slide. Under reduced motion, the global block caps every view transition duration at `instant`. Decision: [ADR 0048](adr/0048-route-transitions-with-view-transitions-api.md).
+Page changes use the View Transitions API through React Router's `viewTransition` option. Sibling pages (settings sub-pages and calendar views) fade with `base`. Drill-down pages (opening a folder or file, the breadcrumb and back links up) slide with `slow`: forward slides in from the right and back slides in from the left, with a 2rem travel and the `enter` and `exit` easings. Only `.og-shell-main` animates. The header and sidebar stay still, and top-level sidebar navigation swaps the main area instantly; the sidebar indicator moves in place (see Navigation). Browser back and forward restore scroll without a slide. Under reduced motion, the global block caps every view transition duration at `instant`. Decision: [ADR 0048](adr/0048-route-transitions-with-view-transitions-api.md).
+
+## Navigation
+
+The active destination in the desktop sidebar (`app-nav`) and in the phone bottom bar (`mobile-tab-bar`) is marked by one decorative indicator per nav, rendered with `aria-hidden` and no pointer events. The active item keeps `aria-current="page"`, so the state never relies on motion.
+
+- Sidebar: an accent block (`color-accent`, `radius-md`, the same 1px shadow as before) moves vertically to the active item with `transform` and the `base` token and the `standard` easing. Item text turns `accent-fg`. The indicator sits behind the items.
+- Phone tab bar: a 2px bar in `color-primary` with `radius-full` sits at the top of the active tab and moves horizontally with `transform`, `base` and `standard`.
+- Position comes from React as two custom properties, `--og-nav-index` (the active item's position among all items, counting disabled ones) and `--og-nav-count`. Geometry is pure CSS, so nothing is measured in JavaScript. Items in a nav must keep equal height and a single gap; a two-line label or a badge on a nav item breaks the geometry and needs a new design.
+- No active item (for example `/settings` or `/apps` in the sidebar, or a calendar route on the phone) fades the indicator out with `opacity` and the `fast` token. It stays at its last position so it fades back in where it was.
+- Hover and `:focus-visible` on a nav or tab item change colour only, transitioning with the `instant` token. Press (`:active`) scales the item to 0.97 with `transform` and the `instant` token. The focus ring stays instant and is not animated.
+- Disabled sidebar items get no hover, focus or press motion.
+- Reduced motion needs no code: the global rule makes the indicator jump to its new place.
+- The header bell badge fades in (`opacity` only, `fast` and `enter`) each time its count changes. The sidebar, the app nav and the tab bar get no badges.
 
 ## What does not animate
 
