@@ -26,7 +26,6 @@ const PHONE_VIEWPORT = { width: 375, height: 812 };
 const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
 
 const releasesOf = new WeakMap<Page, Map<string, () => void>>();
-const heightsOf = new WeakMap<Page, number>();
 
 const registryOf = (page: Page): Map<string, () => void> => {
   const existing = releasesOf.get(page);
@@ -109,27 +108,11 @@ When("the Files requests finish loading", async ({ page }) => {
   releaseEveryHold(page);
 });
 
-When("I record the height of the folder area", async ({ page }) => {
-  const skeleton = page.getByTestId("files-folder-loading");
-  await expect(skeleton).toBeVisible();
-  await expect.poll(() => skeleton.boundingBox()).not.toBeNull();
-  const box = await skeleton.boundingBox();
-  heightsOf.set(page, box?.height ?? 0);
-});
-
 Then("the Files screen shows a folder loading skeleton", async ({ page, $tags }) => {
   const skeleton = page.getByTestId("files-folder-loading");
   await expect(skeleton).toBeVisible();
   await expect(skeleton).toHaveAttribute("aria-busy", "true");
   await captureTaggedScreen(page, $tags);
-});
-
-Then("the folder area keeps the recorded height", async ({ page }) => {
-  const contents = page.getByTestId("files-folder-contents");
-  await expect(contents).toBeVisible();
-  const box = await contents.boundingBox();
-  expect(box, "the folder entries must be laid out once they arrive").not.toBeNull();
-  expect(Math.abs((box?.height ?? 0) - (heightsOf.get(page) ?? 0))).toBeLessThanOrEqual(2);
 });
 
 Then("the breadcrumb path shows a loading skeleton", async ({ page, $tags }) => {

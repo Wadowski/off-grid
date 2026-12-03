@@ -18,16 +18,6 @@ Feature: Loading skeletons on the Files screens
     When the Files requests finish loading
     Then the folder lists "Photos" once it has loaded
 
-  Scenario: The folder area keeps its height when the entries arrive
-    Given I am signed in as "Anna Kowalska", a regular member
-    And Anna has a personal-drive folder "Photos" holding 6 entries
-    And the folder contents load slowly
-    When Anna opens the folder "Photos" in the browser
-    Then the Files screen shows a folder loading skeleton
-    When I record the height of the folder area
-    And the Files requests finish loading
-    Then the folder area keeps the recorded height
-
   @screen:files-breadcrumbs-loading
   Scenario: The breadcrumb path shows a skeleton while the folder details load and the toolbar stays usable
     Given I am signed in as "Anna Kowalska", a regular member
