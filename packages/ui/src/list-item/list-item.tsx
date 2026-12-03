@@ -11,6 +11,7 @@ import type { ListItemProps } from "./types.js";
 export const ListItem = ({
   children,
   style,
+  testId,
   isEntering,
   isExiting,
   onEntered,
@@ -61,6 +62,7 @@ export const ListItem = ({
       ref={itemRef}
       className="og-list-item"
       style={style}
+      data-testid={testId}
       data-state={listItemStateOf(isEntering, isExiting)}
       inert={isExiting || undefined}
       aria-hidden={isExiting || undefined}

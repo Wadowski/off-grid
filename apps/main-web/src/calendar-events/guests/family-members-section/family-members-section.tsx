@@ -1,8 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Avatar, Button, CrossFade, cssVar, MaterialIcon, Tag, Text } from "@offgrid/ui";
-import { useState } from "react";
+import {
+  Avatar,
+  Button,
+  CrossFade,
+  cssVar,
+  ListItem,
+  MaterialIcon,
+  Tag,
+  Text,
+  useEnteringIds,
+  useExitingItems,
+} from "@offgrid/ui";
+import { useMemo, useState } from "react";
 import { detailsCardStyle } from "../../event-details/event-details-body/styles.js";
 import { initialsOf } from "../../../session/initials-of.js";
 import {
@@ -18,7 +29,16 @@ import type { FamilyMembersSectionProps } from "./types.js";
 
 export const FamilyMembersSection = ({ state, familyId }: FamilyMembersSectionProps) => {
   const [open, setOpen] = useState(false);
-  const members = state.candidates.filter((candidate) => candidate.familyId === familyId);
+  const members = useMemo(
+    () =>
+      state.candidates
+        .filter((candidate) => candidate.familyId === familyId)
+        .map((candidate) => ({ ...candidate, id: candidate.userId })),
+    [state.candidates, familyId],
+  );
+  const { rows, removeExited } = useExitingItems(members);
+  const memberIds = useMemo(() => members.map((member) => member.id), [members]);
+  const { enteringIds, markEntered } = useEnteringIds(memberIds);
   const displayedStatus = useMinimumSkeletonTime(state.status);
 
   return (
@@ -72,18 +92,22 @@ export const FamilyMembersSection = ({ state, familyId }: FamilyMembersSectionPr
                 data-testid="event-family-members"
                 style={guestRowsStyle}
               >
-                {members.map((member) => (
-                  <li
-                    key={member.userId}
-                    data-testid={`event-family-member-${member.userId}`}
+                {rows.map((member) => (
+                  <ListItem
+                    key={member.id}
+                    testId={`event-family-member-${member.userId}`}
                     style={guestCardStyle}
+                    isEntering={enteringIds.has(member.id)}
+                    isExiting={member.exiting}
+                    onEntered={() => markEntered(member.id)}
+                    onExited={() => removeExited(member.id)}
                   >
                     <Avatar
                       initials={member.name === undefined ? "?" : initialsOf(member.name)}
                       size="2rem"
                     />
                     <GuestName name={member.name} />
-                  </li>
+                  </ListItem>
                 ))}
               </ul>
             )}
