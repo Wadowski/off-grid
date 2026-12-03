@@ -16,6 +16,7 @@ type TextIdOptionLabel = {
 
 export type SegmentedControlOption<Value extends string> = {
   readonly value: Value;
+  readonly ariaLabelTextId?: ParseKeys;
 } & (StaticOptionLabel | TextIdOptionLabel);
 
 type StaticGroupLabel = {
@@ -28,10 +29,13 @@ type TextIdGroupLabel = {
   readonly label?: never;
 };
 
+export type SegmentedControlSize = "default" | "compact";
+
 export type SegmentedControlProps<Value extends string> = (StaticGroupLabel | TextIdGroupLabel) & {
   readonly options: readonly SegmentedControlOption<Value>[];
   readonly value: Value;
   readonly onChange: (value: Value) => void;
+  readonly size?: SegmentedControlSize;
 };
 
 export type Translate = (key: string) => string;

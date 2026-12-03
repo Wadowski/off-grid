@@ -211,6 +211,15 @@ describe("tokens", () => {
     expect(tokensStylesheet).toContain("::view-transition-group(og-view) { animation: none; }");
   });
 
+  it("moves the segmented control thumb with transform and the base token", () => {
+    expect(tokensStylesheet).toContain(
+      "transform: translateX(calc(var(--og-segment-index) * (100% + var(--og-space-1))));",
+    );
+    expect(tokensStylesheet).toContain(
+      "transition: transform var(--og-motion-duration-base) var(--og-motion-ease-standard); }",
+    );
+  });
+
   it("caps view transition animations under reduced motion inside the reduced-motion block", () => {
     const reducedMotionBlock = tokensStylesheet.slice(
       tokensStylesheet.indexOf("@media (prefers-reduced-motion: reduce)"),

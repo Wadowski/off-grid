@@ -87,6 +87,7 @@ export const tokensStylesheet = [
   ::view-transition-group(og-view) { animation: none; }
 }`,
   `h1[tabindex="-1"]:focus:not(:focus-visible), main[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }`,
+  `.og-segmented-thumb { position: absolute; top: var(--og-space-1); bottom: var(--og-space-1); left: var(--og-space-1); width: calc((100% - 2 * var(--og-space-1) - (var(--og-segment-count) - 1) * var(--og-space-1)) / var(--og-segment-count)); border-radius: var(--og-radius-full); background: var(--og-color-accent); pointer-events: none; transform: translateX(calc(var(--og-segment-index) * (100% + var(--og-space-1)))); transition: transform var(--og-motion-duration-base) var(--og-motion-ease-standard); }`,
   `.og-dialog-sheet-handle { display: none; }`,
   `@media (max-width: 639px) {
   .og-text-field-shell { position: relative; display: flex; align-items: center; gap: var(--og-space-7); padding: var(--og-space-8) var(--og-space-3); border-radius: var(--og-radius-lg); background: var(--og-color-surface-2); box-shadow: var(--og-elevation-1), inset 0 0 0 1px var(--og-color-outline); }
