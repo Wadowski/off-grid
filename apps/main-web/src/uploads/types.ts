@@ -35,6 +35,10 @@ export type UploadItem = {
   readonly file: File | null;
 };
 
+export type ExitingUploadItem = UploadItem & {
+  readonly exiting: boolean;
+};
+
 export type UploadDone = {
   readonly itemId: string;
   readonly driveId: Drive["id"];
