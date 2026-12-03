@@ -137,6 +137,36 @@ Then("the file details panel shows the versions and no link sections", async ({ 
   await expect(panel.getByRole("link")).toHaveCount(0);
 });
 
+When("Anna opens the Links tab", async ({ page }) => {
+  await page.getByTestId("segmented-option-links").click();
+});
+
+Then(
+  /^the file details panel shows the tabs "([^"]*)", "([^"]*)" and "([^"]*)" in that order$/,
+  async ({ page }, first: string, second: string, third: string) => {
+    const tabs = page
+      .getByTestId(DETAILS_TESTID)
+      .getByRole("group", { name: "File sections" })
+      .getByRole("button");
+    await expect(tabs).toHaveCount(3);
+    await expect(tabs.nth(0)).toContainText(first);
+    await expect(tabs.nth(1)).toContainText(second);
+    await expect(tabs.nth(2)).toContainText(third);
+  },
+);
+
+Then(/^the file details panel shows "([^"]*)"$/, async ({ page }, text: string) => {
+  await expect(page.getByTestId(DETAILS_TESTID).getByText(text, { exact: true })).toBeVisible();
+});
+
+Then("the Links tab shows no count", async ({ page }) => {
+  await expect(page.getByTestId("file-details-links-count")).toHaveCount(0);
+});
+
+Then("the Links tab is selected", async ({ page }) => {
+  await expect(page.getByTestId("segmented-option-links")).toHaveAttribute("aria-pressed", "true");
+});
+
 Then(/^the table row "([^"]*)" has the keyboard focus$/, async ({ page }, name: string) => {
   await expect(rowActivatorNamed(page, name)).toBeFocused();
 });
