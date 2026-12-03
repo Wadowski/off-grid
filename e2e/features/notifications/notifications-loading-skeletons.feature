@@ -52,13 +52,13 @@ Feature: Loading skeletons for notifications
     When the notifications inbox finishes loading
     Then the notifications modal lists her 3 latest notices
 
-  Scenario: No loading text is shown on the notification surfaces while the inbox loads
+  Scenario: No loading text is shown on the notifications page while the inbox loads
     Given Anna is signed in
     And Anna belongs to a family of her own
     And she has 3 unread inbox items
     And the notifications inbox loads slowly
     When Anna opens the notifications page on a desktop screen while the inbox loads
-    Then I do not see any loading text on the notification surfaces
+    Then I do not see any loading text on the notifications page
 
   Scenario: A failed inbox shows the error and a retry that shows the skeleton again
     Given Anna is signed in

@@ -134,7 +134,7 @@ Then(
   },
 );
 
-Then("I do not see any loading text on the notification surfaces", async ({ page }) => {
+Then("I do not see any loading text on the notifications page", async ({ page }) => {
   await expect(page.getByText(LOADING_TEXT)).toHaveCount(0);
 });
 
