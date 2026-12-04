@@ -12,5 +12,7 @@ export type AsyncResourceViewProps<T> = {
   readonly empty?: ReactNode;
   readonly errorTextId: ParseKeys;
   readonly onRetry: () => void;
+  /** Let the content fill the parent's flex height (see CrossFade). */
+  readonly fill?: boolean;
   readonly children: (data: T) => ReactNode;
 };
