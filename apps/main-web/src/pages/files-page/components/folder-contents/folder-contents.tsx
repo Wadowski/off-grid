@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { findFocusTargetPastItem, useExitingItems } from "@offgrid/ui";
+import { findFocusTargetPastItem, findListRowOf, useExitingItems } from "@offgrid/ui";
 import { MoveDialog } from "../../../../files/components/move-dialog/move-dialog.js";
 import { useUndoTrash } from "../../../../files/use-undo-trash.js";
 import type { FileEntry, FileListItem, MoveNotice } from "../../../../files/types.js";
@@ -50,7 +50,7 @@ export const FolderContents = ({
       return;
     }
     focusAfterTrash.current = null;
-    const row = opener.closest<HTMLElement>("[data-state]");
+    const row = findListRowOf(opener);
     if (row !== null) {
       findFocusTargetPastItem(row)?.focus();
     }

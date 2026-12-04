@@ -4,6 +4,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ListItem } from "./list-item.js";
+import { findListRowOf } from "./find-list-row-of.js";
 
 const renderItem = (overrides: Partial<Parameters<typeof ListItem>[0]> = {}) =>
   render(
@@ -142,5 +143,47 @@ describe("ListItem", () => {
     rerender(<Harness exitingId="second" />);
 
     expect(document.activeElement?.textContent).toBe("first");
+  });
+  it("finds the list row around a control that has its own data-state", () => {
+    render(
+      <ul>
+        <ListItem isEntering={false} isExiting={false} onEntered={vi.fn()} onExited={vi.fn()}>
+          <button type="button" data-state="idle" aria-label="Actions">
+            more
+          </button>
+        </ListItem>
+      </ul>,
+    );
+    const trigger = screen.getByRole("button", { name: "Actions" });
+
+    expect(findListRowOf(trigger)).toBe(trigger.closest("li"));
+  });
+
+  it("moves focus to the next row when a dialog returns focus to a control in the removed row", async () => {
+    const Harness = ({ exitingId }: { exitingId: string | null }) => (
+      <ul>
+        {["first", "second", "third"].map((name) => (
+          <ListItem
+            key={name}
+            isEntering={false}
+            isExiting={exitingId === name}
+            onEntered={vi.fn()}
+            onExited={vi.fn()}
+          >
+            <button type="button" data-state="idle" aria-label={`${name} actions`}>
+              {name}
+            </button>
+          </ListItem>
+        ))}
+      </ul>
+    );
+    const { rerender } = render(<Harness exitingId={null} />);
+    const trigger = screen.getByRole("button", { name: "second actions" });
+    trigger.focus();
+
+    rerender(<Harness exitingId="second" />);
+    trigger.blur();
+
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("third"));
   });
 });
