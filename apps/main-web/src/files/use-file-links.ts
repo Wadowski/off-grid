@@ -7,10 +7,7 @@ import { toFilesErrorTextId } from "./to-files-error-text-id.js";
 import type { AsyncStatus } from "../async-resource/types.js";
 import type { FileEntry, FileLink, FileLinksState, FilesErrorTextId } from "./types.js";
 
-export const useFileLinks = (
-  fileId: FileEntry["id"] | null,
-  enabled: boolean,
-): FileLinksState => {
+export const useFileLinks = (fileId: FileEntry["id"] | null, enabled: boolean): FileLinksState => {
   const [links, setLinks] = useState<readonly FileLink[]>([]);
   const [status, setStatus] = useState<AsyncStatus>("loading");
   const [errorTextId, setErrorTextId] = useState<FilesErrorTextId | null>(null);

@@ -49,6 +49,7 @@ export { FileTypeIcon } from "./file-type-icon/file-type-icon.js";
 export { FileRow } from "./file-row/file-row.js";
 export { EntityLinkList } from "./entity-link-list/entity-link-list.js";
 export type { EntityLinkItem } from "./entity-link-list/types.js";
+export type { EntityLinkVariant } from "./entity-link-row/types.js";
 export { FileTable } from "./file-table/file-table.js";
 export { FileTableRow } from "./file-table-row/file-table-row.js";
 export { formatFileSize } from "./files/format-file-size.js";
