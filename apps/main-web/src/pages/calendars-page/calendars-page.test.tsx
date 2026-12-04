@@ -97,14 +97,14 @@ describe("CalendarsPage", () => {
     expect(refreshCalendars).toHaveBeenCalledTimes(1);
   });
 
-  it("shows a list skeleton with the New calendar button while the calendars load", () => {
+  it("shows a list skeleton with the New calendar button while the calendars load", async () => {
     renderPage({
       calendars: [],
       listStatus: "loading",
       refreshCalendars: vi.fn(async () => undefined),
     });
 
-    expect(screen.getByTestId("calendars-skeleton")).toBeInTheDocument();
+    expect(await screen.findByTestId("calendars-skeleton")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "New calendar" })).toBeEnabled();
     expect(screen.getByTestId("calendars-skeleton")).toContainElement(screen.getByText(/Loading/));
   });

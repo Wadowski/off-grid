@@ -86,6 +86,6 @@ export const tokens = {
       enter: "cubic-bezier(0, 0, 0.2, 1)",
       exit: "cubic-bezier(0.4, 0, 1, 1)",
     },
-    skeletonMinimum: "150ms",
+    skeletonDelay: "150ms",
   },
 } as const;

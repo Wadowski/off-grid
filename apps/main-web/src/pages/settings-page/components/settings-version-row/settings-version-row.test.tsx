@@ -21,12 +21,12 @@ describe("SettingsVersionRow", () => {
     cleanup();
   });
 
-  it("shows the version skeleton with no version text while the version is loading", () => {
+  it("shows the version skeleton with no version text while the version is loading", async () => {
     versionMock.mockReturnValue(new Promise(() => undefined));
 
     render(<SettingsVersionRow />);
 
-    expect(screen.getByTestId("settings-version-skeleton")).toBeInTheDocument();
+    expect(await screen.findByTestId("settings-version-skeleton")).toBeInTheDocument();
     expect(screen.queryByTestId("settings-version")).not.toBeInTheDocument();
   });
 
@@ -58,7 +58,7 @@ describe("SettingsVersionRow", () => {
 
     fireEvent.click(screen.getByTestId("async-resource-retry"));
 
-    expect(screen.getByTestId("settings-version-skeleton")).toBeInTheDocument();
+    expect(await screen.findByTestId("settings-version-skeleton")).toBeInTheDocument();
     await waitFor(() => expect(versionMock).toHaveBeenCalledTimes(2));
   });
 });

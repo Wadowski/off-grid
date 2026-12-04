@@ -128,8 +128,23 @@ describe("tokens", () => {
     });
   });
 
+  it("animates list items, list rows and cross-fades from motion tokens, with no literal durations", () => {
+    const listMotionRules = tokensStylesheet
+      .split("\n")
+      .filter(
+        (rule) =>
+          /og-(list-item|list-row|cross-fade)/.test(rule) && /transition|animation/.test(rule),
+      );
+
+    expect(listMotionRules.length).toBeGreaterThan(0);
+    for (const rule of listMotionRules) {
+      expect(rule).toContain("var(--og-motion-");
+      expect(rule).not.toMatch(/\d(\.\d+)?m?s\b/);
+    }
+  });
+
   it("holds a skeleton on screen for at least 150ms, read by the web app as a timing rule", () => {
-    expect(tokens.motion.skeletonMinimum).toBe("150ms");
+    expect(tokens.motion.skeletonDelay).toBe("150ms");
   });
 
   it("declares motion tokens as CSS variables in the shared :root block", () => {

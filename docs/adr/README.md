@@ -66,3 +66,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0049](0049-files-as-linkable-entities.md)                          | Files as linkable entities: narrow projection, trash and visibility rules, folders               | Accepted                  |
 | [0050](0050-mobile-bottom-sheet-dialogs.md)                         | Mobile bottom sheet dialogs                                                                      | Accepted                  |
 | [0051](0051-in-page-view-transitions.md)                            | In-page view transitions for view switches and date steps                                        | Accepted                  |
+| [0052](0052-list-item-enter-exit-and-skeleton-cross-fade.md)        | List item enter and exit motion, and the skeleton cross-fade                                     | Accepted                  |

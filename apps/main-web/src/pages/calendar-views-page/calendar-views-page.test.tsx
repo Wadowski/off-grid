@@ -156,14 +156,14 @@ describe("CalendarViewsPage", () => {
     await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(viewCalls));
   });
 
-  it("keeps the view tabs and the date navigator usable while the view loads", () => {
+  it("keeps the view tabs and the date navigator usable while the view loads", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() => new Promise<Response>(() => undefined)),
     );
     renderPage("/calendar/week?date=2025-10-23", "week");
 
-    expect(screen.getByTestId("calendar-week-skeleton")).toBeInTheDocument();
+    expect(await screen.findByTestId("calendar-week-skeleton")).toBeInTheDocument();
     expect(screen.getByTestId("calendar-week-skeleton")).toContainElement(
       screen.getByText(/Loading/),
     );

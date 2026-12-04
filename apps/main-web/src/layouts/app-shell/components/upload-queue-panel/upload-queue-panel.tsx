@@ -1,14 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { FloatingPanel } from "@offgrid/ui";
+import { FloatingPanel, useExitingItems } from "@offgrid/ui";
 import { useRef, useState } from "react";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../../../constants.js";
 import { useMediaQuery } from "../../../../media/use-media-query.js";
 import { UploadQueueList } from "../../../../uploads/components/upload-queue-list/upload-queue-list.js";
 import { UploadQueueLiveRegion } from "../../../../uploads/components/upload-queue-live-region/upload-queue-live-region.js";
 import { isActiveUploadItem, useUploadQueueContext } from "../../../../uploads/index.js";
-import { useExitingItems } from "../../../../uploads/use-exiting-items.js";
 import { useRetainedItems } from "../../../../uploads/use-retained-items.js";
 import { UploadQueuePanelHeader } from "./components/upload-queue-panel-header/upload-queue-panel-header.js";
 import { uploadQueuePanelListStyle } from "./styles.js";

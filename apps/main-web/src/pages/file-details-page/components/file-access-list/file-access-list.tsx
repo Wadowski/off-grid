@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, Card, Text } from "@offgrid/ui";
-import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import { AccessRow } from "./components/access-row/access-row.js";
 import { FileAccessSkeleton } from "./components/file-access-skeleton/file-access-skeleton.js";
 import { accessListStyle, accessSectionStyle, accessStatusStyle } from "./styles.js";
@@ -14,7 +13,7 @@ export const FileAccessList = ({
   familyDriveName,
   onRetry,
 }: FileAccessListProps) => {
-  const shownStatus = useMinimumSkeletonTime(status);
+  const shownStatus = status;
   return (
     <section style={accessSectionStyle} data-testid="file-access-list">
       <Text variant="label" textId="files.details.access.heading" />

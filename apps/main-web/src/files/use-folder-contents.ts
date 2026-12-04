@@ -117,7 +117,7 @@ export const useFolderContents = (
 
   if (loadedFor !== targetKey) {
     return {
-      items: [],
+      items: EMPTY_FOLDER_CONTENTS.items,
       status: "loading",
       errorTextId: null,
       hasMore: false,

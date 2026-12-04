@@ -5,7 +5,6 @@ import { driveIdSchema } from "@offgrid/contracts";
 import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { useEffect, useRef, useState } from "react";
 import { useOutletContext, useParams } from "react-router-dom";
-import { useMinimumSkeletonTime } from "../../async-resource/use-minimum-skeleton-time.js";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import { ItemNotFound } from "../../errors/item-not-found/item-not-found.js";
 import { useDriveTrash } from "../../files/use-drive-trash.js";
@@ -63,7 +62,7 @@ export const FilesTrashPage = () => {
     setFocusId(null);
   }, [focusId, trash.items]);
 
-  const shownTrashStatus = useMinimumSkeletonTime(trash.status);
+  const shownTrashStatus = trash.status;
 
   if (driveId === null) {
     return <ItemNotFound kind="folder" />;

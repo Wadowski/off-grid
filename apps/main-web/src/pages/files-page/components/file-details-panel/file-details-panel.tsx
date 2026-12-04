@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useId, useState } from "react";
-import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import { useTranslation } from "react-i18next";
 import { FileActions } from "../../../../files/components/file-actions/file-actions.js";
 import { toFileDetailsValues } from "../../../../files/to-file-details-values.js";
@@ -37,7 +36,7 @@ export const FileDetailsPanel = ({
   useRefreshOnFilesChanged(changeCount, details.refreshQuietly);
   const view = toFileDetailsPanelView(details);
   const versions = useFileVersions(fileId, view.kind === "ready");
-  const shownKind = useMinimumSkeletonTime(view.kind);
+  const shownKind = view.kind;
   const values = view.kind === "ready" ? toFileDetailsValues(view.file) : null;
   const summary = values === null ? null : { name: values.name, kind: values.kind };
 

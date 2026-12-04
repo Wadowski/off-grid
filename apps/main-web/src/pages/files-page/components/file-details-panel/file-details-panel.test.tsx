@@ -250,7 +250,7 @@ describe("FileDetailsPanel", () => {
     renderPanel();
 
     await screen.findByRole("group", { name: "File sections" });
-    expect(tabLabels()).toEqual(["Details", "Links", "Activity0"]);
+    await waitFor(() => expect(tabLabels()).toEqual(["Details", "Links", "Activity0"]));
   });
 
   it("shows no tabs while the details load or when they fail", async () => {

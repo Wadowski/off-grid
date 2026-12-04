@@ -57,10 +57,13 @@ describe("FamilySpaceList", () => {
     cleanup();
   });
 
-  it("shows the family space skeleton without any loading text while the list loads", () => {
+  it("shows the family space skeleton without any loading text while the list loads", async () => {
     renderList(familiesContext({ families: [], listStatus: "loading" }));
 
-    expect(screen.getByTestId("family-spaces-skeleton")).toHaveAttribute("aria-busy", "true");
+    expect(await screen.findByTestId("family-spaces-skeleton")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
     expect(screen.queryByText(/Loading families/)).not.toBeInTheDocument();
     expect(screen.queryByTestId("family-space-list")).not.toBeInTheDocument();
   });
@@ -82,12 +85,12 @@ describe("FamilySpaceList", () => {
     expect(screen.queryByTestId("family-spaces-skeleton")).not.toBeInTheDocument();
   });
 
-  it("holds the skeleton for the minimum time when the list resolves early", async () => {
+  it("does not show the skeleton when the list resolves early", async () => {
     const { rerenderWith } = renderList(familiesContext({ families: [], listStatus: "loading" }));
 
     rerenderWith(familiesContext({ listStatus: "ready" }));
 
-    expect(screen.getByTestId("family-spaces-skeleton")).toBeInTheDocument();
+    expect(screen.queryByTestId("family-spaces-skeleton")).not.toBeInTheDocument();
     expect(await screen.findByTestId("family-space-list")).toBeInTheDocument();
   });
 

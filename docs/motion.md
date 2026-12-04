@@ -58,6 +58,10 @@ The upload queue panel (`UploadQueuePanel`) and its rows use the same tokens. Th
 - Reduced motion needs no code: the global rule makes every state change instant, and the removal does not wait.
 - The helpers that defer a removal (`scheduleDeferredClose` and `readExitDurationMs`) come from `packages/ui/src/exit-motion/` and are exported from the `ui` index, as for `FloatingPanel`. The row exit reuses them and keeps no copy. The decision to animate rows with CSS and no motion library follows ADR 0045. No new ADR was written.
 
+## List items
+
+A list item added after the list first rendered fades and rises in with `base` and `enter` (`og-list-item[data-state="entering"]`). An item that is removed stays in the DOM as an inert, `aria-hidden` ghost (`data-state="leaving"`) while it fades out and collapses its height over `base` with `exit`, then unmounts. The data changes at once. Focus moves to the next item, or the previous one when the removed item was last, so focus never lands on `body`. Ids present on the first render never animate, so the first paint and a view toggle stay still. Skeletons cross-fade into content in `AsyncResourceView` and the guest lists, with both layers over `base`. The helpers live in `packages/ui/src/list-item/`, `packages/ui/src/exit-motion/` and `packages/ui/src/cross-fade/`. Table rows and reminder rows use the same enter and exit as a fade only, with no height collapse and no translate, and they keep focus on removal ([ADR 0052](adr/0052-list-item-enter-exit-and-skeleton-cross-fade.md)).
+
 ## Toasts
 
 A `Toast` slides and fades in with the `base` token and the `enter` easing, and slides and fades out with `base` and the `exit` easing (`.og-toast` in `tokens-stylesheet.ts`). The slide distance is the `--og-toast-slide` variable set by `ToastRegion`: it rises from below on the desktop corner and falls from above on the phone's top placement. The exiting toast keeps its box until it unmounts, so the stack never animates its layout. The exit reuses the same deferred unmount as `FloatingPanel` (`exit-motion/`), and an evicted toast plays its exit before it is removed.
@@ -131,7 +135,7 @@ The active destination in the desktop sidebar (`app-nav`) and in the phone botto
 
 ## What does not animate
 
-- Layout properties that cause reflow in lists and tables (for example the width or height of a table row). The upload queue body is the one exception: its panel height animates, and its rows do not.
+- Layout properties that cause reflow in lists and tables (for example the width or height of a table row). Two exceptions: the upload queue body animates its panel height, and a leaving list item collapses its height so its siblings move up ([ADR 0052](adr/0052-list-item-enter-exit-and-skeleton-cross-fade.md)). Table rows and reminder rows fade only and never collapse.
 - Text content.
 - Focus rings. The keyboard focus outline is drawn instantly. Only the field
   highlight (background and focus shadow of a text field or select) eases in.

@@ -29,9 +29,9 @@ export type MoveFileResult = ReturnType<typeof moveFileResultSchema.parse>;
 export type FileListPage = ReturnType<typeof fileListSchema.parse>;
 export type FileListItem = ReturnType<typeof fileListItemSchema.parse>;
 export type FilesErrorCode = (typeof filesErrorCodeSchema.options)[number];
-export type SplitFileEntries = {
-  readonly folders: readonly FileListItem[];
-  readonly files: readonly FileListItem[];
+export type SplitFileEntries<Item extends FileListItem = FileListItem> = {
+  readonly folders: readonly Item[];
+  readonly files: readonly Item[];
 };
 
 export type FolderTarget =

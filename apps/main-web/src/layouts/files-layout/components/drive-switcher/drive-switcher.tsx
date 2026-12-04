@@ -3,7 +3,6 @@
 
 import { Button, cssVar, MaterialIcon, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import { DriveSwitcherSkeleton } from "./components/drive-switcher-skeleton/drive-switcher-skeleton.js";
 import { DriveSwitcherGroup } from "./components/drive-switcher-group/drive-switcher-group.js";
 import { DriveSwitcherTrashLink } from "./components/drive-switcher-trash-link/drive-switcher-trash-link.js";
@@ -30,7 +29,7 @@ export const DriveSwitcher = ({
   const { t } = useTranslation();
   const { personal, family } = splitDrivesByKind(drives);
   const driveMarkedActive = trashActive ? null : activeDriveId;
-  const shownStatus = useMinimumSkeletonTime(status);
+  const shownStatus = status;
 
   return (
     <aside

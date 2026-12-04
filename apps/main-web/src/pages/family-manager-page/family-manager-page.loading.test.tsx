@@ -80,12 +80,15 @@ describe("FamilyManagerPage loading states", () => {
     vi.mocked(listFamilyMembers).mockReset();
   });
 
-  it("shows the member skeleton and the header actions skeleton while loading, without loading text", () => {
+  it("shows the member skeleton and the header actions skeleton while loading, without loading text", async () => {
     vi.mocked(listFamilyMembers).mockReturnValue(pending());
 
     renderManager(context({ listStatus: "loading" }));
 
-    expect(screen.getByTestId("family-members-skeleton")).toHaveAttribute("aria-busy", "true");
+    expect(await screen.findByTestId("family-members-skeleton")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
     expect(screen.getByTestId("family-manager-actions-skeleton")).toBeInTheDocument();
     expect(screen.queryByText(/Loading members/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Invite someone" })).not.toBeInTheDocument();
@@ -112,16 +115,16 @@ describe("FamilyManagerPage loading states", () => {
 
     fireEvent.click(screen.getByTestId("async-resource-retry"));
 
-    expect(screen.getByTestId("family-members-skeleton")).toBeInTheDocument();
+    expect(await screen.findByTestId("family-members-skeleton")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(listFamilyMembers).toHaveBeenCalledTimes(2);
   });
 
-  it("holds the members skeleton for the minimum time when the members resolve early", async () => {
+  it("does not show the members skeleton when the members resolve early", async () => {
     vi.mocked(listFamilyMembers).mockResolvedValue([MEMBER]);
     renderManager(context({}));
 
-    expect(screen.getByTestId("family-members-skeleton")).toBeInTheDocument();
+    expect(screen.queryByTestId("family-members-skeleton")).not.toBeInTheDocument();
     expect(await screen.findByTestId("family-member-list")).toBeInTheDocument();
   });
 });

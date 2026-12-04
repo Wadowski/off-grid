@@ -49,6 +49,9 @@ const PHOTOS: FileListItem = fileListItemSchema.parse({
 const TRIP = fileItem(TRIP_ID, "Trip.pdf");
 const NOTES = fileItem(NOTES_ID, "Notes.pdf");
 
+const listed = (items: readonly FileListItem[]) =>
+  items.map((item) => ({ ...item, exiting: false }));
+
 const LocationProbe = () => {
   const location = useLocation();
   return <p data-testid="probe">{location.pathname}</p>;
@@ -65,7 +68,7 @@ const renderList = (overrides: Partial<Parameters<typeof FileList>[0]> = {}) => 
           element={
             <FileList
               driveId={DRIVE_ID}
-              items={[PHOTOS, TRIP, NOTES]}
+              items={listed([PHOTOS, TRIP, NOTES])}
               hasMore={false}
               isLoadingMore={false}
               selectedId={null}
@@ -74,6 +77,7 @@ const renderList = (overrides: Partial<Parameters<typeof FileList>[0]> = {}) => 
               onRename={vi.fn()}
               onDelete={vi.fn()}
               onMove={vi.fn()}
+              onItemExited={vi.fn()}
               {...overrides}
             />
           }

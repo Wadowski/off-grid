@@ -1,13 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { FileModified } from "../file-meta/file-modified.js";
 import { FileTypeIcon } from "../file-type-icon/file-type-icon.js";
 import { activatableProps } from "../files/activatable-props.js";
 import { formatFileDate } from "../files/format-file-date.js";
 import { formatFileSize } from "../files/format-file-size.js";
+import { useListItemMotion } from "../list-item/use-list-item-motion.js";
 import { Text } from "../text/text.js";
+import { NO_ROW_MOTION } from "./constants.js";
 import {
   fileTableActionsCellStyle,
   fileTableActivatorStyle,
@@ -29,11 +32,14 @@ export const FileTableRow = ({
   onActivate,
   actions,
   variant = "files",
+  motion,
   locale,
   now,
   timeZone,
 }: FileTableRowProps) => {
   const { i18n } = useTranslation();
+  const rowRef = useRef<HTMLTableRowElement>(null);
+  const motionAttributes = useListItemMotion(rowRef, motion ?? NO_ROW_MOTION);
   const language = locale ?? i18n.language;
   const modified =
     modifiedAt === undefined
@@ -53,7 +59,14 @@ export const FileTableRow = ({
   );
 
   return (
-    <tr style={fileTableRowStyle(selected)} data-testid="file-table-row" data-selected={selected}>
+    <tr
+      ref={rowRef}
+      className="og-list-row"
+      style={fileTableRowStyle(selected)}
+      data-testid="file-table-row"
+      data-selected={selected}
+      {...motionAttributes}
+    >
       <td style={fileTableNameCellStyle(selected)}>
         {variant === "trash" ? (
           <div style={fileTableActivatorStyle}>{nameContent}</div>

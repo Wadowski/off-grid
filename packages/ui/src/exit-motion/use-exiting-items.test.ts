@@ -3,25 +3,12 @@
 
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { UploadItem } from "./types.js";
+import type { IdentifiedItem } from "./types.js";
 import { useExitingItems } from "./use-exiting-items.js";
 
-const itemNamed = (id: string): UploadItem => ({
-  id,
-  familyId: null,
-  name: `${id}.txt`,
-  mimeType: "text/plain",
-  sizeBytes: 1,
-  driveId: "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d" as UploadItem["driveId"],
-  folderId: null,
-  fileId: null,
-  status: "done",
-  percent: 100,
-  errorTextId: null,
-  file: null,
-});
+const itemNamed = (id: string): IdentifiedItem => ({ id });
 
-const summaryOf = (rows: ReturnType<typeof useExitingItems>["rows"]) =>
+const summaryOf = (rows: ReturnType<typeof useExitingItems<IdentifiedItem>>["rows"]) =>
   rows.map((row) => `${row.id}:${row.exiting ? "exiting" : "live"}`);
 
 describe("useExitingItems", () => {
