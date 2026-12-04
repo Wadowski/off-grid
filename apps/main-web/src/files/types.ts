@@ -14,6 +14,7 @@ import type {
   filesErrorCodeSchema,
   familyMemberSchema,
   fileVersionSchema,
+  crossEntityLinkWithTitleSchema,
 } from "@offgrid/contracts";
 import type { DragEvent } from "react";
 import type { FileKind } from "@offgrid/ui";
@@ -227,6 +228,16 @@ export type FileBackTarget = {
 
 export type FileVersion = ReturnType<typeof fileVersionSchema.parse>;
 export type FamilyMemberEntry = ReturnType<typeof familyMemberSchema.parse>;
+
+export type FileLink = ReturnType<typeof crossEntityLinkWithTitleSchema.parse>;
+
+export type FileLinksState = {
+  readonly links: readonly FileLink[];
+  readonly status: AsyncStatus;
+  readonly errorTextId: FilesErrorTextId | null;
+  readonly refresh: () => Promise<void>;
+  readonly refreshQuietly: () => Promise<void>;
+};
 
 export type FileVersionsState = {
   readonly versions: readonly FileVersion[];
