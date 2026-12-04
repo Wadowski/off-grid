@@ -32,12 +32,12 @@ export const EventDetailsModal = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const accent = event === undefined ? undefined : eventAccentOf(event);
   const editable = event !== undefined && !event.readOnly;
+  const displayedStatus = status;
 
   return (
     <Dialog
       dialogRef={dialogRef}
       style={eventDialogStyle(false)}
-      backdrop="glossy"
       labelledBy="event-details-heading"
       onClose={onClose}
       dismissOnBackdropClick
@@ -71,10 +71,13 @@ export const EventDetailsModal = ({
             </Button>
           </div>
         </div>
-        {event !== undefined && status === "ready" ? (
+        {event !== undefined && displayedStatus === "ready" ? (
           <EventDetailsBody event={event} timeZone={timeZone} onSaveReminders={onSaveReminders} />
         ) : (
-          <EventDetailsState status={status === "ready" ? "failed" : status} retry={retry} />
+          <EventDetailsState
+            status={displayedStatus === "ready" ? "failed" : displayedStatus}
+            retry={retry}
+          />
         )}
         {editable && (
           <div style={eventDialogFooterStyle}>

@@ -4,13 +4,13 @@
 import { Button, Dialog, MaterialIcon, Select, Text, VisuallyHidden } from "@offgrid/ui";
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import { calendarAccentColor } from "../../calendars/calendar-accents.js";
+import { calendarAccentColor, calendarTintBackground } from "../../calendars/calendar-accents.js";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { webCalendarClient } from "../../api/web-api-client.js";
 import { useSession } from "../../session/use-session.js";
 import { createCalendarEvent } from "../create-calendar-event.js";
 import { FORM_ID } from "../constants.js";
-import { eventDialogShellStyle, eventDialogStyle } from "../dialog-styles.js";
+import { eventDialogShellStyle, newEventDialogStyle } from "../dialog-styles.js";
 import { notifyEventsChanged } from "../notify-events-changed.js";
 import { defaultEventForm, toCreateEventRequest, withField } from "../event-form.js";
 import { toUpdateEventRequest } from "../to-update-event-request.js";
@@ -214,8 +214,8 @@ export const NewEventModal = ({
       type="submit"
       form={FORM_ID}
       variant="primary"
-      disabled={saving || calendarId === "" || !guestsLoaded}
-      aria-busy={saving}
+      disabled={calendarId === "" || !guestsLoaded}
+      state={saving ? "loading" : "idle"}
     >
       {!narrow && <MaterialIcon name="done" size="17px" color="currentColor" />}
       <Text
@@ -248,15 +248,28 @@ export const NewEventModal = ({
     </Button>
   );
 
-  const calendarPicker = (
+  const selectedAccent =
+    selectedCalendar === undefined ? undefined : calendarAccentColor(selectedCalendar.color);
+
+  const calendarPicker = narrow ? (
+    <Select
+      variant="field"
+      labelTextId="calendar.event.calendar"
+      value={calendarId}
+      onChange={(event) => chooseCalendar(event.target.value)}
+      options={calendars.map((calendar) => ({ value: calendar.id, label: calendar.name }))}
+      swatch={selectedAccent?.background}
+      tint={
+        selectedAccent === undefined ? undefined : calendarTintBackground(selectedAccent.background)
+      }
+    />
+  ) : (
     <Select
       labelTextId="calendar.event.calendar"
       value={calendarId}
       onChange={(event) => chooseCalendar(event.target.value)}
       options={calendars.map((calendar) => ({ value: calendar.id, label: calendar.name }))}
-      accent={
-        selectedCalendar === undefined ? undefined : calendarAccentColor(selectedCalendar.color)
-      }
+      accent={selectedAccent}
     />
   );
 
@@ -288,8 +301,8 @@ export const NewEventModal = ({
   return (
     <Dialog
       dialogRef={dialogRef}
-      style={eventDialogStyle(narrow)}
-      backdrop="glossy"
+      style={newEventDialogStyle(narrow)}
+      placement="sheet"
       labelledBy="new-event-heading"
       onClose={onClose}
       dismissOnBackdropClick

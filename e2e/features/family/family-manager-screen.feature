@@ -46,6 +46,13 @@ Feature: Manage the members of a family from the family manager screen
     Then I see an invitation code
     And the invitation code is shown only in the invite dialog
 
+  @screen:family-invite-dialog
+  Scenario: An admin sees the invite dialog over the glossy backdrop
+    Given I am a user with a family named "The Smiths"
+    When I open the family manager for "The Smiths"
+    And I create an invitation
+    Then the open dialog has the glossy backdrop
+
   Scenario: An admin revokes an invitation from the invite dialog
     Given I am a user with a family named "The Smiths"
     When I open the family manager for "The Smiths"

@@ -98,6 +98,24 @@ const typeTitle = (title: string) =>
 const originalShowModal = HTMLDialogElement.prototype.showModal;
 const originalClose = HTMLDialogElement.prototype.close;
 
+const FAMILY_CALENDAR = calendarSchema.parse({
+  id: "1d7e4c2b-6f3a-4b9e-8c5d-2a1f0e9b8c7d",
+  name: "Family",
+  color: "amber",
+  familyId: "5a2b9c8d-7e6f-4a1b-9c2d-3e4f5a6b7c8d",
+  isDefault: true,
+});
+
+const withMatchMedia = (matches: (query: string) => boolean, run: () => void) => {
+  const original = window.matchMedia;
+  window.matchMedia = (query: string) => ({ ...original(query), matches: matches(query) });
+  try {
+    run();
+  } finally {
+    window.matchMedia = original;
+  }
+};
+
 describe("NewEventModal", () => {
   beforeEach(() => {
     vi.mocked(createCalendarEvent).mockReset();
@@ -121,6 +139,12 @@ describe("NewEventModal", () => {
     cleanup();
     HTMLDialogElement.prototype.showModal = originalShowModal;
     HTMLDialogElement.prototype.close = originalClose;
+  });
+
+  it("opens as a bottom sheet on a phone", () => {
+    renderModal();
+
+    expect(screen.getByTestId("new-event-modal")).toHaveClass("og-dialog-sheet");
   });
 
   it("shows the new event form with the calendar picked and the save action", () => {
@@ -373,5 +397,49 @@ describe("NewEventModal", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "We could not save this event. Try again.",
     );
+  });
+
+  describe("calendar picker", () => {
+    it("shows the picked calendar's name and swatch on a phone", () => {
+      withMatchMedia(
+        (query) => query.includes("max-width"),
+        () => {
+          renderModal();
+
+          expect(screen.getByLabelText("Calendar")).toHaveDisplayValue("Studio");
+          expect(screen.getByTestId("select-swatch")).toHaveStyle({ backgroundColor: "#0f9488" });
+        },
+      );
+    });
+
+    it("switches to another calendar on a phone", () => {
+      withMatchMedia(
+        (query) => query.includes("max-width"),
+        () => {
+          render(
+            <NewEventModal
+              calendars={[STUDIO, FAMILY_CALENDAR]}
+              timeZone="Europe/Warsaw"
+              onClose={vi.fn()}
+              onSaved={vi.fn()}
+            />,
+          );
+
+          fireEvent.change(screen.getByLabelText("Calendar"), {
+            target: { value: FAMILY_CALENDAR.id },
+          });
+
+          expect(screen.getByLabelText("Calendar")).toHaveValue(FAMILY_CALENDAR.id);
+          expect(screen.getByTestId("select-swatch")).toHaveStyle({ backgroundColor: "#d38a0e" });
+        },
+      );
+    });
+
+    it("keeps the desktop picker without a swatch", () => {
+      renderModal();
+
+      expect(screen.getByLabelText("Calendar")).toHaveValue(STUDIO.id);
+      expect(screen.queryByTestId("select-swatch")).not.toBeInTheDocument();
+    });
   });
 });

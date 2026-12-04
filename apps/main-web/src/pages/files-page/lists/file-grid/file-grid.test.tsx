@@ -71,6 +71,9 @@ const NOTES: FileListItem = fileListItemSchema.parse({
   currentVersionId: VERSION_ID,
 });
 
+const listed = (items: readonly FileListItem[]) =>
+  items.map((item) => ({ ...item, exiting: false }));
+
 const LocationProbe = () => {
   const location = useLocation();
   return <p data-testid="probe">{location.pathname}</p>;
@@ -79,13 +82,16 @@ const LocationProbe = () => {
 const renderGrid = (overrides: Partial<FileGridProps> = {}) => {
   const props: FileGridProps = {
     driveId: DRIVE_ID,
-    items: [PHOTOS, TRIP],
+    items: listed([PHOTOS, TRIP]),
     hasMore: false,
     isLoadingMore: false,
     onLoadMore: vi.fn(async () => undefined),
     selectedId: null,
     onSelect: vi.fn(),
+    onRename: vi.fn(),
     onDelete: vi.fn(),
+    onMove: vi.fn(),
+    onItemExited: vi.fn(),
     ...overrides,
   };
   render(
@@ -105,7 +111,7 @@ describe("FileGrid", () => {
   });
 
   it("shows folders and files as two lists named Folders and Files", () => {
-    renderGrid({ items: [PHOTOS, TRIP] });
+    renderGrid({ items: listed([PHOTOS, TRIP]) });
 
     const folderCards = within(screen.getByRole("list", { name: "Folders" })).getAllByTestId(
       "file-card",
@@ -122,7 +128,7 @@ describe("FileGrid", () => {
   });
 
   it("keeps the order of entries within each group", () => {
-    renderGrid({ items: [PHOTOS, ARCHIVE, TRIP, NOTES] });
+    renderGrid({ items: listed([PHOTOS, ARCHIVE, TRIP, NOTES]) });
 
     const names = (label: string) =>
       within(screen.getByRole("list", { name: label }))
@@ -133,14 +139,14 @@ describe("FileGrid", () => {
   });
 
   it("renders no folders list when there are no folders", () => {
-    renderGrid({ items: [TRIP] });
+    renderGrid({ items: listed([TRIP]) });
 
     expect(screen.queryByRole("list", { name: "Folders" })).not.toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Files" })).toBeInTheDocument();
   });
 
   it("renders no files list when there are no files", () => {
-    renderGrid({ items: [PHOTOS] });
+    renderGrid({ items: listed([PHOTOS]) });
 
     expect(screen.queryByRole("list", { name: "Files" })).not.toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Folders" })).toBeInTheDocument();

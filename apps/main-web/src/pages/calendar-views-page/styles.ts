@@ -6,19 +6,24 @@ import type { CSSProperties } from "react";
 
 const SHELL_SIDEBAR_WIDTH = "16rem";
 const SHELL_PHONE_GUTTER = tokens.space[4];
-const BODY_MARGIN = "0.5rem";
 const PAGE_GUTTER = tokens.space[2];
 const NEW_EVENT_BAR_HEIGHT = "4rem";
 const TAB_BAR_HEIGHT = "4.5rem";
 const APP_HEADER_HEIGHT = "3.5rem";
 const APP_SHELL_TOP_PADDING = `calc(${APP_HEADER_HEIGHT} + ${tokens.space[4]})`;
 const APP_SHELL_BOTTOM_PADDING = tokens.space[6];
-const PHONE_PAGE_MARGIN = `calc(-1 * (${SHELL_PHONE_GUTTER} + ${BODY_MARGIN} - ${PAGE_GUTTER}))`;
+const PHONE_PAGE_MARGIN = `calc(-1 * (${SHELL_PHONE_GUTTER} - ${PAGE_GUTTER}))`;
 
 export const PAGE_CLASS = "og-calendar-views-page";
 export const WEEK_STRIP_CLASS = "og-calendar-views-week-strip";
 
-export const calendarViewsPageStyle = (phone: boolean, desktopDay: boolean): CSSProperties => ({
+const DESKTOP_FILL_HEIGHT = `calc(100vh - ${APP_SHELL_TOP_PADDING} - ${APP_SHELL_BOTTOM_PADDING})`;
+
+export const calendarViewsPageStyle = (
+  phone: boolean,
+  desktopDay: boolean,
+  desktopWeek: boolean,
+): CSSProperties => ({
   display: "flex",
   flexDirection: "column",
   gap: tokens.space[3],
@@ -26,18 +31,27 @@ export const calendarViewsPageStyle = (phone: boolean, desktopDay: boolean): CSS
   boxSizing: "border-box",
   paddingBottom: NEW_EVENT_BAR_HEIGHT,
   ...(phone ? { marginLeft: PHONE_PAGE_MARGIN, marginRight: PHONE_PAGE_MARGIN } : {}),
-  ...(desktopDay
-    ? {
-        minHeight: `calc(100vh - ${APP_SHELL_TOP_PADDING} - ${APP_SHELL_BOTTOM_PADDING} - 2 * ${BODY_MARGIN})`,
-      }
-    : {}),
+  ...(desktopDay ? { minHeight: DESKTOP_FILL_HEIGHT } : {}),
+  ...(desktopWeek ? { height: DESKTOP_FILL_HEIGHT } : {}),
+});
+
+export const calendarViewsFillSectionStyle: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  flex: 1,
+  minHeight: 0,
+};
+
+export const calendarViewBodyStyle = (fill: boolean): CSSProperties => ({
+  viewTransitionName: "og-view",
+  ...(fill ? calendarViewsFillSectionStyle : {}),
 });
 
 export const calendarViewsBleedStyle = (phone: boolean): CSSProperties | undefined =>
   phone ? { marginLeft: `-${PAGE_GUTTER}`, marginRight: `-${PAGE_GUTTER}` } : undefined;
 
-export const calendarViewsFilterStyle = (narrow: boolean): CSSProperties | undefined =>
-  narrow ? undefined : { display: "none" };
+export const calendarViewsFilterStyle = (narrow: boolean): CSSProperties =>
+  narrow ? { position: "relative", zIndex: 40 } : { display: "none" };
 
 export const calendarViewsWeekStripStyle = (narrow: boolean): CSSProperties =>
   narrow

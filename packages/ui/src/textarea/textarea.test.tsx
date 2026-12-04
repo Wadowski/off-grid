@@ -23,4 +23,10 @@ describe("Textarea", () => {
     expect(field).toHaveAttribute("aria-invalid", "true");
     expect(field).toHaveAccessibleDescription("Too long");
   });
+
+  it("shakes the field shell when an error appears", () => {
+    const { container } = render(<Textarea label="Notes" error="Too long" />);
+
+    expect(container.querySelector(".og-text-field-shell")).toHaveClass("og-text-field-shake");
+  });
 });

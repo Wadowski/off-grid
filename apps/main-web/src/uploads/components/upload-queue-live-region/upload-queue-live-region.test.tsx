@@ -6,7 +6,25 @@ import { describe, expect, it } from "vitest";
 import { UploadQueueLiveRegion } from "./upload-queue-live-region.js";
 
 describe("UploadQueueLiveRegion", () => {
-  it("announsome politely when an upload fails and gives the reason", () => {
+  it("announces politely when an upload starts", () => {
+    render(
+      <UploadQueueLiveRegion
+        announcement={{
+          sequence: 1,
+          textId: "files.upload.announceStart",
+          name: "Beach.jpg",
+          reasonTextId: null,
+        }}
+      />,
+    );
+
+    const region = screen.getByTestId("upload-announcer");
+    expect(region).toHaveAttribute("role", "status");
+    expect(region).toHaveAttribute("aria-live", "polite");
+    expect(region).toHaveTextContent("Uploading Beach.jpg");
+  });
+
+  it("leaves finished and failed uploads to the notifications", () => {
     render(
       <UploadQueueLiveRegion
         announcement={{
@@ -18,11 +36,7 @@ describe("UploadQueueLiveRegion", () => {
       />,
     );
 
-    const region = screen.getByTestId("upload-announcer");
-    expect(region).toHaveAttribute("role", "status");
-    expect(region).toHaveAttribute("aria-live", "polite");
-    expect(region).toHaveTextContent("Beach.jpg could not be uploaded.");
-    expect(region).toHaveTextContent("This file is too large to upload.");
+    expect(screen.getByTestId("upload-announcer")).toBeEmptyDOMElement();
   });
 
   it("is empty before any upload has changed state", () => {

@@ -29,4 +29,15 @@ describe("ProgressBar", () => {
     rerender(<ProgressBar label="A" percent={140} />);
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
   });
+
+  it("fills with the accent colour by default and with the good colour when it is good", () => {
+    const { rerender } = render(<ProgressBar label="A" percent={50} />);
+    expect(screen.getByRole("progressbar").firstElementChild).toHaveAttribute(
+      "data-tone",
+      "accent",
+    );
+
+    rerender(<ProgressBar label="A" percent={100} tone="good" />);
+    expect(screen.getByRole("progressbar").firstElementChild).toHaveAttribute("data-tone", "good");
+  });
 });

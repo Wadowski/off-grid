@@ -33,7 +33,7 @@ export const FamilyMemberRow = ({
     onChangeRole(event.target.value as CurrentUserRole);
 
   return (
-    <li style={familyMemberRowStyle} data-testid="family-member-row">
+    <div style={familyMemberRowStyle} data-testid="family-member-row">
       <div style={familyMemberIdentityStyle}>
         <Avatar initials={member.displayName === null ? "?" : initialsOf(member.displayName)} />
         <div style={familyMemberNameStyle}>
@@ -67,6 +67,6 @@ export const FamilyMemberRow = ({
           <Text variant="caption" textId={roleTextId} />
         </Tag>
       )}
-    </li>
+    </div>
   );
 };

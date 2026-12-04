@@ -2,11 +2,18 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { breadcrumbSchema, driveIdSchema, fileSchema } from "@offgrid/contracts";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { listFileLinks } from "../../../../files/files-api.js";
 import type { FileDetailsScreenState, RegularFileEntry } from "../../../../files/types.js";
+import { UploadQueueProvider } from "../../../../uploads/index.js";
 import { FileDetailsReady } from "./file-details-ready.js";
+
+vi.mock("../../../../files/files-api.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../files/files-api.js")>()),
+  listFileLinks: vi.fn(async () => []),
+}));
 
 const DRIVE_ID = driveIdSchema.parse("3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d");
 const PHOTOS_ID = "7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a";
@@ -17,8 +24,21 @@ const noop = async () => {};
 const fileDetailsScreenFixture = (
   overrides: Partial<FileDetailsScreenState> = {},
 ): FileDetailsScreenState => ({
-  details: { file: null, breadcrumbs: [], status: "loading", errorTextId: null, refresh: noop },
-  versions: { versions: [], status: "ready", errorTextId: null, refresh: noop },
+  details: {
+    file: null,
+    breadcrumbs: [],
+    status: "loading",
+    errorTextId: null,
+    refresh: noop,
+    refreshQuietly: noop,
+  },
+  versions: {
+    versions: [],
+    status: "ready",
+    errorTextId: null,
+    refresh: noop,
+    refreshQuietly: noop,
+  },
   drive: {
     id: DRIVE_ID,
     familyId: null,
@@ -62,12 +82,14 @@ const BREADCRUMBS = [
 const renderReady = (file: RegularFileEntry) =>
   render(
     <MemoryRouter>
-      <FileDetailsReady
-        file={file}
-        breadcrumbs={BREADCRUMBS}
-        backTarget={null}
-        screen={fileDetailsScreenFixture()}
-      />
+      <UploadQueueProvider>
+        <FileDetailsReady
+          file={file}
+          breadcrumbs={BREADCRUMBS}
+          backTarget={null}
+          screen={fileDetailsScreenFixture()}
+        />
+      </UploadQueueProvider>
     </MemoryRouter>,
   );
 
@@ -79,12 +101,14 @@ describe("FileDetailsReady", () => {
   it("shows the file name, its properties and a location link to the folder above", () => {
     render(
       <MemoryRouter>
-        <FileDetailsReady
-          file={nestedFile()}
-          breadcrumbs={BREADCRUMBS}
-          backTarget={{ to: `/files/${DRIVE_ID}/folder/${PHOTOS_ID}`, name: "Photos" }}
-          screen={fileDetailsScreenFixture()}
-        />
+        <UploadQueueProvider>
+          <FileDetailsReady
+            file={nestedFile()}
+            breadcrumbs={BREADCRUMBS}
+            backTarget={{ to: `/files/${DRIVE_ID}/folder/${PHOTOS_ID}`, name: "Photos" }}
+            screen={fileDetailsScreenFixture()}
+          />
+        </UploadQueueProvider>
       </MemoryRouter>,
     );
 
@@ -96,6 +120,22 @@ describe("FileDetailsReady", () => {
       "href",
       `/files/${DRIVE_ID}/folder/${PHOTOS_ID}`,
     );
+  });
+  it("shows the versions section on the details tab after who has access", () => {
+    render(
+      <MemoryRouter>
+        <UploadQueueProvider>
+          <FileDetailsReady
+            file={nestedFile()}
+            breadcrumbs={BREADCRUMBS}
+            backTarget={null}
+            screen={fileDetailsScreenFixture()}
+          />
+        </UploadQueueProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId("file-versions-section")).toBeInTheDocument();
   });
 
   it("shows the Download and Preview actions of an image on the details tab", () => {
@@ -112,6 +152,29 @@ describe("FileDetailsReady", () => {
 
     expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Preview" })).toBeInTheDocument();
+  });
+
+  it("shows the Links tab with no linked items yet and hides the properties", async () => {
+    renderReady(nestedFile());
+
+    fireEvent.click(screen.getByTestId("segmented-option-links"));
+
+    expect(await screen.findByTestId("file-links-empty")).toHaveTextContent("No linked items yet");
+    expect(screen.queryByTestId("file-details-property-type")).not.toBeInTheDocument();
+  });
+
+  it("lists the linked events on the Links tab and counts them on the tab", async () => {
+    vi.mocked(listFileLinks).mockResolvedValue([
+      { id: "link-1", end: { type: "calendar-event", id: "event-1", title: "Dentist" } },
+    ] as never);
+    renderReady(nestedFile());
+
+    await waitFor(() =>
+      expect(screen.getByTestId("file-details-links-count")).toHaveTextContent("1"),
+    );
+    fireEvent.click(screen.getByTestId("segmented-option-links"));
+
+    expect(screen.getByTestId("entity-link-list")).toHaveTextContent("Dentist");
   });
 
   it("offers no Preview for a file that cannot be previewed", () => {

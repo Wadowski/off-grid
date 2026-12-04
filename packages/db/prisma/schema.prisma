@@ -356,6 +356,23 @@ model RelationsLinkableEntity {
   @@schema("relations")
 }
 
+model RelationsLinkableFile {
+  fileId        String    @id @map("file_id") @db.Uuid
+  familyId      String?   @map("family_id") @db.Uuid
+  userId        String?   @map("user_id") @db.Uuid
+  parentId      String?   @map("parent_id") @db.Uuid
+  isFolder      Boolean   @map("is_folder")
+  name          String    @db.VarChar(255)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  sourceVersion Int       @map("source_version")
+
+  @@index([parentId])
+  @@index([familyId])
+  @@index([userId])
+  @@map("linkable_file")
+  @@schema("relations")
+}
+
 model RelationsLinkableEntityGuest {
   entityType String   @map("entity_type") @db.VarChar(40)
   entityId   String   @map("entity_id") @db.Uuid
@@ -445,6 +462,23 @@ model FilesFileVersion {
   @@unique([fileId, number])
   @@index([storageKey], map: "file_version_storage_key_idx")
   @@map("file_version")
+  @@schema("files")
+}
+
+model FilesContentTicket {
+  contentTicketId String    @id @map("content_ticket_id") @db.Uuid
+  ticketHash      String    @unique @map("ticket_hash") @db.Text
+  userId          String    @map("user_id") @db.Uuid
+  fileId          String    @map("file_id") @db.Uuid
+  versionId       String?   @map("version_id") @db.Uuid
+  disposition     String    @db.Text
+  singleUse       Boolean   @map("single_use")
+  usedAt          DateTime? @map("used_at") @db.Timestamptz(6)
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([expiresAt], map: "content_ticket_expires_at_idx")
+  @@map("content_ticket")
   @@schema("files")
 }
 

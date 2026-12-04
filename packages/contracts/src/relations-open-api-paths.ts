@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { crossEntityLinkParamsSchema } from "./cross-entity-link-params-schema.js";
+import { linkableEntityTypeSchema } from "./linkable-entity-type-schema.js";
 import { z } from "zod";
 
 const jsonContent = (schemaName: string) => ({
@@ -29,7 +30,7 @@ export const relationsOpenApiPaths = {
           name: "entityType",
           in: "query",
           required: true,
-          schema: { type: "string", enum: ["calendar-event"] },
+          schema: z.toJSONSchema(linkableEntityTypeSchema),
         },
         {
           name: "entityId",

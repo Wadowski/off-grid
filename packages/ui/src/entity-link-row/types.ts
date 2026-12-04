@@ -1,0 +1,25 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+export type EntityLinkType = "calendar-event" | "file";
+
+export type EntityLinkVariant = "compact" | "full";
+
+export type EntityLinkTone = "event" | "folder" | "file";
+
+export type EntityLinkTypeTextId =
+  "entityLinks.type.calendar-event" | "entityLinks.type.file" | "entityLinks.type.folder";
+
+export type EntityLinkRowProps = {
+  readonly entityType: EntityLinkType;
+  readonly isFolder?: boolean;
+  readonly title: string;
+  readonly subtitle?: string;
+  readonly onActivate?: () => void;
+  readonly variant: EntityLinkVariant;
+};
+
+export type EntityLinkTileProps = {
+  readonly tone: EntityLinkTone;
+  readonly variant: EntityLinkVariant;
+};

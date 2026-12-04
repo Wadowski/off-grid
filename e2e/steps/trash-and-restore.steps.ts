@@ -254,7 +254,7 @@ When(
 );
 
 When(/^Anna restores the file "([^"]*)" from the trash$/, async ({ world }, name: string) => {
-  const id = requireId(await trashedIdOf(world, name), name);
+  const id = requireId(rememberedIdOf(world, name) ?? (await trashedIdOf(world, name)), name);
   world.response = await postAs(
     world.api,
     worldSessionOf(world, "Anna"),

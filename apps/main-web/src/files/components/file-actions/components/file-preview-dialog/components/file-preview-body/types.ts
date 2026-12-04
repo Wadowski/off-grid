@@ -10,9 +10,10 @@ export type FilePreviewBodyProps = {
 };
 
 export type PreviewerProps = {
-  readonly objectUrl: string;
+  readonly src: string;
   readonly name: string;
   readonly download: FileDownload["download"];
+  readonly onFailure: () => void;
 };
 
 export type Previewer = (props: PreviewerProps) => ReactElement;

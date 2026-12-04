@@ -11,13 +11,18 @@ afterEach(() => {
 });
 
 describe("PdfPreviewer", () => {
-  it("shows the object URL in a frame titled with the file name", () => {
+  it("shows the content URL in a frame titled with the file name", () => {
     render(
-      <PdfPreviewer objectUrl="blob:http://localhost/plan" name="Plan.pdf" download={vi.fn()} />,
+      <PdfPreviewer
+        src="http://localhost/api/file-content/ticket"
+        name="Plan.pdf"
+        download={vi.fn()}
+        onFailure={vi.fn()}
+      />,
     );
 
     const frame = screen.getByTitle("Preview of Plan.pdf");
-    expect(frame).toHaveAttribute("src", "blob:http://localhost/plan");
+    expect(frame).toHaveAttribute("src", "http://localhost/api/file-content/ticket");
     expect(frame).toHaveAttribute("data-testid", "file-preview-pdf");
   });
 
@@ -25,7 +30,12 @@ describe("PdfPreviewer", () => {
     vi.stubGlobal("navigator", { pdfViewerEnabled: undefined });
 
     render(
-      <PdfPreviewer objectUrl="blob:http://localhost/plan" name="Plan.pdf" download={vi.fn()} />,
+      <PdfPreviewer
+        src="http://localhost/api/file-content/ticket"
+        name="Plan.pdf"
+        download={vi.fn()}
+        onFailure={vi.fn()}
+      />,
     );
 
     expect(screen.getByTitle("Preview of Plan.pdf")).toBeInTheDocument();
@@ -36,7 +46,12 @@ describe("PdfPreviewer", () => {
     const download = vi.fn();
 
     render(
-      <PdfPreviewer objectUrl="blob:http://localhost/plan" name="Plan.pdf" download={download} />,
+      <PdfPreviewer
+        src="http://localhost/api/file-content/ticket"
+        name="Plan.pdf"
+        download={download}
+        onFailure={vi.fn()}
+      />,
     );
 
     expect(screen.queryByTitle("Preview of Plan.pdf")).toBeNull();

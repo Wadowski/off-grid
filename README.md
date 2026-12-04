@@ -79,11 +79,13 @@ Do not copy over an existing `.env`. Edit it instead.
 
 ### First start
 
-1. Open `http://<host>:8080` in a browser on the host. The port is `OFFGRID_WEB_PORT`. The API listens on port 3000 of the same host (`OFFGRID_SERVER_PORT`).
+1. Open `http://<host>:<OFFGRID_WEB_PORT>` in a browser on the host (8080 by default). The web app reaches the API at `/api` on the same address, so no other port is needed.
 2. Create the admin account. The first account becomes the admin.
-3. To open the web app from another device, set `OFFGRID_CORS_ORIGINS` in `.env` to the origin that device uses, for example `http://192.168.1.20:8080`. Then run `docker compose --env-file .env -f docker-compose.production.yml up -d` in the install folder. The server accepts browser requests only from the listed origins. This is a browser rule, not an access control: it does not stop other clients.
+3. Other devices use the same address, `http://<host>:<OFFGRID_WEB_PORT>`. Set `OFFGRID_CORS_ORIGINS` only if another site needs to call the API from its own origin.
 
-The settings in `.env` are `OFFGRID_VERSION`, `OFFGRID_IMAGE_OWNER`, `OFFGRID_RELEASE_REPOSITORY`, `OFFGRID_WEB_PORT`, `OFFGRID_SERVER_PORT`, `OFFGRID_CORS_ORIGINS`, `OFFGRID_DOCKER_GID`, `OFFGRID_DOCKER_SOCKET_PATH` and `TZ`. The defaults work unchanged on a Linux host.
+The settings in `.env` are `OFFGRID_VERSION`, `OFFGRID_IMAGE_OWNER`, `OFFGRID_RELEASE_REPOSITORY`, `OFFGRID_WEB_PORT`, `OFFGRID_CORS_ORIGINS`, `OFFGRID_DOCKER_GID`, `OFFGRID_DOCKER_SOCKET_PATH` and `TZ`. The defaults work unchanged on a Linux host.
+
+`OFFGRID_WEB_PORT` is the only host port. The API is served under `/api` on that port, so a host reverse proxy only has to forward to it.
 
 ## Updating
 
@@ -104,7 +106,7 @@ What the updater does, in order: it checks that the new version is allowed, back
 
 Update backups are made automatically before each update and stored in the `offgrid_offgrid-backups` volume. Each backup is a folder named `offgrid-<version>-<UTC time>` with `database.dump` and a `secrets/` folder. The updater creates the folders with mode `0700`, and the files in them are private to the updater.
 
-Two things hold your data and must be backed up: the database and the secrets. Uploaded files are added when the files module ships, and then they must be backed up too. Keep the backups off the host as well, because they hold secrets in plain text.
+Three things hold your data and must be backed up: the database, the uploaded files and the secrets. The uploaded files are in the `offgrid_offgrid-files` volume, which the update backups do not copy, so back them up with the commands below. Keep the backups off the host as well, because they hold secrets in plain text.
 
 Manual backup. The commands run in the install folder, where `docker-compose.production.yml` and `.env` are. The backup folder is named after the UTC time it was taken:
 
@@ -114,14 +116,14 @@ umask 077
 BACKUP_DIR="$HOME/offgrid-backup/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$BACKUP_DIR" && chmod 700 "$BACKUP_DIR"
 
-docker compose -f docker-compose.production.yml stop server
+docker compose -f docker-compose.production.yml stop server web
 docker compose -f docker-compose.production.yml exec -T db pg_dump -U postgres --format=custom offgrid > "$BACKUP_DIR/database.dump"
 docker run --rm -v offgrid_offgrid-secrets:/src:ro -v "$BACKUP_DIR":/dst:Z alpine sh -c "mkdir /dst/secrets && cp -R /src/. /dst/secrets/ && chown -R $(id -u):$(id -g) /dst/secrets"
 docker run --rm -v offgrid_offgrid-files:/src:ro -v "$BACKUP_DIR":/dst:Z alpine sh -c "mkdir /dst/files && cp -R /src/. /dst/files/ && chown -R $(id -u):$(id -g) /dst/files"
-docker compose -f docker-compose.production.yml start server
+docker compose -f docker-compose.production.yml start server web
 ```
 
-The server is stopped only while the dump and the copies are taken, so the file names in the database match the files on disk. If a command fails, run `docker compose -f docker-compose.production.yml start server` before you look at the error. The volume names have the prefix `offgrid_`, the Compose project name. Check them with `docker volume ls`.
+The server and web are stopped only while the dump and the copies are taken, so the file names in the database match the files on disk. If a command fails, run `docker compose -f docker-compose.production.yml start server web` before you look at the error. The volume names have the prefix `offgrid_`, the Compose project name. Check them with `docker volume ls`.
 
 Restore the database. The server must be stopped, so that no connection holds the database. Restore into the database the stack already has, from a folder that holds `database.dump`:
 
@@ -135,6 +137,19 @@ docker compose -f docker-compose.production.yml start server web
 ```
 
 The restore runs as the migrator role, not as a superuser, so the restored tables keep their owner. It runs in one transaction: if it fails, the database stays as it was. The password is read inside the container and never printed. Check that the server is healthy with `docker compose -f docker-compose.production.yml ps`.
+
+Restore the files. This replaces every file in the `offgrid_offgrid-files` volume with the copy in the backup folder, so files added after that backup are lost. Restore the files from the same folder as the database, so that the file names in the database match the bytes on disk. The server and web must be stopped, as for the database. The restored files are owned by UID and GID 1000, the `node` user that the server image runs as. `secrets-init` in `docker-compose.production.yml` sets the same owner on the files folder. The commands stop before they wipe the volume, and they wipe nothing when the `files` folder is missing from the backup folder:
+
+```bash
+cd /opt/offgrid
+BACKUP_DIR="$HOME/offgrid-backup/<folder>"
+
+test -d "$BACKUP_DIR/files" && docker compose -f docker-compose.production.yml stop server web && docker run --rm -v offgrid_offgrid-files:/dst alpine sh -c 'find /dst -mindepth 1 -delete' && docker run --rm -v offgrid_offgrid-files:/dst -v "$BACKUP_DIR/files":/src:ro,Z alpine sh -c 'cp -R /src/. /dst/ && chown -R 1000:1000 /dst && chmod 0700 /dst' && docker compose -f docker-compose.production.yml start server web
+```
+
+Check that the server is healthy with `docker compose -f docker-compose.production.yml ps`, and that a file opens in the app.
+
+Update backups in the `offgrid_offgrid-backups` volume have no `files` folder: each holds only `database.dump` and `secrets/`. Restoring one of them restores the database and secrets, but not the uploaded files, so use a manual backup that has a `files` folder for the files.
 
 To restore a backup from the `offgrid_offgrid-backups` volume, first copy its folder to the host, then use the commands above with that folder:
 
@@ -240,7 +255,7 @@ The open addresses are the same as in production: `http://localhost:8080` for th
 Data and secrets in this mode:
 
 - `data/secrets/` (in the repository root, git-ignored): the database passwords and the instance id. Files are created once and never regenerated. Keep this folder safe: losing it means losing access to the database. The files are readable by any user on this machine, so keep the host account itself locked down.
-- `data/files/` (once the files module ships, in the repository root, git-ignored): the bytes of files you upload. The names you give files are in the database, not here.
+- `data/files/` (in the repository root, git-ignored): the bytes of files you upload. The names you give files are in the database, not here.
 - The `offgrid-db` Docker volume: the PostgreSQL data.
 
 If you ran an earlier stack that used Caddy, its `caddy-data` and `caddy-config` volumes are no longer used. Remove them with `docker volume rm` once the new stack runs.
@@ -254,7 +269,7 @@ docker compose -f infra/compose/docker-compose.yml exec -T db pg_dump -U postgre
 cp -a data <backup-dir>/data
 ```
 
-Store both outputs somewhere safe. The dump holds your data and the copy holds your secrets. Once the files module ships, `data/files` holds uploaded file bytes and the `cp -a data` line copies it too. Take the dump and the copy while the server is stopped, so that the file names in the dump match the bytes in the copy. Stop only the server, keep the database running for `pg_dump`, and start the server again afterwards:
+Store both outputs somewhere safe. The dump holds your data and the copy holds your secrets. `data/files` holds uploaded file bytes, and the `cp -a data` line copies it too. Take the dump and the copy while the server is stopped, so that the file names in the dump match the bytes in the copy. Stop only the server, keep the database running for `pg_dump`, and start the server again afterwards:
 
 ```bash
 docker compose -f infra/compose/docker-compose.yml stop server

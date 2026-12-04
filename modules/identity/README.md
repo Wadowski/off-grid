@@ -14,7 +14,7 @@ Owner: module team (identity)
 
 - `identity.user_account` (scope `user`, keyed by `user_id`): email, display name, instance role (`admin` or `user`) and status (`active` or `disabled`). Email is unique ignoring case. A user sees only their own row.
 - `identity.credential` (scope `user`): one password hash per user. The database refuses anything that is not an argon2id hash, so a plain-text password cannot be stored.
-- `identity.session` (scope `user`): device label, created, last used, expiry, a revoked flag and the SHA-256 digest of the refresh token (`refresh_token_hash`, unique). Added by migration `20261102000000_identity_session_refresh_token`.
+- `identity.session` (scope `user`): device label (the `deviceLabel` the client sends, or one derived from the User-Agent header), created, last used, expiry, a revoked flag and the SHA-256 digest of the refresh token (`refresh_token_hash`, unique). Added by migration `20261102000000_identity_session_refresh_token`.
 - `identity.recovery_code` (scope `user`): hashed single-use codes. Each user has at most one active code, enforced by a partial unique index. Rotation retires the old code.
 - `identity.password_reset` (scope `user`): hashed one-time reset codes issued by an admin or the host command. A code expires after 24 hours, is used once, and starting a new reset retires the previous one.
 - `identity.instance_settings` (scope `instance`): one row, seeded with registration open. It has no owner column and any role can read it.
@@ -61,6 +61,9 @@ A signed-in person manages their own account. Every route acts on the caller fro
 - `PATCH /api/me`: `{ displayName }` (1 to 100 characters, trimmed). Returns `204`. Each change increments the account's `display_name_version` and writes `user-profile-updated-v1` in the same transaction.
 - `POST /api/me/password` (rate limited): `{ currentPassword, newPassword }`. The current password must match (`403 CURRENT_PASSWORD_INCORRECT`, nothing changes). The new password must pass the registration rules. Success ends every other session and keeps the current one. Returns `204`.
 - `GET /api/me/sessions`: the live sessions with `id`, `deviceLabel`, `createdAt`, `lastUsedAt` and `current`.
+
+A session gets its device label when it is created. Sign-in and registration both derive it in `domain/device` from the User-Agent header as "Browser on OS", for example `Firefox on Linux`, `Chrome on Android` or `Safari on iPhone`. An explicit `deviceLabel` in the sign-in request wins. An unrecognised or missing User-Agent gives `null`, which Settings shows as "Unnamed device". The raw User-Agent is never stored or logged, and the label is capped at 100 characters. Sessions created before this change keep `null`.
+
 - `DELETE /api/me/sessions/:sessionId`: ends one of the caller's own sessions. A session that belongs to someone else, or does not exist, gets `404 NOT_FOUND`. Returns `204`.
 - `POST /api/me/sessions/sign-out-others`: ends every session except the current one. Returns `204`.
 - `POST /api/me/recovery-code` (rate limited): `{ password }`. The password must match (`403 PASSWORD_INCORRECT`). Returns `201` with `{ recoveryCode }` once, marked `no-store`, and retires the old code.

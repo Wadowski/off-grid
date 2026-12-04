@@ -7,6 +7,7 @@ import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { registerAccount, STRONG_PASSWORD, uniqueEmail } from "../support/factories/identity.js";
 import { accessWithToken, signInWith } from "../support/factories/instance-admin.js";
 import { scenarioClientAddress } from "../support/scenario-client-address.js";
+import { openSettingsFromSidebar, sidebarAccountLink } from "../support/web-session.js";
 import { webBaseUrl } from "../support/stack.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -17,6 +18,8 @@ const RENAMED = "Anna Kowalska";
 const FAMILY_NAME = "Rostova Family";
 const UNAUTHORIZED = 401;
 const SETTINGS_PATH = /^\/settings(\/|$)/;
+const FIREFOX_LINUX_USER_AGENT =
+  "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0";
 
 const ownAccountOf = (world: ScenarioWorld) => {
   if (world.ownAccount === undefined) {
@@ -53,15 +56,17 @@ const signInThroughUi = async (page: Page, email: string, password: string): Pro
 };
 
 const createFirstFamilyIfAsked = async (page: Page): Promise<void> => {
-  const accountMenu = page.getByRole("button", { name: /Account menu/ });
+  const accountLink = sidebarAccountLink(page);
   const firstFamilyHeading = page.getByRole("heading", { name: "Create a Family Space" });
-  await expect(accountMenu.or(firstFamilyHeading)).toBeVisible();
-  if (await accountMenu.isVisible()) {
+  await expect(accountLink.or(firstFamilyHeading)).toBeVisible();
+  await expect(page.getByTestId("shell-content-skeleton")).toHaveCount(0);
+  await expect(accountLink.or(firstFamilyHeading)).toBeVisible();
+  if (await accountLink.isVisible()) {
     return;
   }
   await page.getByTestId("create-family-name").fill(FAMILY_NAME);
   await page.getByTestId("create-family-submit").click();
-  await expect(accountMenu).toBeVisible();
+  await expect(accountLink).toBeVisible();
 };
 
 const signInOnLaptop = async (page: Page, world: ScenarioWorld): Promise<void> => {
@@ -80,8 +85,7 @@ const openSettings = async (page: Page): Promise<void> => {
   if (SETTINGS_PATH.test(pathOf(page))) {
     await page.getByRole("link", { name: "Back to settings" }).click();
   } else {
-    await page.getByRole("button", { name: /Account menu/ }).click();
-    await page.getByRole("menuitem", { name: "Account and security" }).click();
+    await openSettingsFromSidebar(page);
   }
   await page.waitForURL(`${webBaseUrl()}/settings`);
 };
@@ -134,10 +138,9 @@ When("I change my display name and save", async ({ page, world }) => {
   ownAccountOf(world).displayName = RENAMED;
 });
 
-Then("the header and menu show the new name", async ({ page }) => {
+Then("the header and sidebar show the new name", async ({ page }) => {
   await expect(page.getByText(RENAMED, { exact: true }).first()).toBeVisible();
-  await page.getByRole("button", { name: /Account menu/ }).click();
-  await expect(page.getByRole("menu").getByText(RENAMED, { exact: true })).toBeVisible();
+  await expect(sidebarAccountLink(page)).toContainText(RENAMED);
 });
 
 When("I give my current password and a valid new one", async ({ page, world }) => {
@@ -191,6 +194,27 @@ Then("only this device stays signed in", async ({ page, world }) => {
   await expect(deviceRows(page)).toHaveCount(1);
   const response = await accessWithToken(world.api, phoneTokenOf(world));
   expect(response.status()).toBe(UNAUTHORIZED);
+});
+
+Given("I sign in from a Firefox browser on Linux", async ({ page, world }) => {
+  const account = await createOwnAccount(world);
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": scenarioClientAddress() });
+  await page.route("**/api/auth/sign-in", (route) =>
+    route.continue({
+      headers: { ...route.request().headers(), "user-agent": FIREFOX_LINUX_USER_AGENT },
+    }),
+  );
+  await signInThroughUi(page, account.email, account.password);
+  await createFirstFamilyIfAsked(page);
+});
+
+When("I open the devices in Settings", async ({ page }) => {
+  await openSettingsSection(page, "Devices and sessions");
+});
+
+Then("I see {string} for this device", async ({ page }, label: string) => {
+  await expect.poll(() => deviceRows(page).count()).toBeGreaterThanOrEqual(1);
+  await expect(deviceRows(page).filter({ hasText: label })).toHaveCount(1);
 });
 
 When("I confirm my password and generate a new recovery code", async ({ page, world }) => {

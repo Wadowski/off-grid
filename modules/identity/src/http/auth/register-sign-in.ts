@@ -8,6 +8,7 @@ import { signIn } from "../../application/sessions/sign-in.js";
 import { RATE_WINDOW_MS, SIGN_IN_RATE_LIMIT_PER_MINUTE } from "../../constants.js";
 import type { IdentityRouteContext } from "../../types.js";
 import { refreshCookieHeader } from "../cookies/refresh-cookie-header.js";
+import { deviceLabelOf } from "./device-label-of.js";
 import { sendSessionError } from "./send-session-error.js";
 
 export const registerSignIn = (api: FastifyInstance, context: IdentityRouteContext): void => {
@@ -24,7 +25,10 @@ export const registerSignIn = (api: FastifyInstance, context: IdentityRouteConte
         return sendValidationFailed(reply, body.error);
       }
       try {
-        const session = await signIn(context.db, body.data);
+        const session = await signIn(context.db, {
+          ...body.data,
+          deviceLabel: deviceLabelOf(request, body.data.deviceLabel),
+        });
         reply.header(
           "set-cookie",
           refreshCookieHeader(

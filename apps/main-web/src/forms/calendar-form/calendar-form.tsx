@@ -65,7 +65,7 @@ export const CalendarForm = (props: CalendarFormProps) => {
         type="submit"
         fullWidth
         data-testid="calendar-submit"
-        disabled={status === "submitting"}
+        state={status === "submitting" ? "loading" : "idle"}
       >
         <Text variant="action" textId={submitTextId} />
       </Button>

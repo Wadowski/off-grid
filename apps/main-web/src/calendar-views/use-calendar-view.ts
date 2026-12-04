@@ -5,21 +5,21 @@ import type { CalendarViewKind, calendarViewSchema } from "@offgrid/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { webCalendarClient } from "../api/web-api-client.js";
 import { subscribeEventsChanged } from "../calendar-events/subscribe-events-changed.js";
-import type { ListStatus } from "../types.js";
 import { requestDateFor } from "./view-navigation.js";
+import type { AsyncStatus } from "../async-resource/types.js";
 
 export type CalendarViewResponse = ReturnType<typeof calendarViewSchema.parse>;
 export type CalendarViewDay = CalendarViewResponse["days"][number];
 
 export type CalendarViewState = {
-  readonly status: ListStatus;
+  readonly status: AsyncStatus;
   readonly days: readonly CalendarViewDay[];
   readonly retry: () => void;
 };
 
 export const useCalendarView = (view: CalendarViewKind, date: string): CalendarViewState => {
   const [days, setDays] = useState<readonly CalendarViewDay[]>([]);
-  const [status, setStatus] = useState<ListStatus>("loading");
+  const [status, setStatus] = useState<AsyncStatus>("loading");
   const [attempt, setAttempt] = useState(0);
   const latestRequest = useRef(0);
 

@@ -81,6 +81,22 @@ describe("createFilesClient listing", () => {
     );
   });
 
+  it("reads the upload limit from the upload-limit route", async () => {
+    const { files, transport } = filesWith(jsonResponse({ maxUploadBytes: 1024 }));
+
+    await expect(files.getUploadLimit()).resolves.toEqual({ maxUploadBytes: 1024 });
+    expect(transport).toHaveBeenCalledWith(
+      `${BASE_URL}/files/upload-limit`,
+      expect.objectContaining({ method: "GET" }),
+    );
+  });
+
+  it("rejects an upload limit that is not a whole number of bytes", async () => {
+    const { files } = filesWith(jsonResponse({ maxUploadBytes: 1.5 }));
+
+    await expect(files.getUploadLimit()).rejects.toThrow();
+  });
+
   it("rejects a drive list that does not match the contract", async () => {
     const { files } = filesWith(jsonResponse({ drives: [{ id: DRIVE_ID }] }));
 
@@ -269,26 +285,26 @@ describe("createFilesClient versions and downloads", () => {
     );
   });
 
-  it("uploads a new version as the raw body with its declared media type", async () => {
-    const bytes = new Uint8Array([1, 2, 3]);
+  it("uploads a new version as the file body with its declared media type", async () => {
+    const file = new File(["abc"], "notes.txt", { type: "text/plain" });
     const { files, transport } = filesWith(jsonResponse(FILE));
 
-    await expect(files.uploadFileVersion(FILE_ID, bytes, "text/plain")).resolves.toEqual(FILE);
+    await expect(files.uploadFileVersion(FILE_ID, { file })).resolves.toEqual(FILE);
     expect(transport).toHaveBeenCalledWith(
       `${BASE_URL}/files/${FILE_ID}/versions`,
       expect.objectContaining({
         method: "POST",
-        body: bytes,
+        body: file,
         headers: expect.objectContaining({ "content-type": "text/plain" }),
       }),
     );
   });
 
-  it("uploads a new version without a content type header when no media type is declared", async () => {
-    const bytes = new Uint8Array([1]);
+  it("uploads a new version without a content type header when the file has no media type", async () => {
+    const file = new File(["1"], "blob.bin");
     const { files, transport } = filesWith(jsonResponse(FILE));
 
-    await files.uploadFileVersion(FILE_ID, bytes);
+    await files.uploadFileVersion(FILE_ID, { file });
     const [, init] = transport.mock.calls[0] ?? [];
     expect(init?.headers).not.toHaveProperty("content-type");
   });
@@ -312,53 +328,45 @@ describe("createFilesClient versions and downloads", () => {
       expect.objectContaining({ method: "POST" }),
     );
   });
-
-  it("builds the current and the versioned download paths without fetching", () => {
-    const { files, transport } = filesWith(jsonResponse({}));
-
-    expect(files.downloadUrl(FILE_ID)).toBe(`/files/${FILE_ID}/content`);
-    expect(files.downloadUrl(FILE_ID, VERSION_ID)).toBe(
-      `/files/${FILE_ID}/versions/${VERSION_ID}/content`,
-    );
-    expect(transport).not.toHaveBeenCalled();
-  });
 });
 
-describe("createFilesClient content", () => {
-  it("reads the current content as a blob with the requested disposition", async () => {
-    const { files, transport } = filesWith(
-      new Response("bytes", { status: 200, headers: { "content-type": "image/png" } }),
-    );
+describe("createFilesClient content tickets", () => {
+  it("posts the disposition and version and parses the ticket", async () => {
+    const response = { ticket: "a".repeat(43), expiresAt: "2026-12-01T00:01:00.000Z" };
+    const { files, transport } = filesWith(jsonResponse(response, 201));
 
-    const blob = await files.getFileContent(FILE_ID, { disposition: "inline" });
-
-    expect(blob.type).toBe("image/png");
+    await expect(
+      files.createContentTicket(FILE_ID, { disposition: "attachment", versionId: VERSION_ID }),
+    ).resolves.toEqual(response);
     expect(transport).toHaveBeenCalledWith(
-      `${BASE_URL}/files/${FILE_ID}/content?disposition=inline`,
-      expect.objectContaining({ method: "GET" }),
+      `${BASE_URL}/files/${FILE_ID}/content-tickets`,
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ disposition: "attachment", versionId: VERSION_ID }),
+      }),
     );
   });
 
-  it("reads the content of one version as an attachment", async () => {
-    const { files, transport } = filesWith(new Response("bytes", { status: 200 }));
-
-    await files.getFileContent(FILE_ID, { disposition: "attachment", versionId: VERSION_ID });
-
-    expect(transport).toHaveBeenCalledWith(
-      `${BASE_URL}/files/${FILE_ID}/versions/${VERSION_ID}/content?disposition=attachment`,
-      expect.objectContaining({ method: "GET" }),
-    );
-  });
-
-  it("passes a coded error through", async () => {
+  it("passes a coded error through when the ticket cannot be issued", async () => {
     const { files } = filesWith(
       jsonResponse({ code: "NOT_FOUND", message: "The file was not found." }, 404),
     );
 
-    await expect(files.getFileContent(FILE_ID, { disposition: "inline" })).rejects.toMatchObject({
+    await expect(
+      files.createContentTicket(FILE_ID, { disposition: "inline" }),
+    ).rejects.toMatchObject({
       status: 404,
       code: "NOT_FOUND",
     });
+  });
+
+  it("builds the one-time content URL from the base URL without fetching", () => {
+    const { files, transport } = filesWith(jsonResponse({}));
+
+    expect(files.contentTicketUrl("b".repeat(43))).toBe(
+      `${BASE_URL}/file-content/${"b".repeat(43)}`,
+    );
+    expect(transport).not.toHaveBeenCalled();
   });
 });
 

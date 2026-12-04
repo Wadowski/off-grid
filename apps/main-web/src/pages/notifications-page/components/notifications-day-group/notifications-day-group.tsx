@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text } from "@offgrid/ui";
+import { ListItem, Text, useEnteringIds, useExitingItems } from "@offgrid/ui";
+import { useMemo } from "react";
 import { NotificationCard } from "../../../../notifications/index.js";
 import { NotificationsDayGroupTitle } from "./components/notifications-day-group-title/notifications-day-group-title.js";
 import {
@@ -17,6 +18,9 @@ export const NotificationsDayGroup = ({
   onMarkRead,
 }: NotificationsDayGroupProps) => {
   const isRelativeDay = "textId" in group.label;
+  const { rows, removeExited } = useExitingItems(group.items);
+  const noticeIds = useMemo(() => group.items.map((notice) => notice.id), [group.items]);
+  const { enteringIds, markEntered } = useEnteringIds(noticeIds);
   return (
     <section style={notificationsDayGroupStyle} data-testid="notifications-day-group">
       <div style={notificationsDayGroupHeadingStyle}>
@@ -31,17 +35,24 @@ export const NotificationsDayGroup = ({
           />
         ) : null}
       </div>
-      <div style={notificationsDayGroupCardsStyle}>
-        {group.items.map((notice) => (
-          <NotificationCard
+      <ul style={notificationsDayGroupCardsStyle}>
+        {rows.map((notice) => (
+          <ListItem
             key={notice.id}
-            notice={notice}
-            density="full"
-            onOpen={onOpen}
-            onMarkRead={onMarkRead}
-          />
+            isEntering={enteringIds.has(notice.id)}
+            isExiting={notice.exiting}
+            onEntered={() => markEntered(notice.id)}
+            onExited={() => removeExited(notice.id)}
+          >
+            <NotificationCard
+              notice={notice}
+              density="full"
+              onOpen={onOpen}
+              onMarkRead={onMarkRead}
+            />
+          </ListItem>
         ))}
-      </div>
+      </ul>
     </section>
   );
 };

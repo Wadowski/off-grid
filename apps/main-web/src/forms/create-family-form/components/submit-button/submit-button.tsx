@@ -11,7 +11,7 @@ export const SubmitButton = ({ status }: SubmitButtonProps) => (
       type="submit"
       fullWidth
       data-testid="create-family-submit"
-      disabled={status === "submitting"}
+      state={status === "submitting" ? "loading" : "idle"}
     >
       <Text variant="action" textId="families.submit" />
       <MaterialIcon name="arrow_forward" size="18px" color="currentColor" />

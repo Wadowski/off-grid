@@ -33,7 +33,7 @@ type Person = { session: Session };
 const createdEventSchema = calendarEventSchema.pick({ id: true });
 
 const state = (world: ScenarioWorld): CalendarEventsWorld => {
-  world.calendarEvents ??= { people: {}, families: {}, members: {}, calendars: [], events: [] };
+  world.calendarEvents ??= { people: {}, members: {}, calendars: [], events: [] };
   return world.calendarEvents;
 };
 

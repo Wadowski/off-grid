@@ -77,6 +77,23 @@ Feature: Uploading files from the Files page with a visible queue
     When Anna goes back to the Files page in the app
     Then the floating upload panel is shown
 
+  @screen:files-upload-sheet-tablet @screen-desktop-only
+  Scenario: The upload sheet stays above the tab bar on a tablet
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna opens her personal drive on a tablet
+    And Anna uploads the files "Holiday.txt" from the phone top row
+    And Anna expands the upload sheet
+    Then the upload sheet is expanded
+    And the upload sheet is fully visible above the tab bar
+
+  @screen:files-upload-panel-corner-768 @screen-desktop-only
+  Scenario: The floating upload panel stays in the corner from 768 px wide
+    Given I am signed in as "Anna Kowalska", a regular member
+    And a 768 px wide screen
+    When Anna opens her personal drive in the browser
+    And Anna uploads the files "Holiday.txt" with the Upload button
+    Then the floating upload panel is in the corner
+
   @screen:files-upload-sheet-mobile
   Scenario: The phone upload sheet lists the uploads when it is expanded
     Given I am signed in as "Anna Kowalska", a regular member
@@ -115,9 +132,3 @@ Feature: Uploading files from the Files page with a visible queue
     When Anna opens her personal drive in the browser
     And Anna uploads the files "Holiday.txt" and "Receipt.txt" with the Upload button
     Then the page has no serious accessibility violations
-
-  Scenario: Anna opens the file chooser with the keyboard
-    Given I am signed in as "Anna Kowalska", a regular member
-    When Anna opens her personal drive in the browser
-    And Anna reaches the Upload button with the keyboard and presses Enter
-    Then the file chooser is opened

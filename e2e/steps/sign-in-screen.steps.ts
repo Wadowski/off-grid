@@ -167,7 +167,7 @@ Then("my password is hidden", async ({ page }) => {
 });
 
 Then("I see a caps-lock warning", async ({ page }) => {
-  await expect(page.getByRole("status")).toContainText("Caps Lock is on.");
+  await expect(page.getByTestId("caps-lock-status")).toContainText("Caps Lock is on.");
   await captureScreen(page, "caps lock", FEATURE);
 });
 

@@ -29,8 +29,6 @@ Feature: Browsing drives and folders
     When Ben opens the personal drive of Anna
     Then Ben is told the drive was not found
 
-  # Blocked: needs files created through the API, blocked on OG-114
-  @wip
   Scenario: Ben cannot open a file in the family drive of another family
     Given a new person Anna signs up
     And a new family named "The Smiths" is created by Anna
@@ -49,7 +47,6 @@ Feature: Browsing drives and folders
     When Anna opens a file that does not exist
     Then Anna is told the file was not found
 
-  @wip
   Scenario: Anna opens a folder and sees its entries, folders first
     Given a new person Anna signs up
     And Anna has a folder "Holiday" with a folder "Beach" and a file "notes.txt"
@@ -57,37 +54,30 @@ Feature: Browsing drives and folders
     Then Anna sees the entries "Beach" and "notes.txt" in that order
     And the breadcrumbs of the folder are "Personal" then "Holiday"
 
-  @wip
   Scenario: Anna opens a nested folder and sees the path from the drive
     Given a new person Anna signs up
     And Anna has the folders "Holiday" and "Beach" nested in her personal drive
     When Anna opens the folder "Beach"
     Then the breadcrumbs of the folder are "Personal", "Holiday" and "Beach"
 
-  @wip
   Scenario: Anna opens a file and sees its details with the path to it
     Given a new person Anna signs up
     And Anna has a file "Insurance policy.pdf" in the folder "Documents"
     When Anna opens the file "Insurance policy.pdf"
     Then Anna sees the file "Insurance policy.pdf" with the breadcrumbs "Personal" and "Documents"
 
-  @wip
   Scenario: A trashed file is not listed in its folder
     Given a new person Anna signs up
     And Anna has a folder "Documents" with a trashed file "Old receipt.pdf"
     When Anna opens the folder "Documents"
     Then Anna does not see "Old receipt.pdf"
 
-  # Blocked: needs files created through the API, blocked on OG-114
-  @wip
   Scenario: Anna cannot open a trashed file
     Given a new person Anna signs up
     And Anna has a folder "Documents" with a trashed file "Old receipt.pdf"
     When Anna opens the file "Old receipt.pdf"
     Then Anna is told the file was not found
 
-  # Blocked: needs files created through the API, blocked on OG-114
-  @wip
   Scenario: Anna cannot open a trashed folder
     Given a new person Anna signs up
     And Anna has a trashed folder "Old photos" in her personal drive
@@ -102,7 +92,6 @@ Feature: Browsing drives and folders
     When Ben opens the folder "Holiday"
     Then Ben is told the folder was not found
 
-  @wip
   Scenario: A big folder is shown page by page
     Given a new person Anna signs up
     And Anna has a folder "Photos" holding 120 files

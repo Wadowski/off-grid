@@ -81,6 +81,12 @@ describe("NotificationsModal", () => {
     cleanup();
   });
 
+  it("opens as a bottom sheet on a phone", () => {
+    renderModal(inboxWith());
+
+    expect(screen.getByTestId("notifications-modal")).toHaveClass("og-dialog-sheet");
+  });
+
   it("renders the title, mark all, close, the four filters and a card per notice", () => {
     renderModal(inboxWith());
 
@@ -178,10 +184,14 @@ describe("NotificationsModal", () => {
     expect(inbox.markRead).toHaveBeenCalledWith("reminder");
   });
 
-  it("shows the loading state", () => {
+  it("shows the row skeleton while the inbox loads", async () => {
     renderModal(inboxWith({ status: "loading", items: [], unreadCount: 0, total: 0 }));
 
-    expect(screen.getByRole("status")).toHaveTextContent("Loading notifications");
+    expect(await screen.findByTestId("notifications-skeleton")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.getAllByTestId("notification-row-skeleton")).toHaveLength(5);
   });
 
   it("shows the empty state when there are no notices", () => {

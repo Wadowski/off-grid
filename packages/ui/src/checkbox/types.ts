@@ -9,4 +9,5 @@ export type CheckboxProps = Omit<
 > & {
   readonly label: ReactNode;
   readonly variant?: "checkbox" | "switch";
+  readonly labelClassName?: string;
 };

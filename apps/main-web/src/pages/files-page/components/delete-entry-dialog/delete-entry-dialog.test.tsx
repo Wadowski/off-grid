@@ -71,10 +71,10 @@ describe("DeleteEntryDialog", () => {
     expect(props.onCancel).not.toHaveBeenCalled();
   });
 
-  it("disables the confirm action while the move is running", () => {
+  it("marks the confirm action busy while the move is running", () => {
     renderDialog({ pending: true });
 
-    expect(screen.getByTestId("delete-entry-confirm")).toBeDisabled();
+    expect(screen.getByTestId("delete-entry-confirm")).toHaveAttribute("aria-busy", "true");
   });
 
   it("shows the mapped error as an alert", () => {

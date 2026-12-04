@@ -3,14 +3,23 @@
 
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router-dom";
+import { NavIndicator } from "../nav-indicator/nav-indicator.js";
 import { appNavItems } from "../../navigation.js";
 import { AppNavLabel } from "./components/app-nav-label/app-nav-label.js";
+import { useActiveNavIndex } from "./use-active-nav-index.js";
 
 export const AppNav = () => {
   const { t } = useTranslation();
+  const activeIndex = useActiveNavIndex(appNavItems);
 
   return (
     <nav aria-label={t("navLabel")} className="og-app-nav" data-testid="app-nav">
+      <NavIndicator
+        orientation="vertical"
+        index={activeIndex}
+        count={appNavItems.length}
+        testId="app-nav-indicator"
+      />
       {appNavItems.map((item) =>
         item.path === undefined ? (
           <span

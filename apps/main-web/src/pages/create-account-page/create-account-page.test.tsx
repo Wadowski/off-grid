@@ -98,6 +98,30 @@ describe("Create account page", () => {
     vi.unstubAllGlobals();
   });
 
+  it("shows a card skeleton instead of loading text while the registration status loads", async () => {
+    let releaseStatus: () => void = () => undefined;
+    const statusHeld = new Promise<void>((resolve) => {
+      releaseStatus = resolve;
+    });
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      if (String(input).endsWith(REGISTRATION_STATUS_PATH)) {
+        await statusHeld;
+        return jsonResponse(EXISTING_SERVER);
+      }
+      return jsonResponse(ANONYMOUS);
+    });
+
+    render(<App />);
+
+    expect(await screen.findByTestId("auth-card-skeleton")).toBeInTheDocument();
+    expect(screen.queryByText("Loading…", { selector: "p" })).not.toBeInTheDocument();
+
+    releaseStatus();
+
+    expect(await screen.findByTestId("create-account-submit")).toBeInTheDocument();
+    expect(screen.queryByTestId("auth-card-skeleton")).not.toBeInTheDocument();
+  });
+
   it("shows the first-run heading on a fresh server", async () => {
     stubRoutes(serverRoutes(FRESH_SERVER));
 

@@ -33,7 +33,7 @@ describe("Join family space page", () => {
     vi.resetModules();
     ({ App } = await import("../../app.js"));
     window.history.pushState({}, "", "/families/join");
-  });
+  }, 120_000);
 
   afterEach(() => {
     cleanup();

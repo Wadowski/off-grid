@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { CSSProperties } from "react";
+import { FILE_CARD_MEDIA_MIN_HEIGHT, FILE_CARD_MIN_WIDTH } from "../constants.js";
 import { cssVar } from "../css-var.js";
 
 export const fileCardStyle = (selected: boolean): CSSProperties => ({
   position: "relative",
-  minWidth: "10rem",
+  minWidth: FILE_CARD_MIN_WIDTH,
   overflow: "hidden",
   borderRadius: cssVar("radius-lg"),
   border: `1px solid ${cssVar("color-line")}`,
@@ -25,7 +26,7 @@ export const fileCardMediaStyle: CSSProperties = {
   position: "relative",
   display: "grid",
   placeItems: "center",
-  minHeight: "7.5rem",
+  minHeight: FILE_CARD_MEDIA_MIN_HEIGHT,
   background: cssVar("color-surface-2"),
 };
 

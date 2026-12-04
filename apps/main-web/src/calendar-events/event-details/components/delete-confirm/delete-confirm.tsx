@@ -23,7 +23,7 @@ export const DeleteConfirm = ({
     <Dialog
       dialogRef={dialogRef}
       style={eventDialogStyle(narrow)}
-      backdrop="glossy"
+      placement="sheet"
       labelledBy="delete-event-heading"
       onClose={onCancel}
       testId="delete-event-confirm"

@@ -23,6 +23,7 @@ export const EventDetailsPage = ({
   onSaveReminders,
 }: EventDetailsPageProps) => {
   const editable = event !== undefined && !event.readOnly;
+  const displayedStatus = status;
   return (
     <section style={detailsPageStyle} data-testid="event-details-page">
       <header style={detailsAppBarStyle}>
@@ -33,10 +34,13 @@ export const EventDetailsPage = ({
         <Text variant="subheading" textId="calendar.eventDetails.heading" />
       </header>
       <div style={detailsPhoneBodyStyle}>
-        {event !== undefined && status === "ready" ? (
+        {event !== undefined && displayedStatus === "ready" ? (
           <EventDetailsBody event={event} timeZone={timeZone} onSaveReminders={onSaveReminders} />
         ) : (
-          <EventDetailsState status={status === "ready" ? "failed" : status} retry={retry} />
+          <EventDetailsState
+            status={displayedStatus === "ready" ? "failed" : displayedStatus}
+            retry={retry}
+          />
         )}
       </div>
       {editable && (

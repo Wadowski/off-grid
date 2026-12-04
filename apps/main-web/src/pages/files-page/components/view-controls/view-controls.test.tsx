@@ -38,6 +38,15 @@ describe("ViewControls", () => {
     expect(props.onChange).toHaveBeenCalledWith({ view: "grid" });
   });
 
+  it("marks a view change as a view-body fade", () => {
+    renderControls({ view: "list" });
+
+    fireEvent.click(screen.getByTestId("segmented-option-grid"));
+
+    expect(document.documentElement.dataset.routeMotion).toBe("view-fade");
+    delete document.documentElement.dataset.routeMotion;
+  });
+
   it("changes the sort field when another field is chosen", () => {
     const props = renderControls();
 

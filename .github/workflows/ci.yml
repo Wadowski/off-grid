@@ -178,10 +178,40 @@ jobs:
           BASE_REF: origin/${{ github.base_ref }}
           PR_BODY: ${{ github.event.pull_request.body }}
 
-  e2e-smoke:
-    name: e2e-smoke
+  e2e-plan:
+    name: e2e-plan
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    outputs:
+      count: ${{ steps.plan.outputs.count }}
+      total: ${{ steps.plan.outputs.total }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Count the scenarios this change needs and cut them into shards
+        id: plan
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: node scripts/e2e-affected.mjs --matrix --with-smoke
+
+  e2e:
+    name: e2e (${{ matrix.shard }}/${{ matrix.total }})
+    needs: e2e-plan
+    if: github.event_name == 'pull_request' && needs.e2e-plan.outputs.total != '0'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.e2e-plan.outputs.shards) }}
+        total: ${{ fromJSON(format('[{0}]', needs.e2e-plan.outputs.total)) }}
     env:
       E2E_COMPOSE_PROJECT: offgrid-e2e-local
       E2E_REUSE_STACK: "1"
@@ -210,12 +240,10 @@ jobs:
         run: pnpm --filter @offgrid/e2e exec playwright install-deps chromium
       - name: Bring up the compose stack
         run: pnpm --filter @offgrid/e2e e2e:stack:up
-      - name: Run smoke scenarios
-        run: pnpm e2e:smoke
-      - name: Run the scenarios this change affects
+      - name: Run this shard of the smoke and affected scenarios
         env:
           BASE_REF: origin/${{ github.base_ref }}
-        run: pnpm --filter @offgrid/e2e e2e:affected
+        run: node scripts/e2e-affected.mjs --run --with-smoke --shard=${{ matrix.shard }}/${{ matrix.total }}
       - name: Tear down the compose stack
         if: always()
         run: pnpm --filter @offgrid/e2e e2e:stack:down
@@ -232,22 +260,38 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-smoke-failure
+          name: e2e-failure-shard-${{ matrix.shard }}
           path: |
             e2e/artifacts/service-logs.txt
             e2e/artifacts/test-results/**/trace.zip
           retention-days: 7
           if-no-files-found: warn
 
+  # One stable check for the whole sharded e2e run, so a required check keeps its name.
+  e2e-smoke:
+    name: e2e-smoke
+    needs: [e2e-plan, e2e]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every e2e shard passed
+        env:
+          PLAN: ${{ needs.e2e-plan.result }}
+          SHARDS: ${{ needs.e2e.result }}
+          TOTAL: ${{ needs.e2e-plan.outputs.total }}
+        run: |
+          echo "plan=$PLAN shards=$SHARDS total=$TOTAL"
+          [ "$PLAN" = success ] || exit 1
+          if [ "$TOTAL" = 0 ]; then [ "$SHARDS" = skipped ]; else [ "$SHARDS" = success ]; fi
+
   e2e-full:
-    name: e2e-full
+    name: e2e-full (${{ matrix.project }})
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1]
-        total: [1]
+        project: [chromium, system-update]
     env:
       E2E_COMPOSE_PROJECT: offgrid-e2e-local
       E2E_REUSE_STACK: "1"
@@ -277,13 +321,17 @@ jobs:
         run: pnpm --filter @offgrid/e2e e2e:stack:up
       - name: Start suite timer
         run: echo "SUITE_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
-      - name: Run full suite
-        run: pnpm --filter @offgrid/e2e e2e -- --project=chromium --shard=${{ matrix.shard }}/${{ matrix.total }}
+      # Call Playwright directly: `pnpm e2e -- --project=...` passes "--project" on as a
+      # file filter, so every project ran in each job.
+      - name: Run ${{ matrix.project }} project
+        run: |
+          pnpm --filter @offgrid/e2e exec bddgen
+          pnpm --filter @offgrid/e2e exec playwright test --grep-invert @wip --project=${{ matrix.project }}
       - name: Report suite run time
         if: always()
         run: |
           elapsed=$(( $(date +%s) - SUITE_STARTED_AT ))
-          echo "Full suite run time: ${elapsed} s (shard ${{ matrix.shard }}/${{ matrix.total }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ matrix.project }} run time: ${elapsed} s" >> "$GITHUB_STEP_SUMMARY"
       - name: Report stack memory against budget
         if: always()
         run: docker stats --no-stream --format '{{.Name}}|{{.MemUsage}}' | node scripts/stack-memory.mjs >> "$GITHUB_STEP_SUMMARY"
@@ -303,60 +351,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-full-failure-shard-${{ matrix.shard }}
-          path: |
-            e2e/artifacts/service-logs.txt
-            e2e/artifacts/test-results/**/trace.zip
-          retention-days: 7
-          if-no-files-found: warn
-
-  e2e-system-update:
-    name: e2e-system-update
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    env:
-      E2E_COMPOSE_PROJECT: offgrid-e2e-local
-      E2E_REUSE_STACK: "1"
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/cache@v4
-        id: playwright-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - name: Install Chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm --filter @offgrid/e2e exec playwright install --with-deps chromium
-      - name: Install Chromium system dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm --filter @offgrid/e2e exec playwright install-deps chromium
-      - name: Bring up the compose stack
-        run: pnpm --filter @offgrid/e2e e2e:stack:up
-      - name: Run the update and install scenarios
-        run: pnpm --filter @offgrid/e2e e2e -- --project=system-update
-      - name: Tear down the compose stack
-        if: always()
-        run: pnpm --filter @offgrid/e2e e2e:stack:down
-      - name: Add service logs to the job summary
-        if: failure()
-        run: |
-          {
-            echo "### Service logs (last 200 lines)"
-            echo '```'
-            tail -n 200 e2e/artifacts/service-logs.txt
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload traces and service logs
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-system-update-failure
+          name: e2e-full-failure-${{ matrix.project }}
           path: |
             e2e/artifacts/service-logs.txt
             e2e/artifacts/test-results/**/trace.zip

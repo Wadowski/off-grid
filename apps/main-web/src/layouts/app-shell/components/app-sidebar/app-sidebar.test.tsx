@@ -17,7 +17,6 @@ describe("AppSidebar", () => {
         <AppSidebar
           user={{ name: "Ada", email: "ada@example.com", role: "member" }}
           families={[]}
-          onSignOut={() => {}}
         />
       </MemoryRouter>,
     );

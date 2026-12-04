@@ -39,6 +39,8 @@ describe("FilesTopBar", () => {
       activeDriveId: HOME.id,
       uploadDisabled: false,
       onFilesPicked: () => undefined,
+      newFolderDisabled: false,
+      onNewFolder: () => undefined,
     });
 
     const row = screen.getByTestId("files-top-bar");
@@ -54,22 +56,24 @@ describe("FilesTopBar", () => {
       activeDriveId: null,
       uploadDisabled: false,
       onFilesPicked: () => undefined,
+      newFolderDisabled: false,
+      onNewFolder: () => undefined,
     });
 
     expect(screen.getByTestId("files-top-bar-drive-control")).toHaveTextContent("Drives");
   });
 
-  it("shows the loading text while the drives load", () => {
+  it("shows a skeleton while the drives load", () => {
     renderTopBar({
       drives: [],
       status: "loading",
       activeDriveId: null,
       uploadDisabled: true,
       onFilesPicked: () => undefined,
+      newFolderDisabled: false,
+      onNewFolder: () => undefined,
     });
 
-    expect(screen.getByTestId("files-top-bar-drive-control")).toHaveTextContent(
-      "Loading drives...",
-    );
+    expect(screen.getByTestId("drive-control-skeleton")).toHaveAttribute("aria-busy", "true");
   });
 });

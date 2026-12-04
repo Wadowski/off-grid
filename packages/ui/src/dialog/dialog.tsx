@@ -2,15 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useEffect, useRef } from "react";
+import { dialogClassName } from "./dialog-class-name.js";
+import { SheetDragHandle } from "./sheet-drag-handle/sheet-drag-handle.js";
 import { dialogBaseStyle } from "./styles.js";
 import type { DialogProps } from "./types.js";
-
-const dialogClassName = (glossy: boolean, className: string | undefined): string | undefined => {
-  if (!glossy) {
-    return className;
-  }
-  return className === undefined ? "og-dialog-glossy" : `og-dialog-glossy ${className}`;
-};
+import { useDeferredClose } from "./use-deferred-close.js";
+import { useSheetDrag } from "./use-sheet-drag.js";
 
 export const Dialog = ({
   labelledBy,
@@ -18,13 +15,15 @@ export const Dialog = ({
   dialogRef,
   className,
   style,
-  backdrop = "plain",
   dismissOnBackdropClick = false,
+  placement = "center",
   testId,
   children,
 }: DialogProps) => {
   const ownRef = useRef<HTMLDialogElement>(null);
   const ref = dialogRef ?? ownRef;
+  const handleClose = useDeferredClose(onClose);
+  const sheetDrag = useSheetDrag(ref);
 
   useEffect(() => {
     ref.current?.showModal();
@@ -34,9 +33,9 @@ export const Dialog = ({
     <dialog
       ref={ref}
       aria-labelledby={labelledBy}
-      className={dialogClassName(backdrop === "glossy", className)}
+      className={dialogClassName(className, placement)}
       style={{ ...dialogBaseStyle, ...style }}
-      onClose={onClose}
+      onClose={handleClose}
       onClick={
         dismissOnBackdropClick
           ? (event) => {
@@ -48,6 +47,7 @@ export const Dialog = ({
       }
       data-testid={testId}
     >
+      {placement === "sheet" ? <SheetDragHandle handlers={sheetDrag} /> : null}
       {children}
     </dialog>
   );

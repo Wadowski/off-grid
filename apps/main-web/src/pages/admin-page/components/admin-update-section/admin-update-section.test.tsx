@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { ApiError } from "@offgrid/api-client";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SystemUpdate } from "./types.js";
 import { webSystemClient } from "../../../../api/web-api-client.js";
@@ -21,6 +21,13 @@ const updateMock = vi.mocked(webSystemClient.update);
 const checkMock = vi.mocked(webSystemClient.checkForUpdate);
 const applyMock = vi.mocked(webSystemClient.applyUpdate);
 const nightlyMock = vi.mocked(webSystemClient.setNightlyUpdate);
+const deferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((settle) => {
+    resolve = settle;
+  });
+  return { promise, resolve };
+};
 
 const systemUpdateWith = (overrides: Partial<SystemUpdate>): SystemUpdate => ({
   currentVersion: "1.2.3",
@@ -62,7 +69,35 @@ describe("AdminUpdateSection", () => {
   });
 
   afterEach(() => {
+    cleanup();
     HTMLDialogElement.prototype.showModal = originalShowModal;
+  });
+
+  it("shows the update skeleton under the heading without loading text while the status loads", async () => {
+    updateMock.mockReturnValue(new Promise(() => undefined));
+
+    render(<AdminUpdateSection />);
+
+    expect(screen.getByText("Update", { exact: false })).toBeInTheDocument();
+    expect(await screen.findByTestId("admin-update-skeleton")).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByText("Running version")).not.toBeInTheDocument();
+  });
+
+  it("shows the failure with a retry that loads the status again", async () => {
+    updateMock.mockRejectedValueOnce(new Error("down"));
+    render(<AdminUpdateSection />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Update status could not be loaded. Try again.",
+    );
+    const statusLoad = deferred<SystemUpdate>();
+    updateMock.mockReturnValueOnce(statusLoad.promise);
+    fireEvent.click(screen.getByTestId("async-resource-retry"));
+
+    expect(await screen.findByTestId("admin-update-skeleton")).toBeInTheDocument();
+    statusLoad.resolve(systemUpdateWith({}));
+    await screen.findByText("Running version");
+    expect(updateMock).toHaveBeenCalledTimes(2);
   });
 
   it("disables Update system and says the system is up to date", async () => {

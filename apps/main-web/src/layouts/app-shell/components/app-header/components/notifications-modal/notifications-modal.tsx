@@ -13,11 +13,7 @@ import { NotificationsModalHeader } from "./components/notifications-modal-heade
 import { NotificationsSurfaceFooter } from "../notifications-surface/components/notifications-surface-footer/notifications-surface-footer.js";
 import { NotificationsSurfaceList } from "../notifications-surface/components/notifications-surface-list/notifications-surface-list.js";
 import { useNotificationsSurface } from "../notifications-surface/use-notifications-surface.js";
-import {
-  notificationsModalChipsStyle,
-  notificationsModalDialogStyle,
-  notificationsModalSheetStyle,
-} from "./styles.js";
+import { notificationsModalChipsStyle, notificationsModalSheetStyle } from "./styles.js";
 import type { NotificationsModalProps } from "./types.js";
 
 export const NotificationsModal = ({ onClose }: NotificationsModalProps) => {
@@ -28,10 +24,9 @@ export const NotificationsModal = ({ onClose }: NotificationsModalProps) => {
       dialogRef={dialogRef}
       labelledBy={NOTIFICATIONS_MODAL_TITLE_ID}
       onClose={onClose}
-      backdrop="glossy"
       dismissOnBackdropClick
+      placement="sheet"
       testId="notifications-modal"
-      style={notificationsModalDialogStyle}
     >
       <div style={notificationsModalSheetStyle}>
         <NotificationsModalHeader

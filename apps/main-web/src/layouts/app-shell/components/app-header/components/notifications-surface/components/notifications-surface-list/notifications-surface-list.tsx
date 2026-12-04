@@ -2,17 +2,16 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Text } from "@offgrid/ui";
+import { AsyncResourceView } from "../../../../../../../../async-resource/async-resource-view/async-resource-view.js";
 import {
   NotificationCard,
   NotificationsEmptyState,
   NotificationsErrorState,
+  NotificationsListSkeleton,
   sliceFirstPage,
+  toInboxResource,
 } from "../../../../../../../../notifications/index.js";
-import {
-  notificationsSurfaceCardRowStyle,
-  notificationsSurfaceListStyle,
-  notificationsSurfaceStateStyle,
-} from "../../styles.js";
+import { notificationsSurfaceCardRowStyle, notificationsSurfaceListStyle } from "../../styles.js";
 import type { NotificationsSurfaceListProps } from "./types.js";
 
 export const NotificationsSurfaceList = ({
@@ -23,31 +22,32 @@ export const NotificationsSurfaceList = ({
   if (inbox.status === "error" && inbox.errorKind === "load") {
     return <NotificationsErrorState layout="sheet" onRetry={() => void inbox.reload()} />;
   }
-  if (inbox.status === "loading" && inbox.items.length === 0) {
-    return (
-      <div style={notificationsSurfaceStateStyle}>
-        <Text variant="status" textId="notifications.page.loading" role="status" />
-      </div>
-    );
-  }
-  if (inbox.items.length === 0) {
-    return <NotificationsEmptyState layout="sheet" />;
-  }
   return (
-    <div style={notificationsSurfaceListStyle}>
-      {inbox.errorKind === "stream" ? (
-        <Text variant="status" textId="notifications.liveUpdatesUnavailable" />
-      ) : null}
-      {sliceFirstPage(inbox.items, limit).map((notice) => (
-        <div key={notice.id} style={notificationsSurfaceCardRowStyle}>
-          <NotificationCard
-            notice={notice}
-            density="compact"
-            onOpen={onOpen}
-            onMarkRead={inbox.markRead}
-          />
+    <AsyncResourceView
+      resource={toInboxResource(inbox)}
+      skeleton={<NotificationsListSkeleton layout="sheet" />}
+      isEmpty={(items) => items.length === 0}
+      empty={<NotificationsEmptyState layout="sheet" />}
+      errorTextId="notifications.error.title"
+      onRetry={() => void inbox.reload()}
+    >
+      {() => (
+        <div style={notificationsSurfaceListStyle}>
+          {inbox.errorKind === "stream" ? (
+            <Text variant="status" textId="notifications.liveUpdatesUnavailable" />
+          ) : null}
+          {sliceFirstPage(inbox.items, limit).map((notice) => (
+            <div key={notice.id} style={notificationsSurfaceCardRowStyle}>
+              <NotificationCard
+                notice={notice}
+                density="compact"
+                onOpen={onOpen}
+                onMarkRead={inbox.markRead}
+              />
+            </div>
+          ))}
         </div>
-      ))}
-    </div>
+      )}
+    </AsyncResourceView>
   );
 };

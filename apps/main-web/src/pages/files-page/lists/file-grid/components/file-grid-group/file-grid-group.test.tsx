@@ -37,14 +37,20 @@ const ARCHIVE: FileListItem = fileListItemSchema.parse({
   itemCount: 0,
 });
 
+const listed = (items: readonly FileListItem[]) =>
+  items.map((item) => ({ ...item, exiting: false }));
+
 const renderGroup = (overrides: Partial<FileGridGroupProps> = {}) => {
   const props: FileGridGroupProps = {
     labelTextId: "files.grid.folders",
     testId: "files-file-grid-folders",
-    items: [PHOTOS, ARCHIVE],
+    items: listed([PHOTOS, ARCHIVE]),
     selectedId: null,
     onActivate: vi.fn(),
+    onRename: vi.fn(),
     onDelete: vi.fn(),
+    onMove: vi.fn(),
+    onItemExited: vi.fn(),
     ...overrides,
   };
   render(<FileGridGroup {...props} />);
@@ -73,7 +79,7 @@ describe("FileGridGroup", () => {
 
     fireEvent.click(screen.getAllByTestId("file-card-activate")[1] as HTMLElement);
 
-    expect(props.onActivate).toHaveBeenCalledWith(ARCHIVE);
+    expect(props.onActivate).toHaveBeenCalledWith({ ...ARCHIVE, exiting: false });
   });
 
   it("marks the card of the selected item", () => {

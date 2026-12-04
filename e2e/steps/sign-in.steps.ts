@@ -124,6 +124,7 @@ Given("Anna is signed in", async ({ world }) => {
   world.people ??= {};
   const anna = await signedInPerson(world.api, "Anna");
   world.people.anna = anna;
+  world.people.Anna = anna;
   world.signInEmail = anna.email;
 });
 

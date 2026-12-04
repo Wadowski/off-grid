@@ -72,4 +72,10 @@ describe("FilterChip", () => {
 
     expect(screen.getByRole("button", { name: "Unread" })).toHaveTextContent(/^Unread$/);
   });
+
+  it("uses the chip class for hover, press and selected transitions", () => {
+    render(<FilterChip label="Family" selected onToggle={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "Family" })).toHaveClass("og-chip");
+  });
 });

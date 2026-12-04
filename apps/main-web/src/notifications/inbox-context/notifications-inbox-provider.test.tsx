@@ -89,4 +89,15 @@ describe("NotificationsInboxProvider", () => {
 
     await waitFor(() => expect(screen.getByTestId("unread-count")).toHaveTextContent("1"));
   });
+
+  it("makes no request and opens no stream while idle", () => {
+    render(
+      <NotificationsInboxProvider idle>
+        <UnreadCount />
+      </NotificationsInboxProvider>,
+    );
+
+    expect(mocks.list).not.toHaveBeenCalled();
+    expect(mocks.subscribe).not.toHaveBeenCalled();
+  });
 });

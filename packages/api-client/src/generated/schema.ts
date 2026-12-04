@@ -82,6 +82,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/files/upload-limit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getUploadLimit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/drives": {
         parameters: {
             query?: never;
@@ -218,6 +234,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["downloadFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/files/{id}/content-tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createContentTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/file-content/{ticket}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getFileContentByTicket"];
         put?: never;
         post?: never;
         delete?: never;
@@ -657,27 +705,47 @@ export interface components {
         };
         CrossEntityLink: {
             id: string;
-            sourceType: "calendar-event";
+            sourceType: "calendar-event" | "file";
             sourceId: string;
-            targetType: "calendar-event";
+            targetType: "calendar-event" | "file";
             targetId: string;
             createdAt: string;
+        };
+        CrossEntityLinkEnd: {
+            type: "calendar-event";
+            id: string;
+            title: string;
+        } | {
+            type: "file";
+            id: string;
+            title: string;
+            isFolder: boolean;
         };
         CrossEntityLinkList: {
             links: {
                 id: string;
-                sourceType: "calendar-event";
+                sourceType: "calendar-event" | "file";
                 sourceId: string;
-                targetType: "calendar-event";
+                targetType: "calendar-event" | "file";
                 targetId: string;
                 createdAt: string;
                 title: string;
+                end?: {
+                    type: "calendar-event";
+                    id: string;
+                    title: string;
+                } | {
+                    type: "file";
+                    id: string;
+                    title: string;
+                    isFolder: boolean;
+                };
             }[];
         };
         CreateCrossEntityLinkRequest: {
-            sourceType: "calendar-event";
+            sourceType: "calendar-event" | "file";
             sourceId: string;
-            targetType: "calendar-event";
+            targetType: "calendar-event" | "file";
             targetId: string;
         };
         CalendarList: {
@@ -829,6 +897,9 @@ export interface components {
                 name: string;
                 createdAt: string;
             }[];
+        };
+        UploadLimit: {
+            maxUploadBytes: number;
         };
         File: {
             id: string;
@@ -983,6 +1054,14 @@ export interface components {
         CreateFolderRequest: {
             parentId: string | null;
             name: string;
+        };
+        ContentTicket: {
+            ticket: string;
+            expiresAt: string;
+        };
+        ContentTicketRequest: {
+            disposition: "attachment" | "inline";
+            versionId?: string;
         };
         RenameFileRequest: {
             name: string;
@@ -1476,6 +1555,33 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getUploadLimit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadLimit"];
+                };
+            };
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2096,6 +2202,117 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            416: {
+                headers: {
+                    "Accept-Ranges"?: string;
+                    "Content-Range"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createContentTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentTicketRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentTicket"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getFileContentByTicket: {
+        parameters: {
+            query?: never;
+            header?: {
+                Range?: string;
+            };
+            path: {
+                ticket: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Accept-Ranges"?: string;
+                    "Cache-Control"?: string;
+                    "Content-Disposition"?: string;
+                    "Content-Length"?: number;
+                    "Content-Security-Policy"?: string;
+                    "X-Content-Type-Options"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            206: {
+                headers: {
+                    "Accept-Ranges"?: string;
+                    "Cache-Control"?: string;
+                    "Content-Disposition"?: string;
+                    "Content-Length"?: number;
+                    "Content-Security-Policy"?: string;
+                    "X-Content-Type-Options"?: string;
+                    "Content-Range"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
                 };
             };
             404: {
@@ -2833,7 +3050,7 @@ export interface operations {
     listCrossEntityLinks: {
         parameters: {
             query: {
-                entityType: "calendar-event";
+                entityType: "calendar-event" | "file";
                 entityId: string;
             };
             header?: never;

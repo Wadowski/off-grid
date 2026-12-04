@@ -12,6 +12,29 @@ await i18n.init({
   resources: {
     en: {
       translation: {
+        skeleton: { loading: "Loading…" },
+        role: { label: "Role" },
+        toast: { dismiss: "Dismiss", regionLabel: "Notifications" },
+        toastTest: {
+          moved: '"{{name}}" was moved to the trash.',
+          undo: "Undo",
+          reason: "This file is too large to upload.",
+          failed: "Could not undo.",
+          uploaded: '"{{name}}" was uploaded.',
+          second: "Second",
+          third: "Third",
+          fourth: "Fourth",
+        },
+        entityLinks: {
+          group: {
+            "calendar-event_one": "Event",
+            "calendar-event_other": "Events",
+            file_one: "File",
+            file_other: "Files",
+          },
+          type: { "calendar-event": "Event", file: "File", folder: "Folder" },
+          rowLabel: "{{title}}, {{type}}",
+        },
         files: {
           kind: {
             folder: "Folder",
@@ -28,13 +51,26 @@ await i18n.init({
           itemCount_other: "{{count}} items",
           date: { today: "Today {{time}}", yesterday: "Yesterday" },
           list: { label: "Folder contents" },
+          trash: { tableLabel: "Trashed items" },
           entryActions: { columnHeader: "Actions", open: "Open", delete: "Delete" },
-          table: { name: "Name", modified: "Modified", size: "Size", type: "Type" },
+          table: {
+            name: "Name",
+            modified: "Modified",
+            deleted: "Deleted",
+            size: "Size",
+            type: "Type",
+          },
         },
       },
     },
   },
 });
 
-export const renderWithI18n = (element: ReactElement) =>
-  render(<I18nextProvider i18n={i18n}>{element}</I18nextProvider>);
+const withI18n = (element: ReactElement) => (
+  <I18nextProvider i18n={i18n}>{element}</I18nextProvider>
+);
+
+export const renderWithI18n = (element: ReactElement) => {
+  const result = render(withI18n(element));
+  return { ...result, rerender: (next: ReactElement) => result.rerender(withI18n(next)) };
+};

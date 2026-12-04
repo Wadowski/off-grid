@@ -3,30 +3,27 @@
 
 import { Button, Text } from "@offgrid/ui";
 import { useFileContent } from "../../../../../../use-file-content.js";
+import { PreviewSkeleton } from "./components/preview-skeleton/preview-skeleton.js";
 import { filePreviewBodyStyle, filePreviewStatusStyle } from "./styles.js";
 import { PREVIEWERS } from "./previewer-registry.js";
 import type { FilePreviewBodyProps } from "./types.js";
 
 export const FilePreviewBody = ({ file, download }: FilePreviewBodyProps) => {
-  const { state, retry } = useFileContent(file);
+  const { state, retry, reportFailure } = useFileContent(file);
+  const shownStatus = state.status;
 
+  if (shownStatus === "loading") {
+    return (
+      <div style={filePreviewBodyStyle}>
+        <PreviewSkeleton />
+      </div>
+    );
+  }
   if (state.status === "ready") {
     const Previewer = PREVIEWERS[state.kind];
     return (
       <div style={filePreviewBodyStyle}>
-        <Previewer objectUrl={state.objectUrl} name={file.name} download={download} />
-      </div>
-    );
-  }
-  if (state.status === "loading") {
-    return (
-      <div style={filePreviewBodyStyle}>
-        <Text
-          variant="body"
-          role="status"
-          textId="files.preview.loading"
-          data-testid="file-preview-loading"
-        />
+        <Previewer src={state.src} name={file.name} download={download} onFailure={reportFailure} />
       </div>
     );
   }

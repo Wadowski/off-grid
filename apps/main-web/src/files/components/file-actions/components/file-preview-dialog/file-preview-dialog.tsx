@@ -26,7 +26,6 @@ export const FilePreviewDialog = ({ file, download, onClose }: FilePreviewDialog
       dialogRef={dialogRef}
       labelledBy={nameId}
       onClose={onClose}
-      backdrop="glossy"
       dismissOnBackdropClick
       style={filePreviewDialogStyle}
       testId="file-preview-dialog"

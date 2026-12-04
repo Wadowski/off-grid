@@ -17,6 +17,7 @@ import { GuestsSection } from "../../guests/guests-section/guests-section.js";
 import { useEventGuests } from "../../guests/use-event-guests.js";
 import { useGuestCandidates } from "../../guests/use-guest-candidates.js";
 import { GuestReminders } from "../components/guest-reminders/guest-reminders.js";
+import { GuestsSkeleton } from "../../guests/components/guests-skeleton/guests-skeleton.js";
 import {
   detailsBodyStyle,
   detailsCardStyle,
@@ -30,6 +31,7 @@ export const EventDetailsBody = ({ event, timeZone, onSaveReminders }: EventDeta
   const guests = useEventGuests(event.id);
   const candidates = useGuestCandidates();
   const calendarsState = useCalendars(true);
+  const displayedCalendarsStatus = calendarsState.listStatus;
   const familyId =
     calendarsState.calendars.find((calendar) => calendar.id === event.calendarId)?.familyId ?? null;
   const dateLine = event.isAllDay
@@ -62,19 +64,19 @@ export const EventDetailsBody = ({ event, timeZone, onSaveReminders }: EventDeta
           </div>
         </div>
       )}
-      {calendarsState.listStatus === "loading" && (
+      {displayedCalendarsStatus === "loading" && (
         <div style={detailsCardStyle}>
-          <Text variant="body" textId="calendar.guests.loading" />
+          <GuestsSkeleton rows={1} testId="event-calendars-skeleton" />
         </div>
       )}
-      {calendarsState.listStatus !== "loading" && familyId === null && (
+      {displayedCalendarsStatus !== "loading" && familyId === null && (
         <GuestsSection
           state={guests}
           readOnly={event.readOnly}
           nameOf={(userId) => guestNameOf(candidates.candidates, userId)}
         />
       )}
-      {calendarsState.listStatus !== "loading" && familyId !== null && (
+      {displayedCalendarsStatus !== "loading" && familyId !== null && (
         <FamilyMembersSection state={candidates} familyId={familyId} />
       )}
       {event.description !== null && (

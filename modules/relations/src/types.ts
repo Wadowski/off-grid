@@ -42,10 +42,18 @@ export interface CrossEntityLinkRecord {
   readonly createdAt: Date;
 }
 
+export type LinkableEnd =
+  | { readonly entityType: "calendar-event"; readonly entityId: string; readonly title: string }
+  | {
+      readonly entityType: "file";
+      readonly entityId: string;
+      readonly title: string;
+      readonly isFolder: boolean;
+    };
+
 export interface CrossEntityLinkWithTitle {
   readonly link: CrossEntityLinkRecord;
-  readonly otherEnd: LinkEndpoint;
-  readonly title: string;
+  readonly end: LinkableEnd;
 }
 
 export type CrossEntityLinkOutcome<Value> =
@@ -75,6 +83,10 @@ export interface CrossEntityLinkRow {
   readonly createdAt: Date;
 }
 
+export interface ReverseLinkExistsRow {
+  readonly reverseExists: boolean;
+}
+
 export interface LinkableEntityVersion {
   readonly endpoint: LinkEndpoint;
   readonly sourceVersion: number;
@@ -101,4 +113,41 @@ export interface FamilyMembershipChange {
 export interface StoredLinkableEntity {
   readonly sourceVersion: number;
   readonly isRemoved: boolean;
+}
+
+export interface LinkableFileUpsert {
+  readonly fileId: string;
+  readonly owner: LinkOwner;
+  readonly parentId: string | null;
+  readonly isFolder: boolean;
+  readonly name: string;
+  readonly deletedAt: Date | null;
+  readonly sourceVersion: number;
+}
+
+export interface LinkableFileRemoval {
+  readonly fileId: string;
+  readonly deletedAt: Date;
+  readonly sourceVersion: number;
+}
+
+export interface StoredLinkableFile {
+  readonly sourceVersion: number;
+}
+
+export interface LinkableFileChainRow {
+  readonly parentId: string | null;
+  readonly deletedAt: Date | null;
+}
+
+export interface LinkableFileRow extends LinkableFileChainRow {
+  readonly fileId: string;
+  readonly name: string;
+  readonly isFolder: boolean;
+}
+
+export interface VisibleLinkableFile {
+  readonly fileId: string;
+  readonly name: string;
+  readonly isFolder: boolean;
 }

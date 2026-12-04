@@ -7,7 +7,8 @@ import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { signInWith } from "../support/factories/instance-admin.js";
 import {
   createWebAccount,
-  openUserMenu,
+  openSettingsFromSidebar,
+  sidebarAccountLink,
   signInThroughUi,
   type WebAccount,
 } from "../support/web-session.js";
@@ -76,8 +77,8 @@ When("I use the app", async ({ page }) => {
 });
 
 When("I choose {string}", async ({ page }, item: string) => {
-  await openUserMenu(page);
-  await page.getByRole("menuitem", { name: item }).click();
+  await openSettingsFromSidebar(page);
+  await page.getByRole("button", { name: item, exact: true }).click();
 });
 
 Then("I am taken to the home page", async ({ page }) => {
@@ -92,7 +93,7 @@ Then("after signing in I land on the page I asked for", async ({ page, world }) 
 });
 
 Then("I stay signed in without being asked for my password", async ({ page }) => {
-  await expect(page.getByRole("button", { name: /Account menu/ })).toBeVisible();
+  await expect(sidebarAccountLink(page)).toBeVisible();
   await expect(page.getByTestId("sign-in-submit")).toHaveCount(0);
 });
 

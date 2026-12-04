@@ -108,7 +108,9 @@ describe("CalendarViewsPage", () => {
     expect(screen.queryByText("The Miller Family")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Calendar" })).toBeInTheDocument();
     expect(screen.getByText("Oct 20 - 26")).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByTestId("calendar-week-skeleton")).not.toBeInTheDocument(),
+    );
   });
 
   it("moves the week by one week from the next arrow and keeps the view", async () => {
@@ -152,6 +154,27 @@ describe("CalendarViewsPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(viewCalls));
+  });
+
+  it("keeps the view tabs and the date navigator usable while the view loads", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise<Response>(() => undefined)),
+    );
+    renderPage("/calendar/week?date=2025-10-23", "week");
+
+    expect(await screen.findByTestId("calendar-week-skeleton")).toBeInTheDocument();
+    expect(screen.getByTestId("calendar-week-skeleton")).toContainElement(
+      screen.getByText(/Loading/),
+    );
+    expect(screen.getByRole("group", { name: "Calendar view" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/calendar/week?date=2025-10-30");
+    expect(screen.getByTestId("calendar-week-skeleton")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Agenda" }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/calendar/agenda?date=2025-10-30");
   });
 
   it("switches to another view from the view tabs and keeps the date", () => {
@@ -263,6 +286,38 @@ const renderMonthPage = () => {
     </MemoryRouter>,
   );
 };
+
+describe("CalendarViewsPage view motion", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    window.localStorage.clear();
+    delete document.documentElement.dataset.routeMotion;
+  });
+
+  it("slides the body forward from the next arrow and backward from the previous arrow", () => {
+    stubApi();
+    renderPage("/calendar/week?date=2025-10-23", "week");
+
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(document.documentElement.dataset.routeMotion).toBe("date-next");
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    expect(document.documentElement.dataset.routeMotion).toBe("date-previous");
+    expect(screen.getByText("Oct 13 - 19")).toBeInTheDocument();
+  });
+
+  it("marks a view switch as a view-body fade and keeps the date", () => {
+    stubApi();
+    renderPage("/calendar/agenda?date=2025-10-23", "agenda");
+
+    fireEvent.click(screen.getByRole("button", { name: "Month" }));
+
+    expect(document.documentElement.dataset.routeMotion).toBe("view-fade");
+    expect(screen.getByTestId("location")).toHaveTextContent("/calendar/month?date=2025-10-23");
+  });
+});
 
 describe("CalendarViewsPage month view", () => {
   afterEach(() => {

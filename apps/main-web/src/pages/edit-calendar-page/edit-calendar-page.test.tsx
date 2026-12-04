@@ -160,7 +160,7 @@ describe("EditCalendarPage", () => {
   it("waits for the calendar list before showing the form", () => {
     renderEdit([], `/calendar/${KITCHEN_ID}`, "loading");
 
-    expect(screen.getByText("Loading calendars…")).toBeInTheDocument();
+    expect(screen.getByTestId("calendars-skeleton")).toBeInTheDocument();
     expect(screen.queryByTestId("calendar-form")).not.toBeInTheDocument();
   });
 });

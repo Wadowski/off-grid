@@ -28,7 +28,7 @@ export const HeaderBell = ({ isOpen, onToggle }: HeaderBellProps) => {
       >
         <MaterialIcon name="notifications" size="20px" color="currentColor" />
       </Button>
-      {visibleCount > 0 ? <HeaderBellBadge count={visibleCount} /> : null}
+      {visibleCount > 0 ? <HeaderBellBadge key={visibleCount} count={visibleCount} /> : null}
     </span>
   );
 };

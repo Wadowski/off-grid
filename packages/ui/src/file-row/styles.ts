@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { CSSProperties } from "react";
+import { FILE_ROW_HEIGHT } from "../constants.js";
 import { cssVar } from "../css-var.js";
 
 export const fileRowStyle = (selected: boolean): CSSProperties => ({
   display: "flex",
   alignItems: "center",
   gap: cssVar("space-3"),
-  minHeight: "3.5rem",
+  minHeight: FILE_ROW_HEIGHT,
   padding: `${cssVar("space-2")} ${cssVar("space-3")}`,
   borderBottom: `1px solid ${cssVar("color-line")}`,
   background: selected ? cssVar("color-accent-soft") : "transparent",

@@ -9,9 +9,3 @@ export const notificationsBodyStyle: CSSProperties = {
   gap: tokens.space[5],
   minWidth: 0,
 };
-
-export const notificationsLoadingStyle: CSSProperties = {
-  display: "grid",
-  justifyItems: "center",
-  padding: tokens.space[6],
-};

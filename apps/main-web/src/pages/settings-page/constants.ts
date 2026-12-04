@@ -55,3 +55,16 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     ],
   },
 ];
+
+export const ADMIN_SETTINGS_SECTION: SettingsSection = {
+  labelTextId: "settings.adminSection",
+  links: [
+    {
+      path: "/admin",
+      labelTextId: "settings.adminLabel",
+      descriptionTextId: "settings.adminDescription",
+      iconName: "admin_panel_settings",
+      tone: "soft",
+    },
+  ],
+};
