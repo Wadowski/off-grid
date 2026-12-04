@@ -144,7 +144,7 @@ describe("tokens", () => {
   });
 
   it("holds a skeleton on screen for at least 150ms, read by the web app as a timing rule", () => {
-    expect(tokens.motion.skeletonMinimum).toBe("150ms");
+    expect(tokens.motion.skeletonDelay).toBe("150ms");
   });
 
   it("declares motion tokens as CSS variables in the shared :root block", () => {

@@ -3,7 +3,6 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { findFocusTargetPastItem } from "@offgrid/ui";
-import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import { MoveDialog } from "../../../../files/components/move-dialog/move-dialog.js";
 import { useUndoTrash } from "../../../../files/use-undo-trash.js";
 import type { FileEntry, FileListItem, MoveNotice } from "../../../../files/types.js";
@@ -55,7 +54,7 @@ export const FolderContents = ({
       findFocusTargetPastItem(row)?.focus();
     }
   }, [pendingTrash]);
-  const shownContentsStatus = useMinimumSkeletonTime(contents.status);
+  const shownContentsStatus = contents.status;
   if (shownContentsStatus === "loading") {
     return <FolderLoading layout={toFolderLoadingLayout(phone, view)} />;
   }

@@ -3,7 +3,6 @@
 
 import { Button, cssVar, MaterialIcon, Text, VisuallyHidden } from "@offgrid/ui";
 import { EventDetailsBody } from "../event-details-body/event-details-body.js";
-import { useMinimumSkeletonTime } from "../../../async-resource/use-minimum-skeleton-time.js";
 import { EventDetailsState } from "../event-details-state/event-details-state.js";
 import {
   detailsAppBarStyle,
@@ -24,7 +23,7 @@ export const EventDetailsPage = ({
   onSaveReminders,
 }: EventDetailsPageProps) => {
   const editable = event !== undefined && !event.readOnly;
-  const displayedStatus = useMinimumSkeletonTime(status);
+  const displayedStatus = status;
   return (
     <section style={detailsPageStyle} data-testid="event-details-page">
       <header style={detailsAppBarStyle}>

@@ -21,6 +21,7 @@ const updateMock = vi.mocked(webSystemClient.update);
 const checkMock = vi.mocked(webSystemClient.checkForUpdate);
 const applyMock = vi.mocked(webSystemClient.applyUpdate);
 const nightlyMock = vi.mocked(webSystemClient.setNightlyUpdate);
+const later = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 300));
 
 const systemUpdateWith = (overrides: Partial<SystemUpdate>): SystemUpdate => ({
   currentVersion: "1.2.3",
@@ -66,13 +67,13 @@ describe("AdminUpdateSection", () => {
     HTMLDialogElement.prototype.showModal = originalShowModal;
   });
 
-  it("shows the update skeleton under the heading without loading text while the status loads", () => {
+  it("shows the update skeleton under the heading without loading text while the status loads", async () => {
     updateMock.mockReturnValue(new Promise(() => undefined));
 
     render(<AdminUpdateSection />);
 
     expect(screen.getByText("Update", { exact: false })).toBeInTheDocument();
-    expect(screen.getByTestId("admin-update-skeleton")).toHaveAttribute("aria-busy", "true");
+    expect(await screen.findByTestId("admin-update-skeleton")).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByText("Running version")).not.toBeInTheDocument();
   });
 
@@ -83,10 +84,10 @@ describe("AdminUpdateSection", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Update status could not be loaded. Try again.",
     );
-    updateMock.mockResolvedValueOnce(systemUpdateWith({}));
+    updateMock.mockReturnValueOnce(later(systemUpdateWith({})));
     fireEvent.click(screen.getByTestId("async-resource-retry"));
 
-    expect(screen.getByTestId("admin-update-skeleton")).toBeInTheDocument();
+    expect(await screen.findByTestId("admin-update-skeleton")).toBeInTheDocument();
     await screen.findByText("Running version");
     expect(updateMock).toHaveBeenCalledTimes(2);
   });

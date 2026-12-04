@@ -4,7 +4,6 @@
 import { CrossFade } from "@offgrid/ui";
 import type { ReactNode } from "react";
 import { AsyncResourceFailed } from "../async-resource-failed/async-resource-failed.js";
-import { useMinimumSkeletonTime } from "../use-minimum-skeleton-time.js";
 import type { AsyncResourceViewProps } from "./types.js";
 
 export const AsyncResourceView = <T,>({
@@ -16,8 +15,7 @@ export const AsyncResourceView = <T,>({
   onRetry,
   children,
 }: AsyncResourceViewProps<T>) => {
-  const displayedStatus = useMinimumSkeletonTime(resource.status);
-  const isLoading = displayedStatus === "loading" || resource.status === "loading";
+  const isLoading = resource.status === "loading";
 
   const renderSettled = (): ReactNode => {
     if (resource.status === "loading") {

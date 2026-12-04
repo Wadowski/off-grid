@@ -10,7 +10,6 @@ import {
   formatDayHeading,
   zonedMomentOf,
 } from "../../../calendar-views/time-format.js";
-import { useMinimumSkeletonTime } from "../../../async-resource/use-minimum-skeleton-time.js";
 import { useCalendars } from "../../../calendars/use-calendars.js";
 import { FamilyMembersSection } from "../../guests/family-members-section/family-members-section.js";
 import { guestNameOf } from "../../guests/guest-names.js";
@@ -32,7 +31,7 @@ export const EventDetailsBody = ({ event, timeZone, onSaveReminders }: EventDeta
   const guests = useEventGuests(event.id);
   const candidates = useGuestCandidates();
   const calendarsState = useCalendars(true);
-  const displayedCalendarsStatus = useMinimumSkeletonTime(calendarsState.listStatus);
+  const displayedCalendarsStatus = calendarsState.listStatus;
   const familyId =
     calendarsState.calendars.find((calendar) => calendar.id === event.calendarId)?.familyId ?? null;
   const dateLine = event.isAllDay

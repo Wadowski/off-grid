@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CrossFade } from "./cross-fade.js";
+import { SKELETON_DELAY_MS } from "./constants.js";
 
 const renderCrossFade = (isLoading: boolean) =>
   render(
@@ -14,10 +15,15 @@ const renderCrossFade = (isLoading: boolean) =>
 
 describe("CrossFade", () => {
   it("shows the skeleton and no content while loading", () => {
+    vi.useFakeTimers();
     renderCrossFade(true);
+    act(() => {
+      vi.advanceTimersByTime(SKELETON_DELAY_MS);
+    });
 
     expect(screen.getByText("Loading devices")).toBeDefined();
     expect(screen.queryByText("Phone")).toBeNull();
+    vi.useRealTimers();
   });
 
   it("renders the content as soon as loading ends and removes the skeleton once its fade has played", () => {
@@ -51,5 +57,42 @@ describe("CrossFade", () => {
     const hiddenSkeleton = container.querySelector('[aria-hidden="true"]');
 
     expect(hiddenSkeleton === null || hiddenSkeleton.hasAttribute("inert")).toBe(true);
+  });
+
+  describe("skeleton delay", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("never shows the skeleton for a load that settles inside the delay", () => {
+      const { rerender } = renderCrossFade(true);
+      act(() => {
+        vi.advanceTimersByTime(SKELETON_DELAY_MS - 1);
+      });
+      expect(screen.queryByText("Loading devices")).toBeNull();
+
+      rerender(
+        <CrossFade isLoading={false} skeleton={<span>Loading devices</span>}>
+          <span>Phone</span>
+        </CrossFade>,
+      );
+
+      expect(screen.queryByText("Loading devices")).toBeNull();
+      expect(screen.getByText("Phone")).toBeDefined();
+    });
+
+    it("shows the skeleton once the load has been running for the delay", () => {
+      renderCrossFade(true);
+
+      act(() => {
+        vi.advanceTimersByTime(SKELETON_DELAY_MS);
+      });
+
+      expect(screen.getByText("Loading devices")).toBeDefined();
+    });
   });
 });

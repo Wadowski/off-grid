@@ -22,7 +22,6 @@ import {
   guestRowStyle,
   guestsSectionStyle,
 } from "../guests-section/styles.js";
-import { useMinimumSkeletonTime } from "../../../async-resource/use-minimum-skeleton-time.js";
 import { GuestName } from "../guest-name/guest-name.js";
 import { GuestsSkeleton } from "../components/guests-skeleton/guests-skeleton.js";
 import type { FamilyMembersSectionProps } from "./types.js";
@@ -39,7 +38,7 @@ export const FamilyMembersSection = ({ state, familyId }: FamilyMembersSectionPr
   const { rows, removeExited } = useExitingItems(members);
   const memberIds = useMemo(() => members.map((member) => member.id), [members]);
   const { enteringIds, markEntered } = useEnteringIds(memberIds);
-  const displayedStatus = useMinimumSkeletonTime(state.status);
+  const displayedStatus = state.status;
 
   return (
     <section data-testid="event-family-section" style={detailsCardStyle}>

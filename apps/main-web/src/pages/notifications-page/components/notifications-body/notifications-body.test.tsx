@@ -3,13 +3,14 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MIN_SKELETON_MS } from "../../../../async-resource/constants.js";
 import type { DayGroup } from "../../../../notifications/types.js";
 import type {
   NotificationItem,
   NotificationsInbox,
 } from "../../../../notifications/inbox-store/types.js";
 import { NotificationsBody } from "./notifications-body.js";
+
+const SKELETON_DELAY_MS = 150;
 
 const noticeOf = (id: string): NotificationItem => ({
   id,
@@ -64,12 +65,36 @@ describe("NotificationsBody", () => {
 
   it("shows the row skeleton while the inbox loads with no items", () => {
     renderBody(inboxWith({ status: "loading", items: [], unreadCount: 0, total: 0 }));
+    act(() => {
+      vi.advanceTimersByTime(SKELETON_DELAY_MS);
+    });
 
     expect(screen.getByTestId("notifications-skeleton")).toHaveAttribute("aria-busy", "true");
     expect(screen.getAllByTestId("notification-row-skeleton")).toHaveLength(3);
   });
 
-  it("keeps the skeleton until the minimum skeleton time has passed", () => {
+  it("removes the skeleton as soon as the inbox has items", () => {
+    const loading = inboxWith({ status: "loading", items: [], unreadCount: 0, total: 0 });
+    const { rerender } = renderBody(loading);
+    act(() => {
+      vi.advanceTimersByTime(SKELETON_DELAY_MS);
+    });
+    expect(screen.getByTestId("notifications-skeleton")).toBeInTheDocument();
+
+    rerender(
+      <NotificationsBody
+        layout="desktop"
+        inbox={inboxWith()}
+        groups={groupsOf(inboxWith().items)}
+        onOpen={vi.fn(async () => undefined)}
+      />,
+    );
+
+    expect(screen.queryByTestId("notifications-skeleton")).not.toBeInTheDocument();
+    expect(screen.getAllByTestId("notification-card")).toHaveLength(2);
+  });
+
+  it("never shows the skeleton for an inbox that loads within the delay", () => {
     const loading = inboxWith({ status: "loading", items: [], unreadCount: 0, total: 0 });
     const { rerender } = renderBody(loading);
 
@@ -81,11 +106,7 @@ describe("NotificationsBody", () => {
         onOpen={vi.fn(async () => undefined)}
       />,
     );
-    expect(screen.getByTestId("notifications-skeleton")).toBeInTheDocument();
 
-    act(() => {
-      vi.advanceTimersByTime(MIN_SKELETON_MS);
-    });
     expect(screen.queryByTestId("notifications-skeleton")).not.toBeInTheDocument();
     expect(screen.getAllByTestId("notification-card")).toHaveLength(2);
   });
@@ -127,6 +148,9 @@ describe("NotificationsBody", () => {
         onOpen={vi.fn(async () => undefined)}
       />,
     );
+    act(() => {
+      vi.advanceTimersByTime(SKELETON_DELAY_MS);
+    });
 
     expect(screen.getByTestId("notifications-skeleton")).toBeInTheDocument();
   });

@@ -48,6 +48,7 @@ const UPDATE_STATUS = {
 };
 
 const pending = () => new Promise<never>(() => undefined);
+const later = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 300));
 
 const renderAdmin = () =>
   render(
@@ -78,13 +79,13 @@ describe("AdminPage", () => {
     vi.mocked(webAdminClient.instanceSettings).mockReset();
   });
 
-  it("shows the admin skeleton without loading text while the page loads", () => {
+  it("shows the admin skeleton without loading text while the page loads", async () => {
     vi.mocked(webAdminClient.users).mockReturnValue(pending() as never);
     vi.mocked(webAdminClient.instanceSettings).mockReturnValue(pending() as never);
 
     renderAdmin();
 
-    expect(screen.getByTestId("admin-skeleton")).toHaveAttribute("aria-busy", "true");
+    expect(await screen.findByTestId("admin-skeleton")).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByText(/^Loading [a-z]/)).not.toBeInTheDocument();
   });
 
@@ -106,12 +107,12 @@ describe("AdminPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Admin settings could not be loaded. Try again.",
     );
-    vi.mocked(webAdminClient.users).mockResolvedValueOnce({ users: [ANNA] } as never);
-    vi.mocked(webAdminClient.instanceSettings).mockResolvedValueOnce(SETTINGS as never);
+    vi.mocked(webAdminClient.users).mockReturnValueOnce(later({ users: [ANNA] }) as never);
+    vi.mocked(webAdminClient.instanceSettings).mockReturnValueOnce(later(SETTINGS) as never);
 
     fireEvent.click(screen.getByTestId("async-resource-retry"));
 
-    expect(screen.getByTestId("admin-skeleton")).toBeInTheDocument();
+    expect(await screen.findByTestId("admin-skeleton")).toBeInTheDocument();
     expect(await screen.findByText("Anna Kowalska")).toBeInTheDocument();
     await waitFor(() => expect(webAdminClient.users).toHaveBeenCalledTimes(2));
   });

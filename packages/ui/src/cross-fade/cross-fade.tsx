@@ -5,16 +5,16 @@ import { useSkeletonPresence } from "./use-skeleton-presence.js";
 import type { CrossFadeProps } from "./types.js";
 
 export const CrossFade = ({ isLoading, skeleton, children }: CrossFadeProps) => {
-  const { skeletonRef, isSkeletonMounted } = useSkeletonPresence(isLoading);
+  const { skeletonRef, isSkeletonMounted, showSkeleton } = useSkeletonPresence(isLoading);
 
   return (
     <div className="og-cross-fade">
       {isSkeletonMounted ? (
         <div
           ref={skeletonRef}
-          data-state={isLoading ? "present" : "leaving"}
-          inert={isLoading ? undefined : true}
-          aria-hidden={isLoading ? undefined : true}
+          data-state={showSkeleton ? "present" : "leaving"}
+          inert={showSkeleton ? undefined : true}
+          aria-hidden={showSkeleton ? undefined : true}
         >
           {skeleton}
         </div>

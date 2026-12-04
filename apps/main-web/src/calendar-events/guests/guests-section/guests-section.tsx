@@ -17,7 +17,6 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { detailsCardStyle } from "../../event-details/event-details-body/styles.js";
 import { initialsOf } from "../../../session/initials-of.js";
-import { useMinimumSkeletonTime } from "../../../async-resource/use-minimum-skeleton-time.js";
 import { GuestName } from "../guest-name/guest-name.js";
 import { GuestsSkeleton } from "../components/guests-skeleton/guests-skeleton.js";
 import { guestCardStyle, guestRowStyle, guestRowsStyle, guestsSectionStyle } from "./styles.js";
@@ -25,7 +24,7 @@ import type { GuestsSectionProps } from "./types.js";
 
 export const GuestsSection = ({ state, nameOf, readOnly }: GuestsSectionProps) => {
   const { t } = useTranslation();
-  const displayedStatus = useMinimumSkeletonTime(state.status);
+  const displayedStatus = state.status;
   const guestRows = useMemo(
     () => state.guests.map((guest) => ({ ...guest, id: guest.userId })),
     [state.guests],

@@ -50,4 +50,24 @@ describe("useEnteringIds", () => {
 
     expect([...result.current.enteringIds]).toEqual([]);
   });
+
+  it("does not mark the ids that fill an empty list as entering", () => {
+    const { result, rerender } = renderHook(({ ids }) => useEnteringIds(ids), {
+      initialProps: { ids: [] as string[] },
+    });
+
+    rerender({ ids: ["a", "b"] });
+
+    expect([...result.current.enteringIds]).toEqual([]);
+  });
+
+  it("marks an id added to a non-empty list as entering", () => {
+    const { result, rerender } = renderHook(({ ids }) => useEnteringIds(ids), {
+      initialProps: { ids: ["a"] },
+    });
+
+    rerender({ ids: ["a", "b"] });
+
+    expect([...result.current.enteringIds]).toEqual(["b"]);
+  });
 });

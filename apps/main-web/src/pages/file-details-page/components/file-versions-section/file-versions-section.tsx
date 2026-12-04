@@ -3,7 +3,6 @@
 
 import { Text } from "@offgrid/ui";
 import { useId, useState } from "react";
-import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import type { FileVersionRow } from "../../../../files/types.js";
 import { DeleteVersionConfirm } from "./components/delete-version-confirm/delete-version-confirm.js";
 import { VersionRow } from "./components/version-row/version-row.js";
@@ -34,7 +33,7 @@ export const FileVersionsSection = ({
   const headingId = useId();
   const [rowPendingDelete, setRowPendingDelete] = useState<FileVersionRow | null>(null);
   const announcementTextId = toVersionAnnouncementTextId(completed);
-  const shownStatus = useMinimumSkeletonTime(status);
+  const shownStatus = status;
 
   return (
     <section

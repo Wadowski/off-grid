@@ -4,7 +4,6 @@
 import { Button, CrossFade, cssVar, MaterialIcon, Tag, Text, VisuallyHidden } from "@offgrid/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useMinimumSkeletonTime } from "../../../async-resource/use-minimum-skeleton-time.js";
 import { GuestName } from "../guest-name/guest-name.js";
 import { GuestsSkeleton } from "../components/guests-skeleton/guests-skeleton.js";
 import { guestNameOf } from "../guest-names.js";
@@ -24,7 +23,7 @@ export const GuestField = ({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const candidates = candidatesState.candidates;
-  const displayedCandidatesStatus = useMinimumSkeletonTime(candidatesState.status);
+  const displayedCandidatesStatus = candidatesState.status;
 
   const chipLabel = (userId: string) =>
     nameOrUnknown(guestNameOf(candidates, userId), t("calendar.guests.unknownName"));

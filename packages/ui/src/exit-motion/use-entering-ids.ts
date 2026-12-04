@@ -10,7 +10,7 @@ export const useEnteringIds = (ids: readonly string[]) => {
   useLayoutEffect(() => {
     const previous = knownIds.current;
     knownIds.current = new Set(ids);
-    if (previous === null) {
+    if (previous === null || previous.size === 0) {
       return;
     }
     const added = ids.filter((id) => !previous.has(id));

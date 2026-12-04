@@ -1,16 +1,28 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { readExitDurationMs } from "../exit-motion/read-exit-duration-ms.js";
 import { scheduleDeferredClose } from "../exit-motion/schedule-deferred-close.js";
+import { SKELETON_DELAY_MS } from "./constants.js";
 
 export const useSkeletonPresence = (isLoading: boolean) => {
   const skeletonRef = useRef<HTMLDivElement>(null);
-  const [isSkeletonMounted, setIsSkeletonMounted] = useState(isLoading);
+  const [isDelayOver, setIsDelayOver] = useState(false);
+  const showSkeleton = isLoading && isDelayOver;
+  const [isSkeletonMounted, setIsSkeletonMounted] = useState(showSkeleton);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setIsDelayOver(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setIsDelayOver(true), SKELETON_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
 
   useLayoutEffect(() => {
-    if (isLoading) {
+    if (showSkeleton) {
       setIsSkeletonMounted(true);
       return undefined;
     }
@@ -24,7 +36,7 @@ export const useSkeletonPresence = (isLoading: boolean) => {
       () => setIsSkeletonMounted(false),
       readExitDurationMs(skeleton),
     );
-  }, [isLoading]);
+  }, [showSkeleton]);
 
-  return { skeletonRef, isSkeletonMounted };
+  return { skeletonRef, isSkeletonMounted, showSkeleton };
 };
