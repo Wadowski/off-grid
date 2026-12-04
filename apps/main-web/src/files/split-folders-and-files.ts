@@ -3,7 +3,9 @@
 
 import type { FileListItem, SplitFileEntries } from "./types.js";
 
-export const splitFoldersAndFiles = (items: readonly FileListItem[]): SplitFileEntries => ({
+export const splitFoldersAndFiles = <Item extends FileListItem>(
+  items: readonly Item[],
+): SplitFileEntries<Item> => ({
   folders: items.filter((item) => item.isFolder),
   files: items.filter((item) => !item.isFolder),
 });

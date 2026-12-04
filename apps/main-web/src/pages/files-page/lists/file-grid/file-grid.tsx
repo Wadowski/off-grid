@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Text } from "@offgrid/ui";
+import { Button, Text, type ExitingItem } from "@offgrid/ui";
 import { splitFoldersAndFiles } from "../../../../files/split-folders-and-files.js";
 import { toFolderPath } from "../../../../files/to-folder-path.js";
 import type { FileListItem } from "../../../../files/types.js";
@@ -13,6 +13,7 @@ import type { FileGridProps } from "./types.js";
 export const FileGrid = ({
   driveId,
   items,
+  onItemExited,
   hasMore,
   isLoadingMore,
   onLoadMore,
@@ -25,7 +26,7 @@ export const FileGrid = ({
   const navigateWithMotion = useRouteMotionNavigate();
   const { folders, files } = splitFoldersAndFiles(items);
 
-  const activate = (item: FileListItem) => {
+  const activate = (item: ExitingItem<FileListItem>) => {
     if (item.isFolder) {
       navigateWithMotion(toFolderPath(driveId, item.id), "slide-forward");
       return;
@@ -41,6 +42,7 @@ export const FileGrid = ({
             labelTextId="files.grid.folders"
             testId="files-file-grid-folders"
             items={folders}
+            onItemExited={onItemExited}
             selectedId={selectedId}
             onActivate={activate}
             onRename={onRename}
@@ -53,6 +55,7 @@ export const FileGrid = ({
             labelTextId="files.grid.files"
             testId="files-file-grid-files"
             items={files}
+            onItemExited={onItemExited}
             selectedId={selectedId}
             onActivate={activate}
             onRename={onRename}

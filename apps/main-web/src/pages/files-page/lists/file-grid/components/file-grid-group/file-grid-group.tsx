@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { FileCard, ListItem, useEnteringIds, useExitingItems, type ExitingItem } from "@offgrid/ui";
+import { FileCard, ListItem, useEnteringIds, type ExitingItem } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { toFileRowValues } from "../../../../../../files/to-file-row-values.js";
 import type { FileListItem } from "../../../../../../files/types.js";
@@ -13,6 +13,7 @@ export const FileGridGroup = ({
   labelTextId,
   testId,
   items,
+  onItemExited,
   selectedId,
   onActivate,
   onRename,
@@ -20,23 +21,19 @@ export const FileGridGroup = ({
   onMove,
 }: FileGridGroupProps) => {
   const { t } = useTranslation();
-  const { rows, removeExited } = useExitingItems(items);
   const { enteringIds, markEntered } = useEnteringIds(items.map((item) => item.id));
-  const entryOf = (row: ExitingItem<FileListItem>): FileListItem =>
-    items.find((entry) => entry.id === row.id) ?? row;
 
   return (
     <div role="list" aria-label={t(labelTextId)} style={fileGridGroupStyle} data-testid={testId}>
-      {rows.map((row) => {
-        const item = entryOf(row);
+      {items.map((item) => {
         return (
           <ListItem
-            key={row.id}
+            key={item.id}
             style={fileGridGroupItemStyle}
-            isEntering={enteringIds.has(row.id)}
-            isExiting={row.exiting}
-            onEntered={() => markEntered(row.id)}
-            onExited={() => removeExited(row.id)}
+            isEntering={enteringIds.has(item.id)}
+            isExiting={item.exiting}
+            onEntered={() => markEntered(item.id)}
+            onExited={() => onItemExited(item.id)}
           >
             <FileCard
               {...toFileRowValues(item)}

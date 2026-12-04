@@ -1,14 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import {
-  Button,
-  FileTable,
-  FileTableRow,
-  Text,
-  useEnteringIds,
-  useExitingItems,
-} from "@offgrid/ui";
+import { Button, FileTable, FileTableRow, Text, useEnteringIds } from "@offgrid/ui";
 import type { ExitingItem } from "@offgrid/ui";
 import { toFileRowValues } from "../../../../files/to-file-row-values.js";
 import { toFolderPath } from "../../../../files/to-folder-path.js";
@@ -21,6 +14,7 @@ import type { FileListProps } from "./types.js";
 export const FileList = ({
   driveId,
   items,
+  onItemExited,
   hasMore,
   isLoadingMore,
   selectedId,
@@ -31,11 +25,8 @@ export const FileList = ({
   onMove,
 }: FileListProps) => {
   const navigateWithMotion = useRouteMotionNavigate();
-  const { rows, removeExited } = useExitingItems(items);
   const { enteringIds, markEntered } = useEnteringIds(items.map((item) => item.id));
-  const entryOf = (row: ExitingItem<FileListItem>): FileListItem =>
-    items.find((entry) => entry.id === row.id) ?? row;
-  const activate = (item: FileListItem) => {
+  const activate = (item: ExitingItem<FileListItem>) => {
     if (item.isFolder) {
       navigateWithMotion(toFolderPath(driveId, item.id), "slide-forward");
       return;
@@ -47,19 +38,18 @@ export const FileList = ({
     <div style={fileListStyle} data-testid="files-file-list">
       <div style={fileListTableStyle}>
         <FileTable isBusy={isLoadingMore}>
-          {rows.map((row) => {
-            const item = entryOf(row);
+          {items.map((item) => {
             return (
               <FileTableRow
-                key={row.id}
+                key={item.id}
                 {...toFileRowValues(item)}
                 selected={item.id === selectedId}
                 onActivate={() => activate(item)}
                 motion={{
-                  isEntering: enteringIds.has(row.id),
-                  isExiting: row.exiting,
-                  onEntered: () => markEntered(row.id),
-                  onExited: () => removeExited(row.id),
+                  isEntering: enteringIds.has(item.id),
+                  isExiting: item.exiting,
+                  onEntered: () => markEntered(item.id),
+                  onExited: () => onItemExited(item.id),
                 }}
                 actions={
                   <FileActionsMenu
