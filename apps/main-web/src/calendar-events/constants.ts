@@ -11,6 +11,8 @@ export const DEFAULT_EVENT_BACKGROUND = "/calendar/agenda";
 
 export const CALENDAR_PATH_PREFIX = "/calendar";
 
+export const FILES_PATH_PREFIX = "/files";
+
 export const REMINDER_UNITS = ["minute", "hour", "day", "week"] as const;
 
 export const REMINDER_UNIT_MINUTES = {

@@ -7,12 +7,13 @@ import type {
   UploadFileVersionInput,
 } from "@offgrid/api-client";
 import type { CreateFolderRequest, MoveFileRequest, RenameFileRequest } from "@offgrid/contracts";
-import { webFilesClient } from "../api/web-api-client.js";
+import { webFilesClient, webRelationsClient } from "../api/web-api-client.js";
 import type {
   Drive,
   FileDetails,
   FileEntry,
   FileListOptions,
+  FileLink,
   FileListPage,
   FileVersion,
   MoveFileResult,
@@ -36,6 +37,9 @@ export const getFile = (fileId: FileEntry["id"]): Promise<FileDetails> =>
 
 export const listFileVersions = (fileId: FileEntry["id"]): Promise<readonly FileVersion[]> =>
   webFilesClient.listFileVersions(fileId);
+
+export const listFileLinks = (fileId: FileEntry["id"]): Promise<readonly FileLink[]> =>
+  webRelationsClient.listCrossEntityLinks("file", fileId);
 
 export const createFolder = (
   driveId: Drive["id"],
