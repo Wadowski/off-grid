@@ -114,6 +114,8 @@ describe("CrossFade", () => {
   it("adds no fill styles by default", () => {
     const { container } = renderCrossFade(false);
 
-    expect(container.querySelector<HTMLElement>(".og-cross-fade")?.getAttribute("style")).toBeNull();
+    expect(
+      container.querySelector<HTMLElement>(".og-cross-fade")?.getAttribute("style"),
+    ).toBeNull();
   });
 });
