@@ -116,14 +116,14 @@ umask 077
 BACKUP_DIR="$HOME/offgrid-backup/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$BACKUP_DIR" && chmod 700 "$BACKUP_DIR"
 
-docker compose -f docker-compose.production.yml stop server
+docker compose -f docker-compose.production.yml stop server web
 docker compose -f docker-compose.production.yml exec -T db pg_dump -U postgres --format=custom offgrid > "$BACKUP_DIR/database.dump"
 docker run --rm -v offgrid_offgrid-secrets:/src:ro -v "$BACKUP_DIR":/dst:Z alpine sh -c "mkdir /dst/secrets && cp -R /src/. /dst/secrets/ && chown -R $(id -u):$(id -g) /dst/secrets"
 docker run --rm -v offgrid_offgrid-files:/src:ro -v "$BACKUP_DIR":/dst:Z alpine sh -c "mkdir /dst/files && cp -R /src/. /dst/files/ && chown -R $(id -u):$(id -g) /dst/files"
-docker compose -f docker-compose.production.yml start server
+docker compose -f docker-compose.production.yml start server web
 ```
 
-The server is stopped only while the dump and the copies are taken, so the file names in the database match the files on disk. If a command fails, run `docker compose -f docker-compose.production.yml start server` before you look at the error. The volume names have the prefix `offgrid_`, the Compose project name. Check them with `docker volume ls`.
+The server and web are stopped only while the dump and the copies are taken, so the file names in the database match the files on disk. If a command fails, run `docker compose -f docker-compose.production.yml start server web` before you look at the error. The volume names have the prefix `offgrid_`, the Compose project name. Check them with `docker volume ls`.
 
 Restore the database. The server must be stopped, so that no connection holds the database. Restore into the database the stack already has, from a folder that holds `database.dump`:
 
@@ -138,19 +138,18 @@ docker compose -f docker-compose.production.yml start server web
 
 The restore runs as the migrator role, not as a superuser, so the restored tables keep their owner. It runs in one transaction: if it fails, the database stays as it was. The password is read inside the container and never printed. Check that the server is healthy with `docker compose -f docker-compose.production.yml ps`.
 
-Restore the files. This replaces every file in the `offgrid_offgrid-files` volume with the copy in the backup folder, so files added after that backup are lost. Restore the files from the same folder as the database, so that the file names in the database match the bytes on disk. The server must be stopped, as for the database:
+Restore the files. This replaces every file in the `offgrid_offgrid-files` volume with the copy in the backup folder, so files added after that backup are lost. Restore the files from the same folder as the database, so that the file names in the database match the bytes on disk. The server and web must be stopped, as for the database. The restored files are owned by UID and GID 1000, the `node` user that the server image runs as. `secrets-init` in `docker-compose.production.yml` sets the same owner on the files folder. The commands stop before they wipe the volume, and they wipe nothing when the `files` folder is missing from the backup folder:
 
 ```bash
 cd /opt/offgrid
 BACKUP_DIR="$HOME/offgrid-backup/<folder>"
 
-docker compose -f docker-compose.production.yml stop server web
-docker run --rm -v offgrid_offgrid-files:/dst alpine sh -c 'find /dst -mindepth 1 -delete'
-docker run --rm -v offgrid_offgrid-files:/dst -v "$BACKUP_DIR/files":/src:ro,Z alpine sh -c 'cp -R /src/. /dst/ && chown -R 1000:1000 /dst && chmod 0700 /dst'
-docker compose -f docker-compose.production.yml start server web
+test -d "$BACKUP_DIR/files" && docker compose -f docker-compose.production.yml stop server web && docker run --rm -v offgrid_offgrid-files:/dst alpine sh -c 'find /dst -mindepth 1 -delete' && docker run --rm -v offgrid_offgrid-files:/dst -v "$BACKUP_DIR/files":/src:ro,Z alpine sh -c 'cp -R /src/. /dst/ && chown -R 1000:1000 /dst && chmod 0700 /dst' && docker compose -f docker-compose.production.yml start server web
 ```
 
 Check that the server is healthy with `docker compose -f docker-compose.production.yml ps`, and that a file opens in the app.
+
+Update backups in the `offgrid_offgrid-backups` volume have no `files` folder: each holds only `database.dump` and `secrets/`. Restoring one of them restores the database and secrets, but not the uploaded files, so use a manual backup that has a `files` folder for the files.
 
 To restore a backup from the `offgrid_offgrid-backups` volume, first copy its folder to the host, then use the commands above with that folder:
 
