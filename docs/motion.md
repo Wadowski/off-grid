@@ -27,6 +27,18 @@ Use them in styles as `transition: ... ${cssVar("motion-duration-fast")} ${cssVa
 
 Components do not opt out and do not add their own reduced-motion queries or hooks. Motion is never the only way to convey state: the end state must read correctly with motion off.
 
+## Testing motion
+
+End-to-end scenarios run with `prefers-reduced-motion: reduce` by default. The fixture in `e2e/support/fixtures.ts` sets the preference from the scenario's tags. A scenario or feature tagged `@motion` runs with `no-preference` instead, and only those scenarios assert animation timing (durations, iteration counts, computed transitions). Keep motion checks behind `@motion` so the rest of the suite does not wait on animation.
+
+`pnpm check:rules` keeps motion in the token layer on changed lines:
+
+- no literal `transition` or `animation` duration (`ms` or `s`) outside `tokens.ts` and `tokens-stylesheet.ts`;
+- no `cubic-bezier(` or `steps(` easing in a `transition` or `animation` outside those token files; use the `--og-motion-ease-*` tokens;
+- no `@keyframes` outside `packages/ui/src/tokens-stylesheet.ts`.
+
+The duration rule reads the line that holds `transition` or `animation`; a duration on a continuation line is not caught.
+
 ## Dialogs
 
 Every `Dialog` fades and scales in and out with the `slow` token: the panel scales from 0.96 to 1 and the backdrop fades (and its blur grows), using `enter` on open and `exit` on close. The rules live in `tokensStylesheet`, behind `@supports (transition-behavior: allow-discrete)`, so browsers without it open and close instantly.

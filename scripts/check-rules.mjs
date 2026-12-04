@@ -20,6 +20,10 @@ const COLOUR_SOURCES =
   /(^|\/)(light-colors|dark-colors|color-themes|tokens|tokens-stylesheet)\.ts$/;
 const MOTION_DURATION = /(?:transition|animation)[A-Za-z-]*["']?\s*:[^;]*?\b\d*\.?\d+m?s\b/;
 const MOTION_SOURCES = /(^|\/)(tokens|tokens-stylesheet)\.ts$/;
+const MOTION_EASING = /\b(cubic-bezier|steps)\(/;
+const MOTION_PROPERTY = /(?:transition|animation)/;
+const KEYFRAMES = /@keyframes\s/;
+const KEYFRAMES_SOURCE = /(^|\/)tokens-stylesheet\.ts$/;
 const NETWORK_CALL = /\bfetch\(|new XMLHttpRequest|from "axios"/;
 const SHIPPED_CODE = /^(apps|modules|packages)\/.*\.(ts|tsx)$/;
 const ENTRY_FILE = /(^|\/)(index|main)\.(ts|tsx)$/;
@@ -134,6 +138,26 @@ const lineChecks = [
       /\.(ts|tsx)$/.test(path),
     test: (text) => MOTION_DURATION.test(text),
     message: "Use motion tokens instead of a hard-coded duration (motion.md).",
+  },
+  {
+    id: "hard-coded-motion-easing",
+    applies: (path) =>
+      /^(apps\/main-web|packages\/ui)\/src\//.test(path) &&
+      !TEST_FILE.test(path) &&
+      !MOTION_SOURCES.test(path) &&
+      /\.(ts|tsx)$/.test(path),
+    test: (text) => MOTION_PROPERTY.test(text) && MOTION_EASING.test(text),
+    message: "Use motion easing tokens instead of cubic-bezier() or steps() (motion.md).",
+  },
+  {
+    id: "stray-keyframes",
+    applies: (path) =>
+      /^(apps\/main-web|packages\/ui)\/src\//.test(path) &&
+      !TEST_FILE.test(path) &&
+      !KEYFRAMES_SOURCE.test(path) &&
+      /\.(ts|tsx)$/.test(path),
+    test: (text) => KEYFRAMES.test(text),
+    message: "Declare @keyframes in packages/ui/src/tokens-stylesheet.ts (motion.md).",
   },
 ];
 

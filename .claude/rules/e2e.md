@@ -10,7 +10,7 @@ Scenarios are written first and drive the Playwright-BDD tests ([ADR 0007](../..
 
 - DO write one behaviour per scenario, in declarative business language.
 - DO tag new scenarios `@wip`, and remove the tag when the feature works.
-- DO use the tags `@smoke`, `@a11y` and `@module:<name>` where they apply.
+- DO use the tags `@smoke`, `@a11y`, `@motion` and `@module:<name>` where they apply. `@motion` runs the scenario with motion on; every other scenario runs with reduced motion.
 - DO set up state through the public API factories in Given steps.
 - DO keep each scenario isolated, with a fresh family.
 - DON'T put selectors, URLs or HTTP details in `.feature` files. Put them in step definitions under `e2e/steps/`.

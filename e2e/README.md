@@ -72,7 +72,8 @@ The `ui-screenshot-reviewer` agent (`.claude/agents/`) runs this for the screens
 
 - One behaviour per scenario, in declarative business language.
 - New scenarios start tagged `@wip`; remove the tag once the feature works.
-- Allowed tags: `@smoke`, `@a11y`, `@wip`, `@infra`, `@ui`, `@module:<name>`.
+- Allowed tags: `@smoke`, `@a11y`, `@wip`, `@infra`, `@ui`, `@motion`, `@module:<name>`.
+- Motion: every scenario runs with `prefers-reduced-motion: reduce`. Tag a feature or scenario `@motion` to run it with motion on, and assert the animation itself there. The reduced-motion default is set by a fixture in `support/fixtures.ts`, not per step.
 - No selectors, URLs or HTTP details in `.feature` files. Put them in `steps/`.
 - Given steps set up state through the public API factories, not test-only backdoors.
 - Each scenario is isolated and creates its own data.
