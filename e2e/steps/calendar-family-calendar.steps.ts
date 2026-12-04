@@ -5,7 +5,7 @@ import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { eventually } from "../support/eventually.js";
 import { bearer } from "../support/family-sessions.js";
-import { eventsState, sessionOf } from "../support/factories/calendar-events.js";
+import { eventsState, familyIdNamed, sessionOf } from "../support/factories/calendar-events.js";
 import type { ListedCalendar } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -24,7 +24,7 @@ const createFamilyAs = async (world: ScenarioWorld, who: string, name: string): 
   });
   expect(response.status(), `${who} could not create the family "${name}"`).toBe(201);
   const { id } = (await response.json()) as { id: string };
-  eventsState(world).families[name] = { id };
+  world.families.push({ id, name });
   return id;
 };
 
@@ -68,7 +68,7 @@ Given("Ben belongs to his own family", async ({ world }) => {
 Then(
   "Anna sees exactly one calendar named {string} that belongs to the family",
   async ({ world }, name: string) => {
-    const familyId = eventsState(world).families[name]?.id ?? "";
+    const familyId = familyIdNamed(world, name);
     await eventually(
       async () => {
         const matching = familyCalendarOf(await listCalendarsAs(world, "Anna"), name, familyId);
@@ -110,7 +110,7 @@ Then("he does not see the calendar {string}", async ({ world }, name: string) =>
 });
 
 When("Anna deletes the calendar {string}", async ({ world }, name: string) => {
-  const familyId = eventsState(world).families[name]?.id ?? "";
+  const familyId = familyIdNamed(world, name);
   const calendar = await eventually(
     async () => {
       const [found] = familyCalendarOf(await listCalendarsAs(world, "Anna"), name, familyId);

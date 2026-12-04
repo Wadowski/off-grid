@@ -7,6 +7,7 @@ import { isSelfLink } from "../../domain/is-self-link.js";
 import { ownerOf } from "../../domain/link-owner.js";
 import { findCrossEntityLinkByPair } from "../../infrastructure/cross-entity-links/find-cross-entity-link-by-pair.js";
 import { insertCrossEntityLink } from "../../infrastructure/cross-entity-links/insert-cross-entity-link.js";
+import { reverseLinkExists } from "../../infrastructure/cross-entity-links/reverse-link-exists.js";
 import { setLinkContext } from "../../infrastructure/cross-entity-links/set-link-context.js";
 import { findVisibleLinkableTitle } from "../../infrastructure/linkable-entities/find-visible-linkable-title.js";
 import type { ActingContext, CreateCrossEntityLinkOutcome, LinkEndpoint } from "../../types.js";
@@ -27,19 +28,26 @@ export const createCrossEntityLink = (
     if (sourceTitle === null || targetTitle === null) {
       return { outcome: "not-found" };
     }
-    const linkId = randomUUID();
+    const existing =
+      (await findCrossEntityLinkByPair(tx, source, target)) ??
+      (await findCrossEntityLinkByPair(tx, target, source));
+    if (existing !== null) {
+      return { outcome: "existing", value: existing };
+    }
+    if (await reverseLinkExists(tx, source, target)) {
+      return { outcome: "conflict" };
+    }
     const inserted = await insertCrossEntityLink(tx, {
-      linkId,
+      linkId: randomUUID(),
       source,
       target,
       owner: ownerOf(acting),
       createdBy: acting.userId,
     });
-    if (inserted) {
-      const created = await findCrossEntityLinkByPair(tx, source, target);
-      return created === null ? { outcome: "not-found" } : { outcome: "created", value: created };
+    if (!inserted) {
+      return { outcome: "conflict" };
     }
-    const existing = await findCrossEntityLinkByPair(tx, source, target);
-    return existing === null ? { outcome: "conflict" } : { outcome: "existing", value: existing };
+    const created = await findCrossEntityLinkByPair(tx, source, target);
+    return created === null ? { outcome: "not-found" } : { outcome: "created", value: created };
   });
 };

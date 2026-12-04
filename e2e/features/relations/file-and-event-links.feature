@@ -47,7 +47,6 @@ Feature: Links between files, folders and calendar events
     When Anna removes the link between "Dentist" and "Plan.pdf" from the details of the event
     Then Anna sees no links in the links of "Plan.pdf"
 
-  @wip
   Scenario: I move a linked file to the trash and its link disappears on both sides
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -58,7 +57,6 @@ Feature: Links between files, folders and calendar events
     Then Anna sees no links in the links of "Dentist"
     And Anna sees no links in the links of "Plan.pdf"
 
-  @wip
   Scenario: I restore a linked file from the trash and its link comes back on both sides
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -70,7 +68,6 @@ Feature: Links between files, folders and calendar events
     Then Anna sees the file "Plan.pdf" in the links of "Dentist"
     And Anna sees the event "Dentist" in the links of "Plan.pdf"
 
-  @wip
   Scenario: I move a folder to the trash and the links of files inside it disappear
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -80,7 +77,6 @@ Feature: Links between files, folders and calendar events
     When Anna moves the folder "Trips" to the trash
     Then Anna sees no links in the links of "Dentist"
 
-  @wip
   Scenario: I restore a folder from the trash and the links of files inside it come back
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -91,7 +87,6 @@ Feature: Links between files, folders and calendar events
     When Anna restores the folder "Trips" from the trash
     Then Anna sees the file "Flight.pdf" in the links of "Dentist"
 
-  @wip
   Scenario: I link a folder to an event, move the folder to the trash and the link disappears
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -101,7 +96,6 @@ Feature: Links between files, folders and calendar events
     When Anna moves the folder "Trips" to the trash
     Then Anna sees no links in the links of "Dentist"
 
-  @wip
   Scenario: I restore a linked folder from the trash and its link comes back
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -112,7 +106,6 @@ Feature: Links between files, folders and calendar events
     When Anna restores the folder "Trips" from the trash
     Then Anna sees the folder "Trips" in the links of "Dentist"
 
-  @wip
   Scenario: A link to a folder does not show the files inside the folder
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -122,7 +115,6 @@ Feature: Links between files, folders and calendar events
     Then Anna sees the folder "Trips" in the links of "Dentist"
     And Anna sees no file "Flight.pdf" in the links of "Dentist"
 
-  @wip
   Scenario: Someone from another family cannot link to my file and is told it cannot be found
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -133,7 +125,6 @@ Feature: Links between files, folders and calendar events
     Then Cara is told the file cannot be found
     And Cara sees no links in the links of "Party"
 
-  @wip
   Scenario: A guest I invited to my event sees the event but not a linked file from my personal drive
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -146,7 +137,6 @@ Feature: Links between files, folders and calendar events
     Then Ben sees the event "Review"
     And Ben sees no file "Plan.pdf" in the links of "Review"
 
-  @wip
   Scenario: A guest who is also a family member sees a linked file from the family drive
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
