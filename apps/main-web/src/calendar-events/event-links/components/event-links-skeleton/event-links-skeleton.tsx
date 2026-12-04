@@ -2,10 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Skeleton, SkeletonGroup } from "@offgrid/ui";
-import {
-  eventLinksSkeletonRowStyle,
-  eventLinksSkeletonRowsStyle,
-} from "./styles.js";
+import { eventLinksSkeletonRowStyle, eventLinksSkeletonRowsStyle } from "./styles.js";
 import type { EventLinksSkeletonProps } from "./types.js";
 
 export const EventLinksSkeleton = ({ rows }: EventLinksSkeletonProps) => (

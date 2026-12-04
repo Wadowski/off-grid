@@ -1,20 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import {
-  Button,
-  CrossFade,
-  cssVar,
-  EntityLinkList,
-  MaterialIcon,
-  Text,
-} from "@offgrid/ui";
+import { Button, CrossFade, cssVar, EntityLinkList, MaterialIcon, Text } from "@offgrid/ui";
 import { EventLinksSkeleton } from "../event-links-skeleton/event-links-skeleton.js";
-import {
-  eventLinksErrorStyle,
-  eventLinksHeadingStyle,
-  eventLinksSectionStyle,
-} from "./styles.js";
+import { eventLinksErrorStyle, eventLinksHeadingStyle, eventLinksSectionStyle } from "./styles.js";
 import type { EventLinksSectionProps } from "./types.js";
 
 export const EventLinksSection = ({ status, items, variant, retry }: EventLinksSectionProps) => (
@@ -29,10 +18,7 @@ export const EventLinksSection = ({ status, items, variant, retry }: EventLinksS
         <Text variant="label" textId="calendar.eventDetails.links.heading" />
       </span>
     </div>
-    <CrossFade
-      isLoading={status === "loading"}
-      skeleton={<EventLinksSkeleton rows={2} />}
-    >
+    <CrossFade isLoading={status === "loading"} skeleton={<EventLinksSkeleton rows={2} />}>
       {status === "failed" && (
         <div role="alert" style={eventLinksErrorStyle}>
           <Text variant="error" textId="calendar.eventDetails.links.loadFailed" />
@@ -46,9 +32,7 @@ export const EventLinksSection = ({ status, items, variant, retry }: EventLinksS
           <Text variant="body" textId="calendar.eventDetails.links.empty" />
         </div>
       )}
-      {status === "ready" && items.length > 0 && (
-        <EntityLinkList items={items} variant={variant} />
-      )}
+      {status === "ready" && items.length > 0 && <EntityLinkList items={items} variant={variant} />}
     </CrossFade>
   </section>
 );

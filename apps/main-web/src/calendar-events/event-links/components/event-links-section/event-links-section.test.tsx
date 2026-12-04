@@ -27,17 +27,9 @@ const EVENT_ITEM: EntityLinkItem = {
   onActivate: vi.fn(),
 };
 
-const renderSection = (
-  overrides: Partial<Parameters<typeof EventLinksSection>[0]> = {},
-) =>
+const renderSection = (overrides: Partial<Parameters<typeof EventLinksSection>[0]> = {}) =>
   render(
-    <EventLinksSection
-      status="ready"
-      items={[]}
-      variant="full"
-      retry={vi.fn()}
-      {...overrides}
-    />,
+    <EventLinksSection status="ready" items={[]} variant="full" retry={vi.fn()} {...overrides} />,
   );
 
 describe("EventLinksSection", () => {
