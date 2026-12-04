@@ -4,20 +4,24 @@
 import type { Page, Route } from "@playwright/test";
 import { registryOf } from "./held-get-registry.js";
 
-type SlowResponseOptions = {
-  key: string;
-  pattern: string | RegExp;
-  method?: string;
-  failFirst?: boolean;
-  fromPath?: string;
-};
-
 const isFromPath = (route: Route, path: string | undefined): boolean =>
   path === undefined || new URL(route.request().frame().url()).pathname.startsWith(path);
 
 export const slowResponse = async (
   page: Page,
-  { key, pattern, method = "GET", failFirst = false, fromPath }: SlowResponseOptions,
+  {
+    key,
+    pattern,
+    method = "GET",
+    failFirst = false,
+    fromPath,
+  }: {
+    key: string;
+    pattern: string | RegExp;
+    method?: string;
+    failFirst?: boolean;
+    fromPath?: string;
+  },
 ): Promise<void> => {
   const released = new Promise<void>((resolve) => {
     registryOf(page).set(key, resolve);
