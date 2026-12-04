@@ -37,14 +37,12 @@ describe("RouteChunkBoundary", () => {
     expect(await screen.findByRole("heading", { name: "Loaded page" })).toBeInTheDocument();
   });
 
-  it("shows the chunk failure and loads the page again when retried", async () => {
+  it("shows the chunk failure and reloads the document when retried", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    let chunkIsAvailable = false;
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, reload });
     const Page = lazyPage(async () => {
-      if (!chunkIsAvailable) {
-        throw new TypeError("Failed to fetch dynamically imported module: /assets/page.js");
-      }
-      return { Page: LoadedPage };
+      throw new TypeError("Failed to fetch dynamically imported module: /assets/page.js");
     }, "Page");
     render(
       <RouteChunkBoundary variant="page">
@@ -52,9 +50,9 @@ describe("RouteChunkBoundary", () => {
       </RouteChunkBoundary>,
     );
     expect(await screen.findByTestId("chunk-load-failed")).toBeInTheDocument();
-    chunkIsAvailable = true;
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByRole("heading", { name: "Loaded page" })).toBeInTheDocument();
+    expect(reload).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
   });
 
   it("passes other errors on to the boundary above instead of showing the chunk failure", async () => {

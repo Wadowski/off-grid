@@ -10,7 +10,6 @@ export const checkboxLabelStyle: CSSProperties = {
   gap: cssVar("space-2"),
   padding: cssVar("space-2"),
   borderRadius: cssVar("radius-md"),
-  background: cssVar("color-surface-low"),
   cursor: "pointer",
 };
 

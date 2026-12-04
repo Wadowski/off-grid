@@ -48,7 +48,9 @@ describe("useUploadToasts", () => {
       }),
     );
 
-    expect(screen.getByRole("status")).toHaveTextContent('"Holiday.txt" was uploaded.');
+    expect(screen.getByTestId("toast-polite-region")).toHaveTextContent(
+      '"Holiday.txt" was uploaded.',
+    );
   });
 
   it("shows an error toast with the reason when an upload fails", () => {

@@ -79,7 +79,7 @@ export const ForgotPasswordForm = ({ emailCodeAvailable }: ForgotPasswordFormPro
         <Button
           type="submit"
           data-testid="forgot-password-submit"
-          disabled={status === "submitting"}
+          state={status === "submitting" ? "loading" : "idle"}
         >
           <Text
             variant="action"

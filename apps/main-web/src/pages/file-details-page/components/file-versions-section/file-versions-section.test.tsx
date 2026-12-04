@@ -162,7 +162,7 @@ describe("FileVersionsSection", () => {
       />,
     );
 
-    expect(screen.getByRole("status")).toHaveTextContent("Version 1 restored");
+    expect(screen.getByTestId("versions-announcement")).toHaveTextContent("Version 1 restored");
   });
 
   it("disables the actions of the row that is pending", () => {

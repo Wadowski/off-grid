@@ -63,7 +63,7 @@ export const FileActions = ({ file, move }: FileActionsProps) => {
         )}
       </div>
       <VisuallyHidden>
-        <span role="status">
+        <span role="status" data-testid="file-download-status">
           {isDownloading ? (
             <Text
               variant="status"

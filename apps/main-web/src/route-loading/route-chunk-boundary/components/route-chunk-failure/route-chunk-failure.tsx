@@ -3,11 +3,12 @@
 
 import { ChunkLoadFailed } from "../../../../errors/chunk-load-failed/chunk-load-failed.js";
 import { isChunkLoadError } from "../../../is-chunk-load-error/is-chunk-load-error.js";
+import { reloadDocument } from "./reload-document.js";
 import type { FallbackProps } from "react-error-boundary";
 
-export const RouteChunkFailure = ({ error, resetErrorBoundary }: FallbackProps) => {
+export const RouteChunkFailure = ({ error }: FallbackProps) => {
   if (!isChunkLoadError(error)) {
     throw error;
   }
-  return <ChunkLoadFailed resetErrorBoundary={resetErrorBoundary} />;
+  return <ChunkLoadFailed onRetry={reloadDocument} />;
 };

@@ -16,8 +16,7 @@ const NO_MOTION_SECONDS = 0.001;
 const toastOf = (page: Page): Locator => page.getByTestId("toast");
 const toastWithText = (page: Page, text: string): Locator =>
   toastOf(page).filter({ hasText: text });
-const statusRegionOf = (page: Page): Locator =>
-  page.getByTestId("toast-region").getByRole("status");
+const statusRegionOf = (page: Page): Locator => page.getByTestId("toast-polite-region");
 const alertRegionOf = (page: Page): Locator => page.getByTestId("toast-region").getByRole("alert");
 
 const longestTransitionSeconds = (locator: Locator): Promise<number> =>

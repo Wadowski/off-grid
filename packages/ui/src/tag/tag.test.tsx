@@ -17,4 +17,10 @@ describe("Tag", () => {
 
     expect(screen.getByTestId("role-tag")).toHaveTextContent("Member");
   });
+
+  it("eases its colours with the shared tag class", () => {
+    render(<Tag>Admin</Tag>);
+
+    expect(screen.getByText("Admin")).toHaveClass("og-tag");
+  });
 });

@@ -5,10 +5,10 @@ import { Button, Text } from "@offgrid/ui";
 import { chunkLoadFailedStyle } from "./styles.js";
 import type { ChunkLoadFailedProps } from "./types.js";
 
-export const ChunkLoadFailed = ({ resetErrorBoundary }: ChunkLoadFailedProps) => (
+export const ChunkLoadFailed = ({ onRetry }: ChunkLoadFailedProps) => (
   <div role="alert" data-testid="chunk-load-failed" style={chunkLoadFailedStyle}>
     <Text variant="error" textId="errors.chunkLoadFailed" />
-    <Button onClick={resetErrorBoundary}>
+    <Button onClick={onRetry}>
       <Text variant="action" textId="errors.retry" />
     </Button>
   </div>

@@ -38,4 +38,13 @@ describe("TextField", () => {
     expect(input).toHaveAttribute("name", "familyName");
     expect(input).toBeRequired();
   });
+
+  it("replays the shake each time an error appears on the field shell", () => {
+    const { container, rerender } = render(<TextField label="Family name" />);
+    expect(container.querySelector(".og-text-field-shell")).not.toHaveClass("og-text-field-shake");
+
+    rerender(<TextField label="Family name" error="Name is required." />);
+
+    expect(container.querySelector(".og-text-field-shell")).toHaveClass("og-text-field-shake");
+  });
 });

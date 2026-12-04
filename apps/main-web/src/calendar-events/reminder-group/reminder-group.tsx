@@ -168,6 +168,7 @@ export const ReminderGroup = ({
         <Text
           variant="status"
           role="status"
+          data-testid="reminder-announcement"
           value={
             announcement === undefined ? "" : t(`calendar.eventModal.reminders.${announcement}`)
           }

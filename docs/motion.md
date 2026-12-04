@@ -94,6 +94,28 @@ Decision: [ADR 0051](adr/0051-in-page-view-transitions.md).
 
 `SegmentedControl` draws one decorative thumb (`.og-segmented-thumb`, `aria-hidden`, no pointer events) under the selected option. It is used by the calendar view tabs, the file details tabs and the Files list and grid toggle. The thumb moves with `transform` and the `base` token and the `standard` easing. Its position comes from two custom properties that React sets on the control, `--og-segment-index` and `--og-segment-count`, so nothing is measured in JavaScript. Options keep equal width, and the selected option changes its label colour only. The selected state is still conveyed by `aria-pressed`, not by the thumb. Compact controls (`size="compact"`) hold square icon options, such as the Files toggle.
 
+## Controls
+
+Buttons, fields and selection controls use `--og-motion-*` tokens only. Motion is
+short and calm, and nothing is essential to meaning.
+
+- Buttons ease their hover overlay and press scale (instant). A button in the
+  `loading` state shows a spinner that turns once every three slow durations, and
+  its label fades out without changing the button's size. The `saved` state fades
+  a check mark in. The caller decides when `saved` returns to `idle`.
+- A loading button ignores clicks, sets `aria-busy` and `aria-disabled`, and stays
+  focusable. Its state is announced through a polite status region that is always
+  mounted.
+- Checkboxes and radio buttons scale their mark in and out (fast). Their press
+  scales slightly (instant).
+- A select's chevron turns when the field is focused, and a multi-select's chevron
+  turns while its group is open (base). Multi-select option rows and chips ease
+  their background (fast).
+- A text field or textarea eases its focus highlight (fast) and shakes once
+  (base) when an error appears. The shake is a single translation and is removed
+  by the reduced-motion rule.
+- Tags and filter chips ease colour changes (fast).
+
 ## Navigation
 
 The active destination in the desktop sidebar (`app-nav`) and in the phone bottom bar (`mobile-tab-bar`) is marked by one decorative indicator per nav, rendered with `aria-hidden` and no pointer events. The active item keeps `aria-current="page"`, so the state never relies on motion.
@@ -111,7 +133,8 @@ The active destination in the desktop sidebar (`app-nav`) and in the phone botto
 
 - Layout properties that cause reflow in lists and tables (for example the width or height of a table row). The upload queue body is the one exception: its panel height animates, and its rows do not.
 - Text content.
-- Focus rings.
+- Focus rings. The keyboard focus outline is drawn instantly. Only the field
+  highlight (background and focus shadow of a text field or select) eases in.
 - Anything essential to meaning.
 - Looping decorative motion, except the skeleton pulse.
 - The first paint of data in a table or list.

@@ -27,8 +27,8 @@ describe("ToastRegion", () => {
     );
 
     expect(screen.getByRole("region", { name: "Notifications" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
-    expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+    expect(screen.getByTestId("toast-polite-region")).toHaveAttribute("aria-live", "polite");
+    expect(screen.getByTestId("toast-alert-region")).toBeEmptyDOMElement();
   });
 
   it("puts success and info toasts in the polite status region", () => {
@@ -41,8 +41,12 @@ describe("ToastRegion", () => {
       />,
     );
 
-    expect(screen.getByRole("status")).toHaveTextContent('"a" was moved to the trash.');
-    expect(screen.getByRole("status")).toHaveTextContent('"b" was moved to the trash.');
+    expect(screen.getByTestId("toast-polite-region")).toHaveTextContent(
+      '"a" was moved to the trash.',
+    );
+    expect(screen.getByTestId("toast-polite-region")).toHaveTextContent(
+      '"b" was moved to the trash.',
+    );
   });
 
   it("puts error toasts in the alert region", () => {
@@ -55,8 +59,8 @@ describe("ToastRegion", () => {
       />,
     );
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Could not undo.");
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(screen.getByTestId("toast-alert-region")).toHaveTextContent("Could not undo.");
+    expect(screen.getByTestId("toast-polite-region")).toBeEmptyDOMElement();
   });
 
   it("reports the id of the toast whose dismiss control was used", () => {

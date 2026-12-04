@@ -39,7 +39,7 @@ export const SegmentedControl = <Value extends string>({
           <button
             key={option.value}
             type="button"
-            className="og-focusable"
+            className="og-focusable og-segmented-option"
             aria-pressed={selected}
             aria-label={accessibleName}
             title={accessibleName}

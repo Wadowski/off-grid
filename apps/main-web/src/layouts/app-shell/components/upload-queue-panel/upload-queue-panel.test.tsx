@@ -213,7 +213,9 @@ describe("UploadQueuePanel", () => {
     renderAt("/notifications");
     addFile();
 
-    expect(screen.getAllByRole("status")).toHaveLength(1);
+    expect(
+      screen.getAllByRole("status").filter((region) => region.closest("button") === null),
+    ).toHaveLength(1);
     expect(screen.getByTestId("upload-announcer")).toHaveTextContent("Uploading Holiday.txt");
   });
 

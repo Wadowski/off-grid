@@ -108,7 +108,9 @@ describe("CalendarViewsPage", () => {
     expect(screen.queryByText("The Miller Family")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Calendar" })).toBeInTheDocument();
     expect(screen.getByText("Oct 20 - 26")).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByTestId("calendar-week-skeleton")).not.toBeInTheDocument(),
+    );
   });
 
   it("moves the week by one week from the next arrow and keeps the view", async () => {

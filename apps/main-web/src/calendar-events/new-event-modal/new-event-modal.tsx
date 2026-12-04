@@ -214,8 +214,8 @@ export const NewEventModal = ({
       type="submit"
       form={FORM_ID}
       variant="primary"
-      disabled={saving || calendarId === "" || !guestsLoaded}
-      aria-busy={saving}
+      disabled={calendarId === "" || !guestsLoaded}
+      state={saving ? "loading" : "idle"}
     >
       {!narrow && <MaterialIcon name="done" size="17px" color="currentColor" />}
       <Text
