@@ -320,6 +320,7 @@ describe("tokens", () => {
     }
     expect(tokensStylesheet).toContain("@keyframes og-shake");
     expect(tokensStylesheet).toContain("@keyframes og-button-spin");
+    expect(tokensStylesheet).toContain("@keyframes og-header-bell-badge-fade");
     expect(tokensStylesheet.split("@media (prefers-reduced-motion: reduce)")).toHaveLength(2);
   });
 });
