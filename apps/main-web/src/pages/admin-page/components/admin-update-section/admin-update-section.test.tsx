@@ -21,7 +21,13 @@ const updateMock = vi.mocked(webSystemClient.update);
 const checkMock = vi.mocked(webSystemClient.checkForUpdate);
 const applyMock = vi.mocked(webSystemClient.applyUpdate);
 const nightlyMock = vi.mocked(webSystemClient.setNightlyUpdate);
-const later = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 300));
+const deferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((settle) => {
+    resolve = settle;
+  });
+  return { promise, resolve };
+};
 
 const systemUpdateWith = (overrides: Partial<SystemUpdate>): SystemUpdate => ({
   currentVersion: "1.2.3",
@@ -84,10 +90,12 @@ describe("AdminUpdateSection", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Update status could not be loaded. Try again.",
     );
-    updateMock.mockReturnValueOnce(later(systemUpdateWith({})));
+    const statusLoad = deferred<SystemUpdate>();
+    updateMock.mockReturnValueOnce(statusLoad.promise);
     fireEvent.click(screen.getByTestId("async-resource-retry"));
 
     expect(await screen.findByTestId("admin-update-skeleton")).toBeInTheDocument();
+    statusLoad.resolve(systemUpdateWith({}));
     await screen.findByText("Running version");
     expect(updateMock).toHaveBeenCalledTimes(2);
   });
