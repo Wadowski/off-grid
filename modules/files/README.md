@@ -4,6 +4,29 @@ Purpose: file storage and metadata. File bytes live on a disk volume behind a st
 Public API: only what `src/index.ts` exports; never import from `src/` internals.
 Owner: module team (files)
 
+## Layout
+
+Under `modules/files/src/`, the standard layout of [modules/README.md](../README.md) applies. Each layer groups its files by feature.
+
+- `application/`: use cases, grouped in `files/`, `drives/`, `trash/`, `storage/` and `content-tickets/`. The error classes are in `application/errors/`. `read-as-user.ts` and `write-as-user.ts` open the transactions that set the request context.
+- `domain/`: pure logic with no I/O: cursors, names, content headers and ranges, copy and purge planning, and content tickets.
+- `infrastructure/`: Prisma reads and writes, grouped by feature in the same way as `application/`.
+- `http/`: the route handlers for `files/` and `trash/`, and the mappers from records to responses.
+- `events/`: the publishers in `files/` and the subscribers in `drives/` and `family-membership/`.
+- `workers/`: the trash purge, the storage integrity sweep and the content ticket prune.
+- `index.ts`: the only public entry point. `create-files-module.ts` wires the module, and `types.ts` and `constants.ts` hold its shared types and values.
+- Tests sit beside the file they test. The helpers for integration tests (a test app, seed data, a test database and a family membership helper) are in `modules/files/test/`.
+
+## Public API
+
+`@offgrid/files` exports only what `src/index.ts` exports. Other code imports that package and never `src/` internals.
+
+- `createFilesModule(options)`: builds the module's routes, subscribers and workers. `options` holds the storage `directory`, the `maxUploadBytes` limit and the `trashRetentionDays`. It creates the disk storage for `directory` itself.
+- `createInMemoryFileStorage()`: the in-memory storage fake, re-exported from `@offgrid/file-storage` for tests.
+- Types `ByteRange`, `FileStorage`, `PutOptions` and `StoredObject`, re-exported from `@offgrid/file-storage`. They describe the storage port (see Storage port below).
+
+The HTTP routes are listed in the API sections below, and the event payloads in Contracts. Other modules use these only through events and `packages/contracts`, never through this package's functions.
+
 ## Schema and role
 
 - Schema `files`, runtime role `offgrid_app`, as for every module ([ADR 0009](../../docs/adr/0009-table-ownership-scopes.md)). The module touches no other schema, and the sweep reads no other module's data.
@@ -112,7 +135,7 @@ Owner: module team (files)
 ## Contracts
 
 - Serves the browse, organising, upload, file versions and download routes above from `filesRoutes` in `@offgrid/contracts`. The rest of `filesRoutes` (trash and resumable uploads) comes with its issues.
-- Publishes `drive-created-v1` when a drive is created (see Drive creation above), and `file-created-v1`, `file-updated-v1` and `file-removed-v1` for the organising routes, with the payloads defined in `@offgrid/contracts`. The payloads carry ids, owners and versions. Created and updated file events also carry the name. No event carries file contents, storage keys, paths or checksums ([ADR 0033](../../docs/adr/0033-file-bytes-on-a-disk-volume.md), [ADR 0034](../../docs/adr/0034-files-access-model-trash-and-versions.md)).
+- Publishes `drive-created-v1` when a drive is created (see Drive creation above), and `file-created-v1`, `file-updated-v1` and `file-removed-v1` for the organising routes, with the payloads defined in `@offgrid/contracts`. The payloads carry ids, owners and versions. Created and updated file events also carry the name. Names travel only in `file-created-v1` and `file-updated-v1`. `file-removed-v1` carries no name. No event carries file contents, storage keys, paths or checksums ([ADR 0033](../../docs/adr/0033-file-bytes-on-a-disk-volume.md), [ADR 0034](../../docs/adr/0034-files-access-model-trash-and-versions.md)).
 - The outbox writes for these events are in the same transaction as the change they describe. Projection consumers of these events, and their replay, idempotency and dead-letter tests, belong to the issues that consume them.
 
 ## Trash, restore and purge
