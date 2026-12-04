@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:shell @ui
+@module:shell @ui @motion
 Feature: Toast notifications
 
   A short message appears at the edge of the screen after an action finishes.

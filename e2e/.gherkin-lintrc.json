@@ -2,7 +2,7 @@
   "file-name": ["on", { "style": "kebab-case" }],
   "allowed-tags": [
     "on",
-    { "tags": [], "patterns": ["^@(smoke|a11y|wip|infra|ui)$", "^@module:[a-z][a-z0-9-]*$"] }
+    { "tags": [], "patterns": ["^@(smoke|a11y|wip|infra|ui|motion)$", "^@module:[a-z][a-z0-9-]*$"] }
   ],
   "required-tags": [
     "on",

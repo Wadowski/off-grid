@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:shell @ui
+@module:shell @ui @motion
 Feature: Micro-interactions on buttons, inputs and controls
 
   Buttons, fields and selection controls give short, calm feedback. A button

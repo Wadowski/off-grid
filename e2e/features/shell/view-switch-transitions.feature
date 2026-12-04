@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:shell @a11y @ui
+@module:shell @a11y @ui @motion
 Feature: View switch transitions for Files and Calendar
 
   Switching between the list and grid of a folder cross-fades only the folder

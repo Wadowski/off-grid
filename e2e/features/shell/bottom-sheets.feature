@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:shell @ui
+@module:shell @ui @motion
 Feature: Bottom sheets on a phone
 
   On a phone, the dialogs for a new event, delete confirmations and

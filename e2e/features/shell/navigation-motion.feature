@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:shell @ui
+@module:shell @ui @motion
 Feature: Animated navigation
 
   The active destination in the sidebar and the phone bottom bar is marked by a
