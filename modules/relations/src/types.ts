@@ -49,6 +49,7 @@ export type LinkableEnd =
       readonly entityId: string;
       readonly title: string;
       readonly isFolder: boolean;
+      readonly driveId: string;
     };
 
 export interface CrossEntityLinkWithTitle {
@@ -118,6 +119,7 @@ export interface StoredLinkableEntity {
 export interface LinkableFileUpsert {
   readonly fileId: string;
   readonly owner: LinkOwner;
+  readonly driveId: string;
   readonly parentId: string | null;
   readonly isFolder: boolean;
   readonly name: string;
@@ -133,6 +135,7 @@ export interface LinkableFileRemoval {
 
 export interface StoredLinkableFile {
   readonly sourceVersion: number;
+  readonly driveId: string | null;
 }
 
 export interface LinkableFileChainRow {
@@ -144,10 +147,12 @@ export interface LinkableFileRow extends LinkableFileChainRow {
   readonly fileId: string;
   readonly name: string;
   readonly isFolder: boolean;
+  readonly driveId: string | null;
 }
 
 export interface VisibleLinkableFile {
   readonly fileId: string;
   readonly name: string;
   readonly isFolder: boolean;
+  readonly driveId: string | null;
 }

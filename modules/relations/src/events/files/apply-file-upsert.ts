@@ -4,6 +4,7 @@
 import type { ModuleTransaction } from "@offgrid/db";
 import { classifySourceVersion } from "@offgrid/event-bus";
 import { LinkableFileOutOfOrderError } from "../../application/errors/linkable-file-out-of-order-error.js";
+import { fillLinkableFileDriveId } from "../../infrastructure/linkable-files/fill-linkable-file-drive-id.js";
 import { findStoredLinkableFile } from "../../infrastructure/linkable-files/find-stored-linkable-file.js";
 import { upsertLinkableFile } from "../../infrastructure/linkable-files/upsert-linkable-file.js";
 import type { LinkableFileUpsert } from "../../types.js";
@@ -14,7 +15,13 @@ export const applyFileUpsert = async (
 ): Promise<void> => {
   const stored = await findStoredLinkableFile(tx, change.fileId);
   const decision = classifySourceVersion(stored?.sourceVersion ?? null, change.sourceVersion);
-  if (decision === "duplicate" || decision === "stale") {
+  if (decision === "duplicate") {
+    if (stored?.driveId === null) {
+      await fillLinkableFileDriveId(tx, change.fileId, change.driveId);
+    }
+    return;
+  }
+  if (decision === "stale") {
     return;
   }
   if (decision === "gap") {

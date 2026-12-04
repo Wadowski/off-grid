@@ -13,10 +13,17 @@ export const findVisibleFileTitles = async (
     .filter((endpoint) => endpoint.entityType === "file")
     .map((endpoint) => endpoint.entityId);
   const files = await findVisibleLinkableFiles(tx, fileIds);
-  return files.map((file) => ({
-    entityType: "file",
-    entityId: file.fileId,
-    title: file.name,
-    isFolder: file.isFolder,
-  }));
+  return files.flatMap((file): LinkableEnd[] =>
+    file.driveId === null
+      ? []
+      : [
+          {
+            entityType: "file",
+            entityId: file.fileId,
+            title: file.name,
+            isFolder: file.isFolder,
+            driveId: file.driveId,
+          },
+        ],
+  );
 };

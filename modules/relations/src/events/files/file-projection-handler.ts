@@ -27,6 +27,7 @@ export const fileProjectionHandler = (
     return applyFileUpsert(tx, {
       fileId: event.payload.fileId,
       owner,
+      driveId: event.payload.driveId,
       parentId: event.payload.parentId,
       isFolder: event.payload.isFolder,
       name: event.payload.name,

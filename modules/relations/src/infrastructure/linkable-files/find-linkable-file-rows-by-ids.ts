@@ -10,5 +10,12 @@ export const findLinkableFileRowsByIds = (
 ): Promise<LinkableFileRow[]> =>
   tx.relationsLinkableFile.findMany({
     where: { fileId: { in: [...fileIds] } },
-    select: { fileId: true, name: true, isFolder: true, parentId: true, deletedAt: true },
+    select: {
+      fileId: true,
+      name: true,
+      isFolder: true,
+      driveId: true,
+      parentId: true,
+      deletedAt: true,
+    },
   });

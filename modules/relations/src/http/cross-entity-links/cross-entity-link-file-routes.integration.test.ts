@@ -65,16 +65,16 @@ describe("cross-entity link routes with file ends", { timeout: 60_000 }, () => {
       [dentist, home, annaPrivate, anna, carasEvent, other],
     );
     await db.admin.query(
-      `INSERT INTO relations.linkable_file (file_id, family_id, user_id, parent_id, is_folder, name, deleted_at, source_version) VALUES
-         ($1, $2, NULL, NULL, false, 'Receipt', NULL, 1),
-         ($3, $2, NULL, NULL, true, 'Taxes', NULL, 1),
-         ($4, $2, NULL, $3, false, 'Tax form', NULL, 1),
-         ($5, $2, NULL, NULL, true, 'Old folder', now(), 1),
-         ($6, $2, NULL, $5, false, 'Inside old folder', NULL, 1),
-         ($7, $2, NULL, NULL, false, 'Trashed receipt', now(), 1),
-         ($8, $2, NULL, NULL, false, 'Removed draft', now(), 1),
-         ($9, NULL, $10, NULL, false, 'Anna diary', NULL, 1),
-         ($11, $12, NULL, NULL, false, 'Cara file', NULL, 1)`,
+      `INSERT INTO relations.linkable_file (file_id, family_id, user_id, parent_id, is_folder, name, deleted_at, drive_id, source_version) VALUES
+         ($1, $2, NULL, NULL, false, 'Receipt', NULL, gen_random_uuid(), 1),
+         ($3, $2, NULL, NULL, true, 'Taxes', NULL, gen_random_uuid(), 1),
+         ($4, $2, NULL, $3, false, 'Tax form', NULL, gen_random_uuid(), 1),
+         ($5, $2, NULL, NULL, true, 'Old folder', now(), gen_random_uuid(), 1),
+         ($6, $2, NULL, $5, false, 'Inside old folder', NULL, gen_random_uuid(), 1),
+         ($7, $2, NULL, NULL, false, 'Trashed receipt', now(), gen_random_uuid(), 1),
+         ($8, $2, NULL, NULL, false, 'Removed draft', now(), gen_random_uuid(), 1),
+         ($9, NULL, $10, NULL, false, 'Anna diary', NULL, gen_random_uuid(), 1),
+         ($11, $12, NULL, NULL, false, 'Cara file', NULL, gen_random_uuid(), 1)`,
       [
         receipt,
         home,
@@ -132,6 +132,39 @@ describe("cross-entity link routes with file ends", { timeout: 60_000 }, () => {
       "UPDATE relations.linkable_file SET deleted_at = $2, source_version = source_version + 1 WHERE file_id = $1",
       [fileId, deletedAt],
     );
+
+  const driveIdOf = async (fileId: string): Promise<string | null> => {
+    const { rows } = await db.admin.query<{ drive_id: string | null }>(
+      "SELECT drive_id FROM relations.linkable_file WHERE file_id = $1",
+      [fileId],
+    );
+    return rows[0]?.drive_id ?? null;
+  };
+
+  const fileUpdatedTo = (fileId: string, sourceVersion: number, driveId: string) =>
+    fileProjectionHandler(db.db, {
+      id: randomUUID(),
+      type: "file-updated-v1",
+      version: 1,
+      occurredAt: "2026-11-20T09:00:00.000Z",
+      traceId: "trace-under-test",
+      familyId: home,
+      userId: null,
+      sourceVersion,
+      payload: {
+        fileId,
+        driveId,
+        ownerFamilyId: home,
+        ownerUserId: null,
+        parentId: null,
+        isFolder: false,
+        name: "Receipt",
+        size: 10,
+        currentVersionId: null,
+        deletedAt: null,
+        version: sourceVersion,
+      },
+    } as Parameters<typeof fileProjectionHandler>[1]);
 
   const annaHome: Actor = { userId: anna, familyId: home };
   const benHome: Actor = { userId: ben, familyId: home };
@@ -214,6 +247,7 @@ describe("cross-entity link routes with file ends", { timeout: 60_000 }, () => {
 
   it("lists a file link from the event side with the file's name and typed end", async () => {
     const created = await linkEnds(event(dentist), file(taxesFolder), annaHome);
+    const taxesDriveId = await driveIdOf(taxesFolder);
 
     const response = await listOf("calendar-event", dentist, annaHome);
 
@@ -222,7 +256,38 @@ describe("cross-entity link routes with file ends", { timeout: 60_000 }, () => {
       expect.objectContaining({
         id: created.json().id,
         title: "Taxes",
-        end: { type: "file", id: taxesFolder, title: "Taxes", isFolder: true },
+        end: {
+          type: "file",
+          id: taxesFolder,
+          title: "Taxes",
+          isFolder: true,
+          driveId: taxesDriveId,
+        },
+      }),
+    ]);
+  });
+
+  it("omits a file end whose drive id is not known yet, as a file it cannot see", async () => {
+    await linkEnds(event(dentist), file(receipt), annaHome);
+    await db.admin.query("UPDATE relations.linkable_file SET drive_id = NULL WHERE file_id = $1", [
+      receipt,
+    ]);
+
+    const response = await listOf("calendar-event", dentist, annaHome);
+
+    expect(response.json().links).toEqual([]);
+  });
+
+  it("shows the new drive id on the file end after the file moves to another drive", async () => {
+    const movedDriveId = randomUUID();
+    await linkEnds(event(dentist), file(receipt), annaHome);
+
+    await fileUpdatedTo(receipt, 2, movedDriveId);
+    const response = await listOf("calendar-event", dentist, annaHome);
+
+    expect(response.json().links).toEqual([
+      expect.objectContaining({
+        end: expect.objectContaining({ id: receipt, driveId: movedDriveId }),
       }),
     ]);
   });

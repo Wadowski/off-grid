@@ -38,9 +38,9 @@ describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
       [planWeek, home],
     );
     await db.admin.query(
-      `INSERT INTO relations.linkable_file (file_id, family_id, user_id, parent_id, is_folder, name, deleted_at, source_version)
-       VALUES ($1, $2, NULL, NULL, true, 'Trips', NULL, 1),
-              ($3, $2, NULL, $1, false, 'Photo.jpg', NULL, 1)`,
+      `INSERT INTO relations.linkable_file (file_id, family_id, user_id, parent_id, is_folder, name, deleted_at, drive_id, source_version)
+       VALUES ($1, $2, NULL, NULL, true, 'Trips', NULL, gen_random_uuid(), 1),
+              ($3, $2, NULL, $1, false, 'Photo.jpg', NULL, gen_random_uuid(), 1)`,
       [trips, home, photo],
     );
   });
@@ -92,13 +92,35 @@ describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
     ]);
   });
 
-  it("returns the file end with its name when it is live", async () => {
+  it("returns the file end with its name and drive id when it is live", async () => {
+    const titles = await inContext((tx) =>
+      findVisibleLinkableTitles(tx, [{ entityType: "file", entityId: photo }]),
+    );
+    const { rows } = await db.admin.query<{ drive_id: string }>(
+      "SELECT drive_id FROM relations.linkable_file WHERE file_id = $1",
+      [photo],
+    );
+
+    expect(titles).toEqual([
+      {
+        entityType: "file",
+        entityId: photo,
+        title: "Photo.jpg",
+        isFolder: false,
+        driveId: rows[0]?.drive_id,
+      },
+    ]);
+  });
+
+  it("omits a file end whose drive id is not known yet", async () => {
+    await db.admin.query("UPDATE relations.linkable_file SET drive_id = NULL WHERE file_id = $1", [
+      photo,
+    ]);
+
     const titles = await inContext((tx) =>
       findVisibleLinkableTitles(tx, [{ entityType: "file", entityId: photo }]),
     );
 
-    expect(titles).toEqual([
-      { entityType: "file", entityId: photo, title: "Photo.jpg", isFolder: false },
-    ]);
+    expect(titles).toEqual([]);
   });
 });

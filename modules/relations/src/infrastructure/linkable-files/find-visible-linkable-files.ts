@@ -15,7 +15,7 @@ export const findVisibleLinkableFiles = async (
   return [...new Set(fileIds)].flatMap((fileId): VisibleLinkableFile[] => {
     const row = chains.get(fileId);
     return row !== undefined && isChainLive(chains, fileId, MAX_ANCESTOR_DEPTH)
-      ? [{ fileId, name: row.name, isFolder: row.isFolder }]
+      ? [{ fileId, name: row.name, isFolder: row.isFolder, driveId: row.driveId }]
       : [];
   });
 };
