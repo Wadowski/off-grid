@@ -35,7 +35,12 @@ export const EventDetailsPage = ({
       </header>
       <div style={detailsPhoneBodyStyle}>
         {event !== undefined && displayedStatus === "ready" ? (
-          <EventDetailsBody event={event} timeZone={timeZone} onSaveReminders={onSaveReminders} />
+          <EventDetailsBody
+            event={event}
+            timeZone={timeZone}
+            onSaveReminders={onSaveReminders}
+            linksVariant="compact"
+          />
         ) : (
           <EventDetailsState
             status={displayedStatus === "ready" ? "failed" : displayedStatus}

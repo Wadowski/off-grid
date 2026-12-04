@@ -72,7 +72,12 @@ export const EventDetailsModal = ({
           </div>
         </div>
         {event !== undefined && displayedStatus === "ready" ? (
-          <EventDetailsBody event={event} timeZone={timeZone} onSaveReminders={onSaveReminders} />
+          <EventDetailsBody
+            event={event}
+            timeZone={timeZone}
+            onSaveReminders={onSaveReminders}
+            linksVariant="full"
+          />
         ) : (
           <EventDetailsState
             status={displayedStatus === "ready" ? "failed" : displayedStatus}
