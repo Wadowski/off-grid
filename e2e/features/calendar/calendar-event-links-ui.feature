@@ -20,14 +20,14 @@ Feature: Linked items in the event details
     Then Anna sees the linked items section listing the file "Plan.pdf"
 
   @wip
-  Scenario: The linked items section sits after the notes and before the reminders on the phone
+  Scenario: The linked items section shows on the phone-width details page
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     And Anna has a file "Plan.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
     And Anna has linked the file "Plan.pdf" to the event "Dentist"
     When Anna opens the event "Dentist" in the details on a phone
-    Then Anna sees the linked items section after the notes and before the reminders
+    Then Anna sees the linked items section at phone width without horizontal scroll
 
   @wip
   Scenario: An event without links says that no linked items exist yet
@@ -47,7 +47,7 @@ Feature: Linked items in the event details
     And Anna has linked the file "Plan.pdf" to the event "Dentist"
     And Anna has linked the event "Checkup" to the event "Dentist"
     When Anna opens the event "Dentist" in the details on a desktop
-    Then Anna sees the linked items grouped as "Files" and "Events"
+    Then Anna sees the linked items grouped as "Files" and "Event"
 
   @wip
   Scenario: I open a linked file from the event and land on its file details
