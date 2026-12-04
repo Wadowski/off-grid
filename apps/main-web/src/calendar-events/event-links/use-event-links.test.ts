@@ -5,14 +5,28 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { jsonResponse } from "../../test-support/json-response.js";
 import { notifyEventsChanged } from "../notify-events-changed.js";
-import { EVENT_ID, FILE_LINK } from "./fixtures.js";
 import { useEventLinks } from "./use-event-links.js";
+
+const EVENT_ID = "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e";
+const FILE_ID = "3d6f1a2b-5c4e-4f7a-8b9c-0d1e2f3a4b5c";
+const DRIVE_ID = "8a9b0c1d-2e3f-4a5b-9c6d-7e8f9a0b1c2d";
+const LINK_ID = "e4f5a6b7-c8d9-4e0f-9a1b-3c4d5e6f7081";
+
+const FILE_LINK = {
+  id: LINK_ID,
+  sourceType: "calendar-event",
+  sourceId: EVENT_ID,
+  targetType: "file",
+  targetId: FILE_ID,
+  createdAt: "2026-11-20T10:00:00.000Z",
+  title: "Plan.pdf",
+  end: { type: "file", id: FILE_ID, title: "Plan.pdf", isFolder: false, driveId: DRIVE_ID },
+};
 
 const FAMILY_ID = "9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b";
 const OTHER_EVENT_ID = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 
-const linksResponse = (links: unknown[]) =>
-  jsonResponse({ status: 200, body: { links } });
+const linksResponse = (links: unknown[]) => jsonResponse({ status: 200, body: { links } });
 
 afterEach(() => {
   vi.unstubAllGlobals();
