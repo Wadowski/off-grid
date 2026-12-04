@@ -10,7 +10,7 @@ import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
 import { signInThroughUi, type WebAccount } from "../support/web-session.js";
 
-const { Given, When, Then } = createBdd(test);
+const { When, Then } = createBdd(test);
 
 const FEATURE = "calendar-event-links-ui";
 const EVENT_PREFIX = "/calendar/event/";
