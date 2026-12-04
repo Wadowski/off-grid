@@ -183,9 +183,9 @@ When(/^Anna opens the linked event "([^"]*)"$/, async ({ page }, title: string) 
 });
 
 Then(/^the event details of "([^"]*)" are shown$/, async ({ page }, title: string) => {
-  await expect.poll(() => new URL(page.url()).pathname.startsWith(EVENT_DETAILS_PATH_PREFIX)).toBe(
-    true,
-  );
+  await expect
+    .poll(() => new URL(page.url()).pathname.startsWith(EVENT_DETAILS_PATH_PREFIX))
+    .toBe(true);
   await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
 });
 
@@ -196,9 +196,9 @@ When("Anna closes the event details", async ({ page }) => {
   } else {
     await page.getByRole("button", { name: "Close", exact: true }).click();
   }
-  await expect.poll(() => new URL(page.url()).pathname.startsWith(EVENT_DETAILS_PATH_PREFIX)).toBe(
-    false,
-  );
+  await expect
+    .poll(() => new URL(page.url()).pathname.startsWith(EVENT_DETAILS_PATH_PREFIX))
+    .toBe(false);
 });
 
 Then("the Links tab shows no count", async ({ page }) => {
