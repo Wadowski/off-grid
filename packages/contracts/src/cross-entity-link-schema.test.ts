@@ -9,6 +9,8 @@ import { crossEntityLinkListSchema } from "./cross-entity-link-list-schema.js";
 import { crossEntityLinkParamsSchema } from "./cross-entity-link-params-schema.js";
 import { crossEntityLinkEndSchema } from "./cross-entity-link-end-schema.js";
 
+const driveId = randomUUID();
+
 const link = {
   id: randomUUID(),
   sourceType: "calendar-event",
@@ -104,6 +106,7 @@ describe("crossEntityLinkEndSchema", () => {
         id: link.targetId,
         title: "Invoice.pdf",
         isFolder: false,
+        driveId,
       }).type,
     ).toBe("file");
   });
@@ -115,6 +118,7 @@ describe("crossEntityLinkEndSchema", () => {
         id: link.targetId,
         title: "Receipts",
         isFolder: true,
+        driveId,
       }),
     ).toMatchObject({ isFolder: true });
   });
@@ -125,6 +129,18 @@ describe("crossEntityLinkEndSchema", () => {
         type: "file",
         id: link.targetId,
         title: "a/b.pdf",
+        isFolder: false,
+        driveId,
+      }),
+    ).toThrow();
+  });
+
+  it("refuses a file end without driveId", () => {
+    expect(() =>
+      crossEntityLinkEndSchema.parse({
+        type: "file",
+        id: link.targetId,
+        title: "Invoice.pdf",
         isFolder: false,
       }),
     ).toThrow();
@@ -172,7 +188,7 @@ describe("crossEntityLinkListSchema", () => {
       sourceType: "calendar-event",
       targetType: "file",
       title: "Invoice.pdf",
-      end: { type: "file", id: link.targetId, title: "Invoice.pdf", isFolder: false },
+      end: { type: "file", id: link.targetId, title: "Invoice.pdf", isFolder: false, driveId },
     };
     expect(crossEntityLinkListSchema.parse({ links: [fileLink] }).links[0]?.end).toMatchObject({
       type: "file",
@@ -194,7 +210,7 @@ describe("crossEntityLinkListSchema", () => {
     const badLink = {
       ...link,
       title: "bad/name",
-      end: { type: "file", id: link.targetId, title: "bad/name", isFolder: false },
+      end: { type: "file", id: link.targetId, title: "bad/name", isFolder: false, driveId },
     };
     expect(() => crossEntityLinkListSchema.parse({ links: [badLink] })).toThrow();
   });

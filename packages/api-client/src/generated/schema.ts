@@ -720,6 +720,7 @@ export interface components {
             id: string;
             title: string;
             isFolder: boolean;
+            driveId: string;
         };
         CrossEntityLinkList: {
             links: {
@@ -739,6 +740,7 @@ export interface components {
                     id: string;
                     title: string;
                     isFolder: boolean;
+                    driveId: string;
                 };
             }[];
         };

@@ -17,5 +17,6 @@ export const crossEntityLinkEndSchema = z.discriminatedUnion("type", [
     id: uuidSchema,
     title: fileNameSchema,
     isFolder: z.boolean(),
+    driveId: uuidSchema,
   }),
 ]);
