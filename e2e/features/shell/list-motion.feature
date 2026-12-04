@@ -13,7 +13,7 @@ Feature: Animated list items
   removed item was last. With reduced motion turned on, removed items are gone
   at once with no animation.
 
-  @wip
+
   Scenario: Trashing a file animates its row out and the list updates at once
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a file "Holiday plan.pdf" with the content "Summer plans" in her personal drive
@@ -41,7 +41,7 @@ Feature: Animated list items
     And Anna focuses "Budget.xlsx" and moves it to the trash
     Then the focus is on "Holiday plan.pdf"
 
-  @wip
+
   Scenario: A newly uploaded file animates in
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a file "Holiday plan.pdf" with the content "Summer plans" in her personal drive
@@ -50,43 +50,52 @@ Feature: Animated list items
     And Anna uploads the files "School photo.jpg" with the Upload button
     Then the "School photo.jpg" row animates in
 
-  @wip
+
   Scenario: Opening a folder does not animate its first view
     Given I am signed in as "Anna Kowalska", a regular member
-    And the family has a folder called "Photos" with two files in the shared drive
+    And Anna has the nested folders "Photos" and "Trips" in her personal drive
     When Anna opens the files page on a desktop screen
-    And Anna opens the "Photos" folder
+    And Anna opens the folder "Photos" from the table
     Then the file rows do not animate
 
-  @wip @a11y
+  @a11y
   Scenario: Removing a family member moves focus to the next member
-    Given I am signed in as "Anna Kowalska", a family administrator
-    And the family has members "Ben Kowalski" and "Clara Kowalska"
-    When Anna opens the family manager on a desktop screen
-    And Anna removes "Ben Kowalski" from the family
+    Given I am a user with a family named "The Smiths"
+    And another user with the display name "Ben Kowalski" joins "The Smiths" as a member
+    And another user with the display name "Clara Kowalska" joins "The Smiths" as a member
+    When I open the family manager for "The Smiths"
+    And I start managing the members
+    And the list is watched for rows that animate
+    And I remove "Ben Kowalski" from the family
     Then "Ben Kowalski" is no longer listed for assistive technology
     And the "Ben Kowalski" row animates out
     And the focus is on "Clara Kowalska"
 
   @wip
   Scenario: Removing a guest animates the guest row out
-    Given I am signed in as "Anna Kowalska", a regular member
-    And an event "Sunday lunch" exists with the guest "Ben Kowalski"
-    When Anna opens the event "Sunday lunch"
-    And Anna removes the guest "Ben Kowalski"
-    Then "Ben Kowalski" is no longer listed for assistive technology
-    And the "Ben Kowalski" row animates out
+    Given I am a user with a family named "The Smiths"
+    And Ben joins the family "The Smiths" as a guest
+    And I have a personal calendar named "Studio" with the color "teal"
+    And I have a timed event named "Studio review" on the calendar "Studio" with Ben as a guest
+    When I open the event "Studio review" from the agenda
+    And the list is watched for rows that animate
+    And I open the edit form of the event
+    And I remove Ben from the guests and save the event
+    Then "Ben" is no longer listed for assistive technology
+    And the "Ben" row animates out
 
-  @wip
+
   Scenario: Removing a reminder animates the reminder row out
-    Given I am signed in as "Anna Kowalska", a regular member
-    And an event "Sunday lunch" exists with a reminder "1 hour before"
-    When Anna opens the event "Sunday lunch"
-    And Anna removes the reminder "1 hour before"
-    Then the "1 hour before" reminder is no longer listed for assistive technology
-    And the "1 hour before" reminder row animates out
+    Given I am a user with a family named "The Smiths"
+    And I have a personal calendar named "Studio" with the color "teal"
+    And I have a timed event named "Studio review" on the calendar "Studio" with a reminder of 15 minutes
+    When I open the event "Studio review" for editing from the agenda
+    And the list is watched for rows that animate
+    And I remove the first reminder row
+    Then the reminder is no longer listed for assistive technology
+    And the reminder row animates out
 
-  @wip
+
   Scenario: Ending a device session animates the device row out
     Given I am signed in on a laptop and a phone
     When I open the devices in Settings

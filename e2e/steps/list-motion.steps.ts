@@ -8,18 +8,15 @@ import { rowNamed, tableRows } from "../support/files-table.js";
 
 const { Given, When, Then } = createBdd(test);
 
-const LIVE_ROW_SELECTOR = '[data-testid="file-table-row"]:not([aria-hidden="true"])';
+const LIVE_ROW_SELECTOR =
+  'li[data-state]:not([aria-hidden="true"]), tr[data-state]:not([aria-hidden="true"])';
 
 const liveRowsNamed = (page: Page, name: string) =>
   page.locator(LIVE_ROW_SELECTOR).filter({ hasText: name });
 
-const notImplemented = (step: string): never => {
-  throw new Error(`Step not implemented yet: ${step}`);
-};
-
 const focusedRowName = (page: Page): Promise<string> =>
   page.evaluate(
-    () => document.activeElement?.closest('[data-testid="file-table-row"]')?.textContent ?? "",
+    () => document.activeElement?.closest("[data-state]")?.textContent ?? "",
   );
 
 const moveToTrash = async (page: Page, name: string): Promise<void> => {
@@ -44,7 +41,10 @@ Given("the list is watched for rows that animate", async ({ page }) => {
     const record = (element: Element): void => {
       const state = element.getAttribute("data-state");
       if (state === "leaving" || state === "entering") {
-        changes.push({ state, text: element.textContent ?? "" });
+        changes.push({
+          state,
+          text: `${element.getAttribute("aria-label") ?? ""} ${element.textContent ?? ""}`,
+        });
       }
     };
     new MutationObserver((records) => {
@@ -81,6 +81,10 @@ Then(/^the "([^"]*)" row animates out$/, async ({ page }, name: string) => {
   await expect.poll(() => rowMotionRecorded(page, "leaving", name)).toBe(true);
 });
 
+Then("the reminder row animates out", async ({ page }) => {
+  await expect.poll(() => rowMotionRecorded(page, "leaving", "Reminder")).toBe(true);
+});
+
 Then(/^the "([^"]*)" row animates in$/, async ({ page }, name: string) => {
   await expect.poll(() => rowMotionRecorded(page, "entering", name)).toBe(true);
 });
@@ -97,53 +101,15 @@ Then("the file rows do not animate", async ({ page }) => {
   await expect(page.locator('[data-state="entering"]')).toHaveCount(0);
 });
 
-Given(/^the family has a folder called "[^"]*" with two files in the shared drive$/, () =>
-  notImplemented("the family has a folder … with two files in the shared drive"),
-);
+When("I remove the first reminder row", async ({ page }) => {
+  await page.getByTestId("reminder-remove-0").click();
+});
 
-When(/^Anna opens the "[^"]*" folder$/, () => notImplemented('Anna opens the "…" folder'));
-
-Given(/^I am signed in as "[^"]*", a family administrator$/, () =>
-  notImplemented("I am signed in as …, a family administrator"),
-);
-
-When("Anna opens the family manager on a desktop screen", () =>
-  notImplemented("Anna opens the family manager on a desktop screen"),
-);
-
-When(/^Anna removes "[^"]*" from the family$/, () =>
-  notImplemented('Anna removes "…" from the family'),
-);
-
-Given(/^the family has members "[^"]*" and "[^"]*"$/, () =>
-  notImplemented("the family has members … and …"),
-);
-
-Then(/^the focus is on "[^"]*" in the family list$/, () =>
-  notImplemented("the focus is on … in the family list"),
-);
-
-Given(/^an event "[^"]*" exists with the guest "[^"]*"$/, () =>
-  notImplemented("an event … exists with the guest …"),
-);
-
-Given(/^an event "[^"]*" exists with a reminder "[^"]*"$/, () =>
-  notImplemented("an event … exists with a reminder …"),
-);
-
-When(/^Anna opens the event "[^"]*"$/, () => notImplemented('Anna opens the event "…"'));
-
-When(/^Anna removes the guest "[^"]*"$/, () => notImplemented('Anna removes the guest "…"'));
-
-When(/^Anna removes the reminder "[^"]*"$/, () => notImplemented('Anna removes the reminder "…"'));
-
-Then(/^the "[^"]*" reminder is no longer listed for assistive technology$/, () =>
-  notImplemented("the … reminder is no longer listed for assistive technology"),
-);
-
-Then(/^the "[^"]*" reminder row animates out$/, () =>
-  notImplemented("the … reminder row animates out"),
-);
+Then("the reminder is no longer listed for assistive technology", async ({ page }) => {
+  await expect(page.locator('div[role="group"][data-state]:not([aria-hidden="true"])')).toHaveCount(
+    0,
+  );
+});
 
 const otherDeviceEndButtons = (page: Page) =>
   page.getByTestId("settings-device-list").getByRole("button", { name: "End session" });
