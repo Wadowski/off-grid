@@ -49,7 +49,8 @@ const PHOTOS: FileListItem = fileListItemSchema.parse({
 const TRIP = fileItem(TRIP_ID, "Trip.pdf");
 const NOTES = fileItem(NOTES_ID, "Notes.pdf");
 
-const listed = (items: readonly FileListItem[]) => items.map((item) => ({ ...item, exiting: false }));
+const listed = (items: readonly FileListItem[]) =>
+  items.map((item) => ({ ...item, exiting: false }));
 
 const LocationProbe = () => {
   const location = useLocation();

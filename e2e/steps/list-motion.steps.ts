@@ -15,9 +15,7 @@ const liveRowsNamed = (page: Page, name: string) =>
   page.locator(LIVE_ROW_SELECTOR).filter({ hasText: name });
 
 const focusedRowName = (page: Page): Promise<string> =>
-  page.evaluate(
-    () => document.activeElement?.closest("[data-state]")?.textContent ?? "",
-  );
+  page.evaluate(() => document.activeElement?.closest("[data-state]")?.textContent ?? "");
 
 const moveToTrash = async (page: Page, name: string): Promise<void> => {
   await rowNamed(page, name).getByTestId("file-actions-trigger").click();

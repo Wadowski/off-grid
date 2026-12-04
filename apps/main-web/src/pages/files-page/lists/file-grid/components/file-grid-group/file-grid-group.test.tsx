@@ -37,7 +37,8 @@ const ARCHIVE: FileListItem = fileListItemSchema.parse({
   itemCount: 0,
 });
 
-const listed = (items: readonly FileListItem[]) => items.map((item) => ({ ...item, exiting: false }));
+const listed = (items: readonly FileListItem[]) =>
+  items.map((item) => ({ ...item, exiting: false }));
 
 const renderGroup = (overrides: Partial<FileGridGroupProps> = {}) => {
   const props: FileGridGroupProps = {

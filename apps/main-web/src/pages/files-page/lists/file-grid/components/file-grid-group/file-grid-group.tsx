@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { FileCard, ListItem, useEnteringIds, type ExitingItem } from "@offgrid/ui";
+import { FileCard, ListItem, useEnteringIds } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { toFileRowValues } from "../../../../../../files/to-file-row-values.js";
-import type { FileListItem } from "../../../../../../files/types.js";
 import { FileActionsMenu } from "../../../../components/file-actions-menu/file-actions-menu.js";
 import { fileGridGroupItemStyle, fileGridGroupStyle } from "./styles.js";
 import type { FileGridGroupProps } from "./types.js";

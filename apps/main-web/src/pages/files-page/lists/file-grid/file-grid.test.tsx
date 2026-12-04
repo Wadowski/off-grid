@@ -71,7 +71,8 @@ const NOTES: FileListItem = fileListItemSchema.parse({
   currentVersionId: VERSION_ID,
 });
 
-const listed = (items: readonly FileListItem[]) => items.map((item) => ({ ...item, exiting: false }));
+const listed = (items: readonly FileListItem[]) =>
+  items.map((item) => ({ ...item, exiting: false }));
 
 const LocationProbe = () => {
   const location = useLocation();
