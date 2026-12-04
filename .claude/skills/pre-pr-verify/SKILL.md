@@ -11,33 +11,31 @@ The Definition of Done is in [CLAUDE.md](../../../CLAUDE.md). Run this from the 
 
 1. **Clean tree.** `git status --short` prints nothing and `git log --oneline origin/main..HEAD` lists only this branch's commits. Commit first if not: the next step fingerprints the tree.
 
-2. **`pnpm verify`.** One command runs lint, typecheck, format, tests, boundaries, agent config, telemetry, licence headers, DCO, `@wip` tags, `check:rules`, and `lint:features`, `check:contracts` and `build` when they apply. It runs in parallel and prints only failures. If the implement step already passed on this exact tree the result is cached and costs nothing.
-   Verify: it prints `verify: pass`. A failure names the check; fix and re-run. Only failed checks run again.
-
-3. **Changed scenarios.** `pnpm e2e:changed` runs the feature files this branch changed. The affected set across modules is CI's job (`e2e-smoke`); do not run `pnpm e2e` or `pnpm e2e:affected` here.
-   Verify: it exits 0, or says no feature file changed.
-
-4. **No `@wip` on finished work.** `pnpm check:wip-tags` (part of verify) fails on a changed feature with `@wip` that the PR body does not list. List each open `@wip` scenario in the PR body with the reason.
-
-5. **UI screens, when the diff touches `apps/main-web/` or `packages/ui/`.** `pnpm ui:screens` captures once (or reuses the implement step's capture). Upload happens at PR time, per [screenshots.md](../linear-issue/phases/screenshots.md).
-   Verify: `e2e/artifacts/screens/manifest.json` lists every changed screen.
-
-6. **Review, once, in parallel.** Get the inputs once:
+2. **Start the reviewers first, in the background.** They read only the committed diff, so they do not wait for the checks. Get the inputs once:
    - `BASE=origin/main` (run `git fetch origin main` first) and `git diff --stat $BASE...HEAD`
    - `pnpm rules:for --review-only` for the changed files
 
-   Then launch these in one message, passing the base, the changed-file list and (to `quality-reviewer`) the rules output:
+   Launch these in one message with `run_in_background`, passing the base, the changed-file list and (to `quality-reviewer`) the rules output:
    - `design-reviewer` always
    - `quality-reviewer` always
    - `gherkin-reviewer` when the diff has `.feature` files
-   - `ui-screenshot-reviewer` when step 5 applies
 
-   They only report.
+   They only report. Do not edit files while they run; fixes wait for step 6.
 
-7. **Fix in one pass.** Collect every Blocking finding and fix them together (the implement subagent with all findings as input, or directly for a trivial one). Fix each Advisory finding or keep a one-line reason for it. Then `pnpm verify` again. Re-review only the reviewers whose area the fixes touched, and only the changed files. Stop after two rounds and report what remains.
+3. **Checks, while the reviewers run.** Start `pnpm verify` as a background command in the same message. When it passes, run `pnpm e2e:changed`, then `pnpm ui:screens` when the diff touches `apps/main-web/` or `packages/ui/` (or reuse the implement step's capture; upload happens at PR time, per [screenshots.md](../linear-issue/phases/screenshots.md)). Run these after verify, not beside it, because tests and the e2e stack compete for memory.
+   - `pnpm verify` runs lint and format on the changed files, typecheck, tests, boundaries, agent config, telemetry, licence headers, DCO, `@wip` tags, `check:rules`, and `lint:features`, `check:contracts` and `build` when they apply. It prints only failures and `verify: pass`. If the implement step already passed on this exact tree the result is cached and costs nothing.
+   - `pnpm e2e:changed` exits 0, or says no feature file changed. Skip it when the implement-report shows it passed on this same HEAD with no commits since (it is not cached, so a rerun is pure cost). The affected set across modules is CI's job (`e2e-smoke`); do not run `pnpm e2e` or `pnpm e2e:affected` here.
+   - `pnpm check:wip-tags` (part of verify) fails on a changed feature with `@wip` that the PR body does not list. List each open `@wip` scenario in the PR body with the reason.
+   - Screens: `e2e/artifacts/screens/manifest.json` lists every changed screen.
+
+4. **UI reviewer.** When step 3 captured screens, launch `ui-screenshot-reviewer` (background) as soon as the manifest exists, without waiting for verify or the other reviewers.
+
+5. **Collect.** Wait for every background job. A failing check or a reviewer finding does not cancel the others; gather all of them.
+
+6. **Fix in one pass.** Collect every Blocking finding and fix them together (the implement subagent with all findings as input, or directly for a trivial one). Fix each Advisory finding or keep a one-line reason for it. Commit, then `pnpm verify` again (only failed checks re-run). Re-run a reviewer only if it reported a Blocking finding in its area, and only on the files the fixes touched; skip re-review when the fixes were Advisory only or mechanical (format, rename). Stop after two rounds and report what remains.
    Verify: no Blocking finding is left.
 
-8. **PR body.** Fill [.github/pull_request_template.md](../../../.github/pull_request_template.md): linked issue, summary, decisions, feature files, checklist, open `@wip` scenarios, how it was tested, risks and privacy impact, plus the Advisory findings kept with their reasons.
+7. **PR body.** Fill [.github/pull_request_template.md](../../../.github/pull_request_template.md): linked issue, summary, decisions, feature files, checklist, open `@wip` scenarios, how it was tested, risks and privacy impact, plus the Advisory findings kept with their reasons.
 
 ## Report (`review-summary`)
 
