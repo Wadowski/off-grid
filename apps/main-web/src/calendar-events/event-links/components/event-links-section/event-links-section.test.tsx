@@ -1,0 +1,106 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { EntityLinkItem } from "@offgrid/ui";
+import { EventLinksSection } from "./event-links-section.js";
+
+const FILE_ITEM: EntityLinkItem = {
+  id: "item-file",
+  entityType: "file",
+  isFolder: false,
+  title: "Plan.pdf",
+  onActivate: vi.fn(),
+};
+const FOLDER_ITEM: EntityLinkItem = {
+  id: "item-folder",
+  entityType: "file",
+  isFolder: true,
+  title: "Taxes",
+  onActivate: vi.fn(),
+};
+const EVENT_ITEM: EntityLinkItem = {
+  id: "item-event",
+  entityType: "calendar-event",
+  title: "Checkup",
+  onActivate: vi.fn(),
+};
+
+const renderSection = (
+  overrides: Partial<Parameters<typeof EventLinksSection>[0]> = {},
+) =>
+  render(
+    <EventLinksSection
+      status="ready"
+      items={[]}
+      variant="full"
+      retry={vi.fn()}
+      {...overrides}
+    />,
+  );
+
+describe("EventLinksSection", () => {
+  afterEach(() => cleanup());
+
+  it("shows the linked items heading", () => {
+    renderSection();
+
+    expect(screen.getByTestId("event-links-section")).toHaveAccessibleName("Linked items");
+  });
+
+  it("says that no linked items exist when the event has none", () => {
+    renderSection();
+
+    expect(screen.getByTestId("event-links-empty")).toHaveTextContent("No linked items yet");
+  });
+
+  it("shows a skeleton while the links are loading", async () => {
+    renderSection({ status: "loading" });
+
+    expect(await screen.findByTestId("event-links-skeleton")).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByTestId("event-links-empty")).not.toBeInTheDocument();
+  });
+
+  it("shows an alert with a retry that asks for the links again when they cannot be loaded", () => {
+    const retry = vi.fn();
+    renderSection({ status: "failed", retry });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Links could not be loaded");
+    fireEvent.click(screen.getByTestId("event-links-retry"));
+
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it("groups the files and the event of the event under their own headings", () => {
+    renderSection({ items: [FILE_ITEM, FOLDER_ITEM, EVENT_ITEM] });
+
+    const list = screen.getByTestId("entity-link-list");
+    expect(within(list).getByText("Files")).toBeInTheDocument();
+    expect(within(list).getByText("Event")).toBeInTheDocument();
+    expect(within(list).getByRole("button", { name: "Plan.pdf, File" })).toBeInTheDocument();
+    expect(within(list).getByRole("button", { name: "Taxes, Folder" })).toBeInTheDocument();
+    expect(within(list).getByRole("button", { name: "Checkup, Event" })).toBeInTheDocument();
+  });
+
+  it("does not show the empty text when there are links", () => {
+    renderSection({ items: [FILE_ITEM] });
+
+    expect(screen.queryByTestId("event-links-empty")).not.toBeInTheDocument();
+  });
+
+  it("activates a row when it is clicked", () => {
+    const onActivate = vi.fn();
+    renderSection({ items: [{ ...FILE_ITEM, onActivate }] });
+
+    fireEvent.click(screen.getByRole("button", { name: "Plan.pdf, File" }));
+
+    expect(onActivate).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders the compact variant on the phone page", () => {
+    renderSection({ items: [FILE_ITEM], variant: "compact" });
+
+    expect(screen.getByTestId("entity-link-list")).toBeInTheDocument();
+  });
+});
