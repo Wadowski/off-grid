@@ -72,7 +72,7 @@ The install script does not back up anything. The data lives in the named volume
 The complete commands for a manual backup, the database restore, the backups in `offgrid_offgrid-backups`, and the recovery after a failed update are in the [README, Backup and restore](../README.md#backup-and-restore) and [Recovery](../README.md#recovery). The short version:
 
 - Dump the database with `pg_dump --format=custom` from the `db` service, as the `postgres` user.
-- Copy `offgrid_offgrid-secrets` and `offgrid_offgrid-files` with a one-off `alpine` container, as shown in the README.
+- Copy `offgrid_offgrid-secrets` and `offgrid_offgrid-files` with a one-off `alpine` container, while the `server` and `web` services are stopped, as shown in the README.
 - Restore the dump with `pg_restore` from the `db` service, as `offgrid_migrator`, while the `server` and `web` services are stopped. The restore needs the ownership set by the `db-ownership` service, which runs on a fresh install.
 - Restore the files by replacing the contents of `offgrid_offgrid-files` from the copied `files` folder, with a one-off `alpine` container, while the `server` and `web` services are stopped. The commands are in the README.
 
