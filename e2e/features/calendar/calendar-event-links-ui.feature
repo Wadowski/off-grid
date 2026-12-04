@@ -9,7 +9,6 @@ Feature: Linked items in the event details
   file is listed only while the person can see it, and opening it leads to the
   file details.
 
-  @wip
   Scenario: I see a linked file in the linked items of an event on the desktop
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -19,7 +18,6 @@ Feature: Linked items in the event details
     When Anna opens the event "Dentist" in the details on a desktop
     Then Anna sees the linked items section listing the file "Plan.pdf"
 
-  @wip
   Scenario: The linked items section shows on the phone-width details page
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -29,7 +27,6 @@ Feature: Linked items in the event details
     When Anna opens the event "Dentist" in the details on a phone
     Then Anna sees the linked items section at phone width without horizontal scroll
 
-  @wip
   Scenario: An event without links says that no linked items exist yet
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -37,7 +34,6 @@ Feature: Linked items in the event details
     When Anna opens the event "Dentist" in the details on a desktop
     Then Anna sees "No linked items yet" in the linked items section
 
-  @wip
   Scenario: A linked file and a linked event are listed in two groups
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -47,9 +43,8 @@ Feature: Linked items in the event details
     And Anna has linked the file "Plan.pdf" to the event "Dentist"
     And Anna has linked the event "Checkup" to the event "Dentist"
     When Anna opens the event "Dentist" in the details on a desktop
-    Then Anna sees the linked items grouped as "Files" and "Event"
+    Then Anna sees the linked items grouped as "File" and "Event"
 
-  @wip
   Scenario: I open a linked file from the event and land on its file details
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -60,7 +55,6 @@ Feature: Linked items in the event details
     And Anna opens the linked item "Plan.pdf" in the linked items section
     Then Anna sees the file details of "Plan.pdf"
 
-  @wip
   Scenario: A trashed linked file disappears from the linked items of the event
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -71,7 +65,6 @@ Feature: Linked items in the event details
     When Anna opens the event "Dentist" in the details on a desktop
     Then Anna sees "No linked items yet" in the linked items section
 
-  @wip
   Scenario: A guest does not see a linked file from a personal drive and sees a linked file from a family drive
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
