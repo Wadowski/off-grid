@@ -330,4 +330,44 @@ describe("cross-entity link routes with file ends", { timeout: 60_000 }, () => {
 
     expect((await linkEnds(event(dentist), file(receipt), annaHome)).statusCode).toBe(404);
   });
+
+  it("returns the existing family link when the reverse pair is posted", async () => {
+    const first = await linkEnds(file(receipt), event(dentist), annaHome);
+    const reverse = await linkEnds(event(dentist), file(receipt), annaHome);
+
+    expect(reverse.statusCode).toBe(200);
+    expect(reverse.json().id).toBe(first.json().id);
+  });
+
+  it("lists a reverse-posted file pair once from each side", async () => {
+    await linkEnds(file(receipt), event(dentist), annaHome);
+    await linkEnds(event(dentist), file(receipt), annaHome);
+
+    const fileSide = await listOf("file", receipt, annaHome);
+    const eventSide = await listOf("calendar-event", dentist, annaHome);
+
+    expect(fileSide.json().links).toHaveLength(1);
+    expect(eventSide.json().links).toHaveLength(1);
+  });
+
+  it("answers 409 for a reverse pair the caller cannot see, in either direction", async () => {
+    const annaReview = randomUUID();
+    await db.admin.query(
+      `INSERT INTO relations.linkable_entity (entity_type, entity_id, family_id, user_id, title, source_version)
+       VALUES ('calendar-event', $1, NULL, $2, 'Anna review', 1)`,
+      [annaReview, anna],
+    );
+    await db.admin.query(
+      `INSERT INTO relations.linkable_entity_guest (entity_type, entity_id, user_id, host_user_id)
+       VALUES ('calendar-event', $1, $2, $3), ('calendar-event', $4, $2, $3)`,
+      [annaPrivate, ben, anna, annaReview],
+    );
+    await linkEnds(event(annaReview), event(annaPrivate), { userId: anna });
+
+    const forward = await linkEnds(event(annaPrivate), event(annaReview), benHome);
+    const backward = await linkEnds(event(annaReview), event(annaPrivate), benHome);
+
+    expect(forward.statusCode).toBe(409);
+    expect(backward.statusCode).toBe(409);
+  });
 });

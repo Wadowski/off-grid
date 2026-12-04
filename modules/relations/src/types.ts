@@ -83,6 +83,10 @@ export interface CrossEntityLinkRow {
   readonly createdAt: Date;
 }
 
+export interface ReverseLinkExistsRow {
+  readonly reverseExists: boolean;
+}
+
 export interface LinkableEntityVersion {
   readonly endpoint: LinkEndpoint;
   readonly sourceVersion: number;
