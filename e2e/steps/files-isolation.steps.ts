@@ -7,13 +7,12 @@ import {
   findFolderAcrossDrives,
   listDrivesAs,
   personalDriveIdAs,
-  waitForDrives,
 } from "../support/factories/files.js";
 import { eventually } from "../support/eventually.js";
+import { familyDriveIdOf } from "../support/family-drive-id-of.js";
 import { bearer } from "../support/family-sessions.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { webBaseUrl } from "../support/stack.js";
-import { worldFamilyNamed } from "../support/world-family-named.js";
 import { worldSessionOf } from "../support/world-session-of.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -22,14 +21,6 @@ const FILES_PAGE_TIMEOUT_MS = 10_000;
 const NOT_FOUND_SELECTOR = '[data-testid$="-not-found"]';
 
 const driveSidebarOf = (page: Page) => page.getByTestId("drive-switcher");
-
-const familyDriveIdOf = async (world: ScenarioWorld, familyName: string): Promise<string> => {
-  const family = worldFamilyNamed(world, familyName);
-  const drives = await waitForDrives(world.api, worldSessionOf(world, "Anna"), (listed) =>
-    listed.some((drive) => drive.familyId === family.id),
-  );
-  return drives.find((drive) => drive.familyId === family.id)?.id ?? "";
-};
 
 const rememberedFileIdOf = (world: ScenarioWorld, name: string): string => {
   const fileId = world.files?.fileIds?.[name];
@@ -116,6 +107,14 @@ Then("the page shows the not found view", async ({ page }) => {
   await expect(page.locator(NOT_FOUND_SELECTOR)).toBeVisible({ timeout: FILES_PAGE_TIMEOUT_MS });
 });
 
+Then("the page shows the item is no longer available", async ({ page }) => {
+  await expect(
+    page.getByText("This file or folder is no longer available.", { exact: true }),
+  ).toBeVisible({
+    timeout: FILES_PAGE_TIMEOUT_MS,
+  });
+});
+
 Then(/^the folder list does not show "([^"]*)"$/, async ({ page }, name: string) => {
   await eventually(
     async () => {
@@ -137,25 +136,3 @@ Given(
     expect(response.status(), `${personName} could not create ${familyName}`).toBe(201);
   },
 );
-
-Then(/^the trash does not list "([^"]*)"$/, async ({ page }, name: string) => {
-  await expect(page.getByRole("heading", { name: "Trash", exact: true })).toBeVisible({
-    timeout: FILES_PAGE_TIMEOUT_MS,
-  });
-  await expect(page.getByText(name, { exact: true })).toHaveCount(0);
-});
-
-Then(/^the drive sidebar eventually lists the drives (.+)$/, async ({ page }, listing: string) => {
-  const names = [...listing.matchAll(/"([^"]*)"/g)].map((match) => match[1] ?? "");
-  await eventually(
-    async () => {
-      await openFilesRoot(page);
-      const rows = driveSidebarOf(page).getByTestId("drive-switcher-row");
-      await expect(rows).toHaveCount(names.length, { timeout: 5_000 });
-      for (const [index, name] of names.entries()) {
-        await expect(rows.nth(index).getByTestId("drive-switcher-row-name")).toHaveText(name);
-      }
-    },
-    { timeout: 15_000, interval: 2_000 },
-  );
-});

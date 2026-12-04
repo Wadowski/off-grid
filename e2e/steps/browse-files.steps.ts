@@ -14,8 +14,8 @@ import {
   waitForDrives,
 } from "../support/factories/files.js";
 import type { FilesWorld } from "../support/factories/types.js";
+import { familyDriveIdOf } from "../support/family-drive-id-of.js";
 import { expect, test, type ScenarioWorld } from "../support/fixtures.js";
-import { worldFamilyNamed } from "../support/world-family-named.js";
 import { worldSessionOf } from "../support/world-session-of.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -42,14 +42,6 @@ const folderIdOf = async (world: ScenarioWorld, name: string): Promise<string> =
   }
   const drives = await listDrivesAs(world.api, worldSessionOf(world, "Anna"));
   return findFolderAcrossDrives(world.api, worldSessionOf(world, "Anna"), drives, name);
-};
-
-const familyDriveIdOf = async (world: ScenarioWorld, familyName: string): Promise<string> => {
-  const family = worldFamilyNamed(world, familyName);
-  const drives = await waitForDrives(world.api, worldSessionOf(world, "Anna"), (listed) =>
-    listed.some((drive) => drive.familyId === family.id),
-  );
-  return drives.find((drive) => drive.familyId === family.id)?.id ?? "";
 };
 
 const createFolderIn = async (

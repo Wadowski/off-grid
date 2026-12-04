@@ -50,11 +50,31 @@ const moveTreeRowNamed = (page: Page, name: string): Locator =>
     .locator('li[role="treeitem"] > div')
     .filter({ has: page.getByText(name, { exact: true }) });
 
-When("I open the Files page on a phone", async ({ page }) => {
+const openFilesPageOnPhone = async (page: Page): Promise<void> => {
   await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });
   await page.goto(`${webBaseUrl()}/files`);
   await expect(page.getByTestId("files-page")).toBeVisible({ timeout: DIALOG_TIMEOUT_MS });
+};
+
+const openFilesPageOnDesktop = async (page: Page): Promise<void> => {
+  await page.goto(`${webBaseUrl()}/files`);
+  await expect(page.getByTestId("files-page")).toBeVisible({ timeout: DIALOG_TIMEOUT_MS });
+};
+
+When("I open the Files page on a phone", async ({ page }) => {
+  await openFilesPageOnPhone(page);
 });
+
+When(
+  /^I open the Files page on the (desktop|phone) viewport$/,
+  async ({ page }, viewport: string) => {
+    if (viewport === "phone") {
+      await openFilesPageOnPhone(page);
+      return;
+    }
+    await openFilesPageOnDesktop(page);
+  },
+);
 
 When(/^I upload the file "([^"]*)" with the Upload button$/, async ({ page }, name: string) => {
   await page.getByTestId("files-upload-input").setInputFiles({
