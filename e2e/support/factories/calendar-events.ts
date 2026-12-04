@@ -4,6 +4,7 @@
 import { expect, type APIRequestContext, type APIResponse } from "@playwright/test";
 import { accountSessionOf, bearer } from "../family-sessions.js";
 import type { ScenarioWorld } from "../fixtures.js";
+import { worldFamilyNamed } from "../world-family-named.js";
 import type { Session } from "./instance-admin.js";
 import type { ListedCalendar } from "./types.js";
 
@@ -23,7 +24,6 @@ export type EventRecord = {
 export type CalendarEventsWorld = {
   people: Record<string, Session>;
   actor?: string;
-  families: Record<string, { id: string }>;
   members: Record<string, string[]>;
   calendars: CalendarRecord[];
   events: EventRecord[];
@@ -45,7 +45,7 @@ export const CALENDAR_COLOR = "blue";
 const PRONOUNS = ["she", "he"];
 
 export const eventsState = (world: ScenarioWorld): CalendarEventsWorld => {
-  world.calendarEvents ??= { people: {}, families: {}, members: {}, calendars: [], events: [] };
+  world.calendarEvents ??= { people: {}, members: {}, calendars: [], events: [] };
   return world.calendarEvents;
 };
 
@@ -63,11 +63,8 @@ export const sessionOf = async (world: ScenarioWorld, who: string): Promise<Sess
   return session;
 };
 
-export const familyIdNamed = (world: ScenarioWorld, family: string): string => {
-  const familyId = eventsState(world).families[family]?.id;
-  expect(familyId, `the family "${family}" is not set up`).toBeDefined();
-  return familyId ?? "";
-};
+export const familyIdNamed = (world: ScenarioWorld, family: string): string =>
+  worldFamilyNamed(world, family).id;
 
 const CALENDARS = "/api/calendars";
 const EVENTS = "/api/events";

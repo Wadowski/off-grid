@@ -30,5 +30,4 @@ export type RecordedLink = {
 export type LinkScenario = {
   readonly links: RecordedLink[];
   readonly familyOfEntity: Map<string, string>;
-  readonly fileIds: Map<string, string>;
 };

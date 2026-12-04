@@ -29,7 +29,7 @@ const scenarios = new WeakMap<ScenarioWorld, LinkScenario>();
 export const linkScenario = (world: ScenarioWorld): LinkScenario => {
   let found = scenarios.get(world);
   if (found === undefined) {
-    found = { links: [], familyOfEntity: new Map(), fileIds: new Map() };
+    found = { links: [], familyOfEntity: new Map() };
     scenarios.set(world, found);
   }
   return found;
@@ -49,8 +49,9 @@ export const recordFile = (
   fileId: string,
   familyName: string | undefined,
 ): void => {
+  const files = world.files ?? { drives: {}, personalDriveIds: {}, familyDriveIds: {} };
+  world.files = { ...files, fileIds: { ...files.fileIds, [name]: fileId } };
   const scenario = linkScenario(world);
-  scenario.fileIds.set(name, fileId);
   if (familyName !== undefined) {
     scenario.familyOfEntity.set(fileId, familyName);
   }
@@ -69,11 +70,12 @@ export const endpointNamed = async (
   if (eventId !== undefined) {
     return { entityType: "calendar-event", entityId: eventId };
   }
-  const recordedFileId = linkScenario(world).fileIds.get(title);
+  const recordedFileId = world.files?.fileIds?.[title];
   if (recordedFileId !== undefined) {
     return { entityType: "file", entityId: recordedFileId };
   }
   const item = await findItemAcrossDrives(world.api, await sessionOf(world, "Anna"), title);
+  recordFile(world, title, item.id, undefined);
   return { entityType: "file", entityId: item.id };
 };
 

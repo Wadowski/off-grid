@@ -4,7 +4,7 @@
 import { createBdd } from "playwright-bdd";
 import { eventually } from "../support/eventually.js";
 import { sessionOf, familyIdNamed } from "../support/factories/calendar-events.js";
-import { listDrivesAs, postAs, uploadFileAs } from "../support/factories/files.js";
+import { postAs, uploadFileAs, waitForDrives } from "../support/factories/files.js";
 import { expect, test, type ScenarioWorld } from "../support/fixtures.js";
 import {
   attemptLink,
@@ -25,7 +25,9 @@ const FILE_CONTENT = "Contents of a linked file";
 const familyDriveIdOf = async (world: ScenarioWorld, family: string): Promise<string> => {
   const session = await sessionOf(world, "Anna");
   const familyId = familyIdNamed(world, family);
-  const drives = await listDrivesAs(world.api, session);
+  const drives = await waitForDrives(world.api, session, (listed) =>
+    listed.some((candidate) => candidate.familyId === familyId),
+  );
   const drive = drives.find((candidate) => candidate.familyId === familyId);
   if (drive === undefined) {
     throw new Error(`Anna has no drive for the family "${family}".`);
@@ -176,7 +178,15 @@ When(
 );
 
 When(/^Ben opens the event "([^"]*)"$/, async ({ world }, eventTitle: string) => {
-  await recordResponse(world, await listLinks(world, "Ben", eventTitle));
+  const response = await eventually(
+    async () => {
+      const listed = await listLinks(world, "Ben", eventTitle);
+      expect(listed.status(), `${eventTitle} is not visible to Ben yet`).toBe(200);
+      return listed;
+    },
+    { timeout: MEMBER_READY_TIMEOUT_MS, interval: MEMBER_READY_INTERVAL_MS },
+  );
+  await recordResponse(world, response);
 });
 
 Then(
