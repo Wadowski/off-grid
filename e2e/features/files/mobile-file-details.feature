@@ -107,6 +107,40 @@ Feature: File details on a phone
     And Anna opens the Activity tab
     Then the Activity list reads "Ben saved version 2" then "Ben added the file"
 
+  @wip
+  @screen:files-mobile-file-links
+  Scenario: The Links tab lists the calendar events linked to the file
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a file "Plan.pdf" in the family drive of "Kowalski"
+    And Anna has an event "Dentist" in a family calendar of "Kowalski"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna opens the details of "Plan.pdf" in the family drive of "Kowalski" on a phone
+    And Anna opens the Links tab
+    Then the Links tab lists the event "Dentist"
+    And the Links tab shows the count 1
+
+  Scenario: The Links tab shows that there are no linked items yet on a phone
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal-drive file "Insurance policy.txt"
+    When Anna opens the details of "Insurance policy.txt" on a phone
+    And Anna opens the Links tab
+    Then the Links tab shows the empty message "No linked items yet"
+    And the Links tab shows no count
+
+  @wip
+  Scenario: Closing a linked event on a phone returns to the file details
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a file "Plan.pdf" in the family drive of "Kowalski"
+    And Anna has an event "Dentist" in a family calendar of "Kowalski"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna opens the details of "Plan.pdf" in the family drive of "Kowalski" on a phone
+    And Anna opens the Links tab
+    And Anna opens the linked event "Dentist"
+    And Anna closes the event details
+    Then Anna sees the details of "Plan.pdf" with type, size, location, modified, created and version
+
   Scenario: The details screen shows no sections for links, tags, notes, encryption or sharing
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Insurance policy.txt"
