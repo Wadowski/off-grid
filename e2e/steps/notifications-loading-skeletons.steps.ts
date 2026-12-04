@@ -54,7 +54,12 @@ Given("the notifications inbox loads slowly", async ({ page }) => {
 });
 
 Given("the notifications inbox fails to load once and then loads slowly", async ({ page }) => {
-  await slowResponse(page, { key: INBOX_KEY, pattern: INBOX_ROUTE, failFirst: true, fromPath: NOTIFICATIONS_PATH });
+  await slowResponse(page, {
+    key: INBOX_KEY,
+    pattern: INBOX_ROUTE,
+    failFirst: true,
+    fromPath: NOTIFICATIONS_PATH,
+  });
 });
 
 When(

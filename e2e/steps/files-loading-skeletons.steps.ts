@@ -42,7 +42,11 @@ const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise
 };
 
 Given("the folder contents load slowly", async ({ page }) => {
-  await slowResponse(page, { key: "folder-contents", pattern: FOLDER_CONTENTS_ROUTE, method: "GET" });
+  await slowResponse(page, {
+    key: "folder-contents",
+    pattern: FOLDER_CONTENTS_ROUTE,
+    method: "GET",
+  });
 });
 
 Given("the folder details load slowly", async ({ page }) => {
@@ -58,7 +62,11 @@ Given("the trash loads slowly", async ({ page }) => {
 });
 
 Given("the file content loads slowly", async ({ page }) => {
-  await slowResponse(page, { key: "content-ticket", pattern: CONTENT_TICKET_ROUTE, method: "POST" });
+  await slowResponse(page, {
+    key: "content-ticket",
+    pattern: CONTENT_TICKET_ROUTE,
+    method: "POST",
+  });
 });
 
 Given("the file versions load slowly", async ({ page }) => {
