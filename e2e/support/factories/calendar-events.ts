@@ -7,6 +7,7 @@ import type { ScenarioWorld } from "../fixtures.js";
 import { worldFamilyNamed } from "../world-family-named.js";
 import type { Session } from "./instance-admin.js";
 import type { ListedCalendar } from "./types.js";
+import type { WebAccount } from "../web-session.js";
 
 export type CalendarRecord = {
   name: string;
@@ -23,6 +24,7 @@ export type EventRecord = {
 
 export type CalendarEventsWorld = {
   people: Record<string, Session>;
+  accounts?: Record<string, WebAccount>;
   actor?: string;
   members: Record<string, string[]>;
   calendars: CalendarRecord[];
@@ -54,10 +56,13 @@ export const sessionOf = async (world: ScenarioWorld, who: string): Promise<Sess
   const name = PRONOUNS.includes(who) ? (scenario.actor ?? "Anna") : who;
   let session = scenario.people[name];
   if (session === undefined) {
-    session =
-      name === "Anna" && world.people?.anna !== undefined
-        ? world.people.anna.session
-        : (await accountSessionOf(world.api, name)).session;
+    if (name === "Anna" && world.people?.anna !== undefined) {
+      session = world.people.anna.session;
+    } else {
+      const created = await accountSessionOf(world.api, name);
+      session = created.session;
+      scenario.accounts = { ...scenario.accounts, [name]: created.account };
+    }
     scenario.people[name] = session;
   }
   return session;
