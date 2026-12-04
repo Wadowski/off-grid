@@ -3,8 +3,7 @@
 
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { holdGetUntilReleased } from "../support/hold-get-until-released.js";
-import { registryOf } from "../support/held-get-registry.js";
+import { slowResponse } from "../support/slow-response.js";
 import { releaseHeld } from "../support/release-held-get.js";
 import { test } from "../support/fixtures.js";
 import { captureScreen } from "../support/screenshots.js";
@@ -31,52 +30,32 @@ const SKELETON_SELECTOR = '[data-testid*="skeleton"]';
 
 const headingTops = new WeakMap<Page, number>();
 
-const failFirstThenHold = async (page: Page, key: string, pattern: RegExp): Promise<void> => {
-  const released = new Promise<void>((resolve) => {
-    registryOf(page).set(key, resolve);
-  });
-  let failed = false;
-  await page.route(pattern, async (route) => {
-    if (route.request().method() !== "GET") {
-      await route.continue();
-      return;
-    }
-    if (!failed) {
-      failed = true;
-      await route.abort();
-      return;
-    }
-    await released;
-    await route.continue();
-  });
-};
-
 const deviceHeading = (page: Page) => page.getByRole("heading", { name: DEVICES_HEADING });
 
 Given("the devices load slowly", async ({ page }) => {
-  await holdGetUntilReleased(page, DEVICES_KEY, SESSIONS_ROUTE);
+  await slowResponse(page, { key: DEVICES_KEY, pattern: SESSIONS_ROUTE });
 });
 
 Given("the version loads slowly", async ({ page }) => {
-  await holdGetUntilReleased(page, VERSION_KEY, VERSION_ROUTE);
+  await slowResponse(page, { key: VERSION_KEY, pattern: VERSION_ROUTE });
 });
 
 Given("the admin page loads slowly", async ({ page }) => {
-  await holdGetUntilReleased(page, ADMIN_USERS_KEY, ADMIN_USERS_ROUTE);
-  await holdGetUntilReleased(page, ADMIN_SETTINGS_KEY, ADMIN_SETTINGS_ROUTE);
+  await slowResponse(page, { key: ADMIN_USERS_KEY, pattern: ADMIN_USERS_ROUTE });
+  await slowResponse(page, { key: ADMIN_SETTINGS_KEY, pattern: ADMIN_SETTINGS_ROUTE });
 });
 
 Given("the update status loads slowly", async ({ page }) => {
-  await holdGetUntilReleased(page, UPDATE_KEY, UPDATE_ROUTE);
+  await slowResponse(page, { key: UPDATE_KEY, pattern: UPDATE_ROUTE });
 });
 
 Given("the mail settings load slowly", async ({ page }) => {
-  await holdGetUntilReleased(page, MAIL_KEY, MAIL_ROUTE);
+  await slowResponse(page, { key: MAIL_KEY, pattern: MAIL_ROUTE });
 });
 
 Given("the admin page fails to load once and then loads slowly", async ({ page }) => {
-  await failFirstThenHold(page, ADMIN_USERS_KEY, ADMIN_USERS_ROUTE);
-  await holdGetUntilReleased(page, ADMIN_SETTINGS_KEY, ADMIN_SETTINGS_ROUTE);
+  await slowResponse(page, { key: ADMIN_USERS_KEY, pattern: ADMIN_USERS_ROUTE, failFirst: true });
+  await slowResponse(page, { key: ADMIN_SETTINGS_KEY, pattern: ADMIN_SETTINGS_ROUTE });
 });
 
 When("I open the devices page", async ({ page }) => {

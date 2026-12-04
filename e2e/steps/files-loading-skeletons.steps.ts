@@ -8,6 +8,8 @@ import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { webBaseUrl } from "../support/stack.js";
 import { captureScreen, screenOptionsFor } from "../support/screenshots.js";
+import { slowResponse } from "../support/slow-response.js";
+import { releaseEveryHeld } from "../support/release-held-get.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -25,43 +27,6 @@ const FAMILY_MEMBERS_ROUTE = /\/api\/families\/[^/]+\/members(\?.*)?$/;
 const PHONE_VIEWPORT = { width: 375, height: 812 };
 const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
 
-const releasesOf = new WeakMap<Page, Map<string, () => void>>();
-
-const registryOf = (page: Page): Map<string, () => void> => {
-  const existing = releasesOf.get(page);
-  if (existing !== undefined) {
-    return existing;
-  }
-  const created = new Map<string, () => void>();
-  releasesOf.set(page, created);
-  return created;
-};
-
-const holdUntilReleased = async (
-  page: Page,
-  key: string,
-  pattern: RegExp,
-  method: string,
-): Promise<void> => {
-  const released = new Promise<void>((resolve) => {
-    registryOf(page).set(key, resolve);
-  });
-  await page.route(pattern, async (route) => {
-    if (route.request().method() !== method) {
-      await route.continue();
-      return;
-    }
-    await released;
-    await route.continue();
-  });
-};
-
-const releaseEveryHold = (page: Page): void => {
-  for (const release of registryOf(page).values()) {
-    release();
-  }
-};
-
 const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise<void> => {
   const screenTag = tags.find((tag) => tag.startsWith(SCREEN_TAG));
   if (screenTag === undefined) {
@@ -77,35 +42,35 @@ const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise
 };
 
 Given("the folder contents load slowly", async ({ page }) => {
-  await holdUntilReleased(page, "folder-contents", FOLDER_CONTENTS_ROUTE, "GET");
+  await slowResponse(page, { key: "folder-contents", pattern: FOLDER_CONTENTS_ROUTE, method: "GET" });
 });
 
 Given("the folder details load slowly", async ({ page }) => {
-  await holdUntilReleased(page, "folder-details", FOLDER_DETAILS_ROUTE, "GET");
+  await slowResponse(page, { key: "folder-details", pattern: FOLDER_DETAILS_ROUTE, method: "GET" });
 });
 
 Given("the drive list loads slowly", async ({ page }) => {
-  await holdUntilReleased(page, "drive-list", DRIVE_LIST_ROUTE, "GET");
+  await slowResponse(page, { key: "drive-list", pattern: DRIVE_LIST_ROUTE, method: "GET" });
 });
 
 Given("the trash loads slowly", async ({ page }) => {
-  await holdUntilReleased(page, "trash", TRASH_ROUTE, "GET");
+  await slowResponse(page, { key: "trash", pattern: TRASH_ROUTE, method: "GET" });
 });
 
 Given("the file content loads slowly", async ({ page }) => {
-  await holdUntilReleased(page, "content-ticket", CONTENT_TICKET_ROUTE, "POST");
+  await slowResponse(page, { key: "content-ticket", pattern: CONTENT_TICKET_ROUTE, method: "POST" });
 });
 
 Given("the file versions load slowly", async ({ page }) => {
-  await holdUntilReleased(page, "file-versions", FILE_VERSIONS_ROUTE, "GET");
+  await slowResponse(page, { key: "file-versions", pattern: FILE_VERSIONS_ROUTE, method: "GET" });
 });
 
 Given("the family members load slowly", async ({ page }) => {
-  await holdUntilReleased(page, "family-members", FAMILY_MEMBERS_ROUTE, "GET");
+  await slowResponse(page, { key: "family-members", pattern: FAMILY_MEMBERS_ROUTE, method: "GET" });
 });
 
 When("the Files requests finish loading", async ({ page }) => {
-  releaseEveryHold(page);
+  releaseEveryHeld(page);
 });
 
 Then("the Files screen shows a folder loading skeleton", async ({ page, $tags }) => {

@@ -5,6 +5,8 @@ import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test } from "../support/fixtures.js";
 import { captureScreen, screenOptionsFor } from "../support/screenshots.js";
+import { slowResponse } from "../support/slow-response.js";
+import { releaseHeld } from "../support/release-held-get.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -12,10 +14,10 @@ const FEATURE = "Empty, loading and failed states of a folder";
 const SCREEN_TAG = "@screen:";
 
 const FOLDER_LIST_ROUTE = /\/api\/(drives\/[^/]+|files\/[^/]+)\/children(\?.*)?$/;
+const FOLDER_LIST_KEY = "folder-list";
 const FOLDER_DETAILS_ROUTE = /\/api\/files\/[^/?]+$/;
 
 const failureSwitches = new WeakMap<Page, Map<string, { failing: boolean }>>();
-const heldListRequests = new WeakMap<Page, () => void>();
 
 const failRequestsWhileOn = async (page: Page, pattern: RegExp, kind: string): Promise<void> => {
   const switches = failureSwitches.get(page) ?? new Map<string, { failing: boolean }>();
@@ -23,20 +25,6 @@ const failRequestsWhileOn = async (page: Page, pattern: RegExp, kind: string): P
   const switchForKind = { failing: true };
   switches.set(kind, switchForKind);
   await page.route(pattern, (route) => (switchForKind.failing ? route.abort() : route.continue()));
-};
-
-const holdFolderListUntilReleased = async (page: Page): Promise<void> => {
-  const released = new Promise<void>((resolve) => {
-    heldListRequests.set(page, resolve);
-  });
-  await page.route(FOLDER_LIST_ROUTE, async (route) => {
-    await released;
-    await route.continue();
-  });
-};
-
-const releaseHeldFolderList = (page: Page): void => {
-  heldListRequests.get(page)?.();
 };
 
 const retryButtonOf = (page: Page) => page.getByTestId("files-retry");
@@ -56,7 +44,7 @@ const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise
 };
 
 Given("the folder list of Anna loads slowly", async ({ page }) => {
-  await holdFolderListUntilReleased(page);
+  await slowResponse(page, { key: FOLDER_LIST_KEY, pattern: FOLDER_LIST_ROUTE });
 });
 
 Given("the next folder list of Anna fails to load", async ({ page }) => {
@@ -84,7 +72,7 @@ Then("a loading placeholder is shown for the folder", async ({ page, $tags }) =>
 });
 
 Then(/^the folder lists "([^"]*)" once it has loaded$/, async ({ page }, name: string) => {
-  releaseHeldFolderList(page);
+  releaseHeld(page, FOLDER_LIST_KEY);
   await expect(page.getByTestId("files-folder-contents").getByText(name)).toBeVisible();
 });
 
