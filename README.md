@@ -106,7 +106,7 @@ What the updater does, in order: it checks that the new version is allowed, back
 
 Update backups are made automatically before each update and stored in the `offgrid_offgrid-backups` volume. Each backup is a folder named `offgrid-<version>-<UTC time>` with `database.dump` and a `secrets/` folder. The updater creates the folders with mode `0700`, and the files in them are private to the updater.
 
-Two things hold your data and must be backed up: the database and the secrets. Uploaded files are added when the files module ships, and then they must be backed up too. Keep the backups off the host as well, because they hold secrets in plain text.
+Three things hold your data and must be backed up: the database, the uploaded files and the secrets. The uploaded files are in the `offgrid_offgrid-files` volume, which the update backups do not copy, so back them up with the commands below. Keep the backups off the host as well, because they hold secrets in plain text.
 
 Manual backup. The commands run in the install folder, where `docker-compose.production.yml` and `.env` are. The backup folder is named after the UTC time it was taken:
 
@@ -137,6 +137,20 @@ docker compose -f docker-compose.production.yml start server web
 ```
 
 The restore runs as the migrator role, not as a superuser, so the restored tables keep their owner. It runs in one transaction: if it fails, the database stays as it was. The password is read inside the container and never printed. Check that the server is healthy with `docker compose -f docker-compose.production.yml ps`.
+
+Restore the files. This replaces every file in the `offgrid_offgrid-files` volume with the copy in the backup folder, so files added after that backup are lost. Restore the files from the same folder as the database, so that the file names in the database match the bytes on disk. The server must be stopped, as for the database:
+
+```bash
+cd /opt/offgrid
+BACKUP_DIR="$HOME/offgrid-backup/<folder>"
+
+docker compose -f docker-compose.production.yml stop server web
+docker run --rm -v offgrid_offgrid-files:/dst alpine sh -c 'find /dst -mindepth 1 -delete'
+docker run --rm -v offgrid_offgrid-files:/dst -v "$BACKUP_DIR/files":/src:ro,Z alpine sh -c 'cp -R /src/. /dst/ && chown -R 1000:1000 /dst && chmod 0700 /dst'
+docker compose -f docker-compose.production.yml start server web
+```
+
+Check that the server is healthy with `docker compose -f docker-compose.production.yml ps`, and that a file opens in the app.
 
 To restore a backup from the `offgrid_offgrid-backups` volume, first copy its folder to the host, then use the commands above with that folder:
 
@@ -242,7 +256,7 @@ The open addresses are the same as in production: `http://localhost:8080` for th
 Data and secrets in this mode:
 
 - `data/secrets/` (in the repository root, git-ignored): the database passwords and the instance id. Files are created once and never regenerated. Keep this folder safe: losing it means losing access to the database. The files are readable by any user on this machine, so keep the host account itself locked down.
-- `data/files/` (once the files module ships, in the repository root, git-ignored): the bytes of files you upload. The names you give files are in the database, not here.
+- `data/files/` (in the repository root, git-ignored): the bytes of files you upload. The names you give files are in the database, not here.
 - The `offgrid-db` Docker volume: the PostgreSQL data.
 
 If you ran an earlier stack that used Caddy, its `caddy-data` and `caddy-config` volumes are no longer used. Remove them with `docker volume rm` once the new stack runs.
@@ -256,7 +270,7 @@ docker compose -f infra/compose/docker-compose.yml exec -T db pg_dump -U postgre
 cp -a data <backup-dir>/data
 ```
 
-Store both outputs somewhere safe. The dump holds your data and the copy holds your secrets. Once the files module ships, `data/files` holds uploaded file bytes and the `cp -a data` line copies it too. Take the dump and the copy while the server is stopped, so that the file names in the dump match the bytes in the copy. Stop only the server, keep the database running for `pg_dump`, and start the server again afterwards:
+Store both outputs somewhere safe. The dump holds your data and the copy holds your secrets. `data/files` holds uploaded file bytes, and the `cp -a data` line copies it too. Take the dump and the copy while the server is stopped, so that the file names in the dump match the bytes in the copy. Stop only the server, keep the database running for `pg_dump`, and start the server again afterwards:
 
 ```bash
 docker compose -f infra/compose/docker-compose.yml stop server

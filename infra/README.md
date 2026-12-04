@@ -74,5 +74,6 @@ The complete commands for a manual backup, the database restore, the backups in 
 - Dump the database with `pg_dump --format=custom` from the `db` service, as the `postgres` user.
 - Copy `offgrid_offgrid-secrets` and `offgrid_offgrid-files` with a one-off `alpine` container, as shown in the README.
 - Restore the dump with `pg_restore` from the `db` service, as `offgrid_migrator`, while the `server` and `web` services are stopped. The restore needs the ownership set by the `db-ownership` service, which runs on a fresh install.
+- Restore the files by replacing the contents of `offgrid_offgrid-files` from the copied `files` folder, with a one-off `alpine` container, while the `server` and `web` services are stopped. The commands are in the README.
 
 `docker compose down` without `-v` stops the stack and keeps the volumes. `down -v` deletes them, including the data.
