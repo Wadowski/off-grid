@@ -3,7 +3,6 @@
 
 import { EntityLinkList } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import { toEntityLinkItems } from "../../../../files/to-entity-link-items.js";
 import { FileLinksEmpty } from "../file-links-empty/file-links-empty.js";
 import { FileLinksFailed } from "./components/file-links-failed/file-links-failed.js";
@@ -13,11 +12,10 @@ import type { FileLinksProps } from "./types.js";
 
 export const FileLinks = ({ links, variant, onOpenEvent }: FileLinksProps) => {
   const { t } = useTranslation();
-  const shownStatus = useMinimumSkeletonTime(links.status);
-  if (shownStatus === "loading") {
+  if (links.status === "loading") {
     return <FileLinksSkeleton />;
   }
-  if (shownStatus === "failed") {
+  if (links.status === "failed") {
     return <FileLinksFailed onRetry={links.refresh} />;
   }
   const items = toEntityLinkItems(links.links, onOpenEvent);
