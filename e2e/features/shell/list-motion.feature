@@ -47,7 +47,7 @@ Feature: Animated list items
     And Anna has a file "Holiday plan.pdf" with the content "Summer plans" in her personal drive
     When Anna opens the files page on a desktop screen
     And the list is watched for rows that animate
-    And Anna uploads the file "School photo.jpg" to her personal drive
+    And Anna uploads the files "School photo.jpg" with the Upload button
     Then the "School photo.jpg" row animates in
 
   @wip
@@ -97,8 +97,11 @@ Feature: Animated list items
 
   Scenario: A list cross-fades from its loading skeleton to its content
     Given I am signed in on a laptop and a phone
+    And the devices load slowly
+    When I open the devices page
+    Then the devices page shows the device skeleton
     And the list is watched for rows that animate
-    When I open the devices in Settings
+    When the devices finish loading
     Then the loading skeleton fades out while the device list fades in
 
   @a11y

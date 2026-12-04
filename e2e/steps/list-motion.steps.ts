@@ -148,13 +148,16 @@ Then(/^the "[^"]*" reminder row animates out$/, () =>
 const otherDeviceEndButtons = (page: Page) =>
   page.getByTestId("settings-device-list").getByRole("button", { name: "End session" });
 
+let otherDevicesBeforeEnd = 0;
+
 When("I end the session of the other device", async ({ page }) => {
   await expect(otherDeviceEndButtons(page).first()).toBeVisible();
+  otherDevicesBeforeEnd = await otherDeviceEndButtons(page).count();
   await otherDeviceEndButtons(page).first().click();
 });
 
 Then("the other device is no longer listed for assistive technology", async ({ page }) => {
-  await expect(otherDeviceEndButtons(page)).toHaveCount(0);
+  await expect(otherDeviceEndButtons(page)).toHaveCount(otherDevicesBeforeEnd - 1);
 });
 
 Then("the other device row animates out", async ({ page }) => {
