@@ -13,6 +13,7 @@ export const AsyncResourceView = <T,>({
   empty,
   errorTextId,
   onRetry,
+  fill,
   children,
 }: AsyncResourceViewProps<T>) => {
   const isLoading = resource.status === "loading";
@@ -31,7 +32,7 @@ export const AsyncResourceView = <T,>({
   };
 
   return (
-    <CrossFade isLoading={isLoading} skeleton={skeleton}>
+    <CrossFade isLoading={isLoading} skeleton={skeleton} fill={fill}>
       {isLoading ? null : renderSettled()}
     </CrossFade>
   );

@@ -95,4 +95,25 @@ describe("CrossFade", () => {
       expect(screen.getByText("Loading devices")).toBeDefined();
     });
   });
+  it("lets the content fill the height its parent gives it when fill is set", () => {
+    const { container } = render(
+      <CrossFade isLoading={false} skeleton={<span>Loading devices</span>} fill>
+        <span>Phone</span>
+      </CrossFade>,
+    );
+
+    const wrapper = container.querySelector<HTMLElement>(".og-cross-fade");
+    const content = screen.getByText("Phone").parentElement;
+
+    expect(wrapper?.style.flex).toBe("1 1 0%");
+    expect(wrapper?.style.minHeight).toBe("0px");
+    expect(content?.style.display).toBe("flex");
+    expect(content?.style.minHeight).toBe("0px");
+  });
+
+  it("adds no fill styles by default", () => {
+    const { container } = renderCrossFade(false);
+
+    expect(container.querySelector<HTMLElement>(".og-cross-fade")?.getAttribute("style")).toBeNull();
+  });
 });
