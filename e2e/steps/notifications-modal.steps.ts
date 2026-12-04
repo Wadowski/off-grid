@@ -34,7 +34,13 @@ const quotedNames = (text: string): string[] =>
   Array.from(text.matchAll(/"([^"]+)"/g), (match) => match[1] ?? "");
 
 const openModalOnPhone = async (page: Page, anna: SignedInPerson): Promise<void> => {
-  await signInThroughUi(page, { email: anna.email, password: anna.password, displayName: "Anna" });
+  if (!(await page.getByTestId("header-bell").isVisible())) {
+    await signInThroughUi(page, {
+      email: anna.email,
+      password: anna.password,
+      displayName: "Anna",
+    });
+  }
   await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });
   await page.getByTestId("header-bell").click();
   await expect(modalOf(page)).toBeVisible();

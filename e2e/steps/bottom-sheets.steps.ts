@@ -4,6 +4,8 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { webBaseUrl } from "../support/stack.js";
+import { signInThroughUi } from "../support/web-session.js";
 
 const { When, Then } = createBdd(test);
 
@@ -31,6 +33,9 @@ const eventIdOf = (world: ScenarioWorld, title: string): string => {
 };
 
 const dragSheetDown = async (page: Page, ratio: number): Promise<void> => {
+  await expect
+    .poll(() => sheetBottomOf(page))
+    .toBeCloseTo(await page.evaluate(() => window.innerHeight), 0);
   const handle = await sheetHandleOf(page).boundingBox();
   const sheet = await openDialogOf(page).boundingBox();
   if (handle === null || sheet === null) {
@@ -42,6 +47,11 @@ const dragSheetDown = async (page: Page, ratio: number): Promise<void> => {
   await page.mouse.down();
   await page.mouse.move(x, y + sheet.height * ratio, { steps: DRAG_STEPS });
   await page.mouse.up();
+};
+
+const sheetBottomOf = async (page: Page): Promise<number> => {
+  const sheet = await openDialogOf(page).boundingBox();
+  return (sheet?.y ?? 0) + (sheet?.height ?? 0);
 };
 
 const longestTransitionSeconds = (locator: Locator): Promise<number> =>
@@ -57,7 +67,7 @@ When(
   "I open the delete confirmation for the event {string} on a phone",
   async ({ page, world }, title: string) => {
     await page.setViewportSize(PHONE_VIEWPORT);
-    await page.goto(`${EVENT_PREFIX}${eventIdOf(world, title)}`);
+    await page.goto(`${webBaseUrl()}${EVENT_PREFIX}${eventIdOf(world, title)}`);
     await page.getByRole("button", { name: "Delete event", exact: true }).click();
     await expect(page.getByTestId("delete-event-confirm")).toBeVisible();
   },
@@ -71,9 +81,14 @@ When("Anna drags the sheet down a short distance", async ({ page }) => {
   await dragSheetDown(page, SHORT_DRAG_RATIO);
 });
 
-When("Anna opens the notifications from the bell on a desktop", async ({ page }) => {
+When("Anna opens the notifications from the bell on a desktop", async ({ page, world }) => {
+  const anna = world.people?.anna;
+  if (anna === undefined) {
+    throw new Error("Anna is not signed in in this scenario.");
+  }
+  await signInThroughUi(page, { email: anna.email, password: anna.password, displayName: "Anna" });
   await page.setViewportSize(DESKTOP_VIEWPORT);
-  await page.goto(AGENDA_PATH);
+  await page.goto(`${webBaseUrl()}${AGENDA_PATH}`);
   await page.getByTestId("header-bell").click();
   await expect(openDialogOf(page)).toBeVisible();
 });
@@ -81,9 +96,11 @@ When("Anna opens the notifications from the bell on a desktop", async ({ page })
 Then("the open dialog is a bottom sheet with a drag handle", async ({ page }) => {
   await expect(openDialogOf(page)).toHaveClass(/og-dialog-sheet/);
   await expect(sheetHandleOf(page)).toBeVisible();
+  await expect
+    .poll(() => sheetBottomOf(page))
+    .toBeCloseTo(await page.evaluate(() => window.innerHeight), 0);
   const sheet = await openDialogOf(page).boundingBox();
   expect(sheet?.y ?? 0).toBeGreaterThan(0);
-  expect((sheet?.y ?? 0) + (sheet?.height ?? 0)).toBeCloseTo(PHONE_VIEWPORT.height, 0);
 });
 
 Then("the open dialog has no drag handle", async ({ page }) => {
@@ -101,9 +118,8 @@ Then("the notifications modal is open", async ({ page }) => {
 });
 
 Then("the sheet is back in its open position", async ({ page }) => {
-  const sheet = await openDialogOf(page).boundingBox();
-  const viewport = page.viewportSize();
-  expect((sheet?.y ?? 0) + (sheet?.height ?? 0)).toBeCloseTo(viewport?.height ?? 0, 0);
+  const viewportHeight = await page.evaluate(() => window.innerHeight);
+  await expect.poll(() => sheetBottomOf(page)).toBeCloseTo(viewportHeight, 0);
 });
 
 Then("the focus is back on the notifications bell", async ({ page }) => {
