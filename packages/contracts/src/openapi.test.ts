@@ -21,6 +21,7 @@ describe("buildOpenApiDocument", () => {
       "AdminUserList",
       "Breadcrumb",
       "Calendar",
+      "CalendarEventSearchResult",
       "CalendarList",
       "ChangePasswordRequest",
       "ContentTicket",
@@ -92,6 +93,7 @@ describe("buildOpenApiDocument calendar paths", () => {
     const { paths } = buildOpenApiDocument();
 
     expect(Object.keys(paths).sort()).toEqual([
+      "/calendar/events",
       "/calendars",
       "/calendars/{id}",
       "/calendars/{id}/events",
@@ -134,6 +136,7 @@ describe("buildOpenApiDocument calendar paths", () => {
     expect(paths["/events/{id}/guests"].get.operationId).toBe("listEventGuests");
     expect(paths["/events/{id}/guests/{guestUserId}"].delete.operationId).toBe("removeEventGuest");
     expect(paths["/calendars/{id}/events"].post.operationId).toBe("createCalendarEvent");
+    expect(paths["/calendar/events"].get.operationId).toBe("searchCalendarEvents");
     expect(paths["/calendars"].get.operationId).toBe("listCalendars");
     expect(paths["/calendars"].post.operationId).toBe("createCalendar");
     expect(paths["/calendars/{id}"].patch.operationId).toBe("updateCalendar");

@@ -8,6 +8,7 @@ import { adminUserSchema } from "./admin-user-schema.js";
 import { createAccountRequestSchema } from "./create-account-request-schema.js";
 import { accessGroupIdSchema } from "./access-group-id-schema.js";
 import { accountProfileSchema } from "./account-profile-schema.js";
+import { calendarEventSearchResultSchema } from "./calendar-event-search-result-schema.js";
 import { calendarListSchema } from "./calendar-list-schema.js";
 import { calendarSchema } from "./calendar-schema.js";
 import { createCrossEntityLinkRequestSchema } from "./create-cross-entity-link-request-schema.js";
@@ -100,6 +101,7 @@ export const openApiComponentSchemas = {
   CrossEntityLinkList: crossEntityLinkListSchema,
   CreateCrossEntityLinkRequest: createCrossEntityLinkRequestSchema,
   CalendarList: calendarListSchema,
+  CalendarEventSearchResult: calendarEventSearchResultSchema,
   CreateCalendarRequest: createCalendarRequestSchema,
   CreateCalendarEventRequest: createCalendarEventRequestSchema,
   UpdateCalendarRequest: updateCalendarRequestSchema,

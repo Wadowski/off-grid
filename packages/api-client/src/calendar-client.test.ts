@@ -221,6 +221,41 @@ describe("createCalendarClient views and time zone", () => {
     await expect(calendars.getCalendarView("agenda", "2026-11-18")).rejects.toThrow();
   });
 
+  it("searches the visible events with the query, start date, limit and cursor", async () => {
+    const page = { events: [], nextCursor: "next-page" };
+    const { calendars, transport } = calendarsWith(jsonResponse(page));
+
+    await expect(
+      calendars.searchCalendarEvents({
+        query: "den tist",
+        from: "2026-11-18",
+        limit: 10,
+        cursor: "abc",
+      }),
+    ).resolves.toEqual(page);
+    expect(transport).toHaveBeenCalledWith(
+      `${BASE_URL}/calendar/events?query=den+tist&from=2026-11-18&limit=10&cursor=abc`,
+      expect.objectContaining({ method: "GET" }),
+    );
+  });
+
+  it("searches without a query string when no option is given", async () => {
+    const { calendars, transport } = calendarsWith(jsonResponse({ events: [], nextCursor: null }));
+
+    await calendars.searchCalendarEvents();
+
+    expect(transport).toHaveBeenCalledWith(
+      `${BASE_URL}/calendar/events`,
+      expect.objectContaining({ method: "GET" }),
+    );
+  });
+
+  it("rejects a search response that does not match the contract", async () => {
+    const { calendars } = calendarsWith(jsonResponse({ events: [{ id: EVENT_ID }] }));
+
+    await expect(calendars.searchCalendarEvents()).rejects.toThrow();
+  });
+
   it("gets the time zone and whether the person has set one", async () => {
     const body = { timeZone: "Europe/Warsaw", isSet: true };
     const { calendars, transport } = calendarsWith(jsonResponse(body));

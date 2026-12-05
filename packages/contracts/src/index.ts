@@ -70,6 +70,8 @@ export * from "./create-calendar-event-request-schema.js";
 export * from "./update-calendar-event-request-schema.js";
 export * from "./calendar-event-schema.js";
 export * from "./calendar-event-list-schema.js";
+export * from "./calendar-event-search-query-schema.js";
+export * from "./calendar-event-search-result-schema.js";
 export * from "./calendar-view-params-schema.js";
 export * from "./calendar-view-event-schema.js";
 export * from "./calendar-view-schema.js";
