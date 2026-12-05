@@ -43,7 +43,7 @@ Feature: Linked items in the event details
     And Anna has linked the file "Plan.pdf" to the event "Dentist"
     And Anna has linked the event "Checkup" to the event "Dentist"
     When Anna opens the event "Dentist" in the details on a desktop
-    Then Anna sees the linked items grouped as "File" and "Event"
+    Then Anna sees the file "Plan.pdf" under "File" and the event "Checkup" under "Event"
 
   Scenario: I open a linked file from the event and land on its file details
     Given Anna is signed in
@@ -65,15 +65,26 @@ Feature: Linked items in the event details
     When Anna opens the event "Dentist" in the details on a desktop
     Then Anna sees "No linked items yet" in the linked items section
 
-  Scenario: A guest does not see a linked file from a personal drive and sees a linked file from a family drive
+  Scenario: A family member does not see a linked file from a personal drive
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     And Anna has a file "Private.pdf" in her personal drive
-    And Anna has a file "Shared.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
     And Anna has linked the file "Private.pdf" to the event "Dentist"
+    When Anna opens the event "Dentist" in the details on a desktop
+    And Anna signs out
+    And Ben is signed in
+    When Ben opens the event "Dentist" in the details on a desktop
+    Then Ben sees the linked items section without the file "Private.pdf"
+
+  Scenario: A family member sees a linked file from the family drive
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Shared.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
     And Anna has linked the file "Shared.pdf" to the event "Dentist"
+    When Anna opens the event "Dentist" in the details on a desktop
+    And Anna signs out
     And Ben is signed in
     When Ben opens the event "Dentist" in the details on a desktop
     Then Ben sees the linked items section listing the file "Shared.pdf"
-    And Ben sees the linked items section without the file "Private.pdf"

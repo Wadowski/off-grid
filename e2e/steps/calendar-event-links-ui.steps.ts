@@ -8,7 +8,7 @@ import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { endpointNamed } from "../support/link-scenario.js";
 import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
-import { signInThroughUi, type WebAccount } from "../support/web-session.js";
+import { signInThroughUi, signOutFromSettings, type WebAccount } from "../support/web-session.js";
 
 const { When, Then } = createBdd(test);
 
@@ -25,8 +25,10 @@ const accountOf = (world: ScenarioWorld, who: string): WebAccount => {
     return { email: anna?.email ?? "", password: anna?.password ?? "", displayName: "Anna" };
   }
   const account = eventsState(world).accounts?.[who];
-  expect(account, `${who} must be a member of the family before this step`).toBeDefined();
-  return account as WebAccount;
+  if (account === undefined) {
+    throw new Error(`${who} must be a member of the family before this step`);
+  }
+  return account;
 };
 
 const detailsOf = (page: Page): Locator =>
@@ -94,13 +96,20 @@ Then(/^Anna sees "([^"]*)" in the linked items section$/, async ({ page }, text:
 });
 
 Then(
-  /^Anna sees the linked items grouped as "([^"]*)" and "([^"]*)"$/,
-  async ({ page }, first: string, second: string) => {
+  /^Anna sees the file "([^"]*)" under "File" and the event "([^"]*)" under "Event"$/,
+  async ({ page }, file: string, event: string) => {
     const list = linksOf(page).getByTestId("entity-link-list");
-    await expect(list.getByText(first, { exact: true })).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
-    await expect(list.getByText(second, { exact: true })).toBeVisible();
+    await expect(list.getByRole("button", { name: `${file}, File`, exact: true })).toBeVisible({
+      timeout: LOAD_TIMEOUT_MS,
+    });
+    await expect(list.getByRole("button", { name: `${event}, Event`, exact: true })).toBeVisible();
   },
 );
+
+When("Anna signs out", async ({ page }) => {
+  await signOutFromSettings(page);
+  await expect(page.getByTestId("sign-in-submit")).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
+});
 
 Then(
   "Anna sees the linked items section at phone width without horizontal scroll",
