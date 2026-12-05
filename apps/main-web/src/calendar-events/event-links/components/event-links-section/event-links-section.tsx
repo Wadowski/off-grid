@@ -14,9 +14,7 @@ export const EventLinksSection = ({ status, items, variant, retry }: EventLinksS
   >
     <div style={eventLinksHeadingStyle}>
       <MaterialIcon name="link" size="18px" color={cssVar("color-primary")} />
-      <span id="event-links-heading">
-        <Text variant="label" textId="calendar.eventDetails.links.heading" />
-      </span>
+      <Text id="event-links-heading" variant="label" textId="calendar.eventDetails.links.heading" />
     </div>
     <CrossFade isLoading={status === "loading"} skeleton={<EventLinksSkeleton rows={2} />}>
       {status === "failed" && (
