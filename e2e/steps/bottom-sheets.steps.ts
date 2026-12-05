@@ -32,6 +32,11 @@ const eventIdOf = (world: ScenarioWorld, title: string): string => {
   return id;
 };
 
+const sheetBottomOf = async (page: Page): Promise<number> => {
+  const sheet = await openDialogOf(page).boundingBox();
+  return (sheet?.y ?? 0) + (sheet?.height ?? 0);
+};
+
 const dragSheetDown = async (page: Page, ratio: number): Promise<void> => {
   await expect
     .poll(() => sheetBottomOf(page))
@@ -47,11 +52,6 @@ const dragSheetDown = async (page: Page, ratio: number): Promise<void> => {
   await page.mouse.down();
   await page.mouse.move(x, y + sheet.height * ratio, { steps: DRAG_STEPS });
   await page.mouse.up();
-};
-
-const sheetBottomOf = async (page: Page): Promise<number> => {
-  const sheet = await openDialogOf(page).boundingBox();
-  return (sheet?.y ?? 0) + (sheet?.height ?? 0);
 };
 
 const longestTransitionSeconds = (locator: Locator): Promise<number> =>
