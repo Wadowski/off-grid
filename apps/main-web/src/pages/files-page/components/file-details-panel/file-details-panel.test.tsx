@@ -81,13 +81,13 @@ const OTHER_FILE = {
   currentVersionId: "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
 };
 
-const panelFor = (fileId: FileEntry["id"], onClose = vi.fn()) => (
+const panelFor = (fileId: FileEntry["id"], onClose = vi.fn(), drives: Drive[] = []) => (
   <MemoryRouter>
     <UploadQueueProvider>
       <FileDetailsPanel
         onFileChanged={vi.fn()}
         onFileMoved={vi.fn()}
-        drives={[]}
+        drives={drives}
         changeCount={0}
         fileId={fileId}
         onClose={onClose}
@@ -275,6 +275,26 @@ describe("FileDetailsPanel", () => {
     expect(await screen.findByTestId("file-links-empty")).toHaveTextContent("No linked items yet");
     expect(screen.queryByTestId("file-details-links-count")).not.toBeInTheDocument();
     expect(screen.queryByTestId("file-details-property-type")).not.toBeInTheDocument();
+  });
+
+  it("offers to link an item on the Links tab once the drive of the file is known", async () => {
+    vi.mocked(getFile).mockResolvedValue({ file: REGULAR_FILE, breadcrumbs: BREADCRUMBS } as never);
+    const personalDrive = { id: DRIVE_ID, familyId: null, name: "Personal" } as Drive;
+
+    render(panelFor(FILE_ID, vi.fn(), [personalDrive]));
+    fireEvent.click(await screen.findByTestId("segmented-option-links"));
+
+    expect(await screen.findByRole("button", { name: "Link item" })).toBeInTheDocument();
+  });
+
+  it("does not offer to link an item while the drive of the file is not known", async () => {
+    vi.mocked(getFile).mockResolvedValue({ file: REGULAR_FILE, breadcrumbs: BREADCRUMBS } as never);
+
+    renderPanel();
+    fireEvent.click(await screen.findByTestId("segmented-option-links"));
+
+    await screen.findByTestId("file-links-empty");
+    expect(screen.queryByRole("button", { name: "Link item" })).not.toBeInTheDocument();
   });
 
   it("lists the versions newest first on the Activity tab with the count beside it", async () => {

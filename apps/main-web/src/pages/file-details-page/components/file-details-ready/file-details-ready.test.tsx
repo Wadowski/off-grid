@@ -163,6 +163,34 @@ describe("FileDetailsReady", () => {
     expect(screen.queryByTestId("file-details-property-type")).not.toBeInTheDocument();
   });
 
+  it("offers to link an item on the Links tab", async () => {
+    renderReady(nestedFile());
+
+    fireEvent.click(screen.getByTestId("segmented-option-links"));
+
+    expect(await screen.findByRole("button", { name: "Link item" })).toBeInTheDocument();
+  });
+
+  it("does not offer to link an item while the drive of the file is not loaded", async () => {
+    render(
+      <MemoryRouter>
+        <UploadQueueProvider>
+          <FileDetailsReady
+            file={nestedFile()}
+            breadcrumbs={[]}
+            backTarget={null}
+            screen={fileDetailsScreenFixture({ drive: null })}
+          />
+        </UploadQueueProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByTestId("segmented-option-links"));
+
+    await screen.findByTestId("file-links-empty");
+    expect(screen.queryByRole("button", { name: "Link item" })).not.toBeInTheDocument();
+  });
+
   it("lists the linked events on the Links tab and counts them on the tab", async () => {
     vi.mocked(listFileLinks).mockResolvedValue([
       { id: "link-1", end: { type: "calendar-event", id: "event-1", title: "Dentist" } },

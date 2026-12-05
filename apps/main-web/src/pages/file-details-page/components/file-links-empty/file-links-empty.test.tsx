@@ -15,4 +15,16 @@ describe("FileLinksEmpty", () => {
 
     expect(screen.getByTestId("file-links-empty")).toHaveTextContent("No linked items yet");
   });
+
+  it("shows what it is given below the message", () => {
+    render(
+      <FileLinksEmpty>
+        <button type="button">Add</button>
+      </FileLinksEmpty>,
+    );
+
+    expect(screen.getByTestId("file-links-empty")).toContainElement(
+      screen.getByRole("button", { name: "Add" }),
+    );
+  });
 });

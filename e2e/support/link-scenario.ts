@@ -21,8 +21,14 @@ import { MEMBER_READY_INTERVAL_MS, MEMBER_READY_TIMEOUT_MS } from "./timing.js";
 
 export const LINKS = "/api/links";
 const FAMILY_HEADER = "x-offgrid-family-id";
-const EVENT_START = "2026-11-20T10:00:00Z";
-const EVENT_END = "2026-11-20T11:00:00Z";
+const DAYS_AHEAD = 30;
+const HOUR_MS = 3_600_000;
+
+const eventStart = (): Date => {
+  const start = new Date(Date.now() + DAYS_AHEAD * 24 * HOUR_MS);
+  start.setUTCMinutes(0, 0, 0);
+  return start;
+};
 
 const scenarios = new WeakMap<ScenarioWorld, LinkScenario>();
 
@@ -275,8 +281,8 @@ const createEventIn = async (
     async () => {
       const response = await createTimedEvent(world.api, session, calendar.id, {
         title,
-        startsAt: EVENT_START,
-        endsAt: EVENT_END,
+        startsAt: eventStart().toISOString(),
+        endsAt: new Date(eventStart().getTime() + HOUR_MS).toISOString(),
       });
       expect(response.status(), `${creator} could not create "${title}"`).toBe(201);
       createdId = ((await response.json()) as { id: string }).id;

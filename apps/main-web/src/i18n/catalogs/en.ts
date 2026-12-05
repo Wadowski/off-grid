@@ -926,6 +926,27 @@ export const en = {
         failed: "Activity could not be loaded.",
       },
     },
+    links: {
+      add: "Link item",
+      picker: {
+        title: "Link an event",
+        searchLabel: "Search events",
+        loadMore: "Load more",
+        allDay: "All day",
+        alreadyLinked: "Linked",
+        empty: "No upcoming events",
+        emptySearch: "No events match your search",
+        loadFailed: "Events could not be loaded",
+        retry: "Try again",
+        cancel: "Cancel",
+        linking: "Linking",
+        linked: "Event linked",
+        errors: {
+          notFound: "This event can no longer be linked.",
+          failed: "We could not link this event. Try again.",
+        },
+      },
+    },
     versions: {
       heading: "Versions",
       count_one: "{{count}} version",

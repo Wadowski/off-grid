@@ -3,9 +3,11 @@
 
 import { Text } from "@offgrid/ui";
 import { fileLinksEmptyStyle } from "./styles.js";
+import type { FileLinksEmptyProps } from "./types.js";
 
-export const FileLinksEmpty = () => (
+export const FileLinksEmpty = ({ children }: FileLinksEmptyProps) => (
   <div style={fileLinksEmptyStyle} data-testid="file-links-empty">
     <Text variant="body" textId="files.details.links.empty" />
+    {children}
   </div>
 );

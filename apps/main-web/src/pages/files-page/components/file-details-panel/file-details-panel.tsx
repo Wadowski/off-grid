@@ -8,6 +8,7 @@ import { toFileDetailsValues } from "../../../../files/to-file-details-values.js
 import { useFileDetails } from "../../../../files/use-file-details.js";
 import { useFileLinks } from "../../../../files/use-file-links.js";
 import { useFileVersions } from "../../../../files/use-file-versions.js";
+import { toFileDriveFamilyId } from "../../../../files/to-file-drive-family-id.js";
 import { toFileLinksCount } from "../../../../files/to-file-links-count.js";
 import { useOpenEventRoute } from "../../../../calendar-events/use-open-event-route.js";
 import { useRefreshOnFilesChanged } from "../../../../files/use-refresh-on-files-changed.js";
@@ -86,7 +87,13 @@ export const FileDetailsPanel = ({
             />
           ) : null}
           {tab === "links" ? (
-            <FileLinks links={links} variant="compact" onOpenEvent={openEvent} />
+            <FileLinks
+              links={links}
+              variant="compact"
+              fileId={view.file.id}
+              familyId={toFileDriveFamilyId(drives, view.file.driveId)}
+              onOpenEvent={openEvent}
+            />
           ) : null}
           {tab === "activity" ? (
             <FileDetailsPanelActivity file={view.file} versions={versions} />

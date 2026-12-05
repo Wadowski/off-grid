@@ -9,7 +9,6 @@ Feature: Links between files, folders and calendar events
   the file, or a folder above it, is in the trash, and it never reveals a
   file or folder the person cannot see.
 
-  @wip
   Scenario: I link a file to an event from the file's Links tab and see it on the event
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"

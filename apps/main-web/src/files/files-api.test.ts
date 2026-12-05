@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { webFilesClient } from "../api/web-api-client.js";
+import { webCalendarClient, webFilesClient, webRelationsClient } from "../api/web-api-client.js";
 import {
   deleteFileVersion,
+  createFileLink,
   createFolder,
   emptyDriveTrash,
   getFile,
@@ -18,6 +19,7 @@ import {
   purgeFile,
   restoreFile,
   restoreFileVersion,
+  searchLinkableEvents,
   trashFile,
   uploadFile,
   uploadFileVersion,
@@ -40,7 +42,50 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const EVENT_ID = "5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f";
+const FAMILY_ID = "9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b" as NonNullable<Drive["familyId"]>;
+
 describe("files API", () => {
+  it("links the file to the event through the relations client with the family of the drive", async () => {
+    const create = vi
+      .spyOn(webRelationsClient, "createCrossEntityLink")
+      .mockResolvedValue({ id: "link-1" } as Awaited<
+        ReturnType<typeof webRelationsClient.createCrossEntityLink>
+      >);
+
+    await createFileLink(FOLDER_ID, EVENT_ID as never, FAMILY_ID);
+
+    expect(create).toHaveBeenCalledWith(
+      {
+        sourceType: "file",
+        sourceId: FOLDER_ID,
+        targetType: "calendar-event",
+        targetId: EVENT_ID,
+      },
+      FAMILY_ID,
+    );
+  });
+
+  it("links without a family for a personal drive", async () => {
+    const create = vi
+      .spyOn(webRelationsClient, "createCrossEntityLink")
+      .mockResolvedValue({ id: "link-1" } as Awaited<
+        ReturnType<typeof webRelationsClient.createCrossEntityLink>
+      >);
+
+    await createFileLink(FOLDER_ID, EVENT_ID as never, null);
+
+    expect(create).toHaveBeenCalledWith(expect.anything(), undefined);
+  });
+
+  it("searches the visible events through the calendar client with its options", async () => {
+    const page = { events: [], nextCursor: null };
+    const search = vi.spyOn(webCalendarClient, "searchCalendarEvents").mockResolvedValue(page);
+
+    await expect(searchLinkableEvents({ query: "den", limit: 25 })).resolves.toEqual(page);
+    expect(search).toHaveBeenCalledWith({ query: "den", limit: 25 });
+  });
+
   it("creates a folder through the files client", async () => {
     const create = vi
       .spyOn(webFilesClient, "createFolder")

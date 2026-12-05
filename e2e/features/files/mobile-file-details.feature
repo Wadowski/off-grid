@@ -120,6 +120,28 @@ Feature: File details on a phone
     Then the Links tab lists the event "Dentist"
     And the Links tab shows the count 1
 
+  @screen:files-mobile-link-picker
+  Scenario: The Links tab opens the event picker as a sheet on a phone
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the Links tab of the details of "Plan.pdf" on a phone
+    And Anna opens the link picker
+    Then the link picker lists the event "Dentist"
+    And the link picker fits the phone width without a horizontal scroll
+
+  @screen:files-mobile-file-links-linked
+  Scenario: I link an event on a phone and it shows in the Links tab
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the Links tab of the details of "Plan.pdf" on a phone
+    And Anna opens the link picker
+    And Anna chooses the event "Dentist" in the link picker
+    Then the Links tab of the details lists the event "Dentist"
+
   Scenario: The Links tab shows that there are no linked items yet on a phone
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Insurance policy.txt"
