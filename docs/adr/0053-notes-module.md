@@ -1,6 +1,7 @@
 # 0053. Notes module: ownership, content, organizing, trash, concurrent saves, events and moves
 
 - **Status:** Accepted
+- **Amended in part by:** [ADR 0054](0054-note-sharing.md) (one `SECURITY DEFINER` function for the share insert check, an exception to section 1)
 
 ## Context
 
