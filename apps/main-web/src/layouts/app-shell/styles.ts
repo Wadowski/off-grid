@@ -279,12 +279,6 @@ export const appShellCss = `
   color: var(--og-color-muted);
 }
 
-@keyframes og-header-bell-badge-fade {
-  from {
-    opacity: 0;
-  }
-}
-
 .og-shell-main {
   box-sizing: border-box;
   min-height: 100vh;

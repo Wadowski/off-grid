@@ -1,11 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { holdGetUntilReleased } from "../support/hold-get-until-released.js";
-import { registryOf } from "../support/held-get-registry.js";
 import { releaseHeld } from "../support/release-held-get.js";
+import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -27,32 +26,16 @@ const familyIdNamed = (world: ScenarioWorld, name: string): string => {
   return family?.id ?? "";
 };
 
-const failFirstThenHold = async (page: Page, key: string, pattern: string): Promise<void> => {
-  const released = new Promise<void>((resolve) => {
-    registryOf(page).set(key, resolve);
-  });
-  let failed = false;
-  await page.route(pattern, async (route) => {
-    if (route.request().method() !== "GET") {
-      await route.continue();
-      return;
-    }
-    if (!failed) {
-      failed = true;
-      await route.abort();
-      return;
-    }
-    await released;
-    await route.continue();
-  });
-};
-
 Given("the family manager members load slowly", async ({ page }) => {
-  await holdGetUntilReleased(page, MEMBERS_KEY, MEMBERS_ROUTE);
+  await holdResponseUntilReleased(page, { key: MEMBERS_KEY, pattern: MEMBERS_ROUTE });
 });
 
 Given("the family members fail to load once and then load slowly", async ({ page }) => {
-  await failFirstThenHold(page, MEMBERS_KEY, MEMBERS_ROUTE);
+  await holdResponseUntilReleased(page, {
+    key: MEMBERS_KEY,
+    pattern: MEMBERS_ROUTE,
+    failFirst: true,
+  });
 });
 
 When(

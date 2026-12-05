@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { Locator, Page, Route } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { registryOf } from "../support/held-get-registry.js";
-import { holdGetUntilReleased } from "../support/hold-get-until-released.js";
+import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
 import { releaseHeld } from "../support/release-held-get.js";
 import { expect, test, type ScenarioWorld } from "../support/fixtures.js";
 import type { SignedInPerson } from "../support/factories/notifications.js";
@@ -43,29 +42,6 @@ const annaOf = (world: ScenarioWorld): SignedInPerson => {
 
 const pageOf = (page: Page): Locator => page.getByTestId(PAGE_TEST_ID);
 
-const isRequestFromNotificationsPage = (route: Route): boolean =>
-  new URL(route.request().frame().url()).pathname.startsWith(NOTIFICATIONS_PATH);
-
-const failFirstThenHold = async (page: Page, key: string, pattern: RegExp): Promise<void> => {
-  const released = new Promise<void>((resolve) => {
-    registryOf(page).set(key, resolve);
-  });
-  let failed = false;
-  await page.route(pattern, async (route) => {
-    if (route.request().method() !== "GET" || !isRequestFromNotificationsPage(route)) {
-      await route.continue();
-      return;
-    }
-    if (!failed) {
-      failed = true;
-      await route.abort();
-      return;
-    }
-    await released;
-    await route.continue();
-  });
-};
-
 const openPageOnDesktop = async (page: Page, anna: SignedInPerson): Promise<void> => {
   await signInThroughUi(page, { email: anna.email, password: anna.password, displayName: "Anna" });
   await page.setViewportSize(DESKTOP_VIEWPORT);
@@ -74,11 +50,16 @@ const openPageOnDesktop = async (page: Page, anna: SignedInPerson): Promise<void
 };
 
 Given("the notifications inbox loads slowly", async ({ page }) => {
-  await holdGetUntilReleased(page, INBOX_KEY, INBOX_ROUTE);
+  await holdResponseUntilReleased(page, { key: INBOX_KEY, pattern: INBOX_ROUTE });
 });
 
 Given("the notifications inbox fails to load once and then loads slowly", async ({ page }) => {
-  await failFirstThenHold(page, INBOX_KEY, INBOX_ROUTE);
+  await holdResponseUntilReleased(page, {
+    key: INBOX_KEY,
+    pattern: INBOX_ROUTE,
+    failFirst: true,
+    fromPath: NOTIFICATIONS_PATH,
+  });
 });
 
 When(

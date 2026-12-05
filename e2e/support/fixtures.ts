@@ -87,7 +87,14 @@ export type ScenarioWorld = {
   releaseManifestRun?: { exitCode: number; stderr: string; outPath: string };
 };
 
-export const test = base.extend<{ world: ScenarioWorld; screenOfUiScenario: void }>({
+export const test = base.extend<{
+  world: ScenarioWorld;
+  screenOfUiScenario: void;
+  reducedMotion: "reduce" | "no-preference";
+}>({
+  reducedMotion: async ({ $tags }, use) => {
+    await use($tags.includes("@motion") ? "no-preference" : "reduce");
+  },
   world: async ({ playwright }, use) => {
     const api = await playwright.request.newContext({
       baseURL: targetBaseUrl(),

@@ -7,3 +7,9 @@ import { registryOf } from "./held-get-registry.js";
 export const releaseHeld = (page: Page, key: string): void => {
   registryOf(page).get(key)?.();
 };
+
+export const releaseEveryHeld = (page: Page): void => {
+  for (const release of registryOf(page).values()) {
+    release();
+  }
+};

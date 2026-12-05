@@ -3,8 +3,8 @@
 
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { holdGetUntilReleased } from "../support/hold-get-until-released.js";
 import { releaseHeld } from "../support/release-held-get.js";
+import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
 import { test } from "../support/fixtures.js";
 import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -54,23 +54,23 @@ const openCalendarPath = async (
 const skeletonOf = (page: Page, testId: string) => page.getByTestId(testId);
 
 Given("the calendar views load slowly", async ({ page }) => {
-  await holdGetUntilReleased(page, "views", VIEWS_ROUTE);
+  await holdResponseUntilReleased(page, { key: "views", pattern: VIEWS_ROUTE });
 });
 
 Given("the calendar list loads slowly", async ({ page }) => {
-  await holdGetUntilReleased(page, "calendars", CALENDARS_ROUTE);
+  await holdResponseUntilReleased(page, { key: "calendars", pattern: CALENDARS_ROUTE });
 });
 
 Given("the event details load slowly", async ({ page }) => {
-  await holdGetUntilReleased(page, "event", EVENT_ROUTE);
+  await holdResponseUntilReleased(page, { key: "event", pattern: EVENT_ROUTE });
 });
 
 Given("the event guests load slowly", async ({ page }) => {
-  await holdGetUntilReleased(page, "guests", GUESTS_ROUTE);
+  await holdResponseUntilReleased(page, { key: "guests", pattern: GUESTS_ROUTE });
 });
 
 Given("the guest candidates load slowly", async ({ page }) => {
-  await holdGetUntilReleased(page, "candidates", MEMBERS_ROUTE);
+  await holdResponseUntilReleased(page, { key: "candidates", pattern: MEMBERS_ROUTE });
 });
 
 const viewportOf = (width: string) => (width === "phone" ? PHONE_VIEWPORT : DESKTOP_VIEWPORT);

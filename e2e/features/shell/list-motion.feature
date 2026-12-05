@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:shell @ui
+@module:shell @ui @motion
 Feature: Animated list items
 
   A list item that is added after a list has shown appears with a short fade

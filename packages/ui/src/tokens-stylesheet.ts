@@ -14,6 +14,7 @@ export const tokensStylesheet = [
   `@media (prefers-reduced-motion: reduce) { :root { --og-motion-duration-instant: 0.01ms; --og-motion-duration-fast: 0.01ms; --og-motion-duration-base: 0.01ms; --og-motion-duration-slow: 0.01ms; } *, *::before, *::after { animation-duration: var(--og-motion-duration-instant) !important; transition-duration: var(--og-motion-duration-instant) !important; animation-iteration-count: 1 !important; scroll-behavior: auto; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--og-motion-duration-instant) !important; } }`,
   `@keyframes og-pulse { 50% { opacity: 0.35; } }`,
   `.og-pulse { animation: og-pulse var(--og-motion-duration-slow) var(--og-motion-ease-standard) infinite; }`,
+  `@keyframes og-header-bell-badge-fade { from { opacity: 0; } }`,
   `.og-focusable:focus-visible { outline: var(--og-focus-ring-width) solid var(--og-color-accent); outline-offset: var(--og-focus-ring-offset); }`,
   `.og-text-field-shell { position: relative; }`,
   `.og-text-field-shell .og-input { width: 100%; min-width: 0; padding: var(--og-space-2) var(--og-space-8); border: none; border-radius: var(--og-radius-md); background: var(--og-color-surface-low); box-shadow: inset 0 0 0 1px var(--og-color-outline); color: var(--og-color-fg); outline: none; font-family: var(--og-font-family-base); font-size: var(--og-font-size-body-md); line-height: var(--og-line-height-body-md); letter-spacing: var(--og-letter-spacing-body-md); }`,

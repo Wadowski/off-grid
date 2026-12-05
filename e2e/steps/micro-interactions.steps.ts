@@ -4,8 +4,8 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { blockingViolationDescriptions } from "../support/accessibility.js";
-import { registryOf } from "../support/held-get-registry.js";
 import { releaseHeld } from "../support/release-held-get.js";
+import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
 import { test } from "../support/fixtures.js";
 import { webBaseUrl } from "../support/stack.js";
 
@@ -47,20 +47,6 @@ const checkMarkTransitionSecondsOf = (checkbox: Locator): Promise<number> =>
 
 const idleSizeOf = new WeakMap<Page, { width: number; height: number }>();
 
-const holdFamilySave = async (page: Page): Promise<void> => {
-  const released = new Promise<void>((resolve) => {
-    registryOf(page).set(SAVE_KEY, resolve);
-  });
-  await page.route(FAMILIES_ROUTE, async (route) => {
-    if (route.request().method() !== "POST") {
-      await route.continue();
-      return;
-    }
-    await released;
-    await route.continue();
-  });
-};
-
 const openCreateFamily = async (page: Page): Promise<void> => {
   await page.goto(`${webBaseUrl()}${CREATE_FAMILY_PATH}`);
   await expect(page.getByTestId(CREATE_BUTTON_TEST_ID)).toBeVisible();
@@ -86,7 +72,7 @@ const calendarFilterCheckboxesOf = (page: Page): Locator =>
   page.getByTestId(`${CALENDAR_FILTER_TEST_ID}-panel`).getByRole("checkbox");
 
 Given("the family save request is held", async ({ page }) => {
-  await holdFamilySave(page);
+  await holdResponseUntilReleased(page, { key: SAVE_KEY, pattern: FAMILIES_ROUTE, method: "POST" });
 });
 
 When(
