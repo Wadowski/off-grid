@@ -42,6 +42,13 @@ const settleLinks = async (page: Page): Promise<void> => {
   });
 };
 
+const settleLinkList = async (page: Page): Promise<void> => {
+  await settleLinks(page);
+  await expect(linksOf(page).getByTestId("entity-link-list")).toBeVisible({
+    timeout: LOAD_TIMEOUT_MS,
+  });
+};
+
 const openDetails = async (
   page: Page,
   world: ScenarioWorld,
@@ -61,7 +68,7 @@ When(
   /^(Anna|Ben) opens the event "([^"]*)" in the details on a desktop$/,
   async ({ page, world }, who: string, title: string) => {
     await openDetails(page, world, who, title, DESKTOP_VIEWPORT);
-    await captureScreen(page, `${who} linked items ${title}`, FEATURE);
+    await captureScreen(page, `${who} linked items ${title}`, FEATURE, () => settleLinks(page));
   },
 );
 
@@ -69,7 +76,7 @@ When(
   /^Anna opens the event "([^"]*)" in the details on a phone$/,
   async ({ page, world }, title: string) => {
     await openDetails(page, world, "Anna", title, PHONE_VIEWPORT);
-    await captureScreen(page, `phone linked items ${title}`, FEATURE);
+    await captureScreen(page, `phone linked items ${title}`, FEATURE, () => settleLinkList(page));
   },
 );
 
@@ -120,7 +127,7 @@ Then(
       true,
     );
     await page.setViewportSize(DESKTOP_VIEWPORT);
-    await captureScreen(page, "phone linked items section", FEATURE);
+    await captureScreen(page, "phone linked items section", FEATURE, () => settleLinkList(page));
   },
 );
 
