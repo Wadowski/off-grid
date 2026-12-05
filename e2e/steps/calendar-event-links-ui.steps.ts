@@ -8,7 +8,7 @@ import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { endpointNamed } from "../support/link-scenario.js";
 import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
-import { signInThroughUi, signOutFromSettings, type WebAccount } from "../support/web-session.js";
+import { signInThroughUi, type WebAccount } from "../support/web-session.js";
 
 const { When, Then } = createBdd(test);
 
@@ -107,7 +107,8 @@ Then(
 );
 
 When("Anna signs out in the browser", async ({ page }) => {
-  await signOutFromSettings(page);
+  await page.goto(`${webBaseUrl()}/settings`);
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page.getByTestId("sign-in-submit")).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
 });
 
