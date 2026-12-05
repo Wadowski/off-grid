@@ -47,6 +47,7 @@ Feature: Loading skeletons for notifications
     And Anna belongs to a family of her own
     And she has 3 unread inbox items
     And the notifications inbox loads slowly
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     Then the notifications modal shows the notification row skeleton
     When the notifications inbox finishes loading

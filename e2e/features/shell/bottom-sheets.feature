@@ -19,6 +19,7 @@ Feature: Bottom sheets on a phone
   Scenario: The notifications modal opens as a bottom sheet on a phone
     Given Anna is signed in
     And Anna belongs to a family of her own
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     Then the open dialog is a bottom sheet with a drag handle
 
@@ -31,6 +32,7 @@ Feature: Bottom sheets on a phone
   Scenario: Dragging a sheet down past the threshold closes it and returns focus
     Given Anna is signed in
     And Anna belongs to a family of her own
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     And Anna drags the sheet down past the threshold
     Then the notifications modal is closed
@@ -39,6 +41,7 @@ Feature: Bottom sheets on a phone
   Scenario: A short drag snaps the sheet back and keeps it open
     Given Anna is signed in
     And Anna belongs to a family of her own
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     And Anna drags the sheet down a short distance
     Then the notifications modal is open
@@ -47,6 +50,7 @@ Feature: Bottom sheets on a phone
   Scenario: Escape and the close control still close a bottom sheet
     Given Anna is signed in
     And Anna belongs to a family of her own
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     And Anna dismisses the notifications modal with the Escape key
     Then the notifications modal is closed
@@ -58,6 +62,7 @@ Feature: Bottom sheets on a phone
     Given Anna is signed in
     And Anna belongs to a family of her own
     And Anna has turned on reduced motion
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     Then the open dialog does not slide
     When Anna dismisses the notifications modal with the Escape key

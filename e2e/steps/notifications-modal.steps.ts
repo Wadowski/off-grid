@@ -7,7 +7,7 @@ import { expect, test, type ScenarioWorld } from "../support/fixtures.js";
 import type { SignedInPerson } from "../support/factories/notifications.js";
 import { signInThroughUi } from "../support/web-session.js";
 
-const { When, Then } = createBdd(test);
+const { Given, When, Then } = createBdd(test);
 
 const PHONE_WIDTH = 375;
 const PHONE_HEIGHT = 812;
@@ -33,21 +33,18 @@ const filterChipOf = (page: Page, label: string): Locator =>
 const quotedNames = (text: string): string[] =>
   Array.from(text.matchAll(/"([^"]+)"/g), (match) => match[1] ?? "");
 
-const openModalOnPhone = async (page: Page, anna: SignedInPerson): Promise<void> => {
-  if (!(await page.getByTestId("header-bell").isVisible())) {
-    await signInThroughUi(page, {
-      email: anna.email,
-      password: anna.password,
-      displayName: "Anna",
-    });
-  }
+Given("Anna signs in on a phone", async ({ page, world }) => {
+  await signInThroughUi(page, {
+    email: annaOf(world).email,
+    password: annaOf(world).password,
+    displayName: "Anna",
+  });
   await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });
+});
+
+When("Anna opens the notifications modal from the bell on a phone", async ({ page }) => {
   await page.getByTestId("header-bell").click();
   await expect(modalOf(page)).toBeVisible();
-};
-
-When("Anna opens the notifications modal from the bell on a phone", async ({ page, world }) => {
-  await openModalOnPhone(page, annaOf(world));
 });
 
 Then(

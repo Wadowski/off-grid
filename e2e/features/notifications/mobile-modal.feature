@@ -12,6 +12,7 @@ Feature: Notifications modal on a phone
     Given Anna is signed in
     And Anna belongs to a family of her own
     And she has 3 unread inbox items
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     Then the notifications modal lists her 3 latest notices
 
@@ -19,6 +20,7 @@ Feature: Notifications modal on a phone
     Given Anna is signed in
     And Anna belongs to a family of her own
     And she has 3 unread inbox items
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     Then the notifications modal offers the filters "All", "Unread", "Calendar" and "Account & security"
 
@@ -26,6 +28,7 @@ Feature: Notifications modal on a phone
   Scenario: The notifications modal says there is nothing to show when she has no notices
     Given Anna is signed in
     And Anna belongs to a family of her own
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     Then the notifications modal tells her she is all caught up
 
@@ -34,6 +37,7 @@ Feature: Notifications modal on a phone
     And Tom and Anna share a family
     And she has 1 unread calendar invitations from Tom
     And she has a password change notice
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     And Anna selects the "Calendar" filter in the notifications modal
     Then only the calendar notice is listed in the notifications modal
@@ -43,6 +47,7 @@ Feature: Notifications modal on a phone
     Given Anna is signed in
     And Anna belongs to a family of her own
     And she has 2 unread inbox items
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     And Anna marks all notices as read in the notifications modal
     Then the notifications modal shows no unread notices
@@ -51,6 +56,7 @@ Feature: Notifications modal on a phone
   Scenario: The notifications modal links to the full notifications page
     Given Anna is signed in
     And Anna belongs to a family of her own
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     And Anna chooses to view all notifications from the notifications modal
     Then the full notifications page is shown
@@ -58,6 +64,7 @@ Feature: Notifications modal on a phone
   Scenario: The close button closes the notifications modal
     Given Anna is signed in
     And Anna belongs to a family of her own
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     And Anna closes the notifications modal with its close button
     Then the notifications modal is closed
@@ -65,6 +72,7 @@ Feature: Notifications modal on a phone
   Scenario: The Escape key dismisses the notifications modal
     Given Anna is signed in
     And Anna belongs to a family of her own
+    And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
     And Anna dismisses the notifications modal with the Escape key
     Then the notifications modal is closed
