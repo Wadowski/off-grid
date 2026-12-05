@@ -5,7 +5,8 @@ import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test } from "../support/fixtures.js";
 import { captureScreen, screenOptionsFor } from "../support/screenshots.js";
-import { slowResponse } from "../support/slow-response.js";
+import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
+import { FILES_FOLDER_LOADING_TEST_ID } from "../support/skeleton-test-ids.js";
 import { releaseHeld } from "../support/release-held-get.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -44,7 +45,7 @@ const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise
 };
 
 Given("the folder list of Anna loads slowly", async ({ page }) => {
-  await slowResponse(page, { key: FOLDER_LIST_KEY, pattern: FOLDER_LIST_ROUTE });
+  await holdResponseUntilReleased(page, { key: FOLDER_LIST_KEY, pattern: FOLDER_LIST_ROUTE });
 });
 
 Given("the next folder list of Anna fails to load", async ({ page }) => {
@@ -63,7 +64,7 @@ When("Anna chooses Try again", async ({ page }) => {
 });
 
 Then("a loading placeholder is shown for the folder", async ({ page, $tags }) => {
-  const loading = page.getByTestId("files-folder-loading");
+  const loading = page.getByTestId(FILES_FOLDER_LOADING_TEST_ID);
   await expect(loading).toBeVisible();
   await expect(loading).toHaveAttribute("role", "status");
   await expect(loading).toHaveAttribute("aria-busy", "true");

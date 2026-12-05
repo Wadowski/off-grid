@@ -3,7 +3,7 @@
 
 import type { Locator, Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { slowResponse } from "../support/slow-response.js";
+import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
 import { releaseHeld } from "../support/release-held-get.js";
 import { expect, test, type ScenarioWorld } from "../support/fixtures.js";
 import type { SignedInPerson } from "../support/factories/notifications.js";
@@ -50,11 +50,11 @@ const openPageOnDesktop = async (page: Page, anna: SignedInPerson): Promise<void
 };
 
 Given("the notifications inbox loads slowly", async ({ page }) => {
-  await slowResponse(page, { key: INBOX_KEY, pattern: INBOX_ROUTE });
+  await holdResponseUntilReleased(page, { key: INBOX_KEY, pattern: INBOX_ROUTE });
 });
 
 Given("the notifications inbox fails to load once and then loads slowly", async ({ page }) => {
-  await slowResponse(page, {
+  await holdResponseUntilReleased(page, {
     key: INBOX_KEY,
     pattern: INBOX_ROUTE,
     failFirst: true,

@@ -8,7 +8,8 @@ import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { webBaseUrl } from "../support/stack.js";
 import { captureScreen, screenOptionsFor } from "../support/screenshots.js";
-import { slowResponse } from "../support/slow-response.js";
+import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
+import { FILES_FOLDER_LOADING_TEST_ID } from "../support/skeleton-test-ids.js";
 import { releaseEveryHeld } from "../support/release-held-get.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -42,27 +43,32 @@ const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise
 };
 
 Given("the folder contents load slowly", async ({ page }) => {
-  await slowResponse(page, {
+  await holdResponseUntilReleased(page, {
     key: "folder-contents",
     pattern: FOLDER_CONTENTS_ROUTE,
-    method: "GET",
   });
 });
 
 Given("the folder details load slowly", async ({ page }) => {
-  await slowResponse(page, { key: "folder-details", pattern: FOLDER_DETAILS_ROUTE, method: "GET" });
+  await holdResponseUntilReleased(page, {
+    key: "folder-details",
+    pattern: FOLDER_DETAILS_ROUTE,
+  });
 });
 
 Given("the drive list loads slowly", async ({ page }) => {
-  await slowResponse(page, { key: "drive-list", pattern: DRIVE_LIST_ROUTE, method: "GET" });
+  await holdResponseUntilReleased(page, {
+    key: "drive-list",
+    pattern: DRIVE_LIST_ROUTE,
+  });
 });
 
 Given("the trash loads slowly", async ({ page }) => {
-  await slowResponse(page, { key: "trash", pattern: TRASH_ROUTE, method: "GET" });
+  await holdResponseUntilReleased(page, { key: "trash", pattern: TRASH_ROUTE });
 });
 
 Given("the file content loads slowly", async ({ page }) => {
-  await slowResponse(page, {
+  await holdResponseUntilReleased(page, {
     key: "content-ticket",
     pattern: CONTENT_TICKET_ROUTE,
     method: "POST",
@@ -70,11 +76,17 @@ Given("the file content loads slowly", async ({ page }) => {
 });
 
 Given("the file versions load slowly", async ({ page }) => {
-  await slowResponse(page, { key: "file-versions", pattern: FILE_VERSIONS_ROUTE, method: "GET" });
+  await holdResponseUntilReleased(page, {
+    key: "file-versions",
+    pattern: FILE_VERSIONS_ROUTE,
+  });
 });
 
 Given("the family members load slowly", async ({ page }) => {
-  await slowResponse(page, { key: "family-members", pattern: FAMILY_MEMBERS_ROUTE, method: "GET" });
+  await holdResponseUntilReleased(page, {
+    key: "family-members",
+    pattern: FAMILY_MEMBERS_ROUTE,
+  });
 });
 
 When("the Files requests finish loading", async ({ page }) => {
@@ -82,7 +94,7 @@ When("the Files requests finish loading", async ({ page }) => {
 });
 
 Then("the Files screen shows a folder loading skeleton", async ({ page, $tags }) => {
-  const skeleton = page.getByTestId("files-folder-loading");
+  const skeleton = page.getByTestId(FILES_FOLDER_LOADING_TEST_ID);
   await expect(skeleton).toBeVisible();
   await expect(skeleton).toHaveAttribute("aria-busy", "true");
   await captureTaggedScreen(page, $tags);

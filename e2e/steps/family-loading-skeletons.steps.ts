@@ -4,7 +4,7 @@
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { releaseHeld } from "../support/release-held-get.js";
-import { slowResponse } from "../support/slow-response.js";
+import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -27,11 +27,15 @@ const familyIdNamed = (world: ScenarioWorld, name: string): string => {
 };
 
 Given("the family manager members load slowly", async ({ page }) => {
-  await slowResponse(page, { key: MEMBERS_KEY, pattern: MEMBERS_ROUTE });
+  await holdResponseUntilReleased(page, { key: MEMBERS_KEY, pattern: MEMBERS_ROUTE });
 });
 
 Given("the family members fail to load once and then load slowly", async ({ page }) => {
-  await slowResponse(page, { key: MEMBERS_KEY, pattern: MEMBERS_ROUTE, failFirst: true });
+  await holdResponseUntilReleased(page, {
+    key: MEMBERS_KEY,
+    pattern: MEMBERS_ROUTE,
+    failFirst: true,
+  });
 });
 
 When(

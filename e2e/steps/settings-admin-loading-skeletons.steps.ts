@@ -3,7 +3,7 @@
 
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { slowResponse } from "../support/slow-response.js";
+import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
 import { releaseHeld } from "../support/release-held-get.js";
 import { test } from "../support/fixtures.js";
 import { captureScreen } from "../support/screenshots.js";
@@ -33,29 +33,33 @@ const headingTops = new WeakMap<Page, number>();
 const deviceHeading = (page: Page) => page.getByRole("heading", { name: DEVICES_HEADING });
 
 Given("the devices load slowly", async ({ page }) => {
-  await slowResponse(page, { key: DEVICES_KEY, pattern: SESSIONS_ROUTE });
+  await holdResponseUntilReleased(page, { key: DEVICES_KEY, pattern: SESSIONS_ROUTE });
 });
 
 Given("the version loads slowly", async ({ page }) => {
-  await slowResponse(page, { key: VERSION_KEY, pattern: VERSION_ROUTE });
+  await holdResponseUntilReleased(page, { key: VERSION_KEY, pattern: VERSION_ROUTE });
 });
 
 Given("the admin page loads slowly", async ({ page }) => {
-  await slowResponse(page, { key: ADMIN_USERS_KEY, pattern: ADMIN_USERS_ROUTE });
-  await slowResponse(page, { key: ADMIN_SETTINGS_KEY, pattern: ADMIN_SETTINGS_ROUTE });
+  await holdResponseUntilReleased(page, { key: ADMIN_USERS_KEY, pattern: ADMIN_USERS_ROUTE });
+  await holdResponseUntilReleased(page, { key: ADMIN_SETTINGS_KEY, pattern: ADMIN_SETTINGS_ROUTE });
 });
 
 Given("the update status loads slowly", async ({ page }) => {
-  await slowResponse(page, { key: UPDATE_KEY, pattern: UPDATE_ROUTE });
+  await holdResponseUntilReleased(page, { key: UPDATE_KEY, pattern: UPDATE_ROUTE });
 });
 
 Given("the mail settings load slowly", async ({ page }) => {
-  await slowResponse(page, { key: MAIL_KEY, pattern: MAIL_ROUTE });
+  await holdResponseUntilReleased(page, { key: MAIL_KEY, pattern: MAIL_ROUTE });
 });
 
 Given("the admin page fails to load once and then loads slowly", async ({ page }) => {
-  await slowResponse(page, { key: ADMIN_USERS_KEY, pattern: ADMIN_USERS_ROUTE, failFirst: true });
-  await slowResponse(page, { key: ADMIN_SETTINGS_KEY, pattern: ADMIN_SETTINGS_ROUTE });
+  await holdResponseUntilReleased(page, {
+    key: ADMIN_USERS_KEY,
+    pattern: ADMIN_USERS_ROUTE,
+    failFirst: true,
+  });
+  await holdResponseUntilReleased(page, { key: ADMIN_SETTINGS_KEY, pattern: ADMIN_SETTINGS_ROUTE });
 });
 
 When("I open the devices page", async ({ page }) => {

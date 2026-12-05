@@ -5,7 +5,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { blockingViolationDescriptions } from "../support/accessibility.js";
 import { releaseHeld } from "../support/release-held-get.js";
-import { slowResponse } from "../support/slow-response.js";
+import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
 import { test } from "../support/fixtures.js";
 import { webBaseUrl } from "../support/stack.js";
 
@@ -72,7 +72,7 @@ const calendarFilterCheckboxesOf = (page: Page): Locator =>
   page.getByTestId(`${CALENDAR_FILTER_TEST_ID}-panel`).getByRole("checkbox");
 
 Given("the family save request is held", async ({ page }) => {
-  await slowResponse(page, { key: SAVE_KEY, pattern: FAMILIES_ROUTE, method: "POST" });
+  await holdResponseUntilReleased(page, { key: SAVE_KEY, pattern: FAMILIES_ROUTE, method: "POST" });
 });
 
 When(
