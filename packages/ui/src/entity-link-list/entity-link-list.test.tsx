@@ -61,8 +61,34 @@ describe("EntityLinkList", () => {
   it("passes the variant to every row", () => {
     renderWithI18n(<EntityLinkList items={[dentist, invoice]} variant="compact" />);
 
-    const arrows = document.querySelectorAll('[data-icon="chevron_right"]');
+    const arrows = document.querySelectorAll('[data-icon="arrow_outward"]');
     expect(arrows).toHaveLength(2);
+  });
+
+  it("puts a type icon in each group label row, primary for files and secondary for events", () => {
+    renderWithI18n(<EntityLinkList items={[dentist, invoice]} variant="full" />);
+
+    const [eventIcon] = [...document.querySelectorAll('[data-icon="event"]')] as HTMLElement[];
+    const [fileIcon] = [...document.querySelectorAll('[data-icon="description"]')] as HTMLElement[];
+    expect(eventIcon?.style.color).toBe("var(--og-color-secondary)");
+    expect(fileIcon?.style.color).toBe("var(--og-color-primary)");
+  });
+
+  it("shows the group label in uppercase semibold with a count beside it", () => {
+    renderWithI18n(<EntityLinkList items={[dentist, brunch]} variant="full" />);
+
+    const label = screen.getByText("Events");
+    expect(label.style.textTransform).toBe("uppercase");
+    expect(label.style.fontWeight).toBe("var(--og-font-weight-semibold)");
+    expect(screen.getAllByTestId("entity-link-group-count")[0]).toHaveTextContent("2");
+  });
+
+  it("draws each group as a rounded card with a shadow", () => {
+    renderWithI18n(<EntityLinkList items={[dentist]} variant="full" />);
+
+    const card = screen.getByRole("list").parentElement as HTMLElement;
+    expect(card.style.borderRadius).toBe("var(--og-radius-lg)");
+    expect(card.style.boxShadow).toBe("var(--og-elevation-1)");
   });
 
   it("names each group heading the list of its rows", () => {

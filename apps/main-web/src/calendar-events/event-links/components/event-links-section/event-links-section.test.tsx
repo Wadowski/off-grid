@@ -75,6 +75,21 @@ describe("EventLinksSection", () => {
     expect(within(list).getByRole("button", { name: "Checkup, Event" })).toBeInTheDocument();
   });
 
+  it("shows the number of links as a pill beside the heading", () => {
+    renderSection({ items: [FILE_ITEM, FOLDER_ITEM, EVENT_ITEM] });
+
+    expect(screen.getByTestId("count-pill")).toHaveTextContent("3");
+    expect(screen.getByText("Linked items").nextElementSibling).toBe(
+      screen.getByTestId("count-pill"),
+    );
+  });
+
+  it("shows no count pill while the links are empty", () => {
+    renderSection();
+
+    expect(screen.queryByTestId("count-pill")).not.toBeInTheDocument();
+  });
+
   it("does not show the empty text when there are links", () => {
     renderSection({ items: [FILE_ITEM] });
 
