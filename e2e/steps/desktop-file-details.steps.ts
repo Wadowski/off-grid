@@ -160,7 +160,9 @@ Then(
 );
 
 Then(/^the Links tab shows the empty message "([^"]*)"$/, async ({ page }, message: string) => {
-  await expect(page.getByTestId(LINKS_EMPTY_TESTID)).toHaveText(message);
+  await expect(
+    page.getByTestId(LINKS_EMPTY_TESTID).getByText(message, { exact: true }),
+  ).toBeVisible();
 });
 
 Then(/^the Links tab lists the event "([^"]*)"$/, async ({ page }, title: string) => {
@@ -170,7 +172,7 @@ Then(/^the Links tab lists the event "([^"]*)"$/, async ({ page }, title: string
 });
 
 Then(/^the Links tab shows the count (\d+)$/, async ({ page }, count: string) => {
-  await expect(page.getByTestId(LINKS_COUNT_TESTID)).toHaveText(count);
+  await expect(page.getByTestId(LINKS_COUNT_TESTID)).toHaveText(String(count));
 });
 
 When(/^Anna opens the linked event "([^"]*)"$/, async ({ page }, title: string) => {
