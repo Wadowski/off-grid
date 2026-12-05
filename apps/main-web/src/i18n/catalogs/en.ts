@@ -913,7 +913,9 @@ export const en = {
         unnamed: "Family member",
       },
       links: {
-        empty: "No links yet.",
+        label: "Links",
+        empty: "No linked items yet",
+        failed: "The links could not be loaded.",
       },
       activity: {
         added: "{{name}} added the file",

@@ -7,6 +7,9 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { FileActions } from "../../../../files/components/file-actions/file-actions.js";
 import { formatFileTimestamp } from "../../../../files/format-file-timestamp.js";
+import { toFileLinksCount } from "../../../../files/to-file-links-count.js";
+import { useFileLinks } from "../../../../files/use-file-links.js";
+import { useOpenEventRoute } from "../../../../calendar-events/use-open-event-route.js";
 import { toFileActivityEntries } from "../../../../files/to-file-activity-entries.js";
 import { toFileAccessEntries } from "../../../../files/to-file-access-entries.js";
 import { toAccessStatus } from "../../../../files/to-access-status.js";
@@ -17,7 +20,7 @@ import { toModifiedBy } from "../../../../files/to-modified-by.js";
 import { FileActivityList } from "../file-activity-list/file-activity-list.js";
 import { FileAccessList } from "../file-access-list/file-access-list.js";
 import { FileDetailsTabs } from "../file-details-tabs/file-details-tabs.js";
-import { FileLinksEmpty } from "../file-links-empty/file-links-empty.js";
+import { FileLinks } from "../file-links/file-links.js";
 import { FileDetailsVersions } from "../file-details-versions/file-details-versions.js";
 import type { FileDetailsTab } from "../file-details-tabs/types.js";
 import { FileProperties } from "../file-properties/file-properties.js";
@@ -34,6 +37,8 @@ export const FileDetailsReady = ({
 }: FileDetailsReadyProps) => {
   const { i18n, t } = useTranslation();
   const [tab, setTab] = useState<FileDetailsTab>("details");
+  const links = useFileLinks(file.id, true);
+  const openEvent = useOpenEventRoute();
   const language = i18n.language;
   const values = toFileDetailsValues(file);
   const resolveName = (userId: string) => toMemberName(userId, screen.members, screen.viewer);
@@ -44,6 +49,7 @@ export const FileDetailsReady = ({
   const refreshAll = () => {
     void screen.versions.refreshQuietly();
     void screen.details.refreshQuietly();
+    void links.refreshQuietly();
   };
   const accessEntries =
     screen.drive === null || screen.viewer === null
@@ -110,7 +116,7 @@ export const FileDetailsReady = ({
       <FileActions file={file} />
       <FileDetailsTabs
         value={tab}
-        linkCount={null}
+        linkCount={toFileLinksCount(links)}
         activityCount={screen.versions.status === "ready" ? activityEntries.length : null}
         onChange={setTab}
       />
@@ -131,7 +137,7 @@ export const FileDetailsReady = ({
           />
         </>
       ) : null}
-      {tab === "links" ? <FileLinksEmpty /> : null}
+      {tab === "links" ? <FileLinks links={links} variant="full" onOpenEvent={openEvent} /> : null}
       {tab === "activity" ? (
         <FileActivityList
           status={screen.versions.status}

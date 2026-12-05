@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pendingChecks, planChecks, runAll } from "./verify.mjs";
+import { formatCheck, lintCheck, pendingChecks, planChecks, runAll } from "./verify.mjs";
 
 const names = (checks) => checks.map(([name]) => name);
 
@@ -44,4 +44,13 @@ test("runAll runs every check and returns every result", async () => {
   }));
   assert.deepEqual(results.map((r) => r.name).sort(), ["a", "b", "c", "d", "e", "f"]);
   assert.equal(results.filter((r) => !r.ok).length, 1);
+});
+
+test("lint and format are scoped to the changed files", () => {
+  assert.deepEqual(lintCheck(["docs/a.md"]), null);
+  assert.deepEqual(lintCheck(["apps/x/a.ts", "docs/a.md"])[1].slice(-1), ["apps/x/a.ts"]);
+  assert.deepEqual(lintCheck(["eslint.config.js", "a.ts"]), ["lint", ["lint"]]);
+  assert.deepEqual(lintCheck(["modules/a/package.json"]), ["lint", ["lint"]]);
+  assert.equal(formatCheck([]), null);
+  assert.ok(formatCheck(["a.md"])[1].includes("a.md"));
 });

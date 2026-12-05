@@ -103,12 +103,24 @@ const PLAYWRIGHT = ["--filter", "@offgrid/e2e", "exec"];
 const generateSpecs = () =>
   spawnSync("pnpm", [...PLAYWRIGHT, "bddgen"], { stdio: "inherit" }).status ?? 1;
 
-const selectionArgs = (grep) => ["--grep-invert", "@wip", ...(grep ? ["--grep", grep] : [])];
+const selectionArgs = (grep, project) => [
+  "--grep-invert",
+  "@wip",
+  ...(grep ? ["--grep", grep] : []),
+  ...(project ? ["--project", project] : []),
+];
 
-const listTests = (grep) => {
+const listTests = (grep, project) => {
   const list = spawnSync(
     "pnpm",
-    [...PLAYWRIGHT, "playwright", "test", "--list", "--reporter=json", ...selectionArgs(grep)],
+    [
+      ...PLAYWRIGHT,
+      "playwright",
+      "test",
+      "--list",
+      "--reporter=json",
+      ...selectionArgs(grep, project),
+    ],
     { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
   );
   if (list.status !== 0) {
@@ -117,7 +129,7 @@ const listTests = (grep) => {
   return countTests(JSON.parse(list.stdout.slice(list.stdout.indexOf("{"))));
 };
 
-const runPlaywright = (grep, shard) => {
+const runPlaywright = (grep, shard, project) => {
   const bdd = generateSpecs();
   if (bdd !== 0) {
     return bdd;
@@ -128,7 +140,7 @@ const runPlaywright = (grep, shard) => {
       ...PLAYWRIGHT,
       "playwright",
       "test",
-      ...selectionArgs(grep),
+      ...selectionArgs(grep, project),
       ...(shard ? ["--shard", shard] : []),
       "--trace",
       "off",
@@ -154,7 +166,11 @@ const main = () => {
   const run = process.argv.includes("--run");
   const matrix = process.argv.includes("--matrix");
   const withSmoke = process.argv.includes("--with-smoke");
-  const plan = planFor(changedFiles(base), readFeatureModules);
+  const full = process.argv.includes("--full");
+  const project = optionValue("--project");
+  const plan = full
+    ? { mode: "full", modules: [], reasons: [] }
+    : planFor(changedFiles(base), readFeatureModules);
   const grep = grepFor(plan, { withSmoke });
   const summary =
     plan.mode === "full"
@@ -169,7 +185,7 @@ const main = () => {
     if (bdd !== 0) {
       return bdd;
     }
-    const sharded = matrixFor(plan.mode === "none" && !withSmoke ? 0 : listTests(grep));
+    const sharded = matrixFor(plan.mode === "none" && !withSmoke ? 0 : listTests(grep, project));
     console.log(`e2e-affected: ${sharded.count} tests in ${sharded.total} concurrent shards`);
     writeOutputs({ count: sharded.count, total: sharded.total, shards: sharded.shards });
     return 0;
@@ -181,7 +197,7 @@ const main = () => {
     console.log("e2e-affected: no scenario is affected by these changes; nothing to run");
     return 0;
   }
-  return runPlaywright(grep, optionValue("--shard"));
+  return runPlaywright(grep, optionValue("--shard"), project);
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
