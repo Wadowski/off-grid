@@ -106,7 +106,7 @@ Then(
   },
 );
 
-When("Anna signs out", async ({ page }) => {
+When("Anna signs out in the browser", async ({ page }) => {
   await signOutFromSettings(page);
   await expect(page.getByTestId("sign-in-submit")).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
 });

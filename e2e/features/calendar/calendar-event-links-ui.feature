@@ -72,7 +72,7 @@ Feature: Linked items in the event details
     And Anna has an event "Dentist" in a family calendar of "Home"
     And Anna has linked the file "Private.pdf" to the event "Dentist"
     When Anna opens the event "Dentist" in the details on a desktop
-    And Anna signs out
+    And Anna signs out in the browser
     And Ben is signed in
     When Ben opens the event "Dentist" in the details on a desktop
     Then Ben sees the linked items section without the file "Private.pdf"
@@ -84,7 +84,7 @@ Feature: Linked items in the event details
     And Anna has an event "Dentist" in a family calendar of "Home"
     And Anna has linked the file "Shared.pdf" to the event "Dentist"
     When Anna opens the event "Dentist" in the details on a desktop
-    And Anna signs out
+    And Anna signs out in the browser
     And Ben is signed in
     When Ben opens the event "Dentist" in the details on a desktop
     Then Ben sees the linked items section listing the file "Shared.pdf"
