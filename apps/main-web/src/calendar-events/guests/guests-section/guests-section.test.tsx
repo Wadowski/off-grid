@@ -59,7 +59,7 @@ describe("GuestsSection", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Guests could not be loaded");
   });
 
-  it("shows a guests skeleton and no list while the guests load", () => {
+  it("shows a guests skeleton and no list while the guests load", async () => {
     render(
       <GuestsSection
         state={stateWith({ status: "loading", guests: [] })}
@@ -68,7 +68,7 @@ describe("GuestsSection", () => {
       />,
     );
 
-    expect(screen.getByTestId("guests-skeleton")).toBeInTheDocument();
+    expect(await screen.findByTestId("guests-skeleton")).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
@@ -84,7 +84,7 @@ describe("GuestsSection", () => {
     expect(within(screen.getByTestId("event-guests-section")).queryByText("0")).toBeNull();
   });
 
-  it("keeps the guests skeleton for the minimum time before showing guests that arrive early", () => {
+  it("does not show the guests skeleton for guests that arrive inside the delay", () => {
     vi.useFakeTimers();
     try {
       const section = (state: EventGuestsState) => (
@@ -93,7 +93,7 @@ describe("GuestsSection", () => {
       const { rerender } = render(section(stateWith({ status: "loading", guests: [] })));
 
       rerender(section(stateWith({})));
-      expect(screen.getByTestId("guests-skeleton")).toBeInTheDocument();
+      expect(screen.queryByTestId("guests-skeleton")).not.toBeInTheDocument();
 
       act(() => {
         vi.advanceTimersByTime(150);

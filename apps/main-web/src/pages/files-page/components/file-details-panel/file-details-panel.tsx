@@ -2,16 +2,18 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useId, useState } from "react";
-import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import { useTranslation } from "react-i18next";
 import { FileActions } from "../../../../files/components/file-actions/file-actions.js";
 import { toFileDetailsValues } from "../../../../files/to-file-details-values.js";
 import { useFileDetails } from "../../../../files/use-file-details.js";
+import { useFileLinks } from "../../../../files/use-file-links.js";
 import { useFileVersions } from "../../../../files/use-file-versions.js";
+import { toFileLinksCount } from "../../../../files/to-file-links-count.js";
+import { useOpenEventRoute } from "../../../../calendar-events/use-open-event-route.js";
 import { useRefreshOnFilesChanged } from "../../../../files/use-refresh-on-files-changed.js";
 import { FileDetailsTabs } from "../../../file-details-page/components/file-details-tabs/file-details-tabs.js";
 import type { FileDetailsTab } from "../../../file-details-page/components/file-details-tabs/types.js";
-import { FileLinksEmpty } from "../../../file-details-page/components/file-links-empty/file-links-empty.js";
+import { FileLinks } from "../../../file-details-page/components/file-links/file-links.js";
 import { FileDetailsPanelActivity } from "./components/file-details-panel-activity/file-details-panel-activity.js";
 import { FileDetailsPanelBody } from "./components/file-details-panel-body/file-details-panel-body.js";
 import { FileDetailsPanelVersions } from "./components/file-details-panel-versions/file-details-panel-versions.js";
@@ -37,7 +39,10 @@ export const FileDetailsPanel = ({
   useRefreshOnFilesChanged(changeCount, details.refreshQuietly);
   const view = toFileDetailsPanelView(details);
   const versions = useFileVersions(fileId, view.kind === "ready");
-  const shownKind = useMinimumSkeletonTime(view.kind);
+  const links = useFileLinks(fileId, view.kind === "ready");
+  useRefreshOnFilesChanged(changeCount, links.refreshQuietly);
+  const openEvent = useOpenEventRoute();
+  const shownKind = view.kind;
   const values = view.kind === "ready" ? toFileDetailsValues(view.file) : null;
   const summary = values === null ? null : { name: values.name, kind: values.kind };
 
@@ -62,7 +67,7 @@ export const FileDetailsPanel = ({
         <>
           <FileDetailsTabs
             value={tab}
-            linkCount={null}
+            linkCount={toFileLinksCount(links)}
             activityCount={versions.status === "ready" ? versions.versions.length : null}
             onChange={setTab}
           />
@@ -80,7 +85,9 @@ export const FileDetailsPanel = ({
               }
             />
           ) : null}
-          {tab === "links" ? <FileLinksEmpty /> : null}
+          {tab === "links" ? (
+            <FileLinks links={links} variant="compact" onOpenEvent={openEvent} />
+          ) : null}
           {tab === "activity" ? (
             <FileDetailsPanelActivity file={view.file} versions={versions} />
           ) : null}

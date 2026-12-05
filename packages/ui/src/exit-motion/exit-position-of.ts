@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { ExitingUploadItem } from "./types.js";
+import type { ExitingItem, IdentifiedItem } from "./types.js";
 
-export const exitPositionOf = (
-  previous: readonly ExitingUploadItem[],
+export const exitPositionOf = <Item extends IdentifiedItem>(
+  previous: readonly ExitingItem<Item>[],
   index: number,
-  merged: readonly ExitingUploadItem[],
+  merged: readonly ExitingItem<Item>[],
 ): number => {
   for (let before = index - 1; before >= 0; before -= 1) {
     const anchorId = previous[before]?.id;

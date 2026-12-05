@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useEffect } from "react";
-import { useMinimumSkeletonTime } from "../../async-resource/use-minimum-skeleton-time.js";
 import { useOutletContext } from "react-router-dom";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import { FolderLoadFailed } from "../../errors/folder-load-failed/folder-load-failed.js";
@@ -72,7 +71,7 @@ export const FilesPage = () => {
   useRefreshOnFilesChanged(switcher.filesChangedCount, contents.refreshQuietly);
   const newFolder = useNewFolderDialog();
   const newFolderDisabled = uploadDisabled;
-  const shownFolderStatus = useMinimumSkeletonTime(folder.status);
+  const shownFolderStatus = folder.status;
 
   if (folder.status === "not-found") {
     return <ItemNotFound kind="folder" />;

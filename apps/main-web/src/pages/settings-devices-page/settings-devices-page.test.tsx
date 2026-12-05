@@ -38,6 +38,7 @@ const renderDevices = () =>
   );
 
 const pending = () => new Promise<never>(() => undefined);
+const later = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 300));
 
 describe("SettingsDevicesPage", () => {
   beforeEach(() => {
@@ -48,12 +49,15 @@ describe("SettingsDevicesPage", () => {
     cleanup();
   });
 
-  it("shows the device row skeleton without loading text while the devices load", () => {
+  it("shows the device row skeleton without loading text while the devices load", async () => {
     vi.mocked(webAuthClient.sessions).mockReturnValue(pending());
 
     renderDevices();
 
-    expect(screen.getByTestId("settings-devices-skeleton")).toHaveAttribute("aria-busy", "true");
+    expect(await screen.findByTestId("settings-devices-skeleton")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
     expect(screen.queryByText(/Loading devices/)).not.toBeInTheDocument();
   });
 
@@ -84,11 +88,13 @@ describe("SettingsDevicesPage", () => {
     vi.mocked(webAuthClient.sessions).mockRejectedValueOnce(new Error("down"));
     renderDevices();
     expect(await screen.findByRole("alert")).toHaveTextContent("Your devices could not be loaded.");
-    vi.mocked(webAuthClient.sessions).mockResolvedValueOnce({ sessions: [CURRENT, PHONE] });
+    vi.mocked(webAuthClient.sessions).mockReturnValueOnce(
+      later({ sessions: [CURRENT, PHONE] }) as never,
+    );
 
     fireEvent.click(screen.getByTestId("async-resource-retry"));
 
-    expect(screen.getByTestId("settings-devices-skeleton")).toBeInTheDocument();
+    expect(await screen.findByTestId("settings-devices-skeleton")).toBeInTheDocument();
     expect(await screen.findByTestId("settings-device-list")).toHaveTextContent("Kitchen tablet");
     await waitFor(() => expect(webAuthClient.sessions).toHaveBeenCalledTimes(2));
   });

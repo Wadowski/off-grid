@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { ExitingItem } from "@offgrid/ui";
 import type { Dispatch, ReactNode } from "react";
 import type { Drive, FileEntry, FilesErrorTextId } from "../files/types.js";
 
@@ -35,9 +36,7 @@ export type UploadItem = {
   readonly file: File | null;
 };
 
-export type ExitingUploadItem = UploadItem & {
-  readonly exiting: boolean;
-};
+export type ExitingUploadItem = ExitingItem<UploadItem>;
 
 export type UploadDone = {
   readonly itemId: string;

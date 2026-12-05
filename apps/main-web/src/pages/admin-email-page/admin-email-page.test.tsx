@@ -49,12 +49,12 @@ describe("AdminEmailPage", () => {
     vi.mocked(webAdminClient.mailSettings).mockReset();
   });
 
-  it("shows the status and form skeletons, keeping the field labels, while mail settings load", () => {
+  it("shows the status and form skeletons, keeping the field labels, while mail settings load", async () => {
     vi.mocked(webAdminClient.mailSettings).mockReturnValue(pending() as never);
 
     renderMail();
 
-    expect(screen.getByTestId("admin-email-status-skeleton")).toBeInTheDocument();
+    expect(await screen.findByTestId("admin-email-status-skeleton")).toBeInTheDocument();
     expect(screen.getByTestId("admin-email-skeleton")).toBeInTheDocument();
     expect(screen.getByText("Email address")).toBeInTheDocument();
     expect(screen.getByText("App password")).toBeInTheDocument();
@@ -92,7 +92,7 @@ describe("AdminEmailPage", () => {
 
     fireEvent.click(screen.getByTestId("async-resource-retry"));
 
-    expect(screen.getByTestId("admin-email-status-skeleton")).toBeInTheDocument();
+    expect(await screen.findByTestId("admin-email-status-skeleton")).toBeInTheDocument();
     await waitFor(() => expect(webAdminClient.mailSettings).toHaveBeenCalledTimes(2));
   });
 });

@@ -2,12 +2,18 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { breadcrumbSchema, driveIdSchema, fileSchema } from "@offgrid/contracts";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { listFileLinks } from "../../../../files/files-api.js";
 import type { FileDetailsScreenState, RegularFileEntry } from "../../../../files/types.js";
 import { UploadQueueProvider } from "../../../../uploads/index.js";
 import { FileDetailsReady } from "./file-details-ready.js";
+
+vi.mock("../../../../files/files-api.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../files/files-api.js")>()),
+  listFileLinks: vi.fn(async () => []),
+}));
 
 const DRIVE_ID = driveIdSchema.parse("3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d");
 const PHOTOS_ID = "7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a";
@@ -148,13 +154,27 @@ describe("FileDetailsReady", () => {
     expect(screen.getByRole("button", { name: "Preview" })).toBeInTheDocument();
   });
 
-  it("shows the Links tab with no links yet and hides the properties", () => {
+  it("shows the Links tab with no linked items yet and hides the properties", async () => {
     renderReady(nestedFile());
 
     fireEvent.click(screen.getByTestId("segmented-option-links"));
 
-    expect(screen.getByTestId("file-links-empty")).toHaveTextContent("No links yet.");
+    expect(await screen.findByTestId("file-links-empty")).toHaveTextContent("No linked items yet");
     expect(screen.queryByTestId("file-details-property-type")).not.toBeInTheDocument();
+  });
+
+  it("lists the linked events on the Links tab and counts them on the tab", async () => {
+    vi.mocked(listFileLinks).mockResolvedValue([
+      { id: "link-1", end: { type: "calendar-event", id: "event-1", title: "Dentist" } },
+    ] as never);
+    renderReady(nestedFile());
+
+    await waitFor(() =>
+      expect(screen.getByTestId("file-details-links-count")).toHaveTextContent("1"),
+    );
+    fireEvent.click(screen.getByTestId("segmented-option-links"));
+
+    expect(screen.getByTestId("entity-link-list")).toHaveTextContent("Dentist");
   });
 
   it("offers no Preview for a file that cannot be previewed", () => {

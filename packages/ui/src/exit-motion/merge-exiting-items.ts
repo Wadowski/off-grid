@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { ExitingUploadItem, UploadItem } from "./types.js";
 import { exitPositionOf } from "./exit-position-of.js";
+import type { ExitingItem, IdentifiedItem } from "./types.js";
 
-export const mergeExitingItems = (
-  previous: readonly ExitingUploadItem[],
-  current: readonly UploadItem[],
-): readonly ExitingUploadItem[] => {
+export const mergeExitingItems = <Item extends IdentifiedItem>(
+  previous: readonly ExitingItem<Item>[],
+  current: readonly Item[],
+): readonly ExitingItem<Item>[] => {
   const currentIds = new Set(current.map((item) => item.id));
-  const merged: ExitingUploadItem[] = current.map((item) => ({ ...item, exiting: false }));
+  const merged: ExitingItem<Item>[] = current.map((item) => ({ ...item, exiting: false }));
   previous.forEach((row, index) => {
     if (currentIds.has(row.id)) {
       return;

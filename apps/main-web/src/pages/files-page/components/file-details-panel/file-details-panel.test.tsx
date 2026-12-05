@@ -3,8 +3,9 @@
 
 import { ApiError } from "@offgrid/api-client";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getFile, listFileVersions } from "../../../../files/files-api.js";
+import { getFile, listFileLinks, listFileVersions } from "../../../../files/files-api.js";
 import type { Drive, FileEntry, FileVersion } from "../../../../files/types.js";
 import { UploadQueueProvider } from "../../../../uploads/index.js";
 import { FileDetailsPanel } from "./file-details-panel.js";
@@ -12,6 +13,7 @@ import { FileDetailsPanel } from "./file-details-panel.js";
 vi.mock("../../../../files/files-api.js", () => ({
   getFile: vi.fn(),
   listFileVersions: vi.fn(async () => []),
+  listFileLinks: vi.fn(async () => []),
   listDrives: vi.fn(async () => []),
 }));
 
@@ -80,16 +82,18 @@ const OTHER_FILE = {
 };
 
 const panelFor = (fileId: FileEntry["id"], onClose = vi.fn()) => (
-  <UploadQueueProvider>
-    <FileDetailsPanel
-      onFileChanged={vi.fn()}
-      onFileMoved={vi.fn()}
-      drives={[]}
-      changeCount={0}
-      fileId={fileId}
-      onClose={onClose}
-    />
-  </UploadQueueProvider>
+  <MemoryRouter>
+    <UploadQueueProvider>
+      <FileDetailsPanel
+        onFileChanged={vi.fn()}
+        onFileMoved={vi.fn()}
+        drives={[]}
+        changeCount={0}
+        fileId={fileId}
+        onClose={onClose}
+      />
+    </UploadQueueProvider>
+  </MemoryRouter>
 );
 
 const renderPanel = (onClose = vi.fn()) => render(panelFor(FILE_ID, onClose));
@@ -250,7 +254,7 @@ describe("FileDetailsPanel", () => {
     renderPanel();
 
     await screen.findByRole("group", { name: "File sections" });
-    expect(tabLabels()).toEqual(["Details", "Links", "Activity0"]);
+    await waitFor(() => expect(tabLabels()).toEqual(["Details", "Links", "Activity0"]));
   });
 
   it("shows no tabs while the details load or when they fail", async () => {
@@ -268,7 +272,7 @@ describe("FileDetailsPanel", () => {
     renderPanel();
     fireEvent.click(await screen.findByTestId("segmented-option-links"));
 
-    expect(screen.getByTestId("file-links-empty")).toHaveTextContent("No links yet.");
+    expect(await screen.findByTestId("file-links-empty")).toHaveTextContent("No linked items yet");
     expect(screen.queryByTestId("file-details-links-count")).not.toBeInTheDocument();
     expect(screen.queryByTestId("file-details-property-type")).not.toBeInTheDocument();
   });
@@ -301,6 +305,39 @@ describe("FileDetailsPanel", () => {
 
     expect(await screen.findByTestId("file-links-empty")).toBeInTheDocument();
     expect(screen.getByTestId("segmented-option-links")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("lists the linked events on the Links tab and counts them on the tab", async () => {
+    vi.mocked(getFile).mockResolvedValue({ file: REGULAR_FILE, breadcrumbs: BREADCRUMBS } as never);
+    vi.mocked(listFileLinks).mockResolvedValue([
+      {
+        id: "link-1",
+        end: { type: "calendar-event", id: "event-1", title: "Dentist" },
+      },
+    ] as never);
+
+    renderPanel();
+    await screen.findByTestId("segmented-option-links");
+    await waitFor(() =>
+      expect(screen.getByTestId("file-details-links-count")).toHaveTextContent("1"),
+    );
+    fireEvent.click(screen.getByTestId("segmented-option-links"));
+
+    expect(await screen.findByTestId("entity-link-list")).toHaveTextContent("Dentist");
+    expect(screen.queryByTestId("file-links-empty")).not.toBeInTheDocument();
+  });
+
+  it("shows the Links tab failure with a retry when the links cannot be loaded", async () => {
+    vi.mocked(getFile).mockResolvedValue({ file: REGULAR_FILE, breadcrumbs: BREADCRUMBS } as never);
+    vi.mocked(listFileLinks).mockRejectedValue(new Error("offline"));
+
+    renderPanel();
+    fireEvent.click(await screen.findByTestId("segmented-option-links"));
+
+    expect(await screen.findByTestId("file-links-failed")).toHaveTextContent(
+      "The links could not be loaded.",
+    );
+    expect(screen.queryByTestId("file-details-links-count")).not.toBeInTheDocument();
   });
 
   it("does not close the panel when Escape is pressed inside the delete version dialog", async () => {

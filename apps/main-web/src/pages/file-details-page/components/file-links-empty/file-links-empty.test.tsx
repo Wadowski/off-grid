@@ -13,6 +13,6 @@ describe("FileLinksEmpty", () => {
   it("tells the person there are no links yet", () => {
     render(<FileLinksEmpty />);
 
-    expect(screen.getByTestId("file-links-empty")).toHaveTextContent("No links yet.");
+    expect(screen.getByTestId("file-links-empty")).toHaveTextContent("No linked items yet");
   });
 });

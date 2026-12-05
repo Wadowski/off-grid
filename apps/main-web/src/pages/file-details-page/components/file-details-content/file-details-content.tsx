@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Navigate } from "react-router-dom";
-import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
 import { ItemNotFound } from "../../../../errors/item-not-found/item-not-found.js";
 import { toFileBackTarget } from "../../../../files/to-file-back-target.js";
 import { toFolderPath } from "../../../../files/to-folder-path.js";
@@ -13,7 +12,7 @@ import type { FileDetailsContentProps } from "./types.js";
 
 export const FileDetailsContent = ({ driveId, screen }: FileDetailsContentProps) => {
   const { file, breadcrumbs, status, errorTextId, refresh } = screen.details;
-  const shownStatus = useMinimumSkeletonTime(status);
+  const shownStatus = status;
 
   if (shownStatus === "failed" && errorTextId === "files.errors.notFound") {
     return (

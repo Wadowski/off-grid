@@ -284,14 +284,36 @@ jobs:
           [ "$PLAN" = success ] || exit 1
           if [ "$TOTAL" = 0 ]; then [ "$SHARDS" = skipped ]; else [ "$SHARDS" = success ]; fi
 
-  e2e-full:
-    name: e2e-full (${{ matrix.project }})
+  e2e-full-plan:
+    name: e2e-full-plan
     if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      count: ${{ steps.plan.outputs.count }}
+      total: ${{ steps.plan.outputs.total }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Count the chromium scenarios and cut them into shards
+        id: plan
+        run: node scripts/e2e-affected.mjs --matrix --full --project=chromium
+
+  e2e-full:
+    name: e2e-full (chromium ${{ matrix.shard }}/${{ matrix.total }})
+    needs: e2e-full-plan
+    if: github.event_name != 'pull_request' && needs.e2e-full-plan.outputs.total != '0'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        project: [chromium, system-update]
+        shard: ${{ fromJSON(needs.e2e-full-plan.outputs.shards) }}
+        total: ${{ fromJSON(format('[{0}]', needs.e2e-full-plan.outputs.total)) }}
     env:
       E2E_COMPOSE_PROJECT: offgrid-e2e-local
       E2E_REUSE_STACK: "1"
@@ -321,17 +343,13 @@ jobs:
         run: pnpm --filter @offgrid/e2e e2e:stack:up
       - name: Start suite timer
         run: echo "SUITE_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
-      # Call Playwright directly: `pnpm e2e -- --project=...` passes "--project" on as a
-      # file filter, so every project ran in each job.
-      - name: Run ${{ matrix.project }} project
-        run: |
-          pnpm --filter @offgrid/e2e exec bddgen
-          pnpm --filter @offgrid/e2e exec playwright test --grep-invert @wip --project=${{ matrix.project }}
+      - name: Run this shard of the chromium project
+        run: node scripts/e2e-affected.mjs --run --full --project=chromium --shard=${{ matrix.shard }}/${{ matrix.total }}
       - name: Report suite run time
         if: always()
         run: |
           elapsed=$(( $(date +%s) - SUITE_STARTED_AT ))
-          echo "${{ matrix.project }} run time: ${elapsed} s" >> "$GITHUB_STEP_SUMMARY"
+          echo "this shard of the chromium project run time: ${elapsed} s" >> "$GITHUB_STEP_SUMMARY"
       - name: Report stack memory against budget
         if: always()
         run: docker stats --no-stream --format '{{.Name}}|{{.MemUsage}}' | node scripts/stack-memory.mjs >> "$GITHUB_STEP_SUMMARY"
@@ -351,7 +369,75 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-full-failure-${{ matrix.project }}
+          name: e2e-full-failure-shard-${{ matrix.shard }}
+          path: |
+            e2e/artifacts/service-logs.txt
+            e2e/artifacts/test-results/**/trace.zip
+          retention-days: 7
+          if-no-files-found: warn
+
+  e2e-full-system-update:
+    name: e2e-full (system-update)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      E2E_COMPOSE_PROJECT: offgrid-e2e-local
+      E2E_REUSE_STACK: "1"
+      OFFGRID_MEMORY_BUDGET_MB: ${{ vars.OFFGRID_MEMORY_BUDGET_MB }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build server image
+        run: docker compose -p offgrid-e2e-local -f infra/compose/docker-compose.yml build server
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @offgrid/e2e exec playwright install --with-deps chromium
+      - name: Install Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @offgrid/e2e exec playwright install-deps chromium
+      - name: Bring up the compose stack
+        run: pnpm --filter @offgrid/e2e e2e:stack:up
+      - name: Start suite timer
+        run: echo "SUITE_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Run system-update project
+        run: |
+          pnpm --filter @offgrid/e2e exec bddgen
+          pnpm --filter @offgrid/e2e exec playwright test --grep-invert @wip --project=system-update
+      - name: Report suite run time
+        if: always()
+        run: |
+          elapsed=$(( $(date +%s) - SUITE_STARTED_AT ))
+          echo "system-update project run time: ${elapsed} s" >> "$GITHUB_STEP_SUMMARY"
+      - name: Report stack memory against budget
+        if: always()
+        run: docker stats --no-stream --format '{{.Name}}|{{.MemUsage}}' | node scripts/stack-memory.mjs >> "$GITHUB_STEP_SUMMARY"
+      - name: Tear down the compose stack
+        if: always()
+        run: pnpm --filter @offgrid/e2e e2e:stack:down
+      - name: Add service logs to the job summary
+        if: failure()
+        run: |
+          {
+            echo "### Service logs (last 200 lines)"
+            echo '```'
+            tail -n 200 e2e/artifacts/service-logs.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload traces and service logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-full-failure-system-update
           path: |
             e2e/artifacts/service-logs.txt
             e2e/artifacts/test-results/**/trace.zip

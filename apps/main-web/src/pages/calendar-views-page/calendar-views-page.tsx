@@ -206,6 +206,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
             skeleton={<CalendarViewSkeleton view={view} phone={phone} narrow={narrow} />}
             errorTextId="calendar.mobileViews.loadFailed"
             onRetry={retry}
+            fill={desktopDay || desktopWeek}
           >
             {() => <div style={calendarViewBodyStyle(desktopDay || desktopWeek)}>{viewBody}</div>}
           </AsyncResourceView>

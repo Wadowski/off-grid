@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, FileRow, Text } from "@offgrid/ui";
+import { Button, FileRow, ListItem, Text, useEnteringIds } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { toFileRowValues } from "../../../../files/to-file-row-values.js";
 import { toEntryPath } from "../../../../files/to-entry-path.js";
@@ -13,6 +13,7 @@ import type { FolderListProps } from "./types.js";
 export const FolderList = ({
   driveId,
   items,
+  onItemExited,
   hasMore,
   isLoadingMore,
   onLoadMore,
@@ -22,6 +23,7 @@ export const FolderList = ({
 }: FolderListProps) => {
   const { t } = useTranslation();
   const navigateWithMotion = useRouteMotionNavigate();
+  const { enteringIds, markEntered } = useEnteringIds(items.map((item) => item.id));
 
   return (
     <div style={folderListStyle} data-testid="files-folder-list">
@@ -32,7 +34,14 @@ export const FolderList = ({
         style={folderListItemsStyle}
       >
         {items.map((item) => (
-          <li key={item.id} style={folderListRowStyle}>
+          <ListItem
+            key={item.id}
+            style={folderListRowStyle}
+            isEntering={enteringIds.has(item.id)}
+            isExiting={item.exiting}
+            onEntered={() => markEntered(item.id)}
+            onExited={() => onItemExited(item.id)}
+          >
             <FileRow
               {...toFileRowValues(item)}
               onActivate={() => navigateWithMotion(toEntryPath(driveId, item), "slide-forward")}
@@ -46,7 +55,7 @@ export const FolderList = ({
                 />
               }
             />
-          </li>
+          </ListItem>
         ))}
       </ul>
       {hasMore ? (

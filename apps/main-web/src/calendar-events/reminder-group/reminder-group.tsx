@@ -2,8 +2,16 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { MAX_REMINDERS_PER_EVENT } from "@offgrid/contracts";
-import { Button, cssVar, MaterialIcon, Text, VisuallyHidden } from "@offgrid/ui";
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  Button,
+  cssVar,
+  MaterialIcon,
+  Text,
+  useEnteringIds,
+  useExitingItems,
+  VisuallyHidden,
+} from "@offgrid/ui";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { DEFAULT_REMINDER_AMOUNT, DEFAULT_REMINDER_UNIT } from "../constants.js";
@@ -45,6 +53,13 @@ export const ReminderGroup = ({
   const [seenAttempt, setSeenAttempt] = useState(submitAttempt);
   const [focusRequest, setFocusRequest] = useState<ReminderFocusRequest | undefined>(undefined);
   const [announcement, setAnnouncement] = useState<ReminderAnnouncement | undefined>(undefined);
+  const draftRows = useMemo(
+    () => drafts.map((draft) => ({ ...draft, id: String(draft.key) })),
+    [drafts],
+  );
+  const { rows, removeExited } = useExitingItems(draftRows);
+  const draftIds = useMemo(() => draftRows.map((draft) => draft.id), [draftRows]);
+  const { enteringIds, markEntered } = useEnteringIds(draftIds);
 
   const errors = findReminderErrors(drafts);
 
@@ -117,25 +132,38 @@ export const ReminderGroup = ({
         <Text variant="label" textId="calendar.eventModal.reminders.heading" />
       </span>
 
-      {drafts.length === 0 ? (
+      {rows.length === 0 ? (
         <div style={reminderMutedStyle}>
           <Text variant="body" textId="calendar.eventModal.reminders.empty" />
         </div>
       ) : (
         <div style={reminderListStyle}>
-          {drafts.map((draft, index) => (
-            <ReminderRow
-              key={draft.key}
-              index={index}
-              total={drafts.length}
-              draft={draft}
-              error={attempted || touched.includes(draft.key) ? errors[index] : undefined}
-              disabled={disabled}
-              onAmount={(amount) => change(index, { amount })}
-              onUnit={(unit) => change(index, { unit })}
-              onRemove={() => remove(index)}
-            />
-          ))}
+          {rows.map((row) => {
+            const liveIndex = drafts.findIndex((draft) => String(draft.key) === row.id);
+            const error =
+              liveIndex >= 0 && (attempted || touched.includes(row.key))
+                ? errors[liveIndex]
+                : undefined;
+            return (
+              <ReminderRow
+                key={row.id}
+                index={liveIndex}
+                total={drafts.length}
+                draft={row}
+                error={error}
+                disabled={disabled}
+                onAmount={(amount) => change(liveIndex, { amount })}
+                onUnit={(unit) => change(liveIndex, { unit })}
+                onRemove={() => remove(liveIndex)}
+                motion={{
+                  isEntering: enteringIds.has(row.id),
+                  isExiting: row.exiting,
+                  onEntered: () => markEntered(row.id),
+                  onExited: () => removeExited(row.id),
+                }}
+              />
+            );
+          })}
           {narrow && (
             <div style={reminderMutedStyle}>
               <Text variant="caption" textId="calendar.eventModal.reminders.suffix" />

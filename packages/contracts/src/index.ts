@@ -55,6 +55,7 @@ export * from "./cross-entity-link-id-schema.js";
 export * from "./cross-entity-link-params-schema.js";
 export * from "./cross-entity-link-schema.js";
 export * from "./cross-entity-link-list-schema.js";
+export * from "./cross-entity-link-with-title-schema.js";
 export * from "./cross-entity-link-list-query-schema.js";
 export * from "./create-cross-entity-link-request-schema.js";
 export * from "./relations-routes.js";

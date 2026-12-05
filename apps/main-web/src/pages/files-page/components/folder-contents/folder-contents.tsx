@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { useState } from "react";
-import { useMinimumSkeletonTime } from "../../../../async-resource/use-minimum-skeleton-time.js";
+import { useLayoutEffect, useRef, useState } from "react";
+import { findFocusTargetPastItem, findListRowOf, useExitingItems } from "@offgrid/ui";
 import { MoveDialog } from "../../../../files/components/move-dialog/move-dialog.js";
 import { useUndoTrash } from "../../../../files/use-undo-trash.js";
 import type { FileEntry, FileListItem, MoveNotice } from "../../../../files/types.js";
@@ -42,7 +42,20 @@ export const FolderContents = ({
   const [pendingRename, setPendingRename] = useState<PendingRename | null>(null);
   const [pendingMove, setPendingMove] = useState<PendingEntryAction | null>(null);
   const [moveNotice, setMoveNotice] = useState<MoveNotice | null>(null);
-  const shownContentsStatus = useMinimumSkeletonTime(contents.status);
+  const focusAfterTrash = useRef<HTMLElement | null>(null);
+  const listRows = useExitingItems(contents.items);
+  useLayoutEffect(() => {
+    const opener = focusAfterTrash.current;
+    if (pendingTrash !== null || opener === null) {
+      return;
+    }
+    focusAfterTrash.current = null;
+    const row = findListRowOf(opener);
+    if (row !== null) {
+      findFocusTargetPastItem(row)?.focus();
+    }
+  }, [pendingTrash]);
+  const shownContentsStatus = contents.status;
   if (shownContentsStatus === "loading") {
     return <FolderLoading layout={toFolderLoadingLayout(phone, view)} />;
   }
@@ -61,6 +74,7 @@ export const FolderContents = ({
     onEntryRenamed(entry);
   };
   const trashed = (entry: FileListItem) => {
+    focusAfterTrash.current = pendingTrash?.returnFocusTo ?? null;
     setPendingTrash(null);
     contents.removeItem(entry.id);
     showTrashed(entry);
@@ -80,7 +94,8 @@ export const FolderContents = ({
   };
   const listProps = {
     driveId,
-    items: contents.items,
+    items: listRows.rows,
+    onItemExited: listRows.removeExited,
     hasMore: contents.hasMore,
     isLoadingMore: contents.isLoadingMore,
     onLoadMore: contents.loadMore,
@@ -96,7 +111,7 @@ export const FolderContents = ({
   return (
     <div style={folderContentsStyle} data-testid="files-folder-contents">
       <MoveResultNotice notice={moveNotice} onDismiss={() => setMoveNotice(null)} />
-      {contents.items.length > 0 ? (
+      {listRows.rows.length > 0 ? (
         <div style={folderContentsListStyle}>
           {phone ? (
             <FolderList {...listProps} />
@@ -133,7 +148,7 @@ export const FolderContents = ({
           onMoved={moved}
         />
       )}
-      {contents.items.length === 0 && contents.status === "ready" ? <FolderEmpty /> : null}
+      {listRows.rows.length === 0 && contents.status === "ready" ? <FolderEmpty /> : null}
       {contents.status === "failed" ? (
         <FolderLoadFailed
           errorTextId={contents.errorTextId ?? "files.errors.failed"}

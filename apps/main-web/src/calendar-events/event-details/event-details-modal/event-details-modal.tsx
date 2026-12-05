@@ -10,7 +10,6 @@ import {
 } from "../../dialog-styles.js";
 import { EventDetailsBody } from "../event-details-body/event-details-body.js";
 import { eventAccentOf } from "../event-accent-of.js";
-import { useMinimumSkeletonTime } from "../../../async-resource/use-minimum-skeleton-time.js";
 import { EventDetailsState } from "../event-details-state/event-details-state.js";
 import {
   detailsActionsStyle,
@@ -33,7 +32,7 @@ export const EventDetailsModal = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const accent = event === undefined ? undefined : eventAccentOf(event);
   const editable = event !== undefined && !event.readOnly;
-  const displayedStatus = useMinimumSkeletonTime(status);
+  const displayedStatus = status;
 
   return (
     <Dialog

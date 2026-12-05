@@ -43,6 +43,9 @@ describe("AsyncResourceView", () => {
 
   it("shows the skeleton while loading", () => {
     renderView({ status: "loading" });
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
 
     expect(screen.getByTestId("skeleton-node")).toBeInTheDocument();
     expect(screen.queryByTestId("items-node")).not.toBeInTheDocument();
@@ -85,7 +88,7 @@ describe("AsyncResourceView", () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the skeleton for the minimum time after an early ready", () => {
+  it("does not show the skeleton when the content arrives inside the delay", () => {
     const { rerender } = renderView({ status: "loading" });
 
     act(() => {
@@ -93,12 +96,7 @@ describe("AsyncResourceView", () => {
     });
     rerender(<AsyncResourceView {...buildProps({ status: "ready", data: ["Garden"] })} />);
 
-    expect(screen.getByTestId("skeleton-node")).toBeInTheDocument();
-
-    act(() => {
-      vi.advanceTimersByTime(110);
-    });
-
+    expect(screen.queryByTestId("skeleton-node")).not.toBeInTheDocument();
     expect(screen.getByTestId("items-node")).toBeInTheDocument();
   });
 });

@@ -3,13 +3,12 @@
 
 import { Button, cssVar, MaterialIcon, Skeleton, Text, VisuallyHidden } from "@offgrid/ui";
 import { Link } from "react-router-dom";
-import { useMinimumSkeletonTime } from "../../../../../../async-resource/use-minimum-skeleton-time.js";
 import { toDriveControlText } from "./to-drive-control-text.js";
 import { driveControlNameStyle, driveControlTextStyle } from "./styles.js";
 import type { DriveControlProps } from "./types.js";
 
 export const DriveControl = ({ status, activeDriveName }: DriveControlProps) => {
-  const text = toDriveControlText(useMinimumSkeletonTime(status), activeDriveName);
+  const text = toDriveControlText(status, activeDriveName);
 
   return (
     <Button

@@ -94,14 +94,55 @@ Feature: File details panel on the desktop Files page
     Then the Activity list reads "Ben saved version 2" then "Ben added the file"
 
   @screen:files-desktop-file-links
-  Scenario: The Links tab shows that there are no links yet
+  Scenario: The Links tab shows that there are no linked items yet
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Insurance policy.txt"
     When Anna opens the files page on a desktop screen
     And Anna selects the table row "Insurance policy.txt"
     And Anna opens the Links tab
-    Then the Links tab shows the empty message "No links yet."
+    Then the Links tab shows the empty message "No linked items yet"
     And the Links tab shows no count
+
+  @wip
+  @screen:files-desktop-file-links-list
+  Scenario: The Links tab lists the calendar events linked to the file
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a file "Plan.pdf" in the family drive of "Kowalski"
+    And Anna has an event "Dentist" in a family calendar of "Kowalski"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna opens the family drive "Kowalski" on a desktop screen
+    And Anna selects the table row "Plan.pdf"
+    And Anna opens the Links tab
+    Then the Links tab lists the event "Dentist"
+    And the Links tab shows the count 1
+
+  @wip
+  Scenario: Opening a linked event from the Links tab shows its details
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a file "Plan.pdf" in the family drive of "Kowalski"
+    And Anna has an event "Dentist" in a family calendar of "Kowalski"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna opens the family drive "Kowalski" on a desktop screen
+    And Anna selects the table row "Plan.pdf"
+    And Anna opens the Links tab
+    And Anna opens the linked event "Dentist"
+    Then the event details of "Dentist" are shown
+
+  @wip
+  Scenario: Closing a linked event returns to the file on its Links tab
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a file "Plan.pdf" in the family drive of "Kowalski"
+    And Anna has an event "Dentist" in a family calendar of "Kowalski"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna opens the family drive "Kowalski" on a desktop screen
+    And Anna selects the table row "Plan.pdf"
+    And Anna opens the Links tab
+    And Anna opens the linked event "Dentist"
+    And Anna closes the event details
+    Then the file details panel shows the name "Plan.pdf"
 
   Scenario: Selecting another file keeps the current tab
     Given I am signed in as "Anna Kowalska", a regular member

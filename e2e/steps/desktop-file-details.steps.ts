@@ -17,6 +17,9 @@ const DETAILS_TESTID = "file-details-panel";
 const DETAILS_NAME_TESTID = "file-details-panel-name";
 const DETAILS_CLOSE_TESTID = "file-details-panel-close";
 const LINKS_EMPTY_TESTID = "file-links-empty";
+const LINKS_LIST_TESTID = "entity-link-list";
+const LINKS_COUNT_TESTID = "file-details-links-count";
+const EVENT_DETAILS_PATH_PREFIX = "/calendar/event/";
 
 const uploadFamilyFile = async (
   world: ScenarioWorld,
@@ -157,9 +160,45 @@ Then(
 );
 
 Then(/^the Links tab shows the empty message "([^"]*)"$/, async ({ page }, message: string) => {
-  await expect(page.getByTestId(DETAILS_TESTID).getByTestId(LINKS_EMPTY_TESTID)).toHaveText(
-    message,
-  );
+  await expect(page.getByTestId(LINKS_EMPTY_TESTID)).toHaveText(message);
+});
+
+Then(/^the Links tab lists the event "([^"]*)"$/, async ({ page }, title: string) => {
+  await expect(
+    page.getByTestId(LINKS_LIST_TESTID).getByRole("listitem").filter({ hasText: title }),
+  ).toHaveCount(1);
+});
+
+Then(/^the Links tab shows the count (\d+)$/, async ({ page }, count: string) => {
+  await expect(page.getByTestId(LINKS_COUNT_TESTID)).toHaveText(count);
+});
+
+When(/^Anna opens the linked event "([^"]*)"$/, async ({ page }, title: string) => {
+  await page
+    .getByTestId(LINKS_LIST_TESTID)
+    .getByRole("listitem")
+    .filter({ hasText: title })
+    .getByRole("button")
+    .click();
+});
+
+Then(/^the event details of "([^"]*)" are shown$/, async ({ page }, title: string) => {
+  await expect
+    .poll(() => new URL(page.url()).pathname.startsWith(EVENT_DETAILS_PATH_PREFIX))
+    .toBe(true);
+  await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
+});
+
+When("Anna closes the event details", async ({ page }) => {
+  const back = page.getByRole("button", { name: "Back", exact: true });
+  if (await back.isVisible()) {
+    await back.click();
+  } else {
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+  }
+  await expect
+    .poll(() => new URL(page.url()).pathname.startsWith(EVENT_DETAILS_PATH_PREFIX))
+    .toBe(false);
 });
 
 Then("the Links tab shows no count", async ({ page }) => {
