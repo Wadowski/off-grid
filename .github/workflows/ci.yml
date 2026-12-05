@@ -284,6 +284,72 @@ jobs:
           [ "$PLAN" = success ] || exit 1
           if [ "$TOTAL" = 0 ]; then [ "$SHARDS" = skipped ]; else [ "$SHARDS" = success ]; fi
 
+  e2e-shuffle-calendar:
+    name: e2e-shuffle-calendar
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      E2E_COMPOSE_PROJECT: offgrid-e2e-local
+      E2E_REUSE_STACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check whether e2e files changed
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" = push ] || git diff --name-only "$BASE_REF"...HEAD | grep -q '^e2e/'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: pnpm/action-setup@v4
+        if: steps.scope.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.scope.outputs.run == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.scope.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Build server image
+        if: steps.scope.outputs.run == 'true'
+        run: docker compose -p offgrid-e2e-local -f infra/compose/docker-compose.yml build server
+      - uses: actions/cache@v4
+        if: steps.scope.outputs.run == 'true'
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Chromium
+        if: steps.scope.outputs.run == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @offgrid/e2e exec playwright install --with-deps chromium
+      - name: Install Chromium system dependencies
+        if: steps.scope.outputs.run == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @offgrid/e2e exec playwright install-deps chromium
+      - name: Bring up the compose stack
+        if: steps.scope.outputs.run == 'true'
+        run: pnpm --filter @offgrid/e2e e2e:stack:up
+      - name: Run the calendar scenarios in shuffled order
+        if: steps.scope.outputs.run == 'true'
+        run: pnpm --filter @offgrid/e2e e2e:shuffle:calendar
+      - name: Tear down the compose stack
+        if: always() && steps.scope.outputs.run == 'true'
+        run: pnpm --filter @offgrid/e2e e2e:stack:down
+      - name: Upload traces and service logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-shuffle-calendar-failure
+          path: |
+            e2e/artifacts/service-logs.txt
+            e2e/artifacts/test-results/**/trace.zip
+          retention-days: 7
+          if-no-files-found: warn
+
   e2e-full-plan:
     name: e2e-full-plan
     if: github.event_name != 'pull_request'

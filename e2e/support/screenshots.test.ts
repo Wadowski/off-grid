@@ -1,8 +1,44 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { describe, expect, it } from "vitest";
-import { isScreenUrl, screenNameFor, screenOptionsFor, screenPath, slug } from "./screenshots.js";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Page } from "@playwright/test";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  captureScreen,
+  isScreenUrl,
+  screenNameFor,
+  screenOptionsFor,
+  screenPath,
+  slug,
+} from "./screenshots.js";
+
+const DESKTOP = { width: 1280, height: 800 };
+
+const fakePage = (failScreenshotOnMobile = false) => {
+  let viewport = DESKTOP;
+  const colorSchemes: string[] = [];
+  const page = {
+    viewportSize: () => viewport,
+    setViewportSize: async (next: typeof DESKTOP) => {
+      viewport = next;
+    },
+    emulateMedia: async (options: { colorScheme: string }) => {
+      colorSchemes.push(options.colorScheme);
+    },
+    evaluate: async () => undefined,
+    waitForFunction: async () => undefined,
+    screenshot: async () => {
+      if (failScreenshotOnMobile && viewport.width < DESKTOP.width) {
+        throw new Error("screenshot failed");
+      }
+      return Buffer.alloc(0);
+    },
+  };
+  return { page: page as unknown as Page, colorSchemes, viewport: () => viewport };
+};
 
 describe("screenshots", () => {
   it("turns titles into file-safe slugs", () => {
@@ -70,5 +106,31 @@ describe("screenshots", () => {
     expect(
       screenOptionsFor(["@ui", "@screen:files-grid-actions-menu", "@screen-desktop-only"]),
     ).toEqual({ phone: false });
+  });
+
+  describe("capturing a screen", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    const captureInto = async (page: Page, feature: string): Promise<void> => {
+      vi.stubEnv("E2E_SCREENSHOTS", "1");
+      vi.stubEnv("E2E_SCREENSHOTS_DIR", await mkdtemp(join(tmpdir(), "screens-")));
+      await captureScreen(page, "restore check", feature);
+    };
+
+    it("leaves the viewport and colour scheme as it found them", async () => {
+      const fake = fakePage();
+      await captureInto(fake.page, "restore feature");
+      expect(fake.viewport()).toEqual(DESKTOP);
+      expect(fake.colorSchemes.at(-1)).toBe("light");
+    });
+
+    it("restores the viewport when a phone capture fails", async () => {
+      const fake = fakePage(true);
+      await expect(captureInto(fake.page, "failing feature")).rejects.toThrow("screenshot failed");
+      expect(fake.viewport()).toEqual(DESKTOP);
+      expect(fake.colorSchemes.at(-1)).toBe("light");
+    });
   });
 });

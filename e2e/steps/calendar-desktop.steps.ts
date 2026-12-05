@@ -203,10 +203,14 @@ Then("the week grid fills the window down to the New Event bar", async ({ page }
 });
 
 Then("the page does not scroll vertically", async ({ page }) => {
-  const overflows = await page.evaluate(
-    "document.documentElement.scrollHeight > document.documentElement.clientHeight",
-  );
-  expect(overflows).toBe(false);
+  await expect(page.getByTestId("week-grid")).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        "document.documentElement.scrollHeight > document.documentElement.clientHeight",
+      ),
+    )
+    .toBe(false);
 });
 
 When("I scroll the week grid to the end", async ({ page }) => {
