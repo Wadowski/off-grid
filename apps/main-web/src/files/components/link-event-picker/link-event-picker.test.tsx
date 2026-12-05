@@ -102,13 +102,11 @@ describe("LinkEventPicker", () => {
     const friday = await screen.findByTestId("link-event-picker-day-2026-11-20");
     const saturday = screen.getByTestId("link-event-picker-day-2026-11-21");
     expect(friday).toHaveTextContent("Friday, November 20");
-    expect(within(friday).getByRole("button", { name: DENTIST_TITLE })).toHaveAccessibleDescription(
-      "9:00 AM",
-    );
-    expect(within(saturday).getByRole("button", { name: "Team lunch" })).toBeInTheDocument();
-    expect(within(saturday).getByRole("button", { name: "Holiday" })).toHaveAccessibleDescription(
-      "All day",
-    );
+    expect(
+      within(friday).getByRole("button", { name: `${DENTIST_TITLE} 9:00 AM` }),
+    ).toBeInTheDocument();
+    expect(within(saturday).getByRole("button", { name: /Team lunch/ })).toBeInTheDocument();
+    expect(within(saturday).getByRole("button", { name: /Holiday.*All day/ })).toBeInTheDocument();
   });
 
   it("links the chosen event with the family of the drive, then closes and reports it", async () => {
@@ -116,7 +114,7 @@ describe("LinkEventPicker", () => {
     const create = vi.spyOn(filesApi, "createFileLink").mockResolvedValue({} as never);
     const { showToast, onLinked, onClose } = renderPicker();
 
-    fireEvent.click(await screen.findByRole("button", { name: DENTIST_TITLE }));
+    fireEvent.click(await screen.findByRole("button", { name: new RegExp(DENTIST_TITLE) }));
 
     await waitFor(() => expect(onLinked).toHaveBeenCalledTimes(1));
     expect(create).toHaveBeenCalledWith(FILE_ID, "e1", FAMILY_ID);
@@ -132,7 +130,7 @@ describe("LinkEventPicker", () => {
     const create = vi.spyOn(filesApi, "createFileLink").mockResolvedValue({} as never);
     renderPicker(new Set(["e1"]));
 
-    const row = await screen.findByRole("button", { name: DENTIST_TITLE });
+    const row = await screen.findByRole("button", { name: new RegExp(DENTIST_TITLE) });
     expect(row).toHaveAttribute("aria-disabled", "true");
     expect(row).toHaveTextContent("Linked");
     fireEvent.click(row);
@@ -227,7 +225,7 @@ describe("LinkEventPicker", () => {
       );
       const { onLinked, onClose } = renderPicker();
 
-      fireEvent.click(await screen.findByRole("button", { name: DENTIST_TITLE }));
+      fireEvent.click(await screen.findByRole("button", { name: new RegExp(DENTIST_TITLE) }));
 
       const alert = await screen.findByTestId("link-event-picker-error");
       expect(alert).toHaveTextContent("This event can no longer be linked.");
@@ -245,11 +243,11 @@ describe("LinkEventPicker", () => {
       .mockResolvedValueOnce({} as never);
     const { onLinked } = renderPicker();
 
-    fireEvent.click(await screen.findByRole("button", { name: DENTIST_TITLE }));
+    fireEvent.click(await screen.findByRole("button", { name: new RegExp(DENTIST_TITLE) }));
     expect(await screen.findByTestId("link-event-picker-error")).toHaveTextContent(
       "We could not link this event. Try again.",
     );
-    fireEvent.click(screen.getByRole("button", { name: DENTIST_TITLE }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(DENTIST_TITLE) }));
 
     await waitFor(() => expect(onLinked).toHaveBeenCalledTimes(1));
     expect(create).toHaveBeenCalledTimes(2);

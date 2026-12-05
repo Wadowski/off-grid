@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, Text } from "@offgrid/ui";
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { calendarAccentColor } from "../../../../../calendars/calendar-accents.js";
 import { formatLinkEventTime } from "../../../../format-link-event-time.js";
@@ -22,8 +21,6 @@ export const LinkEventPickerRow = ({
   onChoose,
 }: LinkEventPickerRowProps) => {
   const { i18n } = useTranslation();
-  const titleId = useId();
-  const metaId = useId();
   const unavailable = linked || disabled;
 
   return (
@@ -32,8 +29,6 @@ export const LinkEventPickerRow = ({
       variant="ghost"
       align="start"
       fullWidth
-      aria-labelledby={titleId}
-      aria-describedby={metaId}
       aria-disabled={unavailable}
       data-testid={`link-event-picker-row-${event.id}`}
       data-linked={linked}
@@ -54,10 +49,8 @@ export const LinkEventPickerRow = ({
           style={linkEventPickerRowDotStyle(calendarAccentColor(event.calendarColor).background)}
         />
         <span style={linkEventPickerRowTextStyle}>
-          <span id={titleId}>
-            <Text variant="body" value={event.title} />
-          </span>
-          <span id={metaId}>
+          <Text variant="body" value={event.title} />
+          <span>
             {event.isAllDay ? (
               <Text variant="caption" textId="files.links.picker.allDay" />
             ) : (

@@ -20,7 +20,7 @@ const LOAD_TIMEOUT_MS = 15_000;
 const pickerOf = (page: Page): Locator => page.getByTestId("link-event-picker");
 
 const eventRowOf = (page: Page, title: string): Locator =>
-  pickerOf(page).getByRole("button", { name: title, exact: true });
+  pickerOf(page).getByRole("button", { name: new RegExp(`^${title}`) });
 
 const signInAsAnna = async (page: Page, world: ScenarioWorld): Promise<void> => {
   const anna = world.people?.anna;

@@ -214,7 +214,7 @@ describe("FileLinks", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Link item" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Dentist" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Dentist/ }));
 
     await waitFor(() => expect(refreshQuietly).toHaveBeenCalledTimes(1));
     expect(create).toHaveBeenCalledWith(FILE_ID, "e1", null);
