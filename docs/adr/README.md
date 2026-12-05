@@ -68,3 +68,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0051](0051-in-page-view-transitions.md)                            | In-page view transitions for view switches and date steps                                        | Accepted                  |
 | [0052](0052-list-item-enter-exit-and-skeleton-cross-fade.md)        | List item enter and exit motion, and the skeleton cross-fade                                     | Accepted                  |
 | [0053](0053-notes-module.md)                                        | Notes module: ownership, content, organizing, trash, concurrent saves, events and moves          | Accepted                  |
+| [0054](0054-note-sharing.md)                                        | Note sharing: recipients, levels, who can share, lifecycle, access model and events              | Accepted                  |
