@@ -115,7 +115,17 @@ describe("searchCalendarEvents", { timeout: 60_000 }, () => {
 
     expect(await titlesOf(anna, { ...noFilter, query: "DENT" })).toEqual(["Dentist check"]);
     expect(await titlesOf(anna, { ...noFilter, query: "%" })).toEqual(["100% effort"]);
-    expect(await titlesOf(anna, { ...noFilter, query: "_" })).toEqual([]);
+  });
+
+  it("matches a literal underscore and a literal backslash and nothing else", async () => {
+    await addOwnEvent(annaCalendarId, anna, "snake_case plan", "2026-11-18T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "snakeXcase plan", "2026-11-19T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "C:\\temp folder", "2026-11-20T09:00:00Z");
+
+    expect(await titlesOf(anna, { ...noFilter, query: "snake_case" })).toEqual(["snake_case plan"]);
+    expect(await titlesOf(anna, { ...noFilter, query: "_" })).toEqual(["snake_case plan"]);
+    expect(await titlesOf(anna, { ...noFilter, query: "\\" })).toEqual(["C:\\temp folder"]);
+    expect(await titlesOf(anna, { ...noFilter, query: "C:\\t" })).toEqual(["C:\\temp folder"]);
   });
 
   it("skips events that ended before the start date and keeps one that spans it", async () => {

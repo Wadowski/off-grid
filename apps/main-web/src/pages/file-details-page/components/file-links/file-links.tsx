@@ -27,7 +27,6 @@ export const FileLinks = ({ links, variant, fileId, familyId, onOpenEvent }: Fil
         fileId={fileId}
         familyId={familyId}
         linkedEventIds={toLinkedEventIds(links.links)}
-        fullWidth={variant === "full"}
         onLinked={() => void links.refreshQuietly()}
       />
     );

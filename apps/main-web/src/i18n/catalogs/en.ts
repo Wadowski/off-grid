@@ -931,6 +931,7 @@ export const en = {
       picker: {
         title: "Link an event",
         searchLabel: "Search events",
+        searchPlaceholder: "Search by title",
         loadMore: "Load more",
         allDay: "All day",
         alreadyLinked: "Linked",

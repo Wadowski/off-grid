@@ -3,8 +3,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AsyncStatus } from "../async-resource/types.js";
-import { LINKABLE_EVENTS_PAGE_SIZE, LINKABLE_EVENTS_SEARCH_DEBOUNCE_MS } from "./constants.js";
-import { searchLinkableEvents } from "./files-api.js";
+import { LINKABLE_EVENTS_SEARCH_DEBOUNCE_MS } from "./constants.js";
+import { fetchLinkableEventsPage } from "./fetch-linkable-events-page.js";
 import type { LinkableEvent, LinkableEventsState } from "./types.js";
 import { useDebouncedValue } from "./use-debounced-value.js";
 
@@ -14,17 +14,16 @@ export const useLinkableEvents = (searchText: string): LinkableEventsState => {
   const [status, setStatus] = useState<AsyncStatus>("loading");
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
   const latestRequest = useRef(0);
 
   const load = useCallback(async () => {
     const request = ++latestRequest.current;
     setStatus("loading");
     setIsLoadingMore(false);
+    setLoadMoreFailed(false);
     try {
-      const page = await searchLinkableEvents({
-        ...(query === "" ? {} : { query }),
-        limit: LINKABLE_EVENTS_PAGE_SIZE,
-      });
+      const page = await fetchLinkableEventsPage(query, null);
       if (request === latestRequest.current) {
         setEvents(page.events);
         setNextCursor(page.nextCursor);
@@ -47,18 +46,17 @@ export const useLinkableEvents = (searchText: string): LinkableEventsState => {
     }
     const request = ++latestRequest.current;
     setIsLoadingMore(true);
+    setLoadMoreFailed(false);
     try {
-      const page = await searchLinkableEvents({
-        ...(query === "" ? {} : { query }),
-        limit: LINKABLE_EVENTS_PAGE_SIZE,
-        cursor: nextCursor,
-      });
+      const page = await fetchLinkableEventsPage(query, nextCursor);
       if (request === latestRequest.current) {
         setEvents((current) => [...current, ...page.events]);
         setNextCursor(page.nextCursor);
       }
     } catch {
-      return;
+      if (request === latestRequest.current) {
+        setLoadMoreFailed(true);
+      }
     } finally {
       if (request === latestRequest.current) {
         setIsLoadingMore(false);
@@ -66,5 +64,13 @@ export const useLinkableEvents = (searchText: string): LinkableEventsState => {
     }
   }, [isLoadingMore, nextCursor, query]);
 
-  return { events, status, hasMore: nextCursor !== null, isLoadingMore, loadMore, retry: load };
+  return {
+    events,
+    status,
+    hasMore: nextCursor !== null,
+    isLoadingMore,
+    loadMoreFailed,
+    loadMore,
+    retry: load,
+  };
 };

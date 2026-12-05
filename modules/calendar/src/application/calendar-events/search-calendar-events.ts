@@ -26,24 +26,19 @@ export const searchCalendarEvents = (
     await withUserContext(tx, userId);
     const timeZone = (await findTimeZone(tx, userId)) ?? DEFAULT_TIME_ZONE;
     const fromDate = input.from ?? localDate(new Date(), timeZone);
-    const records = await searchEvents(tx, {
+    const { records, next } = await searchEvents(tx, {
       title: input.query === undefined || input.query === "" ? undefined : input.query,
       endsAfter: localMidnight(fromDate, timeZone),
       after: input.cursor,
-      take: input.limit + 1,
+      limit: input.limit,
     });
-    const page = records.slice(0, input.limit);
-    const last = page.at(-1);
-    const readOnlyEventIds = await findReadOnlyEventIds(tx, { guestUserId: userId, records: page });
+    const readOnlyEventIds = await findReadOnlyEventIds(tx, { guestUserId: userId, records });
     return {
-      events: page.map((record) => ({
+      events: records.map((record) => ({
         ...toEventView(record, timeZone, readOnlyEventIds.has(record.eventId)),
         calendarName: record.calendarName,
         calendarColor: calendarColorSchema.parse(record.calendarColor),
       })),
-      nextCursor:
-        records.length > input.limit && last !== undefined
-          ? encodeEventSearchCursor({ startsAt: last.startsAt, eventId: last.eventId })
-          : null,
+      nextCursor: next === null ? null : encodeEventSearchCursor(next),
     };
   });

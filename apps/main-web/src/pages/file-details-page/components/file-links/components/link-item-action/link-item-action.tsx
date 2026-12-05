@@ -10,7 +10,6 @@ export const LinkItemAction = ({
   fileId,
   familyId,
   linkedEventIds,
-  fullWidth,
   onLinked,
 }: LinkItemActionProps) => {
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -27,7 +26,7 @@ export const LinkItemAction = ({
         ref={buttonRef}
         type="button"
         variant="secondary"
-        fullWidth={fullWidth}
+        fullWidth
         data-testid="file-links-add"
         onClick={() => setOpen(true)}
       >

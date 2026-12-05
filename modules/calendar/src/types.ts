@@ -135,5 +135,10 @@ export interface EventSearchCriteria {
   readonly title: string | undefined;
   readonly endsAfter: Date;
   readonly after: EventSearchCursor | undefined;
-  readonly take: number;
+  readonly limit: number;
+}
+
+export interface EventSearchPage {
+  readonly records: CalendarViewEventRecord[];
+  readonly next: EventSearchCursor | null;
 }

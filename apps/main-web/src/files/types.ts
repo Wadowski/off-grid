@@ -251,6 +251,7 @@ export type LinkableEventsState = {
   readonly status: AsyncStatus;
   readonly hasMore: boolean;
   readonly isLoadingMore: boolean;
+  readonly loadMoreFailed: boolean;
   readonly loadMore: () => Promise<void>;
   readonly retry: () => Promise<void>;
 };

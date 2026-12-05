@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Dialog, Text, TextField } from "@offgrid/ui";
+import { Button, cssVar, Dialog, MaterialIcon, Text, TextField } from "@offgrid/ui";
+import { useTranslation } from "react-i18next";
 import { useRef, useState } from "react";
 import { useCalendarTimeZone } from "../../../calendar-views/use-calendar-time-zone.js";
 import { useIsNarrow } from "../../../media/use-is-narrow.js";
@@ -28,6 +29,7 @@ export const LinkEventPicker = ({
   onLinked,
   onClose,
 }: LinkEventPickerProps) => {
+  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const narrow = useIsNarrow();
   const [searchText, setSearchText] = useState("");
@@ -60,6 +62,8 @@ export const LinkEventPicker = ({
           name="event-search"
           value={searchText}
           autoComplete="off"
+          placeholder={t("files.links.picker.searchPlaceholder")}
+          leading={<MaterialIcon name="search" size="20px" color={cssVar("color-muted")} />}
           data-testid="link-event-picker-search"
           label={<Text variant="label" textId="files.links.picker.searchLabel" />}
           onChange={(event) => setSearchText(event.target.value)}
@@ -88,6 +92,11 @@ export const LinkEventPicker = ({
           ) : (
             <LinkEventPickerStatus kind={statusKind} onRetry={events.retry} />
           )}
+          {statusKind === null && events.loadMoreFailed ? (
+            <div role="alert" data-testid="link-event-picker-load-more-failed">
+              <Text variant="error" textId="files.links.picker.loadFailed" />
+            </div>
+          ) : null}
           {statusKind === null && events.hasMore ? (
             <Button
               type="button"
@@ -96,7 +105,12 @@ export const LinkEventPicker = ({
               data-testid="link-event-picker-load-more"
               onClick={() => void events.loadMore()}
             >
-              <Text variant="action" textId="files.links.picker.loadMore" />
+              <Text
+                variant="action"
+                textId={
+                  events.loadMoreFailed ? "files.links.picker.retry" : "files.links.picker.loadMore"
+                }
+              />
             </Button>
           ) : null}
         </div>

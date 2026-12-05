@@ -154,6 +154,16 @@ Feature: File details panel on the desktop Files page
     And Anna opens the link picker
     Then the link picker lists the event "Dentist"
 
+  @a11y
+  Scenario: The link picker has no serious accessibility violations
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the Links tab of "Plan.pdf" in the files table on a desktop screen
+    And Anna opens the link picker
+    Then the page has no serious accessibility violations
+
   @screen:files-desktop-file-links-linked
   Scenario: I link an event from the picker and it shows in the Links tab
     Given Anna is signed in

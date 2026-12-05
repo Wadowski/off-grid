@@ -195,8 +195,27 @@ describe("LinkEventPicker", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Load more" }));
 
     await screen.findByTestId("link-event-picker-row-e2");
-    expect(search).toHaveBeenLastCalledWith({ limit: 25, cursor: "next" });
+    expect(search).toHaveBeenLastCalledWith({ query: "", limit: 25, cursor: "next" });
     expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
+  });
+
+  it("keeps the events and offers a retry when the next page cannot be loaded", async () => {
+    vi.spyOn(filesApi, "searchLinkableEvents")
+      .mockResolvedValueOnce({ events: [DENTIST], nextCursor: "next" })
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce({ events: [LUNCH], nextCursor: null });
+    renderPicker();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Load more" }));
+
+    expect(await screen.findByTestId("link-event-picker-load-more-failed")).toHaveTextContent(
+      "Events could not be loaded",
+    );
+    expect(screen.getByTestId("link-event-picker-row-e1")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await screen.findByTestId("link-event-picker-row-e2");
+    expect(screen.queryByTestId("link-event-picker-load-more-failed")).toBeNull();
   });
 
   it.each([404, 409])(

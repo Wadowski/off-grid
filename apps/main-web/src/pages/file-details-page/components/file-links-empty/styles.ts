@@ -12,5 +12,4 @@ export const fileLinksEmptyStyle: CSSProperties = {
   minWidth: 0,
   display: "grid",
   gap: tokens.space[3],
-  justifyItems: "start",
 };

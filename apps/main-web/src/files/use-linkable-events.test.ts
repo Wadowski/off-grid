@@ -28,7 +28,7 @@ describe("useLinkableEvents", () => {
     await waitFor(() => expect(result.current.status).toBe("ready"));
     expect(result.current.events.map((item) => item.id)).toEqual(["a", "b"]);
     expect(result.current.hasMore).toBe(false);
-    expect(search).toHaveBeenCalledWith({ limit: 25 });
+    expect(search).toHaveBeenCalledWith({ query: "", limit: 25 });
   });
 
   it("reports a failed load and retries it", async () => {
@@ -59,7 +59,7 @@ describe("useLinkableEvents", () => {
 
     expect(result.current.events.map((item) => item.id)).toEqual(["a", "b"]);
     expect(result.current.hasMore).toBe(false);
-    expect(search).toHaveBeenLastCalledWith({ limit: 25, cursor: "cursor-1" });
+    expect(search).toHaveBeenLastCalledWith({ query: "", limit: 25, cursor: "cursor-1" });
   });
 
   it("keeps the loaded events when the next page fails", async () => {
@@ -75,6 +75,23 @@ describe("useLinkableEvents", () => {
     expect(result.current.status).toBe("ready");
     expect(result.current.events.map((item) => item.id)).toEqual(["a"]);
     expect(result.current.isLoadingMore).toBe(false);
+    expect(result.current.loadMoreFailed).toBe(true);
+    expect(result.current.hasMore).toBe(true);
+  });
+
+  it("loads the failed next page again and clears the failure", async () => {
+    vi.spyOn(filesApi, "searchLinkableEvents")
+      .mockResolvedValueOnce(page(["a"], "cursor-1"))
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce(page(["b"]));
+    const { result } = renderHook(() => useLinkableEvents(""));
+    await waitFor(() => expect(result.current.hasMore).toBe(true));
+    await act(() => result.current.loadMore());
+
+    await act(() => result.current.loadMore());
+
+    expect(result.current.loadMoreFailed).toBe(false);
+    expect(result.current.events.map((item) => item.id)).toEqual(["a", "b"]);
   });
 
   it("searches with the trimmed text once typing pauses", async () => {

@@ -7,6 +7,5 @@ export type LinkItemActionProps = {
   readonly fileId: FileEntry["id"];
   readonly familyId: Drive["familyId"];
   readonly linkedEventIds: ReadonlySet<string>;
-  readonly fullWidth: boolean;
   readonly onLinked: () => void;
 };

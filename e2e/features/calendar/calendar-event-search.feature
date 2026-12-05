@@ -30,3 +30,10 @@ Feature: Searching the events I can see by title
     And Anna has an event "Old meeting" in "Work" from 2026-10-10 10:00 to 11:00 in UTC
     When Anna searches her events for "" starting on 2026-11-01
     Then Anna finds no events
+
+  Scenario: I find nothing when no title matches
+    Given Anna is signed in
+    And Anna has a personal calendar named "Work"
+    And Anna has an event "Dentist visit" in "Work" from 2026-11-20 10:00 to 11:00 in UTC
+    When Anna searches her events for "zzz" starting on 2026-11-01
+    Then Anna finds no events

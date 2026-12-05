@@ -5,7 +5,7 @@ import type { CalendarEventSearchOptions } from "./types.js";
 
 export const withEventSearchQuery = (path: string, options: CalendarEventSearchOptions): string => {
   const params = new URLSearchParams();
-  if (options.query !== undefined && options.query.length > 0) {
+  if (options.query !== undefined) {
     params.set("query", options.query);
   }
   if (options.from !== undefined) {

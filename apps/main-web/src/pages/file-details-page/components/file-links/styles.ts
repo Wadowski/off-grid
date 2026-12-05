@@ -7,6 +7,5 @@ import type { CSSProperties } from "react";
 export const fileLinksStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[3],
-  justifyItems: "start",
   minWidth: 0,
 };
