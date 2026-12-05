@@ -10,4 +10,6 @@ export const fileLinksEmptyStyle: CSSProperties = {
   background: cssVar("color-surface-low"),
   color: cssVar("color-muted"),
   minWidth: 0,
+  display: "grid",
+  gap: tokens.space[3],
 };

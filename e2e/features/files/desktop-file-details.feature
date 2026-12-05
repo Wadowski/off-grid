@@ -144,6 +144,72 @@ Feature: File details panel on the desktop Files page
     And Anna closes the event details
     Then the file details panel shows the name "Plan.pdf"
 
+  @screen:files-desktop-link-picker
+  Scenario: The Links tab opens a picker with the events I can see
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the Links tab of "Plan.pdf" in the files table on a desktop screen
+    And Anna opens the link picker
+    Then the link picker lists the event "Dentist"
+
+  @a11y
+  Scenario: The link picker has no serious accessibility violations
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the Links tab of "Plan.pdf" in the files table on a desktop screen
+    And Anna opens the link picker
+    Then the page has no serious accessibility violations
+
+  @screen:files-desktop-file-links-linked
+  Scenario: I link an event from the picker and it shows in the Links tab
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the Links tab of "Plan.pdf" in the files table on a desktop screen
+    And Anna opens the link picker
+    And Anna chooses the event "Dentist" in the link picker
+    Then the Links tab lists the event "Dentist"
+    And the Links tab shows the count 1
+
+  Scenario: The picker shows an event that is already linked as linked
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna opens the Links tab of "Plan.pdf" in the files table on a desktop screen
+    And Anna opens the link picker
+    Then the link picker shows the event "Dentist" as linked
+
+  Scenario: A search in the picker narrows the list of events
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    And Anna has an event "Team lunch" in a family calendar of "Home"
+    When Anna opens the Links tab of "Plan.pdf" in the files table on a desktop screen
+    And Anna opens the link picker
+    And Anna searches the link picker for "lunch"
+    Then the link picker lists the event "Team lunch"
+    And the link picker does not list the event "Dentist"
+
+  Scenario: The picker does not list an event of another person that I cannot see
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    And Ben has a personal calendar named "Work"
+    And Ben has an event "Private review" in "Work" from 2099-01-10 10:00 to 11:00 in UTC
+    When Anna opens the Links tab of "Plan.pdf" in the files table on a desktop screen
+    And Anna opens the link picker
+    Then the link picker lists the event "Dentist"
+    And the link picker does not list the event "Private review"
+
   Scenario: Selecting another file keeps the current tab
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive file "Alpha.txt"

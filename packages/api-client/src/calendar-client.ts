@@ -10,6 +10,7 @@ import type {
 } from "@offgrid/contracts";
 import {
   calendarEventSchema,
+  calendarEventSearchResultSchema,
   calendarListSchema,
   calendarRoutes,
   calendarSchema,
@@ -17,7 +18,8 @@ import {
   calendarViewSchema,
   eventGuestListSchema,
 } from "@offgrid/contracts";
-import type { ApiClient } from "./types.js";
+import type { ApiClient, CalendarEventSearchOptions } from "./types.js";
+import { withEventSearchQuery } from "./with-event-search-query.js";
 
 const withCalendarId = (path: string, id: string): string =>
   path.replace(":id", encodeURIComponent(id));
@@ -48,6 +50,14 @@ export const createCalendarClient = (client: ApiClient) => ({
       await client.request(
         "GET",
         `${calendarRoutes.calendarView.replace(":view", view)}?date=${encodeURIComponent(date)}`,
+      ),
+    ),
+
+  searchCalendarEvents: async (options: CalendarEventSearchOptions = {}) =>
+    calendarEventSearchResultSchema.parse(
+      await client.request(
+        "GET",
+        withEventSearchQuery(calendarRoutes.calendarEventSearch, options),
       ),
     ),
 

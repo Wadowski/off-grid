@@ -137,7 +137,15 @@ export const FileDetailsReady = ({
           />
         </>
       ) : null}
-      {tab === "links" ? <FileLinks links={links} variant="full" onOpenEvent={openEvent} /> : null}
+      {tab === "links" ? (
+        <FileLinks
+          links={links}
+          variant="full"
+          fileId={file.id}
+          familyId={screen.drive?.familyId}
+          onOpenEvent={openEvent}
+        />
+      ) : null}
       {tab === "activity" ? (
         <FileActivityList
           status={screen.versions.status}

@@ -15,6 +15,7 @@ import type {
   familyMemberSchema,
   fileVersionSchema,
   crossEntityLinkWithTitleSchema,
+  calendarEventSearchResultSchema,
 } from "@offgrid/contracts";
 import type { DragEvent } from "react";
 import type { FileKind } from "@offgrid/ui";
@@ -230,6 +231,41 @@ export type FileVersion = ReturnType<typeof fileVersionSchema.parse>;
 export type FamilyMemberEntry = ReturnType<typeof familyMemberSchema.parse>;
 
 export type FileLink = ReturnType<typeof crossEntityLinkWithTitleSchema.parse>;
+
+export type LinkableEvent = ReturnType<
+  typeof calendarEventSearchResultSchema.parse
+>["events"][number];
+
+export type LinkableEventRowValues = {
+  readonly event: LinkableEvent;
+  readonly linked: boolean;
+};
+
+export type LinkableEventDay = {
+  readonly date: string;
+  readonly rows: readonly LinkableEventRowValues[];
+};
+
+export type LinkableEventsState = {
+  readonly events: readonly LinkableEvent[];
+  readonly status: AsyncStatus;
+  readonly hasMore: boolean;
+  readonly isLoadingMore: boolean;
+  readonly loadMoreFailed: boolean;
+  readonly loadMore: () => Promise<void>;
+  readonly retry: () => Promise<void>;
+};
+
+export type LinkErrorTextId =
+  "files.links.picker.errors.notFound" | "files.links.picker.errors.failed";
+
+export type LinkFileToEventStatus = "idle" | "linking" | "failed";
+
+export type LinkFileToEventState = {
+  readonly status: LinkFileToEventStatus;
+  readonly errorTextId: LinkErrorTextId | null;
+  readonly link: (eventId: LinkableEvent["id"]) => Promise<boolean>;
+};
 
 export type FileLinksState = {
   readonly links: readonly FileLink[];

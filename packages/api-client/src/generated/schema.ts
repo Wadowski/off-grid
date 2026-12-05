@@ -34,6 +34,22 @@ export interface paths {
         patch: operations["updateCalendar"];
         trace?: never;
     };
+    "/calendar/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchCalendarEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/calendars/{id}/events": {
         parameters: {
             query?: never;
@@ -759,6 +775,25 @@ export interface components {
                 isDefault: boolean;
             }[];
         };
+        CalendarEventSearchResult: {
+            events: {
+                id: string;
+                calendarId: string;
+                title: string;
+                location: string | null;
+                description: string | null;
+                isAllDay: boolean;
+                startsAt: string;
+                endsAt: string;
+                startDate: string | null;
+                endDate: string | null;
+                readOnly: boolean;
+                calendarName: string;
+                calendarColor: "blue" | "teal" | "green" | "amber" | "rose" | "violet";
+                reminderOffsetsMinutes?: number[];
+            }[];
+            nextCursor: string | null;
+        };
         CreateCalendarRequest: {
             name: string;
             color: "blue" | "teal" | "green" | "amber" | "rose" | "violet";
@@ -1368,6 +1403,46 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    searchCalendarEvents: {
+        parameters: {
+            query?: {
+                query?: string;
+                from?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEventSearchResult"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

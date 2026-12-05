@@ -18,6 +18,7 @@ import {
 import { signInWith, type Session } from "../support/factories/instance-admin.js";
 import { signedInPerson } from "../support/factories/notifications.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { waitForFileLinks } from "../support/wait-for-file-links.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -195,6 +196,7 @@ When(/^Anna opens the details of "([^"]*)" on a phone$/, async ({ page, world },
   const session = await ownSessionOf(world);
   const driveId = await personalDriveIdOf(world);
   const fileId = await fileIdIn(world, session, driveId, name);
+  await waitForFileLinks(world, session, fileId);
   await openDetailsPage(page, `/files/${driveId}/file/${fileId}`);
   await page.getByTestId("file-details-page").waitFor();
 });

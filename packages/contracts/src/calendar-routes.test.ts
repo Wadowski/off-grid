@@ -8,4 +8,8 @@ describe("calendarRoutes", () => {
   it("exposes the single-event route used to read, update and delete an event", () => {
     expect(calendarRoutes.calendarEvent).toBe("/events/:id");
   });
+
+  it("exposes the route that lists and searches the events a person can see", () => {
+    expect(calendarRoutes.calendarEventSearch).toBe("/calendar/events");
+  });
 });

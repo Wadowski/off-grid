@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type {
+  CalendarEventSearchOptions,
   FileContentOptions,
   UploadFileInput,
   UploadFileVersionInput,
 } from "@offgrid/api-client";
 import type { CreateFolderRequest, MoveFileRequest, RenameFileRequest } from "@offgrid/contracts";
-import { webFilesClient, webRelationsClient } from "../api/web-api-client.js";
+import { webCalendarClient, webFilesClient, webRelationsClient } from "../api/web-api-client.js";
 import type {
   Drive,
   FileDetails,
@@ -16,6 +17,7 @@ import type {
   FileLink,
   FileListPage,
   FileVersion,
+  LinkableEvent,
   MoveFileResult,
   TrashListOptions,
 } from "./types.js";
@@ -40,6 +42,19 @@ export const listFileVersions = (fileId: FileEntry["id"]): Promise<readonly File
 
 export const listFileLinks = (fileId: FileEntry["id"]): Promise<readonly FileLink[]> =>
   webRelationsClient.listCrossEntityLinks("file", fileId);
+
+export const createFileLink = (
+  fileId: FileEntry["id"],
+  eventId: LinkableEvent["id"],
+  familyId: Drive["familyId"],
+) =>
+  webRelationsClient.createCrossEntityLink(
+    { sourceType: "file", sourceId: fileId, targetType: "calendar-event", targetId: eventId },
+    familyId ?? undefined,
+  );
+
+export const searchLinkableEvents = (options: CalendarEventSearchOptions) =>
+  webCalendarClient.searchCalendarEvents(options);
 
 export const createFolder = (
   driveId: Drive["id"],
