@@ -54,11 +54,12 @@ describe("file projection", { timeout: 60_000 }, () => {
       deletedAt: string | null;
       version: number;
       fileIdOverride: string;
+      driveIdOverride: string;
       owner: { ownerFamilyId: string | null; ownerUserId: string | null };
     }> = {},
   ) => ({
     fileId: overrides.fileIdOverride ?? fileId,
-    driveId,
+    driveId: overrides.driveIdOverride ?? driveId,
     ...(overrides.owner ?? { ownerFamilyId: familyId, ownerUserId: null }),
     parentId: overrides.parentId ?? null,
     isFolder: overrides.isFolder ?? false,
@@ -106,8 +107,9 @@ describe("file projection", { timeout: 60_000 }, () => {
       source_version: number;
       family_id: string | null;
       user_id: string | null;
+      drive_id: string | null;
     }>(
-      "SELECT name, parent_id, is_folder, deleted_at, source_version, family_id, user_id FROM relations.linkable_file WHERE file_id = $1",
+      "SELECT name, parent_id, is_folder, deleted_at, source_version, family_id, user_id, drive_id FROM relations.linkable_file WHERE file_id = $1",
       [id],
     );
     return rows[0];
@@ -124,7 +126,27 @@ describe("file projection", { timeout: 60_000 }, () => {
       source_version: 1,
       family_id: familyId,
       user_id: null,
+      drive_id: driveId,
     });
+  });
+
+  it("moves the drive id with a file that changes drive", async () => {
+    const otherDriveId = randomUUID();
+    await apply(created(1));
+    await apply(updated(2, { driveIdOverride: otherDriveId }));
+
+    expect(await stored()).toMatchObject({ drive_id: otherDriveId, source_version: 2 });
+  });
+
+  it("fills the drive id of a stored file that has none when the same version is delivered again", async () => {
+    await db.admin.query(
+      `INSERT INTO relations.linkable_file (file_id, family_id, user_id, is_folder, name, source_version)
+       VALUES ($1, $2, NULL, false, 'Photo.jpg', 1)`,
+      [fileId, familyId],
+    );
+    await apply(created(1));
+
+    expect(await stored()).toMatchObject({ source_version: 1, drive_id: driveId });
   });
 
   it("applies an update that renames and moves the file", async () => {

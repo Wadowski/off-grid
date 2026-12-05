@@ -10,6 +10,7 @@ const FAMILY_ID = randomUUID();
 const LINK_ID = randomUUID();
 const EVENT_ID = randomUUID();
 const OTHER_ID = randomUUID();
+const DRIVE_ID = randomUUID();
 
 const jsonResponse = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), {
@@ -64,7 +65,13 @@ describe("createRelationsClient", () => {
             targetId: OTHER_ID,
             createdAt: "2026-11-20T10:00:00.000Z",
             title: "Invoice.pdf",
-            end: { type: "file", id: OTHER_ID, title: "Invoice.pdf", isFolder: false },
+            end: {
+              type: "file",
+              id: OTHER_ID,
+              title: "Invoice.pdf",
+              isFolder: false,
+              driveId: DRIVE_ID,
+            },
           },
         ],
       }),
@@ -78,6 +85,7 @@ describe("createRelationsClient", () => {
       id: OTHER_ID,
       title: "Invoice.pdf",
       isFolder: false,
+      driveId: DRIVE_ID,
     });
     expect(transport.mock.calls[0]?.[0]).toBe(
       `${BASE_URL}/links?entityType=file&entityId=${EVENT_ID}`,

@@ -4,7 +4,7 @@
 import type { APIResponse } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { eventually } from "../support/eventually.js";
-import { accountSessionOf, bearer, joinFamilyWithInvitation } from "../support/family-sessions.js";
+import { bearer, joinFamilyWithInvitation } from "../support/family-sessions.js";
 import {
   changeEvent,
   familyIdNamed,
@@ -15,6 +15,7 @@ import {
   eventBodyOf,
   listEventsOf,
   readEvent,
+  sessionOf,
   setTimeZoneFor,
   type CalendarEventsWorld,
   type CalendarRecord,
@@ -53,14 +54,7 @@ const personNamed = async (
 ): Promise<{ name: string; session: { userId: string; accessToken: string } }> => {
   const scenario = state(world);
   const name = PRONOUNS.includes(who) ? (scenario.actor ?? "Anna") : who;
-  let session = scenario.people[name];
-  if (session === undefined) {
-    session =
-      name === "Anna" && world.people?.anna !== undefined
-        ? world.people.anna.session
-        : (await accountSessionOf(world.api, name)).session;
-    scenario.people[name] = session;
-  }
+  const session = await sessionOf(world, name);
   return { name, session };
 };
 

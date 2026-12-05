@@ -1,6 +1,6 @@
 # @offgrid/relations
 
-Purpose: links between items across modules. A link end is a calendar event or a file; a folder is a file end with `isFolder` set. Each list item carries its other end as `end` (`type`, `id`, `title`, and `isFolder` for a file), and `title` repeats that end's title. Notes will add their own type ([ADR 0031](../../docs/adr/0031-cross-entity-links.md), [ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md)).
+Purpose: links between items across modules. A link end is a calendar event or a file; a folder is a file end with `isFolder` set. Each list item carries its other end as `end` (`type`, `id`, `title`, and `isFolder` and `driveId` for a file), and `title` repeats that end's title. Notes will add their own type ([ADR 0031](../../docs/adr/0031-cross-entity-links.md), [ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md)).
 
 Public API: `relationsModule` from `src/index.ts`. HTTP routes under `/api/links`:
 
@@ -13,7 +13,7 @@ Owned tables (schema `relations`):
 - `cross_entity_link`: links by id and ends, owned by a family or a user (`family-or-user`).
 - `linkable_entity`: projection of calendar events, with the title and a removal tombstone (`family-or-user`, read-only for the module's routes).
 - `linkable_entity_guest`: projection of guest invitations (`user`, the guest's id).
-- `linkable_file`: projection of files and folders, with the name, parent, folder flag, trash marker and a removal tombstone (`family-or-user`, read-only for the module's routes).
+- `linkable_file`: projection of files and folders, with the name, parent, folder flag, drive id, trash marker and a removal tombstone (`family-or-user`, read-only for the module's routes).
 - `family_member`: projection of family membership (`family`).
 
 Consumed events (subscribers run as `relations`, `onFailure: halt`):
@@ -21,10 +21,12 @@ Consumed events (subscribers run as `relations`, `onFailure: halt`):
 - `calendar-event-created-v1`, `calendar-event-updated-v1`, `calendar-event-removed-v1`: maintain `linkable_entity`. A removal also deletes the event's guest rows and links.
 - `calendar-event-guest-invited-v1`: records a guest row under the host's user context.
 - `family-member-added-v1`, `family-member-removed-v1`: maintain `family_member`.
-- `file-created-v1`, `file-updated-v1`: upsert `linkable_file` with the name, parent, folder flag and owner. A trash sets `deletedAt` and a restore clears it through `file-updated-v1`.
+- `file-created-v1`, `file-updated-v1`: upsert `linkable_file` with the name, parent, folder flag, drive id and owner. A move to another drive overwrites the drive id. A trash sets `deletedAt` and a restore clears it through `file-updated-v1`. A redelivery of the stored version fills a missing drive id and changes nothing else.
 - `file-removed-v1`: keeps the `linkable_file` row as a tombstone dated at the event's `occurredAt`, and deletes the owner's links of that file. A removal for a file with no row writes nothing.
 
-File ends are visible only while the file row and every ancestor row have `deleted_at` unset. The walk loads the chain one depth level at a time (one query per level for all ends of a list), stops at 256 ancestors ([ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md)), and treats a missing row, a repeated id or a chain deeper than the cap as hidden. Trash and restore write nothing to `cross_entity_link`. A hidden file end returns not-found, as a removed calendar event does.
+File ends are visible only while the file row and every ancestor row have `deleted_at` unset. A file row whose drive id is still null (a row stored before migration `20261214000000_relations_linkable_file_drive_id`) is not returned as an end until a later event fills the drive id, so it is hidden like an unreadable file, while its link stays stored.
+
+Backfill by replay: `replayFileDriveIds(db, pool)` (exported from `src/index.ts`) replays the retained `file-created-v1` and then `file-updated-v1` events through the same handler as live delivery, under each event's own owner context, so row-level security applies unchanged. Each replayed event fills a null drive id of its row and changes nothing else, because the handler already fills only on a duplicate version and writes nothing else for a row that has one. The server calls it once at start, after the event bus starts (`apps/main-server/src/lifecycle/start-server.ts`); after the drive ids are filled it changes nothing. It reads only the outbox, never the files schema. It can fill only rows whose version-matching event is still retained: a row whose stored version came from an event that retention has pruned keeps a null drive id and stays hidden, and its link stays stored. Migration `20261214000000_relations_linkable_file_drive_id` adds the column and does not backfill it. The walk loads the chain one depth level at a time (one query per level for all ends of a list), stops at 256 ancestors ([ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md)), and treats a missing row, a repeated id or a chain deeper than the cap as hidden. Trash and restore write nothing to `cross_entity_link`. A hidden file end returns not-found, as a removed calendar event does.
 
 A file end is visible to a member of the owning family and to the owning user only ([ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md) decision 3). A guest of an event sees a file end only under that rule, so a guest who is not a member of the owning family does not see the file, and its name is not revealed. A link is stored family-owned when the request names the family with `x-offgrid-family-id`.
 

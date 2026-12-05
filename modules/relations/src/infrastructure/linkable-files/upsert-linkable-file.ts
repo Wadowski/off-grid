@@ -9,6 +9,7 @@ export const upsertLinkableFile = async (
   change: LinkableFileUpsert,
 ): Promise<void> => {
   const fields = {
+    driveId: change.driveId,
     parentId: change.parentId,
     isFolder: change.isFolder,
     name: change.name,

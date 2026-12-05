@@ -140,35 +140,47 @@ export const PROGRESS_BAR_HEIGHT = "0.375rem";
 
 export const TOAST_Z_INDEX = 60;
 
-export const ENTITY_LINK_ROW_HEIGHT_BY_VARIANT: Readonly<Record<EntityLinkVariant, string>> = {
-  compact: "3rem",
-  full: "3.5rem",
-};
-
 export const ENTITY_LINK_TILE_SIZE_BY_VARIANT: Readonly<
   Record<EntityLinkVariant, { readonly tile: string; readonly glyph: string }>
 > = {
-  compact: { tile: "2rem", glyph: "1.25rem" },
-  full: { tile: "2.5rem", glyph: "1.5rem" },
+  compact: { tile: "1.5rem", glyph: "0.875rem" },
+  full: { tile: "1.75rem", glyph: "1rem" },
 };
+
+export const ENTITY_LINK_ROW_PADDING_BY_VARIANT: Readonly<Record<EntityLinkVariant, string>> = {
+  compact: cssVar("space-1"),
+  full: cssVar("space-2"),
+};
+
+const tintOf = (token: string, percent: number): string =>
+  `color-mix(in srgb, ${cssVar(token)} ${percent}%, transparent)`;
 
 export const ENTITY_LINK_TONE_COLORS: Readonly<
   Record<EntityLinkTone, { readonly background: string; readonly color: string }>
 > = {
-  event: { background: cssVar("color-accent-soft"), color: cssVar("color-accent") },
-  folder: { background: cssVar("color-file-folder-soft"), color: cssVar("color-file-folder") },
-  file: { background: cssVar("color-file-generic-soft"), color: cssVar("color-file-generic") },
+  event: { background: tintOf("color-secondary", 10), color: cssVar("color-secondary") },
+  folder: { background: tintOf("color-primary", 10), color: cssVar("color-primary") },
+  file: { background: tintOf("color-primary", 10), color: cssVar("color-primary") },
 };
 
-export const ENTITY_LINK_TRAILING_ICONS: Readonly<Record<EntityLinkVariant, string>> = {
-  compact: "chevron_right",
-  full: "arrow_forward",
+export const ENTITY_LINK_GROUP_COLORS: Readonly<Record<EntityLinkType, string>> = {
+  "calendar-event": cssVar("color-secondary"),
+  file: cssVar("color-primary"),
 };
+
+export const ENTITY_LINK_GROUP_ICONS: Readonly<Record<EntityLinkType, string>> = {
+  "calendar-event": "event",
+  file: "description",
+};
+
+export const ENTITY_LINK_TRAILING_ICON = "arrow_outward";
+
+export const ENTITY_LINK_TRAILING_ICON_SIZE = "0.9375rem";
 
 export const ENTITY_LINK_TONE_ICONS: Readonly<Record<EntityLinkTone, string>> = {
   event: "event",
   folder: "folder",
-  file: "draft",
+  file: "description",
 };
 
 export const ENTITY_LINK_TYPE_TEXT_IDS: Readonly<Record<EntityLinkTone, EntityLinkTypeTextId>> = {

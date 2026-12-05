@@ -40,14 +40,44 @@ describe("EntityLinkRow", () => {
     expect(screen.getByTestId("entity-link-row")).toHaveAttribute("data-tone", "file");
   });
 
-  it("uses the full-size arrow on the full variant and the chevron on the compact one", () => {
+  it("ends every row with an arrow_outward icon in a muted trailing slot, on both variants", () => {
     const { container, rerender } = renderWithI18n(
       <EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" />,
     );
-    expect(container.querySelector('[data-icon="arrow_forward"]')).not.toBeNull();
+    expect(container.querySelector('[data-icon="arrow_outward"]')).not.toBeNull();
 
     rerender(<EntityLinkRow entityType="file" title="Invoice.pdf" variant="compact" />);
-    expect(container.querySelector('[data-icon="chevron_right"]')).not.toBeNull();
+    expect(container.querySelector('[data-icon="arrow_outward"]')).not.toBeNull();
+    expect(container.querySelector('[data-icon="chevron_right"]')).toBeNull();
+  });
+
+  it("puts the type icon in a rounded tile tinted by the group colour", () => {
+    const { rerender } = renderWithI18n(
+      <EntityLinkRow entityType="calendar-event" title="Dentist" variant="full" />,
+    );
+    const eventTile = screen.getByTestId("entity-link-tile").firstElementChild as HTMLElement;
+    expect(eventTile.style.background).toContain("var(--og-color-secondary)");
+    expect(eventTile.style.borderRadius).toBe("var(--og-radius-md)");
+    expect(
+      screen.getByTestId("entity-link-row").querySelector('[data-icon="event"]'),
+    ).not.toBeNull();
+
+    rerender(<EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" />);
+    const fileTile = screen.getByTestId("entity-link-tile").firstElementChild as HTMLElement;
+    expect(fileTile.style.background).toContain("var(--og-color-primary)");
+    expect(
+      screen.getByTestId("entity-link-row").querySelector('[data-icon="description"]'),
+    ).not.toBeNull();
+  });
+
+  it("marks the title and row with classes that drive the hover colour and opacity", () => {
+    renderWithI18n(<EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" />);
+
+    const row = screen.getByTestId("entity-link-row");
+    expect(row).toHaveClass("og-entity-link-row");
+    expect(screen.getByTestId("entity-link-title")).toHaveClass("og-entity-link-title");
+    expect(row.querySelector(".og-entity-link-arrow")).not.toBeNull();
+    expect(row.style.getPropertyValue("--og-entity-link-tone")).toBe("var(--og-color-primary)");
   });
 
   it("keeps a long title on one line and readable in full through its title attribute", () => {
@@ -61,19 +91,16 @@ describe("EntityLinkRow", () => {
   });
 
   it.each([
-    ["full", "2.5rem", "3.5rem"],
-    ["compact", "2rem", "3rem"],
-  ] as const)(
-    "sets the %s variant tile and row sizes from constants",
-    (variant, tileSize, rowHeight) => {
-      renderWithI18n(<EntityLinkRow entityType="file" title="Invoice.pdf" variant={variant} />);
+    ["full", "1.75rem"],
+    ["compact", "1.5rem"],
+  ] as const)("sets the %s variant tile size and padding from constants", (variant, tileSize) => {
+    renderWithI18n(<EntityLinkRow entityType="file" title="Invoice.pdf" variant={variant} />);
 
-      const row = screen.getByTestId("entity-link-row");
-      expect(row.style.minHeight).toBe(rowHeight);
-      const tile = within(row).getByTestId("entity-link-tile").firstElementChild as HTMLElement;
-      expect(tile.style.width).toBe(tileSize);
-    },
-  );
+    const row = screen.getByTestId("entity-link-row");
+    expect(row.style.padding).toContain("var(--og-space-");
+    const tile = within(row).getByTestId("entity-link-tile").firstElementChild as HTMLElement;
+    expect(tile.style.width).toBe(tileSize);
+  });
 
   it("is a button named by its title and type when it can be activated", () => {
     renderWithI18n(
@@ -150,5 +177,6 @@ describe("EntityLinkRow", () => {
     const style = screen.getByTestId("entity-link-row").getAttribute("style") ?? "";
     expect(style).not.toMatch(/#[0-9a-f]{3,8}/i);
     expect(style).toContain("var(--og-color-fg)");
+    expect(style).not.toMatch(/color-mix/);
   });
 });

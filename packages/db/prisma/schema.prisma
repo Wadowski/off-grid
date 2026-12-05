@@ -360,6 +360,7 @@ model RelationsLinkableFile {
   fileId        String    @id @map("file_id") @db.Uuid
   familyId      String?   @map("family_id") @db.Uuid
   userId        String?   @map("user_id") @db.Uuid
+  driveId       String?   @map("drive_id") @db.Uuid
   parentId      String?   @map("parent_id") @db.Uuid
   isFolder      Boolean   @map("is_folder")
   name          String    @db.VarChar(255)

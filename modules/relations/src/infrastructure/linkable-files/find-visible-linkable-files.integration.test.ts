@@ -17,6 +17,7 @@ describe("findVisibleLinkableFiles", { timeout: 120_000 }, () => {
   const subfolderId = randomUUID();
   const fileId = randomUUID();
   const rootFileId = randomUUID();
+  const driveId = randomUUID();
 
   beforeAll(async () => {
     db = await startRelationsTestDatabase();
@@ -44,9 +45,9 @@ describe("findVisibleLinkableFiles", { timeout: 120_000 }, () => {
   ) => {
     await db.admin.query(
       `INSERT INTO relations.linkable_file
-         (file_id, family_id, user_id, parent_id, is_folder, name, deleted_at, source_version)
-       VALUES ($1, $2, NULL, $3, $4, $5, $6, $7)`,
-      [id, familyId, parentId, isFolder, name, deletedAt, sourceVersion],
+         (file_id, family_id, user_id, parent_id, is_folder, name, deleted_at, source_version, drive_id)
+       VALUES ($1, $2, NULL, $3, $4, $5, $6, $7, $8)`,
+      [id, familyId, parentId, isFolder, name, deletedAt, sourceVersion, driveId],
     );
   };
 
@@ -109,7 +110,19 @@ describe("findVisibleLinkableFiles", { timeout: 120_000 }, () => {
     );
 
   it("shows a file whose row and every ancestor are live", async () => {
-    expect(await visible([fileId])).toEqual([{ fileId, name: "Plan.pdf", isFolder: false }]);
+    expect(await visible([fileId])).toEqual([
+      { fileId, name: "Plan.pdf", isFolder: false, driveId },
+    ]);
+  });
+
+  it("returns a null drive id for a row stored before the drive id was known", async () => {
+    await db.admin.query("UPDATE relations.linkable_file SET drive_id = NULL WHERE file_id = $1", [
+      fileId,
+    ]);
+
+    expect(await visible([fileId])).toEqual([
+      { fileId, name: "Plan.pdf", isFolder: false, driveId: null },
+    ]);
   });
 
   it("hides a file once it is trashed and shows it again after restore", async () => {

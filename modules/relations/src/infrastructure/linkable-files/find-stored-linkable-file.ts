@@ -10,5 +10,5 @@ export const findStoredLinkableFile = async (
 ): Promise<StoredLinkableFile | null> =>
   tx.relationsLinkableFile.findUnique({
     where: { fileId },
-    select: { sourceVersion: true },
+    select: { sourceVersion: true, driveId: true },
   });

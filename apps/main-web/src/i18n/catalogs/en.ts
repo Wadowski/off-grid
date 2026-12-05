@@ -173,6 +173,12 @@ export const en = {
       loadFailed: "We could not load this event.",
       readOnly: "You can view this event. Only its owner or family editors can change it.",
       notes: "Notes",
+      links: {
+        heading: "Linked items",
+        empty: "No linked items yet",
+        loadFailed: "Links could not be loaded",
+        retry: "Try again",
+      },
       reminders: {
         save: "Save reminders",
         saving: "Saving",
