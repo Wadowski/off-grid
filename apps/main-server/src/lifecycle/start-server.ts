@@ -10,8 +10,7 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../http/build-app.js";
 import { disconnectModuleDatabases } from "./disconnect-module-databases.js";
 import { shutDown } from "./shut-down.js";
-import { replayFileDriveIds } from "@offgrid/relations";
-import { moduleDatabaseFor } from "../module-wiring/module-database-for.js";
+import { backfillFileDriveIds } from "./backfill-file-drive-ids.js";
 import { startWorkers } from "../module-wiring/start-workers.js";
 import { baseUrlOf } from "./base-url-of.js";
 import { startErrorRecordPruning } from "../error-log/start-error-record-pruning.js";
@@ -57,7 +56,6 @@ export const startServer = async (
   try {
     await runtime.pool.query("SELECT 1");
     await runtime.eventBus.start();
-    await replayFileDriveIds(moduleDatabaseFor(runtime, "relations"), runtime.pool);
     runtime.state.publisherRunning = true;
     const stopErrorRecordPruning = startErrorRecordPruning(runtime.errorRecordDb, runtime.logger);
     const stopOutboxPruning = startOutboxPruning(
@@ -71,6 +69,7 @@ export const startServer = async (
     };
     await startWorkers(workers);
     await app.listen({ host: config.http.host, port: config.http.port });
+    backfillFileDriveIds(runtime);
   } catch (error) {
     await close();
     throw error;
