@@ -61,6 +61,15 @@ Decision record: [ADR 0029](../../docs/adr/0029-event-guest-access.md).
 - Each event carries `calendarName` and `calendarColor`. The query runs in the caller's user context, so row-level security decides which calendars are visible, and a calendar the caller cannot see is not listed.
 - A bad `view` or `date` answers 400 `VALIDATION_FAILED` with a fixed message.
 
+## Event search
+
+`GET /calendar/events?query=&from=YYYY-MM-DD&limit=&cursor=`, in `src/http/calendar-events/register-search-calendar-events.ts`. The use case is `src/application/calendar-events/search-calendar-events.ts`. It lists the events the caller can see, ordered by start and then id, for pickers such as the link picker on the file details (OG-219).
+
+- The query runs in the caller's user context, so row-level security decides visibility: own, family and guest events are listed, and another person's private event is not.
+- `query` matches the title case-insensitively as plain text; `%`, `_` and `\` are escaped. `from` defaults to today in the caller's time zone, and an event is listed while it ends after the start of that day. `limit` is 1 to 50 and defaults to 25.
+- `nextCursor` is an opaque keyset cursor over the start and the event id, or `null` on the last page. A cursor that does not decode answers 400 `VALIDATION_FAILED`.
+- Each event carries `calendarName` and `calendarColor`, as in the views.
+
 ## Events
 
 `calendar-event-created-v1` and `calendar-event-updated-v1` carry the full state of the event after the change, so a projection can upsert it. Their payload holds `title`, `location` and `description`. Their envelope `sourceVersion` is the row's `version`. `calendar-event-removed-v1` carries only `eventId` and `calendarId`, and its `sourceVersion` is the deleted row's `version + 1`. `calendar-event-guest-invited-v1` carries `eventId`, `guestUserId` and `calendarId`, and no title or other personal data. `calendar-reminder-due-v1` carries `eventId` and `userId` only, and no offset or time. Outbox rows keep these copies for the retention period, 7 days by default (`OFFGRID_OUTBOX_RETENTION_DAYS`). The server's prune job deletes an outbox row only after it is older than that period and every registered subscriber has passed it. It does not touch the calendar tables ([privacy statement](../../docs/privacy.md)).
