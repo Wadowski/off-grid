@@ -4,38 +4,45 @@
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test } from "../support/fixtures.js";
+import { releaseEveryHeld } from "../support/release-held-get.js";
+import { FILES_FOLDER_LOADING_TEST_ID } from "../support/skeleton-test-ids.js";
 
-const { Then } = createBdd(test);
+const { After, Then } = createBdd(test);
 
-const SKELETON_TEST_ID = "files-folder-loading";
-const PULSE_CLASS = ".og-pulse";
-const PULSE_SECONDS = 0.3;
+After(({ page }) => {
+  releaseEveryHeld(page);
+});
+
+const PULSE_SELECTOR = ".og-pulse";
+const MOTION_DURATION_SLOW_SECONDS = 0.3;
 const NO_MOTION_SECONDS = 0.001;
+const INFINITE = "infinite";
+const SINGLE_RUN = "1";
 
-const pulseTimingOf = (page: Page): Promise<{ iterations: string; seconds: number }> =>
+const pulseTimingOf = (page: Page): Promise<{ iterations: string[]; seconds: number[] }> =>
   page.evaluate(
     ([testId, pulseSelector]) => {
       const element = document.querySelector(`[data-testid="${testId}"] ${pulseSelector}`);
       if (element === null) {
-        return { iterations: "missing", seconds: -1 };
+        return { iterations: [], seconds: [] };
       }
       const style = getComputedStyle(element);
       return {
-        iterations: style.animationIterationCount.split(",")[0]?.trim() ?? "",
-        seconds: parseFloat(style.animationDuration.split(",")[0] ?? "0"),
+        iterations: style.animationIterationCount.split(",").map((value) => value.trim()),
+        seconds: style.animationDuration.split(",").map((value) => parseFloat(value.trim())),
       };
     },
-    [SKELETON_TEST_ID, PULSE_CLASS] as const,
+    [FILES_FOLDER_LOADING_TEST_ID, PULSE_SELECTOR] as const,
   );
 
 Then("the loading skeleton does not pulse", async ({ page }) => {
   const timing = await pulseTimingOf(page);
-  expect(timing.iterations).toBe("1");
-  expect(timing.seconds).toBeLessThan(NO_MOTION_SECONDS);
+  expect(timing.iterations).toEqual([SINGLE_RUN]);
+  expect(timing.seconds.every((seconds) => seconds < NO_MOTION_SECONDS)).toBe(true);
 });
 
 Then("the loading skeleton pulses", async ({ page }) => {
   const timing = await pulseTimingOf(page);
-  expect(timing.iterations).toBe("infinite");
-  expect(timing.seconds).toBeCloseTo(PULSE_SECONDS, 2);
+  expect(timing.iterations).toEqual([INFINITE]);
+  expect(timing.seconds).toEqual([MOTION_DURATION_SLOW_SECONDS]);
 });

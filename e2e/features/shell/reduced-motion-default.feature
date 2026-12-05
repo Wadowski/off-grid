@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:shell
+@module:shell @ui
 Feature: Reduced motion is the default in the end-to-end suite
 
   Scenarios run with the reduced-motion preference set, so the suite does not wait on
@@ -14,7 +14,6 @@ Feature: Reduced motion is the default in the end-to-end suite
     When Anna opens the Files page in the browser
     Then the Files screen shows a folder loading skeleton
     And the loading skeleton does not pulse
-    When the Files requests finish loading
 
   Scenario: A dialog opens without animation while reduced motion is on
     Given I am signed in as "Anna Kowalska", a regular member
@@ -31,4 +30,3 @@ Feature: Reduced motion is the default in the end-to-end suite
     When Anna opens the Files page in the browser
     Then the Files screen shows a folder loading skeleton
     And the loading skeleton pulses
-    When the Files requests finish loading
