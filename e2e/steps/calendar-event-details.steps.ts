@@ -248,12 +248,9 @@ When("I cancel the delete confirmation", async ({ page }) => {
 });
 
 When("I close the event details", async ({ page }) => {
-  const back = page.getByRole("button", { name: "Back", exact: true });
-  if (await back.isVisible()) {
-    await back.click();
-  } else {
-    await detailsOf(page).getByRole("button", { name: "Close", exact: true }).click();
-  }
+  const backFromPage = page.getByRole("button", { name: "Back", exact: true });
+  const closeDialog = detailsOf(page).getByRole("button", { name: "Close", exact: true });
+  await backFromPage.or(closeDialog).first().click();
   await expect.poll(() => pathOf(page).startsWith(EVENT_PREFIX)).toBe(false);
 });
 

@@ -69,6 +69,18 @@ const captureDesktop = async (
   return path;
 };
 
+const restoreViewport = async (
+  page: Page,
+  viewport: { width: number; height: number } | null,
+): Promise<void> => {
+  if (viewport === null) {
+    return;
+  }
+  await page.setViewportSize(viewport);
+  await nextFrame(page);
+  await nextFrame(page);
+};
+
 const captureMobile = async (
   page: Page,
   name: string,
@@ -76,14 +88,18 @@ const captureMobile = async (
   theme: Theme,
   prepare: (() => Promise<void>) | undefined,
 ): Promise<void> => {
-  await page.emulateMedia({ colorScheme: theme });
   const desktopViewport = page.viewportSize();
-  await page.setViewportSize(MOBILE_VIEWPORT);
-  await page.waitForFunction("document.documentElement.scrollWidth <= window.innerWidth");
-  await prepare?.();
-  await page.screenshot({ path: screenPath(feature, shotName(name, theme, true)), fullPage: true });
-  if (desktopViewport !== null) {
-    await page.setViewportSize(desktopViewport);
+  try {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.setViewportSize(MOBILE_VIEWPORT);
+    await page.waitForFunction("document.documentElement.scrollWidth <= window.innerWidth");
+    await prepare?.();
+    await page.screenshot({
+      path: screenPath(feature, shotName(name, theme, true)),
+      fullPage: true,
+    });
+  } finally {
+    await restoreViewport(page, desktopViewport);
   }
 };
 
@@ -111,12 +127,15 @@ export async function captureScreen(
   captured.add(key);
   const phone = options.phone ?? true;
   await mkdir(screenPath(feature, name).split("/").slice(0, -1).join("/"), { recursive: true });
-  const path = await captureDesktop(page, name, feature, "light", prepare);
-  await captureDesktop(page, name, feature, "dark", prepare);
-  if (phone) {
-    await captureMobile(page, name, feature, "light", prepare);
-    await captureMobile(page, name, feature, "dark", prepare);
+  try {
+    const path = await captureDesktop(page, name, feature, "light", prepare);
+    await captureDesktop(page, name, feature, "dark", prepare);
+    if (phone) {
+      await captureMobile(page, name, feature, "light", prepare);
+      await captureMobile(page, name, feature, "dark", prepare);
+    }
+    return path;
+  } finally {
+    await page.emulateMedia({ colorScheme: "light" });
   }
-  await page.emulateMedia({ colorScheme: "light" });
-  return path;
 }
