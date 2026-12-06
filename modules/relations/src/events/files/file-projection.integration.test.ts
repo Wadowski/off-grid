@@ -130,6 +130,26 @@ describe("file projection", { timeout: 60_000 }, () => {
     });
   });
 
+  it("projects an update from its snapshot when the created event was never projected", async () => {
+    await apply(updated(2, { name: "Renamed.jpg", parentId }, { familyId: null, userId }));
+
+    expect(await stored()).toMatchObject({
+      name: "Renamed.jpg",
+      parent_id: parentId,
+      source_version: 2,
+      family_id: null,
+      user_id: userId,
+      drive_id: driveId,
+    });
+  });
+
+  it("keeps later events flowing after an update arrives before its created event", async () => {
+    await apply(updated(2, { name: "Renamed.jpg" }, { familyId: null, userId }));
+    await apply(updated(3, { name: "Renamed again.jpg" }, { familyId: null, userId }));
+
+    expect(await stored()).toMatchObject({ name: "Renamed again.jpg", source_version: 3 });
+  });
+
   it("moves the drive id with a file that changes drive", async () => {
     const otherDriveId = randomUUID();
     await apply(created(1));

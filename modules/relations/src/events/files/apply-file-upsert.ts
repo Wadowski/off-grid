@@ -14,9 +14,13 @@ export const applyFileUpsert = async (
   change: LinkableFileUpsert,
 ): Promise<void> => {
   const stored = await findStoredLinkableFile(tx, change.fileId);
-  const decision = classifySourceVersion(stored?.sourceVersion ?? null, change.sourceVersion);
+  if (stored === null) {
+    await upsertLinkableFile(tx, change);
+    return;
+  }
+  const decision = classifySourceVersion(stored.sourceVersion, change.sourceVersion);
   if (decision === "duplicate") {
-    if (stored?.driveId === null) {
+    if (stored.driveId === null) {
       await fillLinkableFileDriveId(tx, change.fileId, change.driveId);
     }
     return;
