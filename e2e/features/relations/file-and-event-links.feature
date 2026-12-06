@@ -25,7 +25,7 @@ Feature: Links between files, folders and calendar events
     When Anna links the file "Plan.pdf" to the event "Dentist" from the linked items of the event details
     Then Anna sees the event "Dentist" in the links of "Plan.pdf"
 
-  @wip
+  @ui @screen:file-links-after-removal
   Scenario: I remove a link from the file's side and the event no longer lists the file
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -34,8 +34,8 @@ Feature: Links between files, folders and calendar events
     And Anna has linked the file "Plan.pdf" to the event "Dentist"
     When Anna removes the link between "Plan.pdf" and "Dentist" from the Links tab of the file details
     Then Anna sees no links in the links of "Dentist"
+    And Anna sees that the file "Plan.pdf" still exists
 
-  @wip
   Scenario: I remove a link from the event's side and the file no longer lists the event
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -44,6 +44,41 @@ Feature: Links between files, folders and calendar events
     And Anna has linked the file "Plan.pdf" to the event "Dentist"
     When Anna removes the link between "Dentist" and "Plan.pdf" from the details of the event
     Then Anna sees no links in the links of "Plan.pdf"
+    And Anna sees that the event "Dentist" still exists
+
+  @wip @ui @screen:file-link-remove-confirmation
+  Scenario: Removing a link from the file's side asks for a confirmation first
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna asks to remove the link to "Dentist" from the Links tab of the file details
+    Then Anna is asked to confirm removing the link to "Dentist"
+    And Anna sees the file "Plan.pdf" in the links of "Dentist"
+
+  @wip @ui @screen:event-link-remove-confirmation
+  Scenario: Removing a link from the event's side asks for a confirmation first
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna asks to remove the link to "Plan.pdf" from the details of the event "Dentist"
+    Then Anna is asked to confirm removing the link to "Plan.pdf"
+    And Anna sees the event "Dentist" in the links of "Plan.pdf"
+
+  @wip
+  Scenario: I cancel the confirmation and the link stays
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna asks to remove the link to "Dentist" from the Links tab of the file details
+    And Anna cancels the removal of the link
+    Then Anna sees the file "Plan.pdf" in the links of "Dentist"
+    And the Links tab of the details lists the event "Dentist"
 
   Scenario: I move a linked file to the trash and its link disappears on both sides
     Given Anna is signed in
