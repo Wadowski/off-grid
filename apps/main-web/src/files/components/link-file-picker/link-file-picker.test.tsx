@@ -6,7 +6,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastContext } from "../../../toasts/toast-context.js";
 import * as filesApi from "../../files-api.js";
-import type { Drive, FileListItem, LinkableEvent } from "../../types.js";
+import type { Drive, FileListItem, FileSearchHit, LinkableEvent } from "../../types.js";
 import { LinkFilePicker } from "./link-file-picker.js";
 
 const EVENT_ID = "3c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f" as LinkableEvent["id"];
@@ -29,6 +29,16 @@ const file = (id: string, name: string) =>
     size: 2048,
     updatedAt: "2026-01-02T10:00:00.000Z",
   }) as unknown as FileListItem;
+
+const searchHit = (id: string, name: string) =>
+  ({
+    id,
+    driveId: FAMILY.id,
+    name,
+    mimeType: "application/pdf",
+    size: 2048,
+    updatedAt: "2026-01-02T10:00:00.000Z",
+  }) as unknown as FileSearchHit;
 
 const originalShowModal = HTMLDialogElement.prototype.showModal;
 const originalClose = HTMLDialogElement.prototype.close;
@@ -132,6 +142,42 @@ describe("LinkFilePicker", () => {
     expect(await screen.findByTestId("link-file-picker-empty")).toHaveTextContent(
       "No files in this folder",
     );
+  });
+
+  it("shows loading rows while the folder is loading", async () => {
+    vi.spyOn(filesApi, "listDriveChildren").mockReturnValue(new Promise(() => undefined) as never);
+    renderPicker();
+    await openFamilyDrive();
+
+    expect(await screen.findByTestId("link-file-picker-skeleton")).toBeInTheDocument();
+  });
+
+  it("loads the next page of a search, shows its own failure, and loads it again on retry", async () => {
+    const search = vi
+      .spyOn(filesApi, "searchFiles")
+      .mockResolvedValueOnce({
+        items: [searchHit("file-1", "Plan.pdf")],
+        nextCursor: "next",
+      } as never)
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce({
+        items: [searchHit("file-2", "Plan final.pdf")],
+        nextCursor: null,
+      } as never);
+    renderPicker();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "plan" } });
+
+    fireEvent.click(await screen.findByTestId("link-file-picker-load-more"));
+    expect(await screen.findByTestId("link-file-picker-load-more-failed")).toHaveTextContent(
+      "Files could not be loaded",
+    );
+    expect(screen.getByTestId("link-file-picker-row-file-1")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("link-file-picker-load-more"));
+    expect(await screen.findByTestId("link-file-picker-row-file-2")).toBeInTheDocument();
+    expect(screen.getByTestId("link-file-picker-row-file-1")).toBeInTheDocument();
+    expect(screen.queryByTestId("link-file-picker-load-more")).not.toBeInTheDocument();
+    expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ q: "plan", cursor: "next" }));
   });
 
   it("shows a failed list with a retry that loads the folder again", async () => {
