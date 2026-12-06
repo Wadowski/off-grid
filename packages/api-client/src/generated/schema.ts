@@ -1581,13 +1581,9 @@ export interface components {
         };
         CreateNoteRequest: {
             scope: "personal" | "family";
-            /** @default null */
             folderId: string | null;
-            /** @default  */
             title: string;
-            /** @default  */
             content: string;
-            /** @default null */
             color: ("blue" | "teal" | "green" | "amber" | "rose" | "violet") | null;
         };
         UpdateNoteRequest: {
@@ -1658,7 +1654,6 @@ export interface components {
         };
         CreateNoteFolderRequest: {
             scope: "personal" | "family";
-            /** @default null */
             parentId: string | null;
             name: string;
         };

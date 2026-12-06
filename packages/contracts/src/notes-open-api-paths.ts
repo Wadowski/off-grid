@@ -2,12 +2,16 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { z } from "zod";
+import { noteFolderListQuerySchema } from "./note-folder-list-query-schema.js";
 import { noteFolderParamsSchema } from "./note-folder-params-schema.js";
 import { noteListQuerySchema } from "./note-list-query-schema.js";
 import { noteParamsSchema } from "./note-params-schema.js";
 import { noteShareParamsSchema } from "./note-share-params-schema.js";
 import { noteTagListQuerySchema } from "./note-tag-list-query-schema.js";
 import { noteTodoParamsSchema } from "./note-todo-params-schema.js";
+import { noteTrashListQuerySchema } from "./note-trash-list-query-schema.js";
+import { notesRoutes } from "./notes-routes.js";
+import { toOpenApiPath } from "./open-api-path.js";
 import { noteShareTargetListQuerySchema } from "./note-share-target-list-query-schema.js";
 import { booleanQueryParameter } from "./boolean-query-parameter.js";
 import { jsonContent } from "./json-content.js";
@@ -162,7 +166,14 @@ const noteListParameters = [
   ),
 ];
 
-const trashListParameters = [cursorParameter, limitParameter];
+const trashCursorParameter = {
+  name: "cursor",
+  in: "query",
+  required: false,
+  schema: z.toJSONSchema(noteTrashListQuerySchema.shape.cursor.unwrap()),
+};
+
+const trashListParameters = [trashCursorParameter, limitParameter];
 
 const shareTargetParameters = [
   {
@@ -176,8 +187,16 @@ const shareTargetParameters = [
   limitParameter,
 ];
 
+const folderScopeParameter = {
+  name: "scope",
+  in: "query",
+  required: false,
+  description: "personal is the signed-in person's own folders. family is the active family.",
+  schema: z.toJSONSchema(noteFolderListQuerySchema.shape.scope.unwrap()),
+};
+
 const folderListParameters = [
-  scopeParameter,
+  folderScopeParameter,
   booleanQueryParameter("trashed", "Trashed folders (true) or live folders (false, the default)."),
 ];
 
@@ -192,7 +211,7 @@ const tagListParameters = [
 ];
 
 export const notesOpenApiPaths = {
-  "/notes": {
+  [toOpenApiPath(notesRoutes.notes)]: {
     get: {
       operationId: "listNotes",
       summary: "List the notes the signed-in person can see, pinned first",
@@ -214,7 +233,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/trash": {
+  [toOpenApiPath(notesRoutes.noteTrash)]: {
     get: {
       operationId: "listNoteTrash",
       summary: "List the trashed notes the signed-in person can see",
@@ -226,7 +245,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/tags": {
+  [toOpenApiPath(notesRoutes.noteTags)]: {
     get: {
       operationId: "listNoteTags",
       summary: "Count the tags of the live notes in a scope or a folder",
@@ -238,7 +257,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/shared-with-me": {
+  [toOpenApiPath(notesRoutes.sharedWithMe)]: {
     get: {
       operationId: "listSharedWithMe",
       summary: "List the live notes shared with the signed-in person, grouped by the sharer",
@@ -248,7 +267,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/share-targets": {
+  [toOpenApiPath(notesRoutes.noteShareTargets)]: {
     get: {
       operationId: "listNoteShareTargets",
       summary: "List the people the signed-in person can share a note with",
@@ -260,7 +279,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/{id}": {
+  [toOpenApiPath(notesRoutes.note)]: {
     get: {
       operationId: "getNote",
       summary: "Get a note with its full content",
@@ -300,7 +319,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/{id}/trash": {
+  [toOpenApiPath(notesRoutes.noteTrashAction)]: {
     post: {
       operationId: "trashNote",
       summary: "Move a note to the trash",
@@ -314,7 +333,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/{id}/restore": {
+  [toOpenApiPath(notesRoutes.noteRestore)]: {
     post: {
       operationId: "restoreNote",
       summary: "Restore a trashed note to its folder, or to no folder when that folder is trashed",
@@ -328,7 +347,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/{id}/pin": {
+  [toOpenApiPath(notesRoutes.notePin)]: {
     put: {
       operationId: "pinNote",
       summary: "Pin a note so that it sorts first",
@@ -354,7 +373,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/{id}/archive": {
+  [toOpenApiPath(notesRoutes.noteArchive)]: {
     put: {
       operationId: "archiveNote",
       summary: "Archive a note, which hides it from the default list",
@@ -380,7 +399,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/{id}/move": {
+  [toOpenApiPath(notesRoutes.noteMove)]: {
     post: {
       operationId: "moveNote",
       summary: "Move a note to another folder, or to the other scope",
@@ -398,7 +417,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/{id}/todos/{index}": {
+  [toOpenApiPath(notesRoutes.noteTodo)]: {
     put: {
       operationId: "toggleNoteTodo",
       summary: "Check or uncheck one checklist item of a note",
@@ -414,7 +433,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/{id}/shares": {
+  [toOpenApiPath(notesRoutes.noteShares)]: {
     get: {
       operationId: "listNoteShares",
       summary: "List the people a note is shared with",
@@ -446,7 +465,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/notes/{id}/shares/{sharedWithUserId}": {
+  [toOpenApiPath(notesRoutes.noteShare)]: {
     patch: {
       operationId: "updateNoteShare",
       summary: "Change the level of a share between view and edit",
@@ -473,7 +492,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/note-folders": {
+  [toOpenApiPath(notesRoutes.noteFolders)]: {
     get: {
       operationId: "listNoteFolders",
       summary: "List the live or trashed note folders of a scope",
@@ -497,7 +516,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/note-folders/{id}": {
+  [toOpenApiPath(notesRoutes.noteFolder)]: {
     patch: {
       operationId: "renameNoteFolder",
       summary: "Rename a note folder",
@@ -523,7 +542,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/note-folders/{id}/restore": {
+  [toOpenApiPath(notesRoutes.noteFolderRestore)]: {
     post: {
       operationId: "restoreNoteFolder",
       summary: "Restore a trashed note folder",
@@ -537,7 +556,7 @@ export const notesOpenApiPaths = {
       },
     },
   },
-  "/note-folders/{id}/move": {
+  [toOpenApiPath(notesRoutes.noteFolderMove)]: {
     post: {
       operationId: "moveNoteFolder",
       summary: "Move a note folder under another folder or to the root, or to the other scope",

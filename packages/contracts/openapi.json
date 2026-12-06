@@ -5115,7 +5115,7 @@
             "name": "scope",
             "in": "query",
             "required": false,
-            "description": "personal is the signed-in person's own notes. family is the active family.",
+            "description": "personal is the signed-in person's own folders. family is the active family.",
             "schema": {
               "$schema": "https://json-schema.org/draft/2020-12/schema",
               "type": "string",
