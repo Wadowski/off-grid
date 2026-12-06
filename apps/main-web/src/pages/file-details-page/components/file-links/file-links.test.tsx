@@ -3,7 +3,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FileLink, FileLinksState } from "../../../../files/types.js";
 import { webCalendarClient } from "../../../../api/web-api-client.js";
 import * as filesApi from "../../../../files/files-api.js";
@@ -219,5 +219,87 @@ describe("FileLinks", () => {
     await waitFor(() => expect(refreshQuietly).toHaveBeenCalledTimes(1));
     expect(create).toHaveBeenCalledWith(FILE_ID, "e1", null);
     expect(screen.queryByTestId("link-event-picker")).toBeNull();
+  });
+
+  describe("removing a link", () => {
+    const removableLink = { ...eventLink("l1", "e1", "Dentist"), canRemove: true } as FileLink;
+    const lockedLink = { ...fileLink("l2", "Plan.pdf"), canRemove: false } as FileLink;
+    const FAMILY_ID = "9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b";
+
+    const renderLinks = (links: FileLink[], refreshQuietly = vi.fn(() => Promise.resolve())) => {
+      render(
+        withToasts(
+          <FileLinks
+            links={linksState({ links, refreshQuietly })}
+            variant="full"
+            fileId={FILE_ID}
+            familyId={FAMILY_ID as never}
+            onOpenEvent={vi.fn()}
+          />,
+        ),
+      );
+      return refreshQuietly;
+    };
+
+    const openConfirmation = () => {
+      fireEvent.click(screen.getByTestId("entity-link-menu-trigger"));
+      fireEvent.click(screen.getByTestId("entity-link-remove-action"));
+    };
+
+    beforeEach(() => {
+      HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+        this.setAttribute("open", "");
+      };
+      HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+        this.removeAttribute("open");
+        this.dispatchEvent(new Event("close"));
+      };
+    });
+
+    it("shows a menu only on the links the caller can remove", () => {
+      renderLinks([removableLink, lockedLink]);
+
+      expect(screen.getAllByTestId("entity-link-menu-trigger")).toHaveLength(1);
+    });
+
+    it("removes the link with the family of the drive and refreshes the list", async () => {
+      const removeLink = vi.spyOn(filesApi, "removeLink").mockResolvedValue(undefined);
+      const refreshQuietly = renderLinks([removableLink]);
+
+      openConfirmation();
+      fireEvent.click(screen.getByTestId("remove-link-confirm"));
+
+      await waitFor(() => expect(refreshQuietly).toHaveBeenCalledTimes(1));
+      expect(removeLink).toHaveBeenCalledWith("l1", FAMILY_ID);
+      expect(screen.queryByTestId("remove-link-dialog")).toBeNull();
+    });
+
+    it("calls nothing when the confirmation is cancelled", () => {
+      const removeLink = vi.spyOn(filesApi, "removeLink").mockResolvedValue(undefined);
+      const refreshQuietly = renderLinks([removableLink]);
+
+      openConfirmation();
+      fireEvent.click(screen.getByTestId("remove-link-cancel"));
+
+      expect(removeLink).not.toHaveBeenCalled();
+      expect(refreshQuietly).not.toHaveBeenCalled();
+      expect(screen.queryByTestId("remove-link-dialog")).toBeNull();
+    });
+
+    it("offers no menu while the drive of the file is unknown", () => {
+      render(
+        withToasts(
+          <FileLinks
+            links={linksState({ links: [removableLink] })}
+            variant="full"
+            fileId={FILE_ID}
+            familyId={undefined}
+            onOpenEvent={vi.fn()}
+          />,
+        ),
+      );
+
+      expect(screen.queryByTestId("entity-link-menu-trigger")).toBeNull();
+    });
   });
 });

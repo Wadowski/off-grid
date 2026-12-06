@@ -3,9 +3,11 @@
 
 import type { EntityLinkItem } from "@offgrid/ui";
 import { toEntityLinkItem } from "./to-entity-link-item.js";
-import type { FileLink } from "./types.js";
+import type { FileLink, RemoveLinkTarget } from "./types.js";
 
 export const toEntityLinkItems = (
   links: readonly FileLink[],
   openEvent: (eventId: string) => void,
-): EntityLinkItem[] => links.flatMap((link) => toEntityLinkItem(link, openEvent));
+  requestRemove?: (target: RemoveLinkTarget) => void,
+): EntityLinkItem[] =>
+  links.flatMap((link) => toEntityLinkItem(link, openEvent, requestRemove));
