@@ -95,3 +95,13 @@ export const UPDATE_ERROR_CODES = [
   "NO_UPDATE_AVAILABLE",
   "UPDATE_NOT_ALLOWED",
 ] as const;
+
+export const NOTE_TITLE_MAX_LENGTH = 200;
+
+export const NOTE_CONTENT_MAX_LENGTH = 200000;
+
+export const NOTE_TAG_MAX_LENGTH = 50;
+
+export const NOTE_EXCERPT_MAX_LENGTH = 200;
+
+export const NOTE_COLORS = ["blue", "teal", "green", "amber", "rose", "violet"] as const;
