@@ -69,3 +69,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0052](0052-list-item-enter-exit-and-skeleton-cross-fade.md)        | List item enter and exit motion, and the skeleton cross-fade                                     | Accepted                  |
 | [0053](0053-notes-module.md)                                        | Notes module: ownership, content, organizing, trash, concurrent saves, events and moves          | Accepted                  |
 | [0054](0054-note-sharing.md)                                        | Note sharing: recipients, levels, who can share, lifecycle, access model and events              | Accepted                  |
+| [0055](0055-notes-as-linkable-entities.md)                          | Notes as linkable entities: narrow projection, trash, visibility and link rights                 | Accepted                  |
