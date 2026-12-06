@@ -118,7 +118,7 @@ Links with a note end are allowed for two pairs:
 - note and file, including a folder end, under [ADR 0049](0049-files-as-linkable-entities.md);
 - note and calendar event.
 
-`linkableEntityTypeSchema` in `packages/contracts` gains `note`. That change is part of [OG-239](https://linear.app/offgridos/issue/OG-239) and the contracts work. Zod refuses a note-to-note link at the boundary. Note-to-note links, links to lists and mentions are out of scope. Mentions are decided in [OG-234](https://linear.app/offgridos/issue/OG-234).
+`linkableEntityTypeSchema` in `packages/contracts` gains `note`. That change is part of [OG-239](https://linear.app/offgridos/issue/OG-239) and the contracts work. Zod refuses a note-to-note link at the boundary. Note-to-note links, links to lists and mentions are out of scope. A folder of notes is not a link end: the folder appears only in the rules of Decision 2, never as the end of a link. Mentions are decided in [OG-234](https://linear.app/offgridos/issue/OG-234).
 
 The "N backlinks" chip on a note is the count of visible links returned by the list API. It stores nothing extra.
 
