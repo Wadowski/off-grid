@@ -8,5 +8,6 @@ export const toCrossEntityLinkRecord = (row: CrossEntityLinkRow): CrossEntityLin
   linkId: row.linkId,
   source: { entityType: linkableEntityTypeSchema.parse(row.sourceType), entityId: row.sourceId },
   target: { entityType: linkableEntityTypeSchema.parse(row.targetType), entityId: row.targetId },
+  owner: { familyId: row.familyId, userId: row.userId },
   createdAt: row.createdAt,
 });
