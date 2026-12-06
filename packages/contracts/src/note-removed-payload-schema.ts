@@ -1,0 +1,18 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { z } from "zod";
+import { fileOwnerFieldsSchema } from "./file-owner-fields-schema.js";
+import { hasExactlyOneOwner } from "./has-exactly-one-owner.js";
+import { noteIdSchema } from "./note-id-schema.js";
+
+export const noteRemovedPayloadSchema = z
+  .strictObject({
+    noteId: noteIdSchema,
+    ...fileOwnerFieldsSchema,
+    version: z.number().int().min(1),
+  })
+  .refine(
+    (payload) => hasExactlyOneOwner(payload.ownerUserId, payload.ownerFamilyId),
+    "Exactly one of ownerUserId and ownerFamilyId must be set.",
+  );
