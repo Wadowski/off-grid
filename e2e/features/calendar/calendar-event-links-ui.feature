@@ -88,3 +88,101 @@ Feature: Linked items in the event details
     And Ben is signed in
     When Ben opens the event "Dentist" in the details on a desktop
     Then Ben sees the linked items section listing the file "Shared.pdf"
+
+  @wip
+  Scenario: I link a file from the event details on the desktop and see it in the linked items
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the event "Dentist" in the details on a desktop
+    And Anna links the file "Plan.pdf" to the event "Dentist" with the link item control
+    Then Anna sees the file "Plan.pdf" in the linked items section under "Vault & Files"
+
+  @wip
+  Scenario: I link a file from the event details on a phone and see it in the linked items
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the event "Dentist" in the details on a phone
+    And Anna links the file "Plan.pdf" to the event "Dentist" with the link item control
+    Then Anna sees the file "Plan.pdf" in the linked items section under "Vault & Files"
+
+  @wip
+  Scenario: A file that is already linked to the event shows as linked and cannot be chosen again
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna opens the link item picker from the event "Dentist" in the details on a desktop
+    Then Anna sees the file "Plan.pdf" marked as linked in the picker
+    And Anna cannot choose the file "Plan.pdf" in the picker
+
+  @wip
+  Scenario: A file in the trash is not offered in the link item picker
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has a file "Old.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    And Anna has moved the file "Old.pdf" to the trash
+    When Anna opens the link item picker from the event "Dentist" in the details on a desktop
+    Then Anna sees the file "Plan.pdf" in the link item picker
+    And Anna sees no file "Old.pdf" in the link item picker
+
+  @wip
+  Scenario: A file inside a folder is found by browsing into the folder in the link item picker
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a folder "Trips" with a file "Flight.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the link item picker from the event "Dentist" in the details on a desktop
+    And Anna opens the folder "Trips" in the link item picker
+    And Anna chooses the file "Flight.pdf" in the link item picker
+    Then Anna sees the file "Flight.pdf" in the linked items section under "Vault & Files"
+
+  @wip
+  Scenario: I search for a file by name in the link item picker
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has a folder "Trips" with a file "Flight.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the link item picker from the event "Dentist" in the details on a desktop
+    And Anna searches the link item picker for "Flight"
+    Then Anna sees the file "Flight.pdf" in the link item picker
+    And Anna sees no file "Plan.pdf" in the link item picker
+
+  @wip
+  Scenario: The link item picker shows a fixed message when the file can no longer be linked
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the link item picker from the event "Dentist" in the details on a desktop
+    And the file "Plan.pdf" can no longer be linked when Anna chooses it
+    And Anna chooses the file "Plan.pdf" in the link item picker
+    Then Anna sees the fixed message that the file can no longer be linked without the file name
+    And the link item picker stays open
+
+  @wip
+  Scenario: A guest does not see the link item control on an event they were invited to
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a personal calendar named "Work"
+    And Anna has an event "Review" in "Work" from 2026-11-20 10:00 to 11:00 in UTC
+    And Anna has invited Ben to the event "Review"
+    When Ben opens the event "Review" in the details on a desktop
+    Then Ben sees no link item control in the linked items section
+
+  @wip @ui
+  Scenario: The linked items section and the link item picker look right on desktop and phone
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna opens the link item picker from the event "Dentist" in the details on a desktop
+    Then the screenshots of the linked items section and the link item picker are captured on desktop and phone
