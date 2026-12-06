@@ -11,5 +11,19 @@
     "typecheck": "tsc -p tsconfig.json --noEmit --composite false --incremental false",
     "lint": "eslint .",
     "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@offgrid/test-db": "workspace:*",
+    "@types/node": "^24.19.2",
+    "@types/pg": "^8.23.1",
+    "pg": "8.23.1"
+  },
+  "dependencies": {
+    "@offgrid/contracts": "workspace:*",
+    "@offgrid/db": "workspace:*",
+    "@offgrid/event-bus": "workspace:*",
+    "@offgrid/family-projection": "workspace:*",
+    "@offgrid/observability": "workspace:*",
+    "zod": "^4.6.7"
   }
 }

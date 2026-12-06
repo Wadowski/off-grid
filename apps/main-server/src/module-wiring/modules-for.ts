@@ -8,12 +8,14 @@ import { createSystemModule } from "@offgrid/system";
 import { familyModule } from "@offgrid/family";
 import { createFilesModule } from "@offgrid/files";
 import { createIdentityModule } from "@offgrid/identity";
+import { createNotesModule } from "@offgrid/notes";
 import type { ModuleDescriptor, ServerConfig } from "../types.js";
 
 export const modulesFor = (config: ServerConfig): readonly ModuleDescriptor[] => [
   familyModule,
   calendarModule,
   createIdentityModule({ mailEncryptionKey: config.mail.encryptionKey }),
+  createNotesModule(),
   createNotificationsModule(),
   relationsModule,
   createFilesModule({
