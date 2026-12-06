@@ -14,6 +14,7 @@ export const useDeferredClose = (onClose: () => void) => {
   }, []);
 
   return (event: SyntheticEvent<HTMLDialogElement>): void => {
+    event.stopPropagation();
     cancelPendingRef.current();
     const element = event.currentTarget;
     cancelPendingRef.current = scheduleDeferredClose(element, onClose, readExitDurationMs(element));

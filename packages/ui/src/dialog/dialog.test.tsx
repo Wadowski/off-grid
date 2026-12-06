@@ -239,6 +239,29 @@ describe("Dialog", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("does not close the dialog around it when a dialog inside it closes", () => {
+    spyOnExitDuration("0.00001s");
+    const outerClose = vi.fn();
+    const innerClose = vi.fn();
+    render(
+      <Dialog labelledBy="outer-title" onClose={outerClose} testId="outer-dialog">
+        <h2 id="outer-title">Event</h2>
+        <Dialog labelledBy="inner-title" onClose={innerClose} testId="inner-dialog">
+          <h2 id="inner-title">Picker</h2>
+        </Dialog>
+      </Dialog>,
+    );
+
+    const inner = screen.getByTestId("inner-dialog");
+    if (!(inner instanceof HTMLDialogElement)) {
+      throw new Error("expected the inner dialog element");
+    }
+    inner.close();
+
+    expect(innerClose).toHaveBeenCalledTimes(1);
+    expect(outerClose).not.toHaveBeenCalled();
+  });
+
   it("lets its owner close it through the dialog ref", () => {
     const onClose = vi.fn();
     const Owner = () => {
