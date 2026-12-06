@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { z } from "zod";
+import {
+  FILE_SEARCH_DEFAULT_LIMIT,
+  FILE_SEARCH_MAX_DRIVE_IDS,
+  FILE_SEARCH_MAX_LIMIT,
+  FILE_SEARCH_MAX_QUERY_LENGTH,
+} from "./constants.js";
 import { driveIdSchema } from "./drive-id-schema.js";
-
-const FILE_SEARCH_DEFAULT_LIMIT = 25;
-const FILE_SEARCH_MAX_LIMIT = 50;
-const FILE_SEARCH_MAX_QUERY_LENGTH = 100;
-const FILE_SEARCH_MAX_DRIVE_IDS = 10;
 
 const driveIdsFromQuery = (value: unknown): unknown => {
   if (value === undefined) {
