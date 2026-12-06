@@ -32,6 +32,15 @@ import type { createFolderRequestSchema } from "./create-folder-request-schema.j
 import type { renameFileRequestSchema } from "./rename-file-request-schema.js";
 import type { moveFileRequestSchema } from "./move-file-request-schema.js";
 import type { createUploadRequestSchema } from "./create-upload-request-schema.js";
+import type { createNoteRequestSchema } from "./create-note-request-schema.js";
+import type { updateNoteRequestSchema } from "./update-note-request-schema.js";
+import type { moveNoteRequestSchema } from "./move-note-request-schema.js";
+import type { toggleNoteTodoRequestSchema } from "./toggle-note-todo-request-schema.js";
+import type { createNoteFolderRequestSchema } from "./create-note-folder-request-schema.js";
+import type { renameNoteFolderRequestSchema } from "./rename-note-folder-request-schema.js";
+import type { moveNoteFolderRequestSchema } from "./move-note-folder-request-schema.js";
+import type { createNoteShareRequestSchema } from "./create-note-share-request-schema.js";
+import type { updateNoteShareRequestSchema } from "./update-note-share-request-schema.js";
 
 export type FamilyId = z.infer<typeof familyIdSchema>;
 export type UserId = z.infer<typeof userIdSchema>;
@@ -105,3 +114,13 @@ export type ReleaseManifest = z.infer<typeof releaseManifestSchema>;
 export type NotificationCategory = z.infer<typeof notificationCategorySchema>;
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
 export type Notice = z.infer<typeof notificationSchema>;
+
+export type CreateNoteRequest = z.infer<typeof createNoteRequestSchema>;
+export type UpdateNoteRequest = z.infer<typeof updateNoteRequestSchema>;
+export type MoveNoteRequest = z.infer<typeof moveNoteRequestSchema>;
+export type ToggleNoteTodoRequest = z.infer<typeof toggleNoteTodoRequestSchema>;
+export type CreateNoteFolderRequest = z.infer<typeof createNoteFolderRequestSchema>;
+export type RenameNoteFolderRequest = z.infer<typeof renameNoteFolderRequestSchema>;
+export type MoveNoteFolderRequest = z.infer<typeof moveNoteFolderRequestSchema>;
+export type CreateNoteShareRequest = z.infer<typeof createNoteShareRequestSchema>;
+export type UpdateNoteShareRequest = z.infer<typeof updateNoteShareRequestSchema>;
