@@ -216,6 +216,16 @@ describe("cross-entity link routes with file ends", { timeout: 60_000 }, () => {
     expect(response.statusCode).toBe(404);
   });
 
+  it("lists an empty set of links for the owner of a personal file with no links", async () => {
+    const response = await send("GET", `/links?entityType=file&entityId=${annaDiary}`, {
+      userId: anna,
+      familyId: null,
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ links: [] });
+  });
+
   it.each([
     ["a trashed file", () => trashedFile],
     ["a file under a trashed folder", () => fileInTrashedFolder],
