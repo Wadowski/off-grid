@@ -104,7 +104,7 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
     And Anna has shared the note "Gift ideas" with Ben for viewing
     When Ben tries to save the note "Gift ideas" with the content "Wooden spoon and a lamp"
-    Then Ben is told he is not allowed to do this
+    Then Ben is told the change is not allowed
     And the note "Gift ideas" has the content "Wooden spoon"
 
   @wip
@@ -114,7 +114,7 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas"
     And Anna has shared the note "Gift ideas" with Ben for viewing
     When Ben tries to <action>
-    Then Ben is told he is not allowed to do this
+    Then Ben is told the change is not allowed
 
     Examples:
       | action                                   |
@@ -132,7 +132,7 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas"
     And Anna has shared the note "Gift ideas" with Ben for viewing
     When Ben tries to share the note "Gift ideas" with Cara for viewing
-    Then Ben is told he is not allowed to do this
+    Then Ben is told the change is not allowed
 
   @wip
   Scenario: A person with edit access saves changes
@@ -150,7 +150,7 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas"
     And Anna has shared the note "Gift ideas" with Ben for editing
     When Ben tries to <action>
-    Then Ben is told he is not allowed to do this
+    Then Ben is told the change is not allowed
 
     Examples:
       | action                                   |
@@ -168,7 +168,7 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas"
     And Anna has shared the note "Gift ideas" with Ben for editing
     When Ben tries to share the note "Gift ideas" with Cara for viewing
-    Then Ben is told he is not allowed to do this
+    Then Ben is told the change is not allowed
 
   @wip
   Scenario: A save by a person with edit access based on an old version conflicts
@@ -242,7 +242,7 @@ Feature: Sharing a note with one person
     And Anna has shared the note "Gift ideas" with Ben for viewing
     And Anna has shared the note "Gift ideas" with Cara for viewing
     When Ben tries to remove the share of the note "Gift ideas" with Cara
-    Then Ben is told he is not allowed to do this
+    Then Ben is told the change is not allowed
 
   @wip
   Scenario: A trashed note is hidden from the person it is shared with

@@ -121,7 +121,7 @@ Feature: Links from notes to files and events
     And Anna has an event "Flight" in a family calendar of "Home"
     And Anna has shared the note "Trip plan" with Cara for viewing
     When Cara tries to link the note "Trip plan" to the event "Flight"
-    Then Cara is told she is not allowed to do this
+    Then Cara is told the change is not allowed
 
   @wip
   Scenario: A person with view access cannot remove a link of a shared note
@@ -132,7 +132,7 @@ Feature: Links from notes to files and events
     And Anna has linked the note "Trip plan" to the event "Flight"
     And Anna has shared the note "Trip plan" with Cara for viewing
     When Cara tries to remove the link between the note "Trip plan" and the event "Flight"
-    Then Cara is told she is not allowed to do this
+    Then Cara is told the change is not allowed
 
   @wip
   Scenario: A person with edit access links a shared note to their own event
