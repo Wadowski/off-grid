@@ -584,6 +584,16 @@ model NotesNoteShareCounter {
   @@schema("notes")
 }
 
+model NotesUserDirectory {
+  userId        String  @id @map("user_id") @db.Uuid
+  displayName   String  @map("display_name") @db.Text
+  active        Boolean @default(true)
+  sourceVersion Int     @map("source_version")
+
+  @@map("user_directory")
+  @@schema("notes")
+}
+
 model FilesFamilyMembership {
   familyId      String  @map("family_id") @db.Uuid
   userId        String  @map("user_id") @db.Uuid

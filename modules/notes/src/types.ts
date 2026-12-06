@@ -8,3 +8,9 @@ export interface NotesSubscriberContext {
   readonly eventBus: EventBus;
   readonly db: ModuleDatabase;
 }
+
+export interface UserDirectoryChange {
+  readonly userId: string;
+  readonly displayName: string;
+  readonly sourceVersion: number;
+}

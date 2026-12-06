@@ -6,19 +6,23 @@ import type { EventBus } from "@offgrid/event-bus";
 import { describe, expect, it, vi } from "vitest";
 import { createNotesModule } from "./create-notes-module.js";
 
+const registerWithSpies = () => {
+  const subscribeToEvents = vi.fn();
+  const subscribe = vi.fn();
+  createNotesModule().registerSubscribers({
+    eventBus: { subscribeToEvents, subscribe } as unknown as EventBus,
+    db: {} as ModuleDatabase,
+  });
+  return { subscribeToEvents, subscribe };
+};
+
 describe("createNotesModule", () => {
   it("names the module notes", () => {
     expect(createNotesModule().name).toBe("notes");
   });
 
   it("registers one family membership subscription that halts on failure", () => {
-    const subscribeToEvents = vi.fn();
-    const subscribe = vi.fn();
-
-    createNotesModule().registerSubscribers({
-      eventBus: { subscribeToEvents, subscribe } as unknown as EventBus,
-      db: {} as ModuleDatabase,
-    });
+    const { subscribeToEvents } = registerWithSpies();
 
     expect(subscribeToEvents).toHaveBeenCalledTimes(1);
     expect(subscribeToEvents).toHaveBeenCalledWith(
@@ -28,5 +32,22 @@ describe("createNotesModule", () => {
         onFailure: "halt",
       }),
     );
+  });
+
+  it("registers the two user directory subscriptions that halt on failure", () => {
+    const { subscribe } = registerWithSpies();
+
+    expect(subscribe.mock.calls.map(([subscription]) => subscription)).toEqual([
+      expect.objectContaining({
+        name: "notes-user-directory-from-user-created",
+        runAs: "notes",
+        onFailure: "halt",
+      }),
+      expect.objectContaining({
+        name: "notes-user-directory-from-user-profile-updated",
+        runAs: "notes",
+        onFailure: "halt",
+      }),
+    ]);
   });
 });
