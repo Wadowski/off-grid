@@ -47,6 +47,32 @@ export const settleLinkList = async (page: Page): Promise<void> => {
   });
 };
 
+const nextFrame = (page: Page): Promise<void> =>
+  page.evaluate("new Promise((resolve) => requestAnimationFrame(() => resolve()))");
+
+const RUNNING_FINITE_ANIMATIONS = `document.getAnimations().filter((animation) =>
+  animation.playState !== "finished" &&
+  animation.playState !== "idle" &&
+  animation.effect?.getComputedTiming().iterations !== Infinity).length`;
+
+export const settleMotion = async (page: Page): Promise<void> => {
+  await nextFrame(page);
+  await nextFrame(page);
+  await expect
+    .poll(() => page.evaluate(RUNNING_FINITE_ANIMATIONS), { timeout: LOAD_TIMEOUT_MS })
+    .toBe(0);
+};
+
+export const settledLinksForCapture = async (page: Page): Promise<void> => {
+  await settleLinks(page);
+  await settleMotion(page);
+};
+
+export const settledLinkListForCapture = async (page: Page): Promise<void> => {
+  await settleLinkList(page);
+  await settleMotion(page);
+};
+
 export const openDetails = async (
   page: Page,
   world: ScenarioWorld,

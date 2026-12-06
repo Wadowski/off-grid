@@ -15,6 +15,7 @@ import {
   linkItemRowOfDrive,
   openDetails,
   settleLinks,
+  settleMotion,
 } from "../support/event-links-ui.js";
 import { endpointNamed, linkScenario } from "../support/link-scenario.js";
 import { captureScreen } from "../support/screenshots.js";
@@ -170,10 +171,10 @@ Then("Ben sees no link item control in the linked items section", async ({ page 
 
 const showPickerOnCurrentLayout = async (page: Page): Promise<void> => {
   await settleLinks(page);
-  if (await linkItemPicker(page).isVisible()) {
-    return;
+  if (!(await linkItemPicker(page).isVisible())) {
+    await openPicker(page);
   }
-  await openPicker(page);
+  await settleMotion(page);
 };
 
 Then(

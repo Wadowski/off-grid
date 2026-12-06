@@ -10,8 +10,8 @@ import {
   PHONE_VIEWPORT,
   linksOf,
   openDetails,
-  settleLinkList,
-  settleLinks,
+  settledLinkListForCapture,
+  settledLinksForCapture,
 } from "../support/event-links-ui.js";
 import { endpointNamed } from "../support/link-scenario.js";
 import { captureScreen } from "../support/screenshots.js";
@@ -25,7 +25,9 @@ When(
   /^(Anna|Ben) opens the event "([^"]*)" in the details on a desktop$/,
   async ({ page, world }, who: string, title: string) => {
     await openDetails(page, world, who, title, DESKTOP_VIEWPORT);
-    await captureScreen(page, `${who} linked items ${title}`, FEATURE, () => settleLinks(page));
+    await captureScreen(page, `${who} linked items ${title}`, FEATURE, () =>
+      settledLinksForCapture(page),
+    );
   },
 );
 
@@ -33,7 +35,9 @@ When(
   /^Anna opens the event "([^"]*)" in the details on a phone$/,
   async ({ page, world }, title: string) => {
     await openDetails(page, world, "Anna", title, PHONE_VIEWPORT);
-    await captureScreen(page, `phone linked items ${title}`, FEATURE, () => settleLinkList(page));
+    await captureScreen(page, `phone linked items ${title}`, FEATURE, () =>
+      settledLinkListForCapture(page),
+    );
   },
 );
 
@@ -84,7 +88,9 @@ Then(
       true,
     );
     await page.setViewportSize(DESKTOP_VIEWPORT);
-    await captureScreen(page, "phone linked items section", FEATURE, () => settleLinkList(page));
+    await captureScreen(page, "phone linked items section", FEATURE, () =>
+      settledLinkListForCapture(page),
+    );
   },
 );
 

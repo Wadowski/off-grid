@@ -26,7 +26,7 @@ export const LinkFilePickerLocation = ({ location, onBack }: LinkFilePickerLocat
         </Button>
       ) : null}
       {path === null ? (
-        <Text variant="caption" textId="calendar.eventDetails.links.filePicker.drives" />
+        <Text variant="label" textId="calendar.eventDetails.links.filePicker.drives" />
       ) : (
         <span style={linkFilePickerLocationPathStyle}>
           <Text variant="caption" value={path} />

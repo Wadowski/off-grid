@@ -184,7 +184,7 @@ export const en = {
           searchLabel: "Search files",
           searchPlaceholder: "Search by name",
           back: "Back",
-          drives: "Drives",
+          drives: "Choose a drive",
           drivePersonal: "Personal vault",
           driveFamily: "Family drive",
           loadMore: "Load more",

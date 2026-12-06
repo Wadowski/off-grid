@@ -92,6 +92,7 @@ describe("LinkFilePicker", () => {
     renderPicker();
 
     expect(await screen.findByTestId("link-file-picker-row-drive-personal")).toBeInTheDocument();
+    expect(screen.getByText("Choose a drive")).toBeInTheDocument();
     expect(screen.queryByTestId("link-file-picker-row-drive-other")).not.toBeInTheDocument();
     await openFamilyDrive();
 
