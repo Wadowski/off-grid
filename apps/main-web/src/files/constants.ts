@@ -67,3 +67,7 @@ export const LINK_UNAVAILABLE_STATUSES: readonly number[] = [404, 409];
 export const LINKABLE_EVENTS_PAGE_SIZE = 25;
 
 export const LINKABLE_EVENTS_SEARCH_DEBOUNCE_MS = 250;
+
+export const LINK_FILE_PICKER_PAGE_SIZE = 25;
+
+export const LINK_FILE_PICKER_SEARCH_DEBOUNCE_MS = 250;
