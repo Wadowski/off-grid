@@ -46,7 +46,7 @@ Feature: Links between files, folders and calendar events
     Then Anna sees no links in the links of "Plan.pdf"
     And Anna sees that the event "Dentist" still exists
 
-  @wip @ui @screen:file-link-remove-confirmation
+  @ui @screen:file-link-remove-confirmation
   Scenario: Removing a link from the file's side asks for a confirmation first
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -57,7 +57,7 @@ Feature: Links between files, folders and calendar events
     Then Anna is asked to confirm removing the link to "Dentist"
     And Anna sees the file "Plan.pdf" in the links of "Dentist"
 
-  @wip @ui @screen:event-link-remove-confirmation
+  @ui @screen:event-link-remove-confirmation
   Scenario: Removing a link from the event's side asks for a confirmation first
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -68,7 +68,6 @@ Feature: Links between files, folders and calendar events
     Then Anna is asked to confirm removing the link to "Plan.pdf"
     And Anna sees the event "Dentist" in the links of "Plan.pdf"
 
-  @wip
   Scenario: I cancel the confirmation and the link stays
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
