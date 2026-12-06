@@ -168,11 +168,27 @@ Then("Ben sees no link item control in the linked items section", async ({ page 
   await expect(linkItemControl(page)).toHaveCount(0);
 });
 
+const showPickerOnCurrentLayout = async (page: Page): Promise<void> => {
+  await settleLinks(page);
+  if (await linkItemPicker(page).isVisible()) {
+    return;
+  }
+  await openPicker(page);
+};
+
 Then(
   "the screenshots of the linked items section and the link item picker are captured on desktop and phone",
   async ({ page }) => {
-    await captureScreen(page, "link item picker desktop", FEATURE, () => settleLinks(page));
+    await captureScreen(page, "link item picker desktop", FEATURE, () =>
+      showPickerOnCurrentLayout(page),
+    );
     await page.setViewportSize(PHONE_VIEWPORT);
-    await captureScreen(page, "link item picker phone", FEATURE, undefined, { phone: true });
+    await captureScreen(
+      page,
+      "link item picker phone",
+      FEATURE,
+      () => showPickerOnCurrentLayout(page),
+      { phone: true },
+    );
   },
 );
