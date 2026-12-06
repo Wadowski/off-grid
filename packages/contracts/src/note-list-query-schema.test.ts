@@ -34,8 +34,7 @@ describe("noteListQuerySchema", () => {
     expect(noteListQuerySchema.parse({ tag: ["a", "b"] }).tag).toEqual(["a", "b"]);
     expect(noteListQuerySchema.parse({ tag: "a" }).tag).toEqual(["a"]);
     expect(
-      noteListQuerySchema.safeParse({ tag: Array.from({ length: 11 }, (_, i) => `t${i}`) })
-        .success,
+      noteListQuerySchema.safeParse({ tag: Array.from({ length: 11 }, (_, i) => `t${i}`) }).success,
     ).toBe(false);
   });
 

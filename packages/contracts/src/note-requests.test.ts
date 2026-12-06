@@ -41,12 +41,12 @@ describe("updateNoteRequestSchema", () => {
   });
 
   it("rejects pinned and archived and unknown keys", () => {
-    expect(
-      updateNoteRequestSchema.safeParse({ expectedVersion: 1, pinned: true }).success,
-    ).toBe(false);
-    expect(
-      updateNoteRequestSchema.safeParse({ expectedVersion: 1, archived: true }).success,
-    ).toBe(false);
+    expect(updateNoteRequestSchema.safeParse({ expectedVersion: 1, pinned: true }).success).toBe(
+      false,
+    );
+    expect(updateNoteRequestSchema.safeParse({ expectedVersion: 1, archived: true }).success).toBe(
+      false,
+    );
     expect(updateNoteRequestSchema.safeParse({ expectedVersion: 1, owner: ID }).success).toBe(
       false,
     );
@@ -70,9 +70,9 @@ describe("moveNoteResultSchema", () => {
 
 describe("toggleNoteTodoRequestSchema", () => {
   it("needs checked and expectedVersion", () => {
-    expect(toggleNoteTodoRequestSchema.safeParse({ checked: true, expectedVersion: 3 }).success).toBe(
-      true,
-    );
+    expect(
+      toggleNoteTodoRequestSchema.safeParse({ checked: true, expectedVersion: 3 }).success,
+    ).toBe(true);
     expect(toggleNoteTodoRequestSchema.safeParse({ checked: true }).success).toBe(false);
     expect(toggleNoteTodoRequestSchema.safeParse({ expectedVersion: 3 }).success).toBe(false);
   });
@@ -94,9 +94,9 @@ describe("noteVersionConflictSchema", () => {
       currentVersion: 4,
     };
     expect(noteVersionConflictSchema.safeParse(conflict).success).toBe(true);
-    expect(
-      noteVersionConflictSchema.safeParse({ ...conflict, content: "secret" }).success,
-    ).toBe(false);
+    expect(noteVersionConflictSchema.safeParse({ ...conflict, content: "secret" }).success).toBe(
+      false,
+    );
     expect(noteVersionConflictSchema.safeParse({ ...conflict, title: "x" }).success).toBe(false);
   });
 });
