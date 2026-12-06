@@ -12,6 +12,7 @@ import {
   fileDetailsSchema,
   fileListSchema,
   fileSchema,
+  fileSearchResultSchema,
   fileVersionListSchema,
   filesRoutes,
   contentTicketSchema,
@@ -21,12 +22,14 @@ import {
 } from "@offgrid/contracts";
 import { fillRoute } from "./fill-route.js";
 import { uploadFileRequest } from "./upload-file-request.js";
+import { withFileSearchQuery } from "./with-file-search-query.js";
 import { withListQuery } from "./with-list-query.js";
 import type {
   ApiClient,
   ByteBody,
   FileContentOptions,
   FileListOptions,
+  FileSearchOptions,
   TrashListOptions,
   UploadFileInput,
   UploadFileVersionInput,
@@ -48,6 +51,11 @@ export const createFilesClient = (client: ApiClient) => ({
         "GET",
         withListQuery(fillRoute(filesRoutes.driveChildren, { id: driveId }), options),
       ),
+    ),
+
+  searchFiles: async (options: FileSearchOptions) =>
+    fileSearchResultSchema.parse(
+      await client.request("GET", withFileSearchQuery(filesRoutes.fileSearch, options)),
     ),
 
   listDriveTrash: async (driveId: string, options: TrashListOptions = {}) =>
