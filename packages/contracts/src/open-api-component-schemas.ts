@@ -73,6 +73,28 @@ import { systemUpdateSchema } from "./system-update-schema.js";
 import { systemUpdateCheckSchema } from "./system-update-check-schema.js";
 import { systemUpdateApplyResultSchema } from "./system-update-apply-result-schema.js";
 import { systemUpdateNightlySchema } from "./system-update-nightly-schema.js";
+import { noteSchema } from "./note-schema.js";
+import { noteListSchema } from "./note-list-schema.js";
+import { noteTagCountListSchema } from "./note-tag-count-list-schema.js";
+import { sharedNotesGroupListSchema } from "./shared-notes-group-list-schema.js";
+import { noteShareTargetListSchema } from "./note-share-target-list-schema.js";
+import { createNoteRequestSchema } from "./create-note-request-schema.js";
+import { updateNoteRequestSchema } from "./update-note-request-schema.js";
+import { moveNoteRequestSchema } from "./move-note-request-schema.js";
+import { moveNoteResultSchema } from "./move-note-result-schema.js";
+import { toggleNoteTodoRequestSchema } from "./toggle-note-todo-request-schema.js";
+import { noteVersionConflictSchema } from "./note-version-conflict-schema.js";
+import { notesErrorCodeSchema } from "./notes-error-code-schema.js";
+import { noteFolderSchema } from "./note-folder-schema.js";
+import { noteFolderListSchema } from "./note-folder-list-schema.js";
+import { createNoteFolderRequestSchema } from "./create-note-folder-request-schema.js";
+import { renameNoteFolderRequestSchema } from "./rename-note-folder-request-schema.js";
+import { moveNoteFolderRequestSchema } from "./move-note-folder-request-schema.js";
+import { moveNoteFolderResultSchema } from "./move-note-folder-result-schema.js";
+import { noteShareSchema } from "./note-share-schema.js";
+import { noteShareListSchema } from "./note-share-list-schema.js";
+import { createNoteShareRequestSchema } from "./create-note-share-request-schema.js";
+import { updateNoteShareRequestSchema } from "./update-note-share-request-schema.js";
 
 export const openApiComponentSchemas = {
   FamilyId: familyIdSchema,
@@ -146,4 +168,26 @@ export const openApiComponentSchemas = {
   SystemUpdateCheck: systemUpdateCheckSchema,
   SystemUpdateApplyResult: systemUpdateApplyResultSchema,
   SystemUpdateNightly: systemUpdateNightlySchema,
+  Note: noteSchema,
+  NoteList: noteListSchema,
+  NoteTagCountList: noteTagCountListSchema,
+  SharedNotesGroupList: sharedNotesGroupListSchema,
+  NoteShareTargetList: noteShareTargetListSchema,
+  CreateNoteRequest: createNoteRequestSchema,
+  UpdateNoteRequest: updateNoteRequestSchema,
+  MoveNoteRequest: moveNoteRequestSchema,
+  MoveNoteResult: moveNoteResultSchema,
+  ToggleNoteTodoRequest: toggleNoteTodoRequestSchema,
+  NoteVersionConflict: noteVersionConflictSchema,
+  NotesErrorCode: notesErrorCodeSchema,
+  NoteFolder: noteFolderSchema,
+  NoteFolderList: noteFolderListSchema,
+  CreateNoteFolderRequest: createNoteFolderRequestSchema,
+  RenameNoteFolderRequest: renameNoteFolderRequestSchema,
+  MoveNoteFolderRequest: moveNoteFolderRequestSchema,
+  MoveNoteFolderResult: moveNoteFolderResultSchema,
+  NoteShare: noteShareSchema,
+  NoteShareList: noteShareListSchema,
+  CreateNoteShareRequest: createNoteShareRequestSchema,
+  UpdateNoteShareRequest: updateNoteShareRequestSchema,
 } satisfies Record<string, z.ZodType>;
