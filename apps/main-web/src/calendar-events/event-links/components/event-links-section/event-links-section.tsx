@@ -10,6 +10,7 @@ import {
   MaterialIcon,
   Text,
 } from "@offgrid/ui";
+import { RemoveLinkConfirmation } from "../../../../files/components/remove-link-confirmation/remove-link-confirmation.js";
 import { EventLinksSkeleton } from "../event-links-skeleton/event-links-skeleton.js";
 import { LinkFileAction } from "../link-file-action/link-file-action.js";
 import { eventLinksErrorStyle, eventLinksHeadingStyle, eventLinksSectionStyle } from "./styles.js";
@@ -21,6 +22,7 @@ export const EventLinksSection = ({
   variant,
   retry,
   linkAction,
+  removeAction,
 }: EventLinksSectionProps) => (
   <section
     data-testid="event-links-section"
@@ -55,6 +57,7 @@ export const EventLinksSection = ({
       )}
       {status === "ready" && items.length > 0 && <EntityLinkList items={items} variant={variant} />}
       {status === "ready" && linkAction !== null && <LinkFileAction {...linkAction} />}
+      {removeAction !== null && <RemoveLinkConfirmation {...removeAction} />}
     </CrossFade>
   </section>
 );

@@ -24,6 +24,7 @@ const FILE_LINK = {
   targetType: "file",
   targetId: FILE_ID,
   createdAt: "2026-11-20T10:00:00.000Z",
+  canRemove: true,
   title: "Plan.pdf",
   end: { type: "file", id: FILE_ID, title: "Plan.pdf", isFolder: false, driveId: DRIVE_ID },
 } as EventLinkRecord;

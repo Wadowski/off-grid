@@ -5,13 +5,13 @@ import { ApiError } from "@offgrid/api-client";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as filesApi from "../../files-api.js";
-import type { FileLink } from "../../types.js";
+import type { Drive, FileLink } from "../../types.js";
 import { RemoveLinkConfirmation } from "./remove-link-confirmation.js";
 
 const originalShowModal = HTMLDialogElement.prototype.showModal;
 const originalClose = HTMLDialogElement.prototype.close;
 const TARGET = { id: "link-1" as FileLink["id"], title: "Dentist" };
-const FAMILY_ID = "9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b";
+const FAMILY_ID = "9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b" as NonNullable<Drive["familyId"]>;
 
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
