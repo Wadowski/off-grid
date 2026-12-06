@@ -4,6 +4,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EntityLinkItem } from "@offgrid/ui";
+import type { LinkFileActionProps } from "../link-file-action/types.js";
 import { EventLinksSection } from "./event-links-section.js";
 
 const FILE_ITEM: EntityLinkItem = {
@@ -27,9 +28,23 @@ const EVENT_ITEM: EntityLinkItem = {
   onActivate: vi.fn(),
 };
 
+const LINK_ACTION: LinkFileActionProps = {
+  eventId: "3c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f" as LinkFileActionProps["eventId"],
+  eventFamilyId: null,
+  linkedFileIds: new Set(),
+  onLinked: vi.fn(),
+};
+
 const renderSection = (overrides: Partial<Parameters<typeof EventLinksSection>[0]> = {}) =>
   render(
-    <EventLinksSection status="ready" items={[]} variant="full" retry={vi.fn()} {...overrides} />,
+    <EventLinksSection
+      status="ready"
+      items={[]}
+      variant="full"
+      retry={vi.fn()}
+      linkAction={null}
+      {...overrides}
+    />,
   );
 
 describe("EventLinksSection", () => {
@@ -109,5 +124,36 @@ describe("EventLinksSection", () => {
     renderSection({ items: [FILE_ITEM], variant: "compact" });
 
     expect(screen.getByTestId("entity-link-list")).toBeInTheDocument();
+  });
+
+  it("offers the Link item control in the empty state when linking is allowed", () => {
+    renderSection({ linkAction: LINK_ACTION });
+
+    expect(screen.getByTestId("event-links-empty")).toBeInTheDocument();
+    expect(screen.getByTestId("event-links-add")).toBeInTheDocument();
+  });
+
+  it("offers the Link item control below the links when linking is allowed", () => {
+    renderSection({ items: [FILE_ITEM], linkAction: LINK_ACTION });
+
+    expect(screen.getByTestId("event-links-add")).toBeInTheDocument();
+  });
+
+  it("hides the Link item control when linking is not allowed", () => {
+    renderSection({ items: [FILE_ITEM], linkAction: null });
+
+    expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
+  });
+
+  it("hides the Link item control while the links are loading", () => {
+    renderSection({ status: "loading", linkAction: LINK_ACTION });
+
+    expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
+  });
+
+  it("hides the Link item control when the links cannot be loaded", () => {
+    renderSection({ status: "failed", linkAction: LINK_ACTION });
+
+    expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
   });
 });

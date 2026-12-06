@@ -15,6 +15,7 @@ export { createApiClient } from "./create-api-client.js";
 export { sendUploadXhr } from "./send-upload-xhr.js";
 export type {
   CalendarEventSearchOptions,
+  FileSearchOptions,
   FileContentOptions,
   Notification,
   NotificationListOptions,

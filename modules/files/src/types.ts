@@ -517,3 +517,20 @@ export interface ContentTicketPruneWorkerOptions {
   readonly intervalMs: number;
   readonly firstRunDelayMs: number;
 }
+
+export interface FileSearchCursor {
+  readonly name: string;
+  readonly fileId: string;
+}
+
+export interface FileSearchQuery {
+  readonly q: string;
+  readonly driveIds: readonly string[];
+  readonly cursor: FileSearchCursor | null;
+  readonly limit: number;
+}
+
+export interface FileSearchPage {
+  readonly records: readonly FileRecord[];
+  readonly nextCursor: FileSearchCursor | null;
+}

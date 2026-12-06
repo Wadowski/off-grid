@@ -1,9 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { ModuleTransaction } from "@offgrid/db";
+import { escapeLikePattern, type ModuleTransaction } from "@offgrid/db";
 import type { EventSearchCriteria, EventSearchPage } from "../../types.js";
-import { escapeLikePattern } from "../../domain/escape-like-pattern.js";
 import { toEventRecord } from "./event-record.js";
 
 export const searchEvents = async (

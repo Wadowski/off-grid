@@ -16,6 +16,7 @@ import type {
   fileVersionSchema,
   crossEntityLinkWithTitleSchema,
   calendarEventSearchResultSchema,
+  fileSearchResultSchema,
 } from "@offgrid/contracts";
 import type { DragEvent } from "react";
 import type { FileKind } from "@offgrid/ui";
@@ -265,6 +266,91 @@ export type LinkFileToEventState = {
   readonly status: LinkFileToEventStatus;
   readonly errorTextId: LinkErrorTextId | null;
   readonly link: (eventId: LinkableEvent["id"]) => Promise<boolean>;
+};
+
+export type LinkFileErrorTextId =
+  | "calendar.eventDetails.links.filePicker.errors.notFound"
+  | "calendar.eventDetails.links.filePicker.errors.failed";
+
+export type LinkEventToFileState = {
+  readonly status: LinkFileToEventStatus;
+  readonly errorTextId: LinkFileErrorTextId | null;
+  readonly link: (fileId: FileEntry["id"], familyId: Drive["familyId"]) => Promise<boolean>;
+};
+
+export type FileSearchHit = ReturnType<typeof fileSearchResultSchema.parse>["items"][number];
+
+export type LinkFilePickerFolder = {
+  readonly id: FileEntry["id"];
+  readonly name: string;
+};
+
+export type LinkFilePickerLocation = {
+  readonly drive: Drive | null;
+  readonly trail: readonly LinkFilePickerFolder[];
+};
+
+export type LinkFilePickerRow =
+  | { readonly kind: "drive"; readonly drive: Drive }
+  | {
+      readonly kind: "folder";
+      readonly id: FileEntry["id"];
+      readonly name: string;
+      readonly itemCount: number;
+    }
+  | {
+      readonly kind: "file";
+      readonly id: FileEntry["id"];
+      readonly driveId: Drive["id"];
+      readonly name: string;
+      readonly fileKind: FileKind;
+      readonly sizeBytes: number;
+      readonly modifiedAt: Date;
+      readonly caption: string | null;
+    };
+
+export type LinkFilePickerStatusKind = "loading" | "empty" | "emptySearch" | "noDrives" | "failed";
+
+export type PagedItemsPage<Item> = {
+  readonly items: readonly Item[];
+  readonly nextCursor: string | null;
+};
+
+export type PagedLoad<Item> = (cursor: string | null) => Promise<PagedItemsPage<Item>>;
+
+export type PagedRecord<Item> = {
+  readonly key: string | null;
+  readonly items: readonly Item[];
+  readonly nextCursor: string | null;
+  readonly status: AsyncStatus;
+  readonly isLoadingMore: boolean;
+  readonly loadMoreFailed: boolean;
+};
+
+export type PagedItemsState<Item> = {
+  readonly items: readonly Item[];
+  readonly status: AsyncStatus;
+  readonly hasMore: boolean;
+  readonly isLoadingMore: boolean;
+  readonly loadMoreFailed: boolean;
+  readonly loadMore: () => Promise<void>;
+  readonly retry: () => Promise<void>;
+};
+
+export type LinkFilePickerState = {
+  readonly drives: readonly Drive[];
+  readonly location: LinkFilePickerLocation;
+  readonly searching: boolean;
+  readonly rows: readonly LinkFilePickerRow[];
+  readonly status: AsyncStatus;
+  readonly hasMore: boolean;
+  readonly isLoadingMore: boolean;
+  readonly loadMoreFailed: boolean;
+  readonly loadMore: () => Promise<void>;
+  readonly retry: () => Promise<void>;
+  readonly openDrive: (drive: Drive) => void;
+  readonly openFolder: (folder: LinkFilePickerFolder) => void;
+  readonly goBack: () => void;
 };
 
 export type FileLinksState = {

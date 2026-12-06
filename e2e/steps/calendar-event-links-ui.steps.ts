@@ -1,74 +1,33 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { eventsState } from "../support/factories/calendar-events.js";
-import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { test } from "../support/fixtures.js";
+import {
+  DESKTOP_VIEWPORT,
+  LOAD_TIMEOUT_MS,
+  PHONE_VIEWPORT,
+  linksOf,
+  openDetails,
+  settledLinkListForCapture,
+  settledLinksForCapture,
+} from "../support/event-links-ui.js";
 import { endpointNamed } from "../support/link-scenario.js";
 import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
-import { signInThroughUi, type WebAccount } from "../support/web-session.js";
 
 const { When, Then } = createBdd(test);
 
 const FEATURE = "calendar-event-links-ui";
-const EVENT_PREFIX = "/calendar/event/";
-const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
-const PHONE_VIEWPORT = { width: 390, height: 844 };
-const LOAD_TIMEOUT_MS = 15_000;
-
-const accountOf = (world: ScenarioWorld, who: string): WebAccount => {
-  if (who === "Anna") {
-    const anna = world.people?.anna;
-    expect(anna, "Anna must be signed in before this step").toBeDefined();
-    return { email: anna?.email ?? "", password: anna?.password ?? "", displayName: "Anna" };
-  }
-  const account = eventsState(world).accounts?.[who];
-  if (account === undefined) {
-    throw new Error(`${who} must be a member of the family before this step`);
-  }
-  return account;
-};
-
-const detailsOf = (page: Page): Locator =>
-  page.getByTestId("event-details-modal").or(page.getByTestId("event-details-page"));
-
-const linksOf = (page: Page): Locator => page.getByTestId("event-links-section");
-
-const settleLinks = async (page: Page): Promise<void> => {
-  await expect(page.getByTestId("event-links-skeleton")).toHaveCount(0, {
-    timeout: LOAD_TIMEOUT_MS,
-  });
-};
-
-const settleLinkList = async (page: Page): Promise<void> => {
-  await settleLinks(page);
-  await expect(linksOf(page).getByTestId("entity-link-list")).toBeVisible({
-    timeout: LOAD_TIMEOUT_MS,
-  });
-};
-
-const openDetails = async (
-  page: Page,
-  world: ScenarioWorld,
-  who: string,
-  title: string,
-  viewport: { width: number; height: number },
-): Promise<void> => {
-  await signInThroughUi(page, accountOf(world, who));
-  const { entityId } = await endpointNamed(world, title);
-  await page.setViewportSize(viewport);
-  await page.goto(`${webBaseUrl()}${EVENT_PREFIX}${entityId}`);
-  await expect(detailsOf(page)).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
-  await settleLinks(page);
-};
 
 When(
   /^(Anna|Ben) opens the event "([^"]*)" in the details on a desktop$/,
   async ({ page, world }, who: string, title: string) => {
     await openDetails(page, world, who, title, DESKTOP_VIEWPORT);
-    await captureScreen(page, `${who} linked items ${title}`, FEATURE, () => settleLinks(page));
+    await captureScreen(page, `${who} linked items ${title}`, FEATURE, () =>
+      settledLinksForCapture(page),
+    );
   },
 );
 
@@ -76,7 +35,9 @@ When(
   /^Anna opens the event "([^"]*)" in the details on a phone$/,
   async ({ page, world }, title: string) => {
     await openDetails(page, world, "Anna", title, PHONE_VIEWPORT);
-    await captureScreen(page, `phone linked items ${title}`, FEATURE, () => settleLinkList(page));
+    await captureScreen(page, `phone linked items ${title}`, FEATURE, () =>
+      settledLinkListForCapture(page),
+    );
   },
 );
 
@@ -127,7 +88,9 @@ Then(
       true,
     );
     await page.setViewportSize(DESKTOP_VIEWPORT);
-    await captureScreen(page, "phone linked items section", FEATURE, () => settleLinkList(page));
+    await captureScreen(page, "phone linked items section", FEATURE, () =>
+      settledLinkListForCapture(page),
+    );
   },
 );
 

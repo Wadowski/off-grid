@@ -103,6 +103,16 @@ export const EventDetailsBody = ({
         items={links.items}
         variant={linksVariant}
         retry={links.retry}
+        linkAction={
+          event.readOnly
+            ? null
+            : {
+                eventId: event.id,
+                eventFamilyId: familyId,
+                linkedFileIds: links.linkedFileIds,
+                onLinked: links.reload,
+              }
+        }
       />
       {event.readOnly && (
         <div role="note" style={detailsCardStyle}>

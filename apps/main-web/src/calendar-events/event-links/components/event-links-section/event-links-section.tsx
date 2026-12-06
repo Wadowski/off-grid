@@ -11,10 +11,17 @@ import {
   Text,
 } from "@offgrid/ui";
 import { EventLinksSkeleton } from "../event-links-skeleton/event-links-skeleton.js";
+import { LinkFileAction } from "../link-file-action/link-file-action.js";
 import { eventLinksErrorStyle, eventLinksHeadingStyle, eventLinksSectionStyle } from "./styles.js";
 import type { EventLinksSectionProps } from "./types.js";
 
-export const EventLinksSection = ({ status, items, variant, retry }: EventLinksSectionProps) => (
+export const EventLinksSection = ({
+  status,
+  items,
+  variant,
+  retry,
+  linkAction,
+}: EventLinksSectionProps) => (
   <section
     data-testid="event-links-section"
     style={eventLinksSectionStyle}
@@ -47,6 +54,7 @@ export const EventLinksSection = ({ status, items, variant, retry }: EventLinksS
         </div>
       )}
       {status === "ready" && items.length > 0 && <EntityLinkList items={items} variant={variant} />}
+      {status === "ready" && linkAction !== null && <LinkFileAction {...linkAction} />}
     </CrossFade>
   </section>
 );
