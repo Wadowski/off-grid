@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { toFileDetailsPath } from "../../files/to-file-details-path.js";
 import { useOpenEventRoute } from "../use-open-event-route.js";
 import { toEventLinkItems } from "./to-event-link-items.js";
+import { toLinkedFileIds } from "../../files/to-linked-file-ids.js";
 import { useEventLinks } from "./use-event-links.js";
 import type { EventLinkItemsState } from "./types.js";
 
@@ -24,5 +25,12 @@ export const useEventLinkItems = (
       }),
     [state.links, navigate, openEvent],
   );
-  return { status: state.status, items, retry: state.retry };
+  const linkedFileIds = useMemo(() => toLinkedFileIds(state.links), [state.links]);
+  return {
+    status: state.status,
+    items,
+    linkedFileIds,
+    retry: state.retry,
+    reload: state.reload,
+  };
 };

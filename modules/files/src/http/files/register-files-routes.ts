@@ -20,6 +20,7 @@ import { registerDeleteFileVersion } from "./register-delete-file-version.js";
 import { registerListDriveChildren } from "./register-list-drive-children.js";
 import { registerListDrives } from "./register-list-drives.js";
 import { registerListFileChildren } from "./register-list-file-children.js";
+import { registerSearchFiles } from "./register-search-files.js";
 import { registerTrashRoutes } from "../trash/register-trash-routes.js";
 
 export const registerFilesRoutes = (api: FastifyInstance, context: FilesRouteContext): void => {
@@ -32,6 +33,7 @@ export const registerFilesRoutes = (api: FastifyInstance, context: FilesRouteCon
   registerGetContentByTicket(api, context);
   registerDownloadFileVersion(api, context);
   registerListFileChildren(api, context);
+  registerSearchFiles(api, context);
   registerCreateFolder(api, context);
   registerRenameFile(api, context);
   registerMoveFile(api, context);

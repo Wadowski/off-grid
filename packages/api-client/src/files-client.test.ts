@@ -6,6 +6,7 @@ import { ApiError, createApiClient, createFilesClient } from "./index.js";
 
 const BASE_URL = "http://localhost:3000/api";
 const DRIVE_ID = "9f1c2a4e-8d3b-4c6a-9e2f-1a2b3c4d5e6f";
+const OTHER_DRIVE_ID = "4a5b6c7d-8e9f-4a1b-8c2d-3e4f5a6b7c8d";
 const FOLDER_ID = "3b8a6f2e-1c4d-4e7a-9b5f-0a1b2c3d4e5f";
 const FILE_ID = "7c2e9d1b-4a6f-4b8e-9c3d-2f1a0b9e8d7c";
 const VERSION_ID = "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a";
@@ -28,6 +29,15 @@ const FOLDER = {
 };
 
 const FOLDER_LIST_ITEM = { ...FOLDER, itemCount: 2 };
+
+const FILE_HIT = {
+  id: FILE_ID,
+  driveId: DRIVE_ID,
+  name: "Report.pdf",
+  mimeType: "application/pdf",
+  size: 1024,
+  updatedAt: TIMESTAMP,
+};
 
 const FILE = {
   id: FILE_ID,
@@ -158,6 +168,30 @@ describe("createFilesClient listing", () => {
     );
 
     await expect(files.listDriveChildren(DRIVE_ID)).rejects.toThrow();
+  });
+
+  it("searches the files by name across the given drives, with the limit and cursor", async () => {
+    const page = { items: [FILE_HIT], nextCursor: "next-page" };
+    const { files, transport } = filesWith(jsonResponse(page));
+
+    await expect(
+      files.searchFiles({
+        q: "report",
+        driveId: [DRIVE_ID, OTHER_DRIVE_ID],
+        limit: 10,
+        cursor: "abc",
+      }),
+    ).resolves.toEqual(page);
+    expect(transport).toHaveBeenCalledWith(
+      `${BASE_URL}/files/search?q=report&driveId=${DRIVE_ID}&driveId=${OTHER_DRIVE_ID}&limit=10&cursor=abc`,
+      expect.objectContaining({ method: "GET" }),
+    );
+  });
+
+  it("rejects a search response that holds a folder-shaped hit", async () => {
+    const { files } = filesWith(jsonResponse({ items: [FOLDER], nextCursor: null }));
+
+    await expect(files.searchFiles({ q: "photos" })).rejects.toThrow();
   });
 
   it("lists the children of a folder", async () => {

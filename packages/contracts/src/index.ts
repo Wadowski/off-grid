@@ -164,6 +164,8 @@ export * from "./file-list-query-schema.js";
 export * from "./drive-params-schema.js";
 export * from "./file-params-schema.js";
 export * from "./file-version-params-schema.js";
+export * from "./file-search-query-schema.js";
+export * from "./file-search-result-schema.js";
 export * from "./files-routes.js";
 export * from "./upload-limit-schema.js";
 export * from "./upload-headers.js";

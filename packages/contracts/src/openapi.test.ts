@@ -51,6 +51,7 @@ describe("buildOpenApiDocument", () => {
       "FileDetails",
       "FileList",
       "FileListItem",
+      "FileSearchResult",
       "FileVersion",
       "FileVersionList",
       "FilesErrorCode",
@@ -127,6 +128,7 @@ describe("buildOpenApiDocument calendar paths", () => {
       "/events/{id}/guests",
       "/events/{id}/guests/{guestUserId}",
       "/file-content/{ticket}",
+      "/files/search",
       "/files/upload-limit",
       "/files/{id}",
       "/files/{id}/children",
@@ -226,5 +228,23 @@ describe("buildOpenApiDocument files error codes", () => {
     for (const code of codes) {
       expect(filesErrorCodeSchema.options).toContain(code);
     }
+  });
+});
+
+describe("buildOpenApiDocument file search path", () => {
+  it("publishes the search as a GET with a repeatable drive filter and a paged result", () => {
+    const { paths } = buildOpenApiDocument();
+    const search = paths["/files/search"].get;
+
+    expect(search.operationId).toBe("searchFiles");
+    expect(search.parameters.map((parameter) => parameter.name)).toEqual([
+      "q",
+      "driveId",
+      "limit",
+      "cursor",
+    ]);
+    expect(search.responses["200"].content["application/json"].schema.$ref).toBe(
+      "#/components/schemas/FileSearchResult",
+    );
   });
 });

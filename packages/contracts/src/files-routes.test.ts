@@ -22,6 +22,7 @@ describe("filesRoutes", () => {
       driveFolders: "/drives/:id/folders",
       driveFiles: "/drives/:id/files",
       driveTrash: "/drives/:id/trash",
+      fileSearch: "/files/search",
       file: "/files/:id",
       fileChildren: "/files/:id/children",
       fileMove: "/files/:id/move",

@@ -54,11 +54,11 @@ const stubFetch = (links: unknown[]) => {
   );
 };
 
-const renderPage = () =>
+const renderPage = (event: CalendarEventDetails = EVENT) =>
   render(
     <MemoryRouter>
       <EventDetailsPage
-        event={EVENT}
+        event={event}
         status="ready"
         retry={vi.fn()}
         timeZone="UTC"
@@ -88,5 +88,20 @@ describe("EventDetailsPage linked items", () => {
     renderPage();
 
     expect(await screen.findByTestId("event-links-empty")).toHaveTextContent("No linked items yet");
+  });
+
+  it("offers the Link item control to the owner of the event", async () => {
+    stubFetch([]);
+    renderPage();
+
+    expect(await screen.findByTestId("event-links-add")).toBeInTheDocument();
+  });
+
+  it("hides the Link item control from a guest of the event", async () => {
+    stubFetch([]);
+    renderPage({ ...EVENT, readOnly: true });
+
+    expect(await screen.findByTestId("event-links-empty")).toBeInTheDocument();
+    expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
   });
 });

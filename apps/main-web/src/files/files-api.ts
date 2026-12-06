@@ -4,6 +4,7 @@
 import type {
   CalendarEventSearchOptions,
   FileContentOptions,
+  FileSearchOptions,
   UploadFileInput,
   UploadFileVersionInput,
 } from "@offgrid/api-client";
@@ -53,8 +54,20 @@ export const createFileLink = (
     familyId ?? undefined,
   );
 
+export const createEventFileLink = (
+  eventId: LinkableEvent["id"],
+  fileId: FileEntry["id"],
+  familyId: Drive["familyId"],
+) =>
+  webRelationsClient.createCrossEntityLink(
+    { sourceType: "calendar-event", sourceId: eventId, targetType: "file", targetId: fileId },
+    familyId ?? undefined,
+  );
+
 export const searchLinkableEvents = (options: CalendarEventSearchOptions) =>
   webCalendarClient.searchCalendarEvents(options);
+
+export const searchFiles = (options: FileSearchOptions) => webFilesClient.searchFiles(options);
 
 export const createFolder = (
   driveId: Drive["id"],

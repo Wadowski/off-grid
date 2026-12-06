@@ -4,6 +4,7 @@
 export { DATABASE_SCHEMAS, MIGRATOR_ROLE } from "./constants.js";
 export { assertOwnershipScopes } from "./assert-ownership-scopes.js";
 export { createModuleDb } from "./create-module-db.js";
+export { escapeLikePattern } from "./escape-like-pattern.js";
 export { loadMigrations } from "./load-migrations.js";
 export { migrateDeploy } from "./migrate-deploy.js";
 export { PRISMA_MIGRATIONS_DIRECTORY } from "./prisma-migrations-directory.js";

@@ -82,6 +82,13 @@ The HTTP routes are listed in the API sections below, and the event payloads in 
 - Responses never include bytes, `storage_key`, checksums or versions beyond `version` and `currentVersionId`. Regular file sizes are numbers, and a size above the safe integer range fails the response.
 - Not in this route set yet: the `/uploads` routes for chunked and resumable uploads, and the `parent` parameter.
 
+## Search API
+
+- `GET /files/search` searches file names (not folders) across the drives named by the repeated `driveId` query. Without `driveId` nothing is searched and the answer is an empty page. `q` is 1 to 100 characters after trimming, and `LIKE` wildcards in it match literally. `limit` is 1 to 50, default 25, and `cursor` is opaque.
+- It answers 200 with `{ items, nextCursor }`. Each item has `id`, `driveId`, `name`, `mimeType`, `size` and `updatedAt`, and no `isFolder` or `version`. Errors: 400 `VALIDATION_FAILED` for a bad query or cursor, and 401.
+- Visibility is RLS only, as for the browse API. A drive the caller cannot see yields no hits, not 403. A trashed file, a folder, and a file with a trashed or hidden ancestor are never returned; the ancestor check reads one parent per query, so a page may scan more rows than it returns.
+- Order is by file name, then file id, in the database collation. The cursor is an opaque base64url payload of the last returned name and id.
+
 ## Organising API
 
 - `POST /drives/:id/folders` creates a folder at the drive root (`parentId` null) or inside a live folder of the drive. It answers 201 with the folder and publishes `file-created-v1`.
