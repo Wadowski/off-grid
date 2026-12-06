@@ -51,6 +51,7 @@ export const EntityLinkGroup = ({ entityType, items, variant }: EntityLinkGroupP
               title={item.title}
               subtitle={item.subtitle}
               onActivate={item.onActivate}
+              onRemove={item.onRemove}
               variant={variant}
             />
           </li>

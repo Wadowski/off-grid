@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderWithI18n } from "../../test/render-with-i18n.js";
 import { EntityLinkList } from "./entity-link-list.js";
 import type { EntityLinkItem } from "./types.js";
@@ -56,6 +56,14 @@ describe("EntityLinkList", () => {
     const { container } = renderWithI18n(<EntityLinkList items={[]} variant="full" />);
 
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("shows a menu only on the rows that can be removed", () => {
+    renderWithI18n(
+      <EntityLinkList items={[{ ...dentist, onRemove: vi.fn() }, invoice]} variant="full" />,
+    );
+
+    expect(screen.getAllByTestId("entity-link-menu-trigger")).toHaveLength(1);
   });
 
   it("passes the variant to every row", () => {

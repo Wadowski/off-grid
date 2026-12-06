@@ -685,6 +685,15 @@ export const en = {
       folder: "Folder",
     },
     rowLabel: "{{title}}, {{type}}",
+    remove: {
+      menuLabel: "Link actions for {{title}}",
+      action: "Remove link",
+      title: "Remove link?",
+      body: "{{title}} will no longer be linked here. The file and the event are not deleted.",
+      cancel: "Cancel",
+      confirm: "Remove link",
+      errors: { failed: "The link could not be removed. Try again." },
+    },
   },
   files: {
     kind: {
