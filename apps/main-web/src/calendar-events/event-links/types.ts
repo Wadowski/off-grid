@@ -13,6 +13,7 @@ export type EventLinksState = {
   readonly status: AsyncStatus;
   readonly links: readonly EventLinkRecord[];
   readonly retry: () => void;
+  readonly reload: () => void;
 };
 
 export type EventLinkActions = {
@@ -23,5 +24,7 @@ export type EventLinkActions = {
 export type EventLinkItemsState = {
   readonly status: AsyncStatus;
   readonly items: readonly EntityLinkItem[];
+  readonly linkedFileIds: ReadonlySet<string>;
   readonly retry: () => void;
+  readonly reload: () => void;
 };

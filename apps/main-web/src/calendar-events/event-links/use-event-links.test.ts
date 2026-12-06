@@ -88,6 +88,23 @@ describe("useEventLinks", () => {
     expect(result.current.links).toHaveLength(1);
   });
 
+  it("reloads after a link without showing the loading state again", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(linksResponse([]))
+      .mockResolvedValueOnce(linksResponse([FILE_LINK]));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { result } = renderHook(() => useEventLinks(EVENT_ID, undefined));
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+
+    act(() => result.current.reload());
+
+    expect(result.current.status).toBe("ready");
+    await waitFor(() => expect(result.current.links).toEqual([FILE_LINK]));
+    expect(result.current.status).toBe("ready");
+  });
+
   it("loads again when an event changes", async () => {
     const fetchMock = vi.fn(async () => linksResponse([]));
     vi.stubGlobal("fetch", fetchMock);
