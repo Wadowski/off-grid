@@ -24,7 +24,7 @@ We chose this because it repeats a tested pattern and keeps the first version sm
 A note has a `title`, a `content` and a `color`.
 
 - `title` is text of at most 200 characters. It may be empty; the client then shows "Untitled".
-- `content` is markdown stored as plain text, at most 200000 characters. The limit is the constant `NOTE_CONTENT_MAX_LENGTH` in `modules/notes/src/constants.ts`. Content or a title over the limit is refused with 400 `VALIDATION_FAILED` at the zod boundary.
+- `content` is markdown stored as plain text, at most 200000 characters. The limit is the constant `NOTE_CONTENT_MAX_LENGTH` in `packages/contracts/src/constants.ts`, so the boundary schema and the module share one value. Content or a title over the limit is refused with 400 `VALIDATION_FAILED` at the zod boundary.
 - `color` is one token of a fixed palette, stored as a short string, or null for none. The board's model already has a color, and a token keeps the choice independent of the theme.
 
 The server never renders content to HTML. The client renders the Preview view and sanitizes it; Raw shows the text.
