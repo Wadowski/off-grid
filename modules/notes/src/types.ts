@@ -99,3 +99,7 @@ export interface NewNoteInput extends NoteOwner {
   readonly content: string;
   readonly color: string | null;
 }
+
+export type NoteChanges = Omit<UpdateNoteInput, "expectedVersion">;
+
+export type NoteWriteOutcome<Value> = NotesOutcome<Value> | { readonly outcome: "forbidden" };
