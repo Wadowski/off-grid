@@ -10,4 +10,5 @@ import { fileNameSchema } from "./file-name-schema.js";
 export const crossEntityLinkWithTitleSchema = crossEntityLinkSchema.extend({
   title: z.union([eventTitleSchema, fileNameSchema]),
   end: crossEntityLinkEndSchema.optional(),
+  canRemove: z.boolean(),
 });

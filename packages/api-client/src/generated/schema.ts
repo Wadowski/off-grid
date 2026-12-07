@@ -1062,6 +1062,7 @@ export interface components {
                     isFolder: boolean;
                     driveId: string;
                 };
+                canRemove: boolean;
             }[];
         };
         CreateCrossEntityLinkRequest: {

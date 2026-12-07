@@ -99,4 +99,27 @@ describe("toEventLinkItems", () => {
     expect(callbacks.openEvent).toHaveBeenCalledWith(EVENT_LINK.end?.id);
     expect(callbacks.openFile).not.toHaveBeenCalled();
   });
+
+  it("sets onRemove only on links the caller can remove, and requests the removal by link id", () => {
+    const requestRemove = vi.fn();
+    const removable = { ...FILE_LINK, canRemove: true } as EventLinkRecord;
+    const locked = { ...EVENT_LINK, canRemove: false } as EventLinkRecord;
+
+    const [first, second] = toEventLinkItems([removable, locked], {
+      ...actions(),
+      requestRemove,
+    });
+    first?.onRemove?.();
+
+    expect(second?.onRemove).toBeUndefined();
+    expect(requestRemove).toHaveBeenCalledWith({ id: LINK_ID, title: "Plan.pdf" });
+  });
+
+  it("sets no onRemove without a remove request handler", () => {
+    const removable = { ...FILE_LINK, canRemove: true } as EventLinkRecord;
+
+    const [item] = toEventLinkItems([removable], actions());
+
+    expect(item?.onRemove).toBeUndefined();
+  });
 });

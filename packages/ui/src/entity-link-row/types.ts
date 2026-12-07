@@ -16,6 +16,7 @@ export type EntityLinkRowProps = {
   readonly title: string;
   readonly subtitle?: string;
   readonly onActivate?: () => void;
+  readonly onRemove?: () => void;
   readonly variant: EntityLinkVariant;
 };
 

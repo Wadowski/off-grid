@@ -5,7 +5,7 @@ Purpose: links between items across modules. A link end is a calendar event or a
 Public API: `relationsModule` from `src/index.ts`. HTTP routes under `/api/links`:
 
 - `POST /api/links` creates a link (201), or returns the existing one when a link already joins the two ends in either direction (200). The list shows such a pair once. It answers 404 with one identical body when an end is missing, hidden, trashed, under a trashed folder or in another family's or person's drive. It answers 409 when a link joins the pair in either direction but the caller cannot see that link row, and 422 for a link of an end to itself, a file included.
-- `GET /api/links?entityType=calendar-event&entityId=<id>` (or `entityType=file`) lists the visible links of an entity, with the other end's title and typed end. A link whose file, or a folder above it, is trashed is not listed until it is restored. Listing a trashed or hidden file answers 404.
+- `GET /api/links?entityType=calendar-event&entityId=<id>` (or `entityType=file`) lists the visible links of an entity, with the other end's title and typed end, and `canRemove`, which is true when the link is owned by the acting family (or by the caller when acting without a family). `canRemove` is a hint for the UI; `DELETE /api/links/:id` stays decided by row-level security. A link whose file, or a folder above it, is trashed is not listed until it is restored. Listing a trashed or hidden file answers 404.
 - `DELETE /api/links/:id` removes a link the caller's context owns (204, then 404).
 
 Owned tables (schema `relations`):

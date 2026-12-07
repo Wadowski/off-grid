@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as filesApi from "../../../../files/files-api.js";
 import type { EntityLinkItem } from "@offgrid/ui";
 import type { LinkFileActionProps } from "../link-file-action/types.js";
 import { EventLinksSection } from "./event-links-section.js";
@@ -43,6 +44,7 @@ const renderSection = (overrides: Partial<Parameters<typeof EventLinksSection>[0
       variant="full"
       retry={vi.fn()}
       linkAction={null}
+      removeAction={null}
       {...overrides}
     />,
   );
@@ -155,5 +157,77 @@ describe("EventLinksSection", () => {
     renderSection({ status: "failed", linkAction: LINK_ACTION });
 
     expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
+  });
+
+  describe("removing a link", () => {
+    const REMOVABLE_ITEM: EntityLinkItem = { ...FILE_ITEM, onRemove: vi.fn() };
+
+    beforeEach(() => {
+      HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+        this.setAttribute("open", "");
+      };
+      HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+        this.removeAttribute("open");
+        this.dispatchEvent(new Event("close"));
+      };
+    });
+
+    it("shows a menu on a removable row and none on the others", () => {
+      renderSection({ items: [REMOVABLE_ITEM, EVENT_ITEM] });
+
+      expect(screen.getAllByTestId("entity-link-menu-trigger")).toHaveLength(1);
+    });
+
+    it("asks for confirmation naming the link when a removal is requested", () => {
+      renderSection({
+        items: [REMOVABLE_ITEM],
+        removeAction: {
+          target: { id: "l1" as never, title: "Plan.pdf" },
+          familyId: null,
+          onCancel: vi.fn(),
+          onRemoved: vi.fn(),
+        },
+      });
+
+      expect(screen.getByRole("dialog", { name: "Remove link?" })).toHaveTextContent("Plan.pdf");
+    });
+
+    it("removes the link and reports it after the confirmation", async () => {
+      const removeLink = vi.spyOn(filesApi, "removeLink").mockResolvedValue(undefined);
+      const onRemoved = vi.fn();
+      renderSection({
+        items: [REMOVABLE_ITEM],
+        removeAction: {
+          target: { id: "l1" as never, title: "Plan.pdf" },
+          familyId: null,
+          onCancel: vi.fn(),
+          onRemoved,
+        },
+      });
+
+      fireEvent.click(screen.getByTestId("remove-link-confirm"));
+
+      await waitFor(() => expect(onRemoved).toHaveBeenCalledOnce());
+      expect(removeLink).toHaveBeenCalledWith("l1", null);
+    });
+
+    it("calls nothing when the confirmation is cancelled", () => {
+      const removeLink = vi.spyOn(filesApi, "removeLink").mockResolvedValue(undefined);
+      const onCancel = vi.fn();
+      renderSection({
+        items: [REMOVABLE_ITEM],
+        removeAction: {
+          target: { id: "l1" as never, title: "Plan.pdf" },
+          familyId: null,
+          onCancel,
+          onRemoved: vi.fn(),
+        },
+      });
+
+      fireEvent.click(screen.getByTestId("remove-link-cancel"));
+
+      expect(onCancel).toHaveBeenCalledOnce();
+      expect(removeLink).not.toHaveBeenCalled();
+    });
   });
 });

@@ -37,6 +37,7 @@ describe("createRelationsClient", () => {
             targetId: OTHER_ID,
             createdAt: "2026-11-20T10:00:00.000Z",
             title: "Dentist",
+            canRemove: true,
           },
         ],
       }),
@@ -65,6 +66,7 @@ describe("createRelationsClient", () => {
             targetId: OTHER_ID,
             createdAt: "2026-11-20T10:00:00.000Z",
             title: "Invoice.pdf",
+            canRemove: true,
             end: {
               type: "file",
               id: OTHER_ID,

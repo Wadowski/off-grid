@@ -22,6 +22,7 @@ Calendar events are visible to their owner, to members of their family, and to g
 
 - Easier: the database enforces who can see a link, and a link never carries a title. A rename updates every link's displayed title with no write to any link row.
 - Harder: `SECURITY DEFINER` function `relations.shares_family_with_caller` is a documented exception to the owner policy and must be reviewed with membership rules. Links owned by another person to an event that is later removed remain as hidden rows until their owner deletes them, because the removal runs in the event owner's context.
+- The list marks each link with `canRemove`, computed from the link owner and the acting context, so the UI can hide the Remove action. It is a hint only: `DELETE /api/links/:id` stays decided by row-level security.
 - Known gap: a guest-uninvite event does not exist in the calendar, so relations never removes a guest row for an uninvite. Access ends through family removal or event removal.
 - Known gap: the guest rule uses family sharing only. A guest who is removed from the family loses link visibility, which matches ADR 0029.
 - Follow-up: notes and files add their own linkable types and projections, each with its own event and ADR.
