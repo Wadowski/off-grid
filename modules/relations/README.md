@@ -1,12 +1,12 @@
 # @offgrid/relations
 
-Purpose: links between items across modules. A link end is a calendar event or a file; a folder is a file end with `isFolder` set. Each list item carries its other end as `end` (`type`, `id`, `title`, and `isFolder` and `driveId` for a file), and `title` repeats that end's title. Notes will add their own type ([ADR 0031](../../docs/adr/0031-cross-entity-links.md), [ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md)).
+Purpose: links between items across modules. A link end is a calendar event, a file or a note; a folder is a file end with `isFolder` set, and a note folder is never an end (ADR 0055 section 4). Each list item carries its other end as `end` (`type`, `id`, `title`, and `isFolder` and `driveId` for a file), and `title` repeats that end's title. Notes are a link end type through [ADR 0055](../../docs/adr/0055-notes-as-linkable-entities.md), with the note folder rules of [ADR 0056](../../docs/adr/0056-note-folder-events-for-link-visibility.md) ([ADR 0031](../../docs/adr/0031-cross-entity-links.md), [ADR 0049](../../docs/adr/0049-files-as-linkable-entities.md)).
 
 Public API: `relationsModule` from `src/index.ts`. HTTP routes under `/api/links`:
 
-- `POST /api/links` creates a link (201), or returns the existing one when a link already joins the two ends in either direction (200). The list shows such a pair once. It answers 404 with one identical body when an end is missing, hidden, trashed, under a trashed folder or in another family's or person's drive. It answers 409 when a link joins the pair in either direction but the caller cannot see that link row, and 422 for a link of an end to itself, a file included.
+- `POST /api/links` creates a link (201), or returns the existing one when a link already joins the two ends in either direction (200). The list shows such a pair once. It answers 404 with one identical body when an end is missing, hidden, trashed, under a trashed folder or in another family's or person's drive. It answers 403 `FORBIDDEN` when a note end is only viewable by the caller (a view sharee). It answers 409 when a link joins the pair in either direction but the caller cannot see that link row, and 422 for a link of an end to itself, a file included. It answers 422 `NOTE_TO_NOTE_LINK` for a link that joins two notes.
 - `GET /api/links?entityType=calendar-event&entityId=<id>` (or `entityType=file`) lists the visible links of an entity, with the other end's title and typed end. A link whose file, or a folder above it, is trashed is not listed until it is restored. Listing a trashed or hidden file answers 404.
-- `DELETE /api/links/:id` removes a link the caller's context owns (204, then 404).
+- `DELETE /api/links/:id` removes a link the caller's context owns (204, then 404). A link with a note end can be removed by the note's owner, a family member acting for a family note, and an edit sharee; a view sharee gets 403 `FORBIDDEN`, and a caller who cannot see the note gets 404.
 
 Owned tables (schema `relations`):
 
@@ -15,6 +15,9 @@ Owned tables (schema `relations`):
 - `linkable_entity_guest`: projection of guest invitations (`user`, the guest's id).
 - `linkable_file`: projection of files and folders, with the name, parent, folder flag, drive id, trash marker and a removal tombstone (`family-or-user`, read-only for the module's routes).
 - `family_member`: projection of family membership (`family`).
+- `linkable_note`: projection of notes, with the title, the folder id, a trash marker and a removal tombstone (`family-or-user`, read-only for the module's routes). No content, tags, color, pinned or archived flag is stored.
+- `linkable_note_share`: projection of note shares, one row per note and sharee, with the access type and a removal tombstone (`is_removed`). Sharees read their own rows (`family-or-user`).
+- `linkable_note_folder`: projection of note folders, with the parent id and a trash marker, and no name (`family-or-user`). A sharee reads the folder rows of the sharer's tree (ADR 0056 section 4).
 
 Consumed events (subscribers run as `relations`, `onFailure: halt`):
 
@@ -23,6 +26,9 @@ Consumed events (subscribers run as `relations`, `onFailure: halt`):
 - `family-member-added-v1`, `family-member-removed-v1`: maintain `family_member`.
 - `file-created-v1`, `file-updated-v1`: upsert `linkable_file` with the name, parent, folder flag, drive id and owner. A move to another drive overwrites the drive id. A trash sets `deletedAt` and a restore clears it through `file-updated-v1`. A redelivery of the stored version fills a missing drive id and changes nothing else.
 - `file-removed-v1`: keeps the `linkable_file` row as a tombstone dated at the event's `occurredAt`, and deletes the owner's links of that file. A removal for a file with no row writes nothing.
+- `note-created-v1`, `note-updated-v1`, `note-removed-v1`: maintain `linkable_note` with the same ordering rule as files (a new row accepts version 1; a duplicate or lower version is ignored; a gap halts). A removal keeps a tombstone, deletes the note's share rows, and deletes the owner's links to the note.
+- `note-share-added-v1`, `note-share-removed-v1`: maintain `linkable_note_share`. A removal keeps the row with `is_removed` set and the removal's version, so a late add from before it is ignored. A share added again after a removal takes the next version.
+- `note-folder-created-v1`, `note-folder-updated-v1`, `note-folder-removed-v1`: maintain `linkable_note_folder` the same way, with no name.
 
 File ends are visible only while the file row and every ancestor row have `deleted_at` unset. A file row whose drive id is still null (a row stored before migration `20261214000000_relations_linkable_file_drive_id`) is not returned as an end until a later event fills the drive id, so it is hidden like an unreadable file, while its link stays stored.
 
@@ -34,7 +40,14 @@ Migration `20261212000000_relations_link_file_ends` widens the `source_type` and
 
 Migration `20261213000000_relations_reverse_link_exists` adds `relations.reverse_link_exists(source_type, source_id, target_type, target_id)`, which returns a boolean only and is `SECURITY DEFINER` with a pinned `search_path`. It is granted to `offgrid_app` alone, and `POST /api/links` calls it through `$queryRaw`. Row-level policies hide a link row that the caller cannot see, so the reverse-direction lookup cannot find it, and a second link for the same two ends could be inserted. The function answers only whether a link runs from the target to the source, with no row data, so the route can answer 409 without revealing the link. The policy on `cross_entity_link` is not widened. Rollback is a follow-up migration that runs `DROP FUNCTION`.
 
-Privacy: event titles are copied into `relations.linkable_entity`, and file and folder names into `relations.linkable_file`. They are never logged. A tombstone keeps its last name until a later retention decision. No outbound calls.
+A note end is visible to its owner (personal), to a member of the owning family acting for it, and to a sharee with a live share, whatever the access level. It is hidden while the note is trashed or removed, while its folder or any ancestor folder is trashed or has no row, and when the folder chain is deeper than the five-folder limit of [ADR 0053](../../docs/adr/0053-notes-module.md). A link is listed only when the caller sees both ends. Trash and restore of a note or folder write nothing to `cross_entity_link`.
+
+Known gaps, recorded for the reviewer and not fixed by this module:
+
+- A link a sharee made to a file of their own is hidden from the note owner, because the owner cannot see the file end, and the owner cannot remove it. Only the sharee can delete it ([ADR 0055](../../docs/adr/0055-notes-as-linkable-entities.md) section 3b).
+- When a share is removed, its link rows stay stored and reappear when the share is added again, because nothing deletes them on revoke. A removed share hides them at once.
+
+The sharee of a note can read the folder ids, parent ids and trash state of the sharer's folder tree, but no folder name ([ADR 0056](../../docs/adr/0056-note-folder-events-for-link-visibility.md) section 4). Note titles are personal data: they are stored in `linkable_note`, returned only for ends the caller sees, and never logged. No outbound calls.
 
 Imports: none from other modules. Other modules read links only through the HTTP API.
 

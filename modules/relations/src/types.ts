@@ -44,6 +44,7 @@ export interface CrossEntityLinkRecord {
 
 export type LinkableEnd =
   | { readonly entityType: "calendar-event"; readonly entityId: string; readonly title: string }
+  | { readonly entityType: "note"; readonly entityId: string; readonly title: string }
   | {
       readonly entityType: "file";
       readonly entityId: string;
@@ -65,7 +66,13 @@ export type CreateCrossEntityLinkOutcome =
   | { readonly outcome: "existing"; readonly value: CrossEntityLinkRecord }
   | { readonly outcome: "conflict" }
   | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" }
   | { readonly outcome: "self-link" };
+
+export type RemoveCrossEntityLinkOutcome =
+  | { readonly outcome: "found"; readonly value: null }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" };
 
 export interface NewCrossEntityLink {
   readonly linkId: string;
@@ -211,4 +218,30 @@ export interface NoteFolderRemoval {
 
 export interface StoredNoteFolder {
   readonly sourceVersion: number;
+}
+
+export type NoteAccessLevel = "owner" | "edit" | "view";
+
+export type NoteShareAccessLevel = "view" | "edit";
+
+export interface LinkableNoteRow {
+  readonly noteId: string;
+  readonly familyId: string | null;
+  readonly userId: string | null;
+  readonly title: string;
+  readonly folderId: string | null;
+  readonly deletedAt: Date | null;
+}
+
+export interface ActiveNoteShareRow {
+  readonly noteId: string;
+  readonly accessType: NoteShareAccessLevel;
+}
+
+export type NoteFolderChainRow = LinkableFileChainRow;
+
+export interface NoteAccessRecord {
+  readonly noteId: string;
+  readonly title: string;
+  readonly access: NoteAccessLevel;
 }

@@ -16,3 +16,5 @@ export const NOTE_SUBSCRIBER = "relations-notes";
 export const NOTE_SHARE_SUBSCRIBER = "relations-note-shares";
 
 export const NOTE_FOLDER_SUBSCRIBER = "relations-note-folders";
+
+export const FOLDER_MAX_DEPTH = 5;

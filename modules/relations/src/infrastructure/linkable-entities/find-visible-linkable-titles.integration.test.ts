@@ -57,8 +57,10 @@ describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
       return run(tx);
     });
 
+  const actor = { userId: anna, familyId: home };
+
   const titleOf = (entityType: "file" | "calendar-event", entityId: string) =>
-    inContext((tx) => findVisibleLinkableTitle(tx, { entityType, entityId }));
+    inContext((tx) => findVisibleLinkableTitle(tx, actor, { entityType, entityId }));
 
   it("returns the name of a live file and nothing once the file is trashed", async () => {
     expect(await titleOf("file", photo)).toBe("Photo.jpg");
@@ -81,7 +83,7 @@ describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
     await setTrashed(photo, true);
 
     const titles = await inContext((tx) =>
-      findVisibleLinkableTitles(tx, [
+      findVisibleLinkableTitles(tx, actor, [
         { entityType: "calendar-event", entityId: planWeek },
         { entityType: "file", entityId: photo },
       ]),
@@ -94,7 +96,7 @@ describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
 
   it("returns the file end with its name and drive id when it is live", async () => {
     const titles = await inContext((tx) =>
-      findVisibleLinkableTitles(tx, [{ entityType: "file", entityId: photo }]),
+      findVisibleLinkableTitles(tx, actor, [{ entityType: "file", entityId: photo }]),
     );
     const { rows } = await db.admin.query<{ drive_id: string }>(
       "SELECT drive_id FROM relations.linkable_file WHERE file_id = $1",
@@ -118,7 +120,7 @@ describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
     ]);
 
     const titles = await inContext((tx) =>
-      findVisibleLinkableTitles(tx, [{ entityType: "file", entityId: photo }]),
+      findVisibleLinkableTitles(tx, actor, [{ entityType: "file", entityId: photo }]),
     );
 
     expect(titles).toEqual([]);

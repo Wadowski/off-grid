@@ -7,6 +7,7 @@ import type { FastifyInstance } from "fastify";
 import { removeCrossEntityLink } from "../../application/cross-entity-links/remove-cross-entity-link.js";
 import type { RelationsRouteContext } from "../../types.js";
 import { actorOf } from "./actor-of.js";
+import { sendForbiddenLinkError } from "./send-forbidden-link-error.js";
 
 export const registerRemoveCrossEntityLink = (
   api: FastifyInstance,
@@ -24,10 +25,14 @@ export const registerRemoveCrossEntityLink = (
         actorOf(context, request, userId),
         params.data.id,
       );
-      if (outcome.outcome !== "found") {
-        return sendNotFound(reply);
+      switch (outcome.outcome) {
+        case "found":
+          return reply.code(204).send();
+        case "forbidden":
+          return sendForbiddenLinkError(reply);
+        case "not-found":
+          return sendNotFound(reply);
       }
-      return reply.code(204).send();
     }),
   );
 };
