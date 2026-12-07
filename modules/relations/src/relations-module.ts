@@ -5,6 +5,7 @@ import { registerCalendarEventSubscribers } from "./events/calendar-events/regis
 import { registerEventGuestSubscribers } from "./events/event-guests/register-event-guest-subscribers.js";
 import { registerFamilyMembershipSubscribers } from "./events/family-membership/register-family-membership-subscribers.js";
 import { registerFileSubscribers } from "./events/files/register-file-subscribers.js";
+import { registerNoteShareSubscribers } from "./events/note-shares/register-note-share-subscribers.js";
 import { registerNoteSubscribers } from "./events/notes/register-note-subscribers.js";
 import type { FastifyInstance } from "fastify";
 import { registerRelationsRoutes } from "./http/register-relations-routes.js";
@@ -20,5 +21,6 @@ export const relationsModule = {
     registerFamilyMembershipSubscribers(context);
     registerFileSubscribers(context);
     registerNoteSubscribers(context);
+    registerNoteShareSubscribers(context);
   },
 };

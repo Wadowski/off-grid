@@ -175,3 +175,22 @@ export interface LinkableNoteRemoval {
 export interface StoredLinkableNote {
   readonly sourceVersion: number;
 }
+
+export interface NoteShareUpsert {
+  readonly noteId: string;
+  readonly owner: LinkOwner;
+  readonly sharedWithUserId: string;
+  readonly accessType: "view" | "edit";
+  readonly sourceVersion: number;
+}
+
+export interface NoteShareRemoval {
+  readonly noteId: string;
+  readonly sharedWithUserId: string;
+  readonly sourceVersion: number;
+}
+
+export interface StoredNoteShare {
+  readonly sourceVersion: number;
+  readonly isRemoved: boolean;
+}

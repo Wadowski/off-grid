@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { startRelationsTestDatabase } from "../../../test/start-relations-test-database.js";
 import type { RelationsTestDatabase } from "../../../test/types.js";
+import type { LinkOwner } from "../../types.js";
 import { noteProjectionHandler } from "./note-projection-handler.js";
 
 describe("note projection", { timeout: 60_000 }, () => {
@@ -26,13 +27,11 @@ describe("note projection", { timeout: 60_000 }, () => {
     await db.reset();
   });
 
-  type Owner = { familyId: string | null; userId: string | null };
-
   const envelope = (
     type: string,
     sourceVersion: number,
     payload: Record<string, unknown>,
-    owner: Owner = { familyId, userId: null },
+    owner: LinkOwner = { familyId, userId: null },
     occurredAt = "2026-12-01T09:00:00.000Z",
   ) =>
     ({
@@ -65,13 +64,13 @@ describe("note projection", { timeout: 60_000 }, () => {
     ...overrides,
   });
 
-  const created = (sourceVersion: number, overrides = {}, owner?: Owner) =>
+  const created = (sourceVersion: number, overrides = {}, owner?: LinkOwner) =>
     envelope("note-created-v1", sourceVersion, notePayload(overrides), owner);
 
   const updated = (
     sourceVersion: number,
     overrides: Record<string, unknown> = {},
-    owner?: Owner,
+    owner?: LinkOwner,
   ) =>
     envelope(
       "note-updated-v1",
@@ -80,7 +79,7 @@ describe("note projection", { timeout: 60_000 }, () => {
       owner,
     );
 
-  const removed = (sourceVersion: number, occurredAt?: string, owner?: Owner) =>
+  const removed = (sourceVersion: number, occurredAt?: string, owner?: LinkOwner) =>
     envelope(
       "note-removed-v1",
       sourceVersion,
