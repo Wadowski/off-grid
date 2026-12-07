@@ -11,4 +11,5 @@ import { noteTitleSchema } from "./note-title-schema.js";
 export const crossEntityLinkWithTitleSchema = crossEntityLinkSchema.extend({
   title: z.union([eventTitleSchema, fileNameSchema, noteTitleSchema]),
   end: crossEntityLinkEndSchema.optional(),
+  canRemove: z.boolean(),
 });

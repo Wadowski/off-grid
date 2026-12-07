@@ -24,7 +24,8 @@ export const registerListCrossEntityLinks = (
       if (!query.success) {
         return sendValidationFailed(reply, query.error);
       }
-      const outcome = await listCrossEntityLinks(context.db, actorOf(context, request, userId), {
+      const acting = actorOf(context, request, userId);
+      const outcome = await listCrossEntityLinks(context.db, acting, {
         entityType: query.data.entityType,
         entityId: query.data.entityId,
       });
@@ -33,7 +34,7 @@ export const registerListCrossEntityLinks = (
       }
       return reply.send(
         crossEntityLinkListSchema.parse({
-          links: outcome.value.map(toCrossEntityLinkWithTitle),
+          links: outcome.value.map((item) => toCrossEntityLinkWithTitle(item, acting)),
         }),
       );
     }),

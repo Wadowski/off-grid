@@ -260,6 +260,21 @@ export type LinkableEventsState = {
 export type LinkErrorTextId =
   "files.links.picker.errors.notFound" | "files.links.picker.errors.failed";
 
+export type RemoveLinkErrorTextId = "entityLinks.remove.errors.failed";
+
+export type RemoveLinkStatus = "idle" | "pending" | "failed";
+
+export type RemoveLinkState = {
+  readonly status: RemoveLinkStatus;
+  readonly errorTextId: RemoveLinkErrorTextId | null;
+  readonly remove: (linkId: FileLink["id"]) => Promise<boolean>;
+};
+
+export type RemoveLinkTarget = {
+  readonly id: FileLink["id"];
+  readonly title: string;
+};
+
 export type LinkFileToEventStatus = "idle" | "linking" | "failed";
 
 export type LinkFileToEventState = {

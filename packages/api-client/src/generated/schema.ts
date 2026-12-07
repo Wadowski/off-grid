@@ -1070,6 +1070,7 @@ export interface components {
                     id: string;
                     title: string;
                 };
+                canRemove: boolean;
             }[];
         };
         CreateCrossEntityLinkRequest: {

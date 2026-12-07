@@ -48,4 +48,24 @@ describe("toEntityLinkItems", () => {
 
     expect(items).toEqual([]);
   });
+
+  it("sets onRemove only on links the caller can remove", () => {
+    const removable = { ...eventLink("l1", "e1", "Dentist"), canRemove: true } as FileLink;
+    const locked = { ...fileLink("l2", "Plan.pdf", false), canRemove: false } as FileLink;
+    const requestRemove = vi.fn();
+
+    const [first, second] = toEntityLinkItems([removable, locked], vi.fn(), requestRemove);
+    first?.onRemove?.();
+
+    expect(second?.onRemove).toBeUndefined();
+    expect(requestRemove).toHaveBeenCalledWith({ id: "l1", title: "Dentist" });
+  });
+
+  it("sets no onRemove without a remove request handler", () => {
+    const removable = { ...fileLink("l1", "Plan.pdf", false), canRemove: true } as FileLink;
+
+    const [item] = toEntityLinkItems([removable], vi.fn());
+
+    expect(item?.onRemove).toBeUndefined();
+  });
 });

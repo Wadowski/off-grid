@@ -84,7 +84,8 @@ describe("cross-entity link routes", { timeout: 60_000 }, () => {
       `/links?entityType=calendar-event&entityId=${entityId}`,
       actor,
     );
-    return response.json<{ links: Array<{ id: string; title: string }> }>().links;
+    return response.json<{ links: Array<{ id: string; title: string; canRemove: boolean }> }>()
+      .links;
   };
 
   it("creates a link between two family events and lists the other end's title", async () => {
@@ -93,6 +94,36 @@ describe("cross-entity link routes", { timeout: 60_000 }, () => {
     expect(created.statusCode).toBe(201);
     const links = await listOf(planWeek, { userId: anna, familyId: home });
     expect(links).toEqual([expect.objectContaining({ id: created.json().id, title: "Dentist" })]);
+  });
+
+  it("marks a family link as removable for every member acting in that family", async () => {
+    await link(planWeek, dentist, { userId: anna, familyId: home });
+
+    const forAnna = await listOf(planWeek, { userId: anna, familyId: home });
+    const forBen = await listOf(planWeek, { userId: ben, familyId: home });
+
+    expect(forAnna).toEqual([expect.objectContaining({ canRemove: true })]);
+    expect(forBen).toEqual([expect.objectContaining({ canRemove: true })]);
+  });
+
+  it("marks a personal link as removable for the person who owns it", async () => {
+    const benNotes = randomUUID();
+    await db.admin.query(
+      `INSERT INTO relations.linkable_entity (entity_type, entity_id, family_id, user_id, title, source_version)
+       VALUES ('calendar-event', $1, NULL, $2, 'Notes', 1)`,
+      [benNotes, ben],
+    );
+    const benErrands = randomUUID();
+    await db.admin.query(
+      `INSERT INTO relations.linkable_entity (entity_type, entity_id, family_id, user_id, title, source_version)
+       VALUES ('calendar-event', $1, NULL, $2, 'Errands', 1)`,
+      [benErrands, ben],
+    );
+    await link(benNotes, benErrands, { userId: ben });
+
+    expect(await listOf(benNotes, { userId: ben })).toEqual([
+      expect.objectContaining({ canRemove: true }),
+    ]);
   });
 
   it("returns the existing link when the same pair is linked again", async () => {

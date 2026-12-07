@@ -13,6 +13,11 @@ export const toEventLinkItems = (
     if (end === undefined) {
       return [];
     }
+    const requestRemove = actions.requestRemove;
+    const onRemove =
+      requestRemove !== undefined && link.canRemove
+        ? () => requestRemove({ id: link.id, title: end.title })
+        : undefined;
     if (end.type === "file") {
       return [
         {
@@ -21,6 +26,7 @@ export const toEventLinkItems = (
           isFolder: end.isFolder,
           title: end.title,
           onActivate: () => actions.openFile(end.driveId, end.id),
+          onRemove,
         },
       ];
     }
@@ -30,6 +36,7 @@ export const toEventLinkItems = (
         entityType: "calendar-event",
         title: end.title,
         onActivate: () => actions.openEvent(end.id),
+        onRemove,
       },
     ];
   });

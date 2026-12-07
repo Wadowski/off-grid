@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { EntityLinkItem } from "@offgrid/ui";
-import type { FileLink } from "./types.js";
+import type { FileLink, RemoveLinkTarget } from "./types.js";
 
 export const toEntityLinkItem = (
   link: FileLink,
   openEvent: (eventId: string) => void,
+  requestRemove?: (target: RemoveLinkTarget) => void,
 ): EntityLinkItem[] => {
   const end = link.end;
   if (end === undefined) {
@@ -15,6 +16,10 @@ export const toEntityLinkItem = (
   if (end.type === "note") {
     return [];
   }
+  const onRemove =
+    requestRemove !== undefined && link.canRemove
+      ? () => requestRemove({ id: link.id, title: end.title })
+      : undefined;
   if (end.type === "calendar-event") {
     return [
       {
@@ -22,6 +27,7 @@ export const toEntityLinkItem = (
         entityType: "calendar-event",
         title: end.title,
         onActivate: () => openEvent(end.id),
+        onRemove,
       },
     ];
   }
@@ -31,6 +37,7 @@ export const toEntityLinkItem = (
       entityType: "file",
       isFolder: end.isFolder,
       title: end.title,
+      onRemove,
     },
   ];
 };

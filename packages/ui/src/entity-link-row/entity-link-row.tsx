@@ -11,8 +11,10 @@ import {
 import { activatableProps } from "../files/activatable-props.js";
 import { MaterialIcon } from "../material-icon/material-icon.js";
 import { Text } from "../text/text.js";
+import { EntityLinkRowMenu } from "./components/entity-link-row-menu/entity-link-row-menu.js";
 import { EntityLinkTile } from "./components/entity-link-tile/entity-link-tile.js";
 import {
+  entityLinkMainStyle,
   entityLinkRowStyle,
   entityLinkSubtitleStyle,
   entityLinkTextStyle,
@@ -28,6 +30,7 @@ export const EntityLinkRow = ({
   title,
   subtitle,
   onActivate,
+  onRemove,
   variant,
 }: EntityLinkRowProps) => {
   const { t } = useTranslation();
@@ -37,39 +40,45 @@ export const EntityLinkRow = ({
 
   return (
     <div
-      style={entityLinkRowStyle(variant, tone, isActivatable)}
+      style={entityLinkRowStyle(variant, tone)}
       data-testid="entity-link-row"
       data-tone={tone}
-      aria-label={isActivatable ? rowLabel : undefined}
-      {...activatableProps(onActivate)}
-      className={isActivatable ? "og-entity-link-row og-focusable" : "og-entity-link-row"}
+      className="og-entity-link-row"
     >
-      <EntityLinkTile tone={tone} variant={variant} />
-      <span style={entityLinkTextStyle}>
-        <Text
-          variant="label"
-          value={title}
-          title={title}
-          style={entityLinkTitleStyle}
-          className="og-entity-link-title"
-          data-testid="entity-link-title"
-        />
-        {subtitle === undefined ? null : (
+      <div
+        style={entityLinkMainStyle(isActivatable)}
+        data-testid="entity-link-main"
+        aria-label={isActivatable ? rowLabel : undefined}
+        {...activatableProps(onActivate)}
+      >
+        <EntityLinkTile tone={tone} variant={variant} />
+        <span style={entityLinkTextStyle}>
           <Text
-            variant="caption"
-            value={subtitle}
-            style={entityLinkSubtitleStyle}
-            data-testid="entity-link-subtitle"
+            variant="label"
+            value={title}
+            title={title}
+            style={entityLinkTitleStyle}
+            className="og-entity-link-title"
+            data-testid="entity-link-title"
           />
-        )}
-      </span>
-      <span style={entityLinkTrailingStyle} className="og-entity-link-arrow">
-        <MaterialIcon
-          name={ENTITY_LINK_TRAILING_ICON}
-          size={ENTITY_LINK_TRAILING_ICON_SIZE}
-          color={cssVar("color-muted")}
-        />
-      </span>
+          {subtitle === undefined ? null : (
+            <Text
+              variant="caption"
+              value={subtitle}
+              style={entityLinkSubtitleStyle}
+              data-testid="entity-link-subtitle"
+            />
+          )}
+        </span>
+        <span style={entityLinkTrailingStyle} className="og-entity-link-arrow">
+          <MaterialIcon
+            name={ENTITY_LINK_TRAILING_ICON}
+            size={ENTITY_LINK_TRAILING_ICON_SIZE}
+            color={cssVar("color-muted")}
+          />
+        </span>
+      </div>
+      {onRemove === undefined ? null : <EntityLinkRowMenu title={title} onRemove={onRemove} />}
     </div>
   );
 };

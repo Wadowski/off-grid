@@ -54,6 +54,9 @@ export const createFileLink = (
     familyId ?? undefined,
   );
 
+export const removeLink = (linkId: FileLink["id"], familyId: Drive["familyId"]): Promise<void> =>
+  webRelationsClient.removeCrossEntityLink(linkId, familyId ?? undefined);
+
 export const createEventFileLink = (
   eventId: LinkableEvent["id"],
   fileId: FileEntry["id"],

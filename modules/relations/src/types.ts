@@ -39,6 +39,7 @@ export interface CrossEntityLinkRecord {
   readonly linkId: string;
   readonly source: LinkEndpoint;
   readonly target: LinkEndpoint;
+  readonly owner: LinkOwner;
   readonly createdAt: Date;
 }
 
@@ -88,6 +89,8 @@ export interface CrossEntityLinkRow {
   readonly sourceId: string;
   readonly targetType: string;
   readonly targetId: string;
+  readonly familyId: string | null;
+  readonly userId: string | null;
   readonly createdAt: Date;
 }
 
