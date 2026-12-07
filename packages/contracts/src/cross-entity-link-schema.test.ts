@@ -169,9 +169,11 @@ describe("crossEntityLinkEndSchema", () => {
   });
 
   it("accepts a note end with an empty title", () => {
-    expect(
-      crossEntityLinkEndSchema.parse({ type: "note", id: link.targetId, title: "" }),
-    ).toEqual({ type: "note", id: link.targetId, title: "" });
+    expect(crossEntityLinkEndSchema.parse({ type: "note", id: link.targetId, title: "" })).toEqual({
+      type: "note",
+      id: link.targetId,
+      title: "",
+    });
   });
 
   it("refuses an unknown end type", () => {

@@ -13,9 +13,7 @@ import { deletedAtOfNoteEvent } from "./deleted-at-of-note-event.js";
 export const noteProjectionHandler = (
   db: ModuleDatabase,
   event:
-    | EventOf<typeof noteCreatedV1>
-    | EventOf<typeof noteUpdatedV1>
-    | EventOf<typeof noteRemovedV1>,
+    EventOf<typeof noteCreatedV1> | EventOf<typeof noteUpdatedV1> | EventOf<typeof noteRemovedV1>,
 ): Promise<void> =>
   db.$transaction(async (tx) => {
     const owner = requireOwner(event);

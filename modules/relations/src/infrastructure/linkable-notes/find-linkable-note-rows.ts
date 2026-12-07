@@ -10,5 +10,12 @@ export const findLinkableNoteRows = (
 ): Promise<LinkableNoteRow[]> =>
   tx.relationsLinkableNote.findMany({
     where: { noteId: { in: [...noteIds] } },
-    select: { noteId: true, familyId: true, userId: true, title: true, folderId: true, deletedAt: true },
+    select: {
+      noteId: true,
+      familyId: true,
+      userId: true,
+      title: true,
+      folderId: true,
+      deletedAt: true,
+    },
   });

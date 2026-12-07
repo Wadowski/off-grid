@@ -235,24 +235,36 @@ describe("cross-entity link routes with a note end", { timeout: 120_000 }, () =>
 
   it("hides the links of a trashed note and shows them after restore", async () => {
     await linkNoteToEvent(annaNote, owner);
-    await db.admin.query("UPDATE relations.linkable_note SET deleted_at = now() WHERE note_id = $1", [annaNote]);
+    await db.admin.query(
+      "UPDATE relations.linkable_note SET deleted_at = now() WHERE note_id = $1",
+      [annaNote],
+    );
 
     expect((await listOf("note", annaNote, owner)).statusCode).toBe(404);
     expect((await linkNoteToEvent(annaNote, owner)).statusCode).toBe(404);
 
-    await db.admin.query("UPDATE relations.linkable_note SET deleted_at = NULL WHERE note_id = $1", [annaNote]);
+    await db.admin.query(
+      "UPDATE relations.linkable_note SET deleted_at = NULL WHERE note_id = $1",
+      [annaNote],
+    );
 
     expect(await linksOf("note", annaNote, owner)).toHaveLength(1);
   });
 
   it("hides the links of a note in a trashed folder and shows them after the folder is restored", async () => {
     await linkNoteToEvent(annaNote, owner);
-    await db.admin.query("UPDATE relations.linkable_note_folder SET deleted_at = now() WHERE folder_id = $1", [annaFolder]);
+    await db.admin.query(
+      "UPDATE relations.linkable_note_folder SET deleted_at = now() WHERE folder_id = $1",
+      [annaFolder],
+    );
 
     expect((await listOf("note", annaNote, owner)).statusCode).toBe(404);
     expect(await linksOf("calendar-event", annaEvent, owner)).toEqual([]);
 
-    await db.admin.query("UPDATE relations.linkable_note_folder SET deleted_at = NULL WHERE folder_id = $1", [annaFolder]);
+    await db.admin.query(
+      "UPDATE relations.linkable_note_folder SET deleted_at = NULL WHERE folder_id = $1",
+      [annaFolder],
+    );
 
     expect(await linksOf("note", annaNote, owner)).toHaveLength(1);
   });

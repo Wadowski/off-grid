@@ -181,11 +181,12 @@ describe("note share projection", { timeout: 60_000 }, () => {
 
     await noteProjectionHandler(
       db.db,
-      envelope(
-        "note-removed-v1",
-        2,
-        { noteId, ownerFamilyId: familyId, ownerUserId: null, version: 2 },
-      ) as unknown as Parameters<typeof noteProjectionHandler>[1],
+      envelope("note-removed-v1", 2, {
+        noteId,
+        ownerFamilyId: familyId,
+        ownerUserId: null,
+        version: 2,
+      }) as unknown as Parameters<typeof noteProjectionHandler>[1],
     );
 
     expect(await storedShare()).toBeUndefined();

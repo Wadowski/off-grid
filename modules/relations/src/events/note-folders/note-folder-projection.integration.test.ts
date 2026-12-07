@@ -55,7 +55,12 @@ describe("note folder projection", { timeout: 60_000 }, () => {
   });
 
   const created = (sourceVersion: number, overrides = {}, owner?: LinkOwner) =>
-    envelope("note-folder-created-v1", sourceVersion, folderPayload({ ...overrides, version: sourceVersion }), owner);
+    envelope(
+      "note-folder-created-v1",
+      sourceVersion,
+      folderPayload({ ...overrides, version: sourceVersion }),
+      owner,
+    );
 
   const updated = (sourceVersion: number, overrides: Record<string, unknown> = {}) =>
     envelope(
@@ -104,11 +109,7 @@ describe("note folder projection", { timeout: 60_000 }, () => {
   it("stores a personal folder under its user", async () => {
     const userId = randomUUID();
     await apply(
-      created(
-        1,
-        { ownerFamilyId: null, ownerUserId: userId },
-        { familyId: null, userId },
-      ),
+      created(1, { ownerFamilyId: null, ownerUserId: userId }, { familyId: null, userId }),
     );
 
     expect(await stored()).toMatchObject({ family_id: null, user_id: userId });

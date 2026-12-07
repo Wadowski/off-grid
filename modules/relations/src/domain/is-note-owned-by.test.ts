@@ -4,7 +4,14 @@
 import { describe, expect, it } from "vitest";
 import { isNoteOwnedBy } from "./is-note-owned-by.js";
 
-const familyNote = { noteId: "n", familyId: "f", userId: null, title: "", folderId: null, deletedAt: null };
+const familyNote = {
+  noteId: "n",
+  familyId: "f",
+  userId: null,
+  title: "",
+  folderId: null,
+  deletedAt: null,
+};
 const personalNote = { ...familyNote, familyId: null, userId: "u" };
 
 describe("isNoteOwnedBy", () => {

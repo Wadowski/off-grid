@@ -48,8 +48,7 @@ describe("relations linkable note migration", { timeout: 120_000 }, () => {
 
   const NOTE_IDS = "SELECT note_id FROM relations.linkable_note ORDER BY note_id";
   const FOLDER_IDS = "SELECT folder_id FROM relations.linkable_note_folder ORDER BY folder_id";
-  const SHARE_NOTE_IDS =
-    "SELECT note_id FROM relations.linkable_note_share ORDER BY note_id";
+  const SHARE_NOTE_IDS = "SELECT note_id FROM relations.linkable_note_share ORDER BY note_id";
 
   beforeAll(async () => {
     db = await startTestDatabase();
@@ -123,10 +122,9 @@ describe("relations linkable note migration", { timeout: 120_000 }, () => {
 
   it("accepts an empty note title", async () => {
     const [untitled] = await db.admin
-      .query<{ title: string }>(
-        `SELECT title FROM relations.linkable_note WHERE note_id = $1`,
-        [annaNote],
-      )
+      .query<{ title: string }>(`SELECT title FROM relations.linkable_note WHERE note_id = $1`, [
+        annaNote,
+      ])
       .then((result) => result.rows);
 
     expect(untitled?.title).toBe("");

@@ -94,29 +94,50 @@ describe("note accesses", { timeout: 120_000 }, () => {
   });
 
   it("hides a trashed note and shows it again after restore", async () => {
-    await db.admin.query("UPDATE relations.linkable_note SET deleted_at = now() WHERE note_id = $1", [annaNote]);
+    await db.admin.query(
+      "UPDATE relations.linkable_note SET deleted_at = now() WHERE note_id = $1",
+      [annaNote],
+    );
     expect(await levelOf({ userId: anna, familyId: null }, annaNote)).toBeUndefined();
 
-    await db.admin.query("UPDATE relations.linkable_note SET deleted_at = NULL WHERE note_id = $1", [annaNote]);
+    await db.admin.query(
+      "UPDATE relations.linkable_note SET deleted_at = NULL WHERE note_id = $1",
+      [annaNote],
+    );
     expect(await levelOf({ userId: anna, familyId: null }, annaNote)).toBe("owner");
   });
 
   it("hides a note whose folder is trashed and shows it again after the folder is restored", async () => {
-    await db.admin.query("UPDATE relations.linkable_note_folder SET deleted_at = now() WHERE folder_id = $1", [annaFolder]);
+    await db.admin.query(
+      "UPDATE relations.linkable_note_folder SET deleted_at = now() WHERE folder_id = $1",
+      [annaFolder],
+    );
     expect(await levelOf({ userId: anna, familyId: null }, annaNote)).toBeUndefined();
 
-    await db.admin.query("UPDATE relations.linkable_note_folder SET deleted_at = NULL WHERE folder_id = $1", [annaFolder]);
+    await db.admin.query(
+      "UPDATE relations.linkable_note_folder SET deleted_at = NULL WHERE folder_id = $1",
+      [annaFolder],
+    );
     expect(await levelOf({ userId: anna, familyId: null }, annaNote)).toBe("owner");
   });
 
   it("hides a note whose folder row is missing", async () => {
-    await db.admin.query("DELETE FROM relations.linkable_note_folder WHERE folder_id = $1", [annaFolder]);
+    await db.admin.query("DELETE FROM relations.linkable_note_folder WHERE folder_id = $1", [
+      annaFolder,
+    ]);
 
     expect(await levelOf({ userId: anna, familyId: null }, annaNote)).toBeUndefined();
   });
 
   it("walks a chain of five folders and hides a note under six", async () => {
-    const chain = [randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+    const chain = [
+      randomUUID(),
+      randomUUID(),
+      randomUUID(),
+      randomUUID(),
+      randomUUID(),
+      randomUUID(),
+    ];
     await db.admin.query(
       `INSERT INTO relations.linkable_note_folder (folder_id, user_id, parent_id, source_version) VALUES
          ($1, $2, NULL, 1), ($3, $2, $1, 1), ($4, $2, $3, 1), ($5, $2, $4, 1), ($6, $2, $5, 1), ($7, $2, $6, 1)`,

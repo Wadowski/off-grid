@@ -75,7 +75,12 @@ describe("note projection", { timeout: 60_000 }, () => {
     envelope(
       "note-updated-v1",
       sourceVersion,
-      { ...notePayload(overrides), pinned: false, archived: false, deletedAt: overrides.deletedAt ?? null },
+      {
+        ...notePayload(overrides),
+        pinned: false,
+        archived: false,
+        deletedAt: overrides.deletedAt ?? null,
+      },
       owner,
     );
 

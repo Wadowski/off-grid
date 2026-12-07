@@ -42,9 +42,10 @@ const visibleLinkIds = (pool: Pool, viewer: Context): Promise<string[]> =>
 
 const deleteLinkAs = (pool: Pool, viewer: Context, linkId: string): Promise<number> =>
   inContext(pool, viewer, async (client) => {
-    const result = await client.query("DELETE FROM relations.cross_entity_link WHERE link_id = $1", [
-      linkId,
-    ]);
+    const result = await client.query(
+      "DELETE FROM relations.cross_entity_link WHERE link_id = $1",
+      [linkId],
+    );
     return result.rowCount ?? 0;
   });
 
@@ -103,10 +104,20 @@ describe("relations links with a note end", { timeout: 120_000 }, () => {
          ($9, 'note', $10, 'calendar-event', $3, NULL, $11, $11),
          ($12, 'note', $13, 'calendar-event', $3, NULL, $14, $14)`,
       [
-        familyLink, familyNote, eventId, familyHome, ben,
-        annaLink, annaNote, anna,
-        carlViewLink, annaNoteViewedByCarl, carl,
-        danaEditLink, annaNoteEditedByDana, dana,
+        familyLink,
+        familyNote,
+        eventId,
+        familyHome,
+        ben,
+        annaLink,
+        annaNote,
+        anna,
+        carlViewLink,
+        annaNoteViewedByCarl,
+        carl,
+        danaEditLink,
+        annaNoteEditedByDana,
+        dana,
       ],
     );
   }, 120_000);

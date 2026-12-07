@@ -22,7 +22,12 @@ const createdPayload = {
 
 const updatedPayload = { ...createdPayload, deletedAt: "2026-01-02T03:04:05.000Z", version: 2 };
 
-const removedPayload = { folderId: FOLDER_ID, ownerUserId: null, ownerFamilyId: FAMILY_ID, version: 3 };
+const removedPayload = {
+  folderId: FOLDER_ID,
+  ownerUserId: null,
+  ownerFamilyId: FAMILY_ID,
+  version: 3,
+};
 
 describe("note folder event names", () => {
   it("registers the three folder events", () => {
@@ -56,12 +61,12 @@ describe("note-folder-created-v1 payload", () => {
   });
 
   it("rejects no owner and two owners", () => {
-    expect(noteFolderCreatedV1.schema.safeParse({ ...createdPayload, ownerUserId: null }).success).toBe(
-      false,
-    );
-    expect(noteFolderCreatedV1.schema.safeParse({ ...createdPayload, ownerFamilyId: FAMILY_ID }).success).toBe(
-      false,
-    );
+    expect(
+      noteFolderCreatedV1.schema.safeParse({ ...createdPayload, ownerUserId: null }).success,
+    ).toBe(false);
+    expect(
+      noteFolderCreatedV1.schema.safeParse({ ...createdPayload, ownerFamilyId: FAMILY_ID }).success,
+    ).toBe(false);
   });
 
   it("rejects a version below 1", () => {
@@ -86,9 +91,9 @@ describe("note-folder-updated-v1 payload", () => {
   });
 
   it("rejects no owner and two owners", () => {
-    expect(noteFolderUpdatedV1.schema.safeParse({ ...updatedPayload, ownerUserId: null }).success).toBe(
-      false,
-    );
+    expect(
+      noteFolderUpdatedV1.schema.safeParse({ ...updatedPayload, ownerUserId: null }).success,
+    ).toBe(false);
   });
 });
 
@@ -96,16 +101,17 @@ describe("note-folder-removed-v1 payload", () => {
   it("carries exactly the folder id, owner and version", () => {
     expect(noteFolderRemovedV1.schema.safeParse(removedPayload).success).toBe(true);
     expect(
-      noteFolderRemovedV1.schema.safeParse({ ...removedPayload, parentFolderId: PARENT_ID }).success,
+      noteFolderRemovedV1.schema.safeParse({ ...removedPayload, parentFolderId: PARENT_ID })
+        .success,
     ).toBe(false);
-    expect(noteFolderRemovedV1.schema.safeParse({ ...removedPayload, deletedAt: null }).success).toBe(
-      false,
-    );
+    expect(
+      noteFolderRemovedV1.schema.safeParse({ ...removedPayload, deletedAt: null }).success,
+    ).toBe(false);
   });
 
   it("rejects no owner and two owners", () => {
-    expect(noteFolderRemovedV1.schema.safeParse({ ...removedPayload, ownerFamilyId: null }).success).toBe(
-      false,
-    );
+    expect(
+      noteFolderRemovedV1.schema.safeParse({ ...removedPayload, ownerFamilyId: null }).success,
+    ).toBe(false);
   });
 });
