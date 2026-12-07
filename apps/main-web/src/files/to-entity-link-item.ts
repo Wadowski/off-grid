@@ -12,6 +12,9 @@ export const toEntityLinkItem = (
   if (end === undefined) {
     return [];
   }
+  if (end.type === "note") {
+    return [];
+  }
   if (end.type === "calendar-event") {
     return [
       {
