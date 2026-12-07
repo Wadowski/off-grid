@@ -9,5 +9,4 @@ export const toEntityLinkItems = (
   links: readonly FileLink[],
   openEvent: (eventId: string) => void,
   requestRemove?: (target: RemoveLinkTarget) => void,
-): EntityLinkItem[] =>
-  links.flatMap((link) => toEntityLinkItem(link, openEvent, requestRemove));
+): EntityLinkItem[] => links.flatMap((link) => toEntityLinkItem(link, openEvent, requestRemove));

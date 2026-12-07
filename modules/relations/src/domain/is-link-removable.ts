@@ -4,6 +4,4 @@
 import type { ActingContext, LinkOwner } from "../types.js";
 
 export const isLinkRemovable = (owner: LinkOwner, acting: ActingContext): boolean =>
-  owner.familyId === null
-    ? owner.userId === acting.userId
-    : owner.familyId === acting.familyId;
+  owner.familyId === null ? owner.userId === acting.userId : owner.familyId === acting.familyId;

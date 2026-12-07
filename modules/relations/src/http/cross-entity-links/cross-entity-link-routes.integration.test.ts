@@ -84,7 +84,8 @@ describe("cross-entity link routes", { timeout: 60_000 }, () => {
       `/links?entityType=calendar-event&entityId=${entityId}`,
       actor,
     );
-    return response.json<{ links: Array<{ id: string; title: string; canRemove: boolean }> }>().links;
+    return response.json<{ links: Array<{ id: string; title: string; canRemove: boolean }> }>()
+      .links;
   };
 
   it("creates a link between two family events and lists the other end's title", async () => {
