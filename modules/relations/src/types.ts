@@ -194,3 +194,21 @@ export interface StoredNoteShare {
   readonly sourceVersion: number;
   readonly isRemoved: boolean;
 }
+
+export interface NoteFolderUpsert {
+  readonly folderId: string;
+  readonly owner: LinkOwner;
+  readonly parentFolderId: string | null;
+  readonly deletedAt: Date | null;
+  readonly sourceVersion: number;
+}
+
+export interface NoteFolderRemoval {
+  readonly folderId: string;
+  readonly deletedAt: Date;
+  readonly sourceVersion: number;
+}
+
+export interface StoredNoteFolder {
+  readonly sourceVersion: number;
+}
