@@ -75,3 +75,27 @@ export interface NoteListCursor {
   readonly sortValue: string;
   readonly noteId: string;
 }
+
+export interface NoteRow {
+  readonly noteId: string;
+  readonly userId: string | null;
+  readonly familyId: string | null;
+  readonly folderId: string | null;
+  readonly title: string;
+  readonly content: string;
+  readonly color: string | null;
+  readonly pinned: boolean;
+  readonly archived: boolean;
+  readonly version: number;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+  readonly deletedAt: Date | null;
+}
+
+export interface NewNoteInput extends NoteOwner {
+  readonly noteId: string;
+  readonly folderId: string | null;
+  readonly title: string;
+  readonly content: string;
+  readonly color: string | null;
+}
