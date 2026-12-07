@@ -14,7 +14,6 @@ Feature: Notes isolation between families and people
   see. Everything else is answered as not found, so nobody learns that it
   exists.
 
-  @wip
   Scenario: Another family's note cannot be found
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -61,7 +60,6 @@ Feature: Notes isolation between families and people
     When Cara tries to move the note "Packing" into the folder "Trips" of the family "Home"
     Then Cara is told the note folder cannot be found
 
-  @wip
   Scenario: A personal note is not found by a family member
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"

@@ -11,7 +11,6 @@ Feature: Family notes
   A family note belongs to the family. Every member can read and edit it, and
   nobody outside the family can see that it exists.
 
-  @wip
   Scenario: A family member sees a family note
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -19,7 +18,6 @@ Feature: Family notes
     When Ben opens the notes of the family "Home"
     Then Ben sees the note "Weekly menu"
 
-  @wip
   Scenario: A family member edits a family note
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -27,7 +25,6 @@ Feature: Family notes
     When Ben edits the note "Weekly menu" to the content "Pasta and salad"
     Then the note "Weekly menu" has the content "Pasta and salad"
 
-  @wip
   Scenario: A new family note belongs to the active family
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -35,7 +32,6 @@ Feature: Family notes
     When Anna creates a family note "Weekly menu"
     Then Ben sees the note "Weekly menu" in the notes of the family "Home"
 
-  @wip
   Scenario: Two members saving the same version conflict
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -46,7 +42,6 @@ Feature: Family notes
     Then Ben is told the note was changed in the meantime
     And the note "Weekly menu" has the content "Pasta and salad"
 
-  @wip
   Scenario: Someone outside the family cannot find a family note
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -55,7 +50,6 @@ Feature: Family notes
     When Cara tries to open the note "Weekly menu"
     Then Cara is told the note cannot be found
 
-  @wip
   Scenario: Someone outside the family cannot edit a family note
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -65,7 +59,6 @@ Feature: Family notes
     Then Cara is told the note cannot be found
     And the note "Weekly menu" has the content "Pasta"
 
-  @wip
   Scenario: A former member cannot find the family notes
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"

@@ -24,6 +24,7 @@ import type { SystemUpdateWorld } from "./system-update/types.js";
 import type { CalendarEventsWorld } from "./factories/calendar-events.js";
 import type { CalendarViewsWorld } from "./factories/calendar-views.js";
 import type { EventDetailsWorld } from "./factories/calendar-event-details.js";
+import type { NotesWorld } from "./factories/types.js";
 
 export type ScenarioWorld = {
   api: APIRequestContext;
@@ -31,6 +32,7 @@ export type ScenarioWorld = {
   versionResponse?: APIResponse;
   families: Family[];
   calendarIds?: Record<string, string>;
+  notes?: NotesWorld;
   files?: FilesWorld;
   accessibilityViolations?: string[];
   userId?: string;

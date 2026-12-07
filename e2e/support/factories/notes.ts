@@ -1,0 +1,92 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import type { APIRequestContext } from "@playwright/test";
+import { bearer } from "../family-sessions.js";
+import type { JsonResponse, Session } from "./instance-admin.js";
+import type { NoteListEntry, NoteQuery } from "./types.js";
+
+const FAMILY_HEADER = "x-offgrid-family-id";
+
+const headersFor = (session: Session, familyId?: string | null): Record<string, string> =>
+  familyId ? { ...bearer(session), [FAMILY_HEADER]: familyId } : bearer(session);
+
+const toJsonResponse = async (
+  response: Awaited<ReturnType<APIRequestContext["get"]>>,
+): Promise<JsonResponse> => ({
+  status: response.status(),
+  body: await response.json().catch(() => undefined),
+});
+
+export const createNoteAs = async (
+  api: APIRequestContext,
+  session: Session,
+  data: Record<string, unknown>,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.post("/api/notes", {
+      headers: headersFor(session, familyId),
+      data,
+      failOnStatusCode: false,
+    }),
+  );
+
+export const getNoteAs = async (
+  api: APIRequestContext,
+  session: Session,
+  noteId: string,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.get(`/api/notes/${noteId}`, {
+      headers: headersFor(session, familyId),
+      failOnStatusCode: false,
+    }),
+  );
+
+export const patchNoteAs = async (
+  api: APIRequestContext,
+  session: Session,
+  noteId: string,
+  data: Record<string, unknown>,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.patch(`/api/notes/${noteId}`, {
+      headers: headersFor(session, familyId),
+      data,
+      failOnStatusCode: false,
+    }),
+  );
+
+export const listNotesAs = async (
+  api: APIRequestContext,
+  session: Session,
+  query: NoteQuery,
+  familyId?: string | null,
+): Promise<NoteListEntry[]> => {
+  const response = await api.get("/api/notes", {
+    headers: headersFor(session, familyId),
+    params: query,
+    failOnStatusCode: false,
+  });
+  const body = (await response.json()) as { items: NoteListEntry[] };
+  return body.items;
+};
+
+export const setNoteFlagAs = async (
+  api: APIRequestContext,
+  session: Session,
+  noteId: string,
+  flagPath: "pin" | "archive",
+  on: boolean,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.fetch(`/api/notes/${noteId}/${flagPath}`, {
+      method: on ? "PUT" : "DELETE",
+      headers: headersFor(session, familyId),
+      failOnStatusCode: false,
+    }),
+  );
