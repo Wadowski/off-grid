@@ -15,7 +15,6 @@ export const updateNoteFlag = async (
     data: {
       [flag]: value,
       version: { increment: 1 },
-      updatedAt: new Date(),
     },
   });
   return result.count > 0;
