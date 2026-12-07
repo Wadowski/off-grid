@@ -134,3 +134,5 @@ export interface NotesRouteContext {
   readonly currentUserId: (request: FastifyRequest) => string | null;
   readonly currentFamilyId: (request: FastifyRequest) => string | null;
 }
+
+export type NoteFlag = "pinned" | "archived";
