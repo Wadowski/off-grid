@@ -16,6 +16,9 @@ You are the **orchestrator**. You own the gates, the Linear status writes, the r
 - The session title is `<ID>: <short issue title>` (under 60 characters), set by you with `mcp__ccd_session_mgmt__set_session_title` (load it with ToolSearch) right after the plan report arrives. If the tool is unavailable, say so.
 - Board order is sacred: never sort or re-pick Todo by number or priority.
 - No attribution or co-author lines. Commits use `git commit -s`. Never weaken checks, skip hooks, or use `--force`.
+- Heavy local runs (`pnpm verify`, `pnpm ui:screens`, `pnpm e2e*`) take the machine lock inside their scripts via `scripts/heavy-lock.mjs`. Never call the underlying tools around the lock.
+- **Heavy local work is serial.** Anything that starts Docker, Playwright or a full build (`pnpm verify`, `pnpm e2e*`, `pnpm ui:screens`, `docker compose`) runs under the machine lock, which `pnpm verify`, `pnpm ui:screens` and the `pnpm e2e*` scripts take themselves (`scripts/heavy-lock.mjs`), so two sessions never hold a stack or a build at once. Use a 600000 ms tool timeout; if a run waits for the lock, say so. Everything else (e2e, the affected set, Docker stacks) belongs to CI.
+- **Sessions stay light.** At most one implement or CI-fix subagent per session at a time. Never run `pnpm e2e`, `pnpm e2e:affected` or `docker compose up` locally from this skill.
 - If a step fails, say so and ask how to proceed. Report faithfully: failing and skipped checks are stated.
 - Linear comments you write are short and structured (Linear response style in memory).
 - Rules live in `.claude/rules/`, UI screenshots in [phases/screenshots.md](phases/screenshots.md). Do not restate them here or in briefs.
