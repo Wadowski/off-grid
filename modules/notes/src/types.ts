@@ -3,6 +3,13 @@
 
 import type { ModuleDatabase } from "@offgrid/db";
 import type { EventBus } from "@offgrid/event-bus";
+import type {
+  createNoteRequestSchema,
+  noteAccessSchema,
+  noteListQuerySchema,
+  updateNoteRequestSchema,
+} from "@offgrid/contracts";
+import type { z } from "zod";
 
 export interface NotesSubscriberContext {
   readonly eventBus: EventBus;
@@ -13,4 +20,58 @@ export interface UserDirectoryChange {
   readonly userId: string;
   readonly displayName: string;
   readonly sourceVersion: number;
+}
+
+export interface NotesActor {
+  readonly userId: string;
+  readonly familyId: string | null;
+}
+
+export type NoteAccess = z.infer<typeof noteAccessSchema>;
+
+export interface NoteOwner {
+  readonly ownerUserId: string | null;
+  readonly ownerFamilyId: string | null;
+}
+
+export interface NoteRecord extends NoteOwner {
+  readonly id: string;
+  readonly folderId: string | null;
+  readonly title: string;
+  readonly content: string;
+  readonly color: string | null;
+  readonly pinned: boolean;
+  readonly archived: boolean;
+  readonly deletedAt: Date | null;
+  readonly version: number;
+  readonly tags: readonly string[];
+  readonly access: NoteAccess;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+export interface NoteListItemRecord extends Omit<NoteRecord, "content"> {
+  readonly excerpt: string;
+  readonly shared: boolean;
+}
+
+export type NotesOutcome<Value> =
+  { readonly outcome: "found"; readonly value: Value } | { readonly outcome: "not-found" };
+
+export type CreateNoteInput = z.infer<typeof createNoteRequestSchema>;
+
+export type UpdateNoteInput = z.infer<typeof updateNoteRequestSchema>;
+
+export type NoteListQuery = z.infer<typeof noteListQuerySchema>;
+
+export type NoteListFilter = Omit<NoteListQuery, "cursor" | "limit">;
+
+export type NoteSortKey = NoteListQuery["sort"];
+
+export type NoteSortDirection = NoteListQuery["direction"];
+
+export interface NoteListCursor {
+  readonly pinned: boolean;
+  readonly sortValue: string;
+  readonly noteId: string;
 }
