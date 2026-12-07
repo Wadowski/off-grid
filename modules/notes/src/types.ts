@@ -3,6 +3,7 @@
 
 import type { ModuleDatabase } from "@offgrid/db";
 import type { EventBus } from "@offgrid/event-bus";
+import type { FastifyRequest } from "fastify";
 import type {
   createNoteRequestSchema,
   noteAccessSchema,
@@ -126,4 +127,10 @@ export interface NoteShareRow {
   readonly noteId: string;
   readonly sharedWithUserId: string;
   readonly accessType: string;
+}
+
+export interface NotesRouteContext {
+  readonly db: ModuleDatabase;
+  readonly currentUserId: (request: FastifyRequest) => string | null;
+  readonly currentFamilyId: (request: FastifyRequest) => string | null;
 }
