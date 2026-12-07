@@ -1,0 +1,167 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { describe, expect, it, vi } from "vitest";
+import { ApiError, createApiClient, createNotesClient } from "./index.js";
+
+const BASE_URL = "http://localhost:3000/api";
+const NOTE_ID = "3b8a6f2e-1c4d-4e7a-9b5f-0a1b2c3d4e5f";
+const FAMILY_ID = "7c2e9d1b-4a6f-4b8e-9c3d-2f1a0b9e8d7c";
+const USER_ID = "2e3f4a5b-6c7d-4e8f-9a0b-1c2d3e4f5a6b";
+const TIMESTAMP = "2026-01-02T03:04:05.000Z";
+
+const NOTE = {
+  id: NOTE_ID,
+  ownerUserId: USER_ID,
+  ownerFamilyId: null,
+  folderId: null,
+  title: "Gift ideas",
+  content: "Wooden spoon",
+  color: null,
+  pinned: false,
+  archived: false,
+  deletedAt: null,
+  version: 1,
+  tags: [],
+  openTodoCount: 0,
+  totalTodoCount: 0,
+  access: "manage",
+  createdAt: TIMESTAMP,
+  updatedAt: TIMESTAMP,
+};
+
+const jsonResponse = (body: unknown, status = 200): Response =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+
+const notesWith = (body: unknown, status = 200) => {
+  const transport = vi
+    .fn<typeof fetch>()
+    .mockImplementation(async () => jsonResponse(body, status));
+  const client = createApiClient({ baseUrl: BASE_URL, fetch: transport });
+  return { notes: createNotesClient(client), transport };
+};
+
+const requestOf = (transport: ReturnType<typeof vi.fn<typeof fetch>>, index = 0) => {
+  const call = transport.mock.calls[index];
+  if (call === undefined) {
+    throw new Error("no request was made");
+  }
+  const [url, init] = call;
+  return { url: String(url), init: init ?? {} };
+};
+
+describe("createNotesClient", () => {
+  it("creates a note with a POST to the notes path and the family header", async () => {
+    const { notes, transport } = notesWith(NOTE, 201);
+
+    const created = await notes.createNote({ scope: "family", title: "Gift ideas" }, FAMILY_ID);
+
+    expect(created).toMatchObject({ id: NOTE_ID, version: 1 });
+    const { url, init } = requestOf(transport);
+    expect(url).toBe(`${BASE_URL}/notes`);
+    expect(init.method).toBe("POST");
+    expect(new Headers(init.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
+  });
+
+  it("reads a note by its id without a family header when none is given", async () => {
+    const { notes, transport } = notesWith(NOTE);
+
+    await notes.getNote(NOTE_ID);
+
+    const { url, init } = requestOf(transport);
+    expect(url).toBe(`${BASE_URL}/notes/${NOTE_ID}`);
+    expect(init.method).toBe("GET");
+    expect(new Headers(init.headers).has("x-offgrid-family-id")).toBe(false);
+  });
+
+  it("saves a note with the expected version in a PATCH", async () => {
+    const { notes, transport } = notesWith({ ...NOTE, version: 2, content: "Lamp" });
+
+    const saved = await notes.updateNote(NOTE_ID, { expectedVersion: 1, content: "Lamp" });
+
+    expect(saved).toMatchObject({ version: 2, content: "Lamp" });
+    const { url, init } = requestOf(transport);
+    expect(url).toBe(`${BASE_URL}/notes/${NOTE_ID}`);
+    expect(init.method).toBe("PATCH");
+    expect(JSON.parse(String(init.body))).toEqual({ expectedVersion: 1, content: "Lamp" });
+  });
+
+  it("maps a 409 version conflict to an ApiError whose body carries the current version", async () => {
+    const conflict = {
+      code: "VERSION_CONFLICT",
+      message: "The note was changed in the meantime.",
+      currentVersion: 3,
+    };
+    const { notes } = notesWith(conflict, 409);
+
+    const error = await notes
+      .updateNote(NOTE_ID, { expectedVersion: 1, title: "Lamp" })
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 409, code: "VERSION_CONFLICT" });
+    expect((error as ApiError).body).toEqual(conflict);
+  });
+
+  it("sends the list options as query parameters, repeating the tag", async () => {
+    const { notes, transport } = notesWith({ items: [], nextCursor: null, total: 0 });
+
+    await notes.listNotes(
+      {
+        scope: "family",
+        tag: ["food", "weekend"],
+        pinned: true,
+        sort: "created",
+        direction: "asc",
+        limit: 20,
+      },
+      FAMILY_ID,
+    );
+
+    const { url, init } = requestOf(transport);
+    const parsed = new URL(url);
+    expect(parsed.pathname).toBe("/api/notes");
+    expect(parsed.searchParams.get("scope")).toBe("family");
+    expect(parsed.searchParams.getAll("tag")).toEqual(["food", "weekend"]);
+    expect(parsed.searchParams.get("pinned")).toBe("true");
+    expect(parsed.searchParams.get("sort")).toBe("created");
+    expect(parsed.searchParams.get("direction")).toBe("asc");
+    expect(parsed.searchParams.get("limit")).toBe("20");
+    expect(new Headers(init.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
+  });
+
+  it("pins and unpins with PUT and DELETE on the pin path", async () => {
+    const { notes, transport } = notesWith({ ...NOTE, pinned: true, version: 2 });
+
+    await notes.pinNote(NOTE_ID);
+    await notes.unpinNote(NOTE_ID);
+
+    expect(requestOf(transport, 0)).toMatchObject({
+      url: `${BASE_URL}/notes/${NOTE_ID}/pin`,
+      init: { method: "PUT" },
+    });
+    expect(requestOf(transport, 1)).toMatchObject({
+      url: `${BASE_URL}/notes/${NOTE_ID}/pin`,
+      init: { method: "DELETE" },
+    });
+  });
+
+  it("archives and unarchives with PUT and DELETE on the archive path", async () => {
+    const { notes, transport } = notesWith({ ...NOTE, archived: true, version: 2 });
+
+    await notes.archiveNote(NOTE_ID);
+    await notes.unarchiveNote(NOTE_ID);
+
+    expect(requestOf(transport, 0)).toMatchObject({
+      url: `${BASE_URL}/notes/${NOTE_ID}/archive`,
+      init: { method: "PUT" },
+    });
+    expect(requestOf(transport, 1)).toMatchObject({
+      url: `${BASE_URL}/notes/${NOTE_ID}/archive`,
+      init: { method: "DELETE" },
+    });
+  });
+});
