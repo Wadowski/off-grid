@@ -4,3 +4,8 @@
 export const VERSION_CONFLICT_MESSAGE = "The note was changed in the meantime.";
 
 export const NO_TODO_COUNT = 0;
+
+export const NOTE_SORT_COLUMN = {
+  updated: "updatedAt",
+  created: "createdAt",
+} as const;

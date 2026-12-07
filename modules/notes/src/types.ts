@@ -70,12 +70,6 @@ export type NoteSortKey = NoteListQuery["sort"];
 
 export type NoteSortDirection = NoteListQuery["direction"];
 
-export interface NoteListCursor {
-  readonly pinned: boolean;
-  readonly sortValue: string;
-  readonly noteId: string;
-}
-
 export interface NoteRow {
   readonly noteId: string;
   readonly userId: string | null;
@@ -103,3 +97,33 @@ export interface NewNoteInput extends NoteOwner {
 export type NoteChanges = Omit<UpdateNoteInput, "expectedVersion">;
 
 export type NoteWriteOutcome<Value> = NotesOutcome<Value> | { readonly outcome: "forbidden" };
+
+export interface NoteListCursor {
+  readonly pinned: boolean;
+  readonly sortValue: string;
+  readonly noteId: string;
+  readonly sort: NoteSortKey;
+  readonly direction: NoteSortDirection;
+}
+
+export interface NoteListPage {
+  readonly items: readonly NoteListItemRecord[];
+  readonly nextCursor: string | null;
+  readonly total: number;
+}
+
+export type NoteListOutcome =
+  | { readonly outcome: "found"; readonly value: NoteListPage }
+  | { readonly outcome: "no-family" }
+  | { readonly outcome: "invalid-cursor" };
+
+export interface NoteTagRow {
+  readonly noteId: string;
+  readonly tag: string;
+}
+
+export interface NoteShareRow {
+  readonly noteId: string;
+  readonly sharedWithUserId: string;
+  readonly accessType: string;
+}
