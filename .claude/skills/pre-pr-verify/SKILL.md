@@ -11,11 +11,11 @@ The Definition of Done is in [CLAUDE.md](../../../CLAUDE.md). Run this from the 
 
 1. **Clean tree.** `git status --short` prints nothing and `git log --oneline origin/main..HEAD` lists only this branch's commits. Commit first if not: the next step fingerprints the tree.
 
-2. **`pnpm verify`.** One command runs lint, typecheck, format, tests, boundaries, agent config, telemetry, licence headers, DCO, `@wip` tags, `check:rules`, and `lint:features`, `check:contracts` and `build` when they apply. It runs in parallel and prints only failures. If the implement step already passed on this exact tree the result is cached and costs nothing.
+2. **`pnpm verify`.** Takes the machine lock itself (wait up to 900 s; 600000 ms tool timeout). One command runs lint, typecheck, format, tests, boundaries, agent config, telemetry, licence headers, DCO, `@wip` tags, `check:rules`, and `lint:features`, `check:contracts` and `build` when they apply. It prints only failures. If the implement step already passed on this exact tree the result is cached and costs nothing.
    Verify: it prints `verify: pass`. A failure names the check; fix and re-run. Only failed checks run again.
 
-3. **Changed scenarios.** `pnpm e2e:changed` runs the feature files this branch changed. The affected set across modules is CI's job (`e2e-smoke`); do not run `pnpm e2e` or `pnpm e2e:affected` here.
-   Verify: it exits 0, or says no feature file changed.
+3. **Changed scenarios: CI, not local.** Do not run `pnpm e2e:changed`, `pnpm e2e` or `pnpm e2e:affected` here. CI's `e2e-smoke` and `e2e-full` jobs run them on the PR. Report this gate as `skipped: CI runs it`.
+   Verify: the PR's e2e checks appear in `ccd_pr get_status` after push.
 
 4. **No `@wip` on finished work.** `pnpm check:wip-tags` (part of verify) fails on a changed feature with `@wip` that the PR body does not list. List each open `@wip` scenario in the PR body with the reason.
 

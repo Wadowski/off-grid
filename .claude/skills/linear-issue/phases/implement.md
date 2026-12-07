@@ -24,9 +24,10 @@ UI must match the plan's UI design 1 to 1 for the scope the plan names; leave th
 
 ## Before you report
 
-1. `pnpm verify`. It runs every gate CI runs, in parallel, caches by tree, and prints only failures. Fix and re-run until it passes; a passing result is cached, so the verify step that follows is free if you change nothing.
-2. `pnpm e2e:changed`: the scenarios of the feature files this branch changed. Do not run the full suite or `e2e:affected`; CI runs the affected set.
-3. Commit everything. `pnpm verify` fingerprints the working tree, so commit before the final run if you changed anything.
+1. Run the fast gates only, without Docker: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:rules`. Fix and re-run until each passes.
+2. `pnpm verify` is the full gate set including `build`, so run it once at the end: `pnpm verify`. It takes the machine lock itself (wait up to 900 s). Use a 600000 ms timeout. Do not run it for intermediate fixes.
+3. Do not run `pnpm e2e:changed`, `pnpm e2e*` or `pnpm ui:screens` here. CI runs the e2e set on the PR. For UI changes, run `pnpm ui:screens` (it takes the lock itself) only if the design comparison needs it; otherwise report the design comparison as based on the plan and leave the capture to CI.
+4. Commit everything. `pnpm verify` fingerprints the working tree, so commit before the final run if you changed anything.
 
 ## Report
 
@@ -46,7 +47,7 @@ acceptance-criteria:
 - <criterion>: met | not met | not verified, with evidence
 checks:
 - pnpm verify: pass | fail (failing checks)
-- pnpm e2e:changed: pass | fail | nothing to run
+- pnpm e2e:changed: not run locally (CI runs it)
 not-verified:
 - ...
 assumptions:
