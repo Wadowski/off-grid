@@ -42,6 +42,9 @@ const TRIP: FileListItem = fileListItemSchema.parse({
   currentVersionId: VERSION_ID,
 });
 
+const listed = (items: readonly FileListItem[]) =>
+  items.map((item) => ({ ...item, exiting: false }));
+
 const LocationProbe = () => {
   const location = useLocation();
   return <p data-testid="probe">{location.pathname}</p>;
@@ -57,10 +60,13 @@ const renderList = (overrides: Partial<Parameters<typeof FolderList>[0]> = {}) =
           element={
             <FolderList
               driveId={DRIVE_ID}
-              items={[PHOTOS, TRIP]}
+              items={listed([PHOTOS, TRIP])}
               hasMore={false}
               isLoadingMore={false}
+              onRename={vi.fn()}
               onDelete={vi.fn()}
+              onMove={vi.fn()}
+              onItemExited={vi.fn()}
               onLoadMore={onLoadMore}
               {...overrides}
             />

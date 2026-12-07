@@ -233,7 +233,10 @@ When("I delete the event after confirming", async ({ page }) => {
   await confirm.getByRole("button", { name: "Delete event", exact: true }).click();
   await expect.poll(() => pathOf(page)).toBe(AGENDA_PATH);
   await expect(page.getByRole("group", { name: "Calendar view", exact: true })).toBeVisible();
-  await expect(page.getByText("Loading events", { exact: true })).toHaveCount(0);
+  await expect(page.getByTestId("calendar-agenda-skeleton")).toHaveCount(0);
+  await expect(page.getByTestId("calendar-day-skeleton")).toHaveCount(0);
+  await expect(page.getByTestId("calendar-week-skeleton")).toHaveCount(0);
+  await expect(page.getByTestId("calendar-month-skeleton")).toHaveCount(0);
 });
 
 When("I cancel the delete confirmation", async ({ page }) => {
@@ -245,12 +248,9 @@ When("I cancel the delete confirmation", async ({ page }) => {
 });
 
 When("I close the event details", async ({ page }) => {
-  const back = page.getByRole("button", { name: "Back", exact: true });
-  if (await back.isVisible()) {
-    await back.click();
-  } else {
-    await detailsOf(page).getByRole("button", { name: "Close", exact: true }).click();
-  }
+  const backFromPage = page.getByRole("button", { name: "Back", exact: true });
+  const closeDialog = detailsOf(page).getByRole("button", { name: "Close", exact: true });
+  await backFromPage.or(closeDialog).first().click();
   await expect.poll(() => pathOf(page).startsWith(EVENT_PREFIX)).toBe(false);
 });
 

@@ -32,4 +32,10 @@ describe("Radio", () => {
 
     expect(screen.getByRole("radio")).toHaveClass("og-focusable");
   });
+
+  it("draws the dot with the custom radio class", () => {
+    render(<Radio label="Email" name="method" value="email" />);
+
+    expect(screen.getByRole("radio")).toHaveClass("og-radio");
+  });
 });

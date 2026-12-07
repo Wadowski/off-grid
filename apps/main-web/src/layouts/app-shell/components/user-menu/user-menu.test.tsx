@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { CurrentUser } from "../../../../types.js";
 import { UserMenu } from "./user-menu.js";
 
 const member: CurrentUser = { name: "Anna Kowalska", email: "anna@example.com", role: "member" };
 const admin: CurrentUser = { name: "Piotr Nowak", email: "piotr@example.com", role: "admin" };
 
-const renderMenu = (user: CurrentUser, onSignOut = vi.fn()) =>
+const renderMenu = (user: CurrentUser) =>
   render(
     <MemoryRouter>
-      <UserMenu user={user} onSignOut={onSignOut} />
+      <UserMenu user={user} />
     </MemoryRouter>,
   );
 
@@ -22,51 +22,40 @@ describe("UserMenu", () => {
     cleanup();
   });
 
-  it("shows the initials and opens a menu with the name, email and role", () => {
+  it("is a single link to the settings page", () => {
     renderMenu(member);
 
-    const trigger = screen.getByRole("button", { name: /Account menu/ });
-    expect(trigger.querySelector(".og-user-menu-avatar")).toHaveAttribute("data-initials", "AK");
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
-
-    fireEvent.click(trigger);
-
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-    const menu = screen.getByRole("menu", { name: "Account" });
-    expect(menu).toHaveTextContent("Anna Kowalska");
-    expect(menu).toHaveTextContent("anna@example.com");
-    expect(menu).toHaveTextContent("Member");
+    const link = screen.getByRole("link", { name: /Account and security/ });
+    expect(link).toHaveAttribute("href", "/settings");
+    expect(screen.getAllByRole("link")).toHaveLength(1);
   });
 
-  it("offers admin settings only to admins", () => {
-    const { unmount } = renderMenu(admin);
-    fireEvent.click(screen.getByRole("button", { name: /Account menu/ }));
-    expect(screen.getByRole("menuitem", { name: "Admin settings" })).toBeInTheDocument();
-    unmount();
-
+  it("shows the initials, name and role without a chevron", () => {
     renderMenu(member);
-    fireEvent.click(screen.getByRole("button", { name: /Account menu/ }));
-    expect(screen.queryByRole("menuitem", { name: "Admin settings" })).not.toBeInTheDocument();
+
+    const link = screen.getByRole("link", { name: /Account and security/ });
+    expect(link.querySelector(".og-user-menu-avatar")).toHaveAttribute("data-initials", "AK");
+    expect(link).toHaveTextContent("Anna Kowalska");
+    expect(link).toHaveTextContent("Member");
+    expect(link.querySelector(".og-user-menu-expand")).toBeNull();
+    expect(link).not.toHaveTextContent("expand_more");
   });
 
-  it("closes on Escape and returns focus to the trigger", () => {
+  it("opens no menu and offers no sign out item", () => {
     renderMenu(member);
-    const trigger = screen.getByRole("button", { name: /Account menu/ });
-    fireEvent.click(trigger);
-
-    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
 
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-    expect(trigger).toHaveFocus();
+    expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sign out")).not.toBeInTheDocument();
   });
 
-  it("signs out through the sign out item", () => {
-    const onSignOut = vi.fn();
-    renderMenu(member, onSignOut);
-    fireEvent.click(screen.getByRole("button", { name: /Account menu/ }));
+  it("shows the admin role and links to settings without an admin settings entry", () => {
+    renderMenu(admin);
 
-    fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
-
-    expect(onSignOut).toHaveBeenCalledTimes(1);
+    const link = screen.getByRole("link", { name: /Account and security/ });
+    expect(link).toHaveAttribute("href", "/settings");
+    expect(link).toHaveTextContent("Admin");
+    expect(screen.queryByText("Admin settings")).not.toBeInTheDocument();
   });
 });

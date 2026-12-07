@@ -32,7 +32,7 @@ type DynamicTextContent = {
   readonly values?: never;
 };
 
-export type TextProps = Omit<HTMLAttributes<HTMLElement>, "children" | "style" | "className"> & {
+export type TextProps = Omit<HTMLAttributes<HTMLElement>, "children" | "style"> & {
   readonly variant: TextVariant;
   readonly style?: CSSProperties;
   readonly element?: "span" | "p";

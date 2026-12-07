@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EventGuestsState } from "../types.js";
 import { GuestsSection } from "./guests-section.js";
@@ -57,5 +57,50 @@ describe("GuestsSection", () => {
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent("Guests could not be loaded");
+  });
+
+  it("shows a guests skeleton and no list while the guests load", async () => {
+    render(
+      <GuestsSection
+        state={stateWith({ status: "loading", guests: [] })}
+        nameOf={() => "Ben"}
+        readOnly={false}
+      />,
+    );
+
+    expect(await screen.findByTestId("guests-skeleton")).toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+
+  it("hides the guest count while the guests load", () => {
+    render(
+      <GuestsSection
+        state={stateWith({ status: "loading", guests: [] })}
+        nameOf={() => "Ben"}
+        readOnly={false}
+      />,
+    );
+
+    expect(within(screen.getByTestId("event-guests-section")).queryByText("0")).toBeNull();
+  });
+
+  it("does not show the guests skeleton for guests that arrive inside the delay", () => {
+    vi.useFakeTimers();
+    try {
+      const section = (state: EventGuestsState) => (
+        <GuestsSection state={state} nameOf={() => "Ben"} readOnly={false} />
+      );
+      const { rerender } = render(section(stateWith({ status: "loading", guests: [] })));
+
+      rerender(section(stateWith({})));
+      expect(screen.queryByTestId("guests-skeleton")).not.toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(150);
+      });
+      expect(screen.getByTestId(`event-guest-${BEN}`)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

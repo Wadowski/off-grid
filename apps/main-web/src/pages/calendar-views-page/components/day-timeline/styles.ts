@@ -19,13 +19,6 @@ export const timelineScrollStyle: CSSProperties = {
   background: cssVar("color-surface-low"),
 };
 
-export const timelineFillSectionStyle: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  flex: 1,
-  minHeight: 0,
-};
-
 export const timelineFillScrollStyle: CSSProperties = {
   flex: 1,
   height: "auto",

@@ -5,7 +5,7 @@ import { clampPercent } from "./clamp-percent.js";
 import { progressFillStyle, progressTrackStyle } from "./styles.js";
 import type { ProgressBarProps } from "./types.js";
 
-export const ProgressBar = ({ label, percent, testId }: ProgressBarProps) => {
+export const ProgressBar = ({ label, percent, tone = "accent", testId }: ProgressBarProps) => {
   const value = clampPercent(percent);
   return (
     <div
@@ -17,7 +17,7 @@ export const ProgressBar = ({ label, percent, testId }: ProgressBarProps) => {
       style={progressTrackStyle}
       data-testid={testId}
     >
-      <div className="og-progress-fill" style={progressFillStyle(value)} />
+      <div className="og-progress-fill" data-tone={tone} style={progressFillStyle(value, tone)} />
     </div>
   );
 };

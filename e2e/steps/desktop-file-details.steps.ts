@@ -11,6 +11,16 @@ import { rowActivatorNamed } from "../support/files-table.js";
 
 const { Given, When, Then } = createBdd(test);
 
+const DESKTOP_WIDTH = 1280;
+const DESKTOP_HEIGHT = 800;
+const DETAILS_TESTID = "file-details-panel";
+const DETAILS_NAME_TESTID = "file-details-panel-name";
+const DETAILS_CLOSE_TESTID = "file-details-panel-close";
+const LINKS_EMPTY_TESTID = "file-links-empty";
+const LINKS_LIST_TESTID = "entity-link-list";
+const LINKS_COUNT_TESTID = "file-details-links-count";
+const EVENT_DETAILS_PATH_PREFIX = "/calendar/event/";
+
 const uploadFamilyFile = async (
   world: ScenarioWorld,
   familyName: string,
@@ -58,12 +68,6 @@ When(
     await expect(page.getByTestId("files-folder-contents")).toBeVisible();
   },
 );
-
-const DESKTOP_WIDTH = 1280;
-const DESKTOP_HEIGHT = 800;
-const DETAILS_TESTID = "file-details-panel";
-const DETAILS_NAME_TESTID = "file-details-panel-name";
-const DETAILS_CLOSE_TESTID = "file-details-panel-close";
 
 When("Anna closes the file details panel", async ({ page }) => {
   await page.getByTestId(DETAILS_CLOSE_TESTID).click();
@@ -131,10 +135,80 @@ Then("the table fits its width without a horizontal scroll", async ({ page }) =>
   expect(table?.width ?? 0).toBeLessThanOrEqual((list?.width ?? 0) + 1);
 });
 
-Then("the file details panel shows no version or link sections", async ({ page }) => {
+Then("the file details panel shows the versions and no link sections", async ({ page }) => {
   const panel = page.getByTestId(DETAILS_TESTID);
+  await expect(panel.getByTestId("file-versions-list")).toBeVisible();
   await expect(panel.getByRole("link")).toHaveCount(0);
-  await expect(panel.getByText(/version/i)).toHaveCount(0);
+});
+
+When("Anna opens the Links tab", async ({ page }) => {
+  await page.getByTestId("segmented-option-links").click();
+});
+
+Then(
+  /^the file details panel shows the tabs "([^"]*)", "([^"]*)" and "([^"]*)" in that order$/,
+  async ({ page }, first: string, second: string, third: string) => {
+    const tabs = page
+      .getByTestId(DETAILS_TESTID)
+      .getByRole("group", { name: "File sections" })
+      .getByRole("button");
+    await expect(tabs).toHaveCount(3);
+    await expect(tabs.nth(0)).toContainText(first);
+    await expect(tabs.nth(1)).toContainText(second);
+    await expect(tabs.nth(2)).toContainText(third);
+  },
+);
+
+Then(/^the Links tab shows the empty message "([^"]*)"$/, async ({ page }, message: string) => {
+  await expect(
+    page.getByTestId(LINKS_EMPTY_TESTID).getByText(message, { exact: true }),
+  ).toBeVisible();
+});
+
+Then(/^the Links tab lists the event "([^"]*)"$/, async ({ page }, title: string) => {
+  await expect(
+    page.getByTestId(LINKS_LIST_TESTID).getByRole("listitem").filter({ hasText: title }),
+  ).toHaveCount(1);
+});
+
+Then(/^the Links tab shows the count (\d+)$/, async ({ page }, count: string) => {
+  await expect(page.getByTestId(LINKS_COUNT_TESTID)).toHaveText(String(count));
+});
+
+When(/^Anna opens the linked event "([^"]*)"$/, async ({ page }, title: string) => {
+  await page
+    .getByTestId(LINKS_LIST_TESTID)
+    .getByRole("listitem")
+    .filter({ hasText: title })
+    .getByRole("button")
+    .click();
+});
+
+Then(/^the event details of "([^"]*)" are shown$/, async ({ page }, title: string) => {
+  await expect
+    .poll(() => new URL(page.url()).pathname.startsWith(EVENT_DETAILS_PATH_PREFIX))
+    .toBe(true);
+  await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
+});
+
+When("Anna closes the event details", async ({ page }) => {
+  const back = page.getByRole("button", { name: "Back", exact: true });
+  if (await back.isVisible()) {
+    await back.click();
+  } else {
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+  }
+  await expect
+    .poll(() => new URL(page.url()).pathname.startsWith(EVENT_DETAILS_PATH_PREFIX))
+    .toBe(false);
+});
+
+Then("the Links tab shows no count", async ({ page }) => {
+  await expect(page.getByTestId("file-details-links-count")).toHaveCount(0);
+});
+
+Then("the Links tab is selected", async ({ page }) => {
+  await expect(page.getByTestId("segmented-option-links")).toHaveAttribute("aria-pressed", "true");
 });
 
 Then(/^the table row "([^"]*)" has the keyboard focus$/, async ({ page }, name: string) => {

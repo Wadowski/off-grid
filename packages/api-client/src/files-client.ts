@@ -12,26 +12,35 @@ import {
   fileDetailsSchema,
   fileListSchema,
   fileSchema,
+  fileSearchResultSchema,
   fileVersionListSchema,
   filesRoutes,
+  contentTicketSchema,
   moveFileResultSchema,
+  uploadLimitSchema,
   uploadSchema,
 } from "@offgrid/contracts";
 import { fillRoute } from "./fill-route.js";
 import { uploadFileRequest } from "./upload-file-request.js";
+import { withFileSearchQuery } from "./with-file-search-query.js";
 import { withListQuery } from "./with-list-query.js";
 import type {
   ApiClient,
   ByteBody,
   FileContentOptions,
   FileListOptions,
+  FileSearchOptions,
   TrashListOptions,
   UploadFileInput,
+  UploadFileVersionInput,
 } from "./types.js";
 
 export const createFilesClient = (client: ApiClient) => ({
   uploadFile: (driveId: string, input: UploadFileInput) =>
     uploadFileRequest(client, driveId, input),
+
+  getUploadLimit: async () =>
+    uploadLimitSchema.parse(await client.request("GET", filesRoutes.uploadLimit)),
 
   listDrives: async () =>
     driveListSchema.parse(await client.request("GET", filesRoutes.drives)).drives,
@@ -42,6 +51,11 @@ export const createFilesClient = (client: ApiClient) => ({
         "GET",
         withListQuery(fillRoute(filesRoutes.driveChildren, { id: driveId }), options),
       ),
+    ),
+
+  searchFiles: async (options: FileSearchOptions) =>
+    fileSearchResultSchema.parse(
+      await client.request("GET", withFileSearchQuery(filesRoutes.fileSearch, options)),
     ),
 
   listDriveTrash: async (driveId: string, options: TrashListOptions = {}) =>
@@ -103,14 +117,13 @@ export const createFilesClient = (client: ApiClient) => ({
       await client.request("GET", fillRoute(filesRoutes.fileVersions, { id: fileId })),
     ).versions,
 
-  uploadFileVersion: async (fileId: string, bytes: ByteBody, mimeType?: string) =>
+  uploadFileVersion: async (fileId: string, input: UploadFileVersionInput) =>
     fileSchema.parse(
-      await client.requestBytes(
-        "POST",
+      await client.uploadBytes(
         fillRoute(filesRoutes.fileVersions, { id: fileId }),
-        bytes,
-        undefined,
-        mimeType ?? null,
+        input.file,
+        input.file.type === "" ? {} : { "content-type": input.file.type },
+        { onProgress: input.onProgress, signal: input.signal },
       ),
     ),
 
@@ -126,19 +139,16 @@ export const createFilesClient = (client: ApiClient) => ({
       ),
     ),
 
-  downloadUrl: (fileId: string, versionId?: string): string =>
-    versionId === undefined
-      ? fillRoute(filesRoutes.fileContent, { id: fileId })
-      : fillRoute(filesRoutes.fileVersionContent, { id: fileId, versionId }),
-
-  getFileContent: (fileId: string, { disposition, versionId }: FileContentOptions): Promise<Blob> =>
-    client.requestBlob(
-      `${
-        versionId === undefined
-          ? fillRoute(filesRoutes.fileContent, { id: fileId })
-          : fillRoute(filesRoutes.fileVersionContent, { id: fileId, versionId })
-      }?${new URLSearchParams({ disposition }).toString()}`,
+  createContentTicket: async (fileId: string, options: FileContentOptions) =>
+    contentTicketSchema.parse(
+      await client.request("POST", fillRoute(filesRoutes.fileContentTickets, { id: fileId }), {
+        disposition: options.disposition,
+        versionId: options.versionId,
+      }),
     ),
+
+  contentTicketUrl: (ticket: string): string =>
+    `${client.baseUrl}${fillRoute(filesRoutes.fileContentByTicket, { ticket })}`,
 
   createUpload: async (input: CreateUploadRequest) =>
     uploadSchema.parse(await client.request("POST", filesRoutes.uploads, input)),

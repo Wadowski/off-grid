@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Text } from "@offgrid/ui";
-import { useNavigate } from "react-router-dom";
+import { Button, Text, type ExitingItem } from "@offgrid/ui";
 import { splitFoldersAndFiles } from "../../../../files/split-folders-and-files.js";
 import { toFolderPath } from "../../../../files/to-folder-path.js";
 import type { FileListItem } from "../../../../files/types.js";
+import { useRouteMotionNavigate } from "../../../../route-transitions/use-route-motion-navigate.js";
 import { FileGridGroup } from "./components/file-grid-group/file-grid-group.js";
 import { fileGridStyle } from "./styles.js";
 import type { FileGridProps } from "./types.js";
@@ -13,19 +13,22 @@ import type { FileGridProps } from "./types.js";
 export const FileGrid = ({
   driveId,
   items,
+  onItemExited,
   hasMore,
   isLoadingMore,
   onLoadMore,
   selectedId,
   onSelect,
+  onRename,
   onDelete,
+  onMove,
 }: FileGridProps) => {
-  const navigate = useNavigate();
+  const navigateWithMotion = useRouteMotionNavigate();
   const { folders, files } = splitFoldersAndFiles(items);
 
-  const activate = (item: FileListItem) => {
+  const activate = (item: ExitingItem<FileListItem>) => {
     if (item.isFolder) {
-      navigate(toFolderPath(driveId, item.id));
+      navigateWithMotion(toFolderPath(driveId, item.id), "slide-forward");
       return;
     }
     onSelect(item.id);
@@ -39,9 +42,12 @@ export const FileGrid = ({
             labelTextId="files.grid.folders"
             testId="files-file-grid-folders"
             items={folders}
+            onItemExited={onItemExited}
             selectedId={selectedId}
             onActivate={activate}
+            onRename={onRename}
             onDelete={onDelete}
+            onMove={onMove}
           />
         ) : null}
         {files.length > 0 ? (
@@ -49,9 +55,12 @@ export const FileGrid = ({
             labelTextId="files.grid.files"
             testId="files-file-grid-files"
             items={files}
+            onItemExited={onItemExited}
             selectedId={selectedId}
             onActivate={activate}
+            onRename={onRename}
             onDelete={onDelete}
+            onMove={onMove}
           />
         ) : null}
       </div>

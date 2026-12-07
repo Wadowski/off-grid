@@ -3,16 +3,13 @@
 
 import { Button, Text } from "@offgrid/ui";
 import { Link } from "react-router-dom";
+import { FileDetailsSkeleton } from "../file-details-skeleton/file-details-skeleton.js";
 import { fileDetailsStatusLinkStyle, fileDetailsStatusStyle } from "./styles.js";
 import type { FileDetailsStatusProps } from "./types.js";
 
 export const FileDetailsStatus = (props: FileDetailsStatusProps) => {
   if (props.status === "loading") {
-    return (
-      <div style={fileDetailsStatusStyle} data-testid="file-details-loading">
-        <Text variant="body" textId="files.folder.loading" />
-      </div>
-    );
+    return <FileDetailsSkeleton />;
   }
   return (
     <div style={fileDetailsStatusStyle} data-testid="file-details-failed">

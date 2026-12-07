@@ -4,6 +4,29 @@ Purpose: file storage and metadata. File bytes live on a disk volume behind a st
 Public API: only what `src/index.ts` exports; never import from `src/` internals.
 Owner: module team (files)
 
+## Layout
+
+Under `modules/files/src/`, the standard layout of [modules/README.md](../README.md) applies. Each layer groups its files by feature.
+
+- `application/`: use cases, grouped in `files/`, `drives/`, `trash/`, `storage/` and `content-tickets/`. The error classes are in `application/errors/`. `read-as-user.ts` and `write-as-user.ts` open the transactions that set the request context.
+- `domain/`: pure logic with no I/O: cursors, names, content headers and ranges, copy and purge planning, and content tickets.
+- `infrastructure/`: Prisma reads and writes, grouped by feature in the same way as `application/`.
+- `http/`: the route handlers for `files/` and `trash/`, and the mappers from records to responses.
+- `events/`: the publishers in `files/` and the subscribers in `drives/` and `family-membership/`.
+- `workers/`: the trash purge, the storage integrity sweep and the content ticket prune.
+- `index.ts`: the only public entry point. `create-files-module.ts` wires the module, and `types.ts` and `constants.ts` hold its shared types and values.
+- Tests sit beside the file they test. The helpers for integration tests (a test app, seed data, a test database and a family membership helper) are in `modules/files/test/`.
+
+## Public API
+
+`@offgrid/files` exports only what `src/index.ts` exports. Other code imports that package and never `src/` internals.
+
+- `createFilesModule(options)`: builds the module's routes, subscribers and workers. `options` holds the storage `directory`, the `maxUploadBytes` limit and the `trashRetentionDays`. It creates the disk storage for `directory` itself.
+- `createInMemoryFileStorage()`: the in-memory storage fake, re-exported from `@offgrid/file-storage` for tests.
+- Types `ByteRange`, `FileStorage`, `PutOptions` and `StoredObject`, re-exported from `@offgrid/file-storage`. They describe the storage port (see Storage port below).
+
+The HTTP routes are listed in the API sections below, and the event payloads in Contracts. Other modules use these only through events and `packages/contracts`, never through this package's functions.
+
 ## Schema and role
 
 - Schema `files`, runtime role `offgrid_app`, as for every module ([ADR 0009](../../docs/adr/0009-table-ownership-scopes.md)). The module touches no other schema, and the sweep reads no other module's data.
@@ -49,7 +72,7 @@ Owner: module team (files)
 
 ## Browse API
 
-- Routes (mounted under `/api` by the server): `GET /drives` lists the caller's personal drive and the family drives of the families they are in. `GET /drives/:id/children` lists the root of a drive. `GET /files/:id` returns a file or folder with its breadcrumbs. `GET /files/:id/children` lists the inside of a folder with its breadcrumbs. Each folder in a children list carries `itemCount`, the number of its live direct children (not recursive, computed at read time with one grouped count per page); other file responses have no `itemCount`. Path parameters and the `cursor`, `limit`, `sort` and `direction` query are validated with the contracts schemas. A malformed cursor, or a cursor made for another `sort` or `direction`, answers 400 `VALIDATION_FAILED`.
+- Routes (mounted under `/api` by the server): `GET /drives` lists the caller's personal drive and the family drives of the families they are in. `GET /files/upload-limit` answers `{ maxUploadBytes }`, the cap from `OFFGRID_FILES_MAX_UPLOAD_BYTES`, so the web app can refuse an oversized file before sending it; it is read-only and signed-in only, and the upload route still enforces the cap. `GET /drives/:id/children` lists the root of a drive. `GET /files/:id` returns a file or folder with its breadcrumbs. `GET /files/:id/children` lists the inside of a folder with its breadcrumbs. Each folder in a children list carries `itemCount`, the number of its live direct children (not recursive, computed at read time with one grouped count per page); other file responses have no `itemCount`. Path parameters and the `cursor`, `limit`, `sort` and `direction` query are validated with the contracts schemas. A malformed cursor, or a cursor made for another `sort` or `direction`, answers 400 `VALIDATION_FAILED`.
 - Visibility is RLS only. Every read runs in a transaction that sets the user context (`withUserContext`). A drive, folder or file that the caller cannot see, including a file in another family's drive, a former member's family drive, a trashed entry and an entry inside a trashed folder, answers 404. Never 403.
 - Trash: every query filters `deleted_at is null`. A trashed folder is not walked, so its children are not reachable.
 - Paging: an opaque cursor (base64url of the last row's `isFolder`, `fileId`, `sort`, `direction` and the sort value of that row) with the default limit 50 and maximum 200. The query fetches `limit + 1` rows to know whether a next page exists, so `nextCursor` is `null` on the last page. A cursor without `sort` is read as name ascending.
@@ -58,6 +81,13 @@ Owner: module team (files)
 - The ancestor walk reads one parent per query and stops at 256 levels, answering 404 when a parent is missing, trashed or invisible.
 - Responses never include bytes, `storage_key`, checksums or versions beyond `version` and `currentVersionId`. Regular file sizes are numbers, and a size above the safe integer range fails the response.
 - Not in this route set yet: the `/uploads` routes for chunked and resumable uploads, and the `parent` parameter.
+
+## Search API
+
+- `GET /files/search` searches file names (not folders) across the drives named by the repeated `driveId` query. Without `driveId` nothing is searched and the answer is an empty page. `q` is 1 to 100 characters after trimming, and `LIKE` wildcards in it match literally. `limit` is 1 to 50, default 25, and `cursor` is opaque.
+- It answers 200 with `{ items, nextCursor }`. Each item has `id`, `driveId`, `name`, `mimeType`, `size` and `updatedAt`, and no `isFolder` or `version`. Errors: 400 `VALIDATION_FAILED` for a bad query or cursor, and 401.
+- Visibility is RLS only, as for the browse API. A drive the caller cannot see yields no hits, not 403. A trashed file, a folder, and a file with a trashed or hidden ancestor are never returned; the ancestor check reads one parent per query, so a page may scan more rows than it returns.
+- Order is by file name, then file id, in the database collation. The cursor is an opaque base64url payload of the last returned name and id.
 
 ## Organising API
 
@@ -88,9 +118,16 @@ Owner: module team (files)
 
 - `GET /files/:id/content` sends the bytes of the current version, and `GET /files/:id/versions/:versionId/content` sends the bytes of one version. Both answer 200 with the whole body, or 206 for a byte range. The version route answers 404 for a version of another file.
 - A `Range` header is honoured only in its single-range forms `bytes=a-b`, `bytes=a-` and `bytes=-n`. A malformed header, another unit or several ranges are ignored and the whole file is sent. A range outside the file answers 416 `RANGE_NOT_SATISFIABLE` with `Content-Range: bytes */size`.
-- The query `disposition` is `attachment` by default. `inline` is honoured only for `image/png`, `image/jpeg`, `image/gif`, `image/webp` and `application/pdf`. Every other type is an attachment sent as `application/octet-stream`, so a stored HTML or SVG file is never rendered. An inline image is sent with `Content-Security-Policy: default-src 'none'; sandbox`, and an inline PDF with the viewer policy. The web app reads the bytes into a blob with its bearer token, because `<a>`, `<img>` and `<iframe>` cannot send it, and it renders a preview only when the response type is on the same safe list. A blob PDF is shown in an `<iframe>` without a `sandbox` attribute, because Chrome's built-in PDF viewer does not render inside a sandboxed frame (not checked in this repo, which has no headless PDF viewer), and only the allowlisted `application/pdf` type ever reaches that frame. See [ADR 0040](../../docs/adr/0040-safe-headers-and-inline-preview-for-file-content.md).
+- The query `disposition` is `attachment` by default. `inline` is honoured only for `image/png`, `image/jpeg`, `image/gif`, `image/webp` and `application/pdf`. Every other type is an attachment sent as `application/octet-stream`, so a stored HTML or SVG file is never rendered. An inline image is sent with `Content-Security-Policy: default-src 'none'; sandbox`, and an inline PDF with the viewer policy. The web app does not read the bytes. It asks for a content ticket (see Content tickets below) and points a native download link or the image and PDF previewers at the ticket URL, so the browser streams the bytes itself. The preview is shown only when the file type is on the same safe list. A PDF is shown in an `<iframe>` without a `sandbox` attribute, because Chrome's built-in PDF viewer does not render inside a sandboxed frame (not checked in this repo, which has no headless PDF viewer), and only the allowlisted `application/pdf` type ever reaches that frame. See [ADR 0040](../../docs/adr/0040-safe-headers-and-inline-preview-for-file-content.md) and [ADR 0046](../../docs/adr/0046-streamed-file-content-through-one-time-tickets.md).
 - Every success carries `Content-Length`, `Content-Type`, `Content-Disposition` (an ASCII `filename` and an RFC 5987 `filename*`), `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store` and `Accept-Ranges: bytes`.
 - Answers 400 `IS_FOLDER` for a folder, 400 `VALIDATION_FAILED` for a bad id, query or disposition, 401, and 404 for a file or version the caller cannot see (hidden, trashed, unknown) or whose bytes are missing from storage. The bytes are streamed after the database transaction closes. Names, storage keys and checksums are never logged.
+
+## Content tickets
+
+- `POST /files/:id/content-tickets` takes `{ "disposition": "attachment" | "inline", "versionId"?: uuid }` and answers 201 with `{ ticket, expiresAt }`. It checks the caller can see the file, or the version, with the same rules as the content route: 404 for a hidden, trashed or unknown target, and 400 `IS_FOLDER` for a folder. The response is `Cache-Control: no-store`.
+- `GET /file-content/:ticket` sends the bytes with the same headers and Range handling as the content route. It takes no bearer token and no cookie. An attachment ticket is single use and lives 60 seconds. An inline ticket can be used again and lives 5 minutes. An expired, unknown, malformed or spent ticket answers 404 with the same body. The response sends `Referrer-Policy: no-referrer`.
+- The ticket is 32 random bytes in base64url. The table `files.content_ticket` keeps only its SHA-256 hash, the user, the file, the resolved version, the disposition, the single-use flag and the expiry. A redeem reads one row through the transaction setting `app.files_content_ticket_hash`, and marks a single-use row as used in one conditional update. The row is read as the ticket's user when the bytes are opened, so row-level security and the trash rules still apply at redeem time.
+- The worker `files-content-ticket-prune` deletes expired rows once an hour. Rows also go with their file or version. Nothing logs a ticket, a file id or a file name.
 
 ## File versions API
 
@@ -104,14 +141,14 @@ Owner: module team (files)
 
 ## Contracts
 
-- Serves the browse, organising, upload, file versions and download routes above from `filesRoutes` in `@offgrid/contracts`. The rest of `filesRoutes` (trash and resumable uploads) comes with its issues.
-- Publishes `drive-created-v1` when a drive is created (see Drive creation above), and `file-created-v1`, `file-updated-v1` and `file-removed-v1` for the organising routes, with the payloads defined in `@offgrid/contracts`. The payloads carry ids, owners and versions. Created and updated file events also carry the name. No event carries file contents, storage keys, paths or checksums ([ADR 0033](../../docs/adr/0033-file-bytes-on-a-disk-volume.md), [ADR 0034](../../docs/adr/0034-files-access-model-trash-and-versions.md)).
+- Serves the browse, organising, upload, file versions and download routes above from `filesRoutes` in `@offgrid/contracts`. It also serves the trash routes, see Trash, restore and purge below. Resumable uploads (`filesRoutes.upload`, `/uploads/:id`) are not served yet.
+- Publishes `drive-created-v1` when a drive is created (see Drive creation above), and `file-created-v1`, `file-updated-v1` and `file-removed-v1`, with the payloads defined in `@offgrid/contracts`. `file-created-v1` and `file-updated-v1` come from the organising, upload, version and trash routes. `file-removed-v1` comes from the purge (`DELETE /files/:id`, `DELETE /drives/:id/trash` and the `files-trash-purge` worker, one event per row) and from a move to another owner (`POST /files/:id/move`, one event per row of the source tree). The payloads carry ids, owners and versions. Created and updated file events also carry the name. Names travel only in `file-created-v1` and `file-updated-v1`. `file-removed-v1` carries no name. No event carries file contents, storage keys, paths or checksums ([ADR 0033](../../docs/adr/0033-file-bytes-on-a-disk-volume.md), [ADR 0034](../../docs/adr/0034-files-access-model-trash-and-versions.md)).
 - The outbox writes for these events are in the same transaction as the change they describe. Projection consumers of these events, and their replay, idempotency and dead-letter tests, belong to the issues that consume them.
 
 ## Trash, restore and purge
 
 - `POST /files/:id/trash` sets `deleted_at` on that row only and publishes one `file-updated-v1` with `deletedAt`. Descendants are hidden by the live-ancestor checks, so they are not marked.
-- `GET /drives/:id/trash` lists trashed rows of a drive (folders first, then name, then id), paged like the children list. The trash takes only `cursor` and `limit`: `sort` and `direction` are not trash parameters, and any unknown query parameter, including them, answers 400 `VALIDATION_FAILED`. A cursor from another order (for example a size cursor) also answers 400. `DELETE /drives/:id/trash` empties it.
+- `GET /drives/:id/trash` lists trashed rows of a drive (folders first, then name, then id), paged like the children list. The trash takes only `cursor` and `limit`: `sort` and `direction` are not trash parameters, and any unknown query parameter, including them, answers 400 `VALIDATION_FAILED`. A cursor from another order (for example a size cursor) also answers 400. `DELETE /drives/:id/trash` empties it: it purges each trashed root the same way as `DELETE /files/:id` below, so the bytes and rows go, and it answers 204.
 - `POST /files/:id/restore` clears `deleted_at` and returns the row to its original parent when that parent and its whole chain are live, else to the drive root. A live sibling with the same name gives a `(n)` suffix. A live row answers 409 `NOT_TRASHED`.
 - `DELETE /files/:id` purges a trashed row and its subtree: rows, versions and bytes, in one transaction that holds the trashed chain lock and deletes in chunks of 500 rows, deepest first, with one `file-removed-v1` per row at `version + 1`. A restore of a row under a trashed root waits for the purge. A live row answers 409 `NOT_TRASHED`.
 - The retention worker `files-trash-purge` runs two minutes after start and every 24 hours. It purges trashed roots older than `OFFGRID_FILES_TRASH_RETENTION_DAYS` as the owner, or as a current member for a family drive. A family drive with no current member is skipped and counted (`skippedRootCount`). It logs counts only.

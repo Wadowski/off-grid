@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { z } from "zod";
+import { calendarEventSearchQuerySchema } from "./calendar-event-search-query-schema.js";
 import { calendarParamsSchema } from "./calendar-params-schema.js";
 import { calendarEventParamsSchema } from "./calendar-event-params-schema.js";
 import { eventGuestParamsSchema } from "./event-guest-params-schema.js";
@@ -80,6 +81,41 @@ export const calendarOpenApiPaths = {
         "403": errorResponse("ACCESS_DENIED: the person may not access this calendar."),
         "404": errorResponse("NOT_FOUND: the calendar does not exist."),
         "409": errorResponse("DEFAULT_CALENDAR: the default calendar cannot be deleted."),
+      },
+    },
+  },
+  "/calendar/events": {
+    get: {
+      operationId: "searchCalendarEvents",
+      summary: "List the events the signed-in person can see, ordered by start, with title search",
+      parameters: [
+        {
+          name: "query",
+          in: "query",
+          required: false,
+          schema: z.toJSONSchema(calendarEventSearchQuerySchema.shape.query),
+        },
+        {
+          name: "from",
+          in: "query",
+          required: false,
+          schema: z.toJSONSchema(calendarEventSearchQuerySchema.shape.from),
+        },
+        {
+          name: "limit",
+          in: "query",
+          required: false,
+          schema: { type: "integer", minimum: 1, maximum: 50, default: 25 },
+        },
+        { name: "cursor", in: "query", required: false, schema: { type: "string" } },
+      ],
+      responses: {
+        "200": {
+          description: "A page of visible events and the cursor of the next page.",
+          content: jsonContent("CalendarEventSearchResult"),
+        },
+        "400": errorResponse("VALIDATION_FAILED: a query parameter does not match the schema."),
+        "401": unauthenticated,
       },
     },
   },

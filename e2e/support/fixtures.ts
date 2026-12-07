@@ -43,6 +43,9 @@ export type ScenarioWorld = {
   member?: Member;
   response?: JsonResponse;
   download?: DownloadResponse;
+  downloadLink?: { status: number; body: string; path: string };
+  fetchedContent?: { status: number; headers: Record<string, string>; body: Buffer };
+  browserDownload?: { name: string; content: string };
   issuedCode?: string;
   invitationCode?: string;
   invitationId?: string;
@@ -84,7 +87,14 @@ export type ScenarioWorld = {
   releaseManifestRun?: { exitCode: number; stderr: string; outPath: string };
 };
 
-export const test = base.extend<{ world: ScenarioWorld; screenOfUiScenario: void }>({
+export const test = base.extend<{
+  world: ScenarioWorld;
+  screenOfUiScenario: void;
+  reducedMotion: "reduce" | "no-preference";
+}>({
+  reducedMotion: async ({ $tags }, use) => {
+    await use($tags.includes("@motion") ? "no-preference" : "reduce");
+  },
   world: async ({ playwright }, use) => {
     const api = await playwright.request.newContext({
       baseURL: targetBaseUrl(),

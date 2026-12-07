@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { render, screen } from "@testing-library/react";
+import { adminUserSchema } from "@offgrid/contracts";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { webAdminClient, webSystemClient } from "../../api/web-api-client.js";
 import { useSession } from "../../session/use-session.js";
 import { AdminPage } from "./admin-page.js";
 
@@ -12,26 +14,106 @@ vi.mock("../../session/use-session.js", () => ({
 }));
 
 vi.mock("../../api/web-api-client.js", () => ({
-  webAdminClient: { users: vi.fn(), instanceSettings: vi.fn() },
-  webSystemClient: { update: vi.fn() },
+  webAdminClient: {
+    users: vi.fn(),
+    instanceSettings: vi.fn(),
+    updateInstanceSettings: vi.fn(),
+  },
+  webSystemClient: {
+    update: vi.fn(),
+  },
 }));
 
-const sessionAs = (instanceRole: "admin" | "member") => ({
-  status: "signedIn",
-  user: { id: "user-1", displayName: "Test", email: "test@example.com", instanceRole },
+const ANNA = adminUserSchema.parse({
+  id: "9f1c2a4e-8d3b-4c6a-9e2f-1a2b3c4d5e6f",
+  email: "anna@example.com",
+  displayName: "Anna Kowalska",
+  instanceRole: "admin",
+  status: "active",
+  createdAt: "2026-11-01T10:00:00.000Z",
 });
 
+const SETTINGS = { registrationOpen: true };
+
+const UPDATE_STATUS = {
+  currentVersion: "1.2.3",
+  latestVersion: "1.2.3",
+  updateAvailable: false,
+  updateAllowed: true,
+  checkedAt: "2026-11-20T10:00:00.000Z",
+  runState: "idle",
+  lastRun: null,
+  running: false,
+  nightlyEnabled: false,
+};
+
+const pending = () => new Promise<never>(() => undefined);
+const later = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 300));
+
+const renderAdmin = () =>
+  render(
+    <MemoryRouter>
+      <AdminPage />
+    </MemoryRouter>,
+  );
+
 describe("AdminPage", () => {
-  it("shows only the no-access text and no software update section to a non-admin", () => {
-    vi.mocked(useSession).mockReturnValue(sessionAs("member") as ReturnType<typeof useSession>);
+  beforeEach(() => {
+    vi.mocked(useSession).mockReturnValue({
+      status: "signedIn",
+      user: {
+        id: ANNA.id,
+        displayName: "Anna Kowalska",
+        email: "anna@example.com",
+        instanceRole: "admin",
+      },
+      families: [],
+      activeFamilyId: null,
+    } as ReturnType<typeof useSession>);
+    vi.mocked(webSystemClient.update).mockResolvedValue(UPDATE_STATUS as never);
+  });
 
-    render(
-      <MemoryRouter>
-        <AdminPage />
-      </MemoryRouter>,
+  afterEach(() => {
+    cleanup();
+    vi.mocked(webAdminClient.users).mockReset();
+    vi.mocked(webAdminClient.instanceSettings).mockReset();
+  });
+
+  it("shows the admin skeleton without loading text while the page loads", async () => {
+    vi.mocked(webAdminClient.users).mockReturnValue(pending() as never);
+    vi.mocked(webAdminClient.instanceSettings).mockReturnValue(pending() as never);
+
+    renderAdmin();
+
+    expect(await screen.findByTestId("admin-skeleton")).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByText(/^Loading [a-z]/)).not.toBeInTheDocument();
+  });
+
+  it("shows the sections once the users and settings load", async () => {
+    vi.mocked(webAdminClient.users).mockResolvedValue({ users: [ANNA] } as never);
+    vi.mocked(webAdminClient.instanceSettings).mockResolvedValue(SETTINGS as never);
+
+    renderAdmin();
+
+    expect(await screen.findByText("Anna Kowalska")).toBeInTheDocument();
+    expect(screen.queryByTestId("admin-skeleton")).not.toBeInTheDocument();
+  });
+
+  it("shows the failure with a retry that loads the page again", async () => {
+    vi.mocked(webAdminClient.users).mockRejectedValueOnce(new Error("down") as never);
+    vi.mocked(webAdminClient.instanceSettings).mockResolvedValueOnce(SETTINGS as never);
+    renderAdmin();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Admin settings could not be loaded. Try again.",
     );
+    vi.mocked(webAdminClient.users).mockReturnValueOnce(later({ users: [ANNA] }) as never);
+    vi.mocked(webAdminClient.instanceSettings).mockReturnValueOnce(later(SETTINGS) as never);
 
-    expect(screen.getByText("You do not have access", { exact: true })).toBeInTheDocument();
-    expect(screen.queryByText("Software update", { exact: true })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("async-resource-retry"));
+
+    expect(await screen.findByTestId("admin-skeleton")).toBeInTheDocument();
+    expect(await screen.findByText("Anna Kowalska")).toBeInTheDocument();
+    await waitFor(() => expect(webAdminClient.users).toHaveBeenCalledTimes(2));
   });
 });

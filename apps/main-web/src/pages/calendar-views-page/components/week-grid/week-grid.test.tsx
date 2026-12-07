@@ -460,3 +460,65 @@ describe("WeekGrid desktop now line across the week", () => {
     expect(weekColumnStyle("detailed", false).background).toBeUndefined();
   });
 });
+
+describe("WeekGrid desktop scroll layout", () => {
+  it("keeps the day headers and all-day bars outside the scrolling hour body", () => {
+    render(
+      <WeekGrid
+        days={weekWith({
+          "2025-10-23": [
+            event("trip", {
+              title: "Cabin Trip",
+              isAllDay: true,
+              startDate: "2025-10-23",
+              endDate: "2025-10-23",
+            }),
+          ],
+        })}
+        selectedDate="2025-10-23"
+        todayDate="2025-10-23"
+        timeZone="UTC"
+        now={NOON_WED}
+        size={DESKTOP_WEEK_SIZE}
+      />,
+    );
+
+    const body = screen.getByTestId("week-grid-body");
+    expect(within(body).queryByText("Cabin Trip")).toBeNull();
+    expect(within(body).queryByTestId("week-day-headers")).toBeNull();
+    expect(within(body).getByText("09:00")).toBeInTheDocument();
+    expect(screen.getByTestId("week-grid")).toContainElement(screen.getByText("Cabin Trip"));
+  });
+
+  it("makes the desktop hour body the focusable scroll region", () => {
+    render(
+      <WeekGrid
+        days={weekWith({})}
+        selectedDate="2025-10-23"
+        todayDate="2025-10-23"
+        timeZone="UTC"
+        now={NOON_WED}
+        size={DESKTOP_WEEK_SIZE}
+      />,
+    );
+
+    expect(screen.getByTestId("week-grid-body")).toHaveAttribute("tabindex", "0");
+  });
+
+  it("keeps the phone grid as one scroll box that holds the day headers and the hours", () => {
+    render(
+      <WeekGrid
+        days={weekWith({ "2025-10-23": [event("a")] })}
+        selectedDate="2025-10-23"
+        todayDate="2025-10-23"
+        timeZone="UTC"
+        now={NOON_WED}
+      />,
+    );
+
+    const grid = screen.getByTestId("week-grid");
+    expect(within(grid).getByTestId("week-day-headers")).toBeInTheDocument();
+    expect(screen.queryByTestId("week-grid-body")).toBeNull();
+    expect(grid).not.toHaveAttribute("tabindex");
+  });
+});

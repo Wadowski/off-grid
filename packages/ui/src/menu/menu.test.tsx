@@ -161,6 +161,26 @@ describe("Menu", () => {
     reposition.mockRestore();
   });
 
+  it("marks the side it opened on below the trigger", () => {
+    renderMenu();
+
+    fireEvent.click(trigger());
+
+    expect(panel()).toHaveAttribute("data-placement", "below");
+    expect(panel()).toHaveClass("og-menu-panel");
+  });
+
+  it("marks the side it opened on above the trigger when there is no room below", () => {
+    renderMenu();
+    vi.spyOn(window, "innerHeight", "get").mockReturnValue(120);
+    vi.spyOn(trigger(), "getBoundingClientRect").mockReturnValue(new DOMRect(80, 100, 20, 30));
+
+    fireEvent.click(trigger());
+
+    expect(panel()).toHaveAttribute("data-placement", "above");
+    vi.restoreAllMocks();
+  });
+
   it("separates a danger item from the items above it", () => {
     renderMenu();
 

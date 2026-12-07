@@ -5,6 +5,7 @@ import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { registerAccount, STRONG_PASSWORD, uniqueEmail } from "../support/factories/identity.js";
+import { signOutFromSettings } from "../support/web-session.js";
 import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
 
@@ -47,8 +48,9 @@ const createFamilyThroughForm = async (page: Page, name: string): Promise<void> 
 };
 
 const signOutFromHome = async (page: Page): Promise<void> => {
-  await page.getByRole("button", { name: /Account menu/ }).click();
-  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await signOutFromSettings(page);
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await page.goto(webBaseUrl());
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 };
 

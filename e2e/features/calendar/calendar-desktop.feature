@@ -184,3 +184,28 @@ Feature: Desktop calendar sidebar and agenda
     And I have a personal calendar named "Work" with the color "blue"
     When I open the week view for 2026-11-18 at a phone width of 375 pixels
     Then the page has no horizontal scroll
+
+  @ui
+  Scenario: The desktop week grid reaches the bottom of the window above the New Event bar
+    Given I am a user with a family named "The Smiths"
+    And I have a personal calendar named "Work" with the color "blue"
+    When I open the week view for 2026-11-18 at a desktop width of 1280 pixels
+    Then the week grid fills the window down to the New Event bar
+
+  @ui
+  Scenario: The desktop week view does not scroll the page vertically with an all-day event
+    Given I am a user with a family named "The Smiths"
+    And I have a personal calendar named "Work" with the color "blue"
+    And the all-day event "Cabin trip" is in "Work" from 2026-11-17 to 2026-11-19 in UTC
+    When I open the week view for 2026-11-18 at a desktop width of 1280 pixels
+    Then the page does not scroll vertically
+
+  @ui
+  Scenario: The all-day bar and the day headers stay visible while the desktop week grid is scrolled
+    Given I am a user with a family named "The Smiths"
+    And I have a personal calendar named "Work" with the color "blue"
+    And the all-day event "Cabin trip" is in "Work" from 2026-11-17 to 2026-11-19 in UTC
+    And the event "Late shift" is in "Work" from 2026-11-18 20:00 to 21:00 in UTC
+    When I open the week view for 2026-11-18 at a desktop width of 1280 pixels
+    And I scroll the week grid to the end
+    Then I still see the all-day bar "Cabin trip" and the day headers

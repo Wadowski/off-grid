@@ -5,7 +5,7 @@ import { tagBaseStyle, tagToneStyles } from "./styles.js";
 import type { TagProps } from "./types.js";
 
 export const Tag = ({ tone = "neutral", children, ...rest }: TagProps) => (
-  <span style={{ ...tagBaseStyle, ...tagToneStyles[tone] }} {...rest}>
+  <span className="og-tag" style={{ ...tagBaseStyle, ...tagToneStyles[tone] }} {...rest}>
     {children}
   </span>
 );

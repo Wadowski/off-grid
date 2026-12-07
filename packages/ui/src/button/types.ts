@@ -10,6 +10,8 @@ export type ButtonSize = "medium" | "small" | "icon";
 
 export type ButtonAlign = "center" | "start";
 
+export type ButtonState = "idle" | "loading" | "saved";
+
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style" | "className"> & {
   readonly variant?: ButtonVariant;
   readonly size?: ButtonSize;
@@ -19,6 +21,7 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style" 
   readonly as?: ElementType;
   readonly to?: string;
   readonly ariaLabelTextId?: ParseKeys;
+  readonly state?: ButtonState;
 };
 
 export type Translate = (key: string) => string;

@@ -3,16 +3,26 @@
 
 import type { CSSProperties } from "react";
 import { cssVar } from "../css-var.js";
+import type { SegmentedControlSize } from "./types.js";
 
-export const segmentedControlStyle: CSSProperties = {
-  display: "flex",
-  padding: cssVar("space-1"),
-  gap: cssVar("space-1"),
-  borderRadius: cssVar("radius-full"),
-  background: cssVar("color-surface-high"),
-};
+export const segmentedControlStyle = (
+  size: SegmentedControlSize,
+  selectedIndex: number,
+  count: number,
+): CSSProperties =>
+  ({
+    position: "relative",
+    display: size === "compact" ? "inline-flex" : "flex",
+    padding: cssVar("space-1"),
+    gap: cssVar("space-1"),
+    borderRadius: cssVar("radius-full"),
+    background: cssVar("color-surface-high"),
+    "--og-segment-index": selectedIndex,
+    "--og-segment-count": count,
+  }) as CSSProperties;
 
 export const segmentedOptionBaseStyle: CSSProperties = {
+  position: "relative",
   flex: "1 1 0",
   minWidth: 0,
   padding: `${cssVar("space-2")} ${cssVar("space-3")}`,
@@ -29,7 +39,16 @@ export const segmentedOptionBaseStyle: CSSProperties = {
   whiteSpace: "nowrap",
 };
 
+export const segmentedOptionCompactStyle: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  flex: "0 0 auto",
+  width: "1.5rem",
+  height: "1.5rem",
+  padding: 0,
+};
+
 export const segmentedOptionSelectedStyle: CSSProperties = {
-  background: cssVar("color-accent"),
   color: cssVar("color-accent-fg"),
 };

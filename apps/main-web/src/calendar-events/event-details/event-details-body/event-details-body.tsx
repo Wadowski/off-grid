@@ -16,7 +16,10 @@ import { guestNameOf } from "../../guests/guest-names.js";
 import { GuestsSection } from "../../guests/guests-section/guests-section.js";
 import { useEventGuests } from "../../guests/use-event-guests.js";
 import { useGuestCandidates } from "../../guests/use-guest-candidates.js";
+import { EventLinksSection } from "../../event-links/components/event-links-section/event-links-section.js";
+import { useEventLinkItems } from "../../event-links/use-event-link-items.js";
 import { GuestReminders } from "../components/guest-reminders/guest-reminders.js";
+import { GuestsSkeleton } from "../../guests/components/guests-skeleton/guests-skeleton.js";
 import {
   detailsBodyStyle,
   detailsCardStyle,
@@ -25,13 +28,23 @@ import {
 } from "./styles.js";
 import type { EventDetailsBodyProps } from "./types.js";
 
-export const EventDetailsBody = ({ event, timeZone, onSaveReminders }: EventDetailsBodyProps) => {
+export const EventDetailsBody = ({
+  event,
+  timeZone,
+  onSaveReminders,
+  linksVariant,
+}: EventDetailsBodyProps) => {
   const { t } = useTranslation();
   const guests = useEventGuests(event.id);
   const candidates = useGuestCandidates();
   const calendarsState = useCalendars(true);
+  const displayedCalendarsStatus = calendarsState.listStatus;
   const familyId =
     calendarsState.calendars.find((calendar) => calendar.id === event.calendarId)?.familyId ?? null;
+  const links = useEventLinkItems(
+    displayedCalendarsStatus === "loading" ? undefined : event.id,
+    familyId ?? undefined,
+  );
   const dateLine = event.isAllDay
     ? formatDayHeading(event.startDate ?? "")
     : formatDayHeading(zonedMomentOf(event.startsAt, timeZone).date);
@@ -62,19 +75,19 @@ export const EventDetailsBody = ({ event, timeZone, onSaveReminders }: EventDeta
           </div>
         </div>
       )}
-      {calendarsState.listStatus === "loading" && (
+      {displayedCalendarsStatus === "loading" && (
         <div style={detailsCardStyle}>
-          <Text variant="body" textId="calendar.guests.loading" />
+          <GuestsSkeleton rows={1} testId="event-calendars-skeleton" />
         </div>
       )}
-      {calendarsState.listStatus !== "loading" && familyId === null && (
+      {displayedCalendarsStatus !== "loading" && familyId === null && (
         <GuestsSection
           state={guests}
           readOnly={event.readOnly}
           nameOf={(userId) => guestNameOf(candidates.candidates, userId)}
         />
       )}
-      {calendarsState.listStatus !== "loading" && familyId !== null && (
+      {displayedCalendarsStatus !== "loading" && familyId !== null && (
         <FamilyMembersSection state={candidates} familyId={familyId} />
       )}
       {event.description !== null && (
@@ -85,6 +98,22 @@ export const EventDetailsBody = ({ event, timeZone, onSaveReminders }: EventDeta
           </div>
         </div>
       )}
+      <EventLinksSection
+        status={links.status}
+        items={links.items}
+        variant={linksVariant}
+        retry={links.retry}
+        linkAction={
+          event.readOnly
+            ? null
+            : {
+                eventId: event.id,
+                eventFamilyId: familyId,
+                linkedFileIds: links.linkedFileIds,
+                onLinked: links.reload,
+              }
+        }
+      />
       {event.readOnly && (
         <div role="note" style={detailsCardStyle}>
           <Text variant="body" textId="calendar.eventDetails.readOnly" />

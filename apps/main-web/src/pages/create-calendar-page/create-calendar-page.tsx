@@ -15,7 +15,8 @@ import { CalendarForm } from "../../forms/calendar-form/calendar-form.js";
 import type { CalendarFormValues } from "../../forms/calendar-form/types.js";
 import type { ShellContext } from "../../types.js";
 import { AccountIntro } from "../create-account-page/components/account-intro/account-intro.js";
-import { narrowCardPageStyle } from "../families-page/styles.js";
+import { PageColumn } from "../../layouts/page-column/page-column.js";
+import { centeredFamiliesPageStyle } from "../families-page/styles.js";
 
 export const CreateCalendarPage = () => {
   const { families, calendars } = useOutletContext<ShellContext>();
@@ -42,26 +43,28 @@ export const CreateCalendarPage = () => {
   };
 
   return (
-    <div style={narrowCardPageStyle}>
-      <AccountIntro
-        icon="calendar_today"
-        pillTextId="calendar.heading"
-        headingTextId="calendar.calendars.newHeading"
-        bodyTextId="calendar.calendars.newBody"
-      />
-      <CalendarForm
-        mode="create"
-        families={families}
-        status={status}
-        errorTextId={errorTextId}
-        submitTextId="calendar.calendars.create"
-        onSubmit={saveCalendar}
-        footer={
-          <Link to="/calendar/calendars" className="og-focusable" data-testid="calendar-back">
-            <Text variant="link" textId="calendar.calendars.backToList" />
-          </Link>
-        }
-      />
-    </div>
+    <PageColumn>
+      <div style={centeredFamiliesPageStyle}>
+        <AccountIntro
+          icon="calendar_today"
+          pillTextId="calendar.heading"
+          headingTextId="calendar.calendars.newHeading"
+          bodyTextId="calendar.calendars.newBody"
+        />
+        <CalendarForm
+          mode="create"
+          families={families}
+          status={status}
+          errorTextId={errorTextId}
+          submitTextId="calendar.calendars.create"
+          onSubmit={saveCalendar}
+          footer={
+            <Link to="/calendar/calendars" className="og-focusable" data-testid="calendar-back">
+              <Text variant="link" textId="calendar.calendars.backToList" />
+            </Link>
+          }
+        />
+      </div>
+    </PageColumn>
   );
 };

@@ -20,5 +20,8 @@ export const notificationsDayGroupHeadingStyle: CSSProperties = {
 export const notificationsDayGroupCardsStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[3],
+  margin: 0,
+  padding: 0,
+  listStyle: "none",
   minWidth: 0,
 };

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { calendarSchema } from "@offgrid/contracts";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Calendar } from "../../calendars/types.js";
@@ -80,11 +80,33 @@ describe("CalendarsPage", () => {
     expect(screen.queryByTestId("calendar-list")).not.toBeInTheDocument();
   });
 
-  it("shows a failure message when the list cannot be loaded", () => {
+  it("shows a failure message and a retry when the list cannot be loaded", () => {
     renderPage({ calendars: [], listStatus: "failed", refreshCalendars: vi.fn() });
 
-    expect(screen.getByText("Your calendars could not be loaded.")).toBeInTheDocument();
-    expect(screen.getByText("Something went wrong. Try again.")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Your calendars could not be loaded.");
+    expect(screen.getByTestId("async-resource-retry")).toBeEnabled();
+    expect(screen.queryByTestId("calendars-skeleton")).not.toBeInTheDocument();
+  });
+
+  it("reloads the calendars when the retry is pressed after a failed load", () => {
+    const refreshCalendars = vi.fn(async () => undefined);
+    renderPage({ calendars: [], listStatus: "failed", refreshCalendars });
+
+    fireEvent.click(screen.getByTestId("async-resource-retry"));
+
+    expect(refreshCalendars).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a list skeleton with the New calendar button while the calendars load", async () => {
+    renderPage({
+      calendars: [],
+      listStatus: "loading",
+      refreshCalendars: vi.fn(async () => undefined),
+    });
+
+    expect(await screen.findByTestId("calendars-skeleton")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "New calendar" })).toBeEnabled();
+    expect(screen.getByTestId("calendars-skeleton")).toContainElement(screen.getByText(/Loading/));
   });
 
   it("offers a new calendar button", () => {

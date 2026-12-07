@@ -17,7 +17,7 @@ Read first: [.claude/rules/e2e.md](../../rules/e2e.md) and [ADR 0007](../../../d
 2. **Pick the folder.** Put the file in `e2e/features/<module>/` where `<module>` is the owning module (for example `family`). Use a kebab-case file name that describes the capability, such as `e2e/features/family/invite-member.feature`. Create the folder if it is missing; `e2e/features/.gitkeep` marks the tree and can stay.
    Verify: `ls e2e/features` shows the module folder.
 
-3. **Write the file.** Start with the template below. One behaviour per scenario, in business language. Give every new scenario the `@wip` tag. Add `@smoke`, `@a11y` or `@module:<name>` where they apply.
+3. **Write the file.** Start with the template below. One behaviour per scenario, in business language. Give every new scenario the `@wip` tag. Add `@smoke`, `@a11y`, `@motion` or `@module:<name>` where they apply. `@motion` turns motion on for that scenario; without it scenarios run with reduced motion.
    Verify: every scenario carries `@wip`, and the feature has no selectors, URLs, HTTP verbs or status codes (grep `-E "(/api/|https?://|#|\.click|GET|POST)"` finds none).
 
 4. **Check the Given steps.** Setup must go through public API factories, not database writes or test-only backdoors. Each scenario starts with a fresh family. If a step needs a step definition that does not exist yet, note it for the implementation; do not write it in the feature.

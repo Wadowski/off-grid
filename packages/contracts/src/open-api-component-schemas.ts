@@ -8,9 +8,12 @@ import { adminUserSchema } from "./admin-user-schema.js";
 import { createAccountRequestSchema } from "./create-account-request-schema.js";
 import { accessGroupIdSchema } from "./access-group-id-schema.js";
 import { accountProfileSchema } from "./account-profile-schema.js";
+import { fileSearchResultSchema } from "./file-search-result-schema.js";
+import { calendarEventSearchResultSchema } from "./calendar-event-search-result-schema.js";
 import { calendarListSchema } from "./calendar-list-schema.js";
 import { calendarSchema } from "./calendar-schema.js";
 import { createCrossEntityLinkRequestSchema } from "./create-cross-entity-link-request-schema.js";
+import { crossEntityLinkEndSchema } from "./cross-entity-link-end-schema.js";
 import { crossEntityLinkListSchema } from "./cross-entity-link-list-schema.js";
 import { crossEntityLinkSchema } from "./cross-entity-link-schema.js";
 import { createCalendarEventRequestSchema } from "./create-calendar-event-request-schema.js";
@@ -49,6 +52,7 @@ import { timestampSchema } from "./timestamp-schema.js";
 import { userIdSchema } from "./user-id-schema.js";
 import { driveSchema } from "./drive-schema.js";
 import { driveListSchema } from "./drive-list-schema.js";
+import { uploadLimitSchema } from "./upload-limit-schema.js";
 import { fileSchema } from "./file-schema.js";
 import { fileListSchema } from "./file-list-schema.js";
 import { fileListItemSchema } from "./file-list-item-schema.js";
@@ -56,6 +60,8 @@ import { fileDetailsSchema } from "./file-details-schema.js";
 import { breadcrumbSchema } from "./breadcrumb-schema.js";
 import { fileVersionSchema } from "./file-version-schema.js";
 import { fileVersionListSchema } from "./file-version-list-schema.js";
+import { contentTicketSchema } from "./content-ticket-schema.js";
+import { contentTicketRequestSchema } from "./content-ticket-request-schema.js";
 import { createFolderRequestSchema } from "./create-folder-request-schema.js";
 import { renameFileRequestSchema } from "./rename-file-request-schema.js";
 import { moveFileRequestSchema } from "./move-file-request-schema.js";
@@ -68,6 +74,28 @@ import { systemUpdateSchema } from "./system-update-schema.js";
 import { systemUpdateCheckSchema } from "./system-update-check-schema.js";
 import { systemUpdateApplyResultSchema } from "./system-update-apply-result-schema.js";
 import { systemUpdateNightlySchema } from "./system-update-nightly-schema.js";
+import { noteSchema } from "./note-schema.js";
+import { noteListSchema } from "./note-list-schema.js";
+import { noteTagCountListSchema } from "./note-tag-count-list-schema.js";
+import { sharedNotesGroupListSchema } from "./shared-notes-group-list-schema.js";
+import { noteShareTargetListSchema } from "./note-share-target-list-schema.js";
+import { createNoteRequestSchema } from "./create-note-request-schema.js";
+import { updateNoteRequestSchema } from "./update-note-request-schema.js";
+import { moveNoteRequestSchema } from "./move-note-request-schema.js";
+import { moveNoteResultSchema } from "./move-note-result-schema.js";
+import { toggleNoteTodoRequestSchema } from "./toggle-note-todo-request-schema.js";
+import { noteVersionConflictSchema } from "./note-version-conflict-schema.js";
+import { notesErrorCodeSchema } from "./notes-error-code-schema.js";
+import { noteFolderSchema } from "./note-folder-schema.js";
+import { noteFolderListSchema } from "./note-folder-list-schema.js";
+import { createNoteFolderRequestSchema } from "./create-note-folder-request-schema.js";
+import { renameNoteFolderRequestSchema } from "./rename-note-folder-request-schema.js";
+import { moveNoteFolderRequestSchema } from "./move-note-folder-request-schema.js";
+import { moveNoteFolderResultSchema } from "./move-note-folder-result-schema.js";
+import { noteShareSchema } from "./note-share-schema.js";
+import { noteShareListSchema } from "./note-share-list-schema.js";
+import { createNoteShareRequestSchema } from "./create-note-share-request-schema.js";
+import { updateNoteShareRequestSchema } from "./update-note-share-request-schema.js";
 
 export const openApiComponentSchemas = {
   FamilyId: familyIdSchema,
@@ -92,9 +120,12 @@ export const openApiComponentSchemas = {
   AdminUserList: adminUserListSchema,
   Calendar: calendarSchema,
   CrossEntityLink: crossEntityLinkSchema,
+  CrossEntityLinkEnd: crossEntityLinkEndSchema,
   CrossEntityLinkList: crossEntityLinkListSchema,
   CreateCrossEntityLinkRequest: createCrossEntityLinkRequestSchema,
   CalendarList: calendarListSchema,
+  CalendarEventSearchResult: calendarEventSearchResultSchema,
+  FileSearchResult: fileSearchResultSchema,
   CreateCalendarRequest: createCalendarRequestSchema,
   CreateCalendarEventRequest: createCalendarEventRequestSchema,
   UpdateCalendarRequest: updateCalendarRequestSchema,
@@ -117,6 +148,7 @@ export const openApiComponentSchemas = {
   NotificationsMarkAllRead: notificationMarkAllReadSchema,
   Drive: driveSchema,
   DriveList: driveListSchema,
+  UploadLimit: uploadLimitSchema,
   File: fileSchema,
   FileListItem: fileListItemSchema,
   FileList: fileListSchema,
@@ -125,6 +157,8 @@ export const openApiComponentSchemas = {
   FileVersion: fileVersionSchema,
   FileVersionList: fileVersionListSchema,
   CreateFolderRequest: createFolderRequestSchema,
+  ContentTicket: contentTicketSchema,
+  ContentTicketRequest: contentTicketRequestSchema,
   RenameFileRequest: renameFileRequestSchema,
   MoveFileRequest: moveFileRequestSchema,
   MoveFileResult: moveFileResultSchema,
@@ -136,4 +170,26 @@ export const openApiComponentSchemas = {
   SystemUpdateCheck: systemUpdateCheckSchema,
   SystemUpdateApplyResult: systemUpdateApplyResultSchema,
   SystemUpdateNightly: systemUpdateNightlySchema,
+  Note: noteSchema,
+  NoteList: noteListSchema,
+  NoteTagCountList: noteTagCountListSchema,
+  SharedNotesGroupList: sharedNotesGroupListSchema,
+  NoteShareTargetList: noteShareTargetListSchema,
+  CreateNoteRequest: createNoteRequestSchema,
+  UpdateNoteRequest: updateNoteRequestSchema,
+  MoveNoteRequest: moveNoteRequestSchema,
+  MoveNoteResult: moveNoteResultSchema,
+  ToggleNoteTodoRequest: toggleNoteTodoRequestSchema,
+  NoteVersionConflict: noteVersionConflictSchema,
+  NotesErrorCode: notesErrorCodeSchema,
+  NoteFolder: noteFolderSchema,
+  NoteFolderList: noteFolderListSchema,
+  CreateNoteFolderRequest: createNoteFolderRequestSchema,
+  RenameNoteFolderRequest: renameNoteFolderRequestSchema,
+  MoveNoteFolderRequest: moveNoteFolderRequestSchema,
+  MoveNoteFolderResult: moveNoteFolderResultSchema,
+  NoteShare: noteShareSchema,
+  NoteShareList: noteShareListSchema,
+  CreateNoteShareRequest: createNoteShareRequestSchema,
+  UpdateNoteShareRequest: updateNoteShareRequestSchema,
 } satisfies Record<string, z.ZodType>;

@@ -4,44 +4,18 @@
 import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
-export const userMenuStyle: CSSProperties = {
-  position: "relative",
-};
-
-export const userMenuPanelStyle: CSSProperties = {
-  position: "absolute",
-  left: 0,
-  right: 0,
-  bottom: "calc(100% + 0.5rem)",
-  zIndex: 60,
+export const userMenuLinkStyle: CSSProperties = {
   display: "flex",
-  flexDirection: "column",
+  alignItems: "center",
   gap: tokens.space[1],
-  padding: tokens.space[3],
+  width: "100%",
+  boxSizing: "border-box",
+  padding: tokens.space[2],
   borderRadius: tokens.radius.md,
   borderStyle: "solid",
   borderWidth: "1px",
-  borderColor: "var(--og-color-muted)",
+  borderColor: "var(--og-color-line)",
   background: "var(--og-color-surface)",
-  color: "var(--og-color-fg)",
-  boxShadow: tokens.elevation[1],
-};
-
-export const userMenuIdentityStyle: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  gap: tokens.space[1],
-  paddingBottom: tokens.space[2],
-};
-
-export const userMenuItemStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  minHeight: "2.75rem",
-  padding: `0 ${tokens.space[2]}`,
-  borderRadius: tokens.radius.md,
-  borderStyle: "none",
-  background: "transparent",
   color: "var(--og-color-fg)",
   fontFamily: tokens.font.family.base,
   textAlign: "start",

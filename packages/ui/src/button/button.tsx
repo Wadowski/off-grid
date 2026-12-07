@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { ButtonStatus } from "./components/button-status/button-status.js";
 import {
   buttonAlignStyles,
   buttonBaseStyle,
@@ -20,15 +22,20 @@ export const Button = ({
   type = "button",
   as: Element = "button",
   ariaLabelTextId,
+  state = "idle",
+  children,
+  onClick,
   ...rest
 }: ButtonProps) => {
   const { t } = useTranslation();
   const translate = t as unknown as Translate;
+  const isBusy = state === "loading";
 
   return (
     <Element
       {...(Element === "button" ? { type } : {})}
-      className="og-focusable"
+      className="og-focusable og-button"
+      data-state={state}
       style={{
         ...buttonBaseStyle,
         ...buttonVariantStyles[variant],
@@ -38,7 +45,15 @@ export const Button = ({
         ...(rest.disabled === true ? buttonDisabledStyle : {}),
       }}
       {...rest}
+      aria-busy={isBusy ? true : rest["aria-busy"]}
+      aria-disabled={isBusy ? true : rest["aria-disabled"]}
+      onClick={isBusy ? (event: MouseEvent) => event.preventDefault() : onClick}
       aria-label={ariaLabelTextId === undefined ? rest["aria-label"] : translate(ariaLabelTextId)}
-    />
+    >
+      <span className="og-button-content">
+        <span className="og-button-label">{children}</span>
+        <ButtonStatus state={state} />
+      </span>
+    </Element>
   );
 };

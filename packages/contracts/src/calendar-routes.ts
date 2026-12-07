@@ -4,6 +4,7 @@
 export const calendarRoutes = {
   calendars: "/calendars",
   calendar: "/calendars/:id",
+  calendarEventSearch: "/calendar/events",
   calendarView: "/calendar/views/:view",
   calendarTimeZone: "/calendar/time-zone",
   calendarEvents: "/calendars/:id/events",

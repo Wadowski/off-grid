@@ -28,7 +28,7 @@ const withoutDocumentation = (node: unknown): unknown => {
 };
 
 const openapi = withoutDocumentation(JSON.parse(await readFile(contractsPath, "utf8")));
-const TYPE_ANNOTATION_LINE = /^[ \t]*\/\*\* @(enum \{string\}|constant) \*\/\n/gm;
+const TYPE_ANNOTATION_LINE = /^[ \t]*\/\*\* @(enum \{string\}|constant|default[^*]*) \*\/\n/gm;
 
 const generatedBody = astToString(await openapiTS(openapi as Parameters<typeof openapiTS>[0]));
 const generated = `${spdxHeader}${generatedBody.replace(TYPE_ANNOTATION_LINE, "")}`;

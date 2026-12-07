@@ -12,7 +12,11 @@ import { personalPasswordFragments } from "../../domain/password/personal-passwo
 import { digestToken } from "../../infrastructure/tokens/digest-token.js";
 import { generateSecretToken } from "../../infrastructure/tokens/generate-secret-token.js";
 import { hashPassword } from "../../infrastructure/credentials/hash-password.js";
-import type { RegisteredAccount, RegisterAccountInput } from "../../types.js";
+import type {
+  RegisteredAccount,
+  RegisterAccountInput,
+  RegisterAccountOptions,
+} from "../../types.js";
 import { createAccountUser } from "./create-account-user.js";
 import { issueSession } from "../sessions/issue-session.js";
 import { PasswordRejectedError } from "../errors/password-rejected-error.js";
@@ -20,6 +24,7 @@ import { PasswordRejectedError } from "../errors/password-rejected-error.js";
 export const registerAccount = async (
   db: ModuleDatabase,
   input: RegisterAccountInput,
+  options: RegisterAccountOptions = {},
 ): Promise<RegisteredAccount> => {
   const email = normalizeEmail(emailSchema.parse(input.email));
   const displayName = displayNameSchema.parse(input.displayName);
@@ -36,7 +41,7 @@ export const registerAccount = async (
     passwordHash,
     recoveryCodeHash: digestToken(recoveryCode),
   });
-  const session = await issueSession(db, user.id);
+  const session = await issueSession(db, user.id, { deviceLabel: options.deviceLabel ?? null });
   return {
     user,
     recoveryCode,

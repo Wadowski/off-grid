@@ -3,6 +3,7 @@
 
 import { fileListItemSchema } from "@offgrid/contracts";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
@@ -13,7 +14,14 @@ import type {
   FolderContentsState,
 } from "../../../../files/types.js";
 import { webFilesClient } from "../../../../api/web-api-client.js";
+import { ToastProvider } from "../../../../toasts/index.js";
 import { FolderContents } from "./folder-contents.js";
+
+const Harness = ({ children }: { readonly children: ReactNode }) => (
+  <MemoryRouter>
+    <ToastProvider placement="bottom-start">{children}</ToastProvider>
+  </MemoryRouter>
+);
 
 const DRIVE_ID = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d" as Drive["id"];
 
@@ -58,6 +66,7 @@ const contentsWith = (
   refresh: vi.fn(async () => undefined),
   refreshQuietly: vi.fn(async () => undefined),
   removeItem: vi.fn(),
+  replaceItem: vi.fn(),
   ...overrides,
 });
 
@@ -69,17 +78,21 @@ const renderContents = (
   onSelect = vi.fn(),
 ) =>
   render(
-    <MemoryRouter>
+    <Harness>
       <FolderContents
+        drives={[]}
+        folderId={null}
         driveId={DRIVE_ID}
         contents={contents}
         phone={phone}
         view={view}
         selectedId={selectedId}
         onSelect={onSelect}
+        onEntryLeft={vi.fn()}
         onEntryTrashed={vi.fn()}
+        onEntryRenamed={vi.fn()}
       />
-    </MemoryRouter>,
+    </Harness>,
   );
 
 const activatorOf = (name: string) =>
@@ -110,8 +123,29 @@ describe("FolderContents", () => {
   it("shows the empty text when the folder has no entries", () => {
     renderContents(false, contentsWith({ items: [] }));
 
-    expect(screen.getByTestId("files-empty")).toHaveTextContent("This folder is empty.");
+    expect(screen.getByTestId("files-empty")).toHaveTextContent("This folder is empty");
     expect(screen.queryByTestId("files-table")).not.toBeInTheDocument();
+  });
+
+  it("shows the loading placeholder while the entries load", () => {
+    renderContents(false, contentsWith({ status: "loading", items: [] }));
+
+    expect(screen.getByTestId("files-folder-loading")).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByTestId("files-empty")).not.toBeInTheDocument();
+  });
+
+  it("offers to try again when the entries cannot load, and reloads them", () => {
+    const contents = contentsWith({
+      status: "failed",
+      errorTextId: "files.errors.failed",
+      items: [],
+    });
+    renderContents(false, contents);
+
+    expect(screen.getByText("Something went wrong. Try again.")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("files-retry"));
+
+    expect(contents.refresh).toHaveBeenCalledTimes(1);
   });
 
   it("shows each entry as a card in grid view", () => {
@@ -131,17 +165,21 @@ describe("FolderContents", () => {
     );
 
     rerender(
-      <MemoryRouter>
+      <Harness>
         <FolderContents
+          drives={[]}
+          folderId={null}
           driveId={DRIVE_ID}
           contents={contentsWith({ items: [FILE_ENTRY] })}
           phone={false}
           view="grid"
           selectedId={FILE_ENTRY.id}
           onSelect={vi.fn()}
+          onEntryLeft={vi.fn()}
           onEntryTrashed={vi.fn()}
+          onEntryRenamed={vi.fn()}
         />
-      </MemoryRouter>,
+      </Harness>,
     );
 
     expect(screen.getByTestId("file-card")).toHaveAttribute("data-selected", "true");
@@ -182,17 +220,21 @@ describe("FolderContents", () => {
       this.setAttribute("open", "");
     };
     render(
-      <MemoryRouter>
+      <Harness>
         <FolderContents
+          drives={[]}
+          folderId={null}
           driveId={DRIVE_ID}
           contents={contentsWith({ removeItem })}
           phone={false}
           view="list"
           selectedId={null}
           onSelect={vi.fn()}
+          onEntryLeft={vi.fn()}
           onEntryTrashed={onEntryTrashed}
+          onEntryRenamed={vi.fn()}
         />
-      </MemoryRouter>,
+      </Harness>,
     );
 
     const row = screen.getByRole("button", { name: "Actions for Trip.pdf" }).closest("tr");
@@ -200,11 +242,48 @@ describe("FolderContents", () => {
     fireEvent.click(within(row as HTMLElement).getByTestId("file-action-delete"));
     fireEvent.click(screen.getByTestId("delete-entry-confirm"));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
+    expect(await screen.findByTestId("toast")).toHaveTextContent(
       '"Trip.pdf" was moved to the trash.',
     );
+    expect(screen.queryByTestId("files-trash-notice")).not.toBeInTheDocument();
     expect(removeItem).toHaveBeenCalledWith(FILE_ENTRY.id);
     expect(onEntryTrashed).toHaveBeenCalledWith(FILE_ENTRY.id);
+  });
+
+  it("restores a file from the trash toast when Undo is chosen", async () => {
+    const refreshQuietly = vi.fn();
+    vi.spyOn(webFilesClient, "trashFile").mockResolvedValue({} as FileEntry);
+    const restore = vi.spyOn(webFilesClient, "restoreFile").mockResolvedValue(FILE_ENTRY);
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    render(
+      <Harness>
+        <FolderContents
+          drives={[]}
+          folderId={null}
+          driveId={DRIVE_ID}
+          contents={contentsWith({ refreshQuietly })}
+          phone={false}
+          view="list"
+          selectedId={null}
+          onSelect={vi.fn()}
+          onEntryLeft={vi.fn()}
+          onEntryTrashed={vi.fn()}
+          onEntryRenamed={vi.fn()}
+        />
+      </Harness>,
+    );
+
+    const row = screen.getByRole("button", { name: "Actions for Trip.pdf" }).closest("tr");
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Trip.pdf" }));
+    fireEvent.click(within(row as HTMLElement).getByTestId("file-action-delete"));
+    fireEvent.click(screen.getByTestId("delete-entry-confirm"));
+    fireEvent.click(await screen.findByTestId("toast-action"));
+
+    expect(restore).toHaveBeenCalledWith(FILE_ENTRY.id);
+    expect(await screen.findByTestId("toast")).toHaveTextContent('"Trip.pdf" was restored.');
+    expect(refreshQuietly).toHaveBeenCalled();
   });
 
   it("keeps the move-to-trash confirmation open when the layout switches to the phone list", () => {
@@ -217,17 +296,21 @@ describe("FolderContents", () => {
     fireEvent.click(screen.getByTestId("file-action-delete"));
 
     rerender(
-      <MemoryRouter>
+      <Harness>
         <FolderContents
+          drives={[]}
+          folderId={null}
           driveId={DRIVE_ID}
           contents={contents}
           phone
           view="list"
           selectedId={null}
           onSelect={vi.fn()}
+          onEntryLeft={vi.fn()}
           onEntryTrashed={vi.fn()}
+          onEntryRenamed={vi.fn()}
         />
-      </MemoryRouter>,
+      </Harness>,
     );
 
     expect(screen.getByTestId("files-list")).toBeInTheDocument();
@@ -251,5 +334,34 @@ describe("FolderContents", () => {
 
     expect(trash).not.toHaveBeenCalled();
     expect(screen.queryByTestId("delete-entry-dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens the rename dialog for the entry chosen from its actions menu", () => {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    render(
+      <Harness>
+        <FolderContents
+          driveId={DRIVE_ID}
+          folderId={null}
+          contents={contentsWith()}
+          phone={false}
+          view="list"
+          selectedId={null}
+          onSelect={vi.fn()}
+          drives={[]}
+          onEntryLeft={vi.fn()}
+          onEntryTrashed={vi.fn()}
+          onEntryRenamed={vi.fn()}
+        />
+      </Harness>,
+    );
+
+    const row = screen.getByRole("button", { name: "Actions for Trip.pdf" }).closest("tr");
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Trip.pdf" }));
+    fireEvent.click(within(row as HTMLElement).getByTestId("file-action-rename"));
+
+    expect(screen.getByTestId("rename-entry-name")).toHaveValue("Trip.pdf");
   });
 });

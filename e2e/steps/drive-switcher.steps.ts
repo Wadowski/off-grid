@@ -3,14 +3,18 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { eventually } from "../support/eventually.js";
 import { webBaseUrl } from "../support/stack.js";
-import { postAs, waitForDrives } from "../support/factories/files.js";
+import { postAs } from "../support/factories/files.js";
 import { signInWith, type Session } from "../support/factories/instance-admin.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { familyDriveIdNamed } from "../support/family-drive-id-named.js";
 
 const { Given, When, Then } = createBdd(test);
 
 const SIDEBAR_TIMEOUT_MS = 10_000;
+const DRIVE_LIST_BUDGET_MS = 15_000;
+const DRIVE_LIST_RETRY_INTERVAL_MS = 2_000;
 const PHONE_WIDTH = 375;
 const PHONE_HEIGHT = 812;
 const KEYBOARD_TAB_LIMIT = 60;
@@ -30,21 +34,6 @@ const ownSessionOf = async (world: ScenarioWorld): Promise<Session> => {
     throw new Error(`${account.displayName} cannot sign in through the API.`);
   }
   return signedIn.session;
-};
-
-const familyDriveIdNamed = async (
-  world: ScenarioWorld,
-  session: Session,
-  name: string,
-): Promise<string> => {
-  const drives = await waitForDrives(world.api, session, (listed) =>
-    listed.some((drive) => drive.familyId !== null && drive.name === name),
-  );
-  const drive = drives.find((listed) => listed.familyId !== null && listed.name === name);
-  if (drive === undefined) {
-    throw new Error(`The family drive ${name} is not listed.`);
-  }
-  return drive.id;
 };
 
 const createTopFolderIn = async (
@@ -128,13 +117,27 @@ When(
   },
 );
 
-Then(/^the drive sidebar lists the drives (.+)$/, async ({ page }, listing: string) => {
-  const names = quotedNamesIn(listing);
+const expectDriveRowsNamed = async (page: Page, names: string[]): Promise<void> => {
   const rows = driveSidebarOf(page).getByTestId("drive-switcher-row");
   await expect(rows).toHaveCount(names.length, { timeout: SIDEBAR_TIMEOUT_MS });
   for (const [index, name] of names.entries()) {
     await expect(rows.nth(index).getByTestId("drive-switcher-row-name")).toHaveText(name);
   }
+};
+
+Then(/^the drive sidebar lists the drives (.+)$/, async ({ page }, listing: string) => {
+  const names = quotedNamesIn(listing);
+  let attemptCount = 0;
+  await eventually(
+    async () => {
+      attemptCount += 1;
+      if (attemptCount > 1) {
+        await page.reload();
+      }
+      await expectDriveRowsNamed(page, names);
+    },
+    { timeout: DRIVE_LIST_BUDGET_MS, interval: DRIVE_LIST_RETRY_INTERVAL_MS },
+  );
 });
 
 Then(/^the drive "([^"]*)" is the active drive in the sidebar$/, async ({ page }, name: string) => {

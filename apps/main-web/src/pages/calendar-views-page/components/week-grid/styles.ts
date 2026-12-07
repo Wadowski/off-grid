@@ -4,20 +4,43 @@
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 import type { WeekAccent } from "./components/week-event-block/types.js";
-import type { WeekCardStyle, WeekGridSize } from "./constants.js";
+import { DESKTOP_WEEK_MIN_BODY_HEIGHT } from "./constants.js";
+import type { WeekCardStyle, WeekGridSize } from "./types.js";
 import { calendarTintBackground } from "../../../../calendars/calendar-accents.js";
 
-// Room past the last day column for the desktop now-line time badge.
 const DESKTOP_NOW_BADGE_GUTTER = "4.25rem";
 
-export const weekGridScrollStyle = (scrollHeight: string, desktop = false): CSSProperties => ({
+export const weekPhoneScrollStyle = (scrollHeight: string): CSSProperties => ({
   height: scrollHeight,
   overflowY: "auto",
   overflowX: "hidden",
   borderRadius: cssVar("radius-lg"),
-  background: desktop ? cssVar("color-surface") : cssVar("color-surface-low"),
-  paddingRight: desktop ? DESKTOP_NOW_BADGE_GUTTER : undefined,
+  background: cssVar("color-surface-low"),
 });
+
+export const weekDesktopPanelStyle: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  flex: 1,
+  minHeight: 0,
+  borderRadius: cssVar("radius-lg"),
+  background: cssVar("color-surface"),
+};
+
+export const weekDesktopFixedRowsStyle = (scrollbarWidth: number): CSSProperties => ({
+  flexShrink: 0,
+  paddingRight: `calc(${DESKTOP_NOW_BADGE_GUTTER} + ${scrollbarWidth}px)`,
+});
+
+export const weekDesktopBodyStyle: CSSProperties = {
+  flex: 1,
+  minHeight: DESKTOP_WEEK_MIN_BODY_HEIGHT,
+  overflowY: "auto",
+  overflowX: "hidden",
+  scrollbarGutter: "stable",
+  paddingTop: tokens.space[3],
+  paddingRight: DESKTOP_NOW_BADGE_GUTTER,
+};
 
 export const weekHeaderRowStyle = (gutter: string): CSSProperties => ({
   display: "grid",
@@ -133,7 +156,6 @@ const phoneWeekColumnStyle: CSSProperties = {
   minWidth: 0,
 };
 
-// Desktop columns share one panel; only faint separators and today's tint are drawn.
 const desktopWeekColumnStyle = (today: boolean): CSSProperties => ({
   position: "relative",
   minWidth: 0,
@@ -323,8 +345,6 @@ export const weekNowStyle = (topPx: number): CSSProperties => ({
   pointerEvents: "none",
 });
 
-// Desktop: one line across all day columns, starting at the gutter dot.
-// The height is zero so the flex children are centred on the line.
 export const weekNowOverlayStyle = (topPx: number): CSSProperties => ({
   ...weekNowStyle(topPx),
   height: 0,
@@ -335,7 +355,6 @@ export const weekNowGutterStyle = (gutter: string): CSSProperties => ({
   width: gutter,
 });
 
-// Sits just past the right edge of the last day column, centred on the line.
 export const weekNowOverlayBadgeStyle: CSSProperties = {
   ...weekNowBadgeStyle,
   position: "absolute",

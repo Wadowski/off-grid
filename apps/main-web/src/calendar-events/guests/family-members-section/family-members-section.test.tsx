@@ -57,4 +57,16 @@ describe("FamilyMembersSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(retry).toHaveBeenCalledOnce();
   });
+
+  it("shows a members skeleton and no toggle while the members load", async () => {
+    render(
+      <FamilyMembersSection
+        state={readyState({ status: "loading", candidates: [] })}
+        familyId="family-smiths"
+      />,
+    );
+
+    expect(await screen.findByTestId("family-members-skeleton")).toBeInTheDocument();
+    expect(screen.queryByTestId("event-family-toggle")).not.toBeInTheDocument();
+  });
 });

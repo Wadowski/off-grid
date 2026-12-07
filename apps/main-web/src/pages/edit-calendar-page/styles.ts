@@ -8,7 +8,5 @@ export const calendarStateStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[3],
   justifyItems: "center",
-  maxWidth: "30rem",
-  marginInline: "auto",
   textAlign: "center",
 };

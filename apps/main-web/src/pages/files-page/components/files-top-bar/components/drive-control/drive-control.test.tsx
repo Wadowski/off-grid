@@ -26,12 +26,11 @@ describe("DriveControl", () => {
     expect(screen.getByTestId("files-top-bar-drive-name")).toHaveTextContent("Personal");
   });
 
-  it("shows the loading text while the drives load", () => {
+  it("shows a skeleton line while the drives load", async () => {
     renderControl({ status: "loading", activeDriveName: null });
 
-    expect(screen.getByTestId("files-top-bar-drive-control")).toHaveTextContent(
-      "Loading drives...",
-    );
+    expect(await screen.findByTestId("drive-control-skeleton")).toHaveAttribute("role", "status");
+    expect(screen.getByTestId("files-top-bar-drive-control")).toHaveAccessibleName("Loading…");
     expect(screen.queryByTestId("files-top-bar-drive-name")).not.toBeInTheDocument();
   });
 

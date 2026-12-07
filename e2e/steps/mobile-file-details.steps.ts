@@ -18,6 +18,7 @@ import {
 import { signInWith, type Session } from "../support/factories/instance-admin.js";
 import { signedInPerson } from "../support/factories/notifications.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { waitForFileLinks } from "../support/wait-for-file-links.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -45,12 +46,19 @@ const ownSessionOf = async (world: ScenarioWorld): Promise<Session> => {
 const personalDriveIdOf = async (world: ScenarioWorld): Promise<string> =>
   personalDriveIdAs(world.api, await ownSessionOf(world));
 
-const familyDriveIdOf = (world: ScenarioWorld, familyName: string): string => {
-  const driveId = world.files?.familyDriveIds[familyName];
-  if (driveId === undefined) {
+const familyDriveIdOf = async (world: ScenarioWorld, familyName: string): Promise<string> => {
+  const rememberedId = world.files?.familyDriveIds[familyName];
+  if (rememberedId !== undefined) {
+    return rememberedId;
+  }
+  const family = [...world.families].reverse().find((created) => created.name === familyName);
+  if (family === undefined) {
     throw new Error(`The family drive of ${familyName} was not created.`);
   }
-  return driveId;
+  const drives = await waitForDrives(world.api, await ownSessionOf(world), (listed) =>
+    listed.some((drive) => drive.familyId === family.id),
+  );
+  return drives.find((drive) => drive.familyId === family.id)?.id ?? "";
 };
 
 const fileIdIn = async (
@@ -188,6 +196,7 @@ When(/^Anna opens the details of "([^"]*)" on a phone$/, async ({ page, world },
   const session = await ownSessionOf(world);
   const driveId = await personalDriveIdOf(world);
   const fileId = await fileIdIn(world, session, driveId, name);
+  await waitForFileLinks(world, session, fileId);
   await openDetailsPage(page, `/files/${driveId}/file/${fileId}`);
   await page.getByTestId("file-details-page").waitFor();
 });
@@ -196,7 +205,7 @@ When(
   /^Anna opens the details of "([^"]*)" in the family drive of "([^"]*)" on a phone$/,
   async ({ page, world }, name: string, familyName: string) => {
     const session = await ownSessionOf(world);
-    const driveId = familyDriveIdOf(world, familyName);
+    const driveId = await familyDriveIdOf(world, familyName);
     const fileId = await fileIdIn(world, session, driveId, name);
     await openDetailsPage(page, `/files/${driveId}/file/${fileId}`);
     await waitForDetails(page);

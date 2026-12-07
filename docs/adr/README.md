@@ -29,7 +29,7 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0012](0012-event-delivery-and-publish-authority.md)                | Event delivery is not tenant-filtered; publishing is limited to module roles                     | Partly superseded by 0017 |
 | [0013](0013-projections-for-other-modules-only.md)                  | Projections are for another module's data only                                                   | Accepted                  |
 | [0014](0014-subscriber-handlers-on-module-logins.md)                | Subscriber handlers run on their module login, with at-least-once delivery                       | Partly superseded by 0017 |
-| [0015](0015-no-reverse-proxy-cors-on-the-server.md)                 | No reverse proxy; the server allows its web origins with CORS                                    | Accepted                  |
+| [0015](0015-no-reverse-proxy-cors-on-the-server.md)                 | No reverse proxy; the server allows its web origins with CORS                                    | Superseded by 0043        |
 | [0016](0016-local-authentication-model.md)                          | Local authentication model: passwords, sessions, registration and recovery                       | Partly superseded by 0018 |
 | [0017](0017-shared-database-roles-and-prisma-migrate.md)            | Two database roles for all modules, and Prisma Migrate                                           | Proposed, amended by 0036 |
 | [0018](0018-outgoing-mail-to-a-chosen-provider.md)                  | Outgoing mail to a provider the owner chooses                                                    | Accepted                  |
@@ -48,7 +48,7 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0031](0031-cross-entity-links.md)                                  | Cross-entity links: owner-scoped links, projected titles, guests read through a projection       | Accepted                  |
 | [0032](0032-outbound-update-check-and-image-pull.md)                | Outbound update check and image pull, with a separate updater and a module that owns updates     | Proposed                  |
 | [0033](0033-file-bytes-on-a-disk-volume.md)                         | File bytes live on a disk volume behind a storage port                                           | Accepted                  |
-| [0034](0034-files-access-model-trash-and-versions.md)               | Files: family or user drives, row-level access, soft-delete trash and immutable versions         | Proposed                  |
+| [0034](0034-files-access-model-trash-and-versions.md)               | Files: family or user drives, row-level access, soft-delete trash and immutable versions         | Accepted                  |
 | [0035](0035-realtime-notifications-over-sse.md)                     | Realtime notifications over server-sent events                                                   | Proposed                  |
 | [0036](0036-migrator-owns-database-objects.md)                      | The migrator owns the database and the init-created objects                                      | Proposed                  |
 | [0037](0037-cross-owner-move-copy-and-removal.md)                   | Cross-owner moves copy the subtree and remove the source, with an entry limit                    | Accepted                  |
@@ -57,3 +57,17 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0040](0040-safe-headers-and-inline-preview-for-file-content.md)    | Safe headers and inline preview for file content                                                 | Accepted                  |
 | [0041](0041-files-trash-purge-worker.md)                            | Files trash, purge and the retention worker                                                      | Accepted                  |
 | [0042](0042-upload-progress-transport.md)                           | Upload progress uses an injected XHR transport, and the upload queue lives in memory             | Accepted                  |
+| [0043](0043-same-origin-api-through-the-web-container.md)           | The API is served under `/api` on the web origin through the web container                       | Accepted                  |
+| [0044](0044-confirmed-cross-owner-move-in-the-web-app.md)           | The web app allows a cross-owner move after an explicit confirmation                             | Accepted                  |
+| [0045](0045-motion-tokens-and-reduced-motion.md)                    | Motion tokens and one global reduced-motion rule                                                 | Accepted                  |
+| [0046](0046-streamed-file-content-through-one-time-tickets.md)      | Streamed file content through one-time content tickets                                           | Accepted                  |
+| [0047](0047-deferred-dialog-close-for-exit-motion.md)               | Deferred dialog close for exit motion                                                            | Accepted                  |
+| [0048](0048-route-transitions-with-view-transitions-api.md)         | Route transitions with the View Transitions API                                                  | Accepted                  |
+| [0049](0049-files-as-linkable-entities.md)                          | Files as linkable entities: narrow projection, trash and visibility rules, folders               | Accepted                  |
+| [0050](0050-mobile-bottom-sheet-dialogs.md)                         | Mobile bottom sheet dialogs                                                                      | Accepted                  |
+| [0051](0051-in-page-view-transitions.md)                            | In-page view transitions for view switches and date steps                                        | Accepted                  |
+| [0052](0052-list-item-enter-exit-and-skeleton-cross-fade.md)        | List item enter and exit motion, and the skeleton cross-fade                                     | Accepted                  |
+| [0053](0053-notes-module.md)                                        | Notes module: ownership, content, organizing, trash, concurrent saves, events and moves          | Accepted                  |
+| [0054](0054-note-sharing.md)                                        | Note sharing: recipients, levels, who can share, lifecycle, access model and events              | Accepted                  |
+| [0055](0055-notes-as-linkable-entities.md)                          | Notes as linkable entities: narrow projection, trash, visibility and link rights                 | Accepted                  |
+| [0056](0056-note-folder-events-for-link-visibility.md)              | Note folder events for link visibility: trash and nesting for note links, sharee read rule       | Accepted                  |

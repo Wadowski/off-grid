@@ -4,9 +4,10 @@
 import type { APIResponse } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { eventually } from "../support/eventually.js";
-import { accountSessionOf, bearer, joinFamilyWithInvitation } from "../support/family-sessions.js";
+import { bearer, joinFamilyWithInvitation } from "../support/family-sessions.js";
 import {
   changeEvent,
+  familyIdNamed,
   createAllDayEvent,
   createCalendarNamed,
   createTimedEvent,
@@ -14,6 +15,7 @@ import {
   eventBodyOf,
   listEventsOf,
   readEvent,
+  sessionOf,
   setTimeZoneFor,
   type CalendarEventsWorld,
   type CalendarRecord,
@@ -32,7 +34,7 @@ const REFUSED_STATUSES = [400, 409];
 const NOT_FOUND = 404;
 
 const state = (world: ScenarioWorld): CalendarEventsWorld => {
-  world.calendarEvents ??= { people: {}, families: {}, members: {}, calendars: [], events: [] };
+  world.calendarEvents ??= { people: {}, members: {}, calendars: [], events: [] };
   return world.calendarEvents;
 };
 
@@ -52,14 +54,7 @@ const personNamed = async (
 ): Promise<{ name: string; session: { userId: string; accessToken: string } }> => {
   const scenario = state(world);
   const name = PRONOUNS.includes(who) ? (scenario.actor ?? "Anna") : who;
-  let session = scenario.people[name];
-  if (session === undefined) {
-    session =
-      name === "Anna" && world.people?.anna !== undefined
-        ? world.people.anna.session
-        : (await accountSessionOf(world.api, name)).session;
-    scenario.people[name] = session;
-  }
+  const session = await sessionOf(world, name);
   return { name, session };
 };
 
@@ -71,7 +66,7 @@ const recordResponse = async (world: ScenarioWorld, response: APIResponse): Prom
 
 const ensureFamily = async (world: ScenarioWorld, family: string): Promise<void> => {
   const scenario = state(world);
-  if (scenario.families[family] !== undefined) {
+  if (world.families.some((created) => created.name === family)) {
     return;
   }
   const admin = await personNamed(world, adminOf(family));
@@ -82,7 +77,7 @@ const ensureFamily = async (world: ScenarioWorld, family: string): Promise<void>
   });
   expect(response.status(), `could not create the family "${family}"`).toBe(201);
   const created = (await response.json()) as { id: string };
-  scenario.families[family] = { id: created.id };
+  world.families.push({ id: created.id, name: family });
   scenario.members[family] = [admin.name];
 };
 
@@ -98,7 +93,7 @@ const joinFamily = async (world: ScenarioWorld, who: string, family: string): Pr
     world.api,
     admin.session,
     person.session,
-    scenario.families[family]?.id ?? "",
+    familyIdNamed(world, family),
   );
   scenario.members[family] = [...(scenario.members[family] ?? []), person.name];
 };
@@ -132,7 +127,7 @@ const createFamilyCalendar = async (
     () =>
       createCalendarNamed(world.api, admin.session, {
         name,
-        familyId: scenario.families[family]?.id,
+        familyId: familyIdNamed(world, family),
       }),
     { timeout: MEMBER_READY_TIMEOUT_MS, interval: MEMBER_READY_INTERVAL_MS },
   );

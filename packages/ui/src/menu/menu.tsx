@@ -49,6 +49,7 @@ export const Menu = ({
     );
     panel.style.top = `${position.top}px`;
     panel.style.left = `${position.left}px`;
+    panel.dataset.placement = position.placement;
   };
 
   const open = (fromEnd: boolean) => {
@@ -117,6 +118,7 @@ export const Menu = ({
       <div
         ref={panelRef}
         popover="manual"
+        className="og-menu-panel"
         role="menu"
         aria-label={label}
         style={menuPanelStyle}

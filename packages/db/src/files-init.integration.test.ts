@@ -113,6 +113,7 @@ describe("files init migration", () => {
       "SELECT table_name FROM information_schema.tables WHERE table_schema = 'files' ORDER BY table_name",
     );
     expect(rows.map((row) => row.table_name)).toEqual([
+      "content_ticket",
       "drive",
       "family_membership",
       "file",

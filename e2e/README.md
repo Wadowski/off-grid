@@ -21,6 +21,7 @@ Run from the repo root. Each run brings up its own compose stack and tears it do
 - `pnpm e2e` runs every scenario except `@wip`, against a fresh stack.
 - `pnpm e2e:smoke` runs the `@smoke` scenarios.
 - `pnpm e2e:wip` runs scenarios still being built.
+- `pnpm --filter @offgrid/e2e e2e:shuffle:calendar` runs the calendar scenarios in a shuffled order and prints the seed. Set `E2E_SHUFFLE_SEED=<seed>` to repeat an order. The `e2e-shuffle-calendar` CI job runs it on pushes to main and on pull requests that touch `e2e/`; it is not a required check.
 - `pnpm lint:features` checks the feature files with gherkin-lint.
 - `pnpm --filter @offgrid/e2e test` runs the unit tests of the harness and factories.
 
@@ -72,7 +73,17 @@ The `ui-screenshot-reviewer` agent (`.claude/agents/`) runs this for the screens
 
 - One behaviour per scenario, in declarative business language.
 - New scenarios start tagged `@wip`; remove the tag once the feature works.
-- Allowed tags: `@smoke`, `@a11y`, `@wip`, `@infra`, `@ui`, `@module:<name>`.
+- Allowed tags: `@smoke`, `@a11y`, `@wip`, `@infra`, `@ui`, `@motion`, `@module:<name>`.
+- Motion: every scenario runs with `prefers-reduced-motion: reduce`. Tag a feature or scenario `@motion` to run it with motion on, and assert the animation itself there. The reduced-motion default is set by a fixture in `support/fixtures.ts`, not per step.
 - No selectors, URLs or HTTP details in `.feature` files. Put them in `steps/`.
 - Given steps set up state through the public API factories, not test-only backdoors.
 - Each scenario is isolated and creates its own data.
+
+## Isolation
+
+One worker runs every scenario in turn, so anything kept at module level survives from one scenario to the next. A scenario must pass alone, in the full run and in any order.
+
+- Create a fresh account and family per scenario. Keep scenario state in `world`, never in a module-level variable.
+- A helper that changes the page (viewport, colour scheme, routes) leaves it as it found it, even when it fails.
+- A helper that captures a screenshot must not change what a later step sees. Do not decide what to click from a state read without waiting.
+- Check ordering with `e2e:shuffle:calendar` and a few fixed seeds.

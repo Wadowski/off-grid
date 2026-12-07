@@ -13,31 +13,6 @@ export const viewControlsStyle: CSSProperties = {
   gap: tokens.space[2],
 };
 
-export const viewToggleStyle: CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  gap: "2px",
-  height: CONTROL_HEIGHT,
-  padding: "2px",
-  borderRadius: cssVar("radius-md"),
-  background: cssVar("color-surface-high"),
-};
-
-export const viewToggleOptionStyle = (selected: boolean): CSSProperties => ({
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: "1.75rem",
-  height: "1.75rem",
-  padding: 0,
-  borderWidth: 0,
-  borderRadius: cssVar("radius-sm"),
-  background: selected ? cssVar("color-surface") : "transparent",
-  boxShadow: selected ? cssVar("elevation-1") : "none",
-  color: selected ? cssVar("color-fg") : cssVar("color-outline"),
-  cursor: "pointer",
-});
-
 export const sortTriggerStyle: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",

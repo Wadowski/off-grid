@@ -13,12 +13,41 @@ const OUTPUT_LIMIT = 3000;
 const CONCURRENCY = 4;
 const EXCLUSIVE = new Set(["test", "build"]);
 
+const LINTABLE = /\.(?:[cm]?[jt]sx?)$/;
+const GLOBAL_LINT_INPUT =
+  /^(?:eslint\.config\.js|package\.json|pnpm-lock\.yaml|tsconfig[^/]*\.json|turbo\.json)$|(?:^|\/)package\.json$/;
+
+export const lintCheck = (files) => {
+  if (files.some((file) => GLOBAL_LINT_INPUT.test(file))) return ["lint", ["lint"]];
+  const lintable = files.filter((file) => LINTABLE.test(file));
+  if (lintable.length === 0) return null;
+  return [
+    "lint",
+    ["exec", "eslint", "--max-warnings", "0", "--no-error-on-unmatched-pattern", ...lintable],
+  ];
+};
+
+export const formatCheck = (files) =>
+  files.length === 0
+    ? null
+    : [
+        "format",
+        [
+          "exec",
+          "prettier",
+          "--check",
+          "--ignore-unknown",
+          "--no-error-on-unmatched-pattern",
+          ...files,
+        ],
+      ];
+
 export const planChecks = (files) => {
   const touches = (pattern) => files.some((file) => pattern.test(file));
   const checks = [
-    ["lint", ["lint"]],
+    lintCheck(files),
     ["typecheck", ["typecheck"]],
-    ["format", ["format:check"]],
+    formatCheck(files),
     ["test", ["test"]],
     ["boundaries", ["check:boundaries"]],
     ["agent-config", ["check:agent-config"]],
@@ -27,7 +56,7 @@ export const planChecks = (files) => {
     ["dco", ["dco:check"]],
     ["wip-tags", ["check:wip-tags"]],
     ["rules", ["check:rules"]],
-  ];
+  ].filter(Boolean);
   if (touches(/\.feature$/)) checks.push(["features", ["lint:features"]]);
   if (touches(/\.sh$/)) checks.push(["shell", ["lint:shell"]]);
   if (touches(/^packages\/contracts\//)) checks.push(["contracts", ["check:contracts"]]);

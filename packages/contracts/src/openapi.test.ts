@@ -21,16 +21,23 @@ describe("buildOpenApiDocument", () => {
       "AdminUserList",
       "Breadcrumb",
       "Calendar",
+      "CalendarEventSearchResult",
       "CalendarList",
       "ChangePasswordRequest",
+      "ContentTicket",
+      "ContentTicketRequest",
       "CreateAccountRequest",
       "CreateCalendarEventRequest",
       "CreateCalendarRequest",
       "CreateCrossEntityLinkRequest",
       "CreateFamilyRequest",
       "CreateFolderRequest",
+      "CreateNoteFolderRequest",
+      "CreateNoteRequest",
+      "CreateNoteShareRequest",
       "CreateUploadRequest",
       "CrossEntityLink",
+      "CrossEntityLinkEnd",
       "CrossEntityLinkList",
       "Drive",
       "DriveList",
@@ -44,6 +51,7 @@ describe("buildOpenApiDocument", () => {
       "FileDetails",
       "FileList",
       "FileListItem",
+      "FileSearchResult",
       "FileVersion",
       "FileVersionList",
       "FilesErrorCode",
@@ -54,6 +62,20 @@ describe("buildOpenApiDocument", () => {
       "MailSettingsRequest",
       "MoveFileRequest",
       "MoveFileResult",
+      "MoveNoteFolderRequest",
+      "MoveNoteFolderResult",
+      "MoveNoteRequest",
+      "MoveNoteResult",
+      "Note",
+      "NoteFolder",
+      "NoteFolderList",
+      "NoteList",
+      "NoteShare",
+      "NoteShareList",
+      "NoteShareTargetList",
+      "NoteTagCountList",
+      "NoteVersionConflict",
+      "NotesErrorCode",
       "NotificationList",
       "NotificationsMarkAllRead",
       "PasswordConfirmationRequest",
@@ -64,9 +86,11 @@ describe("buildOpenApiDocument", () => {
       "RecoveryCodeIssued",
       "RegistrationStatus",
       "RenameFileRequest",
+      "RenameNoteFolderRequest",
       "SelectActiveFamilyRequest",
       "SessionAccess",
       "SessionList",
+      "SharedNotesGroupList",
       "SignInRequest",
       "SignedIn",
       "SystemUpdate",
@@ -75,9 +99,13 @@ describe("buildOpenApiDocument", () => {
       "SystemUpdateNightly",
       "SystemVersion",
       "Timestamp",
+      "ToggleNoteTodoRequest",
       "UpdateCalendarRequest",
+      "UpdateNoteRequest",
+      "UpdateNoteShareRequest",
       "UpdateProfileRequest",
       "Upload",
+      "UploadLimit",
       "UserId",
     ]);
   });
@@ -88,6 +116,7 @@ describe("buildOpenApiDocument calendar paths", () => {
     const { paths } = buildOpenApiDocument();
 
     expect(Object.keys(paths).sort()).toEqual([
+      "/calendar/events",
       "/calendars",
       "/calendars/{id}",
       "/calendars/{id}/events",
@@ -98,9 +127,13 @@ describe("buildOpenApiDocument calendar paths", () => {
       "/drives/{id}/trash",
       "/events/{id}/guests",
       "/events/{id}/guests/{guestUserId}",
+      "/file-content/{ticket}",
+      "/files/search",
+      "/files/upload-limit",
       "/files/{id}",
       "/files/{id}/children",
       "/files/{id}/content",
+      "/files/{id}/content-tickets",
       "/files/{id}/move",
       "/files/{id}/restore",
       "/files/{id}/trash",
@@ -114,6 +147,24 @@ describe("buildOpenApiDocument calendar paths", () => {
       "/me/notifications/read-all",
       "/me/notifications/stream",
       "/me/notifications/{notificationId}/read",
+      "/note-folders",
+      "/note-folders/{id}",
+      "/note-folders/{id}/move",
+      "/note-folders/{id}/restore",
+      "/notes",
+      "/notes/share-targets",
+      "/notes/shared-with-me",
+      "/notes/tags",
+      "/notes/trash",
+      "/notes/{id}",
+      "/notes/{id}/archive",
+      "/notes/{id}/move",
+      "/notes/{id}/pin",
+      "/notes/{id}/restore",
+      "/notes/{id}/shares",
+      "/notes/{id}/shares/{sharedWithUserId}",
+      "/notes/{id}/todos/{index}",
+      "/notes/{id}/trash",
       "/system/update",
       "/system/update/apply",
       "/system/update/check",
@@ -127,6 +178,7 @@ describe("buildOpenApiDocument calendar paths", () => {
     expect(paths["/events/{id}/guests"].get.operationId).toBe("listEventGuests");
     expect(paths["/events/{id}/guests/{guestUserId}"].delete.operationId).toBe("removeEventGuest");
     expect(paths["/calendars/{id}/events"].post.operationId).toBe("createCalendarEvent");
+    expect(paths["/calendar/events"].get.operationId).toBe("searchCalendarEvents");
     expect(paths["/calendars"].get.operationId).toBe("listCalendars");
     expect(paths["/calendars"].post.operationId).toBe("createCalendar");
     expect(paths["/calendars/{id}"].patch.operationId).toBe("updateCalendar");
@@ -176,5 +228,23 @@ describe("buildOpenApiDocument files error codes", () => {
     for (const code of codes) {
       expect(filesErrorCodeSchema.options).toContain(code);
     }
+  });
+});
+
+describe("buildOpenApiDocument file search path", () => {
+  it("publishes the search as a GET with a repeatable drive filter and a paged result", () => {
+    const { paths } = buildOpenApiDocument();
+    const search = paths["/files/search"].get;
+
+    expect(search.operationId).toBe("searchFiles");
+    expect(search.parameters.map((parameter) => parameter.name)).toEqual([
+      "q",
+      "driveId",
+      "limit",
+      "cursor",
+    ]);
+    expect(search.responses["200"].content["application/json"].schema.$ref).toBe(
+      "#/components/schemas/FileSearchResult",
+    );
   });
 });

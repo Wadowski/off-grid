@@ -168,10 +168,14 @@ describe("NotificationsPopover", () => {
     expect(inbox.markRead).toHaveBeenCalledWith("reminder");
   });
 
-  it("shows the loading state", () => {
+  it("shows the row skeleton while the inbox loads", async () => {
     renderPopover(inboxWith({ status: "loading", items: [], unreadCount: 0, total: 0 }));
 
-    expect(screen.getByRole("status")).toHaveTextContent("Loading notifications");
+    expect(await screen.findByTestId("notifications-skeleton")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.getAllByTestId("notification-row-skeleton")).toHaveLength(5);
   });
 
   it("shows the empty state when there are no notices", () => {

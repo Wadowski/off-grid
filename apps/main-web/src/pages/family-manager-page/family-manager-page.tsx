@@ -9,15 +9,21 @@ import { FamilyInviteDialog } from "../../families/family-invite-dialog/family-i
 import { changeFamilyMemberRole } from "../../families/change-family-member-role.js";
 import { listFamilyMembers } from "../../families/list-family-members.js";
 import { removeFamilyMember } from "../../families/remove-family-member.js";
+import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
+import { combineAsyncStatuses } from "../../async-resource/combine-async-statuses.js";
+import { toAsyncResource } from "../../async-resource/to-async-resource.js";
+import { FamilyMemberListSkeleton } from "../../lists/family-member-list/components/family-member-list-skeleton/family-member-list-skeleton.js";
 import { FamilyMemberList } from "../../lists/family-member-list/family-member-list.js";
 import { useSession } from "../../session/use-session.js";
-import type { CurrentUserRole, FamilyMember, FamiliesContext, ListStatus } from "../../types.js";
+import type { CurrentUserRole, FamilyMember, FamiliesContext } from "../../types.js";
+import { FamilyManagerActionsSkeleton } from "./components/family-manager-actions-skeleton/family-manager-actions-skeleton.js";
 import type { FamilyManagerErrorTextId } from "./types.js";
 import {
   familyManagerActionsStyle,
   familyManagerHeaderStyle,
   familyManagerPageStyle,
 } from "./styles.js";
+import type { AsyncStatus } from "../../async-resource/types.js";
 
 export const FamilyManagerPage = () => {
   const { familyId = "" } = useParams();
@@ -25,10 +31,9 @@ export const FamilyManagerPage = () => {
   const { families, listStatus, refreshFamilies } = useOutletContext<FamiliesContext>();
   const session = useSession();
   const [members, setMembers] = useState<readonly FamilyMember[]>([]);
-  const [membersStatus, setMembersStatus] = useState<ListStatus>("loading");
+  const [membersStatus, setMembersStatus] = useState<AsyncStatus>("loading");
   const [errorTextId, setErrorTextId] = useState<FamilyManagerErrorTextId | undefined>(undefined);
   const [inviteOpen, setInviteOpen] = useState(false);
-  // Kept in the URL: a family refresh remounts this page, which would drop local state.
   const [searchParams, setSearchParams] = useSearchParams();
   const isManaging = searchParams.get("manage") === "true";
   const toggleManaging = () =>
@@ -58,6 +63,11 @@ export const FamilyManagerPage = () => {
     void loadMembers();
   }, [loadMembers]);
 
+  const retryMembers = () => {
+    setMembersStatus("loading");
+    void Promise.all([loadMembers(), refreshFamilies()]);
+  };
+
   if (session.status !== "signedIn") {
     return null;
   }
@@ -71,6 +81,7 @@ export const FamilyManagerPage = () => {
   }
   const canManage = space?.role === "admin";
   const selfUserId = session.user.id;
+  const membersResource = toAsyncResource(combineAsyncStatuses(membersStatus, listStatus), members);
 
   const errorFor = (error: unknown, fallback: FamilyManagerErrorTextId) =>
     error instanceof ApiError && error.code === "LAST_ADMIN" ? "familyManager.lastAdmin" : fallback;
@@ -106,7 +117,8 @@ export const FamilyManagerPage = () => {
     <section style={familyManagerPageStyle}>
       <div style={familyManagerHeaderStyle}>
         <Text variant="subheading" textId="familyManager.heading" />
-        {canManage && (
+        {listStatus === "loading" && <FamilyManagerActionsSkeleton />}
+        {listStatus !== "loading" && canManage && (
           <div style={familyManagerActionsStyle}>
             <Button
               variant="secondary"
@@ -126,21 +138,22 @@ export const FamilyManagerPage = () => {
         )}
       </div>
       <Text variant="body" textId="familyManager.description" />
-      {membersStatus === "loading" && <Text variant="status" textId="familyManager.loading" />}
-      {membersStatus === "failed" && (
-        <div role="alert">
-          <Text variant="error" textId="familyManager.loadFailed" />
-        </div>
-      )}
-      {membersStatus === "ready" && (
-        <FamilyMemberList
-          members={members}
-          selfUserId={selfUserId}
-          canManage={canManage && isManaging}
-          onChangeRole={(userId, role) => void changeRole(userId, role)}
-          onRemove={(userId) => void removeMember(userId)}
-        />
-      )}
+      <AsyncResourceView
+        resource={membersResource}
+        skeleton={<FamilyMemberListSkeleton />}
+        errorTextId="familyManager.loadFailed"
+        onRetry={retryMembers}
+      >
+        {(loadedMembers) => (
+          <FamilyMemberList
+            members={loadedMembers}
+            selfUserId={selfUserId}
+            canManage={canManage && isManaging}
+            onChangeRole={(userId, role) => void changeRole(userId, role)}
+            onRemove={(userId) => void removeMember(userId)}
+          />
+        )}
+      </AsyncResourceView>
       {errorTextId !== undefined && (
         <div role="alert">
           <Text variant="error" textId={errorTextId} />

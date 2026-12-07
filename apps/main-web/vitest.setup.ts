@@ -22,4 +22,18 @@ Object.defineProperty(window, "matchMedia", {
   }),
 });
 
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+if (typeof window.ResizeObserver === "undefined") {
+  Object.defineProperty(window, "ResizeObserver", {
+    configurable: true,
+    writable: true,
+    value: ResizeObserverStub,
+  });
+}
+
 installPopoverPolyfill();

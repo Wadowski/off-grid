@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+export type DroppedFile = {
+  readonly name: string;
+  readonly text: string;
+  readonly sizeBytes: number;
+};
+
+export type RouteTransitionRecord = {
+  motion: string;
+  newPageSeconds: number | null;
+  newViewSeconds: number | null;
+  mainAnimationName: string | null;
+};
+
+export type RouteCodeReleaseGate = {
+  readonly open: () => void;
+  readonly promise: Promise<void>;
+};

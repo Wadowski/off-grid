@@ -126,11 +126,12 @@ describe("web session routes", () => {
 
     render(<App />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("You were signed out");
+    const message = await screen.findByText("You were signed out");
+    expect(message.closest('[role="alert"]')).not.toBeNull();
     expect(window.location.pathname).toBe("/sign-in");
   });
 
-  it("signs out from the user menu and closes the protected pages", async () => {
+  it("signs out from settings and closes the protected pages", async () => {
     openAt("/");
     const fetchMock = stubApi([
       ...signedInStartup(),
@@ -153,8 +154,8 @@ describe("web session routes", () => {
     render(<App />);
     await screen.findByTestId("family-space-row");
 
-    fireEvent.click(screen.getByRole("button", { name: /Account menu/ }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
+    fireEvent.click(screen.getByRole("link", { name: /Account and security/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
 
     expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
     expect(window.location.pathname).toBe("/sign-in");

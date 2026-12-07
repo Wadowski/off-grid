@@ -23,6 +23,12 @@ export interface CalendarWorkerContext {
   readonly logger: Logger;
 }
 
+export interface FamilyCalendarInsertInput {
+  readonly calendarId: string;
+  readonly familyId: string;
+  readonly name: string;
+}
+
 export interface CalendarRecord {
   readonly calendarId: string;
   readonly name: string;
@@ -119,3 +125,20 @@ export type EventGuestListing =
 
 export type RemoveEventGuestOutcome =
   { readonly outcome: "removed" } | { readonly outcome: "not-found" };
+
+export interface EventSearchCursor {
+  readonly startsAt: Date;
+  readonly eventId: string;
+}
+
+export interface EventSearchCriteria {
+  readonly title: string | undefined;
+  readonly endsAfter: Date;
+  readonly after: EventSearchCursor | undefined;
+  readonly limit: number;
+}
+
+export interface EventSearchPage {
+  readonly records: CalendarViewEventRecord[];
+  readonly next: EventSearchCursor | null;
+}

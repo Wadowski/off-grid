@@ -356,6 +356,24 @@ model RelationsLinkableEntity {
   @@schema("relations")
 }
 
+model RelationsLinkableFile {
+  fileId        String    @id @map("file_id") @db.Uuid
+  familyId      String?   @map("family_id") @db.Uuid
+  userId        String?   @map("user_id") @db.Uuid
+  driveId       String?   @map("drive_id") @db.Uuid
+  parentId      String?   @map("parent_id") @db.Uuid
+  isFolder      Boolean   @map("is_folder")
+  name          String    @db.VarChar(255)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  sourceVersion Int       @map("source_version")
+
+  @@index([parentId])
+  @@index([familyId])
+  @@index([userId])
+  @@map("linkable_file")
+  @@schema("relations")
+}
+
 model RelationsLinkableEntityGuest {
   entityType String   @map("entity_type") @db.VarChar(40)
   entityId   String   @map("entity_id") @db.Uuid
@@ -446,6 +464,134 @@ model FilesFileVersion {
   @@index([storageKey], map: "file_version_storage_key_idx")
   @@map("file_version")
   @@schema("files")
+}
+
+model FilesContentTicket {
+  contentTicketId String    @id @map("content_ticket_id") @db.Uuid
+  ticketHash      String    @unique @map("ticket_hash") @db.Text
+  userId          String    @map("user_id") @db.Uuid
+  fileId          String    @map("file_id") @db.Uuid
+  versionId       String?   @map("version_id") @db.Uuid
+  disposition     String    @db.Text
+  singleUse       Boolean   @map("single_use")
+  usedAt          DateTime? @map("used_at") @db.Timestamptz(6)
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([expiresAt], map: "content_ticket_expires_at_idx")
+  @@map("content_ticket")
+  @@schema("files")
+}
+
+model NotesFamilyMembership {
+  familyId      String  @map("family_id") @db.Uuid
+  userId        String  @map("user_id") @db.Uuid
+  sourceVersion Int     @map("source_version")
+  isMember      Boolean @map("is_member")
+
+  @@id([familyId, userId])
+  @@map("family_membership")
+  @@schema("notes")
+}
+
+model NotesFolder {
+  folderId  String    @id @map("folder_id") @db.Uuid
+  parentId  String?   @map("parent_id") @db.Uuid
+  familyId  String?   @map("family_id") @db.Uuid
+  userId    String?   @map("user_id") @db.Uuid
+  name      String    @db.Text
+  version   Int       @default(1)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  @@index([deletedAt], map: "folder_deleted_at_idx")
+  @@map("folder")
+  @@schema("notes")
+}
+
+model NotesNote {
+  noteId    String    @id @map("note_id") @db.Uuid
+  folderId  String?   @map("folder_id") @db.Uuid
+  familyId  String?   @map("family_id") @db.Uuid
+  userId    String?   @map("user_id") @db.Uuid
+  title     String    @default("") @db.Text
+  content   String    @default("") @db.Text
+  color     String?   @db.Text
+  pinned    Boolean   @default(false)
+  archived  Boolean   @default(false)
+  version   Int       @default(1)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  @@index([folderId], map: "note_folder_idx")
+  @@index([deletedAt], map: "note_deleted_at_idx")
+  @@map("note")
+  @@schema("notes")
+}
+
+model NotesNoteTag {
+  noteId   String  @map("note_id") @db.Uuid
+  tag      String  @db.Text
+  familyId String? @map("family_id") @db.Uuid
+  userId   String? @map("user_id") @db.Uuid
+
+  @@id([noteId, tag])
+  @@map("note_tag")
+  @@schema("notes")
+}
+
+model NotesNoteMention {
+  noteId          String   @map("note_id") @db.Uuid
+  mentionedUserId String   @map("mentioned_user_id") @db.Uuid
+  familyId        String?  @map("family_id") @db.Uuid
+  userId          String?  @map("user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([noteId, mentionedUserId])
+  @@index([mentionedUserId], map: "note_mention_user_idx")
+  @@map("note_mention")
+  @@schema("notes")
+}
+
+model NotesNoteShare {
+  noteId           String   @map("note_id") @db.Uuid
+  sharedWithUserId String   @map("shared_with_user_id") @db.Uuid
+  accessType       String   @map("access_type") @db.Text
+  sharedByUserId   String   @map("shared_by_user_id") @db.Uuid
+  familyId         String?  @map("family_id") @db.Uuid
+  userId           String?  @map("user_id") @db.Uuid
+  version          Int      @default(1)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@id([noteId, sharedWithUserId])
+  @@index([sharedWithUserId], map: "note_share_shared_with_idx")
+  @@map("note_share")
+  @@schema("notes")
+}
+
+model NotesNoteShareCounter {
+  noteId           String  @map("note_id") @db.Uuid
+  sharedWithUserId String  @map("shared_with_user_id") @db.Uuid
+  familyId         String? @map("family_id") @db.Uuid
+  userId           String? @map("user_id") @db.Uuid
+  lastVersion      Int     @map("last_version")
+
+  @@id([noteId, sharedWithUserId])
+  @@map("note_share_counter")
+  @@schema("notes")
+}
+
+model NotesUserDirectory {
+  userId        String  @id @map("user_id") @db.Uuid
+  displayName   String  @map("display_name") @db.Text
+  active        Boolean @default(true)
+  sourceVersion Int     @map("source_version")
+
+  @@map("user_directory")
+  @@schema("notes")
 }
 
 model FilesFamilyMembership {

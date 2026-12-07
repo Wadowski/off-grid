@@ -7,6 +7,7 @@ import type {
   FilesSortField,
   FilesSortOrder,
   FilesViewPreference,
+  DriveTrashSnapshot,
   FolderContentsSnapshot,
   PreviewKind,
 } from "./types.js";
@@ -45,6 +46,14 @@ export const EMPTY_FOLDER_CONTENTS: FolderContentsSnapshot = {
   isLoadingMore: false,
 };
 
+export const EMPTY_DRIVE_TRASH: DriveTrashSnapshot = {
+  items: [],
+  status: "loading",
+  errorTextId: null,
+};
+
+export const TRASH_PAGE_LIMIT = 200;
+
 export const PREVIEW_KIND_BY_MEDIA_TYPE: Readonly<Record<string, PreviewKind>> = {
   "image/png": "image",
   "image/jpeg": "image",
@@ -52,3 +61,13 @@ export const PREVIEW_KIND_BY_MEDIA_TYPE: Readonly<Record<string, PreviewKind>> =
   "image/webp": "image",
   "application/pdf": "pdf",
 };
+
+export const LINK_UNAVAILABLE_STATUSES: readonly number[] = [404, 409];
+
+export const LINKABLE_EVENTS_PAGE_SIZE = 25;
+
+export const LINKABLE_EVENTS_SEARCH_DEBOUNCE_MS = 250;
+
+export const LINK_FILE_PICKER_PAGE_SIZE = 25;
+
+export const LINK_FILE_PICKER_SEARCH_DEBOUNCE_MS = 250;

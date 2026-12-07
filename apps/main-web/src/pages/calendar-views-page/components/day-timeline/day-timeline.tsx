@@ -18,13 +18,13 @@ import {
   minutesToPx,
   PHONE_STICKY_CLEARANCE_PX,
 } from "./constants.js";
+import { calendarViewsFillSectionStyle } from "../../styles.js";
 import { TimelineEventBlock } from "./components/timeline-event-block/timeline-event-block.js";
 import {
   timelineAllDayChipStyle,
   timelineAllDayRowStyle,
   timelineCanvasStyle,
   timelineFillScrollStyle,
-  timelineFillSectionStyle,
   timelineHourLabelStyle,
   timelineHourLineStyle,
   timelineHourRowStyle,
@@ -69,7 +69,7 @@ export const DayTimeline = ({ events, date, timeZone, now }: DayTimelineProps) =
     }
   }, [date, narrow, scrollTargetPx]);
 
-  const sectionStyle = narrow ? undefined : timelineFillSectionStyle;
+  const sectionStyle = narrow ? undefined : calendarViewsFillSectionStyle;
   const scrollStyle = narrow
     ? timelinePhoneScrollStyle
     : { ...timelineScrollStyle, ...timelineFillScrollStyle };

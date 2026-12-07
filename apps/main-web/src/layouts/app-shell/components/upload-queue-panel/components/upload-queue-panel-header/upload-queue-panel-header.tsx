@@ -101,7 +101,7 @@ export const UploadQueuePanelHeader = ({
             size="icon"
             onClick={onToggle}
             aria-expanded={expanded}
-            aria-controls={expanded ? controlsId : undefined}
+            aria-controls={controlsId}
             aria-label={expanded ? t("files.upload.minimize") : undefined}
             data-testid="upload-queue-panel-toggle"
           >

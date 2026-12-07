@@ -1,0 +1,29 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { describe, expect, it } from "vitest";
+import { calendarEventSearchQuerySchema } from "./calendar-event-search-query-schema.js";
+
+describe("calendarEventSearchQuerySchema", () => {
+  it("defaults the limit and leaves the other fields out", () => {
+    expect(calendarEventSearchQuerySchema.parse({})).toEqual({ limit: 25 });
+  });
+
+  it("trims the query and reads the limit from a string", () => {
+    expect(calendarEventSearchQuerySchema.parse({ query: "  dentist ", limit: "10" })).toEqual({
+      query: "dentist",
+      limit: 10,
+    });
+  });
+
+  it.each([
+    { limit: "0" },
+    { limit: "51" },
+    { limit: "1.5" },
+    { from: "tomorrow" },
+    { query: "a".repeat(201) },
+    { cursor: "" },
+  ])("rejects %j", (input) => {
+    expect(calendarEventSearchQuerySchema.safeParse(input).success).toBe(false);
+  });
+});

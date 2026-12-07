@@ -14,12 +14,15 @@ export { createFamilyClient } from "./family-client.js";
 export { createApiClient } from "./create-api-client.js";
 export { sendUploadXhr } from "./send-upload-xhr.js";
 export type {
+  CalendarEventSearchOptions,
+  FileSearchOptions,
   FileContentOptions,
   Notification,
   NotificationListOptions,
   SignInInput,
   SubscribeNotificationsOptions,
   UploadFileInput,
+  UploadFileVersionInput,
   UploadProgressHandler,
   UploadTransport,
 } from "./types.js";

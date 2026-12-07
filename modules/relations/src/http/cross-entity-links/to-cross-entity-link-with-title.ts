@@ -3,8 +3,10 @@
 
 import type { CrossEntityLinkWithTitle } from "../../types.js";
 import { toCrossEntityLink } from "./to-cross-entity-link.js";
+import { toCrossEntityLinkEnd } from "./to-cross-entity-link-end.js";
 
 export const toCrossEntityLinkWithTitle = (item: CrossEntityLinkWithTitle) => ({
   ...toCrossEntityLink(item.link),
-  title: item.title,
+  title: item.end.title,
+  end: toCrossEntityLinkEnd(item.end),
 });

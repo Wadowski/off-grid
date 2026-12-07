@@ -9,6 +9,70 @@ import { Dialog } from "./dialog.js";
 const originalShowModal = HTMLDialogElement.prototype.showModal;
 const originalClose = HTMLDialogElement.prototype.close;
 
+const spyOnExitDuration = (transitionDuration: string): void => {
+  const realComputedStyle = window.getComputedStyle.bind(window);
+  vi.spyOn(window, "getComputedStyle").mockImplementation((element: Element) =>
+    element instanceof HTMLDialogElement
+      ? ({ transitionDuration } as CSSStyleDeclaration)
+      : realComputedStyle(element),
+  );
+};
+
+const dialogElementOf = (): HTMLDialogElement => {
+  const element = screen.getByTestId("dialog");
+  if (!(element instanceof HTMLDialogElement)) {
+    throw new Error("expected the dialog element");
+  }
+  return element;
+};
+
+const dispatchTransitionEnd = (target: EventTarget, propertyName: string): void => {
+  const event = new Event("transitionend", { bubbles: true });
+  Object.defineProperty(event, "propertyName", { value: propertyName });
+  target.dispatchEvent(event);
+};
+
+const stubPointerEvent = (): void => {
+  class PointerEventStub extends MouseEvent {
+    readonly pointerId: number;
+
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 1;
+    }
+  }
+  vi.stubGlobal("PointerEvent", PointerEventStub);
+  HTMLElement.prototype.setPointerCapture = () => undefined;
+};
+
+const stubViewport = (narrow: boolean): void => {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: narrow,
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+};
+
+const renderSheet = (onClose: () => void) =>
+  render(
+    <Dialog labelledBy="title" onClose={onClose} placement="sheet" testId="dialog">
+      <h2 id="title">Invite</h2>
+    </Dialog>,
+  );
+
+const sheetHeightOf = (element: HTMLDialogElement, height: number): void => {
+  Object.defineProperty(element, "offsetHeight", { value: height, configurable: true });
+};
+
+const dragHandleOf = (): HTMLElement => screen.getByTestId("dialog-sheet-handle");
+
+const dragDown = (fromY: number, toY: number): void => {
+  fireEvent.pointerDown(dragHandleOf(), { clientY: fromY, pointerId: 1 });
+  fireEvent.pointerMove(dragHandleOf(), { clientY: toY, pointerId: 1 });
+  fireEvent.pointerUp(dragHandleOf(), { clientY: toY, pointerId: 1 });
+};
+
 describe("Dialog", () => {
   beforeEach(() => {
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -22,8 +86,100 @@ describe("Dialog", () => {
 
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
     HTMLDialogElement.prototype.showModal = originalShowModal;
     HTMLDialogElement.prototype.close = originalClose;
+  });
+
+  it("waits for the panel fade before calling onClose when the exit has a duration", () => {
+    spyOnExitDuration("0.3s");
+    const onClose = vi.fn();
+    render(
+      <Dialog labelledBy="title" onClose={onClose} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    const element = dialogElementOf();
+    element.close();
+
+    expect(element).not.toHaveAttribute("open");
+    expect(onClose).not.toHaveBeenCalled();
+
+    dispatchTransitionEnd(element, "opacity");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores transition ends of other properties and of descendants", () => {
+    spyOnExitDuration("0.3s");
+    const onClose = vi.fn();
+    render(
+      <Dialog labelledBy="title" onClose={onClose} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+    const element = dialogElementOf();
+    element.close();
+
+    dispatchTransitionEnd(element, "transform");
+    dispatchTransitionEnd(screen.getByRole("heading", { name: "Invite" }), "opacity");
+    expect(onClose).not.toHaveBeenCalled();
+
+    dispatchTransitionEnd(element, "opacity");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls onClose once after the fallback timer when the fade never ends", () => {
+    vi.useFakeTimers();
+    spyOnExitDuration("0.3s");
+    const onClose = vi.fn();
+    render(
+      <Dialog labelledBy="title" onClose={onClose} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+    dialogElementOf().close();
+
+    vi.advanceTimersByTime(299);
+    expect(onClose).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1000);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls onClose at once when the exit duration is the reduced-motion instant", () => {
+    spyOnExitDuration("0.00001s");
+    const onClose = vi.fn();
+    render(
+      <Dialog labelledBy="title" onClose={onClose} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    dialogElementOf().close();
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not call onClose after unmounting during the exit", () => {
+    vi.useFakeTimers();
+    spyOnExitDuration("0.3s");
+    const onClose = vi.fn();
+    const { unmount } = render(
+      <Dialog labelledBy="title" onClose={onClose} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+    const element = dialogElementOf();
+    element.close();
+
+    unmount();
+    dispatchTransitionEnd(element, "opacity");
+    vi.advanceTimersByTime(1000);
+
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("opens as a modal as soon as it is shown", () => {
@@ -46,6 +202,26 @@ describe("Dialog", () => {
     expect(screen.getByRole("dialog", { name: "Invite" })).toBeInTheDocument();
   });
 
+  it("renders the glossy backdrop without any prop", () => {
+    render(
+      <Dialog labelledBy="title" onClose={vi.fn()} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    expect(screen.getByTestId("dialog")).toHaveClass("og-dialog-glossy");
+  });
+
+  it("keeps a caller className next to the glossy backdrop", () => {
+    render(
+      <Dialog labelledBy="title" onClose={vi.fn()} className="wide" testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    expect(screen.getByTestId("dialog")).toHaveClass("og-dialog-glossy", "wide");
+  });
+
   it("calls onClose when the dialog closes", () => {
     const onClose = vi.fn();
     render(
@@ -61,6 +237,29 @@ describe("Dialog", () => {
     element.close();
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not close the dialog around it when a dialog inside it closes", () => {
+    spyOnExitDuration("0.00001s");
+    const outerClose = vi.fn();
+    const innerClose = vi.fn();
+    render(
+      <Dialog labelledBy="outer-title" onClose={outerClose} testId="outer-dialog">
+        <h2 id="outer-title">Event</h2>
+        <Dialog labelledBy="inner-title" onClose={innerClose} testId="inner-dialog">
+          <h2 id="inner-title">Picker</h2>
+        </Dialog>
+      </Dialog>,
+    );
+
+    const inner = screen.getByTestId("inner-dialog");
+    if (!(inner instanceof HTMLDialogElement)) {
+      throw new Error("expected the inner dialog element");
+    }
+    inner.close();
+
+    expect(innerClose).toHaveBeenCalledTimes(1);
+    expect(outerClose).not.toHaveBeenCalled();
   });
 
   it("lets its owner close it through the dialog ref", () => {
@@ -103,5 +302,101 @@ describe("Dialog", () => {
 
     fireEvent.click(screen.getByTestId("dialog"));
     expect(screen.getByTestId("dialog")).not.toHaveAttribute("open");
+  });
+
+  it("adds the sheet class and a drag handle only for a sheet placement", () => {
+    renderSheet(vi.fn());
+
+    expect(screen.getByTestId("dialog")).toHaveClass("og-dialog-glossy", "og-dialog-sheet");
+    expect(dragHandleOf()).toBeInTheDocument();
+  });
+
+  it("stays a centred dialog with no handle by default", () => {
+    render(
+      <Dialog labelledBy="title" onClose={vi.fn()} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    expect(screen.getByTestId("dialog")).not.toHaveClass("og-dialog-sheet");
+    expect(screen.queryByTestId("dialog-sheet-handle")).not.toBeInTheDocument();
+  });
+
+  it("hides the drag handle from assistive technology and keeps it out of the tab order", () => {
+    renderSheet(vi.fn());
+
+    expect(dragHandleOf()).toHaveAttribute("aria-hidden", "true");
+    expect(dragHandleOf()).not.toHaveAttribute("tabindex");
+  });
+
+  it("closes a sheet dragged past the threshold", () => {
+    stubPointerEvent();
+    stubViewport(true);
+    const onClose = vi.fn();
+    renderSheet(onClose);
+    sheetHeightOf(dialogElementOf(), 400);
+
+    dragDown(100, 300);
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("snaps a short drag back and keeps the sheet open", () => {
+    stubPointerEvent();
+    stubViewport(true);
+    const onClose = vi.fn();
+    renderSheet(onClose);
+    const element = dialogElementOf();
+    sheetHeightOf(element, 400);
+
+    dragDown(100, 120);
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(element.style.transform).toBe("");
+    expect(element).toHaveAttribute("open");
+  });
+
+  it("does not drag a sheet on a wide viewport", () => {
+    stubPointerEvent();
+    stubViewport(false);
+    const onClose = vi.fn();
+    renderSheet(onClose);
+    const element = dialogElementOf();
+    sheetHeightOf(element, 400);
+
+    dragDown(100, 300);
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(element.style.transform).toBe("");
+  });
+
+  it("keeps a sheet open when a cancel listener prevents the drag close", () => {
+    stubPointerEvent();
+    stubViewport(true);
+    const onClose = vi.fn();
+    renderSheet(onClose);
+    const element = dialogElementOf();
+    sheetHeightOf(element, 400);
+    element.addEventListener("cancel", (event) => event.preventDefault());
+
+    dragDown(100, 300);
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(element.style.transform).toBe("");
+    expect(element).toHaveAttribute("open");
+  });
+
+  it("finishes a sheet exit on its transform, not on its opacity", () => {
+    spyOnExitDuration("0.3s");
+    const onClose = vi.fn();
+    renderSheet(onClose);
+    const element = dialogElementOf();
+    element.close();
+
+    dispatchTransitionEnd(element, "opacity");
+    expect(onClose).not.toHaveBeenCalled();
+
+    dispatchTransitionEnd(element, "transform");
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

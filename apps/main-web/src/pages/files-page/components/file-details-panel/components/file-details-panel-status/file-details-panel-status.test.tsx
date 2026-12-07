@@ -10,10 +10,10 @@ describe("FileDetailsPanelStatus", () => {
     cleanup();
   });
 
-  it("shows the loading text while loading", () => {
+  it("shows the details panel skeleton while loading", () => {
     render(<FileDetailsPanelStatus kind="loading" />);
 
-    expect(screen.getByTestId("file-details-panel-loading")).toHaveTextContent("Loading...");
+    expect(screen.getByTestId("file-details-panel-skeleton")).toHaveAttribute("aria-busy", "true");
   });
 
   it("shows the mapped error and calls onRetry when the retry button is pressed", () => {

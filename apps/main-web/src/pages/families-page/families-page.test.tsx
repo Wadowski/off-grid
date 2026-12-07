@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signedInStartup } from "../../test-support/signed-in-startup.js";
 import { stubApi } from "../../test-support/stub-api.js";
@@ -81,8 +81,10 @@ describe("Families page", () => {
 
     render(<App />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Your families could not be loaded.",
+    await waitFor(() =>
+      expect(within(screen.getByRole("main")).getByRole("alert")).toHaveTextContent(
+        "Your families could not be loaded.",
+      ),
     );
   });
 });

@@ -10,6 +10,11 @@ import { driveCreatedV1 } from "./drive-created-v1.js";
 import { fileCreatedV1 } from "./file-created-v1.js";
 import { fileRemovedV1 } from "./file-removed-v1.js";
 import { fileUpdatedV1 } from "./file-updated-v1.js";
+import { noteCreatedV1 } from "./note-created-v1.js";
+import { noteRemovedV1 } from "./note-removed-v1.js";
+import { noteShareAddedV1 } from "./note-share-added-v1.js";
+import { noteShareRemovedV1 } from "./note-share-removed-v1.js";
+import { noteUpdatedV1 } from "./note-updated-v1.js";
 import { familyCreatedV1 } from "./family-created-v1.js";
 import { familyMemberAddedV1 } from "./family-member-added-v1.js";
 import { familyMemberRemovedV1 } from "./family-member-removed-v1.js";
@@ -26,6 +31,11 @@ export const eventDefinitions: readonly AnyEventDefinition[] = [
   fileCreatedV1,
   fileUpdatedV1,
   fileRemovedV1,
+  noteCreatedV1,
+  noteUpdatedV1,
+  noteRemovedV1,
+  noteShareAddedV1,
+  noteShareRemovedV1,
   calendarEventCreatedV1,
   calendarEventGuestInvitedV1,
   calendarEventRemovedV1,

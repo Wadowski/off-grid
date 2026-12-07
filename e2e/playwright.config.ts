@@ -13,6 +13,7 @@ const testDir = defineBddConfig({
   featuresRoot: "features",
   features: ["features/**/*.feature", "!features/notifications/inbox-surfaces.feature"],
   steps: ["steps/**/*.ts", "support/fixtures.ts"],
+  missingSteps: "fail-on-run",
 });
 
 export default defineConfig({

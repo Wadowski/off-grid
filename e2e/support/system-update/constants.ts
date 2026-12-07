@@ -29,8 +29,6 @@ export const CONFIRM_ID = "admin-update-confirm";
 
 export const CONFIRM_ACTION = "Update now";
 
-export const NO_ACCESS_TEXT = "You do not have access";
-
 export const UPDATE_FINISH_TIMEOUT_MS = 240_000;
 
 export const VERSION_POLL_TIMEOUT_MS = 240_000;

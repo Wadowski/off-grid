@@ -32,6 +32,7 @@ const renderGateAt = (path: string, context: FamiliesContext) =>
           <Route element={<FamilyOnboardingGate />}>
             <Route path="/" element={<p>Shell</p>} />
             <Route path="/welcome" element={<p>First family</p>} />
+            <Route path="/families/join" element={<p>Join family</p>} />
           </Route>
         </Route>
       </Routes>
@@ -39,11 +40,31 @@ const renderGateAt = (path: string, context: FamiliesContext) =>
   );
 
 describe("FamilyOnboardingGate", () => {
-  it("does not show the app while the family list is still loading", () => {
+  it("keeps the page area mounted without redirecting while the list loads on a normal page", () => {
     renderGateAt("/", familiesContext({ listStatus: "loading" }));
 
-    expect(screen.getByText("Loading…")).toBeTruthy();
+    expect(screen.getByText("Shell")).toBeTruthy();
+    expect(screen.queryByText("First family")).toBeNull();
+  });
+
+  it("shows the auth card skeleton on the first-family page while the list loads", () => {
+    renderGateAt("/welcome", familiesContext({ listStatus: "loading" }));
+
+    expect(screen.getByTestId("auth-card-skeleton")).toBeInTheDocument();
+    expect(screen.queryByText("First family")).toBeNull();
     expect(screen.queryByText("Shell")).toBeNull();
+  });
+
+  it("shows the auth card skeleton on the join page while the list loads", () => {
+    renderGateAt("/families/join", familiesContext({ listStatus: "loading" }));
+
+    expect(screen.getByTestId("auth-card-skeleton")).toBeInTheDocument();
+  });
+
+  it("sends a person with a family who opens the first-family page home once the list is ready", () => {
+    renderGateAt("/welcome", familiesContext({ listStatus: "ready", families: [FAMILY] }));
+
+    expect(screen.getByText("Shell")).toBeTruthy();
     expect(screen.queryByText("First family")).toBeNull();
   });
 

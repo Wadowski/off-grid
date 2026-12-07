@@ -20,12 +20,14 @@ const FLOATING_PANEL_BASE_STYLE: CSSProperties = {
 
 const FLOATING_PANEL_PLACEMENT_STYLES: Record<FloatingPanelPlacement, CSSProperties> = {
   corner: {
+    transformOrigin: "bottom right",
     right: cssVar("space-6"),
     bottom: cssVar("space-6"),
     width: "24rem",
     maxWidth: "calc(100vw - 2rem)",
   },
   sheet: {
+    transformOrigin: "bottom center",
     left: cssVar("space-4"),
     right: cssVar("space-4"),
     bottom: "calc(4.5rem + env(safe-area-inset-bottom, 0px))",

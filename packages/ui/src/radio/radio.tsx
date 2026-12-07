@@ -7,7 +7,7 @@ import type { RadioProps } from "./types.js";
 export const Radio = ({ label, centered = false, ...rest }: RadioProps) => {
   return (
     <label style={centered ? radioCenteredLabelStyle : radioLabelStyle}>
-      <input type="radio" className="og-focusable" style={radioInputStyle} {...rest} />
+      <input type="radio" className="og-focusable og-radio" style={radioInputStyle} {...rest} />
       <span>{label}</span>
     </label>
   );

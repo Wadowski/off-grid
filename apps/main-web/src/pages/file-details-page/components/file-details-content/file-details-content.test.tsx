@@ -17,8 +17,15 @@ const screenWithoutFile = (): FileDetailsScreenState => ({
     status: "loading",
     errorTextId: null,
     refresh: async () => {},
+    refreshQuietly: async () => {},
   },
-  versions: { versions: [], status: "loading", errorTextId: null, refresh: async () => {} },
+  versions: {
+    versions: [],
+    status: "loading",
+    errorTextId: null,
+    refresh: async () => {},
+    refreshQuietly: async () => {},
+  },
   drive: null,
   drivesStatus: "loading",
   members: [],
@@ -32,13 +39,13 @@ describe("FileDetailsContent", () => {
     cleanup();
   });
 
-  it("shows the loading text while the file is loading", () => {
+  it("shows the details skeleton while the file is loading", () => {
     render(
       <MemoryRouter>
         <FileDetailsContent driveId={DRIVE_ID} screen={screenWithoutFile()} />
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Loading...")).toBeInTheDocument();
+    expect(screen.getByTestId("file-details-skeleton")).toHaveAttribute("aria-busy", "true");
   });
 });

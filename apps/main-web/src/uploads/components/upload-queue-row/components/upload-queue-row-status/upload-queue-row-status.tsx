@@ -36,7 +36,7 @@ const StatusContent = ({ item }: UploadQueueRowStatusProps) => {
 };
 
 export const UploadQueueRowStatus = (props: UploadQueueRowStatusProps) => (
-  <span style={uploadQueueRowStatusStyle}>
+  <span key={props.item.status} className="og-upload-status" style={uploadQueueRowStatusStyle}>
     <StatusContent {...props} />
   </span>
 );

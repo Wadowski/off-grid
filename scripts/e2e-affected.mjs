@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,10 +14,16 @@ export const CONSUMERS = {
 
 const MODULE_PATH = /^modules\/([a-z-]+)\//;
 const FEATURE_PATH = /^e2e\/features\/.+\.feature$/;
-const NO_SCENARIO_PATH = /^(docs\/|\.claude\/|[^/]+\.md$)/;
 const MODULE_TAG = /@module:([a-z-]+)/g;
 
+export const SUPPORT_MODULES = {
+  "e2e/support/install-host/": ["system"],
+};
+
 const withConsumers = (name) => [name, ...(CONSUMERS[name] ?? [])];
+
+const supportModules = (file) =>
+  Object.entries(SUPPORT_MODULES).find(([prefix]) => file.startsWith(prefix))?.[1];
 
 export const planFor = (changedFiles, readFeatureModules) => {
   const modules = new Set();
@@ -36,10 +42,10 @@ export const planFor = (changedFiles, readFeatureModules) => {
       tagged.forEach((name) => modules.add(name));
       continue;
     }
-    if (NO_SCENARIO_PATH.test(file)) {
-      continue;
+    const mapped = supportModules(file);
+    if (mapped) {
+      mapped.forEach((name) => modules.add(name));
     }
-    return { mode: "full", modules: [], reasons: [`${file} is shared code or unknown`] };
   }
   if (modules.size === 0) {
     return { mode: "none", modules: [], reasons };
@@ -47,10 +53,35 @@ export const planFor = (changedFiles, readFeatureModules) => {
   return { mode: "tags", modules: [...modules].sort(), reasons };
 };
 
-export const grepFor = (plan) =>
-  plan.mode === "tags" ? `@module:(${plan.modules.join("|")})` : null;
+export const MAX_TESTS_PER_RUN = 300;
+export const SHARD_SIZE = 150;
 
-// git reports paths from the repo root, but `pnpm --filter @offgrid/e2e` runs this from e2e/.
+export const shardCount = (testCount) =>
+  testCount === 0 ? 0 : Math.max(1, Math.ceil(testCount / SHARD_SIZE));
+
+export const matrixFor = (testCount) => {
+  const total = shardCount(testCount);
+  if (total > 0 && Math.ceil(testCount / total) > MAX_TESTS_PER_RUN) {
+    throw new Error(`${testCount} tests do not fit ${total} shards of ${MAX_TESTS_PER_RUN}`);
+  }
+  return { count: testCount, total, shards: Array.from({ length: total }, (_, i) => i + 1) };
+};
+
+export const grepFor = (plan, { withSmoke = false } = {}) => {
+  const tags = plan.mode === "tags" ? `@module:(${plan.modules.join("|")})` : null;
+  if (!withSmoke || plan.mode === "full") {
+    return plan.mode === "full" ? null : tags;
+  }
+  return tags ? `@smoke|${tags}` : "@smoke";
+};
+
+export const countTests = (listJson) => {
+  const count = (suite) =>
+    (suite.specs ?? []).reduce((sum, spec) => sum + spec.tests.length, 0) +
+    (suite.suites ?? []).reduce((sum, child) => sum + count(child), 0);
+  return count({ suites: listJson.suites ?? [] });
+};
+
 const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 const readFeatureModules = (path) => {
@@ -67,27 +98,80 @@ export const changedFiles = (base) => [
   ...git(["ls-files", "--others", "--exclude-standard"]),
 ];
 
-const runPlaywright = (plan) => {
-  const args = ["--filter", "@offgrid/e2e", "exec"];
-  const bdd = spawnSync("pnpm", [...args, "bddgen"], { stdio: "inherit" });
-  if (bdd.status !== 0) {
-    return bdd.status ?? 1;
+const PLAYWRIGHT = ["--filter", "@offgrid/e2e", "exec"];
+
+const generateSpecs = () =>
+  spawnSync("pnpm", [...PLAYWRIGHT, "bddgen"], { stdio: "inherit" }).status ?? 1;
+
+const selectionArgs = (grep, project) => [
+  "--grep-invert",
+  "@wip",
+  ...(grep ? ["--grep", grep] : []),
+  ...(project ? ["--project", project] : []),
+];
+
+const listTests = (grep, project) => {
+  const list = spawnSync(
+    "pnpm",
+    [
+      ...PLAYWRIGHT,
+      "playwright",
+      "test",
+      "--list",
+      "--reporter=json",
+      ...selectionArgs(grep, project),
+    ],
+    { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
+  );
+  if (list.status !== 0) {
+    throw new Error(`playwright --list failed: ${list.stderr}`);
   }
-  const grep = grepFor(plan);
-  const selection = grep ? ["--grep", grep] : [];
+  return countTests(JSON.parse(list.stdout.slice(list.stdout.indexOf("{"))));
+};
+
+const runPlaywright = (grep, shard, project) => {
+  const bdd = generateSpecs();
+  if (bdd !== 0) {
+    return bdd;
+  }
   const run = spawnSync(
     "pnpm",
-    [...args, "playwright", "test", "--grep-invert", "@wip", ...selection, "--trace", "off"],
+    [
+      ...PLAYWRIGHT,
+      "playwright",
+      "test",
+      ...selectionArgs(grep, project),
+      ...(shard ? ["--shard", shard] : []),
+      "--trace",
+      "off",
+    ],
     { stdio: "inherit" },
   );
   return run.status ?? 1;
 };
 
+const optionValue = (name) =>
+  process.argv.find((arg) => arg.startsWith(`${name}=`))?.slice(name.length + 1);
+
+const writeOutputs = (outputs) => {
+  const lines = Object.entries(outputs).map(([key, value]) => `${key}=${JSON.stringify(value)}`);
+  lines.forEach((line) => console.log(`  ${line}`));
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `${lines.join("\n")}\n`);
+  }
+};
+
 const main = () => {
   const base = process.env.BASE_REF ?? "origin/main";
   const run = process.argv.includes("--run");
-  const plan = planFor(changedFiles(base), readFeatureModules);
-  const grep = grepFor(plan);
+  const matrix = process.argv.includes("--matrix");
+  const withSmoke = process.argv.includes("--with-smoke");
+  const full = process.argv.includes("--full");
+  const project = optionValue("--project");
+  const plan = full
+    ? { mode: "full", modules: [], reasons: [] }
+    : planFor(changedFiles(base), readFeatureModules);
+  const grep = grepFor(plan, { withSmoke });
   const summary =
     plan.mode === "full"
       ? "all scenarios"
@@ -96,14 +180,24 @@ const main = () => {
         : "no scenario";
   console.log(`e2e-affected: ${plan.mode}, ${summary}`);
   plan.reasons.forEach((reason) => console.log(`  full run because ${reason}`));
+  if (matrix) {
+    const bdd = generateSpecs();
+    if (bdd !== 0) {
+      return bdd;
+    }
+    const sharded = matrixFor(plan.mode === "none" && !withSmoke ? 0 : listTests(grep, project));
+    console.log(`e2e-affected: ${sharded.count} tests in ${sharded.total} concurrent shards`);
+    writeOutputs({ count: sharded.count, total: sharded.total, shards: sharded.shards });
+    return 0;
+  }
   if (!run) {
     return 0;
   }
-  if (plan.mode === "none") {
+  if (plan.mode === "none" && !withSmoke) {
     console.log("e2e-affected: no scenario is affected by these changes; nothing to run");
     return 0;
   }
-  return runPlaywright(plan);
+  return runPlaywright(grep, optionValue("--shard"), project);
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
