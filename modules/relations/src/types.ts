@@ -156,3 +156,22 @@ export interface VisibleLinkableFile {
   readonly isFolder: boolean;
   readonly driveId: string | null;
 }
+
+export interface LinkableNoteUpsert {
+  readonly noteId: string;
+  readonly owner: LinkOwner;
+  readonly folderId: string | null;
+  readonly title: string;
+  readonly deletedAt: Date | null;
+  readonly sourceVersion: number;
+}
+
+export interface LinkableNoteRemoval {
+  readonly noteId: string;
+  readonly deletedAt: Date;
+  readonly sourceVersion: number;
+}
+
+export interface StoredLinkableNote {
+  readonly sourceVersion: number;
+}
