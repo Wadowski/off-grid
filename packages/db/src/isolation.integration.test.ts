@@ -174,4 +174,83 @@ describe("row level isolation and the shared runtime role", () => {
       }
     });
   });
+  describe("notes module tables", () => {
+    const notesOwnedTables = [
+      "folder",
+      "note",
+      "note_tag",
+      "note_mention",
+      "note_share",
+      "note_share_counter",
+    ];
+    const noteOwner = randomUUID();
+    const strangerWithFamily = randomUUID();
+    let noteId: string;
+
+    beforeAll(async () => {
+      noteId = randomUUID();
+      const folderId = randomUUID();
+      await db.admin.query(
+        "INSERT INTO notes.folder (folder_id, user_id, name) VALUES ($1, $2, 'F')",
+        [folderId, noteOwner],
+      );
+      await db.admin.query(
+        "INSERT INTO notes.note (note_id, folder_id, user_id) VALUES ($1, $2, $3)",
+        [noteId, folderId, noteOwner],
+      );
+      await db.admin.query(
+        "INSERT INTO notes.note_tag (note_id, tag, user_id) VALUES ($1, 'a', $2)",
+        [noteId, noteOwner],
+      );
+      await db.admin.query(
+        "INSERT INTO notes.note_mention (note_id, mentioned_user_id, user_id) VALUES ($1, $2, $3)",
+        [noteId, randomUUID(), noteOwner],
+      );
+      await db.admin.query(
+        `INSERT INTO notes.note_share (note_id, shared_with_user_id, access_type, shared_by_user_id, user_id)
+         VALUES ($1, $2, 'view', $3, $3)`,
+        [noteId, randomUUID(), noteOwner],
+      );
+      await db.admin.query(
+        "INSERT INTO notes.family_membership (family_id, user_id, source_version, is_member) VALUES ($1, $2, 1, true)",
+        [familyA, strangerWithFamily],
+      );
+    });
+
+    const countAs = async (context: Context, table: string) => {
+      const client = await db.connectClient();
+      try {
+        const rows = await queryAs(
+          client,
+          context,
+          `SELECT count(*)::int AS n FROM notes.${table}`,
+        );
+        return rows[0]?.n;
+      } finally {
+        await client.end();
+      }
+    };
+
+    it("returns nothing from any notes table without a user or family in context", async () => {
+      for (const table of [...notesOwnedTables, "family_membership", "user_directory"]) {
+        expect(await countAs({}, table), table).toBe(0);
+      }
+    });
+
+    it("returns nothing from the owned notes tables to another user or to a family context", async () => {
+      for (const table of notesOwnedTables) {
+        expect(await countAs({ userId: strangerWithFamily }, table), table).toBe(0);
+        expect(await countAs({ familyId: familyA }, table), table).toBe(0);
+        expect(await countAs({ userId: strangerWithFamily, familyId: familyA }, table), table).toBe(
+          0,
+        );
+      }
+    });
+
+    it("returns the rows of the owner", async () => {
+      for (const table of notesOwnedTables) {
+        expect(await countAs({ userId: noteOwner }, table), table).toBe(1);
+      }
+    });
+  });
 });

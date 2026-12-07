@@ -252,6 +252,9 @@ importers:
       '@offgrid/identity':
         specifier: workspace:*
         version: link:../../modules/identity
+      '@offgrid/notes':
+        specifier: workspace:*
+        version: link:../../modules/notes
       '@offgrid/notifications':
         specifier: workspace:*
         version: link:../../modules/notifications
@@ -587,7 +590,39 @@ importers:
 
   modules/lists: {}
 
-  modules/notes: {}
+  modules/notes:
+    dependencies:
+      '@offgrid/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@offgrid/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@offgrid/event-bus':
+        specifier: workspace:*
+        version: link:../../packages/event-bus
+      '@offgrid/family-projection':
+        specifier: workspace:*
+        version: link:../../packages/family-projection
+      '@offgrid/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@offgrid/test-db':
+        specifier: workspace:*
+        version: link:../../packages/test-db
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.2
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
 
   modules/notifications:
     dependencies:
