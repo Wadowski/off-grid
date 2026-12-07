@@ -3122,7 +3122,8 @@
               "type": "string",
               "enum": [
                 "calendar-event",
-                "file"
+                "file",
+                "note"
               ]
             }
           },
@@ -3222,6 +3223,16 @@
               }
             }
           },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "",
             "content": {
@@ -3286,6 +3297,16 @@
             }
           },
           "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "",
             "content": {
               "application/json": {
@@ -6236,7 +6257,8 @@
             "type": "string",
             "enum": [
               "calendar-event",
-              "file"
+              "file",
+              "note"
             ]
           },
           "sourceId": {
@@ -6248,7 +6270,8 @@
             "type": "string",
             "enum": [
               "calendar-event",
-              "file"
+              "file",
+              "note"
             ]
           },
           "targetId": {
@@ -6334,6 +6357,30 @@
               "driveId"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "note"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "title"
+            ],
+            "additionalProperties": false
           }
         ]
       },
@@ -6355,7 +6402,8 @@
                   "type": "string",
                   "enum": [
                     "calendar-event",
-                    "file"
+                    "file",
+                    "note"
                   ]
                 },
                 "sourceId": {
@@ -6367,7 +6415,8 @@
                   "type": "string",
                   "enum": [
                     "calendar-event",
-                    "file"
+                    "file",
+                    "note"
                   ]
                 },
                 "targetId": {
@@ -6391,6 +6440,10 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 255
+                    },
+                    {
+                      "type": "string",
+                      "maxLength": 200
                     }
                   ]
                 },
@@ -6455,6 +6508,30 @@
                         "driveId"
                       ],
                       "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "note"
+                        },
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "title": {
+                          "type": "string",
+                          "maxLength": 200
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "id",
+                        "title"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }
@@ -6485,7 +6562,8 @@
             "type": "string",
             "enum": [
               "calendar-event",
-              "file"
+              "file",
+              "note"
             ]
           },
           "sourceId": {
@@ -6497,7 +6575,8 @@
             "type": "string",
             "enum": [
               "calendar-event",
-              "file"
+              "file",
+              "note"
             ]
           },
           "targetId": {

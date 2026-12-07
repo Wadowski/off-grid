@@ -33,7 +33,23 @@ describe("createCrossEntityLinkRequestSchema", () => {
 
   it("rejects an entity type that is not linkable", () => {
     expect(() =>
-      createCrossEntityLinkRequestSchema.parse({ ...link, targetType: "note" }),
+      createCrossEntityLinkRequestSchema.parse({ ...link, targetType: "list" }),
+    ).toThrow();
+  });
+
+  it("accepts a note end paired with a file or a calendar event", () => {
+    expect(
+      createCrossEntityLinkRequestSchema.parse({ ...link, sourceType: "note" }).sourceType,
+    ).toBe("note");
+    expect(
+      createCrossEntityLinkRequestSchema.parse({ ...link, targetType: "note", sourceType: "file" })
+        .targetType,
+    ).toBe("note");
+  });
+
+  it("rejects a link that joins two notes", () => {
+    expect(() =>
+      createCrossEntityLinkRequestSchema.parse({ ...link, sourceType: "note", targetType: "note" }),
     ).toThrow();
   });
 
@@ -152,9 +168,15 @@ describe("crossEntityLinkEndSchema", () => {
     ).toThrow();
   });
 
+  it("accepts a note end with an empty title", () => {
+    expect(
+      crossEntityLinkEndSchema.parse({ type: "note", id: link.targetId, title: "" }),
+    ).toEqual({ type: "note", id: link.targetId, title: "" });
+  });
+
   it("refuses an unknown end type", () => {
     expect(() =>
-      crossEntityLinkEndSchema.parse({ type: "note", id: link.targetId, title: "Note" }),
+      crossEntityLinkEndSchema.parse({ type: "list", id: link.targetId, title: "List" }),
     ).toThrow();
   });
 });
