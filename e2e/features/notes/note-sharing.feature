@@ -59,7 +59,7 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas"
     When Anna shares the note "Gift ideas" with Ben for viewing
     Then Ben has one unread inbox item about a note shared by Anna
-    And the inbox item of Ben shows no title and no text of the note
+    And the share notice for Ben shows no title and no text of the note
 
   Scenario: A family member shares a family note
     Given Anna is signed in

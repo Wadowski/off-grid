@@ -444,7 +444,7 @@ Then(
 );
 
 Then(
-  /^the inbox item of (\w+) shows no title and no text of the note$/,
+  /^the share notice for (\w+) shows no title and no text of the note$/,
   async ({ world }, who: string) => {
     const { body } = await listOwnNotifications(world.api, await sessionOf(world, who));
     const notice = body.notifications.find((item) => item.type === "note-shared");
