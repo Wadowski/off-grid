@@ -19,6 +19,8 @@ export const toNoteRecord = (
   archived: row.archived,
   deletedAt: row.deletedAt,
   version: row.version,
+  openTodoCount: row.openTodoCount,
+  totalTodoCount: row.totalTodoCount,
   tags,
   access,
   createdAt: row.createdAt,

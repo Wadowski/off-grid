@@ -15,6 +15,8 @@ export const insertNote = (tx: ModuleTransaction, input: NewNoteInput): Promise<
       title: input.title,
       content: input.content,
       color: input.color,
+      openTodoCount: input.openTodoCount,
+      totalTodoCount: input.totalTodoCount,
       createdAt: now,
       updatedAt: now,
     },

@@ -71,11 +71,6 @@ export interface ChecklistItem {
   readonly checked: boolean;
 }
 
-export interface ChecklistCounts {
-  readonly open: number;
-  readonly total: number;
-}
-
 export interface TodoCounts {
   readonly openTodoCount: number;
   readonly totalTodoCount: number;
