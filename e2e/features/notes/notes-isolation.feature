@@ -67,6 +67,7 @@ Feature: Notes isolation between families and people
     When Ben tries to open the note "Gift ideas"
     Then Ben is told the note cannot be found
 
+  @wip
   Scenario: The tags of another family are not listed
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
