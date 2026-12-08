@@ -90,3 +90,58 @@ export const setNoteFlagAs = async (
       failOnStatusCode: false,
     }),
   );
+
+const noteRequestHeaders = (session: Session, familyId?: string | null) =>
+  headersFor(session, familyId);
+
+export const trashNoteAs = async (
+  api: APIRequestContext,
+  session: Session,
+  noteId: string,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.post(`/api/notes/${noteId}/trash`, {
+      headers: noteRequestHeaders(session, familyId),
+      failOnStatusCode: false,
+    }),
+  );
+
+export const restoreNoteAs = async (
+  api: APIRequestContext,
+  session: Session,
+  noteId: string,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.post(`/api/notes/${noteId}/restore`, {
+      headers: noteRequestHeaders(session, familyId),
+      failOnStatusCode: false,
+    }),
+  );
+
+export const purgeNoteAs = async (
+  api: APIRequestContext,
+  session: Session,
+  noteId: string,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.delete(`/api/notes/${noteId}`, {
+      headers: noteRequestHeaders(session, familyId),
+      failOnStatusCode: false,
+    }),
+  );
+
+export const listNoteTrashAs = async (
+  api: APIRequestContext,
+  session: Session,
+  familyId?: string | null,
+): Promise<NoteListEntry[]> => {
+  const response = await api.get("/api/notes/trash", {
+    headers: noteRequestHeaders(session, familyId),
+    failOnStatusCode: false,
+  });
+  const body = (await response.json()) as { items: NoteListEntry[] };
+  return body.items;
+};

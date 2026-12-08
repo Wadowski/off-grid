@@ -8,9 +8,13 @@ import type { JsonResponse } from "../support/factories/instance-admin.js";
 import {
   createNoteAs,
   getNoteAs,
+  listNoteTrashAs,
   listNotesAs,
   patchNoteAs,
+  purgeNoteAs,
+  restoreNoteAs,
   setNoteFlagAs,
+  trashNoteAs,
 } from "../support/factories/notes.js";
 import type { NoteListEntry, NotesWorld, StoredNote } from "../support/factories/types.js";
 import { leaveFamily } from "../support/family-sessions.js";
@@ -185,6 +189,24 @@ const expectRefusal = (world: ScenarioWorld, status: number, code: string): void
 };
 
 const repeated = (length: number): string => CHARACTER.repeat(length);
+
+const trashActionAs = async (
+  world: ScenarioWorld,
+  who: string,
+  title: string,
+  action: "trash" | "restore" | "purge",
+): Promise<JsonResponse> => {
+  const note = storedNoteOf(world, title);
+  const session = await sessionOf(world, who);
+  const call = { trash: trashNoteAs, restore: restoreNoteAs, purge: purgeNoteAs }[action];
+  return recordResponse(world, await call(world.api, session, note.id, note.familyId));
+};
+
+const trashListAs = async (
+  world: ScenarioWorld,
+  who: string,
+  familyId: string | null,
+): Promise<NoteListEntry[]> => listNoteTrashAs(world.api, await sessionOf(world, who), familyId);
 
 Given(
   /^(\w+) has a personal note "([^"]*)"(?: with the content "([^"]*)")?$/,
@@ -375,6 +397,26 @@ When(/^(\w+) unarchives the note "([^"]*)"$/, async ({ world }, who: string, tit
   await setFlagAs(world, who, title, "archive", false);
 });
 
+Given(/^(\w+) has deleted the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  const response = await trashActionAs(world, who, title, "trash");
+  expect(response.status, `${who} could not delete ${title}`).toBe(200);
+});
+
+When(/^(\w+) deletes the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  await trashActionAs(world, who, title, "trash");
+});
+
+When(/^(\w+) restores the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  await trashActionAs(world, who, title, "restore");
+});
+
+When(
+  /^(\w+) confirms deleting the note "([^"]*)" for good$/,
+  async ({ world }, who: string, title: string) => {
+    await trashActionAs(world, who, title, "purge");
+  },
+);
+
 When(/^(\w+) opens his notes$/, async ({ world }, who: string) => {
   notesOf(world).lastList = await listPersonalAs(world, who);
 });
@@ -446,6 +488,32 @@ Then(/^(\w+) sees the note "([^"]*)"$/, async ({ world }, who: string, title: st
 
 Then(/^(\w+) sees no note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
   expect(titlesOf(await visibleListOf(world, who))).not.toContain(title);
+});
+
+Then(
+  /^(\w+) sees the note "([^"]*)" in her note trash$/,
+  async ({ world }, who: string, title: string) => {
+    expect(titlesOf(await trashListAs(world, who, null))).toContain(title);
+  },
+);
+
+Then(
+  /^(\w+) sees no note "([^"]*)" in her note trash$/,
+  async ({ world }, who: string, title: string) => {
+    expect(titlesOf(await trashListAs(world, who, null))).not.toContain(title);
+  },
+);
+
+Then(
+  /^(\w+) sees the note "([^"]*)" in the note trash of the family "([^"]*)"$/,
+  async ({ world }, who: string, title: string, family: string) => {
+    expect(titlesOf(await trashListAs(world, who, familyIdNamed(world, family)))).toContain(title);
+  },
+);
+
+Then(/^(\w+) cannot restore the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  const response = await trashActionAs(world, who, title, "restore");
+  expect(response.status).toBe(404);
 });
 
 Then(
