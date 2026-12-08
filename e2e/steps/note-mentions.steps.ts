@@ -68,7 +68,10 @@ const createFamilyNote = async (
 ): Promise<JsonResponse> => {
   const familyId = familyIdNamed(world, family);
   const mentioned = /@(\w+)/.exec(content)?.[1];
-  if (mentioned !== undefined) {
+  if (
+    mentioned !== undefined &&
+    (world.calendarEvents?.members[family] ?? []).includes(mentioned)
+  ) {
     await waitUntilMentionable(world, who, familyId, mentioned);
   }
   const response = await createNoteAs(
@@ -131,7 +134,13 @@ Then(
 Then(
   /^the inbox item of (\w+) shows no title and no text of the note$/,
   async ({ world }, who: string) => {
-    const [mention] = await unreadMentionsOf(world, who);
+    const session = await sessionOf(world, who);
+    const inbox = await waitForOwnNotifications(
+      world.api,
+      session,
+      (body) => mentionsOf(body).length > 0,
+    );
+    const [mention] = mentionsOf(inbox.body);
     expect(mention, `${who} has no mention notice`).toBeDefined();
     expect(Object.keys(mention?.data ?? {}).sort()).toEqual(
       ["mentionedByDisplayName", "mentionedByUserId", "noteId"].sort(),
