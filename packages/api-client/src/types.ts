@@ -151,3 +151,7 @@ export type StreamAttempt = {
 };
 
 export type NoteListOptions = NonNullable<paths["/notes"]["get"]["parameters"]["query"]>;
+
+export type NoteFolderListOptions = NonNullable<
+  paths["/note-folders"]["get"]["parameters"]["query"]
+>;
