@@ -10,7 +10,7 @@ import {
   waitForOwnNotifications,
 } from "../support/factories/notifications.js";
 import type { NotificationList } from "../support/factories/notifications.js";
-import { createNoteAs } from "../support/factories/notes.js";
+import { createNoteAs, headersFor } from "../support/factories/notes.js";
 import type { MentionNotice, NotesWorld } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 
@@ -38,6 +38,15 @@ const createFamilyNote = async (
     familyId,
   );
   expect(response.status, `${who} could not save ${title}`).toBe(201);
+  // TEMP DIAG (OG-234 CI investigation): log what the author can mention on this note.
+  const noteIdDiag = (response.body as { id: string }).id;
+  const mentionablesDiag = await world.api.get(`/api/notes/${noteIdDiag}/mentionables`, {
+    headers: headersFor(await sessionOf(world, who), familyId),
+    failOnStatusCode: false,
+  });
+  console.log(
+    `MENTION-DIAG mentionables author=${who} family=${family} status=${mentionablesDiag.status()} body=${await mentionablesDiag.text()} content=${content}`,
+  );
   notesOf(world).notes[title] = {
     id: (response.body as { id: string }).id,
     title,
