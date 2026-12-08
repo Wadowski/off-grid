@@ -78,6 +78,33 @@ describe("NotificationCard", () => {
     expect(activator).toHaveAccessibleName(/Open the event to see the details and respond\./);
   });
 
+  it("names the author in the title of a note mention and offers Open note", () => {
+    renderCard(
+      notice({
+        type: "note-mentioned",
+        category: "notes",
+        data: {
+          noteId: "3d2e1f00-8a7b-4c6d-9e5f-0a1b2c3d4e5f",
+          mentionedByUserId: "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
+          mentionedByDisplayName: "Anna",
+        },
+      }),
+    );
+
+    expect(screen.getByTestId("notification-card-title")).toHaveTextContent(
+      "Anna mentioned you in a note",
+    );
+    expect(screen.getByRole("button", { name: "Open note" })).toBeInTheDocument();
+  });
+
+  it("falls back to a title without a name for a note mention with no author name", () => {
+    renderCard(notice({ type: "note-mentioned", category: "notes", data: {} }));
+
+    expect(screen.getByTestId("notification-card-title")).toHaveTextContent(
+      "You were mentioned in a note",
+    );
+  });
+
   it("does not nest the View Event action inside the activator", () => {
     renderCard(notice({ type: "event-invited" }));
 
