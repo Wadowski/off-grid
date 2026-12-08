@@ -13,7 +13,8 @@ export const sessionHeaders = (
     headers.set("authorization", `Bearer ${token}`);
   }
   const state = getSessionState();
-  if (state.status === "signedIn" && state.activeFamilyId !== null) {
+  // A caller that names a family (for example a rail section for another family) keeps its id.
+  if (!headers.has(FAMILY_HEADER) && state.status === "signedIn" && state.activeFamilyId !== null) {
     headers.set(FAMILY_HEADER, state.activeFamilyId);
   }
   return headers;
