@@ -4140,6 +4140,7 @@ export interface operations {
                 tag?: string[];
                 pinned?: "true" | "false";
                 archived?: "true" | "false";
+                q?: string;
                 hasOpenTodos?: "true" | "false";
             };
             header?: never;
