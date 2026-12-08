@@ -174,4 +174,22 @@ describe("updateNote", { timeout: 60_000 }, () => {
     );
     expect(events.rows).toEqual([]);
   });
+
+  it("recomputes the counts on a content save and keeps them when the content is not sent", async () => {
+    const noteId = await personalNote("- [ ] Passport");
+    await saveAsAnna(noteId, 1, "- [x] Passport\n- [ ] Charger");
+    const countsOf = () =>
+      db.admin.query(
+        "SELECT open_todo_count, total_todo_count FROM notes.note WHERE note_id = $1",
+        [noteId],
+      );
+    expect((await countsOf()).rows).toEqual([{ open_todo_count: 1, total_todo_count: 2 }]);
+
+    await updateNote(db.db, { userId: annaId, familyId: null }, noteId, {
+      expectedVersion: 2,
+      color: "teal",
+    });
+
+    expect((await countsOf()).rows).toEqual([{ open_todo_count: 1, total_todo_count: 2 }]);
+  });
 });
