@@ -39,10 +39,7 @@ export const toggleNoteTodo = (
     if (item.checked === input.checked) {
       return { outcome: "found", value: existing };
     }
-    const content = toggleChecklistItem(existing.content, index, input.checked);
-    if (content === null) {
-      return { outcome: "not-found" };
-    }
+    const content = toggleChecklistItem(existing.content, item, input.checked);
     const row = await updateNoteRow(tx, noteId, input.expectedVersion, {
       content,
       ...countChecklistItems(content),
