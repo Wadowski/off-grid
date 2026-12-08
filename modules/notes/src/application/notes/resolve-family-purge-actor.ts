@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
 import type { ModuleDatabase } from "@offgrid/db";
 import { withNotesTrashPurgeContext } from "@offgrid/db";
 import { findActingFamilyMember } from "../../infrastructure/notes/find-acting-family-member.js";
