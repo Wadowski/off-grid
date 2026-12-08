@@ -343,7 +343,7 @@ Then(/^the collections rail lists the folder "([^"]*)"$/, async ({ page }, name:
 Then(
   /^the collections rail shows the folder "([^"]*)" with a count of (\d+)$/,
   async ({ page }, name: string, count: string) => {
-    await expect(treeItemNamed(page, name)).toContainText(count);
+    await expect(treeItemNamed(page, name)).toContainText(String(count));
   },
 );
 
@@ -371,7 +371,7 @@ Then(
   async ({ page }, tag: string, count: string) => {
     await expect(
       page.getByTestId("rail-tags").getByTestId("rail-tag").filter({ hasText: tag }),
-    ).toContainText(count);
+    ).toContainText(String(count));
   },
 );
 
