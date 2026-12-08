@@ -786,7 +786,9 @@ const searchQueryOf = (
   text: string,
   folder?: string,
 ): Record<string, string> =>
-  folder === undefined
+  // playwright-bdd passes an unmatched optional group as "", not undefined,
+  // so an empty folder name means "no folder scope" and must omit folderId.
+  folder === undefined || folder === ""
     ? { q: text }
     : { q: text, folderId: notesOf(world).folders?.[folder]?.id ?? "" };
 
