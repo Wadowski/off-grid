@@ -48,6 +48,7 @@ export const loadConfig = (
       maxUploadBytes: values.OFFGRID_FILES_MAX_UPLOAD_BYTES,
       trashRetentionDays: values.OFFGRID_FILES_TRASH_RETENTION_DAYS,
     },
+    notes: { trashRetentionDays: values.OFFGRID_NOTES_TRASH_RETENTION_DAYS },
     version: {
       version: values.OFFGRID_VERSION,
       ...(values.OFFGRID_COMMIT === undefined ? {} : { commit: values.OFFGRID_COMMIT }),

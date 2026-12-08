@@ -7,6 +7,7 @@ import { updateNoteFlag } from "../../infrastructure/notes/update-note-flag.js";
 import type { NoteFlag, NoteWriteOutcome, NoteRecord, NotesActor } from "../../types.js";
 import { writeAsUser } from "../write-as-user.js";
 import { loadVisibleNote } from "./load-visible-note.js";
+import { mayOrganizeNote } from "./may-organize-note.js";
 
 export const setNoteFlag = (
   db: ModuleDatabase,
@@ -20,7 +21,7 @@ export const setNoteFlag = (
     if (existing === null) {
       return { outcome: "not-found" };
     }
-    if (existing.access === "view") {
+    if (!(await mayOrganizeNote(tx, existing, actor))) {
       return { outcome: "forbidden" };
     }
     if (existing[flag] === value) {

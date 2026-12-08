@@ -29,6 +29,7 @@ describe("modulesFor", () => {
   it("registers the relations module once, alongside the others", () => {
     const config = {
       files: { directory: "/data/files" },
+      notes: { trashRetentionDays: 30 },
       mail: { encryptionKey: Buffer.alloc(32) },
     } as unknown as ServerConfig;
     const names = modulesFor(config).map((module) => module.name);
@@ -41,6 +42,7 @@ describe("modulesFor", () => {
   it("registers the files module with a valid, unique name", () => {
     const config = {
       files: { directory: "/data/files" },
+      notes: { trashRetentionDays: 30 },
       mail: { encryptionKey: Buffer.alloc(32) },
     } as unknown as ServerConfig;
     const names = modulesFor(config).map((module) => module.name);

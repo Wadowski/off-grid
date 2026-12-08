@@ -11,7 +11,6 @@ Feature: Note trash
   Deleting a note moves it to the trash, where it can be restored or deleted
   for good. A note in a trashed folder is hidden together with the folder.
 
-  @wip
   Scenario: I delete a note and it goes to the trash
     Given Anna is signed in
     And Anna has a personal note "Gift ideas"
@@ -19,7 +18,6 @@ Feature: Note trash
     Then Anna sees no note "Gift ideas" in her personal notes
     And Anna sees the note "Gift ideas" in her note trash
 
-  @wip
   Scenario: I restore a note from the trash
     Given Anna is signed in
     And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
@@ -55,7 +53,6 @@ Feature: Note trash
     When Anna deletes the note folder "Recipes"
     Then Anna sees no note "Pancakes" in her personal notes
 
-  @wip
   Scenario: A family member deletes a family note
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -72,7 +69,6 @@ Feature: Note trash
     Then Anna is asked to confirm that the note cannot be restored
     And Anna sees the note "Gift ideas" in her note trash
 
-  @wip
   Scenario: A note deleted for good is gone
     Given Anna is signed in
     And Anna has a personal note "Gift ideas"

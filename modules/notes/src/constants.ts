@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { DAY_MS } from "@offgrid/background-worker";
+
 export const VERSION_CONFLICT_MESSAGE = "The note was changed in the meantime.";
 
 export const NO_TODO_COUNT = 0;
@@ -23,3 +25,11 @@ export const FOLDER_TOO_DEEP_MESSAGE = "Folders are nested too deep.";
 export const INVALID_MOVE_MESSAGE = "The folder cannot be moved there.";
 
 export const FOLDER_NOT_TRASHED_MESSAGE = "The folder is not in the trash.";
+export const NOT_TRASHED_MESSAGE =
+  "The note is not in the trash, so it cannot be deleted permanently.";
+
+export const NOTES_TRASH_PURGE_INTERVAL_MS = DAY_MS;
+
+export const NOTES_TRASH_PURGE_FIRST_RUN_DELAY_MS = 2 * 60 * 1000;
+
+export const NOTES_TRASH_PURGE_PAGE_SIZE = 100;

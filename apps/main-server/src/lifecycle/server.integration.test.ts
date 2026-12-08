@@ -13,6 +13,7 @@ import { startServer } from "./start-server.js";
 import {
   DEFAULT_FILES_MAX_UPLOAD_BYTES,
   DEFAULT_FILES_TRASH_RETENTION_DAYS,
+  DEFAULT_NOTES_TRASH_RETENTION_DAYS,
 } from "../constants.js";
 import type { ServerConfig } from "../types.js";
 
@@ -32,6 +33,7 @@ const configFor = (db: TestDatabase): ServerConfig => ({
     maxUploadBytes: DEFAULT_FILES_MAX_UPLOAD_BYTES,
     trashRetentionDays: DEFAULT_FILES_TRASH_RETENTION_DAYS,
   },
+  notes: { trashRetentionDays: DEFAULT_NOTES_TRASH_RETENTION_DAYS },
   logLevel: "error",
 });
 
@@ -85,6 +87,7 @@ describe("startServer", () => {
         maxUploadBytes: DEFAULT_FILES_MAX_UPLOAD_BYTES,
         trashRetentionDays: DEFAULT_FILES_TRASH_RETENTION_DAYS,
       },
+      notes: { trashRetentionDays: DEFAULT_NOTES_TRASH_RETENTION_DAYS },
     };
 
     await expect(startServer(missingDirectory, [])).rejects.toThrow(/OFFGRID_FILES_DIRECTORY/);
