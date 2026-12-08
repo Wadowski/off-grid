@@ -10,14 +10,12 @@ vi.mock("./run-notes-trash-purge.js", () => ({
   runNotesTrashPurge: vi.fn(() => Promise.resolve()),
 }));
 
+const NOW = new Date("2026-12-08T00:00:00.000Z");
+
 const workerOptions = (): NotesTrashPurgeWorkerOptions => ({
   db: {} as NotesTrashPurgeWorkerOptions["db"],
-  logger: {
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-  } as unknown as NotesTrashPurgeWorkerOptions["logger"],
-  now: () => new Date("2026-12-08T00:00:00.000Z"),
+  logger: {} as NotesTrashPurgeWorkerOptions["logger"],
+  now: () => NOW,
   retentionDays: 30,
   intervalMs: 1000,
   firstRunDelayMs: 100,
@@ -33,38 +31,16 @@ describe("createNotesTrashPurgeWorker", () => {
     vi.useRealTimers();
   });
 
-  it("names the worker and runs the first purge after the first-run delay", async () => {
-    const worker = createNotesTrashPurgeWorker(workerOptions());
-
-    await worker.start();
+  it("is named notes-trash-purge and passes its options to the purge run", async () => {
+    const options = workerOptions();
+    const worker = createNotesTrashPurgeWorker(options);
     expect(worker.name).toBe("notes-trash-purge");
-    expect(runNotesTrashPurge).not.toHaveBeenCalled();
 
+    await worker.start();
     await vi.advanceTimersByTimeAsync(100);
 
     expect(runNotesTrashPurge).toHaveBeenCalledTimes(1);
-    await worker.stop();
-  });
-
-  it("runs again on each interval and stops when stopped", async () => {
-    const worker = createNotesTrashPurgeWorker(workerOptions());
-    await worker.start();
-
-    await vi.advanceTimersByTimeAsync(100 + 1000);
-    await worker.stop();
-    await vi.advanceTimersByTimeAsync(5000);
-
-    expect(runNotesTrashPurge).toHaveBeenCalledTimes(2);
-  });
-
-  it("does not start a second timer when started twice", async () => {
-    const worker = createNotesTrashPurgeWorker(workerOptions());
-    await worker.start();
-    await worker.start();
-
-    await vi.advanceTimersByTimeAsync(100);
-
-    expect(runNotesTrashPurge).toHaveBeenCalledTimes(1);
+    expect(runNotesTrashPurge).toHaveBeenCalledWith(options.db, NOW, 30, options.logger);
     await worker.stop();
   });
 });

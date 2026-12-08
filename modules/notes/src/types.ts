@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { BackgroundWorker } from "@offgrid/background-worker";
 import type { ModuleDatabase } from "@offgrid/db";
 import type { Logger } from "@offgrid/observability";
 import type { EventBus } from "@offgrid/event-bus";
@@ -23,11 +24,7 @@ export interface NotesWorkerContext {
   readonly logger: Logger;
 }
 
-export interface NotesWorker {
-  readonly name: string;
-  start(): Promise<void>;
-  stop(): Promise<void>;
-}
+export type NotesWorker = BackgroundWorker;
 
 export interface NotesTrashPurgeWorkerOptions {
   readonly db: ModuleDatabase;
@@ -37,6 +34,8 @@ export interface NotesTrashPurgeWorkerOptions {
   readonly intervalMs: number;
   readonly firstRunDelayMs: number;
 }
+
+export type ExpiredNotePurgeOutcome = "purged" | "skipped" | "failed";
 
 export interface NotesTrashPurgeCounts {
   readonly purgedCount: number;

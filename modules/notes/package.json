@@ -19,6 +19,7 @@
     "pg": "8.23.1"
   },
   "dependencies": {
+    "@offgrid/background-worker": "workspace:*",
     "@offgrid/contracts": "workspace:*",
     "@offgrid/db": "workspace:*",
     "@offgrid/event-bus": "workspace:*",

@@ -505,6 +505,9 @@ importers:
 
   modules/files:
     dependencies:
+      '@offgrid/background-worker':
+        specifier: workspace:*
+        version: link:../../packages/background-worker
       '@offgrid/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -592,6 +595,9 @@ importers:
 
   modules/notes:
     dependencies:
+      '@offgrid/background-worker':
+        specifier: workspace:*
+        version: link:../../packages/background-worker
       '@offgrid/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -746,6 +752,12 @@ importers:
       openapi-typescript:
         specifier: ^7.13.0
         version: 7.13.0(typescript@6.0.3)
+
+  packages/background-worker:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.2
 
   packages/contracts:
     dependencies:

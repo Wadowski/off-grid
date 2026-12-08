@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { DAY_MS } from "@offgrid/background-worker";
+
 export const STORAGE_SWEEP_GRACE_MS = 60 * 60 * 1000;
 export const STORAGE_SWEEP_BATCH_SIZE = 1000;
 export const STORAGE_SWEEP_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -59,8 +61,7 @@ export const TRASH_PURGE_BATCH_SIZE = 500;
 export const TRASH_PURGE_PAGE_SIZE = 100;
 export const TRASH_PURGE_TRANSACTION_TIMEOUT_MS = 5 * 60 * 1000;
 export const TRASH_PURGE_FIRST_RUN_DELAY_MS = 2 * 60 * 1000;
-export const TRASH_PURGE_INTERVAL_MS = 24 * 60 * 60 * 1000;
-export const DAY_MS = 24 * 60 * 60 * 1000;
+export const TRASH_PURGE_INTERVAL_MS = DAY_MS;
 export const NOT_TRASHED_MESSAGE = "This entry is not in the trash.";
 export const CONTENT_TICKET_BYTE_LENGTH = 32;
 export const CONTENT_TICKET_ATTACHMENT_LIFETIME_MS = 60 * 1000;

@@ -3,6 +3,7 @@
 
 import type { Readable } from "node:stream";
 import type { FileStorage, StoredObject } from "@offgrid/file-storage";
+import type { BackgroundWorker } from "@offgrid/background-worker";
 import type { ModuleDatabase } from "@offgrid/db";
 import type { EventBus } from "@offgrid/event-bus";
 import type { CurrentUserId } from "@offgrid/http";
@@ -39,11 +40,7 @@ export interface FilesWorkerContext {
   readonly logger: Logger;
 }
 
-export interface FilesWorker {
-  readonly name: string;
-  start(): Promise<void>;
-  stop(): Promise<void>;
-}
+export type FilesWorker = BackgroundWorker;
 
 export interface StorageIntegritySweepOptions {
   readonly db: ModuleDatabase;

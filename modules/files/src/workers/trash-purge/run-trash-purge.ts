@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { DAY_MS } from "@offgrid/background-worker";
 import type { ModuleDatabase } from "@offgrid/db";
 import type { FileStorage } from "@offgrid/file-storage";
 import type { Logger } from "@offgrid/observability";
-import { DAY_MS } from "../../constants.js";
 import { purgeExpiredTrash } from "../../application/trash/purge-expired-trash.js";
 
 export const runTrashPurge = async (

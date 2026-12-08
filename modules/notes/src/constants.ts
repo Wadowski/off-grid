@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { DAY_MS } from "@offgrid/background-worker";
+
 export const VERSION_CONFLICT_MESSAGE = "The note was changed in the meantime.";
 
 export const NO_TODO_COUNT = 0;
@@ -18,8 +20,6 @@ export const UNAVAILABLE_FILTER_MESSAGE = "The hasOpenTodos filter is not availa
 
 export const NOT_TRASHED_MESSAGE =
   "The note is not in the trash, so it cannot be deleted permanently.";
-
-export const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const NOTES_TRASH_PURGE_INTERVAL_MS = DAY_MS;
 
