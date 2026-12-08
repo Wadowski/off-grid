@@ -71,7 +71,7 @@ export const useCollectionsRail = (
   }, [selectedOwner, refreshTags]);
 
   return useMemo(
-    () => ({ owners, tags, refreshOwner }),
-    [owners, tags, refreshOwner],
+    () => ({ owners, tags, refreshOwner, refreshTags }),
+    [owners, tags, refreshOwner, refreshTags],
   );
 };

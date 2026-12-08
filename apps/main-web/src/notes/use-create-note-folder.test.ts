@@ -1,0 +1,41 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { renderHook, act } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createNoteFolder } from "./notes-api.js";
+import { useCreateNoteFolder } from "./use-create-note-folder.js";
+
+vi.mock("./notes-api.js", () => ({ createNoteFolder: vi.fn() }));
+
+describe("useCreateNoteFolder", () => {
+  beforeEach(() => {
+    vi.mocked(createNoteFolder).mockReset();
+  });
+
+  it("creates the folder in the owner scope and reports the rail should refresh", async () => {
+    vi.mocked(createNoteFolder).mockResolvedValue({} as never);
+    const onCreated = vi.fn();
+    const { result } = renderHook(() => useCreateNoteFolder("family-1", onCreated));
+    let created = false;
+    await act(async () => {
+      created = await result.current.create("Travel");
+    });
+    expect(created).toBe(true);
+    expect(createNoteFolder).toHaveBeenCalledWith({ scope: "family", familyId: "family-1" }, "Travel");
+    expect(onCreated).toHaveBeenCalledOnce();
+    expect(result.current.status).toBe("idle");
+  });
+
+  it("reports a failed status and the failure text when the request fails", async () => {
+    vi.mocked(createNoteFolder).mockRejectedValue(new Error("down"));
+    const onCreated = vi.fn();
+    const { result } = renderHook(() => useCreateNoteFolder("personal", onCreated));
+    await act(async () => {
+      await result.current.create("Travel");
+    });
+    expect(result.current.status).toBe("failed");
+    expect(result.current.errorTextId).toBe("files.errors.failed");
+    expect(onCreated).not.toHaveBeenCalled();
+  });
+});

@@ -1,0 +1,36 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { useCallback, useState } from "react";
+import type { CreateFolderStatus, FilesErrorTextId } from "../files/types.js";
+import { createNoteFolder } from "./notes-api.js";
+import { toOwnerScope } from "./to-owner-scope.js";
+import type { CreateNoteFolderState, NoteOwner } from "./types.js";
+
+export const useCreateNoteFolder = (
+  owner: NoteOwner,
+  onCreated: () => void,
+): CreateNoteFolderState => {
+  const [status, setStatus] = useState<CreateFolderStatus>("idle");
+  const [errorTextId, setErrorTextId] = useState<FilesErrorTextId | null>(null);
+
+  const create = useCallback(
+    async (name: string): Promise<boolean> => {
+      setStatus("submitting");
+      setErrorTextId(null);
+      try {
+        await createNoteFolder(toOwnerScope(owner), name);
+        setStatus("idle");
+        onCreated();
+        return true;
+      } catch {
+        setErrorTextId("files.errors.failed");
+        setStatus("failed");
+        return false;
+      }
+    },
+    [owner, onCreated],
+  );
+
+  return { status, errorTextId, create };
+};

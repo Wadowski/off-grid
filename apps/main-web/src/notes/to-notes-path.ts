@@ -2,12 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { NOTES_ROUTE_ROOT, SMART_VIEW_ALL } from "./constants.js";
-import type { NoteSelection } from "./types.js";
-
-type NotesPathInput = Partial<Omit<NoteSelection, "tags">> & {
-  readonly owner: string;
-  readonly tags?: readonly string[];
-};
+import type { NotesPathInput } from "./types.js";
 
 const toSegment = (value: string): string => encodeURIComponent(value);
 

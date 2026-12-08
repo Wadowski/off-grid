@@ -12,4 +12,3 @@ export const TAG_CLOUD_LIMIT = 5;
 
 export const NOTES_ROUTE_ROOT = "/notes";
 export const NOTES_DEFAULT_PATH = "/notes/personal/all";
-export const NOTES_ROUTE_PATTERN = "/notes/:owner/:folder/:noteId?";

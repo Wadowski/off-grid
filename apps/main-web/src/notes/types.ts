@@ -3,6 +3,7 @@
 
 import type { noteFolderSchema, noteTagCountListSchema } from "@offgrid/contracts";
 import type { AsyncStatus } from "../async-resource/types.js";
+import type { CreateFolderStatus, FilesErrorTextId } from "../files/types.js";
 
 export type NoteFolder = ReturnType<typeof noteFolderSchema.parse>;
 
@@ -47,4 +48,22 @@ export type CollectionsRail = {
   readonly owners: Readonly<Record<string, OwnerCollections>>;
   readonly tags: OwnerTags;
   readonly refreshOwner: (owner: NoteOwner) => Promise<void>;
+  readonly refreshTags: (owner: NoteOwner) => Promise<void>;
+};
+
+export type NotesPathInput = Partial<Omit<NoteSelection, "tags">> & {
+  readonly owner: string;
+  readonly tags?: readonly string[];
+};
+
+export type NotesRouteParams = {
+  readonly owner?: string;
+  readonly folder?: string;
+  readonly noteId?: string;
+};
+
+export type CreateNoteFolderState = {
+  readonly status: CreateFolderStatus;
+  readonly errorTextId: FilesErrorTextId | null;
+  readonly create: (name: string) => Promise<boolean>;
 };
