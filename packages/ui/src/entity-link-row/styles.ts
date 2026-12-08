@@ -9,7 +9,6 @@ import type { EntityLinkTone, EntityLinkVariant } from "./types.js";
 export const entityLinkRowStyle = (
   variant: EntityLinkVariant,
   tone: EntityLinkTone,
-  isActivatable: boolean,
 ): CSSProperties =>
   ({
     display: "flex",
@@ -18,9 +17,18 @@ export const entityLinkRowStyle = (
     padding: ENTITY_LINK_ROW_PADDING_BY_VARIANT[variant],
     color: cssVar("color-fg"),
     borderRadius: cssVar("radius-md"),
-    cursor: isActivatable ? "pointer" : "default",
     "--og-entity-link-tone": ENTITY_LINK_TONE_COLORS[tone].color,
   }) as CSSProperties;
+
+export const entityLinkMainStyle = (isActivatable: boolean): CSSProperties => ({
+  display: "flex",
+  alignItems: "center",
+  gap: cssVar("space-2"),
+  flex: 1,
+  minWidth: 0,
+  borderRadius: cssVar("radius-md"),
+  cursor: isActivatable ? "pointer" : "default",
+});
 
 export const entityLinkTextStyle: CSSProperties = {
   display: "flex",

@@ -34,6 +34,7 @@ await i18n.init({
           },
           type: { "calendar-event": "Event", file: "File", folder: "Folder" },
           rowLabel: "{{title}}, {{type}}",
+          remove: { menuLabel: "Link actions for {{title}}", action: "Remove link" },
         },
         files: {
           kind: {

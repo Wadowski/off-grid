@@ -44,6 +44,7 @@ export const EventDetailsBody = ({
   const links = useEventLinkItems(
     displayedCalendarsStatus === "loading" ? undefined : event.id,
     familyId ?? undefined,
+    !event.readOnly,
   );
   const dateLine = event.isAllDay
     ? formatDayHeading(event.startDate ?? "")
@@ -111,6 +112,19 @@ export const EventDetailsBody = ({
                 eventFamilyId: familyId,
                 linkedFileIds: links.linkedFileIds,
                 onLinked: links.reload,
+              }
+        }
+        removeAction={
+          links.removeTarget === null
+            ? null
+            : {
+                target: links.removeTarget,
+                familyId,
+                onCancel: links.cancelRemove,
+                onRemoved: () => {
+                  links.cancelRemove();
+                  links.reload();
+                },
               }
         }
       />

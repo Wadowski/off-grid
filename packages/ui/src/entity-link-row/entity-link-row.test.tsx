@@ -171,6 +171,70 @@ describe("EntityLinkRow", () => {
     expect(screen.getByTestId("entity-link-row")).not.toHaveAttribute("tabindex");
   });
 
+  it("shows no menu without a remove handler", () => {
+    renderWithI18n(
+      <EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" onActivate={vi.fn()} />,
+    );
+
+    expect(screen.queryByTestId("entity-link-menu-trigger")).not.toBeInTheDocument();
+  });
+
+  it("shows a menu trigger named by the title when a remove handler is passed", () => {
+    renderWithI18n(
+      <EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" onRemove={vi.fn()} />,
+    );
+
+    expect(screen.getByRole("button", { name: "Link actions for Invoice.pdf" })).toHaveAttribute(
+      "data-testid",
+      "entity-link-menu-trigger",
+    );
+  });
+
+  it("calls onRemove from the Remove link item and not onActivate", () => {
+    const onRemove = vi.fn();
+    const onActivate = vi.fn();
+    renderWithI18n(
+      <EntityLinkRow
+        entityType="file"
+        title="Invoice.pdf"
+        variant="full"
+        onActivate={onActivate}
+        onRemove={onRemove}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("entity-link-menu-trigger"));
+    fireEvent.click(screen.getByTestId("entity-link-remove-action"));
+
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onActivate).not.toHaveBeenCalled();
+  });
+
+  it("keeps the menu trigger outside the activatable region", () => {
+    renderWithI18n(
+      <EntityLinkRow
+        entityType="file"
+        title="Invoice.pdf"
+        variant="full"
+        onActivate={vi.fn()}
+        onRemove={vi.fn()}
+      />,
+    );
+
+    const activator = screen.getByRole("button", { name: "Invoice.pdf, File" });
+    expect(activator).not.toContainElement(screen.getByTestId("entity-link-menu-trigger"));
+  });
+
+  it("marks the remove item as a danger action", () => {
+    renderWithI18n(
+      <EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" onRemove={vi.fn()} />,
+    );
+
+    fireEvent.click(screen.getByTestId("entity-link-menu-trigger"));
+
+    expect(screen.getByTestId("entity-link-remove-action")).toHaveTextContent("Remove link");
+  });
+
   it("uses only design tokens for colour", () => {
     renderWithI18n(<EntityLinkRow entityType="calendar-event" title="Dentist" variant="full" />);
 

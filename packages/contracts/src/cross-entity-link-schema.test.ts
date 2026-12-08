@@ -19,6 +19,7 @@ const link = {
   targetId: randomUUID(),
   createdAt: "2026-11-20T10:00:00.000Z",
   title: "Dentist",
+  canRemove: true,
 };
 
 describe("createCrossEntityLinkRequestSchema", () => {
@@ -173,6 +174,19 @@ describe("crossEntityLinkListSchema", () => {
   it("rejects a link without a title", () => {
     const untitled = { ...link, title: undefined };
     expect(() => crossEntityLinkListSchema.parse({ links: [untitled] })).toThrow();
+  });
+
+  it("carries whether the caller can remove each link", () => {
+    expect(
+      crossEntityLinkListSchema.parse({ links: [{ ...link, canRemove: false }] }).links[0]
+        ?.canRemove,
+    ).toBe(false);
+  });
+
+  it("rejects a link without canRemove", () => {
+    const { canRemove, ...undecided } = link;
+    expect(() => crossEntityLinkListSchema.parse({ links: [undecided] })).toThrow();
+    expect(canRemove).toBe(true);
   });
 
   it("keeps the current calendar event response shape valid", () => {

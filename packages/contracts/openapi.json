@@ -6467,6 +6467,9 @@
                       "additionalProperties": false
                     }
                   ]
+                },
+                "canRemove": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -6476,7 +6479,8 @@
                 "targetType",
                 "targetId",
                 "createdAt",
-                "title"
+                "title",
+                "canRemove"
               ],
               "additionalProperties": false
             }

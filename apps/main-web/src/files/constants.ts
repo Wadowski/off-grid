@@ -71,3 +71,7 @@ export const LINKABLE_EVENTS_SEARCH_DEBOUNCE_MS = 250;
 export const LINK_FILE_PICKER_PAGE_SIZE = 25;
 
 export const LINK_FILE_PICKER_SEARCH_DEBOUNCE_MS = 250;
+
+export const REMOVE_LINK_ALREADY_GONE_STATUS = 404;
+
+export const REMOVE_LINK_FAILED_TEXT_ID = "entityLinks.remove.errors.failed";

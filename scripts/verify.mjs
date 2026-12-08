@@ -48,7 +48,7 @@ export const planChecks = (files) => {
     lintCheck(files),
     ["typecheck", ["typecheck"]],
     formatCheck(files),
-    ["test", ["test"]],
+    ["test", ["test:unit"]],
     ["boundaries", ["check:boundaries"]],
     ["agent-config", ["check:agent-config"]],
     ["no-telemetry", ["check:no-telemetry"]],
