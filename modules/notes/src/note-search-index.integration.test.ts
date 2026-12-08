@@ -25,4 +25,22 @@ describe("note search index", { timeout: 60_000 }, () => {
     expect(rows[0]?.indexdef).toContain("USING gin");
     expect(rows[0]?.indexdef).toContain("to_tsvector");
   });
+
+  it("uses the index for a search on a seeded set of notes", async () => {
+    await db.admin.query(
+      `INSERT INTO notes.note (note_id, user_id, title, content)
+       SELECT gen_random_uuid(), gen_random_uuid(), 'Note ' || series,
+              CASE WHEN series % 100 = 0 THEN 'needle text' ELSE 'lorem ipsum ' || series END
+         FROM generate_series(1, 5000) AS series`,
+    );
+    await db.admin.query("ANALYZE notes.note");
+
+    const { rows } = await db.admin.query<{ "QUERY PLAN": string }>(
+      `EXPLAIN SELECT note_id FROM notes.note
+        WHERE deleted_at IS NULL
+          AND to_tsvector('simple', title || ' ' || content) @@ to_tsquery('simple', 'needle:*')`,
+    );
+
+    expect(rows.map((row) => row["QUERY PLAN"]).join("\n")).toContain("note_search_idx");
+  });
 });
