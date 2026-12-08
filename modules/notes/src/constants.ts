@@ -18,8 +18,6 @@ export const NO_FAMILY_MESSAGE = "This needs an active family.";
 
 export const INVALID_CURSOR_MESSAGE = "The cursor is not valid for this list.";
 
-export const UNAVAILABLE_FILTER_MESSAGE = "The hasOpenTodos filter is not available yet.";
-
 export const NOT_TRASHED_MESSAGE =
   "The note is not in the trash, so it cannot be deleted permanently.";
 

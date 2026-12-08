@@ -11,6 +11,7 @@ import { startNotesTestDatabase } from "../../../test/start-notes-test-database.
 import type { NotesTestDatabase } from "../../../test/types.js";
 import { createNote } from "../../application/notes/create-note.js";
 
+
 describe("GET /notes", { timeout: 60_000 }, () => {
   let db: NotesTestDatabase;
   let app: FastifyInstance;
@@ -71,11 +72,41 @@ describe("GET /notes", { timeout: 60_000 }, () => {
     expect(response.json()).toMatchObject({ code: "VALIDATION_FAILED" });
   });
 
-  it("answers 400 VALIDATION_FAILED for the to-do filter that is not available yet", async () => {
+  const createPackingNote = () =>
+    createNote(
+      db.db,
+      { userId: annaId, familyId: null },
+      { ownerUserId: annaId, ownerFamilyId: null },
+      {
+        scope: "personal",
+        folderId: null,
+        title: "Packing",
+        content: "- [ ] Passport\n- [x] Socks",
+        color: null,
+      },
+    );
+
+  it("answers only the notes with open to-do items for hasOpenTodos=true", async () => {
+    await createPackingNote();
+
     const response = await list("/notes?hasOpenTodos=true");
 
-    expect(response.statusCode).toBe(400);
-    expect(response.json()).toMatchObject({ code: "VALIDATION_FAILED" });
+    expect(response.statusCode).toBe(200);
+    const page = noteListSchema.parse(response.json());
+    expect(page.items.map((item) => item.title)).toEqual(["Packing"]);
+    expect(page.items[0]).toMatchObject({ openTodoCount: 1, totalTodoCount: 2 });
+    expect(page.total).toBe(1);
+  });
+
+  it("answers only the notes without open to-do items for hasOpenTodos=false", async () => {
+    await createPackingNote();
+
+    const response = await list("/notes?hasOpenTodos=false&sort=created&direction=asc");
+
+    expect(response.statusCode).toBe(200);
+    const page = noteListSchema.parse(response.json());
+    expect(page.items.map((item) => item.title)).toEqual(["First", "Second", "Third"]);
+    expect(page.total).toBe(3);
   });
 
   it("answers 400 VALIDATION_FAILED for a cursor that does not decode", async () => {
