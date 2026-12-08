@@ -8,15 +8,13 @@ import type { JsonResponse } from "../support/factories/instance-admin.js";
 import {
   listOwnNotifications,
   waitForOwnNotifications,
-  type NotificationItem,
 } from "../support/factories/notifications.js";
+import type { NotificationList } from "../support/factories/notifications.js";
 import { createNoteAs } from "../support/factories/notes.js";
-import type { NotesWorld } from "../support/factories/types.js";
+import type { MentionNotice, NotesWorld } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 
 const { Given, When, Then } = createBdd(test);
-
-type MentionNotice = NotificationItem & { data: Record<string, string> };
 
 const NOTE_MENTIONED = "note-mentioned";
 
@@ -50,7 +48,7 @@ const createFamilyNote = async (
   return response;
 };
 
-const mentionsOf = (list: { notifications: NotificationItem[] }): MentionNotice[] =>
+const mentionsOf = (list: NotificationList): MentionNotice[] =>
   list.notifications.filter(
     (item): item is MentionNotice => item.type === NOTE_MENTIONED && item.readAt === null,
   );
