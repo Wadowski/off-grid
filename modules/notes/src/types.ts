@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleDatabase } from "@offgrid/db";
+import type { Logger } from "@offgrid/observability";
 import type { EventBus } from "@offgrid/event-bus";
 import type { FastifyRequest } from "fastify";
 import type {
@@ -12,6 +13,36 @@ import type {
   updateNoteRequestSchema,
 } from "@offgrid/contracts";
 import type { z } from "zod";
+
+export interface NotesModuleOptions {
+  readonly trashRetentionDays: number;
+}
+
+export interface NotesWorkerContext {
+  readonly db: ModuleDatabase;
+  readonly logger: Logger;
+}
+
+export interface NotesWorker {
+  readonly name: string;
+  start(): Promise<void>;
+  stop(): Promise<void>;
+}
+
+export interface NotesTrashPurgeWorkerOptions {
+  readonly db: ModuleDatabase;
+  readonly logger: Logger;
+  readonly now: () => Date;
+  readonly retentionDays: number;
+  readonly intervalMs: number;
+  readonly firstRunDelayMs: number;
+}
+
+export interface NotesTrashPurgeCounts {
+  readonly purgedCount: number;
+  readonly skippedCount: number;
+  readonly failedCount: number;
+}
 
 export interface NotesSubscriberContext {
   readonly eventBus: EventBus;

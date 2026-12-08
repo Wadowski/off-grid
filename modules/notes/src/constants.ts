@@ -18,3 +18,11 @@ export const UNAVAILABLE_FILTER_MESSAGE = "The hasOpenTodos filter is not availa
 
 export const NOT_TRASHED_MESSAGE =
   "The note is not in the trash, so it cannot be deleted permanently.";
+
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
+export const NOTES_TRASH_PURGE_INTERVAL_MS = DAY_MS;
+
+export const NOTES_TRASH_PURGE_FIRST_RUN_DELAY_MS = 2 * 60 * 1000;
+
+export const NOTES_TRASH_PURGE_PAGE_SIZE = 100;
