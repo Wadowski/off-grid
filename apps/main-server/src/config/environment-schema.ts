@@ -11,6 +11,7 @@ import {
   DEFAULT_FILES_DIRECTORY,
   DEFAULT_FILES_MAX_UPLOAD_BYTES,
   DEFAULT_FILES_TRASH_RETENTION_DAYS,
+  DEFAULT_NOTES_TRASH_RETENTION_DAYS,
 } from "../constants.js";
 
 export const environmentSchema = z.object({
@@ -55,6 +56,12 @@ export const environmentSchema = z.object({
     .min(1)
     .max(3650)
     .default(DEFAULT_FILES_TRASH_RETENTION_DAYS),
+  OFFGRID_NOTES_TRASH_RETENTION_DAYS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(3650)
+    .default(DEFAULT_NOTES_TRASH_RETENTION_DAYS),
   OFFGRID_VERSION: z
     .string()
     .trim()

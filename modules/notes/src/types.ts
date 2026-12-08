@@ -1,16 +1,47 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { BackgroundWorker } from "@offgrid/background-worker";
 import type { ModuleDatabase } from "@offgrid/db";
+import type { Logger } from "@offgrid/observability";
 import type { EventBus } from "@offgrid/event-bus";
 import type { FastifyRequest } from "fastify";
 import type {
   createNoteRequestSchema,
   noteAccessSchema,
   noteListQuerySchema,
+  noteTrashListQuerySchema,
   updateNoteRequestSchema,
 } from "@offgrid/contracts";
 import type { z } from "zod";
+
+export interface NotesModuleOptions {
+  readonly trashRetentionDays: number;
+}
+
+export interface NotesWorkerContext {
+  readonly db: ModuleDatabase;
+  readonly logger: Logger;
+}
+
+export type NotesWorker = BackgroundWorker;
+
+export interface NotesTrashPurgeWorkerOptions {
+  readonly db: ModuleDatabase;
+  readonly logger: Logger;
+  readonly now: () => Date;
+  readonly retentionDays: number;
+  readonly intervalMs: number;
+  readonly firstRunDelayMs: number;
+}
+
+export type ExpiredNotePurgeOutcome = "purged" | "skipped" | "failed";
+
+export interface NotesTrashPurgeCounts {
+  readonly purgedCount: number;
+  readonly skippedCount: number;
+  readonly failedCount: number;
+}
 
 export interface NotesSubscriberContext {
   readonly eventBus: EventBus;
@@ -118,6 +149,17 @@ export type NoteListOutcome =
   | { readonly outcome: "no-family" }
   | { readonly outcome: "invalid-cursor" };
 
+export type NoteTrashListQuery = z.infer<typeof noteTrashListQuerySchema>;
+
+export interface NoteTrashCursor {
+  readonly deletedAt: string;
+  readonly noteId: string;
+}
+
+export type NoteTrashListOutcome =
+  | { readonly outcome: "found"; readonly value: NoteListPage }
+  | { readonly outcome: "invalid-cursor" };
+
 export interface NoteTagRow {
   readonly noteId: string;
   readonly tag: string;
@@ -136,3 +178,9 @@ export interface NotesRouteContext {
 }
 
 export type NoteFlag = "pinned" | "archived";
+
+export type NotePurgeOutcome =
+  | { readonly outcome: "purged" }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "not-trashed" };

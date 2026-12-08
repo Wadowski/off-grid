@@ -15,7 +15,7 @@ export const modulesFor = (config: ServerConfig): readonly ModuleDescriptor[] =>
   familyModule,
   calendarModule,
   createIdentityModule({ mailEncryptionKey: config.mail.encryptionKey }),
-  createNotesModule(),
+  createNotesModule({ trashRetentionDays: config.notes.trashRetentionDays }),
   createNotificationsModule(),
   relationsModule,
   createFilesModule({

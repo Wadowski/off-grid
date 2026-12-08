@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_FILES_MAX_UPLOAD_BYTES,
   DEFAULT_FILES_TRASH_RETENTION_DAYS,
+  DEFAULT_NOTES_TRASH_RETENTION_DAYS,
 } from "../constants.js";
 import { loadConfig } from "./load-config.js";
 
@@ -48,6 +49,7 @@ describe("loadConfig", () => {
         maxUploadBytes: DEFAULT_FILES_MAX_UPLOAD_BYTES,
         trashRetentionDays: DEFAULT_FILES_TRASH_RETENTION_DAYS,
       },
+      notes: { trashRetentionDays: DEFAULT_NOTES_TRASH_RETENTION_DAYS },
       version: { version: "dev" },
       updater: null,
       logLevel: "info",
@@ -103,6 +105,15 @@ describe("loadConfig", () => {
       maxUploadBytes: 1048576,
       trashRetentionDays: 7,
     });
+  });
+
+  it("reads the notes trash retention days", () => {
+    const config = loadConfig(
+      { ...requiredEnv, OFFGRID_NOTES_TRASH_RETENTION_DAYS: "14" },
+      secretFiles("x"),
+    );
+
+    expect(config.notes).toEqual({ trashRetentionDays: 14 });
   });
 
   it("splits the allowed CORS origins and trims each entry", () => {
@@ -220,6 +231,10 @@ describe("loadConfig", () => {
     ["OFFGRID_FILES_TRASH_RETENTION_DAYS", "3651"],
     ["OFFGRID_FILES_TRASH_RETENTION_DAYS", "1.5"],
     ["OFFGRID_FILES_TRASH_RETENTION_DAYS", "abc"],
+    ["OFFGRID_NOTES_TRASH_RETENTION_DAYS", "0"],
+    ["OFFGRID_NOTES_TRASH_RETENTION_DAYS", "3651"],
+    ["OFFGRID_NOTES_TRASH_RETENTION_DAYS", "1.5"],
+    ["OFFGRID_NOTES_TRASH_RETENTION_DAYS", "abc"],
   ])("rejects an invalid %s value and names the variable", (variable, value) => {
     expect(() => loadConfig({ ...requiredEnv, [variable]: value }, secretFiles("x"))).toThrow(
       new RegExp(variable),

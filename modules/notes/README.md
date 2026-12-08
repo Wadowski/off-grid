@@ -4,24 +4,24 @@ Purpose: notes and their sharing. A note has a title, markdown content and a col
 Public API: only what `src/index.ts` exports; never import from `src/` internals.
 Owner: module team (notes)
 
-The module holds the schema, the migrations, row-level security (RLS), the module descriptor, the two projections and the notes API: create, get, version-checked update, list with filter, sort and cursor, pin and archive. Folders, trash, shares, the tags list, to-dos, the shared-with-me list, mentions and the web UI come with later issues (OG-230 to OG-242).
+The module holds the schema, the migrations, row-level security (RLS), the module descriptor, the two projections and the notes API: create, get, version-checked update, list with filter, sort and cursor, pin and archive, and the trash: trash, restore, the trash list and permanent delete, with a daily purge of expired trashed notes. Folders, folder trash, shares, the tags list, to-dos, the shared-with-me list, mentions and the web UI come with later issues (OG-230 to OG-242).
 
 ## Layout
 
 Under `modules/notes/src/`, the standard layout of [modules/README.md](../README.md) applies.
 
 - `domain/notes/`: pure functions for the tags of a text, the excerpt, the access of a person to a note, the owner of a new note, and the list cursor.
-- `application/notes/`: the use cases (create, get, update, list, pin and archive), each taking the database as its first parameter. `application/errors/` holds `VersionConflictError`.
+- `application/notes/`: the use cases (create, get, update, list, pin and archive, trash, restore, the trash list, permanent delete and the purge of expired notes), each taking the database as its first parameter. `application/errors/` holds `VersionConflictError`.
 - `infrastructure/notes/`: the Prisma queries and the mapping from rows to records.
 - `http/notes/`: one route per file, the mappers to the contract schemas, and the conflict response.
 - `events/`: the publishers in `notes/` and the subscribers in `family-membership/` and `user-directory/`.
-- `workers/`: empty (`.gitkeep`); the trash purge comes with OG-230.
+- `workers/trash-purge/`: the daily worker that purges expired trashed notes, built on `@offgrid/background-worker`.
 - `index.ts`: the only public entry point. `create-notes-module.ts` wires the module, and `types.ts` holds its shared types.
 - Tests sit beside the file they test. The helpers for integration tests (a test database and a family membership reader) are in `modules/notes/test/`.
 
 ## Public API
 
-- `createNotesModule()`: returns the module descriptor (`name: "notes"`, `registerRoutes` and `registerSubscribers`). It has no workers yet. The server registers it in `apps/main-server/src/module-wiring/modules-for.ts`.
+- `createNotesModule({ trashRetentionDays })`: returns the module descriptor (`name: "notes"`, `registerRoutes`, `registerSubscribers` and `workers`). The one worker, `notes-trash-purge`, runs daily. The server registers it in `apps/main-server/src/module-wiring/modules-for.ts`.
 
 ## Routes
 
@@ -31,7 +31,11 @@ The acting family is read from the `x-offgrid-family-id` header, and only from t
 - `GET /api/notes`: list the notes the caller can see. Filters: `scope`, `folderId`, `tag` (repeated, all must match), `pinned`, `archived` (default false). `sort` (`updated` or `created`) and `direction`, with pinned notes first. Keyset cursor pagination (`limit` 1 to 200, default 50, `nextCursor` null on the last page), and `total` counts all matches. Trashed notes are left out. The `hasOpenTodos` filter answers 400 until OG-235.
 - `GET /api/notes/:id`: 200 with the note and its content. A note the caller cannot see answers 404, never 403.
 - `PATCH /api/notes/:id`: save `title`, `content` or `color` with `expectedVersion`. 200 with the note at version + 1. A stale version answers 409 `VERSION_CONFLICT` with `currentVersion`, and no title or text. A person with view access answers 403.
-- `PUT` and `DELETE /api/notes/:id/pin`, `PUT` and `DELETE /api/notes/:id/archive`: set and clear the flag. No `expectedVersion`. Setting a flag to the value it already has changes nothing (no version change, no event). Answers 200 with the note, 403 for view access and 404 for a note the caller cannot see.
+- `PUT` and `DELETE /api/notes/:id/pin`, `PUT` and `DELETE /api/notes/:id/archive`: set and clear the flag. No `expectedVersion`. Setting a flag to the value it already has changes nothing (no version change, no event). Answers 200 with the note, 403 for a person who is neither the owner nor a current member of the owning family (a view or edit sharee), and 404 for a note the caller cannot see or a trashed note.
+- `POST /api/notes/:id/trash`: move a live note to the trash. The version rises by one and `note-updated-v1` is published in the same transaction. 200 with the note. Only the owner and the current members of the owning family may trash; a sharee with a live note answers 403, and a trashed note is invisible to a sharee (404).
+- `GET /api/notes/trash`: the trashed notes the caller can see (their personal notes and, with the family header, the active family's). Cursor pagination with `limit` (1 to 200, default 50), newest `deletedAt` first, and `total`. A cursor that is not a trash cursor answers 400.
+- `POST /api/notes/:id/restore`: clear `deleted_at` of a trashed note, raise the version and publish `note-updated-v1`. 200 with the note. A live note or an invisible note answers 404. The note keeps its `folderId`; the fallback to no folder for a trashed folder waits for OG-230.
+- `DELETE /api/notes/:id`: permanently delete a trashed note. Tags, mentions, shares and the share counter go with it by cascade. `note-removed-v1` is published at the stored version + 1 in the same transaction. 204. A live note the caller can organize answers 409 `NOT_TRASHED`; a second delete, or a note the caller cannot see, answers 404; a sharee answers 403 for a live note.
 
 Tags are derived from the content on every create and save (`#tag` after whitespace or at the start, 1 to 50 of `a-z`, `0-9`, `_` and `-`, lowercased, ignored in code spans and code blocks). The `note_tag` rows are replaced in the same transaction.
 
@@ -40,6 +44,7 @@ Other modules use notes only through events and `packages/contracts`, never thro
 ## Schema and role
 
 - Schema `notes`, runtime role `offgrid_app`, as for every module ([ADR 0009](../../docs/adr/0009-table-ownership-scopes.md), [ADR 0017](../../docs/adr/0017-shared-database-roles-and-prisma-migrate.md)). The module touches no other schema. All SQL is in migrations; module code goes through the Prisma client.
+- Migration `20261216000200_notes_trash_purge`: two SELECT policies, `note_trash_purge_read` on `note` and `family_membership_trash_purge_read` on `family_membership`, that open only while the transaction sets `app.notes_trash_purge` (`withNotesTrashPurgeContext`). They show the trashed notes and the members of their families to the purge worker. There is no write policy keyed on the setting.
 - Migration `20261215000000_notes_init` (Prisma models `NotesFolder`, `NotesNote`, `NotesNoteTag`, `NotesNoteMention`, `NotesFamilyMembership`):
   - `folder`: `parent_id`, `name` (1 to 255 characters, no `/` or `\`), `version`, timestamps and `deleted_at`. Names are unique among the live siblings of one owner, ignoring case (`folder_name_per_parent_idx`). The depth limit of 5 is application logic.
   - `note`: `folder_id`, `title` (at most 200 characters), `content` (at most 200000), `color` (one of the six palette tokens or null), `pinned`, `archived`, `version` (at least 1), timestamps and `deleted_at`. The limits equal the constants in `packages/contracts`, and a test compares the color list.
@@ -72,7 +77,16 @@ Migration `20261215000200_notes_user_directory` (model `NotesUserDirectory`): `n
 ## Events published
 
 - `note-created-v1` on create and `note-updated-v1` on every save, pin, unpin, archive and unarchive that changes the row. Each is written in the same transaction as the change (outbox), with `sourceVersion` set to the note version. The payloads carry the identity, the owner, the folder, the title and the version, and for updates also `pinned`, `archived` and `deletedAt`. They never carry the content or the tags.
-- `note-removed-v1`, `note-share-added-v1` and `note-share-removed-v1` exist in `packages/contracts`; their publishers come with OG-230 and OG-237.
+- `note-removed-v1` on permanent delete and on each note the purge worker deletes. It carries the identity, the owner and the version (stored version + 1), and never the title or content.
+- `note-share-added-v1` and `note-share-removed-v1` exist in `packages/contracts`; their publishers come with OG-237.
+
+## Trash purge worker
+
+`workers/trash-purge/` runs once after a short delay and then daily, through `createPeriodicWorker` in `packages/background-worker`. It deletes each note whose `deleted_at` is older than `OFFGRID_NOTES_TRASH_RETENTION_DAYS` (default 30, from 1 to 3650). Each note is purged as its owner (a personal note) or as one current family member (a family note), through the normal RLS path of `purgeNote`. A family with no current member is skipped and counted. One failing note does not stop the run. The worker logs counts and the error name only, one line per run: `info` when every expired note was purged, `warn` when some were skipped or failed. Folder purge is left to OG-230.
+
+Who purges a family note: the purge worker has no signed-in person, so it acts as the current family member with the lowest `user_id` (`resolve-family-purge-actor.ts`, which orders the membership rows by `user_id`). The reason is that the choice is the same on every run and does not depend on row order, and the delete then passes RLS as a real member of the family. A personal note is purged as its owner (`resolve-purge-actor.ts`).
+
+The cutoff is checked again inside the delete: `purgeNote` takes the cutoff and deletes only while `deleted_at < cutoff`. A note that was restored and trashed again after the purge read the page is therefore kept, and it is counted as skipped.
 
 The client for these routes is `createNotesClient` in `packages/api-client`.
 

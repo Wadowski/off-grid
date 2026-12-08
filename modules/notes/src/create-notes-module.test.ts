@@ -3,13 +3,14 @@
 
 import type { ModuleDatabase } from "@offgrid/db";
 import type { EventBus } from "@offgrid/event-bus";
+import type { Logger } from "@offgrid/observability";
 import { describe, expect, it, vi } from "vitest";
 import { createNotesModule } from "./create-notes-module.js";
 
 const registerWithSpies = () => {
   const subscribeToEvents = vi.fn();
   const subscribe = vi.fn();
-  createNotesModule().registerSubscribers({
+  createNotesModule({ trashRetentionDays: 30 }).registerSubscribers({
     eventBus: { subscribeToEvents, subscribe } as unknown as EventBus,
     db: {} as ModuleDatabase,
   });
@@ -18,7 +19,7 @@ const registerWithSpies = () => {
 
 describe("createNotesModule", () => {
   it("names the module notes", () => {
-    expect(createNotesModule().name).toBe("notes");
+    expect(createNotesModule({ trashRetentionDays: 30 }).name).toBe("notes");
   });
 
   it("registers one family membership subscription that halts on failure", () => {
@@ -49,5 +50,14 @@ describe("createNotesModule", () => {
         onFailure: "halt",
       }),
     ]);
+  });
+
+  it("provides one trash purge worker", () => {
+    const workers = createNotesModule({ trashRetentionDays: 30 }).workers({
+      db: {} as ModuleDatabase,
+      logger: {} as Logger,
+    });
+
+    expect(workers.map((worker) => worker.name)).toEqual(["notes-trash-purge"]);
   });
 });

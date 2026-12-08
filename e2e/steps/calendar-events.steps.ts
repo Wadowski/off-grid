@@ -22,6 +22,8 @@ import {
   type EventBody,
   type EventRecord,
 } from "../support/factories/calendar-events.js";
+import type { Session } from "../support/factories/instance-admin.js";
+import { listNotesResponseAs } from "../support/factories/notes.js";
 import { expect, test, type ScenarioWorld } from "../support/fixtures.js";
 import { MEMBER_READY_INTERVAL_MS, MEMBER_READY_TIMEOUT_MS } from "../support/timing.js";
 
@@ -101,14 +103,14 @@ const joinFamily = async (world: ScenarioWorld, who: string, family: string): Pr
 const waitUntilMembersCanRead = async (
   world: ScenarioWorld,
   family: string,
-  calendarId: string,
+  read: (session: Session) => Promise<APIResponse>,
 ): Promise<void> => {
   for (const memberName of state(world).members[family] ?? []) {
     const member = await personNamed(world, memberName);
     await eventually(
       async () => {
-        const response = await listEventsOf(world.api, member.session, calendarId);
-        expect(response.status(), `${memberName} cannot read the calendar yet`).toBe(200);
+        const response = await read(member.session);
+        expect(response.status(), `${memberName} cannot read the family yet`).toBe(200);
       },
       { timeout: MEMBER_READY_TIMEOUT_MS, interval: MEMBER_READY_INTERVAL_MS },
     );
@@ -132,7 +134,7 @@ const createFamilyCalendar = async (
     { timeout: MEMBER_READY_TIMEOUT_MS, interval: MEMBER_READY_INTERVAL_MS },
   );
   scenario.calendars.push({ name, id, familyName: family });
-  await waitUntilMembersCanRead(world, family, id);
+  await waitUntilMembersCanRead(world, family, (session) => listEventsOf(world.api, session, id));
 };
 
 const createPersonalCalendar = async (
@@ -241,11 +243,17 @@ Given(
   },
 );
 
+const waitUntilFamilyNotesReadable = (world: ScenarioWorld, family: string): Promise<void> =>
+  waitUntilMembersCanRead(world, family, (session) =>
+    listNotesResponseAs(world.api, session, { scope: "family" }, familyIdNamed(world, family)),
+  );
+
 Given(
   /^(\w+) and (\w+) are both members of the family "([^"]*)"$/,
   async ({ world }, first: string, second: string, family: string) => {
     await joinFamily(world, first, family);
     await joinFamily(world, second, family);
+    await waitUntilFamilyNotesReadable(world, family);
   },
 );
 
@@ -253,6 +261,7 @@ Given(
   /^(\w+) is a member of the family "([^"]*)"$/,
   async ({ world }, who: string, family: string) => {
     await joinFamily(world, who, family);
+    await waitUntilFamilyNotesReadable(world, family);
   },
 );
 

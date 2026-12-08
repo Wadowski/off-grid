@@ -32,6 +32,7 @@ export interface ServerConfig {
     readonly maxUploadBytes: number;
     readonly trashRetentionDays: number;
   };
+  readonly notes: { readonly trashRetentionDays: number };
   readonly version: SystemVersionOptions;
   readonly updater: UpdaterSettings | null;
   readonly logLevel: LogLevel;

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { bearer } from "../family-sessions.js";
 import type { JsonResponse, Session } from "./instance-admin.js";
 import type { NoteListEntry, NoteQuery } from "./types.js";
@@ -60,17 +60,25 @@ export const patchNoteAs = async (
     }),
   );
 
+export const listNotesResponseAs = (
+  api: APIRequestContext,
+  session: Session,
+  query: NoteQuery,
+  familyId?: string | null,
+): Promise<APIResponse> =>
+  api.get("/api/notes", {
+    headers: headersFor(session, familyId),
+    params: query,
+    failOnStatusCode: false,
+  });
+
 export const listNotesAs = async (
   api: APIRequestContext,
   session: Session,
   query: NoteQuery,
   familyId?: string | null,
 ): Promise<NoteListEntry[]> => {
-  const response = await api.get("/api/notes", {
-    headers: headersFor(session, familyId),
-    params: query,
-    failOnStatusCode: false,
-  });
+  const response = await listNotesResponseAs(api, session, query, familyId);
   const body = (await response.json()) as { items: NoteListEntry[] };
   return body.items;
 };
@@ -90,3 +98,58 @@ export const setNoteFlagAs = async (
       failOnStatusCode: false,
     }),
   );
+
+export const trashNoteAs = async (
+  api: APIRequestContext,
+  session: Session,
+  noteId: string,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.post(`/api/notes/${noteId}/trash`, {
+      headers: headersFor(session, familyId),
+      failOnStatusCode: false,
+    }),
+  );
+
+export const restoreNoteAs = async (
+  api: APIRequestContext,
+  session: Session,
+  noteId: string,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.post(`/api/notes/${noteId}/restore`, {
+      headers: headersFor(session, familyId),
+      failOnStatusCode: false,
+    }),
+  );
+
+export const purgeNoteAs = async (
+  api: APIRequestContext,
+  session: Session,
+  noteId: string,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.delete(`/api/notes/${noteId}`, {
+      headers: headersFor(session, familyId),
+      failOnStatusCode: false,
+    }),
+  );
+
+export const listNoteTrashAs = async (
+  api: APIRequestContext,
+  session: Session,
+  familyId?: string | null,
+): Promise<NoteListEntry[]> => {
+  const response = await api.get("/api/notes/trash", {
+    headers: headersFor(session, familyId),
+    failOnStatusCode: false,
+  });
+  if (!response.ok()) {
+    throw new Error(`listing the note trash failed with status ${response.status()}`);
+  }
+  const body = (await response.json()) as { items: NoteListEntry[] };
+  return body.items;
+};

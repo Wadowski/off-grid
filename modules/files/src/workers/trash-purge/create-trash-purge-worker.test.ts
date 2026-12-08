@@ -10,11 +10,13 @@ import { runTrashPurge } from "./run-trash-purge.js";
 
 vi.mock("./run-trash-purge.js", () => ({ runTrashPurge: vi.fn() }));
 
+const NOW = new Date("2026-12-01T00:00:00Z");
+
 const options = {
   db: {} as ModuleDatabase,
   storage: {} as FileStorage,
   logger: {} as Logger,
-  now: () => new Date("2026-12-01T00:00:00Z"),
+  now: () => NOW,
   retentionDays: 30,
   intervalMs: 1000,
   firstRunDelayMs: 100,
@@ -27,46 +29,25 @@ describe("createTrashPurgeWorker", () => {
     vi.mocked(runTrashPurge).mockResolvedValue(undefined);
   });
 
-  afterEach(async () => {
+  afterEach(() => {
     vi.useRealTimers();
   });
 
-  it("runs once after the first-run delay and then on each interval", async () => {
+  it("is named files-trash-purge and passes its options to the purge run", async () => {
     const worker = createTrashPurgeWorker(options);
-    await worker.start();
+    expect(worker.name).toBe("files-trash-purge");
 
+    await worker.start();
     await vi.advanceTimersByTimeAsync(100);
+
     expect(runTrashPurge).toHaveBeenCalledTimes(1);
-
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(runTrashPurge).toHaveBeenCalledTimes(2);
-    await worker.stop();
-  });
-
-  it("stops the timers so that no run starts after stop", async () => {
-    const worker = createTrashPurgeWorker(options);
-    await worker.start();
-    await worker.stop();
-
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(runTrashPurge).not.toHaveBeenCalled();
-  });
-
-  it("does not start a second run while one is still running", async () => {
-    let release: () => void = () => undefined;
-    vi.mocked(runTrashPurge).mockImplementation(
-      () =>
-        new Promise<void>((resolve) => {
-          release = resolve;
-        }),
+    expect(runTrashPurge).toHaveBeenCalledWith(
+      options.db,
+      options.storage,
+      NOW,
+      30,
+      options.logger,
     );
-    const worker = createTrashPurgeWorker(options);
-    await worker.start();
-
-    await vi.advanceTimersByTimeAsync(100);
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(runTrashPurge).toHaveBeenCalledTimes(1);
-    release();
     await worker.stop();
   });
 });

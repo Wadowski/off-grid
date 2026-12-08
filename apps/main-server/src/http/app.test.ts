@@ -12,6 +12,7 @@ import { buildApp } from "./build-app.js";
 import {
   DEFAULT_FILES_MAX_UPLOAD_BYTES,
   DEFAULT_FILES_TRASH_RETENTION_DAYS,
+  DEFAULT_NOTES_TRASH_RETENTION_DAYS,
 } from "../constants.js";
 import type { IdentityResolver, ModuleDescriptor, ServerConfig, ServerRuntime } from "../types.js";
 import { userIdSchema } from "@offgrid/contracts";
@@ -36,6 +37,7 @@ const baseConfig: ServerConfig = {
     maxUploadBytes: DEFAULT_FILES_MAX_UPLOAD_BYTES,
     trashRetentionDays: DEFAULT_FILES_TRASH_RETENTION_DAYS,
   },
+  notes: { trashRetentionDays: DEFAULT_NOTES_TRASH_RETENTION_DAYS },
   logLevel: "error",
 };
 
