@@ -1,0 +1,501 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { expect } from "@playwright/test";
+import { createBdd } from "playwright-bdd";
+import { familyIdNamed, sessionOf } from "../support/factories/calendar-events.js";
+import type { JsonResponse } from "../support/factories/instance-admin.js";
+import {
+  createNoteAs,
+  getNoteAs,
+  listNotesAs,
+  patchNoteAs,
+  setNoteFlagAs,
+} from "../support/factories/notes.js";
+import type { NoteListEntry, NotesWorld, StoredNote } from "../support/factories/types.js";
+import { leaveFamily } from "../support/family-sessions.js";
+import { test, type ScenarioWorld } from "../support/fixtures.js";
+
+const { Given, When, Then } = createBdd(test);
+
+const UNTITLED = "Untitled";
+const CHANGED_BY_OTHER_CONTENT = "Changed by someone outside the note";
+const CHARACTER = "a";
+
+const notesOf = (world: ScenarioWorld): NotesWorld => {
+  world.notes ??= { notes: {}, viewedVersions: {}, activeFamilies: {} };
+  return world.notes;
+};
+
+const storedNoteOf = (world: ScenarioWorld, title: string): StoredNote => {
+  const note = notesOf(world).notes[title];
+  if (note === undefined) {
+    throw new Error(`The note ${title} was not set up in this scenario.`);
+  }
+  return note;
+};
+
+const recordResponse = (world: ScenarioWorld, response: JsonResponse): JsonResponse => {
+  world.response = response;
+  return response;
+};
+
+const bodyOf = <T>(response: JsonResponse): T => response.body as T;
+
+const viewKey = (who: string, device: string, title: string): string => `${who}|${device}|${title}`;
+
+const createFor = async (
+  world: ScenarioWorld,
+  who: string,
+  data: Record<string, unknown>,
+  familyId: string | null,
+): Promise<JsonResponse> =>
+  recordResponse(world, await createNoteAs(world.api, await sessionOf(world, who), data, familyId));
+
+const storeCreated = (
+  world: ScenarioWorld,
+  title: string,
+  ownerName: string,
+  familyId: string | null,
+  response: JsonResponse,
+): void => {
+  expect(response.status, `${ownerName} could not create ${title}`).toBe(201);
+  notesOf(world).notes[title] = {
+    id: bodyOf<{ id: string }>(response).id,
+    title,
+    ownerName,
+    familyId,
+  };
+};
+
+const readNoteAs = async (
+  world: ScenarioWorld,
+  who: string,
+  note: StoredNote,
+  familyId: string | null,
+): Promise<JsonResponse> => getNoteAs(world.api, await sessionOf(world, who), note.id, familyId);
+
+const currentVersionAs = async (
+  world: ScenarioWorld,
+  who: string,
+  note: StoredNote,
+): Promise<number> => {
+  const response = await readNoteAs(world, who, note, note.familyId);
+  expect(response.status, `${who} cannot read ${note.title}`).toBe(200);
+  return bodyOf<{ version: number }>(response).version;
+};
+
+const viewNoteAs = async (
+  world: ScenarioWorld,
+  who: string,
+  device: string,
+  title: string,
+): Promise<void> => {
+  const version = await currentVersionAs(world, who, storedNoteOf(world, title));
+  notesOf(world).viewedVersions[viewKey(who, device, title)] = version;
+};
+
+const saveNoteAs = async (
+  world: ScenarioWorld,
+  who: string,
+  title: string,
+  content: string,
+  expectedVersion: number,
+): Promise<JsonResponse> => {
+  const note = storedNoteOf(world, title);
+  return recordResponse(
+    world,
+    await patchNoteAs(
+      world.api,
+      await sessionOf(world, who),
+      note.id,
+      { expectedVersion, content },
+      note.familyId,
+    ),
+  );
+};
+
+const saveFromViewAs = async (
+  world: ScenarioWorld,
+  who: string,
+  device: string,
+  title: string,
+  content: string,
+): Promise<JsonResponse> => {
+  const version = notesOf(world).viewedVersions[viewKey(who, device, title)];
+  expect(version, `${who} has not opened ${title}`).toBeDefined();
+  return saveNoteAs(world, who, title, content, version ?? 0);
+};
+
+const setFlagAs = async (
+  world: ScenarioWorld,
+  who: string,
+  title: string,
+  flagPath: "pin" | "archive",
+  on: boolean,
+): Promise<JsonResponse> => {
+  const note = storedNoteOf(world, title);
+  return recordResponse(
+    world,
+    await setNoteFlagAs(
+      world.api,
+      await sessionOf(world, who),
+      note.id,
+      flagPath,
+      on,
+      note.familyId,
+    ),
+  );
+};
+
+const listPersonalAs = async (
+  world: ScenarioWorld,
+  who: string,
+  extra: Record<string, string> = {},
+): Promise<NoteListEntry[]> =>
+  listNotesAs(world.api, await sessionOf(world, who), { scope: "personal", ...extra });
+
+const listFamilyAs = async (
+  world: ScenarioWorld,
+  who: string,
+  family: string,
+): Promise<NoteListEntry[]> =>
+  listNotesAs(
+    world.api,
+    await sessionOf(world, who),
+    { scope: "family" },
+    familyIdNamed(world, family),
+  );
+
+const visibleListOf = async (world: ScenarioWorld, who: string): Promise<NoteListEntry[]> =>
+  notesOf(world).lastList ?? listPersonalAs(world, who);
+
+const titlesOf = (entries: NoteListEntry[]): string[] => entries.map((entry) => entry.title);
+
+const tagsOf = async (world: ScenarioWorld, title: string): Promise<string[]> => {
+  const note = storedNoteOf(world, title);
+  const response = await readNoteAs(world, note.ownerName, note, note.familyId);
+  expect(response.status).toBe(200);
+  return bodyOf<{ tags: string[] }>(response).tags;
+};
+
+const expectRefusal = (world: ScenarioWorld, status: number, code: string): void => {
+  expect(world.response?.status).toBe(status);
+  expect(bodyOf<{ code?: string }>(world.response ?? { status, body: undefined }).code).toBe(code);
+};
+
+const repeated = (length: number): string => CHARACTER.repeat(length);
+
+Given(
+  /^(\w+) has a personal note "([^"]*)"(?: with the content "([^"]*)")?$/,
+  async ({ world }, who: string, title: string, content?: string) => {
+    const response = await createFor(
+      world,
+      who,
+      { scope: "personal", title, content: content ?? "" },
+      null,
+    );
+    storeCreated(world, title, who, null, response);
+  },
+);
+
+Given(
+  /^(\w+) has a note "([^"]*)"(?: with the content "([^"]*)")? in the family "([^"]*)"$/,
+  async ({ world }, who: string, title: string, content: string | undefined, family: string) => {
+    const familyId = familyIdNamed(world, family);
+    const response = await createFor(
+      world,
+      who,
+      { scope: "family", title, content: content ?? "" },
+      familyId,
+    );
+    storeCreated(world, title, who, familyId, response);
+  },
+);
+
+Given(/^(\w+)'s active family is "([^"]*)"$/, ({ world }, who: string, family: string) => {
+  notesOf(world).activeFamilies[who] = familyIdNamed(world, family);
+});
+
+Given(/^(\w+) has left the family "([^"]*)"$/, async ({ world }, who: string, family: string) => {
+  await leaveFamily(world.api, await sessionOf(world, who), familyIdNamed(world, family));
+});
+
+Given(
+  /^(\w+) has opened the note "([^"]*)" on her phone$/,
+  async ({ world }, who: string, title: string) => {
+    await viewNoteAs(world, who, "phone", title);
+  },
+);
+
+Given(
+  /^(\w+) and (\w+) have both opened the note "([^"]*)"$/,
+  async ({ world }, first: string, second: string, title: string) => {
+    await viewNoteAs(world, first, "", title);
+    await viewNoteAs(world, second, "", title);
+  },
+);
+
+Given(
+  /^(\w+) has edited the note "([^"]*)" on her laptop to the content "([^"]*)"$/,
+  async ({ world }, who: string, title: string, content: string) => {
+    const version = await currentVersionAs(world, who, storedNoteOf(world, title));
+    const response = await saveNoteAs(world, who, title, content, version);
+    expect(response.status, `${who} could not edit ${title}`).toBe(200);
+  },
+);
+
+Given(
+  /^(\w+) has saved the note "([^"]*)" with the content "([^"]*)"$/,
+  async ({ world }, who: string, title: string, content: string) => {
+    const version = await currentVersionAs(world, who, storedNoteOf(world, title));
+    const response = await saveNoteAs(world, who, title, content, version);
+    expect(response.status, `${who} could not save ${title}`).toBe(200);
+  },
+);
+
+Given(/^(\w+) has pinned the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  const response = await setFlagAs(world, who, title, "pin", true);
+  expect(response.status, `${who} could not pin ${title}`).toBe(200);
+});
+
+Given(/^(\w+) has archived the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  const response = await setFlagAs(world, who, title, "archive", true);
+  expect(response.status, `${who} could not archive ${title}`).toBe(200);
+});
+
+When(
+  /^(\w+) creates a personal note "([^"]*)" with the content "([^"]*)"$/,
+  async ({ world }, who: string, title: string, content: string) => {
+    const response = await createFor(world, who, { scope: "personal", title, content }, null);
+    if (response.status === 201) {
+      storeCreated(world, title, who, null, response);
+    }
+  },
+);
+
+When(
+  /^(\w+) creates a personal note with no title and the content "([^"]*)"$/,
+  async ({ world }, who: string, content: string) => {
+    await createFor(world, who, { scope: "personal", content }, null);
+  },
+);
+
+When(
+  /^(\w+) creates a personal note "([^"]*)" with a code block that contains "([^"]*)"$/,
+  async ({ world }, who: string, title: string, inside: string) => {
+    const content = `\`\`\`\n${inside}\n\`\`\``;
+    const response = await createFor(world, who, { scope: "personal", title, content }, null);
+    storeCreated(world, title, who, null, response);
+  },
+);
+
+When(
+  /^(\w+) creates a personal note with a title of (\d+) characters$/,
+  async ({ world }, who: string, length: string) => {
+    await createFor(world, who, { scope: "personal", title: repeated(Number(length)) }, null);
+  },
+);
+
+When(
+  /^(\w+) creates a personal note with content of (\d+) characters$/,
+  async ({ world }, who: string, length: string) => {
+    await createFor(
+      world,
+      who,
+      { scope: "personal", title: "", content: repeated(Number(length)) },
+      null,
+    );
+  },
+);
+
+When(/^(\w+) creates a family note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  const familyId = notesOf(world).activeFamilies[who] ?? null;
+  const response = await createFor(world, who, { scope: "family", title }, familyId);
+  storeCreated(world, title, who, familyId, response);
+});
+
+When(
+  /^(\w+) edits the note "([^"]*)" to the content "([^"]*)"$/,
+  async ({ world }, who: string, title: string, content: string) => {
+    const version = await currentVersionAs(world, who, storedNoteOf(world, title));
+    await saveNoteAs(world, who, title, content, version);
+  },
+);
+
+When(
+  /^(\w+) saves the note "([^"]*)" with the content "([^"]*)"$/,
+  async ({ world }, who: string, title: string, content: string) => {
+    await saveFromViewAs(world, who, "", title, content);
+  },
+);
+
+When(
+  /^(\w+) saves the note "([^"]*)" from her phone with the content "([^"]*)"$/,
+  async ({ world }, who: string, title: string, content: string) => {
+    await saveFromViewAs(world, who, "phone", title, content);
+  },
+);
+
+When(/^(\w+) tries to open the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  recordResponse(world, await readNoteAs(world, who, storedNoteOf(world, title), null));
+});
+
+When(/^(\w+) tries to edit the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  const note = storedNoteOf(world, title);
+  const version = await currentVersionAs(world, note.ownerName, note);
+  recordResponse(
+    world,
+    await patchNoteAs(
+      world.api,
+      await sessionOf(world, who),
+      note.id,
+      { expectedVersion: version, content: CHANGED_BY_OTHER_CONTENT },
+      null,
+    ),
+  );
+});
+
+When(
+  /^(\w+) pins the note "([^"]*)"(?: from her phone)?$/,
+  async ({ world }, who: string, title: string) => {
+    await setFlagAs(world, who, title, "pin", true);
+  },
+);
+
+When(/^(\w+) unpins the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  await setFlagAs(world, who, title, "pin", false);
+});
+
+When(/^(\w+) archives the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  await setFlagAs(world, who, title, "archive", true);
+});
+
+When(/^(\w+) unarchives the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  await setFlagAs(world, who, title, "archive", false);
+});
+
+When(/^(\w+) opens his notes$/, async ({ world }, who: string) => {
+  notesOf(world).lastList = await listPersonalAs(world, who);
+});
+
+When(
+  /^(\w+) opens the notes of the family "([^"]*)"$/,
+  async ({ world }, who: string, family: string) => {
+    notesOf(world).lastList = await listFamilyAs(world, who, family);
+  },
+);
+
+When(
+  /^(\w+) filters her notes by the tag "([^"]*)"$/,
+  async ({ world }, who: string, tag: string) => {
+    notesOf(world).lastList = await listPersonalAs(world, who, { tag });
+  },
+);
+
+Then(/^\w+ is told the note was changed in the meantime$/, ({ world }) => {
+  expectRefusal(world, 409, "VERSION_CONFLICT");
+});
+
+Then(/^\w+ is told the note cannot be found$/, ({ world }) => {
+  expectRefusal(world, 404, "NOT_FOUND");
+});
+
+Then(/^\w+ is told the (?:title|content) is too long$/, ({ world }) => {
+  expectRefusal(world, 400, "VALIDATION_FAILED");
+});
+
+Then("the conflict notice shows no title and no text of the note", ({ world }) => {
+  const body = bodyOf<Record<string, unknown>>(world.response ?? { status: 0, body: undefined });
+  expect(Object.keys(body).sort()).toEqual(["code", "currentVersion", "message"]);
+  const serialized = JSON.stringify(body);
+  for (const note of Object.values(notesOf(world).notes)) {
+    expect(serialized).not.toContain(note.title);
+  }
+});
+
+Then(
+  /^(\w+) sees a personal note shown as "([^"]*)"$/,
+  async ({ world }, who: string, shown: string) => {
+    const entries = await listPersonalAs(world, who);
+    expect(entries.map((entry) => (entry.title === "" ? UNTITLED : entry.title))).toContain(shown);
+  },
+);
+
+Then(/^(\w+) sees no personal notes$/, async ({ world }, who: string) => {
+  expect(await listPersonalAs(world, who)).toEqual([]);
+});
+
+Then(
+  /^(\w+) sees the note "([^"]*)" in her personal notes$/,
+  async ({ world }, who: string, title: string) => {
+    expect(titlesOf(await listPersonalAs(world, who))).toContain(title);
+  },
+);
+
+Then(
+  /^(\w+) sees no note "([^"]*)" in her personal notes$/,
+  async ({ world }, who: string, title: string) => {
+    expect(titlesOf(await listPersonalAs(world, who))).not.toContain(title);
+  },
+);
+
+Then(/^(\w+) sees the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  expect(titlesOf(await visibleListOf(world, who))).toContain(title);
+});
+
+Then(/^(\w+) sees no note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
+  expect(titlesOf(await visibleListOf(world, who))).not.toContain(title);
+});
+
+Then(
+  /^(\w+) sees the note "([^"]*)" when (?:she|he) filters for archived notes$/,
+  async ({ world }, who: string, title: string) => {
+    expect(titlesOf(await listPersonalAs(world, who, { archived: "true" }))).toContain(title);
+  },
+);
+
+Then(
+  /^(\w+) sees the note "([^"]*)" in the notes of the family "([^"]*)"$/,
+  async ({ world }, who: string, title: string, family: string) => {
+    expect(titlesOf(await listFamilyAs(world, who, family))).toContain(title);
+  },
+);
+
+Then(
+  /^the note "([^"]*)" has the content "([^"]*)"$/,
+  async ({ world }, title: string, content: string) => {
+    const note = storedNoteOf(world, title);
+    const response = await readNoteAs(world, note.ownerName, note, note.familyId);
+    expect(response.status).toBe(200);
+    expect(bodyOf<{ content: string }>(response).content).toBe(content);
+  },
+);
+
+Then(/^the note "([^"]*)" is tagged "([^"]*)"$/, async ({ world }, title: string, tag: string) => {
+  expect(await tagsOf(world, title)).toContain(tag);
+});
+
+Then(
+  /^the note "([^"]*)" is not tagged "([^"]*)"$/,
+  async ({ world }, title: string, tag: string) => {
+    expect(await tagsOf(world, title)).not.toContain(tag);
+  },
+);
+
+Then(/^the note "([^"]*)" has no tags$/, async ({ world }, title: string) => {
+  expect(await tagsOf(world, title)).toEqual([]);
+});
+
+Then(/^the note "([^"]*)" is pinned$/, async ({ world }, title: string) => {
+  const note = storedNoteOf(world, title);
+  const response = await readNoteAs(world, note.ownerName, note, note.familyId);
+  expect(bodyOf<{ pinned: boolean }>(response).pinned).toBe(true);
+});
+
+Then(
+  /^the first note in (\w+)'s personal notes is "([^"]*)"$/,
+  async ({ world }, who: string, title: string) => {
+    expect((await listPersonalAs(world, who))[0]?.title).toBe(title);
+  },
+);

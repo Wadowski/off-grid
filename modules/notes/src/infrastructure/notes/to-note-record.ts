@@ -1,0 +1,26 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import type { NoteAccess, NoteRecord, NoteRow } from "../../types.js";
+
+export const toNoteRecord = (
+  row: NoteRow,
+  tags: readonly string[],
+  access: NoteAccess,
+): NoteRecord => ({
+  id: row.noteId,
+  ownerUserId: row.userId,
+  ownerFamilyId: row.familyId,
+  folderId: row.folderId,
+  title: row.title,
+  content: row.content,
+  color: row.color,
+  pinned: row.pinned,
+  archived: row.archived,
+  deletedAt: row.deletedAt,
+  version: row.version,
+  tags,
+  access,
+  createdAt: row.createdAt,
+  updatedAt: row.updatedAt,
+});

@@ -149,3 +149,5 @@ export type StreamAttempt = {
   readonly receivedFrame: boolean;
   readonly error: Error | undefined;
 };
+
+export type NoteListOptions = NonNullable<paths["/notes"]["get"]["parameters"]["query"]>;

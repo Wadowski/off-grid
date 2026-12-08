@@ -230,6 +230,7 @@ export const notesOpenApiPaths = {
         "201": { description: "The created note.", content: noteContent },
         "400": validationFailed,
         "401": unauthenticated,
+        "404": notFound,
       },
     },
   },

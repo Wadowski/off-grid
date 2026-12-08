@@ -33,3 +33,27 @@ export type ListedCalendar = {
   familyId: string | null;
   isDefault: boolean;
 };
+
+export type StoredNote = {
+  id: string;
+  title: string;
+  ownerName: string;
+  familyId: string | null;
+};
+
+export type NotesWorld = {
+  notes: Record<string, StoredNote>;
+  viewedVersions: Record<string, number>;
+  activeFamilies: Record<string, string>;
+  lastList?: NoteListEntry[];
+};
+
+export type NoteListEntry = {
+  id: string;
+  title: string;
+  pinned: boolean;
+  archived: boolean;
+  tags: string[];
+};
+
+export type NoteQuery = Record<string, string>;

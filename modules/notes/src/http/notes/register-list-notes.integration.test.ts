@@ -1,0 +1,101 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { randomUUID } from "node:crypto";
+import { noteListSchema } from "@offgrid/contracts";
+import type { FastifyInstance } from "fastify";
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { createNotesTestApp } from "../../../test/create-notes-test-app.js";
+import { seedFamilyMember } from "../../../test/seed-family-member.js";
+import { startNotesTestDatabase } from "../../../test/start-notes-test-database.js";
+import type { NotesTestDatabase } from "../../../test/types.js";
+import { createNote } from "../../application/notes/create-note.js";
+
+describe("GET /notes", { timeout: 60_000 }, () => {
+  let db: NotesTestDatabase;
+  let app: FastifyInstance;
+  const annaId = randomUUID();
+  const familyId = randomUUID();
+  const annaHeaders = { "x-user-id": annaId };
+
+  beforeAll(async () => {
+    db = await startNotesTestDatabase();
+  }, 120_000);
+
+  beforeEach(async () => {
+    await db.reset();
+    await seedFamilyMember(db.admin, familyId, annaId, true);
+    app = await createNotesTestApp(db);
+    for (const title of ["First", "Second", "Third"]) {
+      await createNote(
+        db.db,
+        { userId: annaId, familyId: null },
+        { ownerUserId: annaId, ownerFamilyId: null },
+        { scope: "personal", folderId: null, title, content: "", color: null },
+      );
+    }
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  const list = (url: string, headers: Record<string, string> = annaHeaders) =>
+    app.inject({ method: "GET", url, headers });
+
+  it("answers 200 with a page of notes, the total and a next cursor", async () => {
+    const response = await list("/notes?limit=2");
+
+    expect(response.statusCode).toBe(200);
+    const page = noteListSchema.parse(response.json());
+    expect(page.items).toHaveLength(2);
+    expect(page.total).toBe(3);
+    expect(page.nextCursor).not.toBeNull();
+  });
+
+  it("answers the next page with the rest and no cursor", async () => {
+    const first = noteListSchema.parse((await list("/notes?limit=2")).json());
+
+    const second = noteListSchema.parse(
+      (await list(`/notes?limit=2&cursor=${first.nextCursor}`)).json(),
+    );
+
+    expect(second.items).toHaveLength(1);
+    expect(second.nextCursor).toBeNull();
+  });
+
+  it("answers 400 VALIDATION_FAILED for an unknown query key", async () => {
+    const response = await list("/notes?sortBy=title");
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+
+  it("answers 400 VALIDATION_FAILED for the to-do filter that is not available yet", async () => {
+    const response = await list("/notes?hasOpenTodos=true");
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+
+  it("answers 400 VALIDATION_FAILED for a cursor that does not decode", async () => {
+    const response = await list("/notes?cursor=garbage");
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+
+  it("answers 400 VALIDATION_FAILED for a family list with no active family", async () => {
+    const response = await list("/notes?scope=family");
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+
+  it("answers 401 UNAUTHENTICATED without a signed-in person", async () => {
+    const response = await list("/notes", {});
+
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toMatchObject({ code: "UNAUTHENTICATED" });
+  });
+});

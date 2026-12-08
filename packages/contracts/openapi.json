@@ -3824,6 +3824,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "NOT_FOUND: the note, folder or share does not exist or the person cannot see it. Hidden items are never reported as forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }

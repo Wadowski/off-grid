@@ -4,20 +4,36 @@ Purpose: notes and their sharing. A note has a title, markdown content and a col
 Public API: only what `src/index.ts` exports; never import from `src/` internals.
 Owner: module team (notes)
 
-This is the scaffold: the schema, the migrations, row-level security (RLS), the module descriptor and the two projections. The notes, folders, shares, trash, tags and mentions APIs come with later issues (OG-229 to OG-237), and so do the event publishers.
+The module holds the schema, the migrations, row-level security (RLS), the module descriptor, the two projections and the notes API: create, get, version-checked update, list with filter, sort and cursor, pin and archive. Folders, trash, shares, the tags list, to-dos, the shared-with-me list, mentions and the web UI come with later issues (OG-230 to OG-242).
 
 ## Layout
 
 Under `modules/notes/src/`, the standard layout of [modules/README.md](../README.md) applies.
 
-- `domain/`, `application/`, `infrastructure/`, `http/` and `workers/`: empty (`.gitkeep`) until the feature issues fill them.
-- `events/`: the subscribers in `family-membership/` and `user-directory/`.
+- `domain/notes/`: pure functions for the tags of a text, the excerpt, the access of a person to a note, the owner of a new note, and the list cursor.
+- `application/notes/`: the use cases (create, get, update, list, pin and archive), each taking the database as its first parameter. `application/errors/` holds `VersionConflictError`.
+- `infrastructure/notes/`: the Prisma queries and the mapping from rows to records.
+- `http/notes/`: one route per file, the mappers to the contract schemas, and the conflict response.
+- `events/`: the publishers in `notes/` and the subscribers in `family-membership/` and `user-directory/`.
+- `workers/`: empty (`.gitkeep`); the trash purge comes with OG-230.
 - `index.ts`: the only public entry point. `create-notes-module.ts` wires the module, and `types.ts` holds its shared types.
 - Tests sit beside the file they test. The helpers for integration tests (a test database and a family membership reader) are in `modules/notes/test/`.
 
 ## Public API
 
-- `createNotesModule()`: returns the module descriptor (`name: "notes"` and `registerSubscribers`). It has no routes and no workers yet. The server registers it in `apps/main-server/src/module-wiring/modules-for.ts`.
+- `createNotesModule()`: returns the module descriptor (`name: "notes"`, `registerRoutes` and `registerSubscribers`). It has no workers yet. The server registers it in `apps/main-server/src/module-wiring/modules-for.ts`.
+
+## Routes
+
+The acting family is read from the `x-offgrid-family-id` header, and only from the request context (ADR 0022). Every route needs a signed-in person and answers 401 `UNAUTHENTICATED` without one.
+
+- `POST /api/notes`: create a note in the `personal` or the `family` scope. 201 with the note (version 1). A family note with no active family, or a body that does not validate, answers 400 `VALIDATION_FAILED`. A folder that is not visible with the same owner answers 404.
+- `GET /api/notes`: list the notes the caller can see. Filters: `scope`, `folderId`, `tag` (repeated, all must match), `pinned`, `archived` (default false). `sort` (`updated` or `created`) and `direction`, with pinned notes first. Keyset cursor pagination (`limit` 1 to 200, default 50, `nextCursor` null on the last page), and `total` counts all matches. Trashed notes are left out. The `hasOpenTodos` filter answers 400 until OG-235.
+- `GET /api/notes/:id`: 200 with the note and its content. A note the caller cannot see answers 404, never 403.
+- `PATCH /api/notes/:id`: save `title`, `content` or `color` with `expectedVersion`. 200 with the note at version + 1. A stale version answers 409 `VERSION_CONFLICT` with `currentVersion`, and no title or text. A person with view access answers 403.
+- `PUT` and `DELETE /api/notes/:id/pin`, `PUT` and `DELETE /api/notes/:id/archive`: set and clear the flag. No `expectedVersion`. Setting a flag to the value it already has changes nothing (no version change, no event). Answers 200 with the note, 403 for view access and 404 for a note the caller cannot see.
+
+Tags are derived from the content on every create and save (`#tag` after whitespace or at the start, 1 to 50 of `a-z`, `0-9`, `_` and `-`, lowercased, ignored in code spans and code blocks). The `note_tag` rows are replaced in the same transaction.
 
 Other modules use notes only through events and `packages/contracts`, never through this package's functions.
 
@@ -53,10 +69,17 @@ Migration `20261215000200_notes_user_directory` (model `NotesUserDirectory`): `n
 - `notes-family-membership` (runs as `notes`, halts on failure): `family-member-added-v1` and `family-member-removed-v1` feed `notes.family_membership` through `@offgrid/family-projection`, as the files module does. A duplicate or stale event is ignored, a gap on an existing row halts the subscriber, and a first event that is not version 1 stores `is_member = false`. Accepted lag: a removed member keeps access until the removal event is applied (ADR 0021).
 - `notes-user-directory-from-user-created` and `notes-user-directory-from-user-profile-updated` (run as `notes`, halt on failure): feed `notes.user_directory`. Each opens `context.db.$transaction`, sets the user context, and checks `source_version`. A repeated or older event is ignored. A gap throws, so the subscriber halts until the earlier change has been applied.
 
-The module publishes no events yet. The contracts for `note-created-v1`, `note-updated-v1`, `note-removed-v1`, `note-share-added-v1` and `note-share-removed-v1` exist in `packages/contracts`; the publishers come with the feature issues.
+## Events published
+
+- `note-created-v1` on create and `note-updated-v1` on every save, pin, unpin, archive and unarchive that changes the row. Each is written in the same transaction as the change (outbox), with `sourceVersion` set to the note version. The payloads carry the identity, the owner, the folder, the title and the version, and for updates also `pinned`, `archived` and `deletedAt`. They never carry the content or the tags.
+- `note-removed-v1`, `note-share-added-v1` and `note-share-removed-v1` exist in `packages/contracts`; their publishers come with OG-230 and OG-237.
+
+The client for these routes is `createNotesClient` in `packages/api-client`.
 
 ## Tests
 
 - `packages/db/src/notes-init.integration.test.ts`, `notes-sharing.integration.test.ts` and `notes-user-directory.integration.test.ts` apply the migrations to a real Postgres and test the constraints, the ownership scopes, RLS isolation, the family member rules, the sharee view and edit rules, the definer function and the share counter. `isolation.integration.test.ts` checks that the notes tables return nothing without a user or family in context or across owners.
 - `modules/notes/src/` holds the subscriber integration tests, the color and limit test against the contracts, and the descriptor test.
+- `modules/notes/src/**/*.test.ts`: unit tests for the tag parser, the excerpt, the access rules, the owner rules and the cursor codec.
+- `*.integration.test.ts` beside the use cases and the routes run against a real Postgres. They cover visibility for the owner, a family member, a sharee, a former member and an outsider, the version check with concurrent saves, the outbox rollback on a failed save, the list filters, the pinned-first order, pagination with equal timestamps, and every status code of each route.
 - The rule that this module reads no other module's data is checked by `pnpm check:boundaries`.

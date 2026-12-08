@@ -10,6 +10,8 @@ import type { accessGroupIdSchema } from "./access-group-id-schema.js";
 import type { emailCodeRequestSchema } from "./email-code-request-schema.js";
 import type { errorResponseSchema } from "./error-response-schema.js";
 import type { passwordRecoveryOptionsSchema } from "./password-recovery-options-schema.js";
+import type { createNoteRequestSchema } from "./create-note-request-schema.js";
+import type { updateNoteRequestSchema } from "./update-note-request-schema.js";
 import type { passwordRecoveryRequestSchema } from "./password-recovery-request-schema.js";
 import type { passwordResetRequestSchema } from "./password-reset-request-schema.js";
 import type { adminUserSchema } from "./admin-user-schema.js";
@@ -105,3 +107,6 @@ export type ReleaseManifest = z.infer<typeof releaseManifestSchema>;
 export type NotificationCategory = z.infer<typeof notificationCategorySchema>;
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
 export type Notice = z.infer<typeof notificationSchema>;
+
+export type CreateNoteRequest = z.input<typeof createNoteRequestSchema>;
+export type UpdateNoteRequest = z.input<typeof updateNoteRequestSchema>;
