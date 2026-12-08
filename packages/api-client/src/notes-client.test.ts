@@ -212,6 +212,18 @@ describe("createNotesClient", () => {
     });
   });
 
+  it("lists note tags with the scope and folder query and the family header", async () => {
+    const { notes, transport } = notesWith({ tags: [{ tag: "recipes", count: 2 }] });
+
+    const tags = await notes.listNoteTags({ scope: "family", folderId: FOLDER_ID }, FAMILY_ID);
+
+    expect(tags).toEqual({ tags: [{ tag: "recipes", count: 2 }] });
+    const { url, init } = requestOf(transport);
+    expect(url).toBe(`${BASE_URL}/notes/tags?scope=family&folderId=${FOLDER_ID}`);
+    expect(init.method).toBe("GET");
+    expect(new Headers(init.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
+  });
+
   it("creates, renames, restores and moves folders on the folder paths", async () => {
     const transport = vi
       .fn<typeof fetch>()

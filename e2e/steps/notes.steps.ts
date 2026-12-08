@@ -8,15 +8,22 @@ import type { JsonResponse } from "../support/factories/instance-admin.js";
 import {
   createNoteAs,
   getNoteAs,
+  listNoteTagsAs,
   listNoteTrashAs,
   listNotesAs,
   patchNoteAs,
   purgeNoteAs,
   restoreNoteAs,
   setNoteFlagAs,
+  toggleNoteTodoAs,
   trashNoteAs,
 } from "../support/factories/notes.js";
-import type { NoteListEntry, NotesWorld, StoredNote } from "../support/factories/types.js";
+import type {
+  NoteListEntry,
+  NoteTagCountEntry,
+  NotesWorld,
+  StoredNote,
+} from "../support/factories/types.js";
 import { leaveFamily } from "../support/family-sessions.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 
@@ -445,6 +452,62 @@ When(
   },
 );
 
+const listTagsAs = async (
+  world: ScenarioWorld,
+  who: string,
+  query: Record<string, string>,
+  familyId: string | null = null,
+): Promise<NoteTagCountEntry[]> =>
+  listNoteTagsAs(world.api, await sessionOf(world, who), query, familyId);
+
+const tagCountOf = (world: ScenarioWorld, tag: string): number | undefined =>
+  notesOf(world).lastTags?.find((entry) => entry.tag === tag)?.count;
+
+const folderIdOf = (world: ScenarioWorld, folder: string): string => {
+  const stored = notesOf(world).folders?.[folder];
+  if (stored === undefined) {
+    throw new Error(`The note folder ${folder} was not set up in this scenario.`);
+  }
+  return stored.id;
+};
+
+When(/^(\w+) opens her tags$/, async ({ world }, who: string) => {
+  notesOf(world).lastTags = await listTagsAs(world, who, { scope: "personal" });
+});
+
+When(
+  /^(\w+) opens the tags of the family "([^"]*)"$/,
+  async ({ world }, who: string, family: string) => {
+    notesOf(world).lastTags = await listTagsAs(
+      world,
+      who,
+      { scope: "family" },
+      familyIdNamed(world, family),
+    );
+  },
+);
+
+When(
+  /^(\w+) opens the tags of the folder "([^"]*)"$/,
+  async ({ world }, who: string, folder: string) => {
+    notesOf(world).lastTags = await listTagsAs(world, who, {
+      scope: "personal",
+      folderId: folderIdOf(world, folder),
+    });
+  },
+);
+
+Then(
+  /^(\w+) sees the tag "([^"]*)" on (\d+) notes?$/,
+  ({ world }, who: string, tag: string, count: string) => {
+    expect(tagCountOf(world, tag), `${who} does not see the tag ${tag}`).toBe(Number(count));
+  },
+);
+
+Then(/^(\w+) sees no tag "([^"]*)"$/, ({ world }, _who: string, tag: string) => {
+  expect(tagCountOf(world, tag)).toBeUndefined();
+});
+
 Then(/^\w+ is told the note was changed in the meantime$/, ({ world }) => {
   expectRefusal(world, 409, "VERSION_CONFLICT");
 });
@@ -575,5 +638,144 @@ Then(
   /^the first note in (\w+)'s personal notes is "([^"]*)"$/,
   async ({ world }, who: string, title: string) => {
     expect((await listPersonalAs(world, who))[0]?.title).toBe(title);
+  },
+);
+
+const checklistContent = (items: string[]): string =>
+  items.map((item) => `- [ ] ${item}`).join("\n");
+
+const checklistLinesOf = (content: string): string[] =>
+  content.split("\n").filter((line) => /^\s*[-*+]\s+\[( |x|X)\]/.test(line));
+
+const checklistLineOf = (content: string, item: string): string | undefined =>
+  checklistLinesOf(content).find((line) => line.endsWith(`] ${item}`));
+
+const isTicked = (content: string, item: string): boolean => {
+  const line = checklistLineOf(content, item);
+  expect(line, `${item} is not an item of the note`).toBeDefined();
+  return /\[[xX]\]/.test(line ?? "");
+};
+
+const contentOf = async (world: ScenarioWorld, title: string): Promise<string> => {
+  const note = storedNoteOf(world, title);
+  const response = await readNoteAs(world, note.ownerName, note, note.familyId);
+  expect(response.status, `${note.ownerName} cannot read ${title}`).toBe(200);
+  return bodyOf<{ content: string }>(response).content;
+};
+
+const tickItemAs = async (
+  world: ScenarioWorld,
+  who: string,
+  title: string,
+  item: string,
+  checked: boolean,
+): Promise<JsonResponse> => {
+  const note = storedNoteOf(world, title);
+  const lines = checklistLinesOf(await contentOf(world, title));
+  const index = lines.findIndex((line) => line.endsWith(`] ${item}`));
+  expect(index, `${item} is not an item of ${title}`).toBeGreaterThanOrEqual(0);
+  const expectedVersion = await currentVersionAs(world, who, note);
+  return recordResponse(
+    world,
+    await toggleNoteTodoAs(
+      world.api,
+      await sessionOf(world, who),
+      note.id,
+      index,
+      { checked, expectedVersion },
+      note.familyId,
+    ),
+  );
+};
+
+Given(
+  /^(\w+) has a personal note "([^"]*)" with the checklist items "([^"]*)" and "([^"]*)"$/,
+  async ({ world }, who: string, title: string, first: string, second: string) => {
+    const response = await createFor(
+      world,
+      who,
+      { scope: "personal", title, content: checklistContent([first, second]) },
+      null,
+    );
+    storeCreated(world, title, who, null, response);
+  },
+);
+
+Given(
+  /^(\w+) has a note "([^"]*)" with the checklist items "([^"]*)" and "([^"]*)" in the family "([^"]*)"$/,
+  async ({ world }, who: string, title: string, first: string, second: string, family: string) => {
+    const familyId = familyIdNamed(world, family);
+    const response = await createFor(
+      world,
+      who,
+      { scope: "family", title, content: checklistContent([first, second]) },
+      familyId,
+    );
+    storeCreated(world, title, who, familyId, response);
+  },
+);
+
+Given(
+  /^(\w+) has ticked the item "([^"]*)" of the note "([^"]*)"$/,
+  async ({ world }, who: string, item: string, title: string) => {
+    const response = await tickItemAs(world, who, title, item, true);
+    expect(response.status, `${who} could not tick ${item}`).toBe(200);
+  },
+);
+
+When(
+  /^(\w+) ticks the item "([^"]*)" in the Preview of the note "([^"]*)"$/,
+  async ({ world }, who: string, item: string, title: string) => {
+    const response = await tickItemAs(world, who, title, item, true);
+    expect(response.status, `${who} could not tick ${item}`).toBe(200);
+  },
+);
+
+When(
+  /^(\w+) unticks the item "([^"]*)" in the Preview of the note "([^"]*)"$/,
+  async ({ world }, who: string, item: string, title: string) => {
+    const response = await tickItemAs(world, who, title, item, false);
+    expect(response.status, `${who} could not untick ${item}`).toBe(200);
+  },
+);
+
+When(/^(\w+) opens the notes to-do view$/, async ({ world }, who: string) => {
+  notesOf(world).lastList = await listNotesAs(
+    world.api,
+    await sessionOf(world, who),
+    { hasOpenTodos: "true" },
+    notesOf(world).activeFamilies[who] ?? null,
+  );
+});
+
+Then(
+  /^(\w+) sees the note "([^"]*)" in the to-do view$/,
+  async ({ world }, who: string, title: string) => {
+    expect(titlesOf(await visibleListOf(world, who))).toContain(title);
+  },
+);
+
+Then(
+  /^(\w+) sees no note "([^"]*)" in the to-do view$/,
+  async ({ world }, who: string, title: string) => {
+    expect(titlesOf(await visibleListOf(world, who))).not.toContain(title);
+  },
+);
+
+Then(
+  /^the note "([^"]*)" shows (\d+) of (\d+) items done$/,
+  ({ world }, title: string, done: string, total: string) => {
+    const entry = (notesOf(world).lastList ?? []).find((candidate) => candidate.title === title);
+    expect({
+      done: (entry?.totalTodoCount ?? 0) - (entry?.openTodoCount ?? 0),
+      total: entry?.totalTodoCount,
+    }).toEqual({ done: Number(done), total: Number(total) });
+  },
+);
+
+Then(
+  /^the checklist item "([^"]*)" of the note "([^"]*)" is (ticked|not ticked)$/,
+  async ({ world }, item: string, title: string, state: string) => {
+    expect(isTicked(await contentOf(world, title), item)).toBe(state === "ticked");
   },
 );

@@ -3,6 +3,7 @@
 
 import { randomUUID } from "node:crypto";
 import type { ModuleDatabase } from "@offgrid/db";
+import { countChecklistItems } from "../../domain/notes/count-checklist-items.js";
 import { deriveTags } from "../../domain/notes/derive-tags.js";
 import { resolveNoteAccess } from "../../domain/notes/resolve-note-access.js";
 import { insertNote } from "../../infrastructure/notes/insert-note.js";
@@ -39,6 +40,7 @@ export const createNote = (
       title: input.title,
       content: input.content,
       color: input.color,
+      ...countChecklistItems(input.content),
     });
     await replaceNoteTags(tx, noteId, owner, tags);
     const note = toNoteRecord(row, tags, resolveNoteAccess(owner, actor.userId, null));

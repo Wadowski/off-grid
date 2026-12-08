@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { NO_TODO_COUNT } from "../../constants.js";
 import type { NoteListItemRecord } from "../../types.js";
 
 export const toNoteListItem = (note: NoteListItemRecord) => ({
@@ -16,8 +15,8 @@ export const toNoteListItem = (note: NoteListItemRecord) => ({
   deletedAt: note.deletedAt === null ? null : note.deletedAt.toISOString(),
   version: note.version,
   tags: [...note.tags],
-  openTodoCount: NO_TODO_COUNT,
-  totalTodoCount: NO_TODO_COUNT,
+  openTodoCount: note.openTodoCount,
+  totalTodoCount: note.totalTodoCount,
   access: note.access,
   createdAt: note.createdAt.toISOString(),
   updatedAt: note.updatedAt.toISOString(),

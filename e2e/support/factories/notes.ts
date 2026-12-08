@@ -4,7 +4,7 @@
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { bearer } from "../family-sessions.js";
 import type { JsonResponse, Session } from "./instance-admin.js";
-import type { NoteListEntry, NoteQuery } from "./types.js";
+import type { NoteListEntry, NoteQuery, NoteTagCountEntry } from "./types.js";
 
 const FAMILY_HEADER = "x-offgrid-family-id";
 
@@ -153,3 +153,37 @@ export const listNoteTrashAs = async (
   const body = (await response.json()) as { items: NoteListEntry[] };
   return body.items;
 };
+
+export const listNoteTagsAs = async (
+  api: APIRequestContext,
+  session: Session,
+  query: NoteQuery,
+  familyId?: string | null,
+): Promise<NoteTagCountEntry[]> => {
+  const response = await api.get("/api/notes/tags", {
+    headers: headersFor(session, familyId),
+    params: query,
+    failOnStatusCode: false,
+  });
+  if (!response.ok()) {
+    throw new Error(`listing the note tags failed with status ${response.status()}`);
+  }
+  const body = (await response.json()) as { tags: NoteTagCountEntry[] };
+  return body.tags;
+};
+
+export const toggleNoteTodoAs = async (
+  api: APIRequestContext,
+  session: Session,
+  noteId: string,
+  index: number,
+  data: { checked: boolean; expectedVersion: number },
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.put(`/api/notes/${noteId}/todos/${index}`, {
+      headers: headersFor(session, familyId),
+      data,
+      failOnStatusCode: false,
+    }),
+  );

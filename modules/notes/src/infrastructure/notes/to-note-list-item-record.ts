@@ -26,6 +26,8 @@ export const toNoteListItemRecord = (
     archived: row.archived,
     deletedAt: row.deletedAt,
     version: row.version,
+    openTodoCount: row.openTodoCount,
+    totalTodoCount: row.totalTodoCount,
     tags,
     access: resolveNoteAccess(
       { ownerUserId: row.userId, ownerFamilyId: row.familyId },
