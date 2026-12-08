@@ -412,3 +412,8 @@ export interface NoteShareRemoval extends NoteOwner {
   readonly reason: NoteShareRemovalReason;
   readonly sourceVersion: number;
 }
+
+export type ManageableShareOutcome =
+  | { readonly outcome: "found"; readonly note: NoteRecord; readonly share: NoteShareFullRow }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" };

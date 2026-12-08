@@ -45,3 +45,7 @@ export const FAMILY_MEMBER_ROLE_EVENTS = [
   familyMemberUpdatedV1,
   familyMemberRemovedV1,
 ] as const;
+
+export const UNKNOWN_PERSON_NAME = "Unknown person";
+
+export const SHARE_TARGET_REFUSED_MESSAGE = "This person cannot be chosen.";
