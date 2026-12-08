@@ -12,14 +12,20 @@ export const useFamilies = () => {
   const [listStatus, setListStatus] = useState<AsyncStatus>("loading");
   const [createStatus, setCreateStatus] = useState<CreateFamilyStatus>("idle");
   const latestListRequest = useRef(0);
+  const hasLoaded = useRef(false);
 
   const loadFamilies = useCallback(async () => {
     const request = ++latestListRequest.current;
     const isLatest = () => request === latestListRequest.current;
-    setListStatus("loading");
+    // Keep the current list on a refresh: the shell unmounts its content while the
+    // list is loading, which would remount the routes below it.
+    if (!hasLoaded.current) {
+      setListStatus("loading");
+    }
     try {
       const list = await listFamilies();
       if (isLatest()) {
+        hasLoaded.current = true;
         setFamilies(list);
         setListStatus("ready");
       }
