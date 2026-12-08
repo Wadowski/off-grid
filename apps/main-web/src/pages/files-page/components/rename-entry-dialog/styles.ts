@@ -4,7 +4,7 @@
 import {
   newFolderDialogContentStyle,
   newFolderDialogStyle,
-} from "../../../../files/components/new-folder-dialog/styles.js";
+} from "../../../../forms/new-folder-dialog/styles.js";
 
 export const renameEntryDialogStyle = newFolderDialogStyle;
 

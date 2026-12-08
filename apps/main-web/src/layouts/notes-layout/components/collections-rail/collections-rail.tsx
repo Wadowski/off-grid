@@ -4,8 +4,11 @@
 import { Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { EMPTY_OWNER_COLLECTIONS } from "../../../../notes/empty-owner-collections.js";
-import { PERSONAL_OWNER, SMART_VIEW_TRASH } from "../../../../notes/constants.js";
+import {
+  EMPTY_OWNER_COLLECTIONS,
+  PERSONAL_OWNER,
+  SMART_VIEW_TRASH,
+} from "../../../../notes/constants.js";
 import { toNotesPath } from "../../../../notes/to-notes-path.js";
 import { NewFolderButton } from "./components/new-folder-button/new-folder-button.js";
 import { OwnerSection } from "./components/owner-section/owner-section.js";

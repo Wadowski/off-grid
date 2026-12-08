@@ -66,3 +66,8 @@ export type CreateNoteFolderState = {
   readonly errorTextId: FilesErrorTextId | null;
   readonly create: (name: string) => Promise<boolean>;
 };
+
+export type NoteCountFilters = {
+  readonly pinned?: "true";
+  readonly archived?: "true";
+};

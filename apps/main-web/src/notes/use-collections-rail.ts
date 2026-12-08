@@ -2,14 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PERSONAL_OWNER } from "./constants.js";
-import { EMPTY_OWNER_COLLECTIONS } from "./empty-owner-collections.js";
+import { EMPTY_OWNER_COLLECTIONS, EMPTY_OWNER_TAGS, PERSONAL_OWNER } from "./constants.js";
 import { loadOwnerCollections } from "./load-owner-collections.js";
 import { loadOwnerTags } from "./load-owner-tags.js";
 import { toOwnerScope } from "./to-owner-scope.js";
 import type { CollectionsRail, NoteOwner, OwnerCollections, OwnerTags } from "./types.js";
-
-const EMPTY_OWNER_TAGS: OwnerTags = { status: "loading", tags: [] };
 
 export const useCollectionsRail = (
   familyIds: readonly string[],

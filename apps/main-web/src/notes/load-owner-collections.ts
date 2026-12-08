@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { countNotes, countTrashedNotes, listNoteFolders } from "./notes-api.js";
+import { countNotes } from "./count-notes.js";
+import { countTrashedNotes } from "./count-trashed-notes.js";
+import { listNoteFolders } from "./list-note-folders.js";
 import type { NoteOwnerScope, OwnerCollections } from "./types.js";
 
 export const loadOwnerCollections = async (

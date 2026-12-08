@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:notes @ui @wip
+@module:notes @ui
 Feature: The desktop notes shell with the collections rail
 
   The notes page shows three panes side by side on a desktop screen: the collections
@@ -36,6 +36,7 @@ Feature: The desktop notes shell with the collections rail
     When Anna opens the notes page on a desktop screen
     Then the collections rail lists the tag "#recipes" with a count of 1
 
+  @wip
   Scenario: Opening a folder selects it in the rail
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes"

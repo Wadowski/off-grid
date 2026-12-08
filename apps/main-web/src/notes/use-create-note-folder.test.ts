@@ -3,10 +3,10 @@
 
 import { renderHook, act } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createNoteFolder } from "./notes-api.js";
+import { createNoteFolder } from "./create-note-folder.js";
 import { useCreateNoteFolder } from "./use-create-note-folder.js";
 
-vi.mock("./notes-api.js", () => ({ createNoteFolder: vi.fn() }));
+vi.mock("./create-note-folder.js", () => ({ createNoteFolder: vi.fn() }));
 
 describe("useCreateNoteFolder", () => {
   beforeEach(() => {

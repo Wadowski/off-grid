@@ -24,9 +24,3 @@ export const railLinkLabelStyle: CSSProperties = {
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
 };
-
-export const railLinkCountStyle = (selected: boolean): CSSProperties => ({
-  flexShrink: 0,
-  fontFamily: cssVar("font-family-mono"),
-  color: selected ? cssVar("color-accent-fg") : cssVar("color-muted"),
-});

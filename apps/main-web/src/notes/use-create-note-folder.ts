@@ -3,7 +3,7 @@
 
 import { useCallback, useState } from "react";
 import type { CreateFolderStatus, FilesErrorTextId } from "../files/types.js";
-import { createNoteFolder } from "./notes-api.js";
+import { createNoteFolder } from "./create-note-folder.js";
 import { toOwnerScope } from "./to-owner-scope.js";
 import type { CreateNoteFolderState, NoteOwner } from "./types.js";
 

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { useState } from "react";
 import { Navigate, Outlet, useLocation, useOutletContext, useParams } from "react-router-dom";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
+import { useNewFolderDialog } from "../../files/use-new-folder-dialog.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
 import { NOTES_DEFAULT_PATH, PERSONAL_OWNER } from "../../notes/constants.js";
 import { isKnownNotesOwner } from "../../notes/is-known-notes-owner.js";
@@ -19,7 +19,7 @@ export const NotesLayout = () => {
   const location = useLocation();
   const shell = useOutletContext<ShellContext | undefined>();
   const phone = useMediaQuery(PHONE_CHROME_MEDIA_QUERY);
-  const [newFolderOpen, setNewFolderOpen] = useState(false);
+  const newFolder = useNewFolderDialog();
   const families = shell?.families ?? [];
   const familyIds = families.map((family) => family.id);
   const selection = toNotesSelection(params, location.search);
@@ -37,15 +37,15 @@ export const NotesLayout = () => {
           families={families}
           rail={rail}
           selection={selection}
-          onNewFolder={() => setNewFolderOpen(true)}
+          onNewFolder={newFolder.open}
         />
       </div>
       {phone ? null : <Outlet />}
-      {newFolderOpen ? (
+      {newFolder.isOpen ? (
         <NewFolderDialog
           owner={selection.owner}
           onCreated={() => void rail.refreshOwner(selection.owner)}
-          onClose={() => setNewFolderOpen(false)}
+          onClose={newFolder.close}
         />
       ) : null}
     </div>

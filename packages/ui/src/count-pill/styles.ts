@@ -16,3 +16,8 @@ export const countPillStyle: CSSProperties = {
   fontFamily: cssVar("font-family-mono"),
   fontWeight: cssVar("font-weight-medium"),
 };
+
+export const selectedCountPillStyle: CSSProperties = {
+  ...countPillStyle,
+  color: cssVar("color-accent-fg"),
+};

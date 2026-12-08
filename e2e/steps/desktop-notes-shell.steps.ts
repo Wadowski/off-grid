@@ -283,10 +283,11 @@ When("Anna selects Retry in the collections rail", async ({ page }) => {
 
 When(
   /^Anna creates a folder named "([^"]*)" from the New Folder button$/,
-  async ({ page }, name: string) => {
+  async ({ page, $tags }, name: string) => {
     await railOf(page).getByTestId("rail-new-folder").click();
     const dialog = page.getByTestId("notes-new-folder-dialog");
     await dialog.getByTestId("new-folder-name").fill(name);
+    await captureTaggedScreen(page, $tags);
     await dialog.getByTestId("new-folder-submit").click();
   },
 );
@@ -343,9 +344,8 @@ Then(
   },
 );
 
-Then(/^the collections rail lists the folder "([^"]*)"$/, async ({ page, $tags }, name: string) => {
+Then(/^the collections rail lists the folder "([^"]*)"$/, async ({ page }, name: string) => {
   await expect(treeItemNamed(page, name)).toBeVisible();
-  await captureTaggedScreen(page, $tags);
 });
 
 Then(

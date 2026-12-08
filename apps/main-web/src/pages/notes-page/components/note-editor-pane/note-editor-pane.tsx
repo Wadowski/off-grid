@@ -9,13 +9,14 @@ import type { NoteEditorPaneProps } from "./types.js";
 export const NoteEditorPane = ({ noteId }: NoteEditorPaneProps) => {
   const { t } = useTranslation();
   return (
-    <section
+    <div
+      role="region"
       style={notesPaneStyle}
       aria-label={t("notes.editor.label")}
       data-testid="note-editor-pane"
       data-note-id={noteId ?? undefined}
     >
       {noteId === null ? <Text variant="caption" textId="notes.editor.empty" /> : null}
-    </section>
+    </div>
   );
 };

@@ -3,6 +3,7 @@
 
 import { Tree } from "@offgrid/ui";
 import { useState } from "react";
+import { toToggledExpandedIds } from "../../../../../../files/to-toggled-expanded-ids.js";
 import { toFolderTreeNodes } from "../../../../../../notes/to-folder-tree-nodes.js";
 import type { OwnerFolderTreeProps } from "./types.js";
 
@@ -16,15 +17,7 @@ export const OwnerFolderTree = ({
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
   const nodes = toFolderTreeNodes(folders);
   const toggleExpanded = (id: string) =>
-    setExpandedIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
+    setExpandedIds((current) => toToggledExpandedIds(current, id));
 
   return (
     <Tree
