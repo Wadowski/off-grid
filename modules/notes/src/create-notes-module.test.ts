@@ -22,23 +22,32 @@ describe("createNotesModule", () => {
     expect(createNotesModule({ trashRetentionDays: 30 }).name).toBe("notes");
   });
 
-  it("registers one family membership subscription that halts on failure", () => {
+  it("registers the family membership and the family member role subscriptions that halt on failure", () => {
     const { subscribeToEvents } = registerWithSpies();
 
-    expect(subscribeToEvents).toHaveBeenCalledTimes(1);
-    expect(subscribeToEvents).toHaveBeenCalledWith(
+    expect(subscribeToEvents.mock.calls.map(([subscription]) => subscription)).toEqual([
       expect.objectContaining({
         name: "notes-family-membership",
         runAs: "notes",
         onFailure: "halt",
       }),
-    );
+      expect.objectContaining({
+        name: "notes-family-member-role",
+        runAs: "notes",
+        onFailure: "halt",
+      }),
+    ]);
   });
 
-  it("registers the two user directory subscriptions that halt on failure", () => {
+  it("registers the two user directory subscriptions and the sharer left subscription that halt on failure", () => {
     const { subscribe } = registerWithSpies();
 
     expect(subscribe.mock.calls.map(([subscription]) => subscription)).toEqual([
+      expect.objectContaining({
+        name: "notes-sharer-left-family",
+        runAs: "notes",
+        onFailure: "halt",
+      }),
       expect.objectContaining({
         name: "notes-user-directory-from-user-created",
         runAs: "notes",
