@@ -2,16 +2,15 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleDatabase } from "@offgrid/db";
-import { ownerForScope } from "../../domain/notes/owner-for-scope.js";
 import type {
   NoteFolderListOutcome,
   NoteFolderListQuery,
   NoteFolderRecord,
-  NoteOwner,
   NotesActor,
 } from "../../types.js";
 import { readAsUser } from "../read-as-user.js";
 import { listOwnerFolders } from "./list-owner-folders.js";
+import { requestedOwners } from "./requested-owners.js";
 
 export const listNoteFolders = (
   db: ModuleDatabase,
@@ -29,14 +28,3 @@ export const listNoteFolders = (
     }
     return { outcome: "found", value: groups.flat() };
   });
-
-const requestedOwners = (
-  scope: NoteFolderListQuery["scope"],
-  actor: NotesActor,
-): NoteOwner[] => {
-  const scopes = scope === undefined ? (["personal", "family"] as const) : ([scope] as const);
-  return scopes.flatMap((item) => {
-    const owner = ownerForScope(item, actor);
-    return owner === null ? [] : [owner];
-  });
-};
