@@ -72,4 +72,5 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0055](0055-notes-as-linkable-entities.md)                          | Notes as linkable entities: narrow projection, trash, visibility and link rights                 | Accepted                  |
 | [0056](0056-note-folder-events-for-link-visibility.md)              | Note folder events for link visibility: trash and nesting for note links, sharee read rule       | Accepted                  |
 | [0057](0057-note-mentions.md)                                       | Note mentions: plain-text syntax, mention audience, ignored mentions and the notes notice        | Accepted                  |
-| [0058](0058-notes-full-text-search.md)                              | Notes full-text search: simple config, prefix match per word, one raw SQL exception              | Accepted                  |
+| [0058](0058-global-search-by-querying-each-modules-search.md)       | Global search queries each module's own search endpoint                                          | Proposed                  |
+| [0059](0059-notes-full-text-search.md)                              | Notes full-text search: simple config, prefix match per word, one raw SQL exception              | Accepted                  |
