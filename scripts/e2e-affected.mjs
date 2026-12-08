@@ -143,7 +143,7 @@ const runPlaywright = (grep, shard, project) => {
       ...selectionArgs(grep, project),
       ...(shard ? ["--shard", shard] : []),
       "--trace",
-      "off",
+      process.env.CI ? "retain-on-failure" : "off",
     ],
     { stdio: "inherit" },
   );
