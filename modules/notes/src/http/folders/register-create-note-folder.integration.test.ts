@@ -34,8 +34,10 @@ describe("POST /note-folders", { timeout: 60_000 }, () => {
     await app.close();
   });
 
-  const create = (payload: Record<string, unknown>, headers: Record<string, string> = annaHeaders) =>
-    app.inject({ method: "POST", url: "/note-folders", headers, payload });
+  const create = (
+    payload: Record<string, unknown>,
+    headers: Record<string, string> = annaHeaders,
+  ) => app.inject({ method: "POST", url: "/note-folders", headers, payload });
 
   it("answers 201 with the personal folder", async () => {
     const response = await create({ scope: "personal", parentId: null, name: "Recipes" });

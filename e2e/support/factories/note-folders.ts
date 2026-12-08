@@ -29,7 +29,9 @@ export const listNoteFoldersAs = async (
     params: { scope: familyId ? "family" : "personal" },
     failOnStatusCode: false,
   });
-  const body = (await response.json()) as { items: { id: string; name: string; parentId: string | null }[] };
+  const body = (await response.json()) as {
+    items: { id: string; name: string; parentId: string | null }[];
+  };
   return body.items;
 };
 

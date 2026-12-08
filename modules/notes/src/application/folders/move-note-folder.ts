@@ -44,11 +44,26 @@ export const moveNoteFolder = (
       if (input.parentId !== null && !sourceFolders.has(input.parentId)) {
         return { outcome: "not-found" };
       }
-      return moveNoteFolderWithinOwner(tx, source, sourceOwner, sourceFolders, sourceRows, input.parentId);
+      return moveNoteFolderWithinOwner(
+        tx,
+        source,
+        sourceOwner,
+        sourceFolders,
+        sourceRows,
+        input.parentId,
+      );
     }
     const targetFolders = toFolderIndex(await loadOwnerFolderRows(tx, target));
     if (input.parentId !== null && !targetFolders.has(input.parentId)) {
       return { outcome: "not-found" };
     }
-    return moveNoteFolderAcrossOwners(tx, actor, source, sourceRows, target, targetFolders, input.parentId);
+    return moveNoteFolderAcrossOwners(
+      tx,
+      actor,
+      source,
+      sourceRows,
+      target,
+      targetFolders,
+      input.parentId,
+    );
   });

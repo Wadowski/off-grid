@@ -10,7 +10,10 @@ import { toActor } from "../notes/to-actor.js";
 import { sendNoteFolderFailure } from "./send-note-folder-failure.js";
 import { toNoteFolder } from "./to-note-folder.js";
 
-export const registerRestoreNoteFolder = (api: FastifyInstance, context: NotesRouteContext): void => {
+export const registerRestoreNoteFolder = (
+  api: FastifyInstance,
+  context: NotesRouteContext,
+): void => {
   api.post(
     "/note-folders/:id/restore",
     withUser(context.currentUserId, async (request, reply, userId) => {

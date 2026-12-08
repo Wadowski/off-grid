@@ -10,7 +10,10 @@ import { registerRenameNoteFolder } from "./register-rename-note-folder.js";
 import { registerRestoreNoteFolder } from "./register-restore-note-folder.js";
 import { registerTrashNoteFolder } from "./register-trash-note-folder.js";
 
-export const registerNoteFoldersRoutes = (api: FastifyInstance, context: NotesRouteContext): void => {
+export const registerNoteFoldersRoutes = (
+  api: FastifyInstance,
+  context: NotesRouteContext,
+): void => {
   registerListNoteFolders(api, context);
   registerCreateNoteFolder(api, context);
   registerRenameNoteFolder(api, context);

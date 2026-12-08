@@ -16,10 +16,7 @@ describe("isVisibleFolder", () => {
   });
 
   it("hides a live folder under a trashed ancestor", () => {
-    const folders = toFolderIndex([
-      folderRow("root", null, trashedAt),
-      folderRow("child", "root"),
-    ]);
+    const folders = toFolderIndex([folderRow("root", null, trashedAt), folderRow("child", "root")]);
 
     expect(isVisibleFolder(folders, "child")).toBe(false);
   });

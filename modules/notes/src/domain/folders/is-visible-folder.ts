@@ -9,5 +9,7 @@ export const isVisibleFolder = (
   folderId: string,
 ): boolean => {
   const folder = folders.get(folderId);
-  return folder !== undefined && folder.deletedAt === null && !isHiddenByAncestor(folders, folderId);
+  return (
+    folder !== undefined && folder.deletedAt === null && !isHiddenByAncestor(folders, folderId)
+  );
 };

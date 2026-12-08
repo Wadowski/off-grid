@@ -4,7 +4,13 @@
 import type { ModuleTransaction } from "@offgrid/db";
 import { publishNoteRemoved } from "../../events/notes/publish-note-removed.js";
 import { deleteNoteRow } from "../../infrastructure/notes/delete-note-row.js";
-import type { NoteFolderOutcome, NoteMoveValue, NoteOwner, NoteRecord, NotesActor } from "../../types.js";
+import type {
+  NoteFolderOutcome,
+  NoteMoveValue,
+  NoteOwner,
+  NoteRecord,
+  NotesActor,
+} from "../../types.js";
 import { folderBelongsToOwner } from "./folder-belongs-to-owner.js";
 import { copyNoteToOwner } from "./copy-note-to-owner.js";
 

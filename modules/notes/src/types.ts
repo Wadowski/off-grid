@@ -180,12 +180,7 @@ export interface NoteFolderChanges {
 
 export type NoteFolderFailure = {
   readonly outcome:
-    | "forbidden"
-    | "no-family"
-    | "name-taken"
-    | "too-deep"
-    | "invalid-move"
-    | "not-trashed";
+    "forbidden" | "no-family" | "name-taken" | "too-deep" | "invalid-move" | "not-trashed";
 };
 
 export type NoteFolderOutcome<Value> = NotesOutcome<Value> | NoteFolderFailure;

@@ -65,6 +65,9 @@ export const moveNoteFolderAcrossOwners = async (
   const counts = await countLiveNotesByFolder(tx, [root.folderId]);
   return {
     outcome: "found",
-    value: { folder: toNoteFolderRecord(root, counts.get(root.folderId) ?? 0), crossOwnerNotice: true },
+    value: {
+      folder: toNoteFolderRecord(root, counts.get(root.folderId) ?? 0),
+      crossOwnerNotice: true,
+    },
   };
 };

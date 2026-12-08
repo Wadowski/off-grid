@@ -129,11 +129,11 @@ describe("moveNote", { timeout: 60_000 }, () => {
     expect(copyId).not.toBe(noteId);
     const remaining = await db.admin.query("SELECT 1 FROM notes.note WHERE note_id = $1", [noteId]);
     expect(remaining.rows).toEqual([]);
-    const shares = await db.admin.query("SELECT 1 FROM notes.note_share WHERE note_id = $1", [noteId]);
+    const shares = await db.admin.query("SELECT 1 FROM notes.note_share WHERE note_id = $1", [
+      noteId,
+    ]);
     expect(shares.rows).toEqual([]);
-    const events = await db.admin.query<{ type: string }>(
-      "SELECT type FROM outbox.event",
-    );
+    const events = await db.admin.query<{ type: string }>("SELECT type FROM outbox.event");
     expect(events.rows.map((row) => row.type).sort()).toEqual([
       "note-created-v1",
       "note-removed-v1",

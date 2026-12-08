@@ -35,4 +35,3 @@ export const moveNote = (
     }
     return moveNoteAcrossOwners(tx, actor, note, target, input.folderId);
   });
-

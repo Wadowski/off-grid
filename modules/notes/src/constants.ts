@@ -16,7 +16,6 @@ export const INVALID_CURSOR_MESSAGE = "The cursor is not valid for this list.";
 
 export const UNAVAILABLE_FILTER_MESSAGE = "The hasOpenTodos filter is not available yet.";
 
-
 export const FOLDER_NAME_TAKEN_MESSAGE = "A folder with this name already exists here.";
 
 export const FOLDER_TOO_DEEP_MESSAGE = "Folders are nested too deep.";

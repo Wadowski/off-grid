@@ -62,11 +62,11 @@ const createPersonalFolder = async (
   const parent = parentKey === null ? null : storedFolderOf(world, parentKey).id;
   return recordResponse(
     world,
-    await createNoteFolderAs(
-      world.api,
-      await sessionOf(world, who),
-      { scope: "personal", parentId: parent, name: title },
-    ),
+    await createNoteFolderAs(world.api, await sessionOf(world, who), {
+      scope: "personal",
+      parentId: parent,
+      name: title,
+    }),
   );
 };
 
@@ -94,7 +94,8 @@ const setUpPersonalFolder = async (
   storeFolder(world, folderKey(parentKey, title), who, null, response);
 };
 
-const familyHeaderOf = (world: ScenarioWorld, family: string): string => familyIdNamed(world, family);
+const familyHeaderOf = (world: ScenarioWorld, family: string): string =>
+  familyIdNamed(world, family);
 
 const listFamilyFoldersAs = async (
   world: ScenarioWorld,
@@ -135,11 +136,7 @@ const noteListedAs = async (
   return findByTitle(items, title);
 };
 
-const updateMovedNote = (
-  world: ScenarioWorld,
-  title: string,
-  response: JsonResponse,
-): void => {
+const updateMovedNote = (world: ScenarioWorld, title: string, response: JsonResponse): void => {
   const moved = bodyOf<{ note: { id: string; ownerFamilyId: string | null } }>(response).note;
   notesOf(world).notes[title] = {
     id: moved.id,
@@ -149,11 +146,7 @@ const updateMovedNote = (
   };
 };
 
-const updateMovedFolder = (
-  world: ScenarioWorld,
-  key: string,
-  response: JsonResponse,
-): void => {
+const updateMovedFolder = (world: ScenarioWorld, key: string, response: JsonResponse): void => {
   const moved = bodyOf<{ folder: { id: string; ownerFamilyId: string | null } }>(response).folder;
   notesOf(world).folders = {
     ...notesOf(world).folders,
@@ -175,7 +168,13 @@ const moveNoteAsWithContent = async (
   const note = storedNoteOf(world, title);
   const before = await contentOfNoteAs(world, who, note.id, note.familyId);
   notesOf(world).contents = { ...notesOf(world).contents, [title]: before.content };
-  const response = await moveNoteAs(world.api, await sessionOf(world, who), note.id, data, familyId);
+  const response = await moveNoteAs(
+    world.api,
+    await sessionOf(world, who),
+    note.id,
+    data,
+    familyId,
+  );
   notesOf(world).lastMove = response;
   recordResponse(world, response);
   return response;
@@ -224,9 +223,12 @@ Given(
   },
 );
 
-When(/^(\w+) creates a personal note folder "([^"]*)"$/, async ({ world }, who: string, title: string) => {
-  await setUpPersonalFolder(world, who, title, null);
-});
+When(
+  /^(\w+) creates a personal note folder "([^"]*)"$/,
+  async ({ world }, who: string, title: string) => {
+    await setUpPersonalFolder(world, who, title, null);
+  },
+);
 
 When(
   /^(\w+) tries to create a personal note folder "([^"]*)"$/,
@@ -258,29 +260,41 @@ When(
   },
 );
 
-When(/^(\w+) tries to create a note folder inside the deepest folder$/, async ({ world }, who: string) => {
-  recordResponse(
-    world,
-    await createNoteFolderAs(world.api, await sessionOf(world, who), {
-      scope: "personal",
-      parentId: storedFolderOf(world, DEEPEST_FOLDER).id,
-      name: "Too deep",
-    }),
-  );
-});
+When(
+  /^(\w+) tries to create a note folder inside the deepest folder$/,
+  async ({ world }, who: string) => {
+    recordResponse(
+      world,
+      await createNoteFolderAs(world.api, await sessionOf(world, who), {
+        scope: "personal",
+        parentId: storedFolderOf(world, DEEPEST_FOLDER).id,
+        name: "Too deep",
+      }),
+    );
+  },
+);
 
 When(
   /^(\w+) moves the note "([^"]*)" into the folder "([^"]*)"$/,
   async ({ world }, who: string, title: string, folder: string) => {
-    await moveNoteAsWithContent(world, who, title, {
-      folderId: storedFolderOf(world, folder).id,
-    }, null);
+    await moveNoteAsWithContent(
+      world,
+      who,
+      title,
+      {
+        folderId: storedFolderOf(world, folder).id,
+      },
+      null,
+    );
   },
 );
 
-When(/^(\w+) moves the note "([^"]*)" out of its folder$/, async ({ world }, who: string, title: string) => {
-  await moveNoteAsWithContent(world, who, title, { folderId: null }, null);
-});
+When(
+  /^(\w+) moves the note "([^"]*)" out of its folder$/,
+  async ({ world }, who: string, title: string) => {
+    await moveNoteAsWithContent(world, who, title, { folderId: null }, null);
+  },
+);
 
 When(
   /^(\w+) moves the note "([^"]*)" to her personal notes$/,
@@ -336,16 +350,21 @@ When(
   },
 );
 
-Then(/^(\w+) sees the personal note folder "([^"]*)"$/, async ({ world }, who: string, title: string) => {
-  const folders = await listPersonalFoldersAs(world, who);
-  expect(folders.map((folder) => folder.id)).toContain(storedFolderOf(world, title).id);
-});
+Then(
+  /^(\w+) sees the personal note folder "([^"]*)"$/,
+  async ({ world }, who: string, title: string) => {
+    const folders = await listPersonalFoldersAs(world, who);
+    expect(folders.map((folder) => folder.id)).toContain(storedFolderOf(world, title).id);
+  },
+);
 
 Then(
   /^(\w+) sees the note folder "([^"]*)" inside "([^"]*)"$/,
   async ({ world }, who: string, title: string, parent: string) => {
     const folders = await listPersonalFoldersAs(world, who);
-    const folder = folders.find((item) => item.id === storedFolderOf(world, folderKey(parent, title)).id);
+    const folder = folders.find(
+      (item) => item.id === storedFolderOf(world, folderKey(parent, title)).id,
+    );
     expect(folder?.parentId).toBe(storedFolderOf(world, parent).id);
   },
 );
@@ -367,11 +386,14 @@ Then(
   },
 );
 
-Then(/^(\w+) sees the note "([^"]*)" with no folder$/, async ({ world }, who: string, title: string) => {
-  const note = storedNoteOf(world, title);
-  const current = await contentOfNoteAs(world, who, note.id, note.familyId);
-  expect(current.folderId).toBeNull();
-});
+Then(
+  /^(\w+) sees the note "([^"]*)" with no folder$/,
+  async ({ world }, who: string, title: string) => {
+    const note = storedNoteOf(world, title);
+    const current = await contentOfNoteAs(world, who, note.id, note.familyId);
+    expect(current.folderId).toBeNull();
+  },
+);
 
 Then(
   /^(\w+) sees the note "([^"]*)" with the content "([^"]*)" in her personal notes$/,
@@ -392,7 +414,12 @@ Then(
   async ({ world }, who: string, title: string, content: string, family: string) => {
     const listed = await noteListedAs(world, who, title, familyIdNamed(world, family));
     expect(listed, `${title} is not in the family notes`).toBeDefined();
-    const current = await contentOfNoteAs(world, who, listed?.id ?? "", familyIdNamed(world, family));
+    const current = await contentOfNoteAs(
+      world,
+      who,
+      listed?.id ?? "",
+      familyIdNamed(world, family),
+    );
     expect(current.content).toBe(content);
   },
 );
@@ -438,17 +465,22 @@ Then(/^the note "([^"]*)" keeps its content$/, async ({ world }, title: string) 
 Then(/^(\w+) is told the note was moved to another owner$/, ({ world }) => {
   const response = notesOf(world).lastMove;
   expect(response?.status).toBe(200);
-  expect(bodyOf<{ crossOwnerNotice: boolean }>(response ?? { status: 0, body: undefined }).crossOwnerNotice).toBe(true);
+  expect(
+    bodyOf<{ crossOwnerNotice: boolean }>(response ?? { status: 0, body: undefined })
+      .crossOwnerNotice,
+  ).toBe(true);
 });
 
 Then(/^(\w+) is told a note folder with this name already exists$/, ({ world }) => {
   expect(world.response?.status).toBe(409);
-  expect(bodyOf<{ code?: string }>(world.response ?? { status: 0, body: undefined }).code).toBe("NAME_TAKEN");
+  expect(bodyOf<{ code?: string }>(world.response ?? { status: 0, body: undefined }).code).toBe(
+    "NAME_TAKEN",
+  );
 });
 
 Then(/^(\w+) is told the folders are nested too deep$/, ({ world }) => {
   expect(world.response?.status).toBe(400);
-  expect(bodyOf<{ message?: string }>(world.response ?? { status: 0, body: undefined }).message).toBe(
-    "Folders are nested too deep.",
-  );
+  expect(
+    bodyOf<{ message?: string }>(world.response ?? { status: 0, body: undefined }).message,
+  ).toBe("Folders are nested too deep.");
 });

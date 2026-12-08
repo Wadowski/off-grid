@@ -12,10 +12,7 @@ import {
 } from "../../constants.js";
 import type { NoteFolderFailureOutcome } from "../../types.js";
 
-export const sendNoteFolderFailure = (
-  reply: FastifyReply,
-  failure: NoteFolderFailureOutcome,
-) => {
+export const sendNoteFolderFailure = (reply: FastifyReply, failure: NoteFolderFailureOutcome) => {
   if (failure.outcome === "not-found") {
     return sendNotFound(reply);
   }

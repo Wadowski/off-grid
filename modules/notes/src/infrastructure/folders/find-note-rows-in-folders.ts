@@ -7,5 +7,4 @@ import type { NoteRow } from "../../types.js";
 export const findNoteRowsInFolders = (
   tx: ModuleTransaction,
   folderIds: readonly string[],
-): Promise<NoteRow[]> =>
-  tx.notesNote.findMany({ where: { folderId: { in: [...folderIds] } } });
+): Promise<NoteRow[]> => tx.notesNote.findMany({ where: { folderId: { in: [...folderIds] } } });

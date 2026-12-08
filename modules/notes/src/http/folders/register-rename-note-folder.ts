@@ -14,7 +14,10 @@ import { toActor } from "../notes/to-actor.js";
 import { sendNoteFolderFailure } from "./send-note-folder-failure.js";
 import { toNoteFolder } from "./to-note-folder.js";
 
-export const registerRenameNoteFolder = (api: FastifyInstance, context: NotesRouteContext): void => {
+export const registerRenameNoteFolder = (
+  api: FastifyInstance,
+  context: NotesRouteContext,
+): void => {
   api.patch(
     "/note-folders/:id",
     withUser(context.currentUserId, async (request, reply, userId) => {

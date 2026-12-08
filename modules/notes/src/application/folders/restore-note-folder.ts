@@ -25,7 +25,9 @@ export const restoreNoteFolder = (
     if (target.deletedAt === null) {
       return { outcome: "not-trashed" };
     }
-    if (await findSiblingNameTaken(tx, folderOwner(target), target.parentId, target.name, folderId)) {
+    if (
+      await findSiblingNameTaken(tx, folderOwner(target), target.parentId, target.name, folderId)
+    ) {
       return { outcome: "name-taken" };
     }
     const row = await updateFolderRow(tx, folderId, { deletedAt: null });

@@ -79,7 +79,9 @@ describe("moveNoteFolder", { timeout: 60_000 }, () => {
     const deepTree = await folderId("Deep tree");
     await folderId("Grandchild", await folderId("Child", deepTree));
 
-    const pastTheLimit = await moveNoteFolder(db.db, actor, shallow, { parentId: chain[4] ?? null });
+    const pastTheLimit = await moveNoteFolder(db.db, actor, shallow, {
+      parentId: chain[4] ?? null,
+    });
     const subtreeTooDeep = await moveNoteFolder(db.db, actor, deepTree, {
       parentId: chain[3] ?? null,
     });
@@ -133,12 +135,10 @@ describe("moveNoteFolder", { timeout: 60_000 }, () => {
     }
     await truncateOutbox(db.admin);
 
-    const outcome = await moveNoteFolder(
-      db.db,
-      { userId, familyId },
-      recipes,
-      { scope: "family", parentId: null },
-    );
+    const outcome = await moveNoteFolder(db.db, { userId, familyId }, recipes, {
+      scope: "family",
+      parentId: null,
+    });
 
     expect(outcome).toMatchObject({
       outcome: "found",

@@ -4,5 +4,7 @@
 import type { NoteFolderRow } from "../../types.js";
 import { folderAncestorIds } from "./folder-ancestor-ids.js";
 
-export const folderDepth = (folders: ReadonlyMap<string, NoteFolderRow>, folderId: string): number =>
-  folderAncestorIds(folders, folderId).length + 1;
+export const folderDepth = (
+  folders: ReadonlyMap<string, NoteFolderRow>,
+  folderId: string,
+): number => folderAncestorIds(folders, folderId).length + 1;

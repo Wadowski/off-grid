@@ -18,13 +18,15 @@ export const registerListNoteFolders = (api: FastifyInstance, context: NotesRout
       if (!query.success) {
         return sendValidationFailed(reply, query.error);
       }
-      const outcome = await listNoteFolders(context.db, toActor(context, request, userId), query.data);
+      const outcome = await listNoteFolders(
+        context.db,
+        toActor(context, request, userId),
+        query.data,
+      );
       if (outcome.outcome === "no-family") {
         return sendError(reply, 400, "VALIDATION_FAILED", NO_FAMILY_MESSAGE);
       }
-      return reply.send(
-        noteFolderListSchema.parse({ items: outcome.value.map(toNoteFolder) }),
-      );
+      return reply.send(noteFolderListSchema.parse({ items: outcome.value.map(toNoteFolder) }));
     }),
   );
 };

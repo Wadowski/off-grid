@@ -3,7 +3,10 @@
 
 import type { NoteFolderRow } from "../../types.js";
 
-export const folderSubtreeHeight = (folders: readonly NoteFolderRow[], folderId: string): number => {
+export const folderSubtreeHeight = (
+  folders: readonly NoteFolderRow[],
+  folderId: string,
+): number => {
   const childIds = folders
     .filter((folder) => folder.parentId === folderId)
     .map((folder) => folder.folderId);

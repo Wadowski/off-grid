@@ -49,10 +49,10 @@ describe("listNoteFolders", { timeout: 60_000 }, () => {
       "INSERT INTO notes.note (note_id, folder_id, user_id) VALUES ($1, $2, $3), ($4, $2, $3)",
       [randomUUID(), recipes, userId, randomUUID()],
     );
-    await db.admin.query("INSERT INTO notes.folder (folder_id, user_id, name) VALUES ($1, $2, 'Theirs')", [
-      randomUUID(),
-      otherUserId,
-    ]);
+    await db.admin.query(
+      "INSERT INTO notes.folder (folder_id, user_id, name) VALUES ($1, $2, 'Theirs')",
+      [randomUUID(), otherUserId],
+    );
 
     const outcome = await listNoteFolders(db.db, actor, { scope: "personal", trashed: false });
 
