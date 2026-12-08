@@ -23,6 +23,7 @@ branch is cancelled when a new commit lands.
 | `e2e (n/total)`               | One shard: builds the stack, runs its share of the `@smoke` and affected scenarios                                                 | `pnpm --filter @offgrid/e2e e2e:stack:up && node scripts/e2e-affected.mjs --run --with-smoke --shard=n/total`                                                                    |
 | `e2e-smoke`                   | Gate for the shards above: passes when every shard passed (or none was needed)                                                     | none, it only reads the results of `e2e-plan` and `e2e`                                                                                                                          |
 | `screenshots`                 | Captures the `@ui` scenarios of the feature files the pull request changes, uploads the `ui-screens` artifact (kept 14 days)       | `pnpm --filter @offgrid/e2e exec bddgen && E2E_SCREENSHOTS=1 pnpm --filter @offgrid/e2e exec playwright test <spec files of the changed features> --grep @ui --grep-invert @wip` |
+| `linear-upload`               | Posts the contact sheet of each captured screen to the `OG-<n>` issue on Linear, once every other pull-request job passed          | none, it needs `LINEAR_API_KEY` and the `ui-screens` artifact of `screenshots`                                                                                                   |
 | `e2e-full-plan`               | Counts the non-`@wip` scenarios of the `chromium` project and cuts them into shards of about 150 tests                             | `node scripts/e2e-affected.mjs --matrix --full --project=chromium`                                                                                                               |
 | `e2e-full (chromium n/total)` | One shard of the full `chromium` project, run concurrently with the others: builds the stack, runs its share, reports stack memory | `pnpm --filter @offgrid/e2e e2e:stack:up && node scripts/e2e-affected.mjs --run --full --project=chromium --shard=n/total`                                                       |
 | `e2e-full (system-update)`    | The `system-update` project on its own runner                                                                                      | `pnpm --filter @offgrid/e2e exec playwright test --grep-invert @wip --project=system-update`                                                                                     |
@@ -47,6 +48,12 @@ parallel with the other checks. It starts the compose stack, captures the `@ui` 
 those feature files only, with `E2E_SCREENSHOTS=1`, and uploads the `ui-screens` artifact
 (kept 14 days). Changes to UI code without a feature change capture nothing. Screens are
 captured nowhere else.
+
+`linear-upload` runs on pull requests from this repository once every other pull-request job
+has passed and `screenshots` captured screens. It finds the `OG-<n>` issue named in the branch
+or the PR title, downloads the `ui-screens` artifact and posts one comment to that issue with
+the contact sheet of each captured screen. It needs the repository secret `LINEAR_API_KEY`;
+without the secret the step fails. It posts nothing when the branch or title names no issue.
 
 Each `e2e-full` job writes a memory table for each container, from `docker stats`, to its
 job summary. Set the repository variable `OFFGRID_MEMORY_BUDGET_MB` to fail the
