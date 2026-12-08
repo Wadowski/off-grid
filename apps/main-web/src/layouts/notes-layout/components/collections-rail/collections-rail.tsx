@@ -58,7 +58,9 @@ export const CollectionsRail = ({
             selection={selection}
             treeLabel={family.name}
             showSmartViews={false}
-            onSelectFolder={(folderId) => navigate(toNotesPath({ owner: family.id, folder: folderId }))}
+            onSelectFolder={(folderId) =>
+              navigate(toNotesPath({ owner: family.id, folder: folderId }))
+            }
             onRetry={() => void rail.refreshOwner(family.id)}
             testId={`rail-family-${family.id}`}
           />
@@ -91,7 +93,10 @@ export const CollectionsRail = ({
       <nav aria-label={t("notes.rail.navLabel")}>
         {personal.status === "loading" ? <RailSkeleton /> : null}
         {personal.status === "failed" ? (
-          <RailError onRetry={() => void rail.refreshOwner(PERSONAL_OWNER)} testId="rail-personal-error" />
+          <RailError
+            onRetry={() => void rail.refreshOwner(PERSONAL_OWNER)}
+            testId="rail-personal-error"
+          />
         ) : null}
         {personal.status === "ready" ? renderSections() : null}
       </nav>

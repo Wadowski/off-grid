@@ -30,7 +30,7 @@ describe("toFolderTreeNodes", () => {
 
   it("keeps nesting deeper than five levels", () => {
     const chain = ["l1", "l2", "l3", "l4", "l5", "l6"].map((id, index) =>
-      folder(id, id, index === 0 ? null : ["l1", "l2", "l3", "l4", "l5"][index - 1] ?? null),
+      folder(id, id, index === 0 ? null : (["l1", "l2", "l3", "l4", "l5"][index - 1] ?? null)),
     );
     let node = toFolderTreeNodes(chain)[0];
     let depth = 1;

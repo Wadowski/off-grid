@@ -22,7 +22,10 @@ describe("useCreateNoteFolder", () => {
       created = await result.current.create("Travel");
     });
     expect(created).toBe(true);
-    expect(createNoteFolder).toHaveBeenCalledWith({ scope: "family", familyId: "family-1" }, "Travel");
+    expect(createNoteFolder).toHaveBeenCalledWith(
+      { scope: "family", familyId: "family-1" },
+      "Travel",
+    );
     expect(onCreated).toHaveBeenCalledOnce();
     expect(result.current.status).toBe("idle");
   });

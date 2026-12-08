@@ -29,7 +29,10 @@ describe("useCollectionsRail", () => {
     await waitFor(() => expect(result.current.owners["family-1"]?.status).toBe("ready"));
     expect(result.current.owners.personal?.counts.all).toBe(4);
     expect(loadOwnerCollections).toHaveBeenCalledWith({ scope: "personal" }, true);
-    expect(loadOwnerCollections).toHaveBeenCalledWith({ scope: "family", familyId: "family-1" }, false);
+    expect(loadOwnerCollections).toHaveBeenCalledWith(
+      { scope: "family", familyId: "family-1" },
+      false,
+    );
   });
 
   it("marks one owner failed while the others load", async () => {

@@ -3,7 +3,11 @@
 
 import { Text } from "@offgrid/ui";
 import { toNotesPath } from "../../../../../../notes/to-notes-path.js";
-import { SMART_VIEW_ALL, SMART_VIEW_ARCHIVED, SMART_VIEW_PINNED } from "../../../../../../notes/constants.js";
+import {
+  SMART_VIEW_ALL,
+  SMART_VIEW_ARCHIVED,
+  SMART_VIEW_PINNED,
+} from "../../../../../../notes/constants.js";
 import { OwnerFolderTree } from "../owner-folder-tree/owner-folder-tree.js";
 import { RailError } from "../rail-error/rail-error.js";
 import { RailLink } from "../rail-link/rail-link.js";
@@ -28,7 +32,9 @@ export const OwnerSection = ({
   const isSelected = (folder: string) => isSelectedOwner && selection.folder === folder;
   return (
     <RailSection icon={icon} heading={heading} count={count} testId={testId}>
-      {collections.status === "failed" ? <RailError onRetry={onRetry} testId={`${testId}-error`} /> : null}
+      {collections.status === "failed" ? (
+        <RailError onRetry={onRetry} testId={`${testId}-error`} />
+      ) : null}
       {collections.status === "ready" ? (
         <div style={ownerSectionListStyle}>
           {showSmartViews ? (

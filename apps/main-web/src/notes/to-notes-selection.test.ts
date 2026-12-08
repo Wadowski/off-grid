@@ -6,7 +6,9 @@ import { toNotesSelection } from "./to-notes-selection.js";
 
 describe("toNotesSelection", () => {
   it("reads owner, folder and note id from the route", () => {
-    expect(toNotesSelection({ owner: "family-1", folder: "folder-2", noteId: "note-3" }, "")).toEqual({
+    expect(
+      toNotesSelection({ owner: "family-1", folder: "folder-2", noteId: "note-3" }, ""),
+    ).toEqual({
       owner: "family-1",
       folder: "folder-2",
       noteId: "note-3",

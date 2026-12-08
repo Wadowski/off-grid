@@ -19,8 +19,6 @@ export const RailLink = ({ to, icon, selected, count, children, testId }: RailLi
       color={selected ? cssVar("color-accent-fg") : cssVar("color-muted")}
     />
     <span style={railLinkLabelStyle}>{children}</span>
-    {count === undefined ? null : (
-      <span style={railLinkCountStyle(selected)}>{count}</span>
-    )}
+    {count === undefined ? null : <span style={railLinkCountStyle(selected)}>{count}</span>}
   </Link>
 );

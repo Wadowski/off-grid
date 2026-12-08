@@ -108,13 +108,20 @@ const archiveNoteAs = async (world: ScenarioWorld, title: string): Promise<void>
   expect(response.status, `Anna could not archive ${title}`).toBe(200);
 };
 
-const signInWithoutNotes = async (page: Page, world: ScenarioWorld, name: string): Promise<void> => {
+const signInWithoutNotes = async (
+  page: Page,
+  world: ScenarioWorld,
+  name: string,
+): Promise<void> => {
   const account = await createWebAccount(world.api, name);
   world.ownAccount = account;
   await signInThroughUi(page, account);
 };
 
-const openNotesPage = async (page: Page, viewport: { width: number; height: number }): Promise<void> => {
+const openNotesPage = async (
+  page: Page,
+  viewport: { width: number; height: number },
+): Promise<void> => {
   await page.setViewportSize(viewport);
   await page.goto(`${webBaseUrl()}/notes`);
 };
@@ -144,9 +151,12 @@ const isFocusedOn = (locator: Locator): Promise<boolean> =>
 const isFocusInside = (container: Locator): Promise<boolean> =>
   container.evaluate((element) => element.contains(document.activeElement));
 
-Given(/^I am signed in as "([^"]*)", a regular member with no notes$/, async ({ page, world }, name: string) => {
-  await signInWithoutNotes(page, world, name);
-});
+Given(
+  /^I am signed in as "([^"]*)", a regular member with no notes$/,
+  async ({ page, world }, name: string) => {
+    await signInWithoutNotes(page, world, name);
+  },
+);
 
 Given(/^Anna has a personal folder "([^"]*)"$/, async ({ world }, name: string) => {
   await createAnnaFolder(world, name);
@@ -226,25 +236,34 @@ When("Anna opens the notes page on a desktop screen", async ({ page }) => {
   await openNotesPage(page, DESKTOP_VIEWPORT);
 });
 
-When(/^Anna opens the notes page on a desktop screen in the (light|dark) theme$/, async ({ page }, theme: string) => {
-  await page.emulateMedia({ colorScheme: theme === "dark" ? "dark" : "light" });
-  await openNotesPage(page, DESKTOP_VIEWPORT);
-});
+When(
+  /^Anna opens the notes page on a desktop screen in the (light|dark) theme$/,
+  async ({ page }, theme: string) => {
+    await page.emulateMedia({ colorScheme: theme === "dark" ? "dark" : "light" });
+    await openNotesPage(page, DESKTOP_VIEWPORT);
+  },
+);
 
 When("Anna opens the notes page on a phone", async ({ page }) => {
   await openNotesPage(page, PHONE_VIEWPORT);
 });
 
-When(/^Anna opens the note "([^"]*)" in the folder "([^"]*)" on a desktop screen$/, async ({ page, world }, title: string, folder: string) => {
-  await page.setViewportSize(DESKTOP_VIEWPORT);
-  await page.goto(
-    `${webBaseUrl()}/notes/${PERSONAL_OWNER}/${folderIdOf(world, folder)}/${noteOf(world, title).id}`,
-  );
-});
+When(
+  /^Anna opens the note "([^"]*)" in the folder "([^"]*)" on a desktop screen$/,
+  async ({ page, world }, title: string, folder: string) => {
+    await page.setViewportSize(DESKTOP_VIEWPORT);
+    await page.goto(
+      `${webBaseUrl()}/notes/${PERSONAL_OWNER}/${folderIdOf(world, folder)}/${noteOf(world, title).id}`,
+    );
+  },
+);
 
-When(/^Anna opens the folder "([^"]*)" in the collections rail$/, async ({ page }, name: string) => {
-  await treeItemNamed(page, name).click();
-});
+When(
+  /^Anna opens the folder "([^"]*)" in the collections rail$/,
+  async ({ page }, name: string) => {
+    await treeItemNamed(page, name).click();
+  },
+);
 
 When("Anna goes back in the browser", async ({ page }) => {
   await page.goBack();
@@ -262,33 +281,39 @@ When("Anna selects Retry in the collections rail", async ({ page }) => {
   await railOf(page).getByTestId("rail-retry").click();
 });
 
-When(/^Anna creates a folder named "([^"]*)" from the New Folder button$/, async ({ page }, name: string) => {
-  await railOf(page).getByTestId("rail-new-folder").click();
-  const dialog = page.getByTestId("notes-new-folder-dialog");
-  await dialog.getByTestId("new-folder-name").fill(name);
-  await dialog.getByTestId("new-folder-submit").click();
-});
+When(
+  /^Anna creates a folder named "([^"]*)" from the New Folder button$/,
+  async ({ page }, name: string) => {
+    await railOf(page).getByTestId("rail-new-folder").click();
+    const dialog = page.getByTestId("notes-new-folder-dialog");
+    await dialog.getByTestId("new-folder-name").fill(name);
+    await dialog.getByTestId("new-folder-submit").click();
+  },
+);
 
 When("the notes requests finish loading", async ({ page }) => {
   releaseEveryHeld(page);
 });
 
-When(/^Anna moves through the collections rail with the keyboard to the folder "([^"]*)"$/, async ({ page }, name: string) => {
-  const target = treeItemNamed(page, name);
-  const rail = railOf(page);
-  await page.getByTestId("rail-all-notes").focus();
-  for (let step = 0; step < MAX_KEYBOARD_STEPS; step += 1) {
-    if (await isFocusedOn(target)) {
-      return;
+When(
+  /^Anna moves through the collections rail with the keyboard to the folder "([^"]*)"$/,
+  async ({ page }, name: string) => {
+    const target = treeItemNamed(page, name);
+    const rail = railOf(page);
+    await page.getByTestId("rail-all-notes").focus();
+    for (let step = 0; step < MAX_KEYBOARD_STEPS; step += 1) {
+      if (await isFocusedOn(target)) {
+        return;
+      }
+      if (await isFocusInside(rail.getByRole("tree"))) {
+        await page.keyboard.press("ArrowDown");
+      } else {
+        await page.keyboard.press("Tab");
+      }
     }
-    if (await isFocusInside(rail.getByRole("tree"))) {
-      await page.keyboard.press("ArrowDown");
-    } else {
-      await page.keyboard.press("Tab");
-    }
-  }
-  throw new Error(`The keyboard could not reach the folder ${name} in the collections rail.`);
-});
+    throw new Error(`The keyboard could not reach the folder ${name} in the collections rail.`);
+  },
+);
 
 When("Anna opens the focused collection with the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
@@ -330,9 +355,12 @@ Then(
   },
 );
 
-Then(/^the collections rail shows a section for the family "([^"]*)"$/, async ({ page, world }, family: string) => {
-  await expect(page.getByTestId(`rail-family-${familyIdNamed(world, family)}`)).toBeVisible();
-});
+Then(
+  /^the collections rail shows a section for the family "([^"]*)"$/,
+  async ({ page, world }, family: string) => {
+    await expect(page.getByTestId(`rail-family-${familyIdNamed(world, family)}`)).toBeVisible();
+  },
+);
 
 Then(
   /^the family section for "([^"]*)" lists the folder "([^"]*)"$/,
@@ -355,14 +383,17 @@ Then(
   },
 );
 
-Then(/^the collections rail marks "([^"]*)" as the selected collection$/, async ({ page }, name: string) => {
-  const smartViewTestId = SMART_VIEW_TEST_IDS[name];
-  if (smartViewTestId !== undefined) {
-    await expect(page.getByTestId(smartViewTestId)).toHaveAttribute("aria-current", "page");
-    return;
-  }
-  await expect(treeItemNamed(page, name)).toHaveAttribute("aria-selected", "true");
-});
+Then(
+  /^the collections rail marks "([^"]*)" as the selected collection$/,
+  async ({ page }, name: string) => {
+    const smartViewTestId = SMART_VIEW_TEST_IDS[name];
+    if (smartViewTestId !== undefined) {
+      await expect(page.getByTestId(smartViewTestId)).toHaveAttribute("aria-current", "page");
+      return;
+    }
+    await expect(treeItemNamed(page, name)).toHaveAttribute("aria-selected", "true");
+  },
+);
 
 Then(/^the list pane heading reads "([^"]*)"$/, async ({ page }, heading: string) => {
   await expect(page.getByTestId("notes-list-pane")).toContainText(heading);

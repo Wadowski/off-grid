@@ -54,7 +54,11 @@ export const TagCloud = ({ owner, folder, tags, status, activeTags, onRetry }: T
               {expanded ? (
                 <Text variant="action" textId="notes.rail.showFewerTags" />
               ) : (
-                <Text variant="action" textId="notes.rail.showMoreTags" values={{ count: hiddenCount }} />
+                <Text
+                  variant="action"
+                  textId="notes.rail.showMoreTags"
+                  values={{ count: hiddenCount }}
+                />
               )}
             </Button>
           ) : null}

@@ -25,7 +25,6 @@ export type NoteSelection = {
   readonly tags: readonly string[];
 };
 
-
 export type OwnerCounts = {
   readonly all: number;
   readonly pinned: number;

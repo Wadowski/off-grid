@@ -18,7 +18,5 @@ export const countTrashedNotes = () =>
 export const listNoteTags = ({ scope, familyId }: NoteOwnerScope) =>
   webNotesClient.listNoteTags({ scope }, familyId);
 
-export const createNoteFolder = (
-  { scope, familyId }: NoteOwnerScope,
-  name: string,
-) => webNotesClient.createNoteFolder({ scope, parentId: null, name }, familyId);
+export const createNoteFolder = ({ scope, familyId }: NoteOwnerScope, name: string) =>
+  webNotesClient.createNoteFolder({ scope, parentId: null, name }, familyId);

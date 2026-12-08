@@ -12,11 +12,8 @@ export const RailSection = ({ icon, heading, count, children, testId }: RailSect
         <MaterialIcon name={icon} size="18px" color={cssVar("color-muted")} />
         {heading}
       </div>
-      {count === undefined ? null : (
-        <Text variant="caption" element="span" value={String(count)} />
-      )}
+      {count === undefined ? null : <Text variant="caption" element="span" value={String(count)} />}
     </div>
     {children}
   </section>
 );
-

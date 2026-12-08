@@ -8,7 +8,11 @@ import { notesPaneStyle } from "../../styles.js";
 export const NotesListPane = () => {
   const { t } = useTranslation();
   return (
-    <section style={notesPaneStyle} aria-label={t("notes.list.label")} data-testid="notes-list-pane">
+    <section
+      style={notesPaneStyle}
+      aria-label={t("notes.list.label")}
+      data-testid="notes-list-pane"
+    >
       <Text variant="caption" textId="notes.list.empty" />
     </section>
   );
