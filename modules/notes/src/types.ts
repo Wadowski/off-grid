@@ -184,3 +184,8 @@ export type NotePurgeOutcome =
   | { readonly outcome: "not-found" }
   | { readonly outcome: "forbidden" }
   | { readonly outcome: "not-trashed" };
+
+export interface MentionCandidate {
+  readonly userId: string;
+  readonly displayName: string;
+}
