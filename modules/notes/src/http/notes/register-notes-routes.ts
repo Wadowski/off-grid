@@ -8,6 +8,7 @@ import { registerCreateNote } from "./register-create-note.js";
 import { registerGetNote } from "./register-get-note.js";
 import { registerListNotes } from "./register-list-notes.js";
 import { registerPinNote } from "./register-pin-note.js";
+import { registerRestoreNote } from "./register-restore-note.js";
 import { registerUnarchiveNote } from "./register-unarchive-note.js";
 import { registerUnpinNote } from "./register-unpin-note.js";
 import { registerTrashNote } from "./register-trash-note.js";
@@ -23,4 +24,5 @@ export const registerNotesRoutes = (api: FastifyInstance, context: NotesRouteCon
   registerArchiveNote(api, context);
   registerUnarchiveNote(api, context);
   registerTrashNote(api, context);
+  registerRestoreNote(api, context);
 };
