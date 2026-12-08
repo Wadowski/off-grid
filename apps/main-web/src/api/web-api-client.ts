@@ -8,6 +8,7 @@ import {
   createCalendarClient,
   createFamilyClient,
   createFilesClient,
+  createNotesClient,
   createNotificationsClient,
   createRelationsClient,
   createSystemClient,
@@ -28,6 +29,7 @@ export const webAdminClient = createAdminClient(webApiClient);
 export const webCalendarClient = createCalendarClient(webApiClient);
 export const webFamilyClient = createFamilyClient(webApiClient);
 export const webFilesClient = createFilesClient(webApiClient);
+export const webNotesClient = createNotesClient(webApiClient);
 export const webNotificationsClient = createNotificationsClient(webApiClient);
 export const webRelationsClient = createRelationsClient(webApiClient);
 export const webSystemClient = createSystemClient(webApiClient);
