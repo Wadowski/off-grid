@@ -4,14 +4,25 @@
 import type { ModuleTransaction } from "@offgrid/db";
 import { canOrganizeNote } from "../../domain/notes/can-organize-note.js";
 import { hasFamilyMembership } from "../../infrastructure/notes/has-family-membership.js";
-import type { NoteRecord } from "../../types.js";
+import type { NoteRecord, NotesActor } from "../../types.js";
+
+const isFamilyMemberFor = async (
+  tx: ModuleTransaction,
+  note: NoteRecord,
+  actor: NotesActor,
+): Promise<boolean> => {
+  if (note.ownerFamilyId === null) {
+    return false;
+  }
+  if (actor.familyId === note.ownerFamilyId) {
+    return true;
+  }
+  return hasFamilyMembership(tx, note.ownerFamilyId, actor.userId);
+};
 
 export const mayOrganizeNote = async (
   tx: ModuleTransaction,
   note: NoteRecord,
-  userId: string,
-): Promise<boolean> => {
-  const isFamilyMember =
-    note.ownerFamilyId === null ? false : await hasFamilyMembership(tx, note.ownerFamilyId, userId);
-  return canOrganizeNote(note, userId, isFamilyMember);
-};
+  actor: NotesActor,
+): Promise<boolean> =>
+  canOrganizeNote(note, actor.userId, await isFamilyMemberFor(tx, note, actor));

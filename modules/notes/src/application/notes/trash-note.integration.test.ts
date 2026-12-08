@@ -99,6 +99,15 @@ describe("trashNote", { timeout: 60_000 }, () => {
     expect((await trashedRow(noteId))?.deleted_at).not.toBeNull();
   });
 
+  it("lets a family member trash a family note before the membership projection has her row", async () => {
+    const noteId = await familyNote();
+
+    const outcome = await trashNote(db.db, { userId: caraId, familyId }, noteId);
+
+    expect(outcome.outcome).toBe("found");
+    expect((await trashedRow(noteId))?.deleted_at).not.toBeNull();
+  });
+
   it("refuses a sharee with view access to a live note with forbidden", async () => {
     const noteId = await personalNote();
     await shareWithView(noteId, benId);

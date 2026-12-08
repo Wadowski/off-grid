@@ -19,7 +19,7 @@ export const restoreNote = (
     if (existing === null || existing.deletedAt === null) {
       return { outcome: "not-found" };
     }
-    if (!(await mayOrganizeNote(tx, existing, actor.userId))) {
+    if (!(await mayOrganizeNote(tx, existing, actor))) {
       return { outcome: "forbidden" };
     }
     if (!(await restoreNoteRow(tx, noteId))) {

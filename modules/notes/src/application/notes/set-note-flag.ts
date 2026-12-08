@@ -21,7 +21,7 @@ export const setNoteFlag = (
     if (existing === null) {
       return { outcome: "not-found" };
     }
-    if (!(await mayOrganizeNote(tx, existing, actor.userId))) {
+    if (!(await mayOrganizeNote(tx, existing, actor))) {
       return { outcome: "forbidden" };
     }
     if (existing[flag] === value) {
