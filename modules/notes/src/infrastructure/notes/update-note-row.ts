@@ -17,6 +17,8 @@ export const updateNoteRow = async (
       title: changes.title,
       content: changes.content,
       color: changes.color,
+      openTodoCount: changes.openTodoCount,
+      totalTodoCount: changes.totalTodoCount,
       version: { increment: 1 },
       updatedAt: new Date(),
     },

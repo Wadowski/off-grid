@@ -3,6 +3,7 @@
 
 import { randomUUID } from "node:crypto";
 import type { ModuleTransaction } from "@offgrid/db";
+import { countChecklistItems } from "../../domain/notes/count-checklist-items.js";
 import { deriveTags } from "../../domain/notes/derive-tags.js";
 import { resolveNoteAccess } from "../../domain/notes/resolve-note-access.js";
 import { publishNoteCreated } from "../../events/notes/publish-note-created.js";
@@ -29,6 +30,7 @@ export const copyNoteToOwner = async (
     color: source.color,
     pinned: source.pinned,
     archived: source.archived,
+    ...countChecklistItems(source.content),
   });
   await replaceNoteTags(tx, noteId, target, tags);
   const copy = toNoteRecord(row, tags, resolveNoteAccess(target, actor.userId, null));

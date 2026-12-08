@@ -16,6 +16,7 @@ import type {
   noteListQuerySchema,
   noteTagListQuerySchema,
   noteTrashListQuerySchema,
+  toggleNoteTodoRequestSchema,
   updateNoteRequestSchema,
 } from "@offgrid/contracts";
 import type { z } from "zod";
@@ -71,7 +72,17 @@ export interface NoteOwner {
   readonly ownerFamilyId: string | null;
 }
 
-export interface NoteRecord extends NoteOwner {
+export interface ChecklistItem {
+  readonly lineIndex: number;
+  readonly checked: boolean;
+}
+
+export interface TodoCounts {
+  readonly openTodoCount: number;
+  readonly totalTodoCount: number;
+}
+
+export interface NoteRecord extends NoteOwner, TodoCounts {
   readonly id: string;
   readonly folderId: string | null;
   readonly title: string;
@@ -99,6 +110,8 @@ export type CreateNoteInput = z.infer<typeof createNoteRequestSchema>;
 
 export type UpdateNoteInput = z.infer<typeof updateNoteRequestSchema>;
 
+export type ToggleNoteTodoInput = z.infer<typeof toggleNoteTodoRequestSchema>;
+
 export type NoteListQuery = z.infer<typeof noteListQuerySchema>;
 
 export type NoteListFilter = Omit<NoteListQuery, "cursor" | "limit">;
@@ -107,7 +120,7 @@ export type NoteSortKey = NoteListQuery["sort"];
 
 export type NoteSortDirection = NoteListQuery["direction"];
 
-export interface NoteRow {
+export interface NoteRow extends TodoCounts {
   readonly noteId: string;
   readonly userId: string | null;
   readonly familyId: string | null;
@@ -123,7 +136,7 @@ export interface NoteRow {
   readonly deletedAt: Date | null;
 }
 
-export interface NewNoteInput extends NoteOwner {
+export interface NewNoteInput extends NoteOwner, TodoCounts {
   readonly noteId: string;
   readonly folderId: string | null;
   readonly title: string;
@@ -133,7 +146,7 @@ export interface NewNoteInput extends NoteOwner {
   readonly archived?: boolean;
 }
 
-export type NoteChanges = Omit<UpdateNoteInput, "expectedVersion">;
+export type NoteChanges = Omit<UpdateNoteInput, "expectedVersion"> & Partial<TodoCounts>;
 
 export type NoteWriteOutcome<Value> = NotesOutcome<Value> | { readonly outcome: "forbidden" };
 

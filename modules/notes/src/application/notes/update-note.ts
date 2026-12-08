@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleDatabase } from "@offgrid/db";
+import { countChecklistItems } from "../../domain/notes/count-checklist-items.js";
 import { deriveTags } from "../../domain/notes/derive-tags.js";
 import { publishNoteUpdated } from "../../events/notes/publish-note-updated.js";
 import { findLiveNoteRow } from "../../infrastructure/notes/find-live-note-row.js";
@@ -31,6 +32,7 @@ export const updateNote = (
       title: input.title,
       content: input.content,
       color: input.color,
+      ...(input.content === undefined ? {} : countChecklistItems(input.content)),
     });
     if (row === null) {
       const current = await findLiveNoteRow(tx, noteId);

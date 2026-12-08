@@ -102,4 +102,26 @@ describe("createNote", { timeout: 60_000 }, () => {
     const notes = await db.admin.query("SELECT note_id FROM notes.note");
     expect(notes.rows).toEqual([]);
   });
+
+  it("stores the open and total checklist counts, leaving out items in code", async () => {
+    const outcome = await createNote(
+      db.db,
+      { userId, familyId: null },
+      { ownerUserId: userId, ownerFamilyId: null },
+      {
+        scope: "personal",
+        folderId: null,
+        title: "Packing",
+        content: "- [ ] Passport\n- [x] Socks\n```\n- [ ] not counted\n```",
+        color: null,
+      },
+    );
+
+    expect(outcome).toMatchObject({
+      outcome: "found",
+      value: { openTodoCount: 1, totalTodoCount: 2 },
+    });
+    const stored = await db.admin.query("SELECT open_todo_count, total_todo_count FROM notes.note");
+    expect(stored.rows).toEqual([{ open_todo_count: 1, total_todo_count: 2 }]);
+  });
 });

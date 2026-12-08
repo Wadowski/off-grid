@@ -65,6 +65,8 @@ export type NoteListEntry = {
   pinned: boolean;
   archived: boolean;
   tags: string[];
+  openTodoCount: number;
+  totalTodoCount: number;
 };
 
 export type NoteTagCountEntry = {
