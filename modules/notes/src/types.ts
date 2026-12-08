@@ -148,3 +148,9 @@ export interface NotesRouteContext {
 }
 
 export type NoteFlag = "pinned" | "archived";
+
+export type NotePurgeOutcome =
+  | { readonly outcome: "purged" }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "not-trashed" };
