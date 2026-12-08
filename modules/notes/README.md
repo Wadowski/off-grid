@@ -4,13 +4,12 @@ Purpose: notes and their sharing. A note has a title, markdown content and a col
 Public API: only what `src/index.ts` exports; never import from `src/` internals.
 Owner: module team (notes)
 
-The module holds the schema, the migrations, row-level security (RLS), the module descriptor, the two projections and the notes API: create, get, version-checked update, list with filter, sort and cursor, pin and archive, the trash (trash, restore, the trash list and permanent delete, with a daily purge of expired trashed notes), and the note folders (create, list with counts, rename, trash, restore, move) and moving a note between folders or to the other scope. Folder purge, shares, the tags list, to-dos, the shared-with-me list, mentions and the web UI come with later issues (OG-230 and OG-232 to OG-242).
+The module holds the schema, the migrations, row-level security (RLS), the module descriptor, the two projections and the notes API: create, get, version-checked update, list with filter, sort and cursor, pin and archive, the trash (trash, restore, the trash list and permanent delete, with a daily purge of expired trashed notes), and the note folders (create, list with counts, rename, trash, restore, move) and moving a note between folders or to the other scope, and the tag list with counts per owner and folder. Folder purge, shares, to-dos, the shared-with-me list, mentions and the web UI come with later issues (OG-230 and OG-232 to OG-242).
 
 ## Layout
 
 Under `modules/notes/src/`, the standard layout of [modules/README.md](../README.md) applies.
 
-- `domain/notes/`: pure functions for the tags of a text, the excerpt, the access of a person to a note, the owner of a new note, and the list cursor.
 - `domain/notes/`: pure functions for the tags of a text, the excerpt, the access of a person to a note, the owner of a new note, and the list cursor.
 - `domain/folders/`: pure functions for the folder depth limit, the ancestors, the subtree, the visibility of a folder (not trashed and no trashed ancestor), and the cycle check of a move.
 - `application/notes/`: the use cases (create, get, update, list, pin and archive, trash, restore, the trash list, permanent delete, the purge of expired notes, move), each taking the database as its first parameter. `application/folders/`: create, list, rename, trash, restore and move of a folder, and the cross-owner subtree copy. `application/errors/` holds `VersionConflictError`.
@@ -31,6 +30,7 @@ The acting family is read from the `x-offgrid-family-id` header, and only from t
 
 - `POST /api/notes`: create a note in the `personal` or the `family` scope. 201 with the note (version 1). A family note with no active family, or a body that does not validate, answers 400 `VALIDATION_FAILED`. A folder that is not visible with the same owner answers 404.
 - `GET /api/notes`: list the notes the caller can see. Filters: `scope`, `folderId`, `tag` (repeated, all must match), `pinned`, `archived` (default false). `sort` (`updated` or `created`) and `direction`, with pinned notes first. Keyset cursor pagination (`limit` 1 to 200, default 50, `nextCursor` null on the last page), and `total` counts all matches. Trashed notes are left out. `hasOpenTodos=true` keeps the notes with open checklist items and `hasOpenTodos=false` keeps the notes with none; the counts come from the stored columns.
+- `GET /api/notes/tags`: the tags of the notes the caller can see, as `{ tags: [{ tag, count }] }`, most used first and then by name. Scope and family work as in the note list (no scope: personal and the active family). `folderId` counts the notes directly in that folder. Trashed and archived notes and notes only shared with the caller are not counted. An unknown or invisible folder, or a trashed one, answers 404. `scope=family` without an active family answers 400 `VALIDATION_FAILED`.
 - `PUT /api/notes/:id/todos/:index`: tick (`checked: true`) or untick (`checked: false`) the `index`-th checklist item (0-based, document order) with `expectedVersion`. Only that item's marker changes. 200 with the note at version + 1 and the recomputed counts, and `note-updated-v1` is published in the same transaction. A stale version answers 409 `VERSION_CONFLICT` with `currentVersion`; an index past the last item, or a note the caller cannot see or that is trashed, answers 404; a person with view access answers 403. Setting an item to the state it already has changes nothing and answers 200.
 - `GET /api/notes/:id`: 200 with the note and its content. A note the caller cannot see answers 404, never 403.
 - `PATCH /api/notes/:id`: save `title`, `content` or `color` with `expectedVersion`. 200 with the note at version + 1. A stale version answers 409 `VERSION_CONFLICT` with `currentVersion`, and no title or text. A person with view access answers 403.
@@ -42,7 +42,7 @@ The acting family is read from the `x-offgrid-family-id` header, and only from t
 
 A checklist item is a line that starts with an optional indent, a `-`, `*` or `+` bullet, a space and `[ ]`, `[x]` or `[X]`, outside fenced code blocks and inline code. `openTodoCount` and `totalTodoCount` count those lines; they are stored on the note and recomputed on every create, content save and toggle, in the same transaction as the write. Checklists in blockquotes, tables and numbered lists are not counted. Whenever `content` changes (create, content save and toggle), the counts must be recomputed through `countChecklistItems` from the new content in the same write; the stored counts are never edited on their own.
 
-Tags are derived from the content on every create and save (`#tag` after whitespace or at the start, 1 to 50 of `a-z`, `0-9`, `_` and `-`, lowercased, ignored in code spans and code blocks). The `note_tag` rows are replaced in the same transaction.
+Tags are derived from the content on every create and save (`#tag` after whitespace or at the start, 1 to 50 of `a-z`, `0-9`, `_` and `-`, lowercased, ignored in code spans and code blocks; a `#` token that runs into a non-ASCII letter, such as `#café`, is ignored). The `note_tag` rows are replaced in the same transaction.
 
 Other modules use notes only through events and `packages/contracts`, never through this package's functions.
 

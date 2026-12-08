@@ -94,3 +94,47 @@ Feature: Organizing notes with tags, pins and the archive
     When Anna pins the note "Gift ideas" from her phone
     Then the note "Gift ideas" is pinned
     And the note "Gift ideas" has the content "Wooden spoon"
+
+  @wip
+  Scenario: The tag list counts the notes of a tag
+    Given Anna is signed in
+    And Anna has a personal note "Pancakes" with the content "Sunday breakfast #recipes"
+    And Anna has a personal note "Waffles" with the content "Saturday brunch #recipes"
+    And Anna has a personal note "Gift ideas" with the content "Wooden spoon #gifts"
+    When Anna opens her tags
+    Then Anna sees the tag "recipes" on 2 notes
+    And Anna sees the tag "gifts" on 1 note
+
+  @wip
+  Scenario: An archived note is not counted in the tag list
+    Given Anna is signed in
+    And Anna has a personal note "Gift ideas" with the content "Wooden spoon #gifts"
+    And Anna has archived the note "Gift ideas"
+    When Anna opens her tags
+    Then Anna sees no tag "gifts"
+
+  @wip
+  Scenario: A trashed note is not counted in the tag list
+    Given Anna is signed in
+    And Anna has a personal note "Gift ideas" with the content "Wooden spoon #gifts"
+    And Anna has deleted the note "Gift ideas"
+    When Anna opens her tags
+    Then Anna sees no tag "gifts"
+
+  @wip
+  Scenario: The tag list of a folder counts only the notes in that folder
+    Given Anna is signed in
+    And Anna has a personal note folder "Trips"
+    And Anna has a personal note "Packing" with the content "Tent #camping" in the folder "Trips"
+    And Anna has a personal note "Pancakes" with the content "Sunday breakfast #breakfast"
+    When Anna opens the tags of the folder "Trips"
+    Then Anna sees the tag "camping" on 1 note
+    And Anna sees no tag "breakfast"
+
+  @wip
+  Scenario: The tags of a family note are listed for every member
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a note "Weekly menu" with the content "Pasta #dinner" in the family "Home"
+    When Ben opens the tags of the family "Home"
+    Then Ben sees the tag "dinner" on 1 note

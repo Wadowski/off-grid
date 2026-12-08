@@ -16,6 +16,7 @@ import {
   noteFolderSchema,
   noteListSchema,
   noteSchema,
+  noteTagCountListSchema,
   notesRoutes,
 } from "@offgrid/contracts";
 import { FAMILY_HEADER } from "./constants.js";
@@ -25,6 +26,7 @@ import type {
   ApiClient,
   NoteFolderListOptions,
   NoteListOptions,
+  NoteTagListOptions,
   NoteTrashListOptions,
 } from "./types.js";
 
@@ -163,6 +165,16 @@ export const createNotesClient = (client: ApiClient) => ({
       await client.request(
         "GET",
         withNoteListQuery(notesRoutes.noteFolders, options),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  listNoteTags: async (options: NoteTagListOptions = {}, familyId?: string) =>
+    noteTagCountListSchema.parse(
+      await client.request(
+        "GET",
+        withNoteListQuery(notesRoutes.noteTags, options),
         undefined,
         familyHeaders(familyId),
       ),

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { NOTE_TAG_MAX_LENGTH } from "@offgrid/contracts";
+import { continuesIntoLetter } from "./continues-into-letter.js";
 import { isTagCharacter } from "./is-tag-character.js";
 import { isTagStart } from "./is-tag-start.js";
 
@@ -19,7 +20,11 @@ export const collectTags = (text: string): string[] => {
       nameEnd++;
     }
     const nameLength = nameEnd - nameStart;
-    if (nameLength >= 1 && nameLength <= NOTE_TAG_MAX_LENGTH) {
+    if (
+      nameLength >= 1 &&
+      nameLength <= NOTE_TAG_MAX_LENGTH &&
+      !continuesIntoLetter(text, nameEnd)
+    ) {
       tags.push(text.slice(nameStart, nameEnd).toLowerCase());
     }
     index = nameEnd;

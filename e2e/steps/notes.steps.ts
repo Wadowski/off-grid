@@ -8,6 +8,7 @@ import type { JsonResponse } from "../support/factories/instance-admin.js";
 import {
   createNoteAs,
   getNoteAs,
+  listNoteTagsAs,
   listNoteTrashAs,
   listNotesAs,
   patchNoteAs,
@@ -17,7 +18,12 @@ import {
   toggleNoteTodoAs,
   trashNoteAs,
 } from "../support/factories/notes.js";
-import type { NoteListEntry, NotesWorld, StoredNote } from "../support/factories/types.js";
+import type {
+  NoteListEntry,
+  NoteTagCountEntry,
+  NotesWorld,
+  StoredNote,
+} from "../support/factories/types.js";
 import { leaveFamily } from "../support/family-sessions.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 
@@ -445,6 +451,62 @@ When(
     notesOf(world).lastList = await listPersonalAs(world, who, { tag });
   },
 );
+
+const listTagsAs = async (
+  world: ScenarioWorld,
+  who: string,
+  query: Record<string, string>,
+  familyId: string | null = null,
+): Promise<NoteTagCountEntry[]> =>
+  listNoteTagsAs(world.api, await sessionOf(world, who), query, familyId);
+
+const tagCountOf = (world: ScenarioWorld, tag: string): number | undefined =>
+  notesOf(world).lastTags?.find((entry) => entry.tag === tag)?.count;
+
+const folderIdOf = (world: ScenarioWorld, folder: string): string => {
+  const stored = notesOf(world).folders?.[folder];
+  if (stored === undefined) {
+    throw new Error(`The note folder ${folder} was not set up in this scenario.`);
+  }
+  return stored.id;
+};
+
+When(/^(\w+) opens her tags$/, async ({ world }, who: string) => {
+  notesOf(world).lastTags = await listTagsAs(world, who, { scope: "personal" });
+});
+
+When(
+  /^(\w+) opens the tags of the family "([^"]*)"$/,
+  async ({ world }, who: string, family: string) => {
+    notesOf(world).lastTags = await listTagsAs(
+      world,
+      who,
+      { scope: "family" },
+      familyIdNamed(world, family),
+    );
+  },
+);
+
+When(
+  /^(\w+) opens the tags of the folder "([^"]*)"$/,
+  async ({ world }, who: string, folder: string) => {
+    notesOf(world).lastTags = await listTagsAs(world, who, {
+      scope: "personal",
+      folderId: folderIdOf(world, folder),
+    });
+  },
+);
+
+Then(
+  /^(\w+) sees the tag "([^"]*)" on (\d+) notes?$/,
+  ({ world }, who: string, tag: string, count: string) => {
+    expect(tagCountOf(world, tag), `${who} does not see the tag ${tag}`).toBe(Number(count));
+  },
+);
+
+Then(/^(\w+) sees no tag "([^"]*)"$/, ({ world }, _who: string, tag: string) => {
+  expect(tagCountOf(world, tag)).toBeUndefined();
+});
 
 Then(/^\w+ is told the note was changed in the meantime$/, ({ world }) => {
   expectRefusal(world, 409, "VERSION_CONFLICT");

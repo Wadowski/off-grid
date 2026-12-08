@@ -53,6 +53,7 @@ export type NotesWorld = {
   viewedVersions: Record<string, number>;
   activeFamilies: Record<string, string>;
   lastList?: NoteListEntry[];
+  lastTags?: NoteTagCountEntry[];
   folders?: Record<string, StoredFolder>;
   contents?: Record<string, string>;
   lastMove?: JsonResponse;
@@ -66,6 +67,11 @@ export type NoteListEntry = {
   tags: string[];
   openTodoCount: number;
   totalTodoCount: number;
+};
+
+export type NoteTagCountEntry = {
+  tag: string;
+  count: number;
 };
 
 export type NoteQuery = Record<string, string>;
