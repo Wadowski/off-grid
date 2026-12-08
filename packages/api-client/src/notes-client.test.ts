@@ -178,11 +178,6 @@ describe("createNotesClient", () => {
     });
   });
 
-      init: { method: "POST" },
-    });
-  });
-
-});
   it("moves a note with a POST to the move path and the family header", async () => {
     const { notes, transport } = notesWith({ note: NOTE, crossOwnerNotice: false });
 
@@ -294,3 +289,4 @@ describe("createNotesClient", () => {
     expect(parsed.searchParams.get("cursor")).toBe("abc");
     expect(parsed.searchParams.get("limit")).toBe("20");
   });
+});
