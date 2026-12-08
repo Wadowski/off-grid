@@ -43,6 +43,16 @@ const NOTE = {
   updatedAt: TIMESTAMP,
 };
 
+const SHARE = {
+  noteId: NOTE_ID,
+  sharedWithUserId: USER_ID,
+  sharedWithDisplayName: "Ben",
+  accessType: "view",
+  sharedByUserId: FAMILY_ID,
+  createdAt: TIMESTAMP,
+  updatedAt: TIMESTAMP,
+};
+
 const jsonResponse = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), {
     status,
@@ -300,5 +310,71 @@ describe("createNotesClient", () => {
     expect(parsed.pathname).toBe("/api/notes/trash");
     expect(parsed.searchParams.get("cursor")).toBe("abc");
     expect(parsed.searchParams.get("limit")).toBe("20");
+  });
+
+  it("lists the shares of a note with a GET", async () => {
+    const { notes, transport } = notesWith({ shares: [SHARE] });
+
+    const list = await notes.listNoteShares(NOTE_ID);
+
+    expect(list.shares).toHaveLength(1);
+    const { url, init } = requestOf(transport);
+    expect(url).toBe(`${BASE_URL}/notes/${NOTE_ID}/shares`);
+    expect(init.method).toBe("GET");
+  });
+
+  it("shares a note with a POST carrying the person and the level", async () => {
+    const { notes, transport } = notesWith(SHARE, 201);
+
+    const share = await notes.shareNote(NOTE_ID, { sharedWithUserId: USER_ID, accessType: "view" });
+
+    expect(share).toMatchObject({ sharedWithUserId: USER_ID, accessType: "view" });
+    const { url, init } = requestOf(transport);
+    expect(url).toBe(`${BASE_URL}/notes/${NOTE_ID}/shares`);
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(String(init.body))).toEqual({
+      sharedWithUserId: USER_ID,
+      accessType: "view",
+    });
+  });
+
+  it("changes the level of a share with a PATCH on the share path", async () => {
+    const { notes, transport } = notesWith({ ...SHARE, accessType: "edit" });
+
+    const share = await notes.updateNoteShare(NOTE_ID, USER_ID, { accessType: "edit" });
+
+    expect(share.accessType).toBe("edit");
+    const { url, init } = requestOf(transport);
+    expect(url).toBe(`${BASE_URL}/notes/${NOTE_ID}/shares/${USER_ID}`);
+    expect(init.method).toBe("PATCH");
+  });
+
+  it("removes a share with a DELETE and returns nothing", async () => {
+    const { notes, transport } = notesWith(undefined, 204);
+
+    await expect(notes.removeNoteShare(NOTE_ID, USER_ID)).resolves.toBeUndefined();
+
+    const { url, init } = requestOf(transport);
+    expect(url).toBe(`${BASE_URL}/notes/${NOTE_ID}/shares/${USER_ID}`);
+    expect(init.method).toBe("DELETE");
+  });
+
+  it("lists the notes shared with the person with a GET", async () => {
+    const { notes, transport } = notesWith({ groups: [] });
+
+    const list = await notes.listSharedWithMe();
+
+    expect(list).toEqual({ groups: [] });
+    expect(requestOf(transport).url).toBe(`${BASE_URL}/notes/shared-with-me`);
+  });
+
+  it("lists the people to share with and sends the query and cursor", async () => {
+    const { notes, transport } = notesWith({ users: [], nextCursor: null });
+
+    await notes.listNoteShareTargets({ query: "an", limit: 5, cursor: "abc" });
+
+    expect(requestOf(transport).url).toBe(
+      `${BASE_URL}/notes/share-targets?query=an&limit=5&cursor=abc`,
+    );
   });
 });
