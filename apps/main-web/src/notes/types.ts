@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { noteFolderSchema, noteTagCountListSchema } from "@offgrid/contracts";
+import type { AsyncStatus } from "../async-resource/types.js";
 
 export type NoteFolder = ReturnType<typeof noteFolderSchema.parse>;
 
@@ -23,9 +24,27 @@ export type NoteSelection = {
   readonly tags: readonly string[];
 };
 
-export type CollectionCounts = {
+
+export type OwnerCounts = {
   readonly all: number;
   readonly pinned: number;
   readonly archived: number;
-  readonly trash: number;
+};
+
+export type OwnerCollections = {
+  readonly status: AsyncStatus;
+  readonly folders: readonly NoteFolder[];
+  readonly counts: OwnerCounts;
+  readonly trashCount: number;
+};
+
+export type OwnerTags = {
+  readonly status: AsyncStatus;
+  readonly tags: readonly NoteTagCount[];
+};
+
+export type CollectionsRail = {
+  readonly owners: Readonly<Record<string, OwnerCollections>>;
+  readonly tags: OwnerTags;
+  readonly refreshOwner: (owner: NoteOwner) => Promise<void>;
 };
