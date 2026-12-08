@@ -786,9 +786,7 @@ const searchQueryOf = (
   text: string,
   folder?: string | null,
 ): Record<string, string> =>
-  folder
-    ? { q: text, folderId: notesOf(world).folders?.[folder]?.id ?? "" }
-    : { q: text };
+  folder ? { q: text, folderId: notesOf(world).folders?.[folder]?.id ?? "" } : { q: text };
 
 When(
   /^(\w+) searches (?:his|her) notes for "([^"]*)"(?: in the folder "([^"]*)")?$/,
