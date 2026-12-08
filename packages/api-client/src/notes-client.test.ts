@@ -146,6 +146,15 @@ describe("createNotesClient", () => {
     expect(new Headers(init.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
   });
 
+  it("sends the search text as the q query parameter", async () => {
+    const { notes, transport } = notesWith({ items: [], nextCursor: null, total: 0 });
+
+    await notes.listNotes({ q: "zażółć gęślą" });
+
+    const { url } = requestOf(transport);
+    expect(new URL(url).searchParams.get("q")).toBe("zażółć gęślą");
+  });
+
   it("pins and unpins with PUT and DELETE on the pin path", async () => {
     const { notes, transport } = notesWith({ ...NOTE, pinned: true, version: 2 });
 

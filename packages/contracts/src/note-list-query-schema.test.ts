@@ -38,6 +38,13 @@ describe("noteListQuerySchema", () => {
     ).toBe(false);
   });
 
+  it("trims the search text and bounds it between 1 and 200 characters", () => {
+    expect(noteListQuerySchema.parse({ q: "  gift  " }).q).toBe("gift");
+    expect(noteListQuerySchema.safeParse({ q: "   " }).success).toBe(false);
+    expect(noteListQuerySchema.safeParse({ q: "a".repeat(201) }).success).toBe(false);
+    expect(noteListQuerySchema.parse({ q: "a".repeat(200) }).q).toHaveLength(200);
+  });
+
   it("rejects unknown keys and a cursor longer than 512", () => {
     expect(noteListQuerySchema.safeParse({ owner: ID }).success).toBe(false);
     expect(noteListQuerySchema.safeParse({ cursor: "c".repeat(513) }).success).toBe(false);
