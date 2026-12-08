@@ -8,6 +8,7 @@ export const NOTIFICATION_TYPES = [
   "recovery-code-regenerated",
   "event-invited",
   "event-reminder",
+  "note-mentioned",
 ] as const;
 
 export const notificationTypeSchema = z.enum(NOTIFICATION_TYPES);

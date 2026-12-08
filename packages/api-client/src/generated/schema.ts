@@ -706,6 +706,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/notes/{id}/mentionables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listNoteMentionables"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/notes/{id}": {
         parameters: {
             query?: never;
@@ -1230,8 +1246,8 @@ export interface components {
         NotificationList: {
             notifications: {
                 id: string;
-                type: "password-changed" | "recovery-code-regenerated" | "event-invited" | "event-reminder";
-                category: "calendar" | "account-security";
+                type: "password-changed" | "recovery-code-regenerated" | "event-invited" | "event-reminder" | "note-mentioned";
+                category: "calendar" | "account-security" | "notes";
                 data: {
                     [key: string]: string;
                 };
@@ -1614,6 +1630,12 @@ export interface components {
                 displayName: string;
             }[];
             nextCursor: string | null;
+        };
+        NoteMentionableList: {
+            users: {
+                userId: string;
+                displayName: string;
+            }[];
         };
         CreateNoteRequest: {
             scope: "personal" | "family";
@@ -3558,7 +3580,7 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: number;
-                category?: "calendar" | "account-security";
+                category?: "calendar" | "account-security" | "notes";
                 unread?: "true";
             };
             header?: never;
@@ -4332,6 +4354,59 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listNoteMentionables: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteMentionableList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

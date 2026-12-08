@@ -22,6 +22,7 @@ describe("notesRoutes", () => {
       noteTags: "/notes/tags",
       sharedWithMe: "/notes/shared-with-me",
       noteShareTargets: "/notes/share-targets",
+      noteMentionables: "/notes/:id/mentionables",
       note: "/notes/:id",
       noteTrashAction: "/notes/:id/trash",
       noteRestore: "/notes/:id/restore",

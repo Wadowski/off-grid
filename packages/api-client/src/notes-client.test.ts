@@ -77,6 +77,17 @@ describe("createNotesClient", () => {
     expect(new Headers(init.headers).has("x-offgrid-family-id")).toBe(false);
   });
 
+  it("lists the people who can be mentioned in a note with a GET to its mentionables path", async () => {
+    const mentionable = { userId: "33333333-3333-4333-8333-333333333333", displayName: "Ben" };
+    const { notes, transport } = notesWith({ users: [mentionable] });
+
+    await expect(notes.listNoteMentionables(NOTE_ID)).resolves.toEqual({ users: [mentionable] });
+
+    const { url, init } = requestOf(transport);
+    expect(url).toBe(`${BASE_URL}/notes/${NOTE_ID}/mentionables`);
+    expect(init.method).toBe("GET");
+  });
+
   it("saves a note with the expected version in a PATCH", async () => {
     const { notes, transport } = notesWith({ ...NOTE, version: 2, content: "Lamp" });
 

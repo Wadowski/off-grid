@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { CreateNoteRequest, UpdateNoteRequest } from "@offgrid/contracts";
-import { noteListSchema, noteSchema, notesRoutes } from "@offgrid/contracts";
+import {
+  noteListSchema,
+  noteMentionableListSchema,
+  noteSchema,
+  notesRoutes,
+} from "@offgrid/contracts";
 import { FAMILY_HEADER } from "./constants.js";
 import { fillRoute } from "./fill-route.js";
 import { withNoteListQuery } from "./with-note-list-query.js";
@@ -24,6 +29,16 @@ export const createNotesClient = (client: ApiClient) => ({
       await client.request(
         "GET",
         noteRoute(noteId, notesRoutes.note),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  listNoteMentionables: async (noteId: string, familyId?: string) =>
+    noteMentionableListSchema.parse(
+      await client.request(
+        "GET",
+        noteRoute(noteId, notesRoutes.noteMentionables),
         undefined,
         familyHeaders(familyId),
       ),
