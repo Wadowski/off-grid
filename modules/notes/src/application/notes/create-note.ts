@@ -18,6 +18,7 @@ import type {
 } from "../../types.js";
 import { writeAsUser } from "../write-as-user.js";
 import { folderBelongsToOwner } from "./folder-belongs-to-owner.js";
+import { syncNoteMentions } from "./sync-note-mentions.js";
 
 export const createNote = (
   db: ModuleDatabase,
@@ -42,5 +43,6 @@ export const createNote = (
     await replaceNoteTags(tx, noteId, owner, tags);
     const note = toNoteRecord(row, tags, resolveNoteAccess(owner, actor.userId, null));
     await publishNoteCreated(tx, note);
+    await syncNoteMentions(tx, actor, note, input.content);
     return { outcome: "found", value: note };
   });

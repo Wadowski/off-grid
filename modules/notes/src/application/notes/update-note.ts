@@ -12,6 +12,7 @@ import type { NoteWriteOutcome, NotesActor, UpdateNoteInput, NoteRecord } from "
 import { writeAsUser } from "../write-as-user.js";
 import { VersionConflictError } from "../errors/version-conflict-error.js";
 import { loadVisibleNote } from "./load-visible-note.js";
+import { syncNoteMentions } from "./sync-note-mentions.js";
 
 export const updateNote = (
   db: ModuleDatabase,
@@ -46,5 +47,8 @@ export const updateNote = (
     }
     const note = toNoteRecord(row, tags, existing.access);
     await publishNoteUpdated(tx, note);
+    if (input.content !== undefined) {
+      await syncNoteMentions(tx, actor, note, input.content);
+    }
     return { outcome: "found", value: note };
   });
