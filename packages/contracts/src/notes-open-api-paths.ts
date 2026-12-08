@@ -167,6 +167,14 @@ const noteListParameters = [
   },
   booleanQueryParameter("pinned", "Only pinned notes (true) or only unpinned notes (false)."),
   booleanQueryParameter("archived", "Archived notes (true) or the default active notes (false)."),
+  {
+    name: "q",
+    in: "query",
+    required: false,
+    description:
+      "Notes whose title or content match every word of the text (prefix per word), ranked by relevance. While q is set, pinned-first and sort do not apply, and total counts at most 500 matches.",
+    schema: z.toJSONSchema(noteListQuerySchema.shape.q.unwrap()),
+  },
   booleanQueryParameter(
     "hasOpenTodos",
     "Notes with open checklist items (true) or without (false).",

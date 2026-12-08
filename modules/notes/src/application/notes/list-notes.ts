@@ -11,6 +11,7 @@ import { findNoteListRows } from "../../infrastructure/notes/find-note-list-rows
 import { findTagRowsForTags } from "../../infrastructure/notes/find-tag-rows-for-tags.js";
 import { toListOrderBy } from "../../infrastructure/notes/to-list-order-by.js";
 import { toNoteFilterWhere } from "../../infrastructure/notes/to-note-filter-where.js";
+import { searchNotes } from "./search-notes.js";
 import type { NoteListCursor, NoteListOutcome, NoteListQuery, NotesActor } from "../../types.js";
 import { readAsUser } from "../read-as-user.js";
 import { toNoteCursor } from "./to-note-cursor.js";
@@ -25,11 +26,14 @@ export const listNotes = (
     if (query.scope === "family" && actor.familyId === null) {
       return { outcome: "no-family" };
     }
+    const taggedNoteIds = await findTaggedNoteIds(tx, query.tag);
+    if (query.q !== undefined) {
+      return searchNotes(tx, actor, query, query.q, taggedNoteIds);
+    }
     const cursor = query.cursor === undefined ? null : decodeNoteCursor(query.cursor);
     if (query.cursor !== undefined && !isCursorForQuery(cursor, query)) {
       return { outcome: "invalid-cursor" };
     }
-    const taggedNoteIds = await findTaggedNoteIds(tx, query.tag);
     const where = toNoteFilterWhere(query, actor, taggedNoteIds);
     const pageWhere = cursor === null ? where : { AND: [where, afterNoteCursorCondition(cursor)] };
     const rows = await findNoteListRows(

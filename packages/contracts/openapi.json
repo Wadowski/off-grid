@@ -3736,6 +3736,18 @@
             }
           },
           {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Notes whose title or content match every word of the text (prefix per word), ranked by relevance. While q is set, pinned-first and sort do not apply, and total counts at most 500 matches.",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
             "name": "hasOpenTodos",
             "in": "query",
             "required": false,

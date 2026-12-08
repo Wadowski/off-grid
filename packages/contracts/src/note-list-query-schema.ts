@@ -13,6 +13,7 @@ const noteListDirectionSchema = z.enum(["asc", "desc"]);
 
 export const noteListQuerySchema = z.strictObject({
   cursor: z.string().min(1).max(512).optional(),
+  q: z.string().trim().min(1).max(200).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
   sort: noteListSortSchema.default("updated"),
   direction: noteListDirectionSchema.default("desc"),
