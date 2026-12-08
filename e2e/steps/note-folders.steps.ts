@@ -4,6 +4,7 @@
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { familyIdNamed, sessionOf } from "../support/factories/calendar-events.js";
+import { bearer } from "../support/family-sessions.js";
 import type { JsonResponse } from "../support/factories/instance-admin.js";
 import {
   createNoteFolderAs,
@@ -180,6 +181,20 @@ const moveNoteAsWithContent = async (
   return response;
 };
 
+const caraFamilyIdOf = async (world: ScenarioWorld): Promise<string> => {
+  const response = await world.api.get("/api/families", {
+    headers: bearer(await sessionOf(world, "Cara")),
+    failOnStatusCode: false,
+  });
+  expect(response.status(), "Cara could not list her families").toBe(200);
+  const { families } = (await response.json()) as { families: { id: string }[] };
+  const family = families[0];
+  if (family === undefined) {
+    throw new Error("Cara has no family to move a note to.");
+  }
+  return family.id;
+};
+
 Given(
   /^(\w+) has a personal note folder "([^"]*)"$/,
   async ({ world }, who: string, title: string) => {
@@ -326,6 +341,19 @@ When(
     if (response.status === 200) {
       updateMovedNote(world, title, response);
     }
+  },
+);
+
+When(
+  /^(\w+) tries to move the note "([^"]*)" to the family of Cara$/,
+  async ({ world }, who: string, title: string) => {
+    await moveNoteAsWithContent(
+      world,
+      who,
+      title,
+      { scope: "family", folderId: null },
+      await caraFamilyIdOf(world),
+    );
   },
 );
 
@@ -483,4 +511,8 @@ Then(/^(\w+) is told the folders are nested too deep$/, ({ world }) => {
   expect(
     bodyOf<{ message?: string }>(world.response ?? { status: 0, body: undefined }).message,
   ).toBe("Folders are nested too deep.");
+});
+
+Then(/^(?:\w+) is told she is not allowed to move the note$/, ({ world }) => {
+  expect(world.response?.status).toBe(403);
 });
