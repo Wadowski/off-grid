@@ -15,6 +15,7 @@ export const useCollectionsRail = (
   const [owners, setOwners] = useState<Readonly<Record<string, OwnerCollections>>>({});
   const [tags, setTags] = useState<OwnerTags>(EMPTY_OWNER_TAGS);
   const latestOwnerRequest = useRef(new Map<string, number>());
+  const requestedOwners = useRef(new Set<string>());
   const latestTagsRequest = useRef(0);
   const ownerIdsKey = [PERSONAL_OWNER, ...familyIds].join(",");
 
@@ -59,6 +60,10 @@ export const useCollectionsRail = (
 
   useEffect(() => {
     for (const owner of ownerIdsKey.split(",")) {
+      if (requestedOwners.current.has(owner)) {
+        continue;
+      }
+      requestedOwners.current.add(owner);
       void refreshOwner(owner);
     }
   }, [ownerIdsKey, refreshOwner]);
