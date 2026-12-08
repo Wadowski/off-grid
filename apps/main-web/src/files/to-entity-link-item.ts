@@ -13,6 +13,9 @@ export const toEntityLinkItem = (
   if (end === undefined) {
     return [];
   }
+  if (end.type === "note") {
+    return [];
+  }
   const onRemove =
     requestRemove !== undefined && link.canRemove
       ? () => requestRemove({ id: link.id, title: end.title })

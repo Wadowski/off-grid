@@ -22,12 +22,13 @@ export const listCrossEntityLinks = (
 ): Promise<CrossEntityLinkOutcome<CrossEntityLinkWithTitle[]>> =>
   db.$transaction(async (tx) => {
     await setLinkContext(tx, acting);
-    if ((await findVisibleLinkableTitle(tx, endpoint)) === null) {
+    if ((await findVisibleLinkableTitle(tx, acting, endpoint)) === null) {
       return { outcome: "not-found" };
     }
     const links = await findCrossEntityLinksOf(tx, endpoint);
     const titles = await findVisibleLinkableTitles(
       tx,
+      acting,
       links.map((link) => otherEndOf(link, endpoint)),
     );
     const value = links.flatMap((link): CrossEntityLinkWithTitle[] => {

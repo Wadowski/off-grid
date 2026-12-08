@@ -3,4 +3,4 @@
 
 import { z } from "zod";
 
-export const linkableEntityTypeSchema = z.enum(["calendar-event", "file"]);
+export const linkableEntityTypeSchema = z.enum(["calendar-event", "file", "note"]);

@@ -386,6 +386,50 @@ model RelationsLinkableEntityGuest {
   @@schema("relations")
 }
 
+model RelationsLinkableNote {
+  noteId        String    @id @map("note_id") @db.Uuid
+  familyId      String?   @map("family_id") @db.Uuid
+  userId        String?   @map("user_id") @db.Uuid
+  title         String
+  folderId      String?   @map("folder_id") @db.Uuid
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  sourceVersion Int       @map("source_version")
+
+  @@index([familyId])
+  @@index([userId])
+  @@index([folderId])
+  @@map("linkable_note")
+  @@schema("relations")
+}
+
+model RelationsLinkableNoteShare {
+  noteId            String  @map("note_id") @db.Uuid
+  sharedWithUserId  String  @map("shared_with_user_id") @db.Uuid
+  familyId          String? @map("family_id") @db.Uuid
+  userId            String? @map("user_id") @db.Uuid
+  accessType        String  @map("access_type")
+  isRemoved         Boolean @default(false) @map("is_removed")
+  sourceVersion     Int     @map("source_version")
+
+  @@id([noteId, sharedWithUserId])
+  @@index([sharedWithUserId])
+  @@map("linkable_note_share")
+  @@schema("relations")
+}
+
+model RelationsLinkableNoteFolder {
+  folderId      String    @id @map("folder_id") @db.Uuid
+  familyId      String?   @map("family_id") @db.Uuid
+  userId        String?   @map("user_id") @db.Uuid
+  parentId      String?   @map("parent_id") @db.Uuid
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  sourceVersion Int       @map("source_version")
+
+  @@index([parentId])
+  @@map("linkable_note_folder")
+  @@schema("relations")
+}
+
 model RelationsFamilyMember {
   familyId      String  @map("family_id") @db.Uuid
   userId        String  @map("user_id") @db.Uuid

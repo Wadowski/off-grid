@@ -16,3 +16,9 @@ export interface Actor {
   readonly userId: string;
   readonly familyId?: string;
 }
+
+export interface LinkListItem {
+  readonly id: string;
+  readonly title: string;
+  readonly end?: { readonly type: string; readonly id: string; readonly title: string };
+}

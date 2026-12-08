@@ -1025,9 +1025,9 @@ export interface components {
         };
         CrossEntityLink: {
             id: string;
-            sourceType: "calendar-event" | "file";
+            sourceType: "calendar-event" | "file" | "note";
             sourceId: string;
-            targetType: "calendar-event" | "file";
+            targetType: "calendar-event" | "file" | "note";
             targetId: string;
             createdAt: string;
         };
@@ -1041,13 +1041,17 @@ export interface components {
             title: string;
             isFolder: boolean;
             driveId: string;
+        } | {
+            type: "note";
+            id: string;
+            title: string;
         };
         CrossEntityLinkList: {
             links: {
                 id: string;
-                sourceType: "calendar-event" | "file";
+                sourceType: "calendar-event" | "file" | "note";
                 sourceId: string;
-                targetType: "calendar-event" | "file";
+                targetType: "calendar-event" | "file" | "note";
                 targetId: string;
                 createdAt: string;
                 title: string;
@@ -1061,14 +1065,18 @@ export interface components {
                     title: string;
                     isFolder: boolean;
                     driveId: string;
+                } | {
+                    type: "note";
+                    id: string;
+                    title: string;
                 };
                 canRemove: boolean;
             }[];
         };
         CreateCrossEntityLinkRequest: {
-            sourceType: "calendar-event" | "file";
+            sourceType: "calendar-event" | "file" | "note";
             sourceId: string;
-            targetType: "calendar-event" | "file";
+            targetType: "calendar-event" | "file" | "note";
             targetId: string;
         };
         CalendarList: {
@@ -3679,7 +3687,7 @@ export interface operations {
     listCrossEntityLinks: {
         parameters: {
             query: {
-                entityType: "calendar-event" | "file";
+                entityType: "calendar-event" | "file" | "note";
                 entityId: string;
             };
             header?: never;
@@ -3759,6 +3767,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -3811,6 +3827,14 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

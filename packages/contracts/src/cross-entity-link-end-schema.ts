@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { eventTitleSchema } from "./calendar-event-fields-schema.js";
 import { fileNameSchema } from "./file-name-schema.js";
+import { noteTitleSchema } from "./note-title-schema.js";
 import { uuidSchema } from "./uuid-schema.js";
 
 export const crossEntityLinkEndSchema = z.discriminatedUnion("type", [
@@ -18,5 +19,10 @@ export const crossEntityLinkEndSchema = z.discriminatedUnion("type", [
     title: fileNameSchema,
     isFolder: z.boolean(),
     driveId: uuidSchema,
+  }),
+  z.object({
+    type: z.literal("note"),
+    id: uuidSchema,
+    title: noteTitleSchema,
   }),
 ]);

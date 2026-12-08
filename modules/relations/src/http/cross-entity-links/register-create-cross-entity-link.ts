@@ -11,6 +11,9 @@ import type { FastifyInstance } from "fastify";
 import { createCrossEntityLink } from "../../application/cross-entity-links/create-cross-entity-link.js";
 import type { RelationsRouteContext } from "../../types.js";
 import { actorOf } from "./actor-of.js";
+import { isNoteToNoteRequest } from "./is-note-to-note-request.js";
+import { sendForbiddenLinkError } from "./send-forbidden-link-error.js";
+import { sendNoteToNoteLinkError } from "./send-note-to-note-link-error.js";
 import { toCrossEntityLink } from "./to-cross-entity-link.js";
 
 export const registerCreateCrossEntityLink = (
@@ -22,7 +25,9 @@ export const registerCreateCrossEntityLink = (
     withUser(context.currentUserId, async (request, reply, userId) => {
       const body = createCrossEntityLinkRequestSchema.safeParse(request.body);
       if (!body.success) {
-        return sendValidationFailed(reply, body.error);
+        return isNoteToNoteRequest(request.body)
+          ? sendNoteToNoteLinkError(reply)
+          : sendValidationFailed(reply, body.error);
       }
       const outcome = await createCrossEntityLink(
         context.db,
@@ -41,6 +46,8 @@ export const registerCreateCrossEntityLink = (
             .send(crossEntityLinkSchema.parse(toCrossEntityLink(outcome.value)));
         case "self-link":
           return sendError(reply, 422, "SELF_LINK", "An entity cannot be linked to itself.");
+        case "forbidden":
+          return sendForbiddenLinkError(reply);
         case "conflict":
           return sendError(reply, 409, "LINK_CONFLICT", "The two entities are already linked.");
         case "not-found":
