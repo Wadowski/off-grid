@@ -18,7 +18,6 @@ Feature: Sharing a note with one person
   also save changes. A shared note never changes who owns it or where it is
   filed.
 
-  @wip
   Scenario: I share a note for viewing
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -26,7 +25,6 @@ Feature: Sharing a note with one person
     When Anna shares the note "Gift ideas" with Ben for viewing
     Then Ben sees the note "Gift ideas" with the content "Wooden spoon" in his shared notes
 
-  @wip
   Scenario: I share a note for editing
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -35,7 +33,6 @@ Feature: Sharing a note with one person
     Then Ben sees the note "Gift ideas" in his shared notes
     And Ben can edit the note "Gift ideas"
 
-  @wip
   Scenario: Shared notes are grouped by the person who shared them
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -48,7 +45,6 @@ Feature: Sharing a note with one person
     Then Ben sees the note "Gift ideas" under Anna
     And Ben sees the note "Garden plan" under Cara
 
-  @wip
   Scenario: A shared note is not in the notes of the person who received it
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -57,16 +53,14 @@ Feature: Sharing a note with one person
     When Ben opens his notes
     Then Ben sees no note "Gift ideas" in his personal notes
 
-  @wip
   Scenario: A person is told when a note is shared with them
     Given Anna is signed in
     And Ben belongs to a family of his own
     And Anna has a personal note "Gift ideas"
     When Anna shares the note "Gift ideas" with Ben for viewing
     Then Ben has one unread inbox item about a note shared by Anna
-    And the inbox item of Ben shows no title and no text of the note
+    And the share notice for Ben shows no title and no text of the note
 
-  @wip
   Scenario: A family member shares a family note
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -75,7 +69,6 @@ Feature: Sharing a note with one person
     When Ben shares the note "Weekly menu" with Cara for viewing
     Then Cara sees the note "Weekly menu" in her shared notes
 
-  @wip
   Scenario: A family note cannot be shared with a member of the family
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -83,38 +76,34 @@ Feature: Sharing a note with one person
     When Anna tries to share the note "Weekly menu" with Ben for viewing
     Then Anna is told this person cannot be chosen
 
-  @wip
   Scenario: A note cannot be shared with its owner
     Given Anna is signed in
     And Anna has a personal note "Gift ideas"
     When Anna tries to share the note "Gift ideas" with herself for viewing
     Then Anna is told this person cannot be chosen
 
-  @wip
   Scenario: A note cannot be shared with someone who has no account
     Given Anna is signed in
     And Anna has a personal note "Gift ideas"
     When Anna tries to share the note "Gift ideas" with a person who has no account
     Then Anna is told this person cannot be chosen
 
-  @wip
   Scenario: A person with view access cannot save changes
     Given Anna is signed in
     And Ben belongs to a family of his own
     And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
     And Anna has shared the note "Gift ideas" with Ben for viewing
     When Ben tries to save the note "Gift ideas" with the content "Wooden spoon and a lamp"
-    Then Ben is told the change is not allowed
+    Then Ben is told the note change is not allowed
     And the note "Gift ideas" has the content "Wooden spoon"
 
-  @wip
   Scenario Outline: A person with view access cannot organize or remove the note
     Given Anna is signed in
     And Ben belongs to a family of his own
     And Anna has a personal note "Gift ideas"
     And Anna has shared the note "Gift ideas" with Ben for viewing
     When Ben tries to <action>
-    Then Ben is told the change is not allowed
+    Then Ben is told the note change is not allowed
 
     Examples:
       | action                                   |
@@ -124,7 +113,6 @@ Feature: Sharing a note with one person
       | move the note "Gift ideas" into a folder |
       | delete the note "Gift ideas" for good    |
 
-  @wip
   Scenario: A person with view access cannot share the note again
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -132,25 +120,23 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas"
     And Anna has shared the note "Gift ideas" with Ben for viewing
     When Ben tries to share the note "Gift ideas" with Cara for viewing
-    Then Ben is told the change is not allowed
+    Then Ben is told the note change is not allowed
 
-  @wip
   Scenario: A person with edit access saves changes
     Given Anna is signed in
     And Ben belongs to a family of his own
     And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
     And Anna has shared the note "Gift ideas" with Ben for editing
-    When Ben saves the note "Gift ideas" with the content "Wooden spoon and a lamp"
+    When Ben saves the note "Gift ideas" without having opened it, with the content "Wooden spoon and a lamp"
     Then Anna sees the note "Gift ideas" with the content "Wooden spoon and a lamp"
 
-  @wip
   Scenario Outline: A person with edit access cannot organize or remove the note
     Given Anna is signed in
     And Ben belongs to a family of his own
     And Anna has a personal note "Gift ideas"
     And Anna has shared the note "Gift ideas" with Ben for editing
     When Ben tries to <action>
-    Then Ben is told the change is not allowed
+    Then Ben is told the note change is not allowed
 
     Examples:
       | action                                   |
@@ -160,7 +146,6 @@ Feature: Sharing a note with one person
       | move the note "Gift ideas" into a folder |
       | delete the note "Gift ideas" for good    |
 
-  @wip
   Scenario: A person with edit access cannot share the note again
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -168,9 +153,8 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas"
     And Anna has shared the note "Gift ideas" with Ben for editing
     When Ben tries to share the note "Gift ideas" with Cara for viewing
-    Then Ben is told the change is not allowed
+    Then Ben is told the note change is not allowed
 
-  @wip
   Scenario: A save by a person with edit access based on an old version conflicts
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -182,7 +166,6 @@ Feature: Sharing a note with one person
     Then Ben is told the note was changed in the meantime
     And Anna sees the note "Gift ideas" with the content "Wooden spoon and a scarf"
 
-  @wip
   Scenario: A saved change by a person with edit access does not change the folder or pin
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -190,11 +173,10 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Pancakes" in the folder "Recipes"
     And Anna has pinned the note "Pancakes"
     And Anna has shared the note "Pancakes" with Ben for editing
-    When Ben saves the note "Pancakes" with the content "Flour and eggs"
+    When Ben saves the note "Pancakes" without having opened it, with the content "Flour and eggs"
     Then Anna sees the note "Pancakes" in the folder "Recipes"
     And the note "Pancakes" is pinned
 
-  @wip
   Scenario: The owner changes a share from viewing to editing
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -203,7 +185,6 @@ Feature: Sharing a note with one person
     When Anna changes the share of the note "Gift ideas" with Ben to editing
     Then Ben can edit the note "Gift ideas"
 
-  @wip
   Scenario: The owner removes a share
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -212,7 +193,6 @@ Feature: Sharing a note with one person
     When Anna removes the share of the note "Gift ideas" with Ben
     Then Ben sees no note "Gift ideas" in his shared notes
 
-  @wip
   Scenario: A family admin removes a share that a member made
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -223,7 +203,6 @@ Feature: Sharing a note with one person
     When Anna removes the share of the note "Weekly menu" with Cara
     Then Cara sees no note "Weekly menu" in her shared notes
 
-  @wip
   Scenario: A person with a share leaves it
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -233,7 +212,6 @@ Feature: Sharing a note with one person
     Then Ben sees no note "Gift ideas" in his shared notes
     And Anna sees the note "Gift ideas" in her personal notes
 
-  @wip
   Scenario: A person with view access cannot remove the share of someone else
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -242,9 +220,8 @@ Feature: Sharing a note with one person
     And Anna has shared the note "Gift ideas" with Ben for viewing
     And Anna has shared the note "Gift ideas" with Cara for viewing
     When Ben tries to remove the share of the note "Gift ideas" with Cara
-    Then Ben is told the change is not allowed
+    Then Ben is told the note change is not allowed
 
-  @wip
   Scenario: A trashed note is hidden from the person it is shared with
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -253,7 +230,6 @@ Feature: Sharing a note with one person
     When Anna deletes the note "Gift ideas"
     Then Ben sees no note "Gift ideas" in his shared notes
 
-  @wip
   Scenario: A restored note shows again to the person it is shared with
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -263,7 +239,6 @@ Feature: Sharing a note with one person
     When Anna restores the note "Gift ideas"
     Then Ben sees the note "Gift ideas" in his shared notes
 
-  @wip
   Scenario: A note deleted for good is gone for the person it is shared with
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -273,7 +248,6 @@ Feature: Sharing a note with one person
     When Anna confirms deleting the note "Gift ideas" for good
     Then Ben sees no note "Gift ideas" in his shared notes
 
-  @wip
   Scenario: Moving a shared note into a folder keeps the share
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -283,7 +257,6 @@ Feature: Sharing a note with one person
     When Anna moves the note "Pancakes" into the folder "Recipes"
     Then Ben sees the note "Pancakes" in his shared notes
 
-  @wip
   Scenario: Shares made by a member who leaves the family end
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -293,7 +266,6 @@ Feature: Sharing a note with one person
     When Ben leaves the family "Home"
     Then Cara sees no note "Weekly menu" in her shared notes
 
-  @wip
   Scenario: A person who is not allowed to see a note cannot share it
     Given Anna is signed in
     And Cara belongs to a family of her own
@@ -302,7 +274,6 @@ Feature: Sharing a note with one person
     When Cara tries to share the note "Gift ideas" with Ben for viewing
     Then Cara is told the note cannot be found
 
-  @wip
   Scenario: A person with no share cannot open the note
     Given Anna is signed in
     And Ben belongs to a family of his own

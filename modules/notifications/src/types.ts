@@ -159,3 +159,8 @@ export interface NotificationsWorker {
   start(): Promise<void>;
   stop(): Promise<void>;
 }
+
+export interface NoteSharedContext {
+  readonly alreadyNoticed: boolean;
+  readonly sharedByDisplayName: string;
+}

@@ -4,10 +4,12 @@
 import type {
   CreateNoteFolderRequest,
   CreateNoteRequest,
+  CreateNoteShareRequest,
   MoveNoteFolderRequest,
   MoveNoteRequest,
   RenameNoteFolderRequest,
   UpdateNoteRequest,
+  UpdateNoteShareRequest,
 } from "@offgrid/contracts";
 import {
   moveNoteFolderResultSchema,
@@ -17,8 +19,12 @@ import {
   noteListSchema,
   noteMentionableListSchema,
   noteSchema,
+  noteShareListSchema,
+  noteShareSchema,
+  noteShareTargetListSchema,
   noteTagCountListSchema,
   notesRoutes,
+  sharedNotesGroupListSchema,
 } from "@offgrid/contracts";
 import { FAMILY_HEADER } from "./constants.js";
 import { fillRoute } from "./fill-route.js";
@@ -27,12 +33,16 @@ import type {
   ApiClient,
   NoteFolderListOptions,
   NoteListOptions,
+  NoteShareTargetListOptions,
   NoteTagListOptions,
   NoteTrashListOptions,
 } from "./types.js";
 
 const familyHeaders = (familyId?: string): Record<string, string> | undefined =>
   familyId === undefined ? undefined : { [FAMILY_HEADER]: familyId };
+
+const noteShareRoute = (noteId: string, sharedWithUserId: string): string =>
+  fillRoute(notesRoutes.noteShare, { id: noteId, sharedWithUserId });
 
 const noteRoute = (noteId: string, route: string): string => fillRoute(route, { id: noteId });
 
@@ -231,6 +241,69 @@ export const createNotesClient = (client: ApiClient) => ({
         "POST",
         noteRoute(folderId, notesRoutes.noteFolderMove),
         input,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  listNoteShares: async (noteId: string, familyId?: string) =>
+    noteShareListSchema.parse(
+      await client.request(
+        "GET",
+        noteRoute(noteId, notesRoutes.noteShares),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  shareNote: async (noteId: string, input: CreateNoteShareRequest, familyId?: string) =>
+    noteShareSchema.parse(
+      await client.request(
+        "POST",
+        noteRoute(noteId, notesRoutes.noteShares),
+        input,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  updateNoteShare: async (
+    noteId: string,
+    sharedWithUserId: string,
+    input: UpdateNoteShareRequest,
+    familyId?: string,
+  ) =>
+    noteShareSchema.parse(
+      await client.request(
+        "PATCH",
+        noteShareRoute(noteId, sharedWithUserId),
+        input,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  removeNoteShare: async (
+    noteId: string,
+    sharedWithUserId: string,
+    familyId?: string,
+  ): Promise<void> => {
+    await client.request(
+      "DELETE",
+      noteShareRoute(noteId, sharedWithUserId),
+      undefined,
+      familyHeaders(familyId),
+    );
+  },
+
+  listSharedWithMe: async (familyId?: string) =>
+    sharedNotesGroupListSchema.parse(
+      await client.request("GET", notesRoutes.sharedWithMe, undefined, familyHeaders(familyId)),
+    ),
+
+  listNoteShareTargets: async (options: NoteShareTargetListOptions = {}, familyId?: string) =>
+    noteShareTargetListSchema.parse(
+      await client.request(
+        "GET",
+        withNoteListQuery(notesRoutes.noteShareTargets, options),
+        undefined,
         familyHeaders(familyId),
       ),
     ),

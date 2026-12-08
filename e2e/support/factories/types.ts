@@ -26,7 +26,11 @@ export type Container = { kind: "drive" | "folder"; id: string };
 export type DownloadResponse = { status: number; headers: Record<string, string>; body: string };
 
 export type NoticeType =
-  "password-changed" | "recovery-code-regenerated" | "event-invited" | "event-reminder";
+  | "password-changed"
+  | "recovery-code-regenerated"
+  | "event-invited"
+  | "event-reminder"
+  | "note-shared";
 
 export type ListedCalendar = {
   id: string;
@@ -57,6 +61,14 @@ export type NotesWorld = {
   folders?: Record<string, StoredFolder>;
   contents?: Record<string, string>;
   lastMove?: JsonResponse;
+  familyAdmins?: string[];
+  lastShared?: SharedNotesGroupEntry[];
+};
+
+export type SharedNotesGroupEntry = {
+  sharedByUserId: string;
+  sharedByDisplayName: string;
+  notes: { id: string; title: string; accessType: string }[];
 };
 
 export type NoteListEntry = {
@@ -76,6 +88,7 @@ export type NoteTagCountEntry = {
 
 export type NoteQuery = Record<string, string>;
 
+export type ShareLevel = "view" | "edit";
 export type MentionNotice = {
   readonly id: string;
   readonly type: string;

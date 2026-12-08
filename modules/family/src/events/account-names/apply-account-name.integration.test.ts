@@ -86,9 +86,7 @@ describe("applyAccountName", { timeout: 60_000 }, () => {
     const userId = randomUUID();
     await apply(userId, "Sam Smith", 1);
 
-    await expect(apply(userId, "Sam Jones", 3)).rejects.toThrow(
-      "account name change arrived before an earlier change",
-    );
+    await expect(apply(userId, "Sam Jones", 3)).rejects.toThrow("arrived before an earlier change");
     expect(await storedName(userId)).toEqual({ display_name: "Sam Smith", source_version: 1 });
   });
 });

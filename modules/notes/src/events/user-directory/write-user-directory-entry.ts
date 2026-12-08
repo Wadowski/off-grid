@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleTransaction } from "@offgrid/db";
-import type { UserDirectoryChange } from "../../types.js";
+import type { UserNameChange } from "@offgrid/user-projection";
 
 export const writeUserDirectoryEntry = async (
   tx: ModuleTransaction,
-  change: UserDirectoryChange,
+  change: UserNameChange,
 ): Promise<void> => {
   await tx.notesUserDirectory.upsert({
     where: { userId: change.userId },

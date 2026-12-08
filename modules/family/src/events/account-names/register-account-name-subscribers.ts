@@ -1,31 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { userCreatedV1, userProfileUpdatedV1 } from "@offgrid/contracts";
 import type { EventBus } from "@offgrid/event-bus";
+import { userNameSubscriptionsOf } from "@offgrid/user-projection";
 import { applyAccountName } from "./apply-account-name.js";
 
 export const registerAccountNameSubscribers = (eventBus: EventBus): void => {
-  eventBus.subscribe({
-    name: "family-account-name-from-user-created",
-    event: userCreatedV1,
+  const { created, profileUpdated } = userNameSubscriptionsOf({
+    prefix: "family-account-name",
     runAs: "family",
-    handler: (event, { tx }) =>
-      applyAccountName(tx, {
-        userId: event.payload.userId,
-        displayName: event.payload.displayName,
-        sourceVersion: event.sourceVersion,
-      }),
+    handle: (change, { tx }) => applyAccountName(tx, change),
   });
-  eventBus.subscribe({
-    name: "family-account-name-from-user-profile-updated",
-    event: userProfileUpdatedV1,
-    runAs: "family",
-    handler: (event, { tx }) =>
-      applyAccountName(tx, {
-        userId: event.payload.userId,
-        displayName: event.payload.displayName,
-        sourceVersion: event.sourceVersion,
-      }),
-  });
+  eventBus.subscribe(created);
+  eventBus.subscribe(profileUpdated);
 };

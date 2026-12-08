@@ -32,6 +32,12 @@ export const noticeCopy = (type: NotificationType): NoticeCopy => {
         iconName: "calendar_clock",
         actionId: "notifications.actions.viewEvent",
       };
+    case "note-shared":
+      return {
+        titleId: "notifications.types.note-shared.title",
+        bodyId: "notifications.types.note-shared.body",
+        iconName: "share",
+      };
     case "note-mentioned":
       return {
         titleId: "notifications.types.note-mentioned.title",
