@@ -160,12 +160,6 @@ export interface NotificationsWorker {
   stop(): Promise<void>;
 }
 
-export interface UserNameChange {
-  readonly userId: string;
-  readonly displayName: string;
-  readonly sourceVersion: number;
-}
-
 export interface NoteSharedContext {
   readonly alreadyNoticed: boolean;
   readonly sharedByDisplayName: string;

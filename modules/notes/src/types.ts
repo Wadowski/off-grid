@@ -57,12 +57,6 @@ export interface NotesSubscriberContext {
   readonly db: ModuleDatabase;
 }
 
-export interface UserDirectoryChange {
-  readonly userId: string;
-  readonly displayName: string;
-  readonly sourceVersion: number;
-}
-
 export interface NotesActor {
   readonly userId: string;
   readonly familyId: string | null;
