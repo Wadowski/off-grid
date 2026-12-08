@@ -5,7 +5,9 @@ import { DAY_MS } from "@offgrid/background-worker";
 
 export const VERSION_CONFLICT_MESSAGE = "The note was changed in the meantime.";
 
-export const NO_TODO_COUNT = 0;
+export const CHECKLIST_ITEM_PATTERN = /^\s*[-*+]\s+\[( |x|X)\](\s|$)/;
+
+export const CHECKLIST_MARKER_PATTERN = /^(\s*[-*+]\s+\[)( |x|X)(?=\])/;
 
 export const NOTE_SORT_COLUMN = {
   updated: "updatedAt",
