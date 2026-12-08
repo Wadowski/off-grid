@@ -49,3 +49,4 @@ export const FAMILY_MEMBER_ROLE_EVENTS = [
 export const UNKNOWN_PERSON_NAME = "Unknown person";
 
 export const SHARE_TARGET_REFUSED_MESSAGE = "This person cannot be chosen.";
+export const MAX_NOTE_MENTIONS = 50;

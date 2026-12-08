@@ -14,21 +14,18 @@ Feature: Mentions in notes
   notice in the inbox. Only people who can see the note can be mentioned, and
   a mention never gives anybody access to a note.
 
-  @wip
   Scenario: A mentioned family member gets a notice
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     When Anna saves the family note "Weekly menu" in "Home" with the content "@Ben please buy the pasta"
     Then Ben has one unread inbox item about a mention by Anna
 
-  @wip
   Scenario: The mention notice does not carry the text of the note
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     When Anna saves the family note "Weekly menu" in "Home" with the content "@Ben please buy the pasta"
     Then the inbox item of Ben shows no title and no text of the note
 
-  @wip
   Scenario: Saving the same mention again does not notify twice
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -36,7 +33,6 @@ Feature: Mentions in notes
     When Anna edits the note "Weekly menu" to the content "@Ben please buy the pasta and the salad"
     Then Ben has one unread inbox item about a mention by Anna
 
-  @wip
   Scenario: A person who cannot see the note cannot be mentioned
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -45,13 +41,13 @@ Feature: Mentions in notes
     Then Cara has no unread inbox items
     And Cara sees no note "Weekly menu"
 
-  @wip
   Scenario: A mention in a personal note notifies nobody
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     When Anna creates a personal note "Gift ideas" with the content "@Ben knows the size"
     Then Ben has no unread inbox items
 
+  # Blocked on the note move API (not implemented yet): stays @wip until it exists.
   @wip
   Scenario: Moving a note to another owner sends no mention notice
     Given Anna is signed in

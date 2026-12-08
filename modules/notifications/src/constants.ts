@@ -4,6 +4,7 @@
 import {
   calendarEventGuestInvitedV1,
   calendarReminderDueV1,
+  noteMentionAddedV1,
   passwordChangedV1,
   recoveryCodeRegeneratedV1,
   type EventDefinition,
@@ -47,6 +48,7 @@ export const NOTIFICATION_CATEGORY_BY_TYPE: Record<NotificationType, Notificatio
   "event-invited": "calendar",
   "event-reminder": "calendar",
   "note-shared": "notes",
+  "note-mentioned": "notes",
 };
 
 type FactEvent = EventDefinition<string, number, z.ZodObject>;
@@ -87,5 +89,11 @@ export const FACT_NOTICES = [
     noticeType: "event-reminder",
     recipientKey: "userId",
     dataKeys: ["eventId"],
+  }),
+  factNotice({
+    event: noteMentionAddedV1,
+    noticeType: "note-mentioned",
+    recipientKey: "mentionedUserId",
+    dataKeys: ["noteId", "mentionedByUserId", "mentionedByDisplayName"],
   }),
 ] as const;

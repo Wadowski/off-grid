@@ -38,5 +38,13 @@ export const noticeCopy = (type: NotificationType): NoticeCopy => {
         bodyId: "notifications.types.note-shared.body",
         iconName: "share",
       };
+    case "note-mentioned":
+      return {
+        titleId: "notifications.types.note-mentioned.title",
+        bodyId: "notifications.types.note-mentioned.body",
+        iconName: "alternate_email",
+        actionId: "notifications.actions.openNote",
+        fallbackTitleId: "notifications.types.note-mentioned.titleFallback",
+      };
   }
 };

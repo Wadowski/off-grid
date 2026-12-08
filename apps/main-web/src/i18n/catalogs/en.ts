@@ -1110,9 +1110,15 @@ export const en = {
         title: "A note was shared with you",
         body: "Someone shared a note with you. Open your shared notes to read it.",
       },
+      "note-mentioned": {
+        title: "{{name}} mentioned you in a note",
+        titleFallback: "You were mentioned in a note",
+        body: "Open the note to read what they wrote.",
+      },
     },
     actions: {
       viewEvent: "View Event",
+      openNote: "Open note",
     },
     card: {
       unread: "unread",

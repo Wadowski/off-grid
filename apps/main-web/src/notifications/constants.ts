@@ -21,4 +21,11 @@ export const NOTIFICATION_FILTER_OPTIONS: readonly NotificationFilterOptionDefin
     labelId: "notifications.filters.account-security",
     filters: { category: "account-security", unread: false },
   },
+  {
+    id: "notes",
+    labelId: "notifications.filters.notes",
+    filters: { category: "notes", unread: false },
+  },
 ];
+
+export const NOTES_APP_PATH = "/apps";

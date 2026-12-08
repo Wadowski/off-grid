@@ -9,6 +9,7 @@ export const NOTIFICATION_TYPES = [
   "event-invited",
   "event-reminder",
   "note-shared",
+  "note-mentioned",
 ] as const;
 
 export const notificationTypeSchema = z.enum(NOTIFICATION_TYPES);

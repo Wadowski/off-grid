@@ -17,6 +17,7 @@ import {
   noteFolderListSchema,
   noteFolderSchema,
   noteListSchema,
+  noteMentionableListSchema,
   noteSchema,
   noteShareListSchema,
   noteShareSchema,
@@ -56,6 +57,16 @@ export const createNotesClient = (client: ApiClient) => ({
       await client.request(
         "GET",
         noteRoute(noteId, notesRoutes.note),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  listNoteMentionables: async (noteId: string, familyId?: string) =>
+    noteMentionableListSchema.parse(
+      await client.request(
+        "GET",
+        noteRoute(noteId, notesRoutes.noteMentionables),
         undefined,
         familyHeaders(familyId),
       ),

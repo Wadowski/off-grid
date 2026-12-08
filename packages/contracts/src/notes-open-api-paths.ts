@@ -29,6 +29,7 @@ const noteFolderMoveContent = jsonContent("MoveNoteFolderResult");
 const noteTagListContent = jsonContent("NoteTagCountList");
 const sharedWithMeContent = jsonContent("SharedNotesGroupList");
 const shareTargetListContent = jsonContent("NoteShareTargetList");
+const mentionableListContent = jsonContent("NoteMentionableList");
 const versionConflictContent = jsonContent("NoteVersionConflict");
 
 const unauthenticated = {
@@ -283,6 +284,20 @@ export const notesOpenApiPaths = {
         "200": { description: "One page of people.", content: shareTargetListContent },
         "400": validationFailed,
         "401": unauthenticated,
+      },
+    },
+  },
+  [toOpenApiPath(notesRoutes.noteMentionables)]: {
+    get: {
+      operationId: "listNoteMentionables",
+      summary: "List the people the signed-in person can mention in a note",
+      parameters: [noteIdParameter],
+      responses: {
+        "200": { description: "The people who can be mentioned.", content: mentionableListContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "403": forbidden,
+        "404": notFound,
       },
     },
   },

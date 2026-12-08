@@ -9,7 +9,7 @@ export const seedUserDirectory = async (
   displayName: string,
 ): Promise<void> => {
   await admin.query(
-    "INSERT INTO notes.user_directory (user_id, display_name, source_version) VALUES ($1, $2, 1)",
+    "INSERT INTO notes.user_directory (user_id, display_name, active, source_version) VALUES ($1, $2, true, 1)",
     [userId, displayName],
   );
 };
