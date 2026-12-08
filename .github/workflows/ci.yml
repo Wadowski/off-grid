@@ -264,6 +264,8 @@ jobs:
           path: |
             e2e/artifacts/service-logs.txt
             e2e/artifacts/test-results/**/trace.zip
+            e2e/artifacts/test-results/**/error-context.md
+            e2e/artifacts/test-results/**/test-failed-*.png
           retention-days: 7
           if-no-files-found: warn
 
