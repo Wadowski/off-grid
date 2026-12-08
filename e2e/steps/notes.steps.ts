@@ -784,15 +784,15 @@ Then(
 const searchQueryOf = (
   world: ScenarioWorld,
   text: string,
-  folder?: string,
+  folder?: string | null,
 ): Record<string, string> =>
-  folder === undefined || folder === ""
-    ? { q: text }
-    : { q: text, folderId: notesOf(world).folders?.[folder]?.id ?? "" };
+  folder
+    ? { q: text, folderId: notesOf(world).folders?.[folder]?.id ?? "" }
+    : { q: text };
 
 When(
   /^(\w+) searches (?:his|her) notes for "([^"]*)"(?: in the folder "([^"]*)")?$/,
-  async ({ world }, who: string, text: string, folder: string | undefined) => {
+  async ({ world }, who: string, text: string, folder: string | null | undefined) => {
     const query = searchQueryOf(world, text, folder);
     const response = await listNotesResponseAs(
       world.api,
