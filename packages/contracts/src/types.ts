@@ -5,6 +5,10 @@ import type { z } from "zod";
 import type { notificationCategorySchema } from "./notification-category-schema.js";
 import type { notificationTypeSchema } from "./notification-type-schema.js";
 import type { notificationSchema } from "./notification-schema.js";
+import type { createNoteFolderRequestSchema } from "./create-note-folder-request-schema.js";
+import type { moveNoteFolderRequestSchema } from "./move-note-folder-request-schema.js";
+import type { moveNoteRequestSchema } from "./move-note-request-schema.js";
+import type { renameNoteFolderRequestSchema } from "./rename-note-folder-request-schema.js";
 import type { eventEnvelopeSchema } from "./event-envelope-schema.js";
 import type { accessGroupIdSchema } from "./access-group-id-schema.js";
 import type { emailCodeRequestSchema } from "./email-code-request-schema.js";
@@ -110,3 +114,7 @@ export type Notice = z.infer<typeof notificationSchema>;
 
 export type CreateNoteRequest = z.input<typeof createNoteRequestSchema>;
 export type UpdateNoteRequest = z.input<typeof updateNoteRequestSchema>;
+export type MoveNoteRequest = z.input<typeof moveNoteRequestSchema>;
+export type CreateNoteFolderRequest = z.input<typeof createNoteFolderRequestSchema>;
+export type RenameNoteFolderRequest = z.input<typeof renameNoteFolderRequestSchema>;
+export type MoveNoteFolderRequest = z.input<typeof moveNoteFolderRequestSchema>;

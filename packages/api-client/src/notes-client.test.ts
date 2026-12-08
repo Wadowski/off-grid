@@ -9,6 +9,19 @@ const NOTE_ID = "3b8a6f2e-1c4d-4e7a-9b5f-0a1b2c3d4e5f";
 const FAMILY_ID = "7c2e9d1b-4a6f-4b8e-9c3d-2f1a0b9e8d7c";
 const USER_ID = "2e3f4a5b-6c7d-4e8f-9a0b-1c2d3e4f5a6b";
 const TIMESTAMP = "2026-01-02T03:04:05.000Z";
+const FOLDER_ID = "9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a";
+
+const FOLDER = {
+  id: FOLDER_ID,
+  ownerUserId: USER_ID,
+  ownerFamilyId: null,
+  parentId: null,
+  name: "Recipes",
+  noteCount: 0,
+  createdAt: TIMESTAMP,
+  updatedAt: TIMESTAMP,
+  deletedAt: null,
+};
 
 const NOTE = {
   id: NOTE_ID,
@@ -165,6 +178,61 @@ describe("createNotesClient", () => {
     });
   });
 
+  it("moves a note with a POST to the move path and the family header", async () => {
+    const { notes, transport } = notesWith({ note: NOTE, crossOwnerNotice: false });
+
+    const moved = await notes.moveNote(NOTE_ID, { scope: "family", folderId: null }, FAMILY_ID);
+
+    expect(moved).toMatchObject({ crossOwnerNotice: false, note: { id: NOTE_ID } });
+    const { url, init } = requestOf(transport);
+    expect(url).toBe(`${BASE_URL}/notes/${NOTE_ID}/move`);
+    expect(init.method).toBe("POST");
+    expect(new Headers(init.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
+  });
+
+  it("lists note folders with the scope and trashed query", async () => {
+    const { notes, transport } = notesWith({ items: [] });
+
+    await notes.listNoteFolders({ scope: "personal", trashed: true });
+
+    expect(requestOf(transport)).toMatchObject({
+      url: `${BASE_URL}/note-folders?scope=personal&trashed=true`,
+      init: { method: "GET" },
+    });
+  });
+
+  it("creates, renames, restores and moves folders on the folder paths", async () => {
+    const transport = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse(FOLDER, 201))
+      .mockResolvedValueOnce(jsonResponse(FOLDER))
+      .mockResolvedValueOnce(jsonResponse(FOLDER))
+      .mockResolvedValueOnce(jsonResponse({ folder: FOLDER, crossOwnerNotice: false }));
+    const notes = createNotesClient(createApiClient({ baseUrl: BASE_URL, fetch: transport }));
+
+    await notes.createNoteFolder({ scope: "personal", parentId: null, name: "Recipes" });
+    await notes.renameNoteFolder(FOLDER_ID, { name: "Dinners" });
+    await notes.restoreNoteFolder(FOLDER_ID);
+    await notes.moveNoteFolder(FOLDER_ID, { scope: "personal", parentId: null });
+
+    expect(requestOf(transport, 0)).toMatchObject({
+      url: `${BASE_URL}/note-folders`,
+      init: { method: "POST" },
+    });
+    expect(requestOf(transport, 1)).toMatchObject({
+      url: `${BASE_URL}/note-folders/${FOLDER_ID}`,
+      init: { method: "PATCH" },
+    });
+    expect(requestOf(transport, 2)).toMatchObject({
+      url: `${BASE_URL}/note-folders/${FOLDER_ID}/restore`,
+      init: { method: "POST" },
+    });
+    expect(requestOf(transport, 3)).toMatchObject({
+      url: `${BASE_URL}/note-folders/${FOLDER_ID}/move`,
+      init: { method: "POST" },
+    });
+  });
+
   it("trashes and restores with POST on the trash and restore paths", async () => {
     const { notes, transport } = notesWith({
       ...NOTE,
@@ -182,6 +250,21 @@ describe("createNotesClient", () => {
     expect(requestOf(transport, 1)).toMatchObject({
       url: `${BASE_URL}/notes/${NOTE_ID}/restore`,
       init: { method: "POST" },
+    });
+  });
+
+  it("trashes a folder with a DELETE and returns nothing", async () => {
+    const transport = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async () => new Response(null, { status: 204 }));
+    const notes = createNotesClient(createApiClient({ baseUrl: BASE_URL, fetch: transport }));
+
+    const result = await notes.trashNoteFolder(FOLDER_ID);
+
+    expect(result).toBeUndefined();
+    expect(requestOf(transport)).toMatchObject({
+      url: `${BASE_URL}/note-folders/${FOLDER_ID}`,
+      init: { method: "DELETE" },
     });
   });
 

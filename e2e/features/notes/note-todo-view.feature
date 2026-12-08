@@ -72,5 +72,6 @@ Feature: Notes to-do view
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     And Anna has a note "Shopping" with the checklist items "Milk" and "Bread" in the family "Home"
+    And Ben's active family is "Home"
     When Ben opens the notes to-do view
     Then Ben sees the note "Shopping" in the to-do view

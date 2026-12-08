@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { JsonResponse } from "./instance-admin.js";
 export type Drive = {
   id: string;
   familyId: string | null;
@@ -41,11 +42,20 @@ export type StoredNote = {
   familyId: string | null;
 };
 
+export type StoredFolder = {
+  id: string;
+  ownerName: string;
+  familyId: string | null;
+};
+
 export type NotesWorld = {
   notes: Record<string, StoredNote>;
   viewedVersions: Record<string, number>;
   activeFamilies: Record<string, string>;
   lastList?: NoteListEntry[];
+  folders?: Record<string, StoredFolder>;
+  contents?: Record<string, string>;
+  lastMove?: JsonResponse;
 };
 
 export type NoteListEntry = {

@@ -1,12 +1,32 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { CreateNoteRequest, UpdateNoteRequest } from "@offgrid/contracts";
-import { noteListSchema, noteSchema, notesRoutes } from "@offgrid/contracts";
+import type {
+  CreateNoteFolderRequest,
+  CreateNoteRequest,
+  MoveNoteFolderRequest,
+  MoveNoteRequest,
+  RenameNoteFolderRequest,
+  UpdateNoteRequest,
+} from "@offgrid/contracts";
+import {
+  moveNoteFolderResultSchema,
+  moveNoteResultSchema,
+  noteFolderListSchema,
+  noteFolderSchema,
+  noteListSchema,
+  noteSchema,
+  notesRoutes,
+} from "@offgrid/contracts";
 import { FAMILY_HEADER } from "./constants.js";
 import { fillRoute } from "./fill-route.js";
 import { withNoteListQuery } from "./with-note-list-query.js";
-import type { ApiClient, NoteListOptions, NoteTrashListOptions } from "./types.js";
+import type {
+  ApiClient,
+  NoteFolderListOptions,
+  NoteListOptions,
+  NoteTrashListOptions,
+} from "./types.js";
 
 const familyHeaders = (familyId?: string): Record<string, string> | undefined =>
   familyId === undefined ? undefined : { [FAMILY_HEADER]: familyId };
@@ -124,6 +144,70 @@ export const createNotesClient = (client: ApiClient) => ({
         "DELETE",
         noteRoute(noteId, notesRoutes.noteArchive),
         undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  moveNote: async (noteId: string, input: MoveNoteRequest, familyId?: string) =>
+    moveNoteResultSchema.parse(
+      await client.request(
+        "POST",
+        noteRoute(noteId, notesRoutes.noteMove),
+        input,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  listNoteFolders: async (options: NoteFolderListOptions = {}, familyId?: string) =>
+    noteFolderListSchema.parse(
+      await client.request(
+        "GET",
+        withNoteListQuery(notesRoutes.noteFolders, options),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  createNoteFolder: async (input: CreateNoteFolderRequest, familyId?: string) =>
+    noteFolderSchema.parse(
+      await client.request("POST", notesRoutes.noteFolders, input, familyHeaders(familyId)),
+    ),
+
+  renameNoteFolder: async (folderId: string, input: RenameNoteFolderRequest, familyId?: string) =>
+    noteFolderSchema.parse(
+      await client.request(
+        "PATCH",
+        noteRoute(folderId, notesRoutes.noteFolder),
+        input,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  trashNoteFolder: async (folderId: string, familyId?: string): Promise<void> => {
+    await client.request(
+      "DELETE",
+      noteRoute(folderId, notesRoutes.noteFolder),
+      undefined,
+      familyHeaders(familyId),
+    );
+  },
+
+  restoreNoteFolder: async (folderId: string, familyId?: string) =>
+    noteFolderSchema.parse(
+      await client.request(
+        "POST",
+        noteRoute(folderId, notesRoutes.noteFolderRestore),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  moveNoteFolder: async (folderId: string, input: MoveNoteFolderRequest, familyId?: string) =>
+    moveNoteFolderResultSchema.parse(
+      await client.request(
+        "POST",
+        noteRoute(folderId, notesRoutes.noteFolderMove),
+        input,
         familyHeaders(familyId),
       ),
     ),

@@ -8,10 +8,10 @@ import type { NoteListEntry, NoteQuery } from "./types.js";
 
 const FAMILY_HEADER = "x-offgrid-family-id";
 
-const headersFor = (session: Session, familyId?: string | null): Record<string, string> =>
+export const headersFor = (session: Session, familyId?: string | null): Record<string, string> =>
   familyId ? { ...bearer(session), [FAMILY_HEADER]: familyId } : bearer(session);
 
-const toJsonResponse = async (
+export const toJsonResponse = async (
   response: Awaited<ReturnType<APIRequestContext["get"]>>,
 ): Promise<JsonResponse> => ({
   status: response.status(),
