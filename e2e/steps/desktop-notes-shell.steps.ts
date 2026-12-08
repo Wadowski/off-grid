@@ -265,14 +265,6 @@ When(
   },
 );
 
-When("Anna goes back in the browser", async ({ page }) => {
-  await page.goBack();
-});
-
-When("Anna goes forward in the browser", async ({ page }) => {
-  await page.goForward();
-});
-
 When("Anna reloads the notes page", async ({ page }) => {
   await page.reload();
 });
