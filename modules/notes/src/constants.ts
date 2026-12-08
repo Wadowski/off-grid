@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { DAY_MS } from "@offgrid/background-worker";
+import {
+  familyMemberAddedV1,
+  familyMemberRemovedV1,
+  familyMemberUpdatedV1,
+} from "@offgrid/contracts";
 
 export const VERSION_CONFLICT_MESSAGE = "The note was changed in the meantime.";
 
@@ -34,3 +39,9 @@ export const NOTES_TRASH_PURGE_INTERVAL_MS = DAY_MS;
 export const NOTES_TRASH_PURGE_FIRST_RUN_DELAY_MS = 2 * 60 * 1000;
 
 export const NOTES_TRASH_PURGE_PAGE_SIZE = 100;
+
+export const FAMILY_MEMBER_ROLE_EVENTS = [
+  familyMemberAddedV1,
+  familyMemberUpdatedV1,
+  familyMemberRemovedV1,
+] as const;

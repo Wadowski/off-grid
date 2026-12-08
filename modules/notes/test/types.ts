@@ -16,3 +16,8 @@ export interface FamilyMembershipRow {
   readonly source_version: number;
   readonly is_member: boolean;
 }
+
+export interface FamilyMemberRoleRow {
+  readonly source_version: number;
+  readonly is_admin: boolean;
+}

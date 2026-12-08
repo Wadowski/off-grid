@@ -286,3 +286,10 @@ export type NotePurgeOutcome =
   | { readonly outcome: "not-found" }
   | { readonly outcome: "forbidden" }
   | { readonly outcome: "not-trashed" };
+
+export interface FamilyMemberRoleChange {
+  readonly familyId: string;
+  readonly userId: string;
+  readonly isAdmin: boolean;
+  readonly sourceVersion: number | null;
+}
