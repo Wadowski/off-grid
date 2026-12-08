@@ -92,9 +92,8 @@ job names above exactly as they appear in the check list:
 
 `e2e-full` is not required on pull requests because it does not run on them.
 
-`.github/workflows/secret-scan.yml` also runs gitleaks on every pull request and
-push to `main`. `history-scan.yml` runs trufflehog over the full history each
-week. Both are separate from this workflow.
+`history-scan.yml` runs trufflehog over the full history each week. It is separate
+from this workflow.
 
 ## Adding a job
 
