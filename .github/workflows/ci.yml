@@ -284,6 +284,70 @@ jobs:
           [ "$PLAN" = success ] || exit 1
           if [ "$TOTAL" = 0 ]; then [ "$SHARDS" = skipped ]; else [ "$SHARDS" = success ]; fi
 
+  screenshots:
+    name: screenshots
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      E2E_COMPOSE_PROJECT: offgrid-e2e-local
+      E2E_REUSE_STACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check whether the web app or the UI kit changed
+        id: scope
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          ui_changes=$(git diff --name-only "$BASE_REF...HEAD" -- apps/main-web packages/ui | wc -l)
+          if [ "$ui_changes" -gt 0 ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: pnpm/action-setup@v4
+        if: steps.scope.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.scope.outputs.run == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        if: steps.scope.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Build server image
+        if: steps.scope.outputs.run == 'true'
+        run: docker compose -p offgrid-e2e-local -f infra/compose/docker-compose.yml build server
+      - uses: actions/cache@v4
+        if: steps.scope.outputs.run == 'true'
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Chromium
+        if: steps.scope.outputs.run == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @offgrid/e2e exec playwright install --with-deps chromium
+      - name: Install Chromium system dependencies
+        if: steps.scope.outputs.run == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @offgrid/e2e exec playwright install-deps chromium
+      - name: Bring up the compose stack
+        if: steps.scope.outputs.run == 'true'
+        run: pnpm --filter @offgrid/e2e e2e:stack:up
+      - name: Capture the @ui screens
+        if: steps.scope.outputs.run == 'true'
+        env:
+          E2E_SCREENSHOTS: "1"
+        run: pnpm --filter @offgrid/e2e exec bddgen && pnpm --filter @offgrid/e2e exec playwright test --grep @ui --grep-invert @wip --trace off
+      - name: Tear down the compose stack
+        if: always() && steps.scope.outputs.run == 'true'
+        run: pnpm --filter @offgrid/e2e e2e:stack:down
+      - name: Upload the captured screens
+        if: steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screens
+          path: e2e/artifacts/screens/
+          retention-days: 14
+          if-no-files-found: error
+
   e2e-shuffle-calendar:
     name: e2e-shuffle-calendar
     if: github.event_name == 'push' || github.event_name == 'pull_request'
