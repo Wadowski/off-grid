@@ -11,6 +11,7 @@ import {
   listNoteTagsAs,
   listNoteTrashAs,
   listNotesAs,
+  listNotesResponseAs,
   patchNoteAs,
   purgeNoteAs,
   restoreNoteAs,
@@ -792,12 +793,19 @@ const searchQueryOf = (
 When(
   /^(\w+) searches (?:his|her) notes for "([^"]*)"(?: in the folder "([^"]*)")?$/,
   async ({ world }, who: string, text: string, folder: string | undefined) => {
-    notesOf(world).lastList = await listNotesAs(
+    const query = searchQueryOf(world, text, folder);
+    const response = await listNotesResponseAs(
       world.api,
       await sessionOf(world, who),
-      searchQueryOf(world, text, folder),
+      query,
       notesOf(world).activeFamilies[who] ?? null,
     );
+    const body = await response.text();
+    expect(
+      response.status(),
+      `search ${JSON.stringify(query)} for ${who} returned ${response.status()}: ${body}`,
+    ).toBe(200);
+    notesOf(world).lastList = (JSON.parse(body) as { items: NoteListEntry[] }).items;
   },
 );
 
