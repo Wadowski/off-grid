@@ -159,3 +159,9 @@ export interface NotificationsWorker {
   start(): Promise<void>;
   stop(): Promise<void>;
 }
+
+export interface UserNameChange {
+  readonly userId: string;
+  readonly displayName: string;
+  readonly sourceVersion: number;
+}

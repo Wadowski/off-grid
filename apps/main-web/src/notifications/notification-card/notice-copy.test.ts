@@ -29,7 +29,7 @@ describe("noticeCopy", () => {
     expect(noticeCopy(type).actionId).toBe("notifications.actions.viewEvent");
   });
 
-  it.each(["password-changed", "recovery-code-regenerated"] as const)(
+  it.each(["password-changed", "recovery-code-regenerated", "note-shared"] as const)(
     "offers no action for %s",
     (type) => {
       expect(noticeCopy(type).actionId).toBeUndefined();

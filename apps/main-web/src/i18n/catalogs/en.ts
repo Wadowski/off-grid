@@ -1034,12 +1034,14 @@ export const en = {
     categories: {
       calendar: "Calendar",
       "account-security": "Account & security",
+      notes: "Notes",
     },
     filters: {
       all: "All",
       unread: "Unread",
       calendar: "Calendar",
       "account-security": "Account & security",
+      notes: "Notes",
     },
     markAllRead: "Mark all as read",
     loadOlder: "Load older",
@@ -1103,6 +1105,10 @@ export const en = {
       "event-reminder": {
         title: "Event reminder",
         body: "An event you set a reminder for is coming up.",
+      },
+      "note-shared": {
+        title: "A note was shared with you",
+        body: "Someone shared a note with you. Open your shared notes to read it.",
       },
     },
     actions: {

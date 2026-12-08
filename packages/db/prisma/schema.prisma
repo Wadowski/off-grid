@@ -175,6 +175,15 @@ model NotificationItem {
   @@schema("notifications")
 }
 
+model NotificationsUserName {
+  userId        String @id @map("user_id") @db.Uuid
+  displayName   String @map("display_name") @db.Text
+  sourceVersion Int    @map("source_version")
+
+  @@map("user_name")
+  @@schema("notifications")
+}
+
 model FirstAdminClaim {
   claimKey  String   @id @map("claim_key")
   claimedAt DateTime @default(now()) @map("claimed_at") @db.Timestamptz(6)

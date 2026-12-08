@@ -46,6 +46,7 @@ export const NOTIFICATION_CATEGORY_BY_TYPE: Record<NotificationType, Notificatio
   "recovery-code-regenerated": "account-security",
   "event-invited": "calendar",
   "event-reminder": "calendar",
+  "note-shared": "notes",
 };
 
 type FactEvent = EventDefinition<string, number, z.ZodObject>;

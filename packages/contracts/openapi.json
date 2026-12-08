@@ -2945,7 +2945,8 @@
               "type": "string",
               "enum": [
                 "calendar",
-                "account-security"
+                "account-security",
+                "notes"
               ]
             }
           },
@@ -7545,14 +7546,16 @@
                     "password-changed",
                     "recovery-code-regenerated",
                     "event-invited",
-                    "event-reminder"
+                    "event-reminder",
+                    "note-shared"
                   ]
                 },
                 "category": {
                   "type": "string",
                   "enum": [
                     "calendar",
-                    "account-security"
+                    "account-security",
+                    "notes"
                   ]
                 },
                 "data": {
