@@ -212,6 +212,8 @@ export type MoveNoteInput = z.infer<typeof moveNoteRequestSchema>;
 
 export type MoveNoteFolderInput = z.infer<typeof moveNoteFolderRequestSchema>;
 
+export type CopyableNote = Pick<NoteRecord, "title" | "content" | "color" | "pinned" | "archived">;
+
 export type NoteFolderFailureOutcome = Exclude<
   NoteFolderOutcome<unknown>,
   { readonly outcome: "found" }

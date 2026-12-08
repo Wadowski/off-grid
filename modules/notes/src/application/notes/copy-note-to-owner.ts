@@ -9,12 +9,12 @@ import { publishNoteCreated } from "../../events/notes/publish-note-created.js";
 import { insertNote } from "../../infrastructure/notes/insert-note.js";
 import { replaceNoteTags } from "../../infrastructure/notes/replace-note-tags.js";
 import { toNoteRecord } from "../../infrastructure/notes/to-note-record.js";
-import type { NoteOwner, NoteRecord, NotesActor } from "../../types.js";
+import type { CopyableNote, NoteOwner, NoteRecord, NotesActor } from "../../types.js";
 
 export const copyNoteToOwner = async (
   tx: ModuleTransaction,
   actor: NotesActor,
-  source: NoteRecord,
+  source: CopyableNote,
   target: NoteOwner,
   folderId: string | null,
 ): Promise<NoteRecord> => {
