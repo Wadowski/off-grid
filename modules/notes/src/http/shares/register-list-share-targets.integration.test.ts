@@ -5,11 +5,9 @@ import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createNotesTestApp } from "../../../test/create-notes-test-app.js";
-import { seedNote } from "../../../test/seed-personal-note.js";
 import { seedUserDirectory } from "../../../test/seed-user-directory.js";
 import { startNotesTestDatabase } from "../../../test/start-notes-test-database.js";
 import type { NotesTestDatabase } from "../../../test/types.js";
-import { shareNote } from "../../application/shares/share-note.js";
 import { noteShareTargetListSchema } from "@offgrid/contracts";
 
 describe("GET /notes/share-targets", { timeout: 60_000 }, () => {
@@ -38,19 +36,6 @@ describe("GET /notes/share-targets", { timeout: 60_000 }, () => {
   afterEach(async () => {
     await app.close();
   });
-
-  const annaNote = () =>
-    seedNote(
-      db.db,
-      { userId: annaId, familyId: null },
-      { ownerUserId: annaId, ownerFamilyId: null },
-    );
-
-  const annaShares = async (noteId: string, userId: string, accessType: "view" | "edit" = "view") =>
-    shareNote(db.db, { userId: annaId, familyId: null }, noteId, {
-      sharedWithUserId: userId,
-      accessType,
-    });
 
   const call = (query: string, headers: Record<string, string>) =>
     app.inject({ method: "GET", url: `/notes/share-targets${query}`, headers });
