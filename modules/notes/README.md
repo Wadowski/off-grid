@@ -4,18 +4,19 @@ Purpose: notes and their sharing. A note has a title, markdown content and a col
 Public API: only what `src/index.ts` exports; never import from `src/` internals.
 Owner: module team (notes)
 
-The module holds the schema, the migrations, row-level security (RLS), the module descriptor, the two projections and the notes API: create, get, version-checked update, list with filter, sort and cursor, pin and archive. Folders, trash, shares, the tags list, to-dos, the shared-with-me list, mentions and the web UI come with later issues (OG-230 to OG-242).
+The module holds the schema, the migrations, row-level security (RLS), the module descriptor, the two projections and the notes API: create, get, version-checked update, list with filter, sort and cursor, pin and archive, and the note folders (create, list with counts, rename, trash, restore, move) and moving a note between folders or to the other scope. Note trash and purge, shares, the tags list, to-dos, the shared-with-me list, mentions and the web UI come with later issues (OG-231 to OG-242).
 
 ## Layout
 
 Under `modules/notes/src/`, the standard layout of [modules/README.md](../README.md) applies.
 
 - `domain/notes/`: pure functions for the tags of a text, the excerpt, the access of a person to a note, the owner of a new note, and the list cursor.
-- `application/notes/`: the use cases (create, get, update, list, pin and archive), each taking the database as its first parameter. `application/errors/` holds `VersionConflictError`.
-- `infrastructure/notes/`: the Prisma queries and the mapping from rows to records.
-- `http/notes/`: one route per file, the mappers to the contract schemas, and the conflict response.
-- `events/`: the publishers in `notes/` and the subscribers in `family-membership/` and `user-directory/`.
-- `workers/`: empty (`.gitkeep`); the trash purge comes with OG-230.
+- `domain/folders/`: pure functions for the folder depth limit, the ancestors, the subtree, the visibility of a folder (not trashed and no trashed ancestor), and the cycle check of a move.
+- `application/notes/`: the use cases (create, get, update, list, pin and archive, move), each taking the database as its first parameter. `application/folders/`: create, list, rename, trash, restore and move of a folder, and the cross-owner subtree copy. `application/errors/` holds `VersionConflictError`.
+- `infrastructure/notes/` and `infrastructure/folders/`: the Prisma queries and the mapping from rows to records.
+- `http/notes/` and `http/folders/`: one route per file, the mappers to the contract schemas, and the outcome mapper for folder and move failures.
+- `events/`: the publishers in `notes/` and `folders/`, and the subscribers in `family-membership/` and `user-directory/`.
+- `workers/`: empty (`.gitkeep`); the folder purge worker and the trash purge come with OG-231.
 - `index.ts`: the only public entry point. `create-notes-module.ts` wires the module, and `types.ts` holds its shared types.
 - Tests sit beside the file they test. The helpers for integration tests (a test database and a family membership reader) are in `modules/notes/test/`.
 
@@ -72,7 +73,19 @@ Migration `20261215000200_notes_user_directory` (model `NotesUserDirectory`): `n
 ## Events published
 
 - `note-created-v1` on create and `note-updated-v1` on every save, pin, unpin, archive and unarchive that changes the row. Each is written in the same transaction as the change (outbox), with `sourceVersion` set to the note version. The payloads carry the identity, the owner, the folder, the title and the version, and for updates also `pinned`, `archived` and `deletedAt`. They never carry the content or the tags.
-- `note-removed-v1`, `note-share-added-v1` and `note-share-removed-v1` exist in `packages/contracts`; their publishers come with OG-230 and OG-237.
+- `note-removed-v1` on a cross-owner move of a note or of a folder's notes (the source row is hard-removed in the same transaction).
+- `note-folder-created-v1` on folder create, and for each copy in a cross-owner folder move. `note-folder-updated-v1` on trash, restore and parent move (with `deletedAt`). `note-folder-removed-v1` for each source folder of a cross-owner folder move. A rename publishes nothing.
+- `note-share-added-v1` and `note-share-removed-v1` exist in `packages/contracts`; their publishers come with OG-237.
+
+Folder routes (all under `/api`, the acting family from the header as above):
+
+- `GET /api/note-folders?scope=&trashed=`: the folders of a scope (`personal` or `family`; both when `scope` is omitted). A folder under a trashed ancestor is never listed as live. `noteCount` counts the live, non-archived, non-trashed notes directly in the folder (not the subtree). A family scope with no active family answers 400 `VALIDATION_FAILED`.
+- `POST /api/note-folders`: create at the root or under a live, visible folder of the same owner. 201 with the folder. A parent that is missing, trashed, hidden or of another owner answers 404. Nesting deeper than five levels answers 400 `VALIDATION_FAILED` with the fixed message "Folders are nested too deep.". A sibling name that exists (ignoring case, live folders only) answers 409 `NAME_TAKEN` without echoing the name.
+- `PATCH /api/note-folders/:id`: rename, same name rule. Bumps `version` and publishes no event (ADR 0056 section 1).
+- `DELETE /api/note-folders/:id`: move the folder to the trash, on that row only (ADR 0053 section 4). 204. A trashed or invisible folder answers 404.
+- `POST /api/note-folders/:id/restore`: clear the trash mark. A folder that is not trashed answers 409 `NOT_TRASHED`, and a name taken by a live sibling answers 409 `NAME_TAKEN`.
+- `POST /api/note-folders/:id/move` with `{ scope?, parentId }`: move under another folder or to the root (`parentId` null). Within one owner it changes the parent. A move under itself or a descendant, or under a trashed folder, answers 409 `INVALID_MOVE`. A move that nests deeper than five levels answers 400 `VALIDATION_FAILED`. A move to the other scope copies the folder, its subtree and its live notes (new ids, tags derived again, shares and mentions not carried), removes the source, and answers with `crossOwnerNotice: true`. The subtree is limited to `CROSS_OWNER_MOVE_MAX_ENTRIES` (500) folders and notes together; over the limit, or with a trashed folder or note inside, the move answers 409 `INVALID_MOVE`.
+- `POST /api/notes/:id/move` with `{ scope?, folderId }`: `folderId` null takes the note out of its folder. Within one owner the note keeps its id, content, mentions and shares, and its version rises by one (`note-updated-v1`). A move to the other scope copies the note to a new id at version 1 and removes the source (`note-removed-v1` and `note-created-v1`), with `crossOwnerNotice: true`. Only the owner, or a family member for a family note, can move a note; a sharee answers 403. A target folder that is not visible answers 404.
 
 The client for these routes is `createNotesClient` in `packages/api-client`.
 
