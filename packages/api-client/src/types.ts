@@ -156,3 +156,5 @@ export type NoteFolderListOptions = NonNullable<
   paths["/note-folders"]["get"]["parameters"]["query"]
 >;
 export type NoteTrashListOptions = NonNullable<operations["listNoteTrash"]["parameters"]["query"]>;
+
+export type NoteTagListOptions = NonNullable<operations["listNoteTags"]["parameters"]["query"]>;

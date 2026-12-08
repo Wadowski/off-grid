@@ -217,15 +217,15 @@ Given(
 );
 
 Given(
-  /^(\w+) has a personal note "([^"]*)" in the folder "([^"]*)"$/,
-  async ({ world }, who: string, title: string, folder: string) => {
+  /^(\w+) has a personal note "([^"]*)"(?: with the content "([^"]*)")? in the folder "([^"]*)"$/,
+  async ({ world }, who: string, title: string, content: string | undefined, folder: string) => {
     const response = recordResponse(
       world,
       await createNoteAs(world.api, await sessionOf(world, who), {
         scope: "personal",
         folderId: storedFolderOf(world, folder).id,
         title,
-        content: "",
+        content: content ?? "",
       }),
     );
     expect(response.status, `${who} could not create ${title}`).toBe(201);

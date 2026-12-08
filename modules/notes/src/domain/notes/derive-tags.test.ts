@@ -50,6 +50,31 @@ describe("deriveTags", () => {
     expect(deriveTags("#week_end #to-do")).toEqual(["week_end", "to-do"]);
   });
 
+  it("ends a tag before punctuation", () => {
+    expect(deriveTags("#a, #b. #c! #d? #e; #f:")).toEqual(["a", "b", "c", "d", "e", "f"]);
+  });
+
+  it("ends a tag before a closing bracket", () => {
+    expect(deriveTags("Sunday (#breakfast)")).toEqual([]);
+    expect(deriveTags("Sunday #breakfast)")).toEqual(["breakfast"]);
+  });
+
+  it("ends a tag where the next hash starts a word", () => {
+    expect(deriveTags("#a#b")).toEqual(["a"]);
+  });
+
+  it("ignores a tag that continues into an accented letter", () => {
+    expect(deriveTags("#café and #tea")).toEqual(["tea"]);
+  });
+
+  it("ignores a tag written in non-Latin letters", () => {
+    expect(deriveTags("#日本語 #カフェ #Привет")).toEqual([]);
+  });
+
+  it("reads a tag in a text with non-Latin letters", () => {
+    expect(deriveTags("Ünïcode text #tag")).toEqual(["tag"]);
+  });
+
   it("handles a long text in one pass", () => {
     const text = "#tag ".repeat(20000);
     expect(deriveTags(text)).toEqual(["tag"]);
