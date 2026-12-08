@@ -87,3 +87,5 @@ export type NoteTagCountEntry = {
 };
 
 export type NoteQuery = Record<string, string>;
+
+export type ShareLevel = "view" | "edit";

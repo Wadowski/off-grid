@@ -15,7 +15,6 @@ import {
   removeNoteShareAs,
   shareNoteAs,
   updateNoteShareAs,
-  type ShareLevel,
 } from "../support/factories/note-shares.js";
 import {
   listOwnNotifications,
@@ -29,7 +28,7 @@ import {
   setNoteFlagAs,
   trashNoteAs,
 } from "../support/factories/notes.js";
-import type { NotesWorld, StoredNote } from "../support/factories/types.js";
+import type { NotesWorld, ShareLevel, StoredNote } from "../support/factories/types.js";
 import { bearer } from "../support/family-sessions.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { MEMBER_READY_INTERVAL_MS, MEMBER_READY_TIMEOUT_MS } from "../support/timing.js";

@@ -165,3 +165,8 @@ export interface UserNameChange {
   readonly displayName: string;
   readonly sourceVersion: number;
 }
+
+export interface NoteSharedContext {
+  readonly alreadyNoticed: boolean;
+  readonly sharedByDisplayName: string;
+}

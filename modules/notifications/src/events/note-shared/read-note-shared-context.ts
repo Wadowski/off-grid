@@ -3,12 +3,8 @@
 
 import { withUserContext, type ModuleDatabase } from "@offgrid/db";
 import { findNoteSharedNotice } from "../../infrastructure/inbox/find-note-shared-notice.js";
+import type { NoteSharedContext } from "../../types.js";
 import { findUserDisplayName } from "../../infrastructure/user-names/find-user-display-name.js";
-
-export interface NoteSharedContext {
-  readonly alreadyNoticed: boolean;
-  readonly sharedByDisplayName: string;
-}
 
 export const readNoteSharedContext = (
   db: ModuleDatabase,

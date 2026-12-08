@@ -4,9 +4,7 @@
 import type { APIRequestContext } from "@playwright/test";
 import type { JsonResponse, Session } from "./instance-admin.js";
 import { headersFor, toJsonResponse } from "./notes.js";
-import type { SharedNotesGroupEntry } from "./types.js";
-
-export type ShareLevel = "view" | "edit";
+import type { ShareLevel, SharedNotesGroupEntry } from "./types.js";
 
 export const shareNoteAs = async (
   api: APIRequestContext,
