@@ -8,6 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { seedFamilyMember } from "../../../test/seed-family-member.js";
 import { startNotesTestDatabase } from "../../../test/start-notes-test-database.js";
 import type { NotesTestDatabase } from "../../../test/types.js";
+import { truncateOutbox } from "../../../test/truncate-outbox.js";
 import { createNote } from "./create-note.js";
 import { purgeExpiredTrashedNotes } from "./purge-expired-trashed-notes.js";
 import { trashNote } from "./trash-note.js";
@@ -32,6 +33,7 @@ describe("purgeExpiredTrashedNotes", { timeout: 60_000 }, () => {
 
   beforeEach(async () => {
     await db.reset();
+    await truncateOutbox(db.admin);
     await seedFamilyMember(db.admin, familyId, benId, true);
     await seedFamilyMember(db.admin, emptyFamilyId, annaId, true);
   });
