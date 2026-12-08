@@ -4,7 +4,7 @@ Purpose: notes and their sharing. A note has a title, markdown content and a col
 Public API: only what `src/index.ts` exports; never import from `src/` internals.
 Owner: module team (notes)
 
-The module holds the schema, the migrations, row-level security (RLS), the module descriptor, the two projections and the notes API: create, get, version-checked update, list with filter, sort and cursor, pin and archive, the trash (trash, restore, the trash list and permanent delete, with a daily purge of expired trashed notes), and the note folders (create, list with counts, rename, trash, restore, move) and moving a note between folders or to the other scope. Folder purge, shares, the tags list, to-dos, the shared-with-me list, mentions and the web UI come with later issues (OG-230 and OG-232 to OG-242).
+The module holds the schema, the migrations, row-level security (RLS), the module descriptor, the two projections and the notes API: create, get, version-checked update, list with filter, sort and cursor, pin and archive, the trash (trash, restore, the trash list and permanent delete, with a daily purge of expired trashed notes), and the note folders (create, list with counts, rename, trash, restore, move) and moving a note between folders or to the other scope, and the tag list with counts per owner and folder. Folder purge, shares, to-dos, the shared-with-me list, mentions and the web UI come with later issues (OG-230 and OG-232 to OG-242).
 
 ## Layout
 
@@ -31,6 +31,7 @@ The acting family is read from the `x-offgrid-family-id` header, and only from t
 
 - `POST /api/notes`: create a note in the `personal` or the `family` scope. 201 with the note (version 1). A family note with no active family, or a body that does not validate, answers 400 `VALIDATION_FAILED`. A folder that is not visible with the same owner answers 404.
 - `GET /api/notes`: list the notes the caller can see. Filters: `scope`, `folderId`, `tag` (repeated, all must match), `pinned`, `archived` (default false). `sort` (`updated` or `created`) and `direction`, with pinned notes first. Keyset cursor pagination (`limit` 1 to 200, default 50, `nextCursor` null on the last page), and `total` counts all matches. Trashed notes are left out. The `hasOpenTodos` filter answers 400 until OG-235.
+- `GET /api/notes/tags`: the tags of the notes the caller can see, as `{ tags: [{ tag, count }] }`, most used first and then by name. Scope and family work as in the note list (no scope: personal and the active family). `folderId` counts the notes directly in that folder. Trashed and archived notes and notes only shared with the caller are not counted. An unknown or invisible folder, or a trashed one, answers 404. `scope=family` without an active family answers 400 `VALIDATION_FAILED`.
 - `GET /api/notes/:id`: 200 with the note and its content. A note the caller cannot see answers 404, never 403.
 - `PATCH /api/notes/:id`: save `title`, `content` or `color` with `expectedVersion`. 200 with the note at version + 1. A stale version answers 409 `VERSION_CONFLICT` with `currentVersion`, and no title or text. A person with view access answers 403.
 - `PUT` and `DELETE /api/notes/:id/pin`, `PUT` and `DELETE /api/notes/:id/archive`: set and clear the flag. No `expectedVersion`. Setting a flag to the value it already has changes nothing (no version change, no event). Answers 200 with the note, 403 for a person who is neither the owner nor a current member of the owning family (a view or edit sharee), and 404 for a note the caller cannot see or a trashed note.
@@ -39,7 +40,7 @@ The acting family is read from the `x-offgrid-family-id` header, and only from t
 - `POST /api/notes/:id/restore`: clear `deleted_at` of a trashed note, raise the version and publish `note-updated-v1`. 200 with the note. A live note or an invisible note answers 404. The note keeps its `folderId`; the fallback to no folder for a trashed folder waits for OG-230.
 - `DELETE /api/notes/:id`: permanently delete a trashed note. Tags, mentions, shares and the share counter go with it by cascade. `note-removed-v1` is published at the stored version + 1 in the same transaction. 204. A live note the caller can organize answers 409 `NOT_TRASHED`; a second delete, or a note the caller cannot see, answers 404; a sharee answers 403 for a live note.
 
-Tags are derived from the content on every create and save (`#tag` after whitespace or at the start, 1 to 50 of `a-z`, `0-9`, `_` and `-`, lowercased, ignored in code spans and code blocks). The `note_tag` rows are replaced in the same transaction.
+Tags are derived from the content on every create and save (`#tag` after whitespace or at the start, 1 to 50 of `a-z`, `0-9`, `_` and `-`, lowercased, ignored in code spans and code blocks; a `#` token that runs into a non-ASCII letter, such as `#café`, is ignored). The `note_tag` rows are replaced in the same transaction.
 
 Other modules use notes only through events and `packages/contracts`, never through this package's functions.
 
