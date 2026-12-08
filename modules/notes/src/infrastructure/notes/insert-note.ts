@@ -15,6 +15,8 @@ export const insertNote = (tx: ModuleTransaction, input: NewNoteInput): Promise<
       title: input.title,
       content: input.content,
       color: input.color,
+      pinned: input.pinned ?? false,
+      archived: input.archived ?? false,
       createdAt: now,
       updatedAt: now,
     },

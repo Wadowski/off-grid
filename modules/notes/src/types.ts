@@ -5,8 +5,12 @@ import type { ModuleDatabase } from "@offgrid/db";
 import type { EventBus } from "@offgrid/event-bus";
 import type { FastifyRequest } from "fastify";
 import type {
+  createNoteFolderRequestSchema,
   createNoteRequestSchema,
+  moveNoteFolderRequestSchema,
+  moveNoteRequestSchema,
   noteAccessSchema,
+  noteFolderListQuerySchema,
   noteListQuerySchema,
   updateNoteRequestSchema,
 } from "@offgrid/contracts";
@@ -93,6 +97,8 @@ export interface NewNoteInput extends NoteOwner {
   readonly title: string;
   readonly content: string;
   readonly color: string | null;
+  readonly pinned?: boolean;
+  readonly archived?: boolean;
 }
 
 export type NoteChanges = Omit<UpdateNoteInput, "expectedVersion">;
@@ -136,3 +142,72 @@ export interface NotesRouteContext {
 }
 
 export type NoteFlag = "pinned" | "archived";
+
+export interface NoteFolderRow {
+  readonly folderId: string;
+  readonly parentId: string | null;
+  readonly userId: string | null;
+  readonly familyId: string | null;
+  readonly name: string;
+  readonly version: number;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+  readonly deletedAt: Date | null;
+}
+
+export interface NoteFolderRecord extends NoteOwner {
+  readonly id: string;
+  readonly parentId: string | null;
+  readonly name: string;
+  readonly noteCount: number;
+  readonly version: number;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+  readonly deletedAt: Date | null;
+}
+
+export interface NewNoteFolderInput extends NoteOwner {
+  readonly folderId: string;
+  readonly parentId: string | null;
+  readonly name: string;
+}
+
+export interface NoteFolderChanges {
+  readonly name?: string;
+  readonly parentId?: string | null;
+  readonly deletedAt?: Date | null;
+}
+
+export type NoteFolderFailure = {
+  readonly outcome:
+    | "forbidden"
+    | "no-family"
+    | "name-taken"
+    | "too-deep"
+    | "invalid-move"
+    | "not-trashed";
+};
+
+export type NoteFolderOutcome<Value> = NotesOutcome<Value> | NoteFolderFailure;
+
+export type NoteFolderListOutcome =
+  | { readonly outcome: "found"; readonly value: readonly NoteFolderRecord[] }
+  | { readonly outcome: "no-family" };
+
+export interface NoteMoveValue {
+  readonly note: NoteRecord;
+  readonly crossOwnerNotice: boolean;
+}
+
+export interface NoteFolderMoveValue {
+  readonly folder: NoteFolderRecord;
+  readonly crossOwnerNotice: boolean;
+}
+
+export type CreateNoteFolderInput = z.infer<typeof createNoteFolderRequestSchema>;
+
+export type NoteFolderListQuery = z.infer<typeof noteFolderListQuerySchema>;
+
+export type MoveNoteInput = z.infer<typeof moveNoteRequestSchema>;
+
+export type MoveNoteFolderInput = z.infer<typeof moveNoteFolderRequestSchema>;
