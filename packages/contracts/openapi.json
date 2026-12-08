@@ -5386,7 +5386,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED: a path parameter, query value or body does not match the request schema. Content or a title over its limit is refused with this code too.",
+            "description": "VALIDATION_FAILED: a path parameter, query value or body does not match the request schema, or the folder would be nested deeper than five levels. A family scope with no active family is refused with this code too.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5672,7 +5672,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED: a path parameter, query value or body does not match the request schema. Content or a title over its limit is refused with this code too.",
+            "description": "VALIDATION_FAILED: a path parameter, query value or body does not match the request schema, or the folder would be nested deeper than five levels. A family scope with no active family is refused with this code too.",
             "content": {
               "application/json": {
                 "schema": {

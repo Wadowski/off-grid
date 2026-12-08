@@ -153,6 +153,7 @@ export * from "./file-version-list-schema.js";
 export * from "./files-error-code-schema.js";
 export * from "./create-folder-request-schema.js";
 export * from "./rename-file-request-schema.js";
+export * from "./rename-note-folder-request-schema.js";
 export * from "./move-file-request-schema.js";
 export * from "./move-file-result-schema.js";
 export * from "./file-content-query-schema.js";

@@ -43,6 +43,12 @@ const validationFailed = {
   content: errorContent,
 };
 
+const folderValidationFailed = {
+  description:
+    "VALIDATION_FAILED: a path parameter, query value or body does not match the request schema, or the folder would be nested deeper than five levels. A family scope with no active family is refused with this code too.",
+  content: errorContent,
+};
+
 const notFound = {
   description:
     "NOT_FOUND: the note, folder or share does not exist or the person cannot see it. Hidden items are never reported as forbidden.",
@@ -525,7 +531,7 @@ export const notesOpenApiPaths = {
       requestBody: noteRequestBody("CreateNoteFolderRequest"),
       responses: {
         "201": { description: "The created folder.", content: noteFolderContent },
-        "400": validationFailed,
+        "400": folderValidationFailed,
         "401": unauthenticated,
         "404": notFound,
         "409": nameTaken,
@@ -582,7 +588,7 @@ export const notesOpenApiPaths = {
       requestBody: noteRequestBody("MoveNoteFolderRequest"),
       responses: {
         "200": { description: "The moved folder.", content: noteFolderMoveContent },
-        "400": validationFailed,
+        "400": folderValidationFailed,
         "401": unauthenticated,
         "404": notFound,
         "409": invalidMove,

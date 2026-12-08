@@ -128,11 +128,10 @@ Feature: Note folders
     When Anna moves the note folder "Recipes" to the family "Home"
     Then Ben sees the note "Pancakes" in the folder "Recipes" in the notes of the family "Home"
 
-  @wip
   Scenario: I cannot move a note to a family I do not belong to
     Given Anna is signed in
     And Cara belongs to a family of her own
     And Anna has a personal note "Pancakes"
     When Anna tries to move the note "Pancakes" to the family of Cara
-    Then Anna is told the target cannot be found
+    Then Anna is told she is not allowed to move the note
     And Anna sees the note "Pancakes" in her personal notes
