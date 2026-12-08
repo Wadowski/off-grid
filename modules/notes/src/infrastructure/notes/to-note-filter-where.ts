@@ -14,5 +14,8 @@ export const toNoteFilterWhere = (
   ...toScopeWhere(query.scope, actor),
   ...(query.folderId === undefined ? {} : { folderId: query.folderId }),
   ...(query.pinned === undefined ? {} : { pinned: query.pinned }),
+  ...(query.hasOpenTodos === undefined
+    ? {}
+    : { openTodoCount: query.hasOpenTodos ? { gt: 0 } : 0 }),
   ...(taggedNoteIds === null ? {} : { noteId: { in: [...taggedNoteIds] } }),
 });

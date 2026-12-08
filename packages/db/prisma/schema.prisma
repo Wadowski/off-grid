@@ -555,19 +555,21 @@ model NotesFolder {
 }
 
 model NotesNote {
-  noteId    String    @id @map("note_id") @db.Uuid
-  folderId  String?   @map("folder_id") @db.Uuid
-  familyId  String?   @map("family_id") @db.Uuid
-  userId    String?   @map("user_id") @db.Uuid
-  title     String    @default("") @db.Text
-  content   String    @default("") @db.Text
-  color     String?   @db.Text
-  pinned    Boolean   @default(false)
-  archived  Boolean   @default(false)
-  version   Int       @default(1)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  noteId         String    @id @map("note_id") @db.Uuid
+  folderId       String?   @map("folder_id") @db.Uuid
+  familyId       String?   @map("family_id") @db.Uuid
+  userId         String?   @map("user_id") @db.Uuid
+  title          String    @default("") @db.Text
+  content        String    @default("") @db.Text
+  color          String?   @db.Text
+  pinned         Boolean   @default(false)
+  archived       Boolean   @default(false)
+  version        Int       @default(1)
+  openTodoCount  Int       @default(0) @map("open_todo_count")
+  totalTodoCount Int       @default(0) @map("total_todo_count")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
 
   @@index([folderId], map: "note_folder_idx")
   @@index([deletedAt], map: "note_deleted_at_idx")

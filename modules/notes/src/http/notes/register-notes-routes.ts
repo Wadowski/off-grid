@@ -15,6 +15,7 @@ import { registerPurgeNote } from "./register-purge-note.js";
 import { registerRestoreNote } from "./register-restore-note.js";
 import { registerUnarchiveNote } from "./register-unarchive-note.js";
 import { registerUnpinNote } from "./register-unpin-note.js";
+import { registerToggleNoteTodo } from "./register-toggle-note-todo.js";
 import { registerTrashNote } from "./register-trash-note.js";
 import { registerUpdateNote } from "./register-update-note.js";
 
@@ -24,6 +25,7 @@ export const registerNotesRoutes = (api: FastifyInstance, context: NotesRouteCon
   registerListNoteTrash(api, context);
   registerGetNote(api, context);
   registerUpdateNote(api, context);
+  registerToggleNoteTodo(api, context);
   registerPinNote(api, context);
   registerUnpinNote(api, context);
   registerArchiveNote(api, context);

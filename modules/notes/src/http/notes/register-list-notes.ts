@@ -4,11 +4,7 @@
 import { noteListQuerySchema, noteListSchema } from "@offgrid/contracts";
 import { sendError, sendValidationFailed, withUser } from "@offgrid/http";
 import type { FastifyInstance } from "fastify";
-import {
-  INVALID_CURSOR_MESSAGE,
-  NO_FAMILY_MESSAGE,
-  UNAVAILABLE_FILTER_MESSAGE,
-} from "../../constants.js";
+import { INVALID_CURSOR_MESSAGE, NO_FAMILY_MESSAGE } from "../../constants.js";
 import { listNotes } from "../../application/notes/list-notes.js";
 import type { NotesRouteContext } from "../../types.js";
 import { toActor } from "./to-actor.js";
@@ -21,9 +17,6 @@ export const registerListNotes = (api: FastifyInstance, context: NotesRouteConte
       const query = noteListQuerySchema.safeParse(request.query);
       if (!query.success) {
         return sendValidationFailed(reply, query.error);
-      }
-      if (query.data.hasOpenTodos !== undefined) {
-        return sendError(reply, 400, "VALIDATION_FAILED", UNAVAILABLE_FILTER_MESSAGE);
       }
       const outcome = await listNotes(context.db, toActor(context, request, userId), query.data);
       if (outcome.outcome === "no-family") {
