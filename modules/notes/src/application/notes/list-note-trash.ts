@@ -3,14 +3,14 @@
 
 import type { ModuleDatabase } from "@offgrid/db";
 import { decodeNoteTrashCursor } from "../../domain/notes/decode-note-trash-cursor.js";
-import { encodeNoteTrashCursor } from "../../domain/notes/encode-note-trash-cursor.js";
 import { afterTrashCursorCondition } from "../../infrastructure/notes/after-trash-cursor-condition.js";
 import { countNoteRows } from "../../infrastructure/notes/count-note-rows.js";
 import { findNoteListRows } from "../../infrastructure/notes/find-note-list-rows.js";
 import { toTrashFilterWhere } from "../../infrastructure/notes/to-trash-filter-where.js";
 import { toTrashOrderBy } from "../../infrastructure/notes/to-trash-order-by.js";
-import type { NoteRow, NoteTrashListOutcome, NoteTrashListQuery, NotesActor } from "../../types.js";
+import type { NoteTrashListOutcome, NoteTrashListQuery, NotesActor } from "../../types.js";
 import { readAsUser } from "../read-as-user.js";
+import { nextTrashCursor } from "./next-trash-cursor.js";
 import { toNoteListItems } from "./to-note-list-items.js";
 
 export const listNoteTrash = (
@@ -32,14 +32,3 @@ export const listNoteTrash = (
     const items = await toNoteListItems(tx, pageRows, actor.userId);
     return { outcome: "found", value: { items, nextCursor, total } };
   });
-
-const nextTrashCursor = (rows: NoteRow[], limit: number): string | null => {
-  const lastRow = rows.at(limit - 1);
-  if (rows.length <= limit || lastRow?.deletedAt === null || lastRow === undefined) {
-    return null;
-  }
-  return encodeNoteTrashCursor({
-    deletedAt: lastRow.deletedAt.toISOString(),
-    noteId: lastRow.noteId,
-  });
-};

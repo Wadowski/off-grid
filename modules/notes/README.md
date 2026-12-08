@@ -15,7 +15,7 @@ Under `modules/notes/src/`, the standard layout of [modules/README.md](../README
 - `infrastructure/notes/`: the Prisma queries and the mapping from rows to records.
 - `http/notes/`: one route per file, the mappers to the contract schemas, and the conflict response.
 - `events/`: the publishers in `notes/` and the subscribers in `family-membership/` and `user-directory/`.
-- `workers/trash-purge/`: the daily worker that purges expired trashed notes.
+- `workers/trash-purge/`: the daily worker that purges expired trashed notes, built on `@offgrid/background-worker`.
 - `index.ts`: the only public entry point. `create-notes-module.ts` wires the module, and `types.ts` holds its shared types.
 - Tests sit beside the file they test. The helpers for integration tests (a test database and a family membership reader) are in `modules/notes/test/`.
 
@@ -82,7 +82,11 @@ Migration `20261215000200_notes_user_directory` (model `NotesUserDirectory`): `n
 
 ## Trash purge worker
 
-`workers/trash-purge/` runs once after a short delay and then daily. It deletes each note whose `deleted_at` is older than `OFFGRID_NOTES_TRASH_RETENTION_DAYS` (default 30, from 1 to 3650). Each note is purged as its owner (a personal note) or as one current family member (a family note), through the normal RLS path of `purgeNote`. A family with no current member is skipped and counted. One failing note does not stop the run. The worker logs counts and the error name only. Folder purge is left to OG-230.
+`workers/trash-purge/` runs once after a short delay and then daily, through `createPeriodicWorker` in `packages/background-worker`. It deletes each note whose `deleted_at` is older than `OFFGRID_NOTES_TRASH_RETENTION_DAYS` (default 30, from 1 to 3650). Each note is purged as its owner (a personal note) or as one current family member (a family note), through the normal RLS path of `purgeNote`. A family with no current member is skipped and counted. One failing note does not stop the run. The worker logs counts and the error name only, one line per run: `info` when every expired note was purged, `warn` when some were skipped or failed. Folder purge is left to OG-230.
+
+Who purges a family note: the purge worker has no signed-in person, so it acts as the current family member with the lowest `user_id` (`resolve-family-purge-actor.ts`, which orders the membership rows by `user_id`). The reason is that the choice is the same on every run and does not depend on row order, and the delete then passes RLS as a real member of the family. A personal note is purged as its owner (`resolve-purge-actor.ts`).
+
+The cutoff is checked again inside the delete: `purgeNote` takes the cutoff and deletes only while `deleted_at < cutoff`. A note that was restored and trashed again after the purge read the page is therefore kept, and it is counted as skipped.
 
 The client for these routes is `createNotesClient` in `packages/api-client`.
 

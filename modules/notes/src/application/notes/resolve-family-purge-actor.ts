@@ -1,0 +1,19 @@
+import type { ModuleDatabase } from "@offgrid/db";
+import { withNotesTrashPurgeContext } from "@offgrid/db";
+import { findActingFamilyMember } from "../../infrastructure/notes/find-acting-family-member.js";
+import type { NoteRow, NotesActor } from "../../types.js";
+
+export const resolveFamilyPurgeActor = async (
+  db: ModuleDatabase,
+  note: NoteRow,
+): Promise<NotesActor | null> => {
+  if (note.familyId === null) {
+    return null;
+  }
+  const familyId = note.familyId;
+  const userId = await db.$transaction(async (tx) => {
+    await withNotesTrashPurgeContext(tx);
+    return findActingFamilyMember(tx, familyId);
+  });
+  return userId === null ? null : { userId, familyId };
+};

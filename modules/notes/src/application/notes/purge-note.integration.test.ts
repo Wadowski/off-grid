@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { randomUUID } from "node:crypto";
+import { DAY_MS } from "@offgrid/background-worker";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { seedFamilyMember } from "../../../test/seed-family-member.js";
 import { startNotesTestDatabase } from "../../../test/start-notes-test-database.js";
@@ -108,6 +109,30 @@ describe("purgeNote", { timeout: 60_000 }, () => {
     const outcome = await purgeNote(db.db, anna, noteId);
 
     expect(outcome).toEqual({ outcome: "not-found" });
+  });
+
+  it("purges a trashed note whose trash is older than the cutoff", async () => {
+    const noteId = await personalNote();
+    await trashNote(db.db, anna, noteId);
+    await db.admin.query(
+      "UPDATE notes.note SET deleted_at = now() - interval '40 days' WHERE note_id = $1",
+      [noteId],
+    );
+
+    const outcome = await purgeNote(db.db, anna, noteId, new Date(Date.now() - 30 * DAY_MS));
+
+    expect(outcome).toEqual({ outcome: "purged" });
+    expect(await rowCount(noteId)).toBe(0);
+  });
+
+  it("keeps a note trashed after the cutoff, so a purge planned before a restore and re-trash does not remove it", async () => {
+    const noteId = await personalNote();
+    await trashNote(db.db, anna, noteId);
+
+    const outcome = await purgeNote(db.db, anna, noteId, new Date(Date.now() - 30 * DAY_MS));
+
+    expect(outcome).toEqual({ outcome: "not-found" });
+    expect(await rowCount(noteId)).toBe(1);
   });
 
   it("lets a current family member purge a trashed family note", async () => {

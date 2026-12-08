@@ -13,6 +13,7 @@ export const purgeNote = (
   db: ModuleDatabase,
   actor: NotesActor,
   noteId: string,
+  trashedBefore?: Date,
 ): Promise<NotePurgeOutcome> =>
   writeAsUser(db, actor, async (tx): Promise<NotePurgeOutcome> => {
     const existing = await loadNoteRecord(tx, noteId, actor.userId);
@@ -25,7 +26,7 @@ export const purgeNote = (
     if (existing.deletedAt === null) {
       return { outcome: "not-trashed" };
     }
-    if (!(await deleteTrashedNoteRow(tx, noteId))) {
+    if (!(await deleteTrashedNoteRow(tx, noteId, trashedBefore))) {
       return { outcome: "not-found" };
     }
     await publishNoteRemoved(tx, existing);

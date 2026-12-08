@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { randomUUID } from "node:crypto";
+import { DAY_MS } from "@offgrid/background-worker";
 import type { Logger } from "@offgrid/observability";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { seedFamilyMember } from "../../../test/seed-family-member.js";
 import { startNotesTestDatabase } from "../../../test/start-notes-test-database.js";
 import type { NotesTestDatabase } from "../../../test/types.js";
-import { DAY_MS } from "../../constants.js";
 import { createNote } from "./create-note.js";
 import { purgeExpiredTrashedNotes } from "./purge-expired-trashed-notes.js";
 import { trashNote } from "./trash-note.js";
