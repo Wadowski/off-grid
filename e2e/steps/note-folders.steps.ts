@@ -490,7 +490,7 @@ Then(/^the note "([^"]*)" keeps its content$/, async ({ world }, title: string) 
   expect(current.content).toBe(notesOf(world).contents?.[title]);
 });
 
-Then(/^(\w+) is told the note was moved to another owner$/, ({ world }) => {
+Then(/^(?:\w+) is told the note was moved to another owner$/, ({ world }) => {
   const response = notesOf(world).lastMove;
   expect(response?.status).toBe(200);
   expect(
@@ -499,14 +499,14 @@ Then(/^(\w+) is told the note was moved to another owner$/, ({ world }) => {
   ).toBe(true);
 });
 
-Then(/^(\w+) is told a note folder with this name already exists$/, ({ world }) => {
+Then(/^(?:\w+) is told a note folder with this name already exists$/, ({ world }) => {
   expect(world.response?.status).toBe(409);
   expect(bodyOf<{ code?: string }>(world.response ?? { status: 0, body: undefined }).code).toBe(
     "NAME_TAKEN",
   );
 });
 
-Then(/^(\w+) is told the folders are nested too deep$/, ({ world }) => {
+Then(/^(?:\w+) is told the folders are nested too deep$/, ({ world }) => {
   expect(world.response?.status).toBe(400);
   expect(
     bodyOf<{ message?: string }>(world.response ?? { status: 0, body: undefined }).message,

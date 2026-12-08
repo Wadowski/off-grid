@@ -88,17 +88,13 @@ describe("moveNote", { timeout: 60_000 }, () => {
 
   it("answers not-found for a folder of another owner", async () => {
     const noteId = await personalNote();
-    const foreign = await createNoteFolder(
-      db.db,
-      { userId: randomUUID(), familyId: null },
-      { ownerUserId: randomUUID(), ownerFamilyId: null },
-      { scope: "personal", parentId: null, name: "Theirs" },
+    const foreignFolderId = randomUUID();
+    await db.admin.query(
+      "INSERT INTO notes.folder (folder_id, user_id, name) VALUES ($1, $2, 'Theirs')",
+      [foreignFolderId, randomUUID()],
     );
-    if (foreign.outcome !== "found") {
-      throw new Error("foreign folder not created");
-    }
 
-    const outcome = await moveNote(db.db, actor, noteId, { folderId: foreign.value.id });
+    const outcome = await moveNote(db.db, actor, noteId, { folderId: foreignFolderId });
 
     expect(outcome).toEqual({ outcome: "not-found" });
   });
