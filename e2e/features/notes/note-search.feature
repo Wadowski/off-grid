@@ -42,8 +42,26 @@ Feature: Searching notes
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     And Anna has a note "Weekly menu" with the content "Pasta" in the family "Home"
+    And Ben's active family is "Home"
     When Ben searches his notes for "Pasta"
     Then the search finds the note "Weekly menu"
+
+  @wip
+  Scenario: A search combines with a folder
+    Given Anna is signed in
+    And Anna has a personal note folder "Recipes"
+    And Anna has a personal note "Soup" with the content "Carrot soup" in the folder "Recipes"
+    And Anna has a personal note "Cake" with the content "Carrot cake"
+    When Anna searches her notes for "carrot" in the folder "Recipes"
+    Then the search finds the note "Soup"
+    And the search does not find the note "Cake"
+
+  @wip
+  Scenario: I find a note written in Polish
+    Given Anna is signed in
+    And Anna has a personal note "Zakupy" with the content "Zażółć gęślą jaźń"
+    When Anna searches her notes for "gęślą"
+    Then the search finds the note "Zakupy"
 
   @wip
   Scenario: A search does not find a trashed note

@@ -717,3 +717,36 @@ Then(
     expect(isTicked(await contentOf(world, title), item)).toBe(state === "ticked");
   },
 );
+
+const searchQueryOf = (
+  world: ScenarioWorld,
+  text: string,
+  folder?: string,
+): Record<string, string> =>
+  folder === undefined
+    ? { q: text }
+    : { q: text, folderId: notesOf(world).folders?.[folder]?.id ?? "" };
+
+When(
+  /^(\w+) searches (?:his|her) notes for "([^"]*)"(?: in the folder "([^"]*)")?$/,
+  async ({ world }, who: string, text: string, folder: string | undefined) => {
+    notesOf(world).lastList = await listNotesAs(
+      world.api,
+      await sessionOf(world, who),
+      searchQueryOf(world, text, folder),
+      notesOf(world).activeFamilies[who] ?? null,
+    );
+  },
+);
+
+Then(/^the search finds the note "([^"]*)"$/, ({ world }, title: string) => {
+  expect(titlesOf(notesOf(world).lastList ?? [])).toContain(title);
+});
+
+Then(/^the search does not find the note "([^"]*)"$/, ({ world }, title: string) => {
+  expect(titlesOf(notesOf(world).lastList ?? [])).not.toContain(title);
+});
+
+Then("the search finds no notes", ({ world }) => {
+  expect(notesOf(world).lastList ?? []).toEqual([]);
+});
