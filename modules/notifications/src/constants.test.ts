@@ -16,6 +16,7 @@ describe("NOTIFICATION_CATEGORY_BY_TYPE", () => {
       "recovery-code-regenerated": "account-security",
       "event-invited": "calendar",
       "event-reminder": "calendar",
+      "note-mentioned": "notes",
     });
   });
 });

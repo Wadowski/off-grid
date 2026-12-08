@@ -32,5 +32,13 @@ export const noticeCopy = (type: NotificationType): NoticeCopy => {
         iconName: "calendar_clock",
         actionId: "notifications.actions.viewEvent",
       };
+    case "note-mentioned":
+      return {
+        titleId: "notifications.types.note-mentioned.title",
+        bodyId: "notifications.types.note-mentioned.body",
+        iconName: "alternate_email",
+        actionId: "notifications.actions.openNote",
+        fallbackTitleId: "notifications.types.note-mentioned.titleFallback",
+      };
   }
 };

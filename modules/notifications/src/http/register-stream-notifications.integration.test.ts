@@ -390,6 +390,26 @@ describe("notification stream route", { timeout: 60_000 }, () => {
       expect(stream.text).toContain(frameFor(published));
     });
 
+    it("delivers a note mention live as a note-mentioned notice in the notes category", async () => {
+      await startApp(1000);
+      const { stream } = await openStream(ANNA);
+      const mention: ListedNotification = {
+        ...notice("7c6b5a4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d"),
+        type: "note-mentioned",
+        category: "notes",
+        data: {
+          noteId: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+          mentionedByUserId: BEN,
+          mentionedByDisplayName: "Ben",
+        },
+      };
+
+      hub.publish(ANNA, mention);
+
+      await waitFor(() => stream.text.includes(frameFor(mention)));
+      expect(stream.text).toContain(frameFor(mention));
+    });
+
     it("never delivers one person's notice to another person's open stream", async () => {
       await startApp(1000);
       const anna = await openStream(ANNA);

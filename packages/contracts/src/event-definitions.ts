@@ -11,6 +11,7 @@ import { fileCreatedV1 } from "./file-created-v1.js";
 import { fileRemovedV1 } from "./file-removed-v1.js";
 import { fileUpdatedV1 } from "./file-updated-v1.js";
 import { noteCreatedV1 } from "./note-created-v1.js";
+import { noteMentionAddedV1 } from "./note-mention-added-v1.js";
 import { noteFolderCreatedV1 } from "./note-folder-created-v1.js";
 import { noteFolderRemovedV1 } from "./note-folder-removed-v1.js";
 import { noteFolderUpdatedV1 } from "./note-folder-updated-v1.js";
@@ -38,6 +39,7 @@ export const eventDefinitions: readonly AnyEventDefinition[] = [
   noteUpdatedV1,
   noteRemovedV1,
   noteShareAddedV1,
+  noteMentionAddedV1,
   noteShareRemovedV1,
   noteFolderCreatedV1,
   noteFolderUpdatedV1,
