@@ -71,7 +71,7 @@ Migration `20261215000200_notes_user_directory` (model `NotesUserDirectory`): `n
 
 ## Events consumed
 
-- `notes-family-membership` (runs as `notes`, halts on failure): `family-member-added-v1` and `family-member-removed-v1` feed `notes.family_membership` through `@offgrid/family-projection`, as the files module does. A duplicate or stale event is ignored, a gap on an existing row halts the subscriber, and a first event that is not version 1 stores `is_member = false`. Accepted lag: a removed member keeps access until the removal event is applied (ADR 0021).
+- `notes-family-membership` (runs as `notes`, halts on failure): `family-member-added-v1` and `family-member-removed-v1` feed `notes.family_membership` through `@offgrid/family-projection`, as the files module does. A duplicate or stale event is ignored, a gap on an existing row halts the subscriber, and a first event that is not version 1 stores `is_member = false`. Replaying both events rebuilds the same rows, and a second replay changes nothing (tested). Accepted lag: a removed member keeps access until the removal event is applied (ADR 0021).
 - `notes-user-directory-from-user-created` and `notes-user-directory-from-user-profile-updated` (run as `notes`, halt on failure): feed `notes.user_directory`. Each opens `context.db.$transaction`, sets the user context, and checks `source_version`. A repeated or older event is ignored. A gap throws, so the subscriber halts until the earlier change has been applied.
 
 ## Events published
