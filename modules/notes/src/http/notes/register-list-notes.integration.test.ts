@@ -11,7 +11,6 @@ import { startNotesTestDatabase } from "../../../test/start-notes-test-database.
 import type { NotesTestDatabase } from "../../../test/types.js";
 import { createNote } from "../../application/notes/create-note.js";
 
-
 describe("GET /notes", { timeout: 60_000 }, () => {
   let db: NotesTestDatabase;
   let app: FastifyInstance;

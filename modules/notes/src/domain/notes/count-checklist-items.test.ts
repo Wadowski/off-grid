@@ -13,7 +13,10 @@ describe("countChecklistItems", () => {
   });
 
   it("does not count items inside code", () => {
-    expect(countChecklistItems("```\n- [ ] a\n```\n- [X] b")).toEqual({ openTodoCount: 0, totalTodoCount: 1 });
+    expect(countChecklistItems("```\n- [ ] a\n```\n- [X] b")).toEqual({
+      openTodoCount: 0,
+      totalTodoCount: 1,
+    });
   });
 
   it("returns zero for content without items", () => {
