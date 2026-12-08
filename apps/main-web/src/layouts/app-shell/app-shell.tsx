@@ -19,6 +19,8 @@ export const AppShell = () => {
   const familiesState = useOutletContext<FamiliesContext>();
   const calendarsState = useCalendars(session.status === "signedIn");
   const { pathname } = useLocation();
+  // Notes views share one layout, so moving between them keeps the collections rail mounted.
+  const boundaryKey = pathname.startsWith("/notes") ? "/notes" : pathname;
   const shellContext: ShellContext = { ...familiesState, calendars: calendarsState };
   if (session.status !== "signedIn") {
     return null;
@@ -36,7 +38,7 @@ export const AppShell = () => {
         {familiesState.listStatus === "loading" ? (
           <ShellContentSkeleton />
         ) : (
-          <RouteChunkBoundary key={pathname} variant="page">
+          <RouteChunkBoundary key={boundaryKey} variant="page">
             <Outlet context={shellContext} />
           </RouteChunkBoundary>
         )}
