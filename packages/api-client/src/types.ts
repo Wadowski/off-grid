@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { components, paths } from "./generated/schema.js";
+import type { components, operations, paths } from "./generated/schema.js";
 
 export type Notification = components["schemas"]["NotificationList"]["notifications"][number];
 
@@ -152,4 +152,4 @@ export type StreamAttempt = {
 
 export type NoteListOptions = NonNullable<paths["/notes"]["get"]["parameters"]["query"]>;
 
-export type NoteTrashListOptions = { readonly cursor?: string; readonly limit?: number };
+export type NoteTrashListOptions = NonNullable<operations["listNoteTrash"]["parameters"]["query"]>;

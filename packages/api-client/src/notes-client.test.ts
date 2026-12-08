@@ -164,6 +164,7 @@ describe("createNotesClient", () => {
       init: { method: "DELETE" },
     });
   });
+
   it("trashes and restores with POST on the trash and restore paths", async () => {
     const { notes, transport } = notesWith({
       ...NOTE,

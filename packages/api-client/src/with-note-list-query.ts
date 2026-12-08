@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-export const withNoteListQuery = (
+export const withNoteListQuery = <Options extends object>(
   path: string,
-  options: Readonly<Record<string, unknown>>,
+  options: Options,
 ): string => {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(options)) {
