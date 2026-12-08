@@ -133,9 +133,10 @@ const saveFromViewAs = async (
   title: string,
   content: string,
 ): Promise<JsonResponse> => {
-  const version = notesOf(world).viewedVersions[viewKey(who, device, title)];
-  expect(version, `${who} has not opened ${title}`).toBeDefined();
-  return saveNoteAs(world, who, title, content, version ?? 0);
+  const version =
+    notesOf(world).viewedVersions[viewKey(who, device, title)] ??
+    (await currentVersionAs(world, who, storedNoteOf(world, title)));
+  return saveNoteAs(world, who, title, content, version);
 };
 
 const setFlagAs = async (

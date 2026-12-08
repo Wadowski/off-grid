@@ -109,7 +109,6 @@ Feature: Note folders
     When Anna moves the note "Pancakes" to the family "Home"
     Then the note "Pancakes" in the family "Home" is tagged "recipes"
 
-  @wip
   Scenario: A move to another owner does not carry the shares
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"

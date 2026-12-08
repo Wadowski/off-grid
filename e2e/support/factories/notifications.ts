@@ -22,6 +22,7 @@ export type NotificationItem = {
   id: string;
   type: string;
   category: string;
+  data?: Record<string, string>;
   readAt: string | null;
 };
 
