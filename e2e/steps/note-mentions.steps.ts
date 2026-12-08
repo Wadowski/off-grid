@@ -10,7 +10,7 @@ import {
   waitForOwnNotifications,
 } from "../support/factories/notifications.js";
 import type { NotificationList } from "../support/factories/notifications.js";
-import { createNoteAs, headersFor } from "../support/factories/notes.js";
+import { createNoteAs, headersFor, purgeNoteAs } from "../support/factories/notes.js";
 import type { MentionNotice, NotesWorld } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 
@@ -23,6 +23,42 @@ const notesOf = (world: ScenarioWorld): NotesWorld => {
   return world.notes;
 };
 
+// A mention is stored only for people the author can see in the audience, and the
+// names come from the notes user directory, which is filled by an event subscriber.
+// Wait until the author's mentionable list shows the person before saving the mention.
+const waitUntilMentionable = async (
+  world: ScenarioWorld,
+  author: string,
+  familyId: string,
+  mentioned: string,
+): Promise<void> => {
+  const session = await sessionOf(world, author);
+  await expect
+    .poll(
+      async () => {
+        const probe = await createNoteAs(
+          world.api,
+          session,
+          { scope: "family", title: "mention readiness probe", content: "probe" },
+          familyId,
+        );
+        if (probe.status !== 201) {
+          return `probe create ${probe.status}`;
+        }
+        const probeId = (probe.body as { id: string }).id;
+        const list = await world.api.get(`/api/notes/${probeId}/mentionables`, {
+          headers: headersFor(session, familyId),
+          failOnStatusCode: false,
+        });
+        await purgeNoteAs(world.api, session, probeId, familyId);
+        const body = (await list.json()) as { users: { displayName: string }[] };
+        return body.users.some((user) => user.displayName === mentioned);
+      },
+      { timeout: 30_000, intervals: [500] },
+    )
+    .toBe(true);
+};
+
 const createFamilyNote = async (
   world: ScenarioWorld,
   who: string,
@@ -31,6 +67,10 @@ const createFamilyNote = async (
   content: string,
 ): Promise<JsonResponse> => {
   const familyId = familyIdNamed(world, family);
+  const mentioned = /@(\w+)/.exec(content)?.[1];
+  if (mentioned !== undefined) {
+    await waitUntilMentionable(world, who, familyId, mentioned);
+  }
   const response = await createNoteAs(
     world.api,
     await sessionOf(world, who),
@@ -38,15 +78,6 @@ const createFamilyNote = async (
     familyId,
   );
   expect(response.status, `${who} could not save ${title}`).toBe(201);
-  // TEMP DIAG (OG-234 CI investigation): log what the author can mention on this note.
-  const noteIdDiag = (response.body as { id: string }).id;
-  const mentionablesDiag = await world.api.get(`/api/notes/${noteIdDiag}/mentionables`, {
-    headers: headersFor(await sessionOf(world, who), familyId),
-    failOnStatusCode: false,
-  });
-  console.log(
-    `MENTION-DIAG mentionables author=${who} family=${family} status=${mentionablesDiag.status()} body=${await mentionablesDiag.text()} content=${content}`,
-  );
   notesOf(world).notes[title] = {
     id: (response.body as { id: string }).id,
     title,
