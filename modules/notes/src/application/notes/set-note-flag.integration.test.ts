@@ -111,4 +111,39 @@ describe("setNoteFlag", { timeout: 60_000 }, () => {
     });
     expect(await versionOf(noteId)).toBe(1);
   });
+
+  it("refuses a flag change from a person with edit access to a personal note", async () => {
+    const noteId = await personalNote();
+    await db.admin.query(
+      "INSERT INTO notes.note_share (note_id, shared_with_user_id, access_type, shared_by_user_id, user_id) VALUES ($1, $2, 'edit', $3, $3)",
+      [noteId, caraId, annaId],
+    );
+
+    expect(
+      await setNoteFlag(db.db, { userId: caraId, familyId: null }, noteId, "archived", true),
+    ).toEqual({ outcome: "forbidden" });
+    expect(await versionOf(noteId)).toBe(1);
+  });
+
+  it("lets a current family member change the flag of a family note", async () => {
+    const outcome = await createNote(
+      db.db,
+      { userId: annaId, familyId },
+      { ownerUserId: null, ownerFamilyId: familyId },
+      { scope: "family", folderId: null, title: "Shopping", content: "", color: null },
+    );
+    if (outcome.outcome !== "found") {
+      throw new Error("seed note was not created");
+    }
+
+    const result = await setNoteFlag(
+      db.db,
+      { userId: benId, familyId },
+      outcome.value.id,
+      "pinned",
+      true,
+    );
+
+    expect(result).toMatchObject({ outcome: "found", value: { pinned: true } });
+  });
 });
