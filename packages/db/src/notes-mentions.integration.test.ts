@@ -84,9 +84,9 @@ describe("notes mentions migration", { timeout: 120_000 }, () => {
       [familyId, authorId, mentionedId, otherFamilyId, outsiderId],
     );
     await db.admin.query(
-      `INSERT INTO notes.note_share (note_id, shared_with_user_id, access_type, shared_by_user_id, user_id)
-       VALUES ($1, $2, 'edit', $3, $3), ($1, $4, 'view', $3, $3)`,
-      [familyNoteId, sharedEditorId, authorId, sharedViewerId],
+      `INSERT INTO notes.note_share (note_id, shared_with_user_id, access_type, shared_by_user_id, family_id)
+       VALUES ($1, $2, 'edit', $3, $5), ($1, $4, 'view', $3, $5)`,
+      [familyNoteId, sharedEditorId, authorId, sharedViewerId, familyId],
     );
   }, 120_000);
 
