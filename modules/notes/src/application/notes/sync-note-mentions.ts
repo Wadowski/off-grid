@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleTransaction } from "@offgrid/db";
-import { withNotesMentionsContext } from "@offgrid/db";
 import { publishNoteMentionAdded } from "../../events/notes/publish-note-mention-added.js";
 import { deleteNoteMentions } from "../../infrastructure/mentions/delete-note-mentions.js";
 import { findActiveDisplayNames } from "../../infrastructure/mentions/find-active-display-names.js";
@@ -20,7 +19,6 @@ export const syncNoteMentions = async (
   note: NoteRecord,
   content: string,
 ): Promise<void> => {
-  await withNotesMentionsContext(tx);
   const [author] = await findActiveDisplayNames(tx, [actor.userId]);
   if (author === undefined) {
     return;
