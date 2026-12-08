@@ -8,6 +8,7 @@ import type {
   createNoteRequestSchema,
   noteAccessSchema,
   noteListQuerySchema,
+  noteTrashListQuerySchema,
   updateNoteRequestSchema,
 } from "@offgrid/contracts";
 import type { z } from "zod";
@@ -116,6 +117,17 @@ export interface NoteListPage {
 export type NoteListOutcome =
   | { readonly outcome: "found"; readonly value: NoteListPage }
   | { readonly outcome: "no-family" }
+  | { readonly outcome: "invalid-cursor" };
+
+export type NoteTrashListQuery = z.infer<typeof noteTrashListQuerySchema>;
+
+export interface NoteTrashCursor {
+  readonly deletedAt: string;
+  readonly noteId: string;
+}
+
+export type NoteTrashListOutcome =
+  | { readonly outcome: "found"; readonly value: NoteListPage }
   | { readonly outcome: "invalid-cursor" };
 
 export interface NoteTagRow {
