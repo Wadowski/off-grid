@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { NoteListOptions } from "./types.js";
-
-export const withNoteListQuery = (path: string, options: NoteListOptions): string => {
+export const withNoteListQuery = (
+  path: string,
+  options: Readonly<Record<string, unknown>>,
+): string => {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(options)) {
     if (value === undefined) {

@@ -6,7 +6,7 @@ import { noteListSchema, noteSchema, notesRoutes } from "@offgrid/contracts";
 import { FAMILY_HEADER } from "./constants.js";
 import { fillRoute } from "./fill-route.js";
 import { withNoteListQuery } from "./with-note-list-query.js";
-import type { ApiClient, NoteListOptions } from "./types.js";
+import type { ApiClient, NoteListOptions, NoteTrashListOptions } from "./types.js";
 
 const familyHeaders = (familyId?: string): Record<string, string> | undefined =>
   familyId === undefined ? undefined : { [FAMILY_HEADER]: familyId };
@@ -74,6 +74,45 @@ export const createNotesClient = (client: ApiClient) => ({
       await client.request(
         "PUT",
         noteRoute(noteId, notesRoutes.noteArchive),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  trashNote: async (noteId: string, familyId?: string) =>
+    noteSchema.parse(
+      await client.request(
+        "POST",
+        noteRoute(noteId, notesRoutes.noteTrashAction),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  restoreNote: async (noteId: string, familyId?: string) =>
+    noteSchema.parse(
+      await client.request(
+        "POST",
+        noteRoute(noteId, notesRoutes.noteRestore),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  purgeNote: async (noteId: string, familyId?: string) => {
+    await client.request(
+      "DELETE",
+      noteRoute(noteId, notesRoutes.note),
+      undefined,
+      familyHeaders(familyId),
+    );
+  },
+
+  listNoteTrash: async (options: NoteTrashListOptions = {}, familyId?: string) =>
+    noteListSchema.parse(
+      await client.request(
+        "GET",
+        withNoteListQuery(notesRoutes.noteTrash, options),
         undefined,
         familyHeaders(familyId),
       ),

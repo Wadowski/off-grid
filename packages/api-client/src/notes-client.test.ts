@@ -164,4 +164,45 @@ describe("createNotesClient", () => {
       init: { method: "DELETE" },
     });
   });
+  it("trashes and restores with POST on the trash and restore paths", async () => {
+    const { notes, transport } = notesWith({
+      ...NOTE,
+      deletedAt: "2026-12-08T10:00:00.000Z",
+      version: 2,
+    });
+
+    await notes.trashNote(NOTE_ID);
+    await notes.restoreNote(NOTE_ID);
+
+    expect(requestOf(transport, 0)).toMatchObject({
+      url: `${BASE_URL}/notes/${NOTE_ID}/trash`,
+      init: { method: "POST" },
+    });
+    expect(requestOf(transport, 1)).toMatchObject({
+      url: `${BASE_URL}/notes/${NOTE_ID}/restore`,
+      init: { method: "POST" },
+    });
+  });
+
+  it("purges a trashed note with DELETE on the note path", async () => {
+    const { notes, transport } = notesWith(NOTE);
+
+    await notes.purgeNote(NOTE_ID);
+
+    expect(requestOf(transport)).toMatchObject({
+      url: `${BASE_URL}/notes/${NOTE_ID}`,
+      init: { method: "DELETE" },
+    });
+  });
+
+  it("lists the trash with its cursor and limit on the trash path", async () => {
+    const { notes, transport } = notesWith({ items: [], nextCursor: null, total: 0 });
+
+    await notes.listNoteTrash({ cursor: "abc", limit: 20 });
+
+    const parsed = new URL(requestOf(transport).url);
+    expect(parsed.pathname).toBe("/api/notes/trash");
+    expect(parsed.searchParams.get("cursor")).toBe("abc");
+    expect(parsed.searchParams.get("limit")).toBe("20");
+  });
 });

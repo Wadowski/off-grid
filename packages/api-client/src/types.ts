@@ -151,3 +151,5 @@ export type StreamAttempt = {
 };
 
 export type NoteListOptions = NonNullable<paths["/notes"]["get"]["parameters"]["query"]>;
+
+export type NoteTrashListOptions = { readonly cursor?: string; readonly limit?: number };
