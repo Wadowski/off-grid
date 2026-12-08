@@ -13,6 +13,7 @@ import {
 import { createMemoryErrorSink } from "@offgrid/observability";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { readFamilyMembership } from "../../../test/read-family-membership.js";
+import { truncateOutbox } from "../../../test/truncate-outbox.js";
 import { startNotesTestDatabase } from "../../../test/start-notes-test-database.js";
 import type { NotesTestDatabase } from "../../../test/types.js";
 import { familyMembershipHandler } from "./family-membership-handler.js";
@@ -33,7 +34,7 @@ describe("family membership replay", { timeout: 60_000 }, () => {
 
   beforeEach(async () => {
     await db.reset();
-    await db.admin.query("TRUNCATE outbox.event, outbox.subscriber_cursor, outbox.dead_letter");
+    await truncateOutbox(db.admin);
   });
 
   const publishJoin = (sourceVersion: number) =>

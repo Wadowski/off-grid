@@ -12,6 +12,7 @@ import { getNote } from "../../application/notes/get-note.js";
 import { listNotes } from "../../application/notes/list-notes.js";
 import { updateNote } from "../../application/notes/update-note.js";
 import { seedFamilyMember } from "../../../test/seed-family-member.js";
+import { truncateOutbox } from "../../../test/truncate-outbox.js";
 import { startNotesTestDatabase } from "../../../test/start-notes-test-database.js";
 import type { NotesTestDatabase } from "../../../test/types.js";
 import type { NoteListQuery, NotesActor, NoteOwner } from "../../types.js";
@@ -37,7 +38,7 @@ describe("former member access to family notes", { timeout: 60_000 }, () => {
 
   beforeEach(async () => {
     await db.reset();
-    await db.admin.query("TRUNCATE outbox.event, outbox.subscriber_cursor, outbox.dead_letter");
+    await truncateOutbox(db.admin);
     await seedFamilyMember(db.admin, familyId, annaId, true);
   });
 
