@@ -7,19 +7,19 @@ import { countChecklistItems } from "./count-checklist-items.js";
 describe("countChecklistItems", () => {
   it("counts open and total items in mixed content", () => {
     expect(countChecklistItems("- [ ] a\n- [x] b\n- [ ] c\nplain text")).toEqual({
-      open: 2,
-      total: 3,
+      openTodoCount: 2,
+      totalTodoCount: 3,
     });
   });
 
   it("does not count items inside code", () => {
-    expect(countChecklistItems("```\n- [ ] a\n```\n- [X] b")).toEqual({ open: 0, total: 1 });
+    expect(countChecklistItems("```\n- [ ] a\n```\n- [X] b")).toEqual({ openTodoCount: 0, totalTodoCount: 1 });
   });
 
   it("returns zero for content without items", () => {
     expect(countChecklistItems("Packing list without a checklist")).toEqual({
-      open: 0,
-      total: 0,
+      openTodoCount: 0,
+      totalTodoCount: 0,
     });
   });
 });
