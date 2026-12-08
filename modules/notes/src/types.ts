@@ -211,3 +211,8 @@ export type NoteFolderListQuery = z.infer<typeof noteFolderListQuerySchema>;
 export type MoveNoteInput = z.infer<typeof moveNoteRequestSchema>;
 
 export type MoveNoteFolderInput = z.infer<typeof moveNoteFolderRequestSchema>;
+
+export type NoteFolderFailureOutcome = Exclude<
+  NoteFolderOutcome<unknown>,
+  { readonly outcome: "found" }
+>;
