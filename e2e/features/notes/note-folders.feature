@@ -116,7 +116,7 @@ Feature: Note folders
     And Anna has a personal note "Pancakes"
     And Anna has shared the note "Pancakes" with Cara for viewing
     When Anna moves the note "Pancakes" to the family "Home"
-    Then Cara no longer sees the note "Pancakes" in her shared notes
+    Then Cara sees no note "Pancakes" in her shared notes
 
   @wip
   Scenario: A folder moved to another owner brings its notes

@@ -364,7 +364,7 @@ Then(
 );
 
 Then(
-  /^(\w+) (?:sees no|no longer sees the) note "([^"]*)" in (?:his|her) shared notes$/,
+  /^(\w+) sees no note "([^"]*)" in (?:his|her) shared notes$/,
   async ({ world }, who: string, title: string) => {
     await expectSharedTitles(world, who, title, false);
   },

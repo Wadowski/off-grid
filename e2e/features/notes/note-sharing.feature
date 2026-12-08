@@ -127,7 +127,7 @@ Feature: Sharing a note with one person
     And Ben belongs to a family of his own
     And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
     And Anna has shared the note "Gift ideas" with Ben for editing
-    When Ben saves the note "Gift ideas" with the content "Wooden spoon and a lamp"
+    When Ben saves the note "Gift ideas" without having opened it, with the content "Wooden spoon and a lamp"
     Then Anna sees the note "Gift ideas" with the content "Wooden spoon and a lamp"
 
   Scenario Outline: A person with edit access cannot organize or remove the note
@@ -173,7 +173,7 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Pancakes" in the folder "Recipes"
     And Anna has pinned the note "Pancakes"
     And Anna has shared the note "Pancakes" with Ben for editing
-    When Ben saves the note "Pancakes" with the content "Flour and eggs"
+    When Ben saves the note "Pancakes" without having opened it, with the content "Flour and eggs"
     Then Anna sees the note "Pancakes" in the folder "Recipes"
     And the note "Pancakes" is pinned
 

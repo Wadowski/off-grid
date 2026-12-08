@@ -133,9 +133,18 @@ const saveFromViewAs = async (
   title: string,
   content: string,
 ): Promise<JsonResponse> => {
-  const version =
-    notesOf(world).viewedVersions[viewKey(who, device, title)] ??
-    (await currentVersionAs(world, who, storedNoteOf(world, title)));
+  const version = notesOf(world).viewedVersions[viewKey(who, device, title)];
+  expect(version, `${who} has not opened ${title}`).toBeDefined();
+  return saveNoteAs(world, who, title, content, version ?? 0);
+};
+
+const saveWithoutOpeningAs = async (
+  world: ScenarioWorld,
+  who: string,
+  title: string,
+  content: string,
+): Promise<JsonResponse> => {
+  const version = await currentVersionAs(world, who, storedNoteOf(world, title));
   return saveNoteAs(world, who, title, content, version);
 };
 
@@ -357,6 +366,13 @@ When(
   /^(\w+) saves the note "([^"]*)" with the content "([^"]*)"$/,
   async ({ world }, who: string, title: string, content: string) => {
     await saveFromViewAs(world, who, "", title, content);
+  },
+);
+
+When(
+  /^(\w+) saves the note "([^"]*)" without having opened it, with the content "([^"]*)"$/,
+  async ({ world }, who: string, title: string, content: string) => {
+    await saveWithoutOpeningAs(world, who, title, content);
   },
 );
 
