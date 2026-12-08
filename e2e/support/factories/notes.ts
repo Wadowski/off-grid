@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { bearer } from "../family-sessions.js";
 import type { JsonResponse, Session } from "./instance-admin.js";
 import type { NoteListEntry, NoteQuery } from "./types.js";
@@ -60,17 +60,25 @@ export const patchNoteAs = async (
     }),
   );
 
+export const listNotesResponseAs = (
+  api: APIRequestContext,
+  session: Session,
+  query: NoteQuery,
+  familyId?: string | null,
+): Promise<APIResponse> =>
+  api.get("/api/notes", {
+    headers: headersFor(session, familyId),
+    params: query,
+    failOnStatusCode: false,
+  });
+
 export const listNotesAs = async (
   api: APIRequestContext,
   session: Session,
   query: NoteQuery,
   familyId?: string | null,
 ): Promise<NoteListEntry[]> => {
-  const response = await api.get("/api/notes", {
-    headers: headersFor(session, familyId),
-    params: query,
-    failOnStatusCode: false,
-  });
+  const response = await listNotesResponseAs(api, session, query, familyId);
   const body = (await response.json()) as { items: NoteListEntry[] };
   return body.items;
 };

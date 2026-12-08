@@ -402,18 +402,28 @@ Given(/^(\w+) has deleted the note "([^"]*)"$/, async ({ world }, who: string, t
   expect(response.status, `${who} could not delete ${title}`).toBe(200);
 });
 
+const expectAccepted = (
+  response: JsonResponse,
+  who: string,
+  action: string,
+  title: string,
+): void => {
+  const accepted = response.status >= 200 && response.status < 300;
+  expect(accepted, `${who} could not ${action} ${title}: status ${response.status}`).toBe(true);
+};
+
 When(/^(\w+) deletes the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
-  await trashActionAs(world, who, title, "trash");
+  expectAccepted(await trashActionAs(world, who, title, "trash"), who, "delete", title);
 });
 
 When(/^(\w+) restores the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
-  await trashActionAs(world, who, title, "restore");
+  expectAccepted(await trashActionAs(world, who, title, "restore"), who, "restore", title);
 });
 
 When(
   /^(\w+) confirms deleting the note "([^"]*)" for good$/,
   async ({ world }, who: string, title: string) => {
-    await trashActionAs(world, who, title, "purge");
+    expectAccepted(await trashActionAs(world, who, title, "purge"), who, "delete", title);
   },
 );
 
