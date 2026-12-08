@@ -24,6 +24,14 @@ holds legal imports that must pass.
 Type-only imports count as imports. A domain file that imports a type from
 Prisma breaks `domain-no-io` just as a value import would.
 
+## Recorded exception: raw SQL in notes search
+
+The notes module runs one parameterized raw query, `$queryRaw`, for the
+full-text match in `modules/notes/src/infrastructure/notes/find-search-match-ids.ts`.
+It runs inside the caller's row-level-security transaction. Prisma cannot
+express the `simple` text-search expression. [ADR 0057](../adr/0057-notes-full-text-search.md)
+records the exception. No other raw SQL in a module is allowed by it.
+
 ## Adding a rule
 
 1. Add the rule to `.dependency-cruiser.cjs` with a `comment` that points to this file or to an ADR.

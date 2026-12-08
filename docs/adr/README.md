@@ -71,3 +71,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0054](0054-note-sharing.md)                                        | Note sharing: recipients, levels, who can share, lifecycle, access model and events              | Accepted                  |
 | [0055](0055-notes-as-linkable-entities.md)                          | Notes as linkable entities: narrow projection, trash, visibility and link rights                 | Accepted                  |
 | [0056](0056-note-folder-events-for-link-visibility.md)              | Note folder events for link visibility: trash and nesting for note links, sharee read rule       | Accepted                  |
+| [0057](0057-notes-full-text-search.md)                              | Notes full-text search: simple config, prefix match per word, one raw SQL exception              | Accepted                  |
