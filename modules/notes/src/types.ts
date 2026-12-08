@@ -157,6 +157,12 @@ export interface NoteListCursor {
   readonly direction: NoteSortDirection;
 }
 
+export interface NoteSearchCursor {
+  readonly kind: "search";
+  readonly offset: number;
+  readonly queryDigest: string;
+}
+
 export interface NoteListPage {
   readonly items: readonly NoteListItemRecord[];
   readonly nextCursor: string | null;
