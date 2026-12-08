@@ -3,11 +3,13 @@
 
 import type { FastifyInstance } from "fastify";
 import type { NotesRouteContext } from "../../types.js";
+import { registerNoteFoldersRoutes } from "../folders/register-note-folders-routes.js";
 import { registerArchiveNote } from "./register-archive-note.js";
 import { registerCreateNote } from "./register-create-note.js";
 import { registerGetNote } from "./register-get-note.js";
 import { registerListNoteTrash } from "./register-list-note-trash.js";
 import { registerListNotes } from "./register-list-notes.js";
+import { registerMoveNote } from "./register-move-note.js";
 import { registerPinNote } from "./register-pin-note.js";
 import { registerPurgeNote } from "./register-purge-note.js";
 import { registerRestoreNote } from "./register-restore-note.js";
@@ -26,6 +28,8 @@ export const registerNotesRoutes = (api: FastifyInstance, context: NotesRouteCon
   registerUnpinNote(api, context);
   registerArchiveNote(api, context);
   registerUnarchiveNote(api, context);
+  registerMoveNote(api, context);
+  registerNoteFoldersRoutes(api, context);
   registerTrashNote(api, context);
   registerRestoreNote(api, context);
   registerPurgeNote(api, context);

@@ -106,6 +106,10 @@ export const NOTE_EXCERPT_MAX_LENGTH = 200;
 
 export const NOTE_COLORS = ["blue", "teal", "green", "amber", "rose", "violet"] as const;
 
+export const FOLDER_MAX_DEPTH = 5;
+
+export const CROSS_OWNER_MOVE_MAX_ENTRIES = 500;
+
 export const FILE_SEARCH_DEFAULT_LIMIT = 25;
 
 export const FILE_SEARCH_MAX_LIMIT = 50;
