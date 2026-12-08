@@ -538,6 +538,17 @@ model NotesFamilyMembership {
   @@schema("notes")
 }
 
+model NotesFamilyMemberRole {
+  familyId      String  @map("family_id") @db.Uuid
+  userId        String  @map("user_id") @db.Uuid
+  isAdmin       Boolean @map("is_admin")
+  sourceVersion Int     @map("source_version")
+
+  @@id([familyId, userId])
+  @@map("family_member_role")
+  @@schema("notes")
+}
+
 model NotesFolder {
   folderId  String    @id @map("folder_id") @db.Uuid
   parentId  String?   @map("parent_id") @db.Uuid
