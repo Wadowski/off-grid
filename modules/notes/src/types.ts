@@ -11,6 +11,7 @@ import type {
   noteAccessSchema,
   noteListQuerySchema,
   noteTrashListQuerySchema,
+  toggleNoteTodoRequestSchema,
   updateNoteRequestSchema,
 } from "@offgrid/contracts";
 import type { z } from "zod";
@@ -103,6 +104,8 @@ export type NotesOutcome<Value> =
 export type CreateNoteInput = z.infer<typeof createNoteRequestSchema>;
 
 export type UpdateNoteInput = z.infer<typeof updateNoteRequestSchema>;
+
+export type ToggleNoteTodoInput = z.infer<typeof toggleNoteTodoRequestSchema>;
 
 export type NoteListQuery = z.infer<typeof noteListQuerySchema>;
 
