@@ -14,6 +14,7 @@ import type {
   noteAccessSchema,
   noteFolderListQuerySchema,
   noteListQuerySchema,
+  noteTagListQuerySchema,
   noteTrashListQuerySchema,
   updateNoteRequestSchema,
 } from "@offgrid/contracts";
@@ -170,6 +171,18 @@ export interface NoteTagRow {
   readonly noteId: string;
   readonly tag: string;
 }
+
+export type NoteTagListQuery = z.infer<typeof noteTagListQuerySchema>;
+
+export interface NoteTagCount {
+  readonly tag: string;
+  readonly count: number;
+}
+
+export type NoteTagListOutcome =
+  | { readonly outcome: "found"; readonly value: readonly NoteTagCount[] }
+  | { readonly outcome: "no-family" }
+  | { readonly outcome: "folder-not-found" };
 
 export interface NoteShareRow {
   readonly noteId: string;
