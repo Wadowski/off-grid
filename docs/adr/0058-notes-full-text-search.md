@@ -1,4 +1,4 @@
-# 0057. Notes full-text search: simple config, prefix match per word, and one raw SQL exception
+# 0058. Notes full-text search: simple config, prefix match per word, and one raw SQL exception
 
 - **Status:** Accepted
 

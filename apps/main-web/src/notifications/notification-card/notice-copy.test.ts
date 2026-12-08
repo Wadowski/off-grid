@@ -29,6 +29,13 @@ describe("noticeCopy", () => {
     expect(noticeCopy(type).actionId).toBe("notifications.actions.viewEvent");
   });
 
+  it("offers Open Note and a name-free fallback title for a note mention", () => {
+    const copy = noticeCopy("note-mentioned");
+
+    expect(copy.actionId).toBe("notifications.actions.openNote");
+    expect(resolve(copy.fallbackTitleId ?? "")).toEqual(expect.any(String));
+  });
+
   it.each(["password-changed", "recovery-code-regenerated"] as const)(
     "offers no action for %s",
     (type) => {

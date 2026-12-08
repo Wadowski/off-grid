@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import {
   calendarEventGuestInvitedV1,
+  noteMentionAddedV1,
   calendarReminderDueV1,
   passwordChangedV1,
   recoveryCodeRegeneratedV1,
@@ -157,6 +158,52 @@ describe("domain fact subscribers", { timeout: 60_000 }, () => {
       expect.objectContaining({ type: "event-invited", data: { eventId } }),
     ]);
     expect(await inboxRowsOf(host)).toEqual([]);
+  });
+
+  const mentionFact = async (tx: ModuleTransaction, author: string, mentioned: string) => {
+    const noteId = randomUUID();
+    await publish(
+      rawSqlExecutor(tx),
+      noteMentionAddedV1,
+      {
+        id: randomUUID(),
+        type: noteMentionAddedV1.name,
+        version: noteMentionAddedV1.version,
+        occurredAt: new Date().toISOString(),
+        traceId: resolveTraceId(currentTraceId()),
+        familyId: null,
+        sourceVersion: 1,
+        payload: {
+          noteId,
+          mentionedUserId: mentioned,
+          mentionedByUserId: author,
+          mentionedByDisplayName: "Anna",
+        },
+      },
+      { userId: author },
+    );
+    return noteId;
+  };
+
+  it("maps a mention fact to one note-mentioned item for the mentioned person, with ids and the author name only", async () => {
+    const author = randomUUID();
+    const mentioned = randomUUID();
+    let noteId = "";
+
+    await deliverWith(() =>
+      db.db.$transaction(async (tx) => {
+        await withUserContext(tx, author);
+        noteId = await mentionFact(tx, author, mentioned);
+      }),
+    );
+
+    expect(await inboxRowsOf(mentioned)).toEqual([
+      expect.objectContaining({
+        type: "note-mentioned",
+        data: { noteId, mentionedByUserId: author, mentionedByDisplayName: "Anna" },
+      }),
+    ]);
+    expect(await inboxRowsOf(author)).toEqual([]);
   });
 
   const reminderFact = async (tx: ModuleTransaction, userId: string, eventId: string) =>

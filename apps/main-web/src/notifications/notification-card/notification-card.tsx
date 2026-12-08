@@ -23,6 +23,12 @@ export const NotificationCard = ({
 }: NotificationCardProps) => {
   const copy = noticeCopy(notice.type);
   const isUnread = notice.readAt === null;
+  const authorName = notice.data.mentionedByDisplayName;
+  const titleValues = authorName === undefined ? undefined : { name: authorName };
+  const titleId =
+    copy.fallbackTitleId !== undefined && titleValues === undefined
+      ? copy.fallbackTitleId
+      : copy.titleId;
 
   const markReadOnActivate = () => {
     if (isUnread) {
@@ -67,7 +73,8 @@ export const NotificationCard = ({
           <Text
             element="span"
             variant="body"
-            textId={copy.titleId}
+            textId={titleId}
+            values={titleValues}
             style={notificationCardTitleStyle(isUnread)}
             data-testid="notification-card-title"
           />

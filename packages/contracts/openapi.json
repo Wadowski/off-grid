@@ -2945,7 +2945,8 @@
               "type": "string",
               "enum": [
                 "calendar",
-                "account-security"
+                "account-security",
+                "notes"
               ]
             }
           },
@@ -4069,6 +4070,77 @@
           },
           "401": {
             "description": "UNAUTHENTICATED: the request has no signed-in person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notes/{id}/mentionables": {
+      "get": {
+        "operationId": "listNoteMentionables",
+        "summary": "List the people the signed-in person can mention in a note",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The people who can be mentioned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteMentionableList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: a path parameter, query value or body does not match the request schema. Content or a title over its limit is refused with this code too.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the request has no signed-in person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the note is visible to the person, but the action needs more access than they have, for example a sharee who trashes or moves the note.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the note, folder or share does not exist or the person cannot see it. Hidden items are never reported as forbidden.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7557,14 +7629,16 @@
                     "password-changed",
                     "recovery-code-regenerated",
                     "event-invited",
-                    "event-reminder"
+                    "event-reminder",
+                    "note-mentioned"
                   ]
                 },
                 "category": {
                   "type": "string",
                   "enum": [
                     "calendar",
-                    "account-security"
+                    "account-security",
+                    "notes"
                   ]
                 },
                 "data": {
@@ -10213,6 +10287,39 @@
         "required": [
           "users",
           "nextCursor"
+        ],
+        "additionalProperties": false
+      },
+      "NoteMentionableList": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "displayName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "userId",
+                "displayName"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "users"
         ],
         "additionalProperties": false
       },

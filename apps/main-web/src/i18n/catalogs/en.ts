@@ -1034,12 +1034,14 @@ export const en = {
     categories: {
       calendar: "Calendar",
       "account-security": "Account & security",
+      notes: "Notes",
     },
     filters: {
       all: "All",
       unread: "Unread",
       calendar: "Calendar",
       "account-security": "Account & security",
+      notes: "Notes",
     },
     markAllRead: "Mark all as read",
     loadOlder: "Load older",
@@ -1104,9 +1106,15 @@ export const en = {
         title: "Event reminder",
         body: "An event you set a reminder for is coming up.",
       },
+      "note-mentioned": {
+        title: "{{name}} mentioned you in a note",
+        titleFallback: "You were mentioned in a note",
+        body: "Open the note to read what they wrote.",
+      },
     },
     actions: {
       viewEvent: "View Event",
+      openNote: "Open note",
     },
     card: {
       unread: "unread",

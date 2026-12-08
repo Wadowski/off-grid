@@ -40,6 +40,12 @@ describe("notesOpenApiPaths", () => {
     );
   });
 
+  it("answers the mention list with 200, 400, 401, 403 and 404", () => {
+    expect(
+      Object.keys(documented[toOpenApiPath(notesRoutes.noteMentionables)].get.responses).sort(),
+    ).toEqual(["200", "400", "401", "403", "404"]);
+  });
+
   it("answers the share picker with 200, 400 and 401 only", () => {
     expect(
       Object.keys(documented[toOpenApiPath(notesRoutes.noteShareTargets)].get.responses).sort(),

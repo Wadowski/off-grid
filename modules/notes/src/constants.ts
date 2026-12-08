@@ -38,3 +38,5 @@ export const NOTES_TRASH_PURGE_PAGE_SIZE = 100;
 export const NOTE_SEARCH_WORD_LIMIT = 10;
 
 export const NOTE_SEARCH_MATCH_LIMIT = 500;
+
+export const MAX_NOTE_MENTIONS = 50;

@@ -75,3 +75,11 @@ export type NoteTagCountEntry = {
 };
 
 export type NoteQuery = Record<string, string>;
+
+export type MentionNotice = {
+  readonly id: string;
+  readonly type: string;
+  readonly category: string;
+  readonly readAt: string | null;
+  readonly data: Record<string, string>;
+};

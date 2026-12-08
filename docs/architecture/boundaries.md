@@ -29,7 +29,7 @@ Prisma breaks `domain-no-io` just as a value import would.
 The notes module runs one parameterized raw query, `$queryRaw`, for the
 full-text match in `modules/notes/src/infrastructure/notes/find-search-match-ids.ts`.
 It runs inside the caller's row-level-security transaction. Prisma cannot
-express the `simple` text-search expression. [ADR 0057](../adr/0057-notes-full-text-search.md)
+express the `simple` text-search expression. [ADR 0058](../adr/0058-notes-full-text-search.md)
 records the exception. No other raw SQL in a module is allowed by it.
 
 ## Adding a rule
