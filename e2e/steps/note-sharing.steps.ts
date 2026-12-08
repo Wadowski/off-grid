@@ -13,6 +13,7 @@ import { listNoteFoldersAs, moveNoteAs } from "../support/factories/note-folders
 import {
   listNoteSharesAs,
   listSharedWithMeAs,
+  memberFamilyIdAs,
   removeNoteShareAs,
   shareNoteAs,
   updateNoteShareAs,
@@ -88,6 +89,13 @@ const retriedWhile = async (
 const targetIdOf = async (world: ScenarioWorld, who: string, target: string): Promise<string> =>
   (await sessionOf(world, SELF_WORDS.includes(target) ? who : target)).userId;
 
+const memberFamilyOf = async (
+  world: ScenarioWorld,
+  who: string,
+  title: string,
+): Promise<string | null> =>
+  memberFamilyIdAs(world.api, await sessionOf(world, who), storedNoteOf(world, title).familyId);
+
 const shareAs = async (
   world: ScenarioWorld,
   who: string,
@@ -98,7 +106,14 @@ const shareAs = async (
   const session = await sessionOf(world, who);
   const note = storedNoteOf(world, title);
   return retriedWhile(
-    () => shareNoteAs(world.api, session, note.id, { sharedWithUserId, accessType }, note.familyId),
+    async () =>
+      shareNoteAs(
+        world.api,
+        session,
+        note.id,
+        { sharedWithUserId, accessType },
+        await memberFamilyOf(world, who, title),
+      ),
     400,
   );
 };
@@ -114,8 +129,14 @@ const removeShareAs = async (
 ): Promise<JsonResponse> => {
   const session = await sessionOf(world, who);
   const note = storedNoteOf(world, title);
-  const attempt = () =>
-    removeNoteShareAs(world.api, session, note.id, sharedWithUserId, note.familyId);
+  const attempt = async () =>
+    removeNoteShareAs(
+      world.api,
+      session,
+      note.id,
+      sharedWithUserId,
+      await memberFamilyOf(world, who, title),
+    );
   return isAdminDeclared(world, who) ? retriedWhile(attempt, 403) : attempt();
 };
 
@@ -234,7 +255,7 @@ When(
           sharedWithUserId: await targetIdOf(world, who, target),
           accessType: LEVELS[level] ?? "view",
         },
-        storedNoteOf(world, title).familyId,
+        await memberFamilyOf(world, who, title),
       ),
     );
   },
@@ -253,7 +274,7 @@ When(
           sharedWithUserId: randomUUID(),
           accessType: "view",
         },
-        storedNoteOf(world, title).familyId,
+        await memberFamilyOf(world, who, title),
       ),
     );
   },
@@ -268,7 +289,7 @@ When(
       storedNoteOf(world, title).id,
       await targetIdOf(world, who, target),
       LEVELS[level] ?? "view",
-      storedNoteOf(world, title).familyId,
+      await memberFamilyOf(world, who, title),
     );
     expectAccepted(recordResponse(world, response), who, `change the share of ${title}`);
   },
@@ -306,7 +327,7 @@ When(
         world.api,
         await sessionOf(world, who),
         storedNoteOf(world, title).id,
-        storedNoteOf(world, title).familyId,
+        await memberFamilyOf(world, who, title),
       ),
     );
   },

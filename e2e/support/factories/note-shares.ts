@@ -78,3 +78,19 @@ export const listSharedWithMeAs = async (
   const body = (await response.json()) as { groups: SharedNotesGroupEntry[] };
   return body.groups;
 };
+
+export const memberFamilyIdAs = async (
+  api: APIRequestContext,
+  session: Session,
+  familyId: string | null | undefined,
+): Promise<string | null> => {
+  if (!familyId) {
+    return null;
+  }
+  const response = await api.get("/api/families", {
+    headers: headersFor(session),
+    failOnStatusCode: false,
+  });
+  const body = (await response.json()) as { families?: { id: string }[] };
+  return (body.families ?? []).some((family) => family.id === familyId) ? familyId : null;
+};
