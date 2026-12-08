@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { randomUUID } from "node:crypto";
+import { errorResponseSchema } from "@offgrid/contracts";
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { eventually } from "../support/eventually.js";
@@ -97,7 +98,7 @@ const shareAs = async (
   const session = await sessionOf(world, who);
   const note = storedNoteOf(world, title);
   return retriedWhile(
-    () => shareNoteAs(world.api, session, note.id, { sharedWithUserId, accessType }),
+    () => shareNoteAs(world.api, session, note.id, { sharedWithUserId, accessType }, note.familyId),
     400,
   );
 };
@@ -113,7 +114,8 @@ const removeShareAs = async (
 ): Promise<JsonResponse> => {
   const session = await sessionOf(world, who);
   const note = storedNoteOf(world, title);
-  const attempt = () => removeNoteShareAs(world.api, session, note.id, sharedWithUserId);
+  const attempt = () =>
+    removeNoteShareAs(world.api, session, note.id, sharedWithUserId, note.familyId);
   return isAdminDeclared(world, who) ? retriedWhile(attempt, 403) : attempt();
 };
 
@@ -224,10 +226,16 @@ When(
     const session = await sessionOf(world, who);
     recordResponse(
       world,
-      await shareNoteAs(world.api, session, storedNoteOf(world, title).id, {
-        sharedWithUserId: await targetIdOf(world, who, target),
-        accessType: LEVELS[level] ?? "view",
-      }),
+      await shareNoteAs(
+        world.api,
+        session,
+        storedNoteOf(world, title).id,
+        {
+          sharedWithUserId: await targetIdOf(world, who, target),
+          accessType: LEVELS[level] ?? "view",
+        },
+        storedNoteOf(world, title).familyId,
+      ),
     );
   },
 );
@@ -237,10 +245,16 @@ When(
   async ({ world }, who: string, title: string) => {
     recordResponse(
       world,
-      await shareNoteAs(world.api, await sessionOf(world, who), storedNoteOf(world, title).id, {
-        sharedWithUserId: randomUUID(),
-        accessType: "view",
-      }),
+      await shareNoteAs(
+        world.api,
+        await sessionOf(world, who),
+        storedNoteOf(world, title).id,
+        {
+          sharedWithUserId: randomUUID(),
+          accessType: "view",
+        },
+        storedNoteOf(world, title).familyId,
+      ),
     );
   },
 );
@@ -254,6 +268,7 @@ When(
       storedNoteOf(world, title).id,
       await targetIdOf(world, who, target),
       LEVELS[level] ?? "view",
+      storedNoteOf(world, title).familyId,
     );
     expectAccepted(recordResponse(world, response), who, `change the share of ${title}`);
   },
@@ -287,7 +302,12 @@ When(
   async ({ world }, who: string, title: string) => {
     recordResponse(
       world,
-      await listNoteSharesAs(world.api, await sessionOf(world, who), storedNoteOf(world, title).id),
+      await listNoteSharesAs(
+        world.api,
+        await sessionOf(world, who),
+        storedNoteOf(world, title).id,
+        storedNoteOf(world, title).familyId,
+      ),
     );
   },
 );
@@ -419,6 +439,11 @@ Then(/^(\w+) can edit the note "([^"]*)"$/, async ({ world }, who: string, title
 Then(/^(\w+) sees no note folder "([^"]*)"$/, async ({ world }, who: string, name: string) => {
   const folders = await listNoteFoldersAs(world.api, await sessionOf(world, who));
   expect(folders.map((folder) => folder.name)).not.toContain(name);
+});
+
+Then(/^\w+ is told the note change is not allowed$/, ({ world }) => {
+  expect(world.response?.status).toBe(403);
+  expect(errorResponseSchema.parse(world.response?.body).code).toBe("ACCESS_DENIED");
 });
 
 Then(/^\w+ is told this person cannot be chosen$/, ({ world }) => {

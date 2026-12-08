@@ -11,10 +11,11 @@ export const shareNoteAs = async (
   session: Session,
   noteId: string,
   data: { sharedWithUserId: string; accessType: ShareLevel },
+  familyId?: string | null,
 ): Promise<JsonResponse> =>
   toJsonResponse(
     await api.post(`/api/notes/${noteId}/shares`, {
-      headers: headersFor(session),
+      headers: headersFor(session, familyId),
       data,
       failOnStatusCode: false,
     }),
@@ -26,10 +27,11 @@ export const updateNoteShareAs = async (
   noteId: string,
   sharedWithUserId: string,
   accessType: ShareLevel,
+  familyId?: string | null,
 ): Promise<JsonResponse> =>
   toJsonResponse(
     await api.patch(`/api/notes/${noteId}/shares/${sharedWithUserId}`, {
-      headers: headersFor(session),
+      headers: headersFor(session, familyId),
       data: { accessType },
       failOnStatusCode: false,
     }),
@@ -40,10 +42,11 @@ export const removeNoteShareAs = async (
   session: Session,
   noteId: string,
   sharedWithUserId: string,
+  familyId?: string | null,
 ): Promise<JsonResponse> =>
   toJsonResponse(
     await api.delete(`/api/notes/${noteId}/shares/${sharedWithUserId}`, {
-      headers: headersFor(session),
+      headers: headersFor(session, familyId),
       failOnStatusCode: false,
     }),
   );
@@ -52,10 +55,11 @@ export const listNoteSharesAs = async (
   api: APIRequestContext,
   session: Session,
   noteId: string,
+  familyId?: string | null,
 ): Promise<JsonResponse> =>
   toJsonResponse(
     await api.get(`/api/notes/${noteId}/shares`, {
-      headers: headersFor(session),
+      headers: headersFor(session, familyId),
       failOnStatusCode: false,
     }),
   );

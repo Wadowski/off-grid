@@ -94,7 +94,7 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
     And Anna has shared the note "Gift ideas" with Ben for viewing
     When Ben tries to save the note "Gift ideas" with the content "Wooden spoon and a lamp"
-    Then Ben is told the change is not allowed
+    Then Ben is told the note change is not allowed
     And the note "Gift ideas" has the content "Wooden spoon"
 
   Scenario Outline: A person with view access cannot organize or remove the note
@@ -103,7 +103,7 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas"
     And Anna has shared the note "Gift ideas" with Ben for viewing
     When Ben tries to <action>
-    Then Ben is told the change is not allowed
+    Then Ben is told the note change is not allowed
 
     Examples:
       | action                                   |
@@ -120,7 +120,7 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas"
     And Anna has shared the note "Gift ideas" with Ben for viewing
     When Ben tries to share the note "Gift ideas" with Cara for viewing
-    Then Ben is told the change is not allowed
+    Then Ben is told the note change is not allowed
 
   Scenario: A person with edit access saves changes
     Given Anna is signed in
@@ -136,7 +136,7 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas"
     And Anna has shared the note "Gift ideas" with Ben for editing
     When Ben tries to <action>
-    Then Ben is told the change is not allowed
+    Then Ben is told the note change is not allowed
 
     Examples:
       | action                                   |
@@ -153,7 +153,7 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas"
     And Anna has shared the note "Gift ideas" with Ben for editing
     When Ben tries to share the note "Gift ideas" with Cara for viewing
-    Then Ben is told the change is not allowed
+    Then Ben is told the note change is not allowed
 
   Scenario: A save by a person with edit access based on an old version conflicts
     Given Anna is signed in
@@ -220,7 +220,7 @@ Feature: Sharing a note with one person
     And Anna has shared the note "Gift ideas" with Ben for viewing
     And Anna has shared the note "Gift ideas" with Cara for viewing
     When Ben tries to remove the share of the note "Gift ideas" with Cara
-    Then Ben is told the change is not allowed
+    Then Ben is told the note change is not allowed
 
   Scenario: A trashed note is hidden from the person it is shared with
     Given Anna is signed in
