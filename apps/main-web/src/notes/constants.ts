@@ -3,6 +3,7 @@
 
 import { noteListSortSchema } from "@offgrid/contracts";
 import type {
+  NoteEditorData,
   NoteViewOption,
   NotesListSnapshot,
   NotesListSortValue,
@@ -87,3 +88,32 @@ export const NOTE_VIEW_OPTIONS: readonly NoteViewOption[] = [
   { value: "grid", icon: "grid_view", ariaLabelTextId: "notes.mobile.viewGrid" },
   { value: "list", icon: "view_list", ariaLabelTextId: "notes.mobile.viewList" },
 ];
+
+export const NOTE_AUTOSAVE_DEBOUNCE_MS = 1000;
+
+export const NOTE_CONFLICT_STATUS = 409;
+
+export const NOTE_CONFLICT_CODE = "VERSION_CONFLICT";
+
+export const NOTE_FORMAT_MARKERS = {
+  bold: "**",
+  italic: "*",
+  heading: "# ",
+  taskList: "- [ ] ",
+  codeFence: "```",
+  linkTemplate: "[link](https://)",
+  linkTemplateLabel: "link",
+  linkTemplateUrl: "https://",
+} as const;
+
+export const NOTE_ALLOWED_LINK_PROTOCOLS: readonly string[] = ["http:", "https:", "mailto:"];
+
+export const EMPTY_NOTE_EDITOR_DATA: NoteEditorData = {
+  loadStatus: "loading",
+  note: null,
+  saved: null,
+  draft: { title: "", content: "" },
+  inFlight: false,
+  failed: false,
+  conflict: false,
+};

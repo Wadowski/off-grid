@@ -5,6 +5,7 @@ import type {
   noteFolderSchema,
   noteListItemSchema,
   noteListSortSchema,
+  noteSchema,
   noteTagCountListSchema,
 } from "@offgrid/contracts";
 import type { AsyncStatus } from "../async-resource/types.js";
@@ -198,3 +199,76 @@ export type NotesListSnapshot = {
 
 export type NotesListPage =
   ReturnType<typeof webNotesClient.listNotes> extends Promise<infer Page> ? Page : never;
+
+export type NoteRecord = ReturnType<typeof noteSchema.parse>;
+
+export type NoteUpdateRequest = Parameters<typeof webNotesClient.updateNote>[1];
+
+export type NoteCreateRequest = Parameters<typeof webNotesClient.createNote>[0];
+
+export type NoteDraft = {
+  readonly title: string;
+  readonly content: string;
+};
+
+export type NoteSavedSnapshot = NoteDraft & {
+  readonly version: number;
+};
+
+export type NoteLoadStatus = "loading" | "ready" | "failed" | "notFound";
+
+export type NoteSaveStatus = "saved" | "dirty" | "saving" | "failed" | "conflict";
+
+export type NoteSaveFlags = {
+  readonly hasUnsavedChanges: boolean;
+  readonly inFlight: boolean;
+  readonly failed: boolean;
+  readonly conflict: boolean;
+};
+
+export type NoteSaveOutcome =
+  | { readonly kind: "saved"; readonly note: NoteRecord }
+  | { readonly kind: "conflict" }
+  | { readonly kind: "failed" };
+
+export type NoteEditorMode = "preview" | "raw";
+
+export type NoteFormat = "bold" | "italic" | "heading" | "taskList" | "codeBlock" | "link";
+
+export type TextEdit = {
+  readonly text: string;
+  readonly selectionStart: number;
+  readonly selectionEnd: number;
+};
+
+export type BreadcrumbLabel =
+  | { readonly kind: "smartView"; readonly textId: SmartViewTitleTextId }
+  | { readonly kind: "folder"; readonly name: string };
+
+export type NoteEditorData = {
+  readonly loadStatus: NoteLoadStatus;
+  readonly note: NoteRecord | null;
+  readonly saved: NoteSavedSnapshot | null;
+  readonly draft: NoteDraft;
+  readonly inFlight: boolean;
+  readonly failed: boolean;
+  readonly conflict: boolean;
+};
+
+export type NoteEditorState = {
+  readonly loadStatus: NoteLoadStatus;
+  readonly note: NoteRecord | null;
+  readonly draft: NoteDraft;
+  readonly saveStatus: NoteSaveStatus;
+  readonly readOnly: boolean;
+  readonly setTitle: (title: string) => void;
+  readonly setContent: (content: string) => void;
+  readonly flush: () => void;
+  readonly reload: () => void;
+  readonly keepMineAsCopy: (copyTitle: string) => Promise<string | null>;
+};
+
+export type TextSelection = {
+  readonly start: number;
+  readonly end: number;
+};
