@@ -1,6 +1,7 @@
 # 0049. Files as linkable entities
 
 - **Status:** Accepted
+- **Amended by:** [ADR 0060](0060-generic-linkable-entity-kinds.md)
 
 ## Context
 

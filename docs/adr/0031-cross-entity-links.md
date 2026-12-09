@@ -1,6 +1,7 @@
 # 0031. Cross-entity links: owner-scoped links, projected titles, guests read through a projection
 
 - **Status:** Accepted
+- **Amended by:** [ADR 0060](0060-generic-linkable-entity-kinds.md)
 
 ## Context
 
