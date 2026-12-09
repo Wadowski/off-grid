@@ -5,8 +5,13 @@ import { useId } from "react";
 import { TextFieldFrame } from "./text-field-frame.js";
 import type { TextFieldProps } from "./types.js";
 
-const inputClassName = (mono: boolean, variant: "default" | "title"): string =>
-  ["og-input", mono && "og-text-field-mono", variant === "title" && "og-text-field-title"]
+const inputClassName = (mono: boolean, variant: NonNullable<TextFieldProps["variant"]>): string =>
+  [
+    "og-input",
+    mono && "og-text-field-mono",
+    variant === "title" && "og-text-field-title",
+    variant === "bare" && "og-text-field-bare",
+  ]
     .filter((className): className is string => typeof className === "string")
     .join(" ");
 

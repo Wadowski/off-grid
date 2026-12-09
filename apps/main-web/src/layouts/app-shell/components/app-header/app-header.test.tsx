@@ -141,3 +141,77 @@ describe("AppHeader notifications", () => {
     expect(screen.queryByTestId("notifications-modal")).toBeNull();
   });
 });
+
+describe("AppHeader search", () => {
+  const originalMatchMedia = window.matchMedia;
+  const originalShowModal = HTMLDialogElement.prototype.showModal;
+  const originalClose = HTMLDialogElement.prototype.close;
+
+  beforeEach(() => {
+    stubNarrow(false);
+    HTMLDialogElement.prototype.showModal = function showModal() {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function close() {
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    };
+  });
+
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+    HTMLDialogElement.prototype.showModal = originalShowModal;
+    HTMLDialogElement.prototype.close = originalClose;
+    cleanup();
+  });
+
+  it("does not show the search dialog before it is opened", () => {
+    renderHeader();
+
+    expect(screen.queryByTestId("search-dialog")).toBeNull();
+  });
+
+  it("opens the search dialog from the header field", async () => {
+    renderHeader();
+
+    fireEvent.click(screen.getByTestId("header-search"));
+
+    expect(await screen.findByTestId("search-dialog")).toBeInTheDocument();
+  });
+
+  it("opens the search dialog from the search icon", async () => {
+    renderHeader();
+
+    fireEvent.click(screen.getByTestId("header-search-icon"));
+
+    expect(await screen.findByTestId("search-dialog")).toBeInTheDocument();
+  });
+
+  it("toggles the search dialog with Ctrl+K", async () => {
+    renderHeader();
+
+    fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+    expect(await screen.findByTestId("search-dialog")).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+    expect(screen.queryByTestId("search-dialog")).toBeNull();
+  });
+
+  it("closes the search dialog on Escape", async () => {
+    renderHeader();
+    fireEvent.click(screen.getByTestId("header-search"));
+    const dialog = (await screen.findByTestId("search-dialog")) as HTMLDialogElement;
+
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    fireEvent(dialog, new Event("close"));
+
+    expect(screen.queryByTestId("search-dialog")).toBeNull();
+  });
+
+  it("keeps the header field and the search icon in the DOM for CSS to show one of them", () => {
+    renderHeader();
+
+    expect(screen.getByTestId("header-search")).toBeInTheDocument();
+    expect(screen.getByTestId("header-search-icon")).toBeInTheDocument();
+  });
+});

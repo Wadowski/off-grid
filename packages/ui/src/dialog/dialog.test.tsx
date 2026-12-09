@@ -311,6 +311,32 @@ describe("Dialog", () => {
     expect(dragHandleOf()).toBeInTheDocument();
   });
 
+  it("fills the viewport height only for a full-height sheet", () => {
+    render(
+      <Dialog labelledBy="title" onClose={vi.fn()} placement="sheet" fullHeight testId="dialog">
+        <h2 id="title">Search</h2>
+      </Dialog>,
+    );
+
+    expect(screen.getByTestId("dialog")).toHaveClass("og-dialog-sheet", "og-dialog-sheet-full");
+  });
+
+  it("keeps the default sheet at its content height", () => {
+    renderSheet(vi.fn());
+
+    expect(screen.getByTestId("dialog")).not.toHaveClass("og-dialog-sheet-full");
+  });
+
+  it("ignores the full-height option on a centred dialog", () => {
+    render(
+      <Dialog labelledBy="title" onClose={vi.fn()} fullHeight testId="dialog">
+        <h2 id="title">Search</h2>
+      </Dialog>,
+    );
+
+    expect(screen.getByTestId("dialog")).not.toHaveClass("og-dialog-sheet-full");
+  });
+
   it("stays a centred dialog with no handle by default", () => {
     render(
       <Dialog labelledBy="title" onClose={vi.fn()} testId="dialog">

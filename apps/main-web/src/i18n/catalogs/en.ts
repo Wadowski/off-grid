@@ -23,7 +23,19 @@ export const en = {
     settings: "Settings",
   },
   shell: {
-    searchPlaceholder: "Search events, notes, files, recipes...",
+    searchPlaceholder: "Search events, notes and files...",
+    search: {
+      open: "Open search",
+      title: "Search",
+      inputLabel: "Search events, notes and files",
+      clear: "Clear",
+      close: "Close search",
+      cancel: "Cancel",
+      hint: {
+        title: "Search across your family",
+        body: "Find events, notes and files. Start typing to search.",
+      },
+    },
     privateNode: "Private Node",
     notifications: "Notifications",
     apps: "Apps",

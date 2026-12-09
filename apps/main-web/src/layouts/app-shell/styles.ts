@@ -263,6 +263,70 @@ export const appShellCss = `
   max-width: 100%;
 }
 
+.og-header-search-icon {
+  display: none;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.og-header-search-icon .og-button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.og-search-dialog {
+  width: min(48rem, calc(100% - 2rem));
+  max-width: calc(100% - 2rem);
+  margin: ${tokens.space[10]} auto auto;
+  padding: 0;
+  border: 1px solid var(--og-color-line);
+  border-radius: ${tokens.radius.lg};
+  background: var(--og-color-surface-low);
+  color: var(--og-color-fg);
+  box-shadow: var(--og-elevation-2);
+  overflow: hidden;
+}
+
+.og-search-dialog-input-row {
+  display: flex;
+  align-items: center;
+  gap: ${tokens.space[3]};
+  padding: ${tokens.space[3]} ${tokens.space[4]};
+  border-bottom: 1px solid var(--og-color-line);
+  background: var(--og-color-surface);
+}
+
+.og-search-dialog-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.og-search-dialog-field input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+.og-search-dialog-esc {
+  display: inline-flex;
+}
+
+.og-search-dialog-cancel {
+  display: none;
+}
+
+.og-search-dialog-body {
+  min-height: 12rem;
+}
+
+.og-search-dialog-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ${tokens.space[2]};
+  padding: ${tokens.space[6]} ${tokens.space[4]};
+  text-align: center;
+  color: var(--og-color-muted);
+}
+
 .og-header-actions {
   display: flex;
   align-items: center;
@@ -359,6 +423,22 @@ export const appShellCss = `
   .og-header-pill,
   .og-header-apps {
     display: none;
+  }
+
+  .og-header-search-icon {
+    display: inline-flex;
+  }
+
+  .og-search-dialog-esc {
+    display: none;
+  }
+
+  .og-search-dialog-cancel {
+    display: inline-flex;
+  }
+
+  .og-search-dialog-input-row {
+    padding: ${tokens.space[3]} ${tokens.space[4]} ${tokens.space[3]};
   }
 
   .og-shell-main {
