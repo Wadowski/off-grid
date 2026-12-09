@@ -14,7 +14,6 @@ export const noteListCursorSchema = z
     sort: noteListQuerySchema.shape.sort.unwrap(),
     direction: noteListQuerySchema.shape.direction.unwrap(),
   })
-  .refine(
-    (cursor) => cursor.sort === "title" || !Number.isNaN(Date.parse(cursor.sortValue)),
-    { path: ["sortValue"] },
-  );
+  .refine((cursor) => cursor.sort === "title" || !Number.isNaN(Date.parse(cursor.sortValue)), {
+    path: ["sortValue"],
+  });

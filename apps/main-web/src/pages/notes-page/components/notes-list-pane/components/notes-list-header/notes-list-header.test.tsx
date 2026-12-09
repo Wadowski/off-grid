@@ -45,7 +45,9 @@ describe("NotesListHeader", () => {
     const onSortChange = vi.fn();
     render(<NotesListHeader {...props({ onSortChange })} />);
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Sort" }), { target: { value: "title" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Sort" }), {
+      target: { value: "title" },
+    });
 
     expect(onSortChange).toHaveBeenCalledWith("title");
   });

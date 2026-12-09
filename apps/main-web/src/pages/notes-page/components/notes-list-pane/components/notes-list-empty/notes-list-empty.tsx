@@ -15,7 +15,12 @@ export const NotesListEmpty = ({ variant, onClearFilter }: NotesListEmptyProps) 
     ) : (
       <>
         <Text variant="subheading" textId="notes.list.noMatch" />
-        <Button type="button" variant="secondary" onClick={onClearFilter} data-testid="notes-list-clear-filter">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onClearFilter}
+          data-testid="notes-list-clear-filter"
+        >
           <Text variant="action" textId="notes.list.clearFilter" />
         </Button>
       </>

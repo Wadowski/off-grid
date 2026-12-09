@@ -7,10 +7,19 @@ import { notesListEndStyle } from "./styles.js";
 import type { NotesListEndProps } from "./types.js";
 import { useLoadMoreOnView } from "./use-load-more-on-view.js";
 
-export const NotesListEnd = ({ hasMore, isLoadingMore, loadMoreFailed, onLoadMore }: NotesListEndProps) => {
+export const NotesListEnd = ({
+  hasMore,
+  isLoadingMore,
+  loadMoreFailed,
+  onLoadMore,
+}: NotesListEndProps) => {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const canObserve = typeof IntersectionObserver !== "undefined";
-  useLoadMoreOnView(sentinelRef, canObserve && hasMore && !isLoadingMore && !loadMoreFailed, onLoadMore);
+  useLoadMoreOnView(
+    sentinelRef,
+    canObserve && hasMore && !isLoadingMore && !loadMoreFailed,
+    onLoadMore,
+  );
 
   if (isLoadingMore) {
     return (
@@ -23,7 +32,12 @@ export const NotesListEnd = ({ hasMore, isLoadingMore, loadMoreFailed, onLoadMor
     return (
       <div role="alert" style={notesListEndStyle} data-testid="notes-list-end">
         <Text variant="error" textId="notes.list.loadMoreFailed" />
-        <Button type="button" variant="secondary" onClick={onLoadMore} data-testid="notes-list-retry">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onLoadMore}
+          data-testid="notes-list-retry"
+        >
           <Text variant="action" textId="notes.list.retry" />
         </Button>
       </div>

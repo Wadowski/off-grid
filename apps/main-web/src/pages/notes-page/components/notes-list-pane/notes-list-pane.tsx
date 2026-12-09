@@ -13,7 +13,11 @@ import { toNotesPath } from "../../../../notes/to-notes-path.js";
 import { useNotesChanged } from "../../../../notes/use-notes-changed.js";
 import { useNotesList } from "../../../../notes/use-notes-list.js";
 import { writeNotesListSortPreference } from "../../../../notes/write-notes-list-sort-preference.js";
-import type { NotesOutletContext, NotesListSortValue, NoteListItem } from "../../../../notes/types.js";
+import type {
+  NotesOutletContext,
+  NotesListSortValue,
+  NoteListItem,
+} from "../../../../notes/types.js";
 import { NoteCard } from "./components/note-card/note-card.js";
 import { NotesListEmpty } from "./components/notes-list-empty/notes-list-empty.js";
 import { NotesListEnd } from "./components/notes-list-end/notes-list-end.js";
@@ -43,7 +47,11 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
   };
 
   const labelFor = (item: NoteListItem): string | null =>
-    toNoteCardLabel(item, rail.owners[item.ownerFamilyId ?? PERSONAL_OWNER]?.folders ?? [], families);
+    toNoteCardLabel(
+      item,
+      rail.owners[item.ownerFamilyId ?? PERSONAL_OWNER]?.folders ?? [],
+      families,
+    );
 
   const renderBody = () => {
     if (list.status === "loading") {
@@ -89,7 +97,12 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
   };
 
   return (
-    <div role="region" style={notesPaneStyle} aria-label={t("notes.list.label")} data-testid="notes-list-pane">
+    <div
+      role="region"
+      style={notesPaneStyle}
+      aria-label={t("notes.list.label")}
+      data-testid="notes-list-pane"
+    >
       <NotesListHeader
         filterValue={filterInput}
         onFilterChange={setFilterInput}
