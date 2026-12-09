@@ -5,7 +5,11 @@ import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { foldersAccessoryBarStyle } from "./styles.js";
 import type { FoldersAccessoryBarProps } from "./types.js";
 
-export const FoldersAccessoryBar = ({ onNewFolder, onCompose, composing }: FoldersAccessoryBarProps) => (
+export const FoldersAccessoryBar = ({
+  onNewFolder,
+  onCompose,
+  composing,
+}: FoldersAccessoryBarProps) => (
   <div style={foldersAccessoryBarStyle} data-testid="folders-accessory-bar">
     <Button variant="secondary" onClick={onNewFolder} data-testid="folders-new-folder">
       <MaterialIcon name="create_new_folder" size="20px" color="currentColor" />

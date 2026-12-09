@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { NoteListItem, FolderNotesRequest, FolderNotesState, FolderNotesStatus } from "./types.js";
+import type {
+  NoteListItem,
+  FolderNotesRequest,
+  FolderNotesState,
+  FolderNotesStatus,
+} from "./types.js";
 import { listFolderNotes } from "./list-folder-notes.js";
 
 export const useFolderNotes = (request: FolderNotesRequest): FolderNotesState => {

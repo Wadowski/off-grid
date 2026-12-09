@@ -9,11 +9,7 @@ const folder = (id: string, parentId: string | null) => ({ id, parentId }) as un
 
 describe("toTopLevelFolders", () => {
   it("keeps folders without a parent and folders whose parent is not listed", () => {
-    const result = toTopLevelFolders([
-      folder("a", null),
-      folder("b", "a"),
-      folder("c", "missing"),
-    ]);
+    const result = toTopLevelFolders([folder("a", null), folder("b", "a"), folder("c", "missing")]);
     expect(result.map((item) => item.id)).toEqual(["a", "c"]);
   });
 });
