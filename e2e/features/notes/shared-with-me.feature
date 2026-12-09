@@ -99,7 +99,7 @@ Feature: Notes shared with me
   Scenario: A failed shared notes load shows an error and Retry loads the notes
     Given Ben is signed in to the web app
     And Anna has shared the personal note "Gift ideas" with Ben for viewing
-    And the shared notes fail to load once
+    And the shared notes fail to load until Ben retries
     When Ben opens the notes page on a desktop screen
     Then the "Shared with me" section shows the error "Could not load shared notes"
     When Ben selects Retry in the "Shared with me" section

@@ -150,14 +150,16 @@ Given("the shared notes load slowly", async ({ page }) => {
   await holdResponseUntilReleased(page, { key: "shared-notes", pattern: SHARED_LIST_ROUTE });
 });
 
-Given("the shared notes fail to load once", async ({ page }) => {
-  let failed = false;
+const sharedListFailures = new WeakMap<Page, { failing: boolean }>();
+
+Given("the shared notes fail to load until Ben retries", async ({ page }) => {
+  const state = { failing: true };
+  sharedListFailures.set(page, state);
   await page.route(SHARED_LIST_ROUTE, async (route) => {
-    if (route.request().method() !== "GET" || failed) {
+    if (route.request().method() !== "GET" || !state.failing) {
       await route.continue();
       return;
     }
-    failed = true;
     await route.fulfill({ status: 500, contentType: "application/json", body: "{}" });
   });
 });
@@ -213,6 +215,10 @@ When(/^Ben returns to the notes page$/, async ({ page }) => {
 });
 
 When(/^Ben selects Retry in the "Shared with me" section$/, async ({ page }) => {
+  const failure = sharedListFailures.get(page);
+  if (failure !== undefined) {
+    failure.failing = false;
+  }
   await sectionOf(page).getByTestId("rail-retry").click();
 });
 
@@ -313,7 +319,7 @@ Then(
   async ({ page }, sharer: string, count: string) => {
     const row = page.getByTestId("shared-sharer-row").filter({ hasText: sharer });
     await expect(row).toBeVisible();
-    await expect(row).toContainText(count);
+    await expect(row).toContainText(String(count));
   },
 );
 
