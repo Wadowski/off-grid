@@ -13,7 +13,7 @@ export const sessionHeaders = (
     headers.set("authorization", `Bearer ${token}`);
   }
   const state = getSessionState();
-  if (state.status === "signedIn" && state.activeFamilyId !== null) {
+  if (!headers.has(FAMILY_HEADER) && state.status === "signedIn" && state.activeFamilyId !== null) {
     headers.set(FAMILY_HEADER, state.activeFamilyId);
   }
   return headers;

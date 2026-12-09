@@ -4,4 +4,5 @@
 export type CountPillProps = {
   readonly count: number;
   readonly testId?: string;
+  readonly selected?: boolean;
 };

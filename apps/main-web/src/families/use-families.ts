@@ -12,14 +12,18 @@ export const useFamilies = () => {
   const [listStatus, setListStatus] = useState<AsyncStatus>("loading");
   const [createStatus, setCreateStatus] = useState<CreateFamilyStatus>("idle");
   const latestListRequest = useRef(0);
+  const hasLoaded = useRef(false);
 
   const loadFamilies = useCallback(async () => {
     const request = ++latestListRequest.current;
     const isLatest = () => request === latestListRequest.current;
-    setListStatus("loading");
+    if (!hasLoaded.current) {
+      setListStatus("loading");
+    }
     try {
       const list = await listFamilies();
       if (isLatest()) {
+        hasLoaded.current = true;
         setFamilies(list);
         setListStatus("ready");
       }

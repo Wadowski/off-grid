@@ -1,11 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Dialog, Text } from "@offgrid/ui";
-import { useRef } from "react";
-import { FolderForm } from "../../../forms/folder-form/folder-form.js";
+import { NewFolderDialog as SharedNewFolderDialog } from "../../../forms/new-folder-dialog/new-folder-dialog.js";
 import { useCreateFolder } from "../../use-create-folder.js";
-import { newFolderDialogContentStyle, newFolderDialogStyle } from "./styles.js";
 import type { NewFolderDialogProps } from "./types.js";
 
 export const NewFolderDialog = ({
@@ -14,37 +11,25 @@ export const NewFolderDialog = ({
   onCreated,
   onClose,
 }: NewFolderDialogProps) => {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const { status, errorTextId, create } = useCreateFolder(driveId, parentId);
 
-  const submit = async (name: string) => {
+  const createAndReport = async (name: string): Promise<boolean> => {
     const entry = await create(name);
-    if (entry !== null) {
-      onCreated();
-      dialogRef.current?.close();
+    if (entry === null) {
+      return false;
     }
+    onCreated();
+    return true;
   };
 
   return (
-    <Dialog
-      dialogRef={dialogRef}
-      labelledBy="new-folder-heading"
-      dismissOnBackdropClick
-      style={newFolderDialogStyle}
+    <SharedNewFolderDialog
+      status={status}
+      errorTextId={errorTextId}
+      create={createAndReport}
       onClose={onClose}
       testId="new-folder-dialog"
-    >
-      <div style={newFolderDialogContentStyle}>
-        <h2 id="new-folder-heading">
-          <Text variant="subheading" textId="files.newFolder.heading" />
-        </h2>
-        <FolderForm
-          status={status}
-          errorTextId={errorTextId}
-          onSubmit={submit}
-          onCancel={() => dialogRef.current?.close()}
-        />
-      </div>
-    </Dialog>
+      headingId="new-folder-heading"
+    />
   );
 };
