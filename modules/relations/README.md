@@ -50,7 +50,7 @@ Adding a linkable kind (ADR 0060). Three touch points, and no migration for a ki
 2. Relations read side: one folder `src/infrastructure/link-kinds/<kind>/` with a kind adapter (`endGovernsLinks` and `resolveEnds`), and one line in `link-kind-adapters.ts`. The adapter returns only the ends the caller may see and that are live, with `access` `read` or `write` and any extra wire fields in `details`.
 3. Relations write side: the kind's projection feed under `src/events/<kind>/`, writing `linkable_entity` (and `linkable_container` or `linkable_entity_grant` when it has a tree or sharing).
 
-Use cases, routes, mappers and OpenAPI paths do not change. A new kind is exercised by the fake-kind dispatcher test (`resolve-link-ends.test.ts`) and by the route suites. A per-kind adapter conformance suite is still to be written.
+Use cases, routes, mappers and OpenAPI paths do not change. A new kind is checked by the adapter conformance suite (`link-kind-adapter.conformance.integration.test.ts`, which fails for a missing or malformed adapter and for a kind without a case), the fake-kind dispatcher test (`resolve-link-ends.test.ts`) and the route suites.
 
 Known gaps, recorded for the reviewer and not fixed by this module:
 
