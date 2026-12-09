@@ -117,9 +117,10 @@ Feature: The desktop notes shell with the collections rail
     When Anna opens the notes page on a desktop screen in the dark theme
     Then the notes page has no accessibility violations
 
-  Scenario: On a phone only the collections rail is shown
+  Scenario: On a phone the notes page shows the folders screen
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the notes page on a phone
-    Then the collections rail is shown as a single column
+    Then the Folders screen is shown
+    And the collections rail is not shown
     And the notes list pane is not shown
     And the note editor pane is not shown
