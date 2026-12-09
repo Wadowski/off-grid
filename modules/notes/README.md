@@ -11,6 +11,7 @@ The module holds the schema, the migrations, row-level security (RLS), the modul
 Under `modules/notes/src/`, the standard layout of [modules/README.md](../README.md) applies.
 
 - `domain/notes/`: pure functions for the tags of a text, the excerpt, the access of a person to a note, the owner of a new note, and the list cursor.
+  The access of a person to a note is decided by `@offgrid/access-control`: the note's owner group (the user, or the family for a family note) gets `manage`, and a share gives its `view` or `edit` level, built with `buildNoteResource`. Only `manage` may move a note; a family member has `manage` on a family note, and a sharee never does. A note the caller cannot see is answered as not found before any level is checked.
 - `domain/folders/`: pure functions for the folder depth limit, the ancestors, the subtree, the visibility of a folder (not trashed and no trashed ancestor), and the cycle check of a move.
 - `domain/shares/`: pure functions for who may share a note, who may change or remove a share, the grouping of shared notes by sharer and the share picker cursor.
 - `application/shares/`: the use cases for shares (share, change, remove, the shares of a note, shared with me, the share picker).

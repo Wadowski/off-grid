@@ -15,8 +15,7 @@ export const resolveNoteAccess = (
     userId,
     groups: noteSubjectGroups(owner, userId, shareAccess),
   };
-  const shares =
-    shareAccess === null ? [] : [{ sharedWithUserId: userId, access: shareAccess }];
+  const shares = shareAccess === null ? [] : [{ sharedWithUserId: userId, access: shareAccess }];
   const resource = buildNoteResource(noteOwnerGroup(owner), shares);
   return highestAccess(subject, resource) ?? "view";
 };
