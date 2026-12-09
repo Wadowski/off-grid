@@ -12,7 +12,6 @@ export const HeaderSearch = ({ onOpen, onPreload }: HeaderSearchProps) => (
       variant="secondary"
       align="start"
       fullWidth
-      ariaLabelTextId="shell.searchPlaceholder"
       aria-haspopup="dialog"
       aria-keyshortcuts="Control+K Meta+K"
       data-testid="header-search"
