@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AsyncStatus } from "../async-resource/types.js";
 import { loadSharedWithMe } from "./load-shared-with-me.js";
+import { useSharedFallbackRefresh } from "./use-shared-fallback-refresh.js";
+import { useSharedInboxRefresh } from "./use-shared-inbox-refresh.js";
 import type { SharedNotesGroup, SharedWithMeState } from "./types.js";
 
 export const useSharedWithMe = (): SharedWithMeState => {
@@ -35,6 +37,10 @@ export const useSharedWithMe = (): SharedWithMeState => {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  const refreshInBackground = useCallback(() => void refresh(), [refresh]);
+  useSharedFallbackRefresh(refreshInBackground);
+  useSharedInboxRefresh(refreshInBackground);
 
   return useMemo(() => ({ status, groups, refresh, retry }), [status, groups, refresh, retry]);
 };

@@ -70,6 +70,8 @@ export const EMPTY_NOTES_LIST_SNAPSHOT: NotesListSnapshot = {
   loadMoreFailed: false,
 };
 
+export const SHARED_REFRESH_INTERVAL_MS = 30_000;
+
 export const NOTES_PAGE_SIZE = 50;
 export const NOTES_SEARCH_DEBOUNCE_MS = 300;
 export const NOTES_SEARCH_MAX_LENGTH = 200;

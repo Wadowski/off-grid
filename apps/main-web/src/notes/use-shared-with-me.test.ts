@@ -7,6 +7,9 @@ import { loadSharedWithMe } from "./load-shared-with-me.js";
 import { useSharedWithMe } from "./use-shared-with-me.js";
 
 vi.mock("./load-shared-with-me.js", () => ({ loadSharedWithMe: vi.fn() }));
+vi.mock("../notifications/inbox-context/use-notifications-inbox-context.js", () => ({
+  useNotificationsInboxContext: () => ({ items: [] }),
+}));
 
 const sharedGroup = (sharer: string) => ({
   sharedByUserId: `user-${sharer}`,
