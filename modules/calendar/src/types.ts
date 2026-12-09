@@ -144,12 +144,9 @@ export interface EventSearchCriteria {
   readonly order: EventSearchOrder;
 }
 
-export interface EventSearchWindow {
-  readonly title: string | undefined;
-  readonly endsAfter: Date;
-  readonly after: EventSearchCursor | undefined;
+export type EventSearchWindow = Pick<EventSearchCriteria, "title" | "endsAfter" | "after"> & {
   readonly take: number;
-}
+};
 
 export interface EventSearchPage {
   readonly records: CalendarViewEventRecord[];
