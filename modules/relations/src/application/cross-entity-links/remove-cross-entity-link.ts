@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleDatabase } from "@offgrid/db";
-import { noteEndIdsOf } from "../../domain/note-end-ids-of.js";
 import { deleteCrossEntityLink } from "../../infrastructure/cross-entity-links/delete-cross-entity-link.js";
 import { findCrossEntityLinkById } from "../../infrastructure/cross-entity-links/find-cross-entity-link-by-id.js";
 import { setLinkContext } from "../../infrastructure/cross-entity-links/set-link-context.js";
-import { findNoteAccesses } from "../../infrastructure/linkable-entities/find-note-accesses.js";
-import type { ActingContext, RemoveCrossEntityLinkOutcome } from "../../types.js";
+import { linkKindAdapters } from "../../infrastructure/link-kinds/link-kind-adapters.js";
+import { resolveLinkEnds } from "../../infrastructure/link-kinds/resolve-link-ends.js";
+import type { ActingContext, LinkEndpoint, RemoveCrossEntityLinkOutcome } from "../../types.js";
 
 export const removeCrossEntityLink = (
   db: ModuleDatabase,
@@ -20,14 +20,23 @@ export const removeCrossEntityLink = (
     if (link === null) {
       return { outcome: "not-found" };
     }
-    const noteIds = noteEndIdsOf(link);
-    const noteAccesses = await findNoteAccesses(tx, noteIds, acting);
-    if (noteAccesses.length !== new Set(noteIds).size) {
+    const governing = [link.source, link.target].filter(
+      (endpoint) => linkKindAdapters[endpoint.entityType].endGovernsLinks,
+    );
+    if (governing.length === 0) {
+      const deleted = await deleteCrossEntityLink(tx, linkId);
+      return deleted ? { outcome: "found", value: null } : { outcome: "not-found" };
+    }
+    const ends = await resolveLinkEnds(linkKindAdapters, tx, acting, governing);
+    if (ends.length !== distinctCount(governing)) {
       return { outcome: "not-found" };
     }
-    if (noteAccesses.some((note) => note.access === "view")) {
+    if (ends.some((end) => end.access === "read")) {
       return { outcome: "forbidden" };
     }
     const deleted = await deleteCrossEntityLink(tx, linkId);
     return deleted ? { outcome: "found", value: null } : { outcome: "not-found" };
   });
+
+const distinctCount = (endpoints: readonly LinkEndpoint[]): number =>
+  new Set(endpoints.map((endpoint) => `${endpoint.entityType}:${endpoint.entityId}`)).size;

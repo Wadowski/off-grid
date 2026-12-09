@@ -6,8 +6,8 @@ import { isSameEndpoint } from "../../domain/is-same-endpoint.js";
 import { otherEndOf } from "../../domain/other-end-of.js";
 import { findCrossEntityLinksOf } from "../../infrastructure/cross-entity-links/find-cross-entity-links-of.js";
 import { setLinkContext } from "../../infrastructure/cross-entity-links/set-link-context.js";
-import { findVisibleLinkableTitle } from "../../infrastructure/linkable-entities/find-visible-linkable-title.js";
-import { findVisibleLinkableTitles } from "../../infrastructure/linkable-entities/find-visible-linkable-titles.js";
+import { linkKindAdapters } from "../../infrastructure/link-kinds/link-kind-adapters.js";
+import { resolveLinkEnds } from "../../infrastructure/link-kinds/resolve-link-ends.js";
 import type {
   ActingContext,
   CrossEntityLinkOutcome,
@@ -22,18 +22,20 @@ export const listCrossEntityLinks = (
 ): Promise<CrossEntityLinkOutcome<CrossEntityLinkWithTitle[]>> =>
   db.$transaction(async (tx) => {
     await setLinkContext(tx, acting);
-    if ((await findVisibleLinkableTitle(tx, acting, endpoint)) === null) {
+    const [self] = await resolveLinkEnds(linkKindAdapters, tx, acting, [endpoint]);
+    if (self === undefined) {
       return { outcome: "not-found" };
     }
     const links = await findCrossEntityLinksOf(tx, endpoint);
-    const titles = await findVisibleLinkableTitles(
+    const ends = await resolveLinkEnds(
+      linkKindAdapters,
       tx,
       acting,
       links.map((link) => otherEndOf(link, endpoint)),
     );
     const value = links.flatMap((link): CrossEntityLinkWithTitle[] => {
       const other = otherEndOf(link, endpoint);
-      const match = titles.find((title) => isSameEndpoint(title, other));
+      const match = ends.find((end) => isSameEndpoint(end, other));
       return match === undefined ? [] : [{ link, end: match }];
     });
     return { outcome: "found", value };

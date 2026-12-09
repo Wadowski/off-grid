@@ -5,5 +5,8 @@ import { z } from "zod";
 import { linkableKinds } from "./linkable-kinds.js";
 
 export const linkableEntityTypeSchema = z.enum(
-  linkableKinds.map((kind) => kind.type) as [(typeof linkableKinds)[number]["type"], ...string[]],
+  linkableKinds.map((kind) => kind.type) as [
+    (typeof linkableKinds)[number]["type"],
+    ...(typeof linkableKinds)[number]["type"][],
+  ],
 );

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { LinkableEntityType } from "@offgrid/contracts";
-import type { ModuleDatabase } from "@offgrid/db";
+import type { ModuleDatabase, ModuleTransaction } from "@offgrid/db";
 import type { EventBus } from "@offgrid/event-bus";
 import type { CurrentUserId } from "@offgrid/http";
 import type { FastifyRequest } from "fastify";
@@ -43,20 +43,9 @@ export interface CrossEntityLinkRecord {
   readonly createdAt: Date;
 }
 
-export type LinkableEnd =
-  | { readonly entityType: "calendar-event"; readonly entityId: string; readonly title: string }
-  | { readonly entityType: "note"; readonly entityId: string; readonly title: string }
-  | {
-      readonly entityType: "file";
-      readonly entityId: string;
-      readonly title: string;
-      readonly isFolder: boolean;
-      readonly driveId: string;
-    };
-
 export interface CrossEntityLinkWithTitle {
   readonly link: CrossEntityLinkRecord;
-  readonly end: LinkableEnd;
+  readonly end: ResolvedLinkEnd;
 }
 
 export type CrossEntityLinkOutcome<Value> =
@@ -242,6 +231,30 @@ export interface ActiveLinkableGrantRow {
   readonly entityId: string;
   readonly accessType: GrantAccessType;
 }
+
+export type EndAccess = "read" | "write";
+
+export type LinkEndDetails = Readonly<Record<string, string | boolean>>;
+
+export interface ResolvedLinkEnd {
+  readonly entityType: LinkableEntityType;
+  readonly entityId: string;
+  readonly title: string;
+  readonly access: EndAccess;
+  readonly details: LinkEndDetails;
+}
+
+export interface LinkKindAdapter {
+  readonly type: LinkableEntityType;
+  readonly endGovernsLinks: boolean;
+  readonly resolveEnds: (
+    tx: ModuleTransaction,
+    acting: ActingContext,
+    entityIds: readonly string[],
+  ) => Promise<ResolvedLinkEnd[]>;
+}
+
+export type LinkKindAdapters = Readonly<Record<string, LinkKindAdapter>>;
 
 export interface NoteAccessRecord {
   readonly noteId: string;
