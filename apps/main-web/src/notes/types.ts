@@ -143,6 +143,17 @@ export type SmartViewTitleTextId =
 
 export type NoteListOptions = NonNullable<Parameters<typeof webNotesClient.listNotes>[0]>;
 
+export type SharedNotesGroup = Awaited<
+  ReturnType<typeof webNotesClient.listSharedWithMe>
+>["groups"][number];
+
+export type SharedWithMeState = {
+  readonly status: AsyncStatus;
+  readonly groups: readonly SharedNotesGroup[];
+  readonly refresh: () => Promise<void>;
+  readonly retry: () => Promise<void>;
+};
+
 export type NotesFamily = {
   readonly id: string;
   readonly name: string;
@@ -182,6 +193,7 @@ export type NotesListSortPreference = {
 export type NotesOutletContext = {
   readonly rail: CollectionsRail;
   readonly families: readonly NotesFamily[];
+  readonly shared: SharedWithMeState;
   readonly openNewFolder: () => void;
 };
 

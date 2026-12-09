@@ -4,7 +4,11 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CollectionsRail, OwnerCollections } from "../../../../notes/types.js";
+import type {
+  CollectionsRail,
+  OwnerCollections,
+  SharedWithMeState,
+} from "../../../../notes/types.js";
 import { CollectionsRail as Rail } from "./collections-rail.js";
 import type { CollectionsRailProps } from "./types.js";
 
@@ -23,6 +27,13 @@ const buildRail = (overrides: Partial<CollectionsRail> = {}): CollectionsRail =>
   ...overrides,
 });
 
+const buildShared = (): SharedWithMeState => ({
+  status: "ready",
+  groups: [],
+  refresh: vi.fn(async () => undefined),
+  retry: vi.fn(async () => undefined),
+});
+
 const renderRail = (props: Partial<CollectionsRailProps> = {}) => {
   const onNewFolder = vi.fn();
   render(
@@ -30,6 +41,7 @@ const renderRail = (props: Partial<CollectionsRailProps> = {}) => {
       <Rail
         families={[]}
         rail={buildRail()}
+        shared={buildShared()}
         selection={{ owner: "personal", folder: "all", noteId: null, tags: [] }}
         onNewFolder={onNewFolder}
         {...props}

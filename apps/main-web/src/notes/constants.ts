@@ -11,6 +11,7 @@ import type {
 } from "./types.js";
 
 export const PERSONAL_OWNER = "personal";
+export const SHARED_OWNER = "shared";
 
 export const SMART_VIEW_ALL = "all";
 export const SMART_VIEW_PINNED = "pinned";

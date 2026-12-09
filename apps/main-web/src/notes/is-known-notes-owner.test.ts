@@ -9,6 +9,10 @@ describe("isKnownNotesOwner", () => {
     expect(isKnownNotesOwner("personal", [])).toBe(true);
   });
 
+  it("accepts the shared owner that holds the notes shared with the person", () => {
+    expect(isKnownNotesOwner("shared", [])).toBe(true);
+  });
+
   it("accepts a family the person belongs to", () => {
     expect(isKnownNotesOwner("family-1", ["family-1"])).toBe(true);
   });

@@ -29,6 +29,7 @@ const renderPage = (overrides: Partial<NotesOutletContext["rail"]["owners"]["per
       refreshTags: vi.fn(async () => undefined),
     },
     families: [],
+    shared: { status: "ready", groups: [], refresh: vi.fn(async () => undefined), retry: vi.fn(async () => undefined) },
     openNewFolder,
   };
   render(
