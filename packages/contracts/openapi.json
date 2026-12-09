@@ -3652,7 +3652,8 @@
               "type": "string",
               "enum": [
                 "updated",
-                "created"
+                "created",
+                "title"
               ]
             }
           },

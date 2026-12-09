@@ -7,7 +7,7 @@ import { noteFolderIdSchema } from "./note-folder-id-schema.js";
 import { noteScopeSchema } from "./note-scope-schema.js";
 import { noteTagSchema } from "./note-tag-schema.js";
 
-const noteListSortSchema = z.enum(["updated", "created"]);
+const noteListSortSchema = z.enum(["updated", "created", "title"]);
 
 const noteListDirectionSchema = z.enum(["asc", "desc"]);
 

@@ -17,6 +17,7 @@ export const CHECKLIST_MARKER_PATTERN = /^(\s*[-*+]\s+\[)( |x|X)(?=\])/;
 export const NOTE_SORT_COLUMN = {
   updated: "updatedAt",
   created: "createdAt",
+  title: "title",
 } as const;
 
 export const NO_FAMILY_MESSAGE = "This needs an active family.";

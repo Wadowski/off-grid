@@ -204,6 +204,37 @@ describe("listNotes", { timeout: 120_000 }, () => {
     expect(seen.sort()).toEqual([...ids].sort());
   });
 
+  it("sorts by title and pages through equal titles without gaps or repeats", async () => {
+    const ids: string[] = [];
+    for (const title of ["Pear", "Apple", "Apple", "Mango", "Apple", "Banana", "Apple"]) {
+      ids.push(await seedPersonal(title));
+    }
+
+    const seenTitles: string[] = [];
+    const seenIds: string[] = [];
+    let cursor: string | undefined;
+    let pages = 0;
+    do {
+      const outcome = await listNotes(
+        db.db,
+        anna,
+        query({ limit: 2, sort: "title", direction: "asc", cursor }),
+      );
+      if (outcome.outcome !== "found") {
+        throw new Error(`unexpected ${outcome.outcome}`);
+      }
+      seenTitles.push(...outcome.value.items.map((item) => item.title));
+      seenIds.push(...outcome.value.items.map((item) => item.id));
+      cursor = outcome.value.nextCursor ?? undefined;
+      pages += 1;
+    } while (cursor !== undefined && pages < 10);
+
+    expect(pages).toBe(4);
+    expect(seenTitles).toEqual(["Apple", "Apple", "Apple", "Apple", "Banana", "Mango", "Pear"]);
+    expect(new Set(seenIds).size).toBe(7);
+    expect(seenIds.sort()).toEqual([...ids].sort());
+  });
+
   it("refuses a cursor that was made for another sort", async () => {
     await seedPersonal("One");
     await seedPersonal("Two");
