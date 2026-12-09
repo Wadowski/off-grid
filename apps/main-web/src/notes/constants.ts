@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { noteListSortSchema } from "@offgrid/contracts";
-import type { NotesListSnapshot, NotesListSortValue, OwnerCollections, OwnerTags } from "./types.js";
+import type {
+  NotesListSnapshot,
+  NotesListSortValue,
+  OwnerCollections,
+  OwnerTags,
+} from "./types.js";
 
 export const PERSONAL_OWNER = "personal";
 

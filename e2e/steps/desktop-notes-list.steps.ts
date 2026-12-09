@@ -399,12 +399,9 @@ Then("the notes list sort control is disabled", async ({ page }) => {
   await expect(page.getByTestId("notes-list-sort")).toBeDisabled();
 });
 
-Then(
-  /^the list shows the new title "([^"]*)"$/,
-  async ({ page }, title: string) => {
-    await expect(cardTitled(page, title)).toBeVisible();
-  },
-);
+Then(/^the list shows the new title "([^"]*)"$/, async ({ page }, title: string) => {
+  await expect(cardTitled(page, title)).toBeVisible();
+});
 
 Then(
   /^the notes list shows the cards in the order "([^"]*)", "([^"]*)"$/,

@@ -23,11 +23,7 @@ export const useNotesList = (request: NotesListRequest | null): NotesListState =
   const nextCursor = snapshot.nextCursor;
 
   const loadFirstPage = useCallback(
-    async (
-      target: NotesListRequest,
-      token: number,
-      onFailure: () => void,
-    ): Promise<void> => {
+    async (target: NotesListRequest, token: number, onFailure: () => void): Promise<void> => {
       try {
         const page = await listNotesPage(target, null);
         if (token === latestRequest.current) {
