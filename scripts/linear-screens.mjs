@@ -80,8 +80,14 @@ const uploadSheet = async (apiKey, file) => {
   });
   const { uploadUrl, assetUrl, headers } = data.fileUpload.uploadFile;
   const putHeaders = Object.fromEntries(headers.map(({ key, value }) => [key, value]));
+  if (!Object.keys(putHeaders).some((key) => key.toLowerCase() === "content-type")) {
+    putHeaders["Content-Type"] = "image/png";
+  }
   const put = await fetch(uploadUrl, { method: "PUT", headers: putHeaders, body: bytes });
-  if (!put.ok) throw new Error(`upload of ${filename} failed: HTTP ${put.status}`);
+  if (!put.ok) {
+    const detail = (await put.text().catch(() => "")).slice(0, 300);
+    throw new Error(`upload of ${filename} failed: HTTP ${put.status} ${detail}`.trimEnd());
+  }
   return assetUrl;
 };
 
