@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { NotificationCategory, NotificationType } from "@offgrid/contracts";
+import type { NotificationCategory, NotificationType, StreamSignal } from "@offgrid/contracts";
 import type { CurrentUserId } from "@offgrid/http";
 import type { ModuleDatabase } from "@offgrid/db";
 import type { EventBus } from "@offgrid/event-bus";
@@ -128,19 +128,26 @@ export interface NotificationFilter {
 
 export interface NoticeSubscriber {
   send(notice: ListedNotification): Promise<void>;
+  sendSignal?(signal: StreamSignal): Promise<void>;
   close(): void;
 }
 
 export interface NotificationHub {
   subscribe(userId: string, subscriber: NoticeSubscriber): () => void;
   publish(userId: string, notice: ListedNotification): void;
+  publishSignal(userId: string, signal: StreamSignal): void;
   close(): void;
 }
 
 export type SubscriberPushResult = "queued" | "overflow" | "stopped";
 
+export type QueuedItem =
+  | { readonly kind: "notice"; readonly notice: ListedNotification }
+  | { readonly kind: "signal"; readonly signal: StreamSignal };
+
 export interface SubscriberQueue {
   push(notice: ListedNotification): SubscriberPushResult;
+  pushSignal(signal: StreamSignal): SubscriberPushResult;
   stop(): void;
 }
 

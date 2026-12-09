@@ -9,7 +9,7 @@ import {
   recoveryCodeRegeneratedV1,
   type EventDefinition,
 } from "@offgrid/contracts";
-import type { NotificationCategory, NotificationType } from "@offgrid/contracts";
+import type { NotificationCategory, NotificationType, StreamSignal } from "@offgrid/contracts";
 import type { z } from "zod";
 
 export const NOTIFICATIONS_MODULE_NAME = "notifications";
@@ -97,3 +97,5 @@ export const FACT_NOTICES = [
     dataKeys: ["noteId", "mentionedByUserId", "mentionedByDisplayName"],
   }),
 ] as const;
+
+export const SHARED_NOTES_CHANGED_SIGNAL: StreamSignal = { kind: "shared-notes-changed" };
