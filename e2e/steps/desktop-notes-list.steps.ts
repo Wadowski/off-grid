@@ -1,229 +1,433 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { test } from "../support/fixtures.js";
+import { blockingViolationDescriptions } from "../support/accessibility.js";
+import { createFamilyAs } from "../support/factories/files.js";
+import { createNoteAs, getNoteAs, patchNoteAs } from "../support/factories/notes.js";
+import { sessionOf } from "../support/factories/calendar-events.js";
+import { shareNoteAs } from "../support/factories/note-shares.js";
+import type { NotesWorld, StoredNote } from "../support/factories/types.js";
+import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
+import { releaseHeld } from "../support/release-held-get.js";
+import { captureScreen, screenOptionsFor } from "../support/screenshots.js";
+import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { ownSessionOf } from "../support/own-session.js";
+import { webBaseUrl } from "../support/stack.js";
 
 const { Given, When, Then } = createBdd(test);
 
-const notImplemented = (world: unknown, phrase: string, values: readonly string[]): never => {
-  throw new Error(`The step "${phrase}" is not implemented yet (${values.join(", ")}).`);
+const FEATURE = "The desktop notes list pane with cards, filter, sort and states";
+const SCREEN_TAG = "@screen:";
+const NOTES_LIST_KEY = "notes-list";
+const NOTES_LIST_ROUTE = /\/api\/notes\?.*\bsort=/;
+const ANNA = "Anna";
+const SMART_VIEW_ALL = "all";
+const MAX_KEYBOARD_STEPS = 60;
+const SHARE_VIEW_LEVEL = "view";
+const CHECKED_ITEM = "- [x]";
+const OPEN_ITEM = "- [ ]";
+const SMART_VIEW_TEST_IDS: Record<string, string> = {
+  Trash: "rail-trash",
+};
+
+const notesOf = (world: ScenarioWorld): NotesWorld => {
+  world.notes ??= { notes: {}, viewedVersions: {}, activeFamilies: {} };
+  return world.notes;
+};
+
+const noteOf = (world: ScenarioWorld, title: string): StoredNote => {
+  const note = notesOf(world).notes[title];
+  if (note === undefined) {
+    throw new Error(`The note ${title} was not set up in this scenario.`);
+  }
+  return note;
+};
+
+const storeNote = (
+  world: ScenarioWorld,
+  title: string,
+  note: Pick<StoredNote, "id" | "familyId"> & Partial<Pick<StoredNote, "ownerName">>,
+): void => {
+  notesOf(world).notes[title] = { ...note, title, ownerName: note.ownerName ?? ANNA };
+};
+
+const createPersonalNote = async (
+  world: ScenarioWorld,
+  title: string,
+  content: string,
+): Promise<string> => {
+  const response = await createNoteAs(world.api, await ownSessionOf(world), {
+    scope: "personal",
+    title,
+    content,
+    folderId: null,
+  });
+  expect(response.status, `Anna could not create the note ${title}`).toBe(201);
+  const id = (response.body as { id: string }).id;
+  storeNote(world, title, { id, familyId: null });
+  return id;
+};
+
+const checklistOf = (done: number, total: number): string =>
+  Array.from({ length: total }, (_, index) => {
+    const marker = index < done ? CHECKED_ITEM : OPEN_ITEM;
+    return `${marker} item ${index + 1}`;
+  }).join("\n");
+
+const cardTitled = (page: Page, title: string): Locator =>
+  page.getByTestId("note-card").filter({
+    has: page.getByTestId("note-card-title").filter({ hasText: new RegExp(`^${title}$`) }),
+  });
+
+const railOf = (page: Page): Locator => page.getByTestId("collections-rail");
+
+const paneOf = (page: Page): Locator => page.getByTestId("notes-list-pane");
+
+const isFocusedOn = (locator: Locator): Promise<boolean> =>
+  locator.evaluate((element) => element === document.activeElement);
+
+const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise<void> => {
+  const screenTag = tags.find((tag) => tag.startsWith(SCREEN_TAG));
+  if (screenTag === undefined) {
+    return;
+  }
+  await captureScreen(
+    page,
+    screenTag.slice(SCREEN_TAG.length),
+    FEATURE,
+    undefined,
+    screenOptionsFor(tags),
+  );
 };
 
 Given(
   /^Anna has a personal note "([^"]*)" with the excerpt "([^"]*)" tagged "([^"]*)"$/,
-  ({ world }, value0: string, value1: string, value2: string) =>
-    notImplemented(world, "Anna has a personal note with an excerpt and a tag", [
-      value0,
-      value1,
-      value2,
-    ]),
+  async ({ world }, title: string, excerpt: string, tag: string) => {
+    await createPersonalNote(world, title, `${excerpt} ${tag}`);
+  },
 );
 
 Given(
   /^Anna has a personal note "([^"]*)" with the excerpt "([^"]*)"$/,
-  ({ world }, value0: string, value1: string) =>
-    notImplemented(world, "Anna has a personal note with an excerpt", [value0, value1]),
+  async ({ world }, title: string, excerpt: string) => {
+    await createPersonalNote(world, title, excerpt);
+  },
 );
 
 Given(
   /^Anna has a personal note "([^"]*)" and a personal note "([^"]*)"$/,
-  ({ world }, value0: string, value1: string) =>
-    notImplemented(world, "Anna has two personal notes", [value0, value1]),
+  async ({ world }, first: string, second: string) => {
+    await createPersonalNote(world, first, "");
+    await createPersonalNote(world, second, "");
+  },
 );
 
-Given(/^Anna has a personal note "([^"]*)" outside any folder$/, ({ world }, value0: string) =>
-  notImplemented(world, "Anna has a personal note outside any folder", [value0]),
+Given(
+  /^Anna has a personal note "([^"]*)" outside any folder$/,
+  async ({ world }, title: string) => {
+    await createPersonalNote(world, title, "");
+  },
 );
 
 Given(
   /^Anna has a personal note "([^"]*)" shared with "([^"]*)"$/,
-  ({ world }, value0: string, value1: string) =>
-    notImplemented(world, "Anna has a shared personal note", [value0, value1]),
+  async ({ world }, title: string, sharee: string) => {
+    const id = await createPersonalNote(world, title, "");
+    const recipient = await sessionOf(world, sharee);
+    const response = await shareNoteAs(world.api, await ownSessionOf(world), id, {
+      sharedWithUserId: recipient.userId,
+      accessType: SHARE_VIEW_LEVEL,
+    });
+    expect(response.status, `Anna could not share ${title} with ${sharee}`).toBeLessThan(300);
+  },
 );
 
-Given(/^Anna has a personal note "([^"]*)" that is not shared$/, ({ world }, value0: string) =>
-  notImplemented(world, "Anna has an unshared personal note", [value0]),
+Given(
+  /^Anna has a personal note "([^"]*)" that is not shared$/,
+  async ({ world }, title: string) => {
+    await createPersonalNote(world, title, "");
+  },
 );
 
 Given(
   /^Anna has a personal note "([^"]*)" with (\d+) of (\d+) to-dos done$/,
-  ({ world }, value0: string, value1: string, value2: string) =>
-    notImplemented(world, "Anna has a personal note with to-dos", [value0, value1, value2]),
+  async ({ world }, title: string, done: string, total: string) => {
+    await createPersonalNote(world, title, checklistOf(Number(done), Number(total)));
+  },
 );
 
-Given(/^Anna has a personal note "([^"]*)" without a checklist$/, ({ world }, value0: string) =>
-  notImplemented(world, "Anna has a personal note without a checklist", [value0]),
+Given(
+  /^Anna has a personal note "([^"]*)" without a checklist$/,
+  async ({ world }, title: string) => {
+    await createPersonalNote(world, title, "Layer the sauce and the pasta");
+  },
 );
 
 Given(
   /^Anna has a personal note "([^"]*)" with a table and an image$/,
-  ({ world }, value0: string) =>
-    notImplemented(world, "Anna has a personal note with a table and an image", [value0]),
+  async ({ world }, title: string) => {
+    await createPersonalNote(
+      world,
+      title,
+      "| Ingredient | Amount |\n| --- | --- |\n| Pasta | 500 g |\n\n![photo](photo.png)",
+    );
+  },
 );
 
 Given(
   /^Anna has a personal note "([^"]*)" created first and a personal note "([^"]*)" created second$/,
-  ({ world }, value0: string, value1: string) =>
-    notImplemented(world, "Anna has two personal notes created in order", [value0, value1]),
+  async ({ world }, first: string, second: string) => {
+    await createPersonalNote(world, first, "");
+    await createPersonalNote(world, second, "");
+  },
 );
 
-Given(/^Anna has (\d+) personal notes$/, ({ world }, value0: string) =>
-  notImplemented(world, "Anna has many personal notes", [value0]),
-);
+Given(/^Anna has (\d+) personal notes$/, async ({ world }, count: string) => {
+  const session = await ownSessionOf(world);
+  for (let index = 1; index <= Number(count); index += 1) {
+    const response = await createNoteAs(world.api, session, {
+      scope: "personal",
+      title: `Note ${index}`,
+      content: "",
+      folderId: null,
+    });
+    expect(response.status, `Anna could not create note ${index}`).toBe(201);
+  }
+});
 
 Given(
   /^Anna belongs to the family "([^"]*)" with a note "([^"]*)" outside any folder$/,
-  ({ world }, value0: string, value1: string) =>
-    notImplemented(world, "Anna belongs to a family with a note", [value0, value1]),
+  async ({ world }, family: string, title: string) => {
+    const session = await ownSessionOf(world);
+    const created = await createFamilyAs(world.api, session, family);
+    world.families.push(created);
+    const response = await createNoteAs(
+      world.api,
+      session,
+      { scope: "family", title, content: "", folderId: null },
+      created.id,
+    );
+    expect(response.status, `Anna could not create ${title} in ${family}`).toBe(201);
+    storeNote(world, title, { id: (response.body as { id: string }).id, familyId: created.id });
+  },
 );
 
-Given("the notes list loads slowly", ({ world }) =>
-  notImplemented(world, "the notes list loads slowly", []),
-);
+Given("the notes list loads slowly", async ({ page }) => {
+  await holdResponseUntilReleased(page, { key: NOTES_LIST_KEY, pattern: NOTES_LIST_ROUTE });
+});
 
-Given("the next notes list request fails", ({ world }) =>
-  notImplemented(world, "the next notes list request fails", []),
-);
+Given("the next notes list request fails", async ({ page }) => {
+  let failed = false;
+  await page.route(NOTES_LIST_ROUTE, async (route) => {
+    if (route.request().method() !== "GET" || failed) {
+      await route.continue();
+      return;
+    }
+    failed = true;
+    await route.fulfill({ status: 500, contentType: "application/json", body: "{}" });
+  });
+});
 
-When(/^Anna opens the family "([^"]*)" in the collections rail$/, ({ world }, value0: string) =>
-  notImplemented(world, "Anna opens a family in the collections rail", [value0]),
-);
+When(/^Anna opens the family "([^"]*)" notes list$/, async ({ page, world }, family: string) => {
+  const familyId = world.families.find((created) => created.name === family)?.id;
+  expect(familyId, `The family ${family} was not set up in this scenario.`).toBeDefined();
+  await page.goto(`${webBaseUrl()}/notes/${familyId}/${SMART_VIEW_ALL}`);
+});
 
-When(/^Anna opens the "([^"]*)" view in the collections rail$/, ({ world }, value0: string) =>
-  notImplemented(world, "Anna opens a smart view in the collections rail", [value0]),
-);
+When(/^Anna opens the "([^"]*)" view in the collections rail$/, async ({ page }, view: string) => {
+  const testId = SMART_VIEW_TEST_IDS[view];
+  expect(testId, `The smart view ${view} is not known to the notes list tests.`).toBeDefined();
+  await railOf(page)
+    .getByTestId(testId ?? "")
+    .click();
+});
 
-When(/^Anna clicks the card "([^"]*)" in the notes list$/, ({ world }, value0: string) =>
-  notImplemented(world, "Anna clicks a note card", [value0]),
-);
+When(/^Anna clicks the card "([^"]*)" in the notes list$/, async ({ page }, title: string) => {
+  await cardTitled(page, title).click();
+});
 
-When(/^Anna filters the notes list with "([^"]*)"$/, ({ world }, value0: string) =>
-  notImplemented(world, "Anna filters the notes list", [value0]),
-);
+When(/^Anna filters the notes list with "([^"]*)"$/, async ({ page }, text: string) => {
+  await page.getByTestId("notes-list-filter").fill(text);
+});
 
-When(/^Anna clicks "([^"]*)" in the notes list$/, ({ world }, value0: string) =>
-  notImplemented(world, "Anna clicks a button in the notes list", [value0]),
-);
+When(/^Anna clicks "([^"]*)" in the notes list$/, async ({ page }, label: string) => {
+  await paneOf(page).getByRole("button", { name: label }).click();
+});
 
-When(/^Anna sorts the notes list by "([^"]*)"$/, ({ world }, value0: string) =>
-  notImplemented(world, "Anna sorts the notes list", [value0]),
-);
+When(/^Anna sorts the notes list by "([^"]*)"$/, async ({ page }, option: string) => {
+  await page.getByTestId("notes-list-sort").selectOption({ label: option });
+});
 
-When(/^Anna scrolls the notes list to its end$/, ({ world }) =>
-  notImplemented(world, "Anna scrolls the notes list to its end", []),
-);
+When("Anna scrolls the notes list to its end", async ({ page }) => {
+  await page.getByTestId("notes-list-end").scrollIntoViewIfNeeded();
+});
 
 When(
   /^the note "([^"]*)" is renamed to "([^"]*)" in another session$/,
-  ({ world }, value0: string, value1: string) =>
-    notImplemented(world, "a note is renamed in another session", [value0, value1]),
+  async ({ world }, title: string, renamed: string) => {
+    const note = noteOf(world, title);
+    const session = await ownSessionOf(world);
+    const current = await getNoteAs(world.api, session, note.id);
+    expect(current.status).toBe(200);
+    const version = (current.body as { version: number }).version;
+    const response = await patchNoteAs(world.api, session, note.id, {
+      expectedVersion: version,
+      title: renamed,
+    });
+    expect(response.status, `The note ${title} could not be renamed`).toBe(200);
+    delete notesOf(world).notes[title];
+    storeNote(world, renamed, note);
+  },
 );
 
-When("the notes list is told that notes changed", ({ world }) =>
-  notImplemented(world, "the notes list is told that notes changed", []),
-);
+When("the notes list is told that notes changed", async ({ page }) => {
+  await railOf(page).getByTestId("rail-new-folder").click();
+  const dialog = page.getByTestId("notes-new-folder-dialog");
+  await dialog.getByTestId("new-folder-name").fill("Changes");
+  await dialog.getByTestId("new-folder-submit").click();
+});
 
 Then(
-  /^the notes list shows a card for "([^"]*)" with its excerpt and the tag "([^"]*)"$/,
-  ({ world }, value0: string, value1: string) =>
-    notImplemented(world, "the notes list shows a card with excerpt and tag", [value0, value1]),
+  /^the notes list shows a card for "([^"]*)" with the excerpt "([^"]*)" and the tag "([^"]*)"$/,
+  async ({ page, $tags }, title: string, excerpt: string, tag: string) => {
+    const card = cardTitled(page, title);
+    await expect(card.getByTestId("note-card-excerpt")).toHaveText(excerpt);
+    await expect(card.getByTestId("note-card-tags")).toContainText(tag);
+    await captureTaggedScreen(page, $tags);
+  },
 );
 
-Then("the card shows the time it was last updated", ({ world }) =>
-  notImplemented(world, "the card shows the time it was last updated", []),
-);
+Then("the card shows the time it was last updated", async ({ page }) => {
+  await expect(page.getByTestId("note-card").first().getByTestId("note-card-time")).toHaveText(
+    /\S/,
+  );
+});
 
 Then(
   /^the card for "([^"]*)" shows the folder label "([^"]*)"$/,
-  ({ world }, value0: string, value1: string) =>
-    notImplemented(world, "the card shows the folder label", [value0, value1]),
+  async ({ page }, title: string, label: string) => {
+    await expect(cardTitled(page, title).getByTestId("note-card-label")).toHaveText(label);
+  },
 );
 
 Then(
   /^the card for "([^"]*)" shows the sharing indicator "([^"]*)"$/,
-  ({ world }, value0: string, value1: string) =>
-    notImplemented(world, "the card shows the sharing indicator", [value0, value1]),
+  async ({ page }, title: string, indicator: string) => {
+    await expect(cardTitled(page, title).getByTestId("note-card-shared")).toHaveText(indicator);
+  },
 );
 
-Then(/^the card for "([^"]*)" does not show a sharing indicator$/, ({ world }, value0: string) =>
-  notImplemented(world, "the card shows no sharing indicator", [value0]),
+Then(
+  /^the card for "([^"]*)" does not show a sharing indicator$/,
+  async ({ page }, title: string) => {
+    await expect(cardTitled(page, title).getByTestId("note-card-shared")).toHaveCount(0);
+  },
 );
 
 Then(
   /^the card for "([^"]*)" shows the progress "([^"]*)"$/,
-  ({ world }, value0: string, value1: string) =>
-    notImplemented(world, "the card shows progress", [value0, value1]),
+  async ({ page }, title: string, progress: string) => {
+    await expect(cardTitled(page, title).getByTestId("note-card-progress")).toContainText(progress);
+  },
 );
 
-Then(/^the card for "([^"]*)" shows no progress$/, ({ world }, value0: string) =>
-  notImplemented(world, "the card shows no progress", [value0]),
-);
+Then(/^the card for "([^"]*)" shows no progress$/, async ({ page }, title: string) => {
+  await expect(cardTitled(page, title).getByTestId("note-card-progress")).toHaveCount(0);
+});
 
 Then(
   /^the card for "([^"]*)" shows no reading time, thumbnail or table count$/,
-  ({ world }, value0: string) =>
-    notImplemented(world, "the card shows no reading time, thumbnail or table count", [value0]),
+  async ({ page }, title: string) => {
+    const card = cardTitled(page, title);
+    await expect(card).not.toContainText(/min read/i);
+    await expect(card).not.toContainText(/\d+ tables?/i);
+    await expect(card.locator("img")).toHaveCount(0);
+  },
 );
 
-Then(/^the notes list shows only the card "([^"]*)"$/, ({ world }, value0: string) =>
-  notImplemented(world, "the notes list shows only one card", [value0]),
+Then(/^the notes list shows only the card "([^"]*)"$/, async ({ page }, title: string) => {
+  await expect(page.getByTestId("note-card-title")).toHaveText([title]);
+});
+
+Then(/^the notes list count reads "([^"]*)"$/, async ({ page }, text: string) => {
+  await expect(page.getByTestId("notes-list-count")).toHaveText(text);
+});
+
+Then(
+  /^the card "([^"]*)" is marked as the current note$/,
+  async ({ page, $tags }, title: string) => {
+    await expect(cardTitled(page, title)).toHaveAttribute("aria-current", "true");
+    await captureTaggedScreen(page, $tags);
+  },
 );
 
-Then(/^the notes list count reads "([^"]*)"$/, ({ world }, value0: string) =>
-  notImplemented(world, "the notes list count reads", [value0]),
-);
+Then(/^the address shows the note "([^"]*)"$/, async ({ page, world }, title: string) => {
+  await expect(page).toHaveURL(new RegExp(noteOf(world, title).id));
+});
 
-Then(/^the card "([^"]*)" is marked as the current note$/, ({ world }, value0: string) =>
-  notImplemented(world, "the card is marked as the current note", [value0]),
-);
+Then(/^the notes list shows the message "([^"]*)"$/, async ({ page }, message: string) => {
+  await expect(paneOf(page).getByText(message, { exact: true })).toBeVisible();
+});
 
-Then(/^the address shows the note "([^"]*)"$/, ({ world }, value0: string) =>
-  notImplemented(world, "the address shows the note", [value0]),
-);
-
-Then(/^the notes list shows the message "([^"]*)"$/, ({ world }, value0: string) =>
-  notImplemented(world, "the notes list shows a message", [value0]),
-);
-
-Then("the notes list sort control is disabled", ({ world }) =>
-  notImplemented(world, "the notes list sort control is disabled", []),
-);
+Then("the notes list sort control is disabled", async ({ page }) => {
+  await expect(page.getByTestId("notes-list-sort")).toBeDisabled();
+});
 
 Then(
   /^the notes list shows the cards in the order "([^"]*)", "([^"]*)"$/,
-  ({ world }, value0: string, value1: string) =>
-    notImplemented(world, "the notes list shows the cards in order", [value0, value1]),
+  async ({ page }, first: string, second: string) => {
+    await expect(page.getByTestId("note-card-title")).toHaveText([first, second]);
+  },
 );
 
-Then(/^the notes list shows (\d+) cards$/, ({ world }, value0: string) =>
-  notImplemented(world, "the notes list shows a number of cards", [value0]),
+Then(/^the notes list shows (\d+) cards$/, async ({ page }, count: string) => {
+  await expect(page.getByTestId("note-card")).toHaveCount(Number(count));
+});
+
+Then(/^the notes list shows the hint "([^"]*)"$/, async ({ page }, hint: string) => {
+  await expect(paneOf(page).getByText(hint, { exact: true })).toBeVisible();
+});
+
+Then("the notes list shows a loading skeleton", async ({ page, $tags }) => {
+  const skeleton = page.getByTestId("notes-list-skeleton");
+  await expect(skeleton).toBeVisible();
+  await captureTaggedScreen(page, $tags);
+});
+
+Then(/^the notes list shows the card "([^"]*)" once loaded$/, async ({ page }, title: string) => {
+  releaseHeld(page, NOTES_LIST_KEY);
+  await expect(cardTitled(page, title)).toBeVisible();
+});
+
+Then(/^the notes list shows the error "([^"]*)"$/, async ({ page }, message: string) => {
+  await expect(page.getByTestId("notes-list-error")).toContainText(message);
+});
+
+Then(
+  /^Anna can open the card "([^"]*)" with the keyboard$/,
+  async ({ page, world }, title: string) => {
+    const card = cardTitled(page, title);
+    await page.getByTestId("notes-list-filter").focus();
+    for (let step = 0; step < MAX_KEYBOARD_STEPS; step += 1) {
+      if (await isFocusedOn(card)) {
+        await page.keyboard.press("Enter");
+        await expect(page).toHaveURL(new RegExp(noteOf(world, title).id));
+        return;
+      }
+      await page.keyboard.press("Tab");
+    }
+    throw new Error(`The keyboard could not reach the card ${title} in the notes list.`);
+  },
 );
 
-Then(/^the notes list shows the hint "([^"]*)"$/, ({ world }, value0: string) =>
-  notImplemented(world, "the notes list shows a hint", [value0]),
-);
-
-Then("the notes list shows a loading skeleton", ({ world }) =>
-  notImplemented(world, "the notes list shows a loading skeleton", []),
-);
-
-Then(/^the notes list shows the card "([^"]*)" once loaded$/, ({ world }, value0: string) =>
-  notImplemented(world, "the notes list shows a card once loaded", [value0]),
-);
-
-Then(/^the notes list shows the error "([^"]*)"$/, ({ world }, value0: string) =>
-  notImplemented(world, "the notes list shows an error", [value0]),
-);
-
-Then(/^the notes list shows a card for "([^"]*)"$/, ({ world }, value0: string) =>
-  notImplemented(world, "the notes list shows a card for a title", [value0]),
-);
-
-Then(/^Anna can open the card "([^"]*)" with the keyboard$/, ({ world }, value0: string) =>
-  notImplemented(world, "Anna can open a card with the keyboard", [value0]),
-);
-
-Then("the notes page has no accessibility violations in light and dark themes", ({ world }) =>
-  notImplemented(world, "the notes page has no accessibility violations", []),
+Then(
+  "the notes page has no accessibility violations in light and dark themes",
+  async ({ page }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      expect(await blockingViolationDescriptions(page), `${colorScheme} theme`).toEqual([]);
+    }
+  },
 );

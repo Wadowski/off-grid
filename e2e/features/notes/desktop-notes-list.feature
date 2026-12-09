@@ -14,7 +14,7 @@ Feature: The desktop notes list pane with cards, filter, sort and states
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Lasagne" with the excerpt "Layer the sauce and the pasta" tagged "#recipes"
     When Anna opens the notes page on a desktop screen
-    Then the notes list shows a card for "Lasagne" with its excerpt and the tag "#recipes"
+    Then the notes list shows a card for "Lasagne" with the excerpt "Layer the sauce and the pasta" and the tag "#recipes"
     And the card shows the time it was last updated
 
   @wip
@@ -29,7 +29,7 @@ Feature: The desktop notes list pane with cards, filter, sort and states
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna belongs to the family "Kowalski" with a note "Groceries list" outside any folder
     When Anna opens the notes page on a desktop screen
-    And Anna opens the family "Kowalski" in the collections rail
+    And Anna opens the family "Kowalski" notes list
     Then the card for "Groceries list" shows the folder label "Kowalski"
 
   @wip
@@ -149,7 +149,7 @@ Feature: The desktop notes list pane with cards, filter, sort and states
     And the notes list is told that notes changed
     Then the notes list shows a card for "Lasagne al forno"
 
-  @wip
+  @wip @screen:notes-desktop-list-loading
   Scenario: The list shows a loading skeleton and then the cards
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Lasagne"
