@@ -43,7 +43,8 @@ describe("GET /notes with q", { timeout: 60_000 }, () => {
     await app.close();
   });
 
-  const list = (url: string) => app.inject({ method: "GET", url, headers: annaHeaders });
+  const list = (url: string, headers: Record<string, string> = annaHeaders) =>
+    app.inject({ method: "GET", url, headers });
 
   it("answers 200 with the matching note and its total", async () => {
     const response = await list("/notes?q=spoon");
