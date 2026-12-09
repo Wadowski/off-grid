@@ -1,9 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { noteFolderSchema, noteTagCountListSchema } from "@offgrid/contracts";
+import type {
+  noteFolderSchema,
+  noteListItemSchema,
+  noteTagCountListSchema,
+} from "@offgrid/contracts";
 import type { AsyncStatus } from "../async-resource/types.js";
+import type { webNotesClient } from "../api/web-api-client.js";
 import type { CreateFolderStatus, FilesErrorTextId } from "../files/types.js";
+import type { FamilySummary } from "../types.js";
 
 export type NoteFolder = ReturnType<typeof noteFolderSchema.parse>;
 
@@ -71,3 +77,57 @@ export type NoteCountFilters = {
   readonly pinned?: "true";
   readonly archived?: "true";
 };
+
+export type NoteListOptions = Parameters<typeof webNotesClient.listNotes>[0];
+
+export type NoteListItem = ReturnType<typeof noteListItemSchema.parse>;
+
+export type NotesListSortValue = "updated" | "created" | "title";
+
+export type NotesListRequest = {
+  readonly options: NoteListOptions;
+  readonly familyId: string | undefined;
+};
+
+export type NotesListStatus = "loading" | "ready" | "failed";
+
+export type NotesListState = {
+  readonly items: readonly NoteListItem[];
+  readonly total: number;
+  readonly status: NotesListStatus;
+  readonly hasMore: boolean;
+  readonly isLoadingMore: boolean;
+  readonly loadMoreFailed: boolean;
+  readonly refresh: () => Promise<void>;
+  readonly refreshQuietly: () => Promise<void>;
+  readonly loadMore: () => Promise<void>;
+};
+
+export type NoteCardValues = {
+  readonly updatedAt: Date;
+  readonly progress: { readonly done: number; readonly total: number } | null;
+  readonly shared: boolean;
+  readonly pinned: boolean;
+  readonly untitled: boolean;
+};
+
+export type NotesListSortPreference = {
+  readonly sort: NotesListSortValue;
+};
+
+export type NotesOutletContext = {
+  readonly rail: CollectionsRail;
+  readonly families: readonly FamilySummary[];
+};
+
+export type NotesListSnapshot = {
+  readonly items: readonly NoteListItem[];
+  readonly total: number;
+  readonly nextCursor: string | null;
+  readonly status: NotesListStatus;
+  readonly isLoadingMore: boolean;
+  readonly loadMoreFailed: boolean;
+};
+
+export type NotesListPage =
+  ReturnType<typeof webNotesClient.listNotes> extends Promise<infer Page> ? Page : never;
