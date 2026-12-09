@@ -37,13 +37,7 @@ const searchEvents = async (
 
 When(
   /^(\w+) searches (?:her|his) events for "([^"]*)" starting on (\d{4}-\d{2}-\d{2})( in search order)?$/,
-  async (
-    { world },
-    who: string,
-    query: string,
-    from: string,
-    searchOrder: string | undefined,
-  ) => {
+  async ({ world }, who: string, query: string, from: string, searchOrder: string | undefined) => {
     searchTitles.set(world, await searchEvents(world, who, query, from, searchOrder !== undefined));
   },
 );

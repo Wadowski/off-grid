@@ -29,9 +29,7 @@ describe("event search cursor", () => {
   });
 
   it("rejects a cursor whose phase is not upcoming or past", () => {
-    const value = Buffer.from(
-      `later|2026-10-10T09:00:00.000Z|${EVENT_ID}`,
-    ).toString("base64url");
+    const value = Buffer.from(`later|2026-10-10T09:00:00.000Z|${EVENT_ID}`).toString("base64url");
 
     expect(eventSearchCursorSchema.safeParse(value).success).toBe(false);
   });

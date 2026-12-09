@@ -80,8 +80,7 @@ describe("searchCalendarEvents", { timeout: 60_000 }, () => {
   const titlesOf = async (
     userId: string,
     input: Parameters<typeof searchCalendarEvents>[2] = noFilter,
-  ) =>
-    (await searchCalendarEvents(db.db, userId, input)).events.map((event) => event.title);
+  ) => (await searchCalendarEvents(db.db, userId, input)).events.map((event) => event.title);
 
   it("lists the own and the family events ordered by start", async () => {
     await addOwnEvent(annaCalendarId, anna, "Later", "2026-11-20T10:00:00Z");
@@ -208,7 +207,13 @@ describe("searchCalendarEvents", { timeout: 60_000 }, () => {
 
   it("counts an event that spans the start date as upcoming in search order", async () => {
     await addOwnEvent(annaCalendarId, anna, "Old", "2026-10-10T09:00:00Z");
-    await addOwnEvent(annaCalendarId, anna, "Spans", "2026-10-30T09:00:00Z", "2026-11-02T09:00:00Z");
+    await addOwnEvent(
+      annaCalendarId,
+      anna,
+      "Spans",
+      "2026-10-30T09:00:00Z",
+      "2026-11-02T09:00:00Z",
+    );
 
     expect(await titlesOf(anna, searchOrder)).toEqual(["Spans", "Old"]);
   });

@@ -17,7 +17,6 @@ export const eventSearchPageOfRows = async (
   const last = pageRows.at(-1);
   return {
     records: await loadCalendarEventRecords(tx, pageRows),
-    next:
-      rows.length > limit && last !== undefined ? eventSearchCursorOfRow(last, phase) : null,
+    next: rows.length > limit && last !== undefined ? eventSearchCursorOfRow(last, phase) : null,
   };
 };
