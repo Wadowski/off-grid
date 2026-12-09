@@ -23,9 +23,6 @@ const notesOf = (world: ScenarioWorld): NotesWorld => {
   return world.notes;
 };
 
-// A mention is stored only for people the author can see in the audience, and the
-// names come from the notes user directory, which is filled by an event subscriber.
-// Wait until the author's mentionable list shows the person before saving the mention.
 const waitUntilMentionable = async (
   world: ScenarioWorld,
   author: string,
