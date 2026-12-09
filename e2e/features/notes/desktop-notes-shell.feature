@@ -36,7 +36,6 @@ Feature: The desktop notes shell with the collections rail
     When Anna opens the notes page on a desktop screen
     Then the collections rail lists the tag "#recipes" with a count of 1
 
-  @wip
   Scenario: Opening a folder selects it in the rail
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes"
