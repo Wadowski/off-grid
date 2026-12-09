@@ -1,14 +1,25 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { tokens } from "@offgrid/ui";
+import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
 export const folderListHeaderStyle: CSSProperties = {
   display: "grid",
   justifyItems: "start",
-  gap: tokens.space[2],
+  gap: tokens.space[3],
   minWidth: 0,
+};
+
+export const folderListBackStyle: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: tokens.space[1],
+  minHeight: "2.75rem",
+  marginLeft: `calc(${tokens.space[2]} * -1)`,
+  paddingRight: tokens.space[2],
+  color: cssVar("color-accent"),
+  textDecoration: "none",
 };
 
 export const folderListTitleStyle: CSSProperties = {
