@@ -3,7 +3,7 @@
 
 export class LinkableEntityOutOfOrderError extends Error {
   constructor() {
-    super("A calendar event change arrived before an earlier change it depends on.");
+    super("A linked item change arrived before an earlier change it depends on.");
     this.name = "LinkableEntityOutOfOrderError";
   }
 }

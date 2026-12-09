@@ -8,7 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { startRelationsTestDatabase } from "../../../test/start-relations-test-database.js";
 import type { RelationsTestDatabase } from "../../../test/types.js";
 import { setLinkContext } from "../../infrastructure/cross-entity-links/set-link-context.js";
-import { findVisibleFileTitles } from "../../infrastructure/linkable-entities/find-visible-file-titles.js";
+import { resolveFileEnds } from "../../infrastructure/link-kinds/file/resolve-file-ends.js";
 import { replayFileDriveIds } from "./replay-file-drive-ids.js";
 
 describe("replayFileDriveIds", { timeout: 120_000 }, () => {
@@ -55,7 +55,7 @@ describe("replayFileDriveIds", { timeout: 120_000 }, () => {
   const visibleIds = () =>
     db.db.$transaction(async (tx) => {
       await setLinkContext(tx, { userId, familyId });
-      const ends = await findVisibleFileTitles(tx, [{ entityType: "file", entityId: fileId }]);
+      const ends = await resolveFileEnds(tx, [fileId]);
       return ends.map((end) => end.entityId);
     });
 

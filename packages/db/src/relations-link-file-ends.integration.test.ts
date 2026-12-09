@@ -40,11 +40,11 @@ describe("relations link file ends migration", { timeout: 120_000 }, () => {
     ).resolves.toBeDefined();
   });
 
-  it("still rejects an end of an unknown type", async () => {
+  it("still rejects an end of a malformed type", async () => {
     await expect(
       db.admin.query(
         `INSERT INTO relations.cross_entity_link (link_id, source_type, source_id, target_type, target_id, family_id, user_id, created_by)
-         VALUES ($1, 'contact', $2, 'calendar-event', $3, $4, NULL, $5)`,
+         VALUES ($1, 'Bad Type', $2, 'calendar-event', $3, $4, NULL, $5)`,
         [randomUUID(), randomUUID(), randomUUID(), familyHome, anna],
       ),
     ).rejects.toThrow();

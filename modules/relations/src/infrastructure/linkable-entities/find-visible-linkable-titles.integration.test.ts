@@ -6,9 +6,19 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { ModuleTransaction } from "@offgrid/db";
 import { startRelationsTestDatabase } from "../../../test/start-relations-test-database.js";
 import type { RelationsTestDatabase } from "../../../test/types.js";
+import type { ActingContext, LinkEndpoint } from "../../types.js";
 import { setLinkContext } from "../cross-entity-links/set-link-context.js";
-import { findVisibleLinkableTitle } from "./find-visible-linkable-title.js";
-import { findVisibleLinkableTitles } from "./find-visible-linkable-titles.js";
+import { linkKindAdapters } from "../link-kinds/link-kind-adapters.js";
+import { resolveLinkEnds } from "../link-kinds/resolve-link-ends.js";
+
+const resolveTitles = async (
+  tx: ModuleTransaction,
+  actor: ActingContext,
+  endpoints: readonly LinkEndpoint[],
+) =>
+  (await resolveLinkEnds(linkKindAdapters, tx, actor, endpoints)).map(
+    ({ entityType, entityId, title, details }) => ({ entityType, entityId, title, ...details }),
+  );
 
 describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
   let db: RelationsTestDatabase;
@@ -60,7 +70,10 @@ describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
   const actor = { userId: anna, familyId: home };
 
   const titleOf = (entityType: "file" | "calendar-event", entityId: string) =>
-    inContext((tx) => findVisibleLinkableTitle(tx, actor, { entityType, entityId }));
+    inContext(async (tx) => {
+      const [end] = await resolveTitles(tx, actor, [{ entityType, entityId }]);
+      return end?.title ?? null;
+    });
 
   it("returns the name of a live file and nothing once the file is trashed", async () => {
     expect(await titleOf("file", photo)).toBe("Photo.jpg");
@@ -83,7 +96,7 @@ describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
     await setTrashed(photo, true);
 
     const titles = await inContext((tx) =>
-      findVisibleLinkableTitles(tx, actor, [
+      resolveTitles(tx, actor, [
         { entityType: "calendar-event", entityId: planWeek },
         { entityType: "file", entityId: photo },
       ]),
@@ -96,7 +109,7 @@ describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
 
   it("returns the file end with its name and drive id when it is live", async () => {
     const titles = await inContext((tx) =>
-      findVisibleLinkableTitles(tx, actor, [{ entityType: "file", entityId: photo }]),
+      resolveTitles(tx, actor, [{ entityType: "file", entityId: photo }]),
     );
     const { rows } = await db.admin.query<{ drive_id: string }>(
       "SELECT drive_id FROM relations.linkable_file WHERE file_id = $1",
@@ -120,7 +133,7 @@ describe("visible linkable titles for file ends", { timeout: 120_000 }, () => {
     ]);
 
     const titles = await inContext((tx) =>
-      findVisibleLinkableTitles(tx, actor, [{ entityType: "file", entityId: photo }]),
+      resolveTitles(tx, actor, [{ entityType: "file", entityId: photo }]),
     );
 
     expect(titles).toEqual([]);

@@ -9,9 +9,8 @@ import { findCrossEntityLinkByPair } from "../../infrastructure/cross-entity-lin
 import { insertCrossEntityLink } from "../../infrastructure/cross-entity-links/insert-cross-entity-link.js";
 import { reverseLinkExists } from "../../infrastructure/cross-entity-links/reverse-link-exists.js";
 import { setLinkContext } from "../../infrastructure/cross-entity-links/set-link-context.js";
-import { findVisibleLinkableTitle } from "../../infrastructure/linkable-entities/find-visible-linkable-title.js";
-import { findNoteAccesses } from "../../infrastructure/linkable-notes/find-note-accesses.js";
-import { noteIdsOfEndpoints } from "../../domain/note-ids-of-endpoints.js";
+import { linkKindAdapters } from "../../infrastructure/link-kinds/link-kind-adapters.js";
+import { resolveLinkEnds } from "../../infrastructure/link-kinds/resolve-link-ends.js";
 import type { ActingContext, CreateCrossEntityLinkOutcome, LinkEndpoint } from "../../types.js";
 
 export const createCrossEntityLink = (
@@ -25,13 +24,11 @@ export const createCrossEntityLink = (
   }
   return db.$transaction(async (tx) => {
     await setLinkContext(tx, acting);
-    const sourceTitle = await findVisibleLinkableTitle(tx, acting, source);
-    const targetTitle = await findVisibleLinkableTitle(tx, acting, target);
-    if (sourceTitle === null || targetTitle === null) {
+    const ends = await resolveLinkEnds(linkKindAdapters, tx, acting, [source, target]);
+    if (ends.length < 2) {
       return { outcome: "not-found" };
     }
-    const noteAccesses = await findNoteAccesses(tx, noteIdsOfEndpoints([source, target]), acting);
-    if (noteAccesses.some((note) => note.access === "view")) {
+    if (ends.some((end) => end.access === "read")) {
       return { outcome: "forbidden" };
     }
     const existing =

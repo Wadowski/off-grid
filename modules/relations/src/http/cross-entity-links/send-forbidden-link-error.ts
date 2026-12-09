@@ -9,5 +9,5 @@ export const sendForbiddenLinkError = (reply: FastifyReply) =>
     reply,
     403,
     "FORBIDDEN",
-    "You can only view this note, so you cannot change its links.",
+    "You can only view this item, so you cannot change its links.",
   );

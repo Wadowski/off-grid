@@ -105,7 +105,7 @@ describe("note projection", { timeout: 60_000 }, () => {
       family_id: string | null;
       user_id: string | null;
     }>(
-      "SELECT title, folder_id, deleted_at, source_version, family_id, user_id FROM relations.linkable_note WHERE note_id = $1",
+      "SELECT title, container_id AS folder_id, deleted_at, source_version, family_id, user_id FROM relations.linkable_entity WHERE entity_type = 'note' AND entity_id = $1",
       [noteId],
     );
     return rows[0];

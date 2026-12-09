@@ -245,3 +245,4 @@ export * from "./shared-notes-group-list-schema.js";
 export * from "./toggle-note-todo-request-schema.js";
 export * from "./update-note-request-schema.js";
 export * from "./update-note-share-request-schema.js";
+export * from "./linkable-kinds.js";

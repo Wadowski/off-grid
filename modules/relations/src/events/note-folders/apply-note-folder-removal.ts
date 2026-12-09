@@ -3,16 +3,16 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 import { classifySourceVersion } from "@offgrid/event-bus";
-import { LinkableNoteFolderOutOfOrderError } from "../../application/errors/linkable-note-folder-out-of-order-error.js";
-import { findStoredNoteFolder } from "../../infrastructure/linkable-note-folders/find-stored-note-folder.js";
-import { markNoteFolderRemoved } from "../../infrastructure/linkable-note-folders/mark-note-folder-removed.js";
-import type { NoteFolderRemoval } from "../../types.js";
+import { LinkableEntityOutOfOrderError } from "../../application/errors/linkable-entity-out-of-order-error.js";
+import { findStoredLinkableContainer } from "../../infrastructure/linkable-containers/find-stored-linkable-container.js";
+import { markLinkableContainerDeleted } from "../../infrastructure/linkable-containers/mark-linkable-container-deleted.js";
+import type { LinkableContainerDeletion } from "../../types.js";
 
 export const applyNoteFolderRemoval = async (
   tx: ModuleTransaction,
-  removal: NoteFolderRemoval,
+  removal: LinkableContainerDeletion,
 ): Promise<void> => {
-  const stored = await findStoredNoteFolder(tx, removal.folderId);
+  const stored = await findStoredLinkableContainer(tx, removal.entityType, removal.containerId);
   if (stored === null) {
     return;
   }
@@ -21,7 +21,7 @@ export const applyNoteFolderRemoval = async (
     return;
   }
   if (decision === "gap") {
-    throw new LinkableNoteFolderOutOfOrderError();
+    throw new LinkableEntityOutOfOrderError();
   }
-  await markNoteFolderRemoved(tx, removal);
+  await markLinkableContainerDeleted(tx, removal);
 };
