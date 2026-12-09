@@ -144,6 +144,8 @@ describe("AppHeader notifications", () => {
 
 describe("AppHeader search", () => {
   const originalMatchMedia = window.matchMedia;
+  const originalShowModal = HTMLDialogElement.prototype.showModal;
+  const originalClose = HTMLDialogElement.prototype.close;
 
   beforeEach(() => {
     stubNarrow(false);
@@ -158,6 +160,8 @@ describe("AppHeader search", () => {
 
   afterEach(() => {
     window.matchMedia = originalMatchMedia;
+    HTMLDialogElement.prototype.showModal = originalShowModal;
+    HTMLDialogElement.prototype.close = originalClose;
     cleanup();
   });
 
