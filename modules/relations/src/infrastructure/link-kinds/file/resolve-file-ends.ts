@@ -10,17 +10,12 @@ export const resolveFileEnds = async (
   entityIds: readonly string[],
 ): Promise<ResolvedLinkEnd[]> => {
   const files = await findVisibleLinkableFiles(tx, entityIds);
-  return files.flatMap((file): ResolvedLinkEnd[] =>
-    file.driveId === null
-      ? []
-      : [
-          {
-            entityType: "file",
-            entityId: file.fileId,
-            title: file.name,
-            access: "write",
-            details: { isFolder: file.isFolder, driveId: file.driveId },
-          },
-        ],
-  );
+  return files.map((file): ResolvedLinkEnd => ({
+    entityType: "file",
+    entityId: file.fileId,
+    title: file.name,
+    access: "write",
+    listable: file.driveId !== null,
+    details: file.driveId === null ? {} : { isFolder: file.isFolder, driveId: file.driveId },
+  }));
 };

@@ -35,7 +35,7 @@ export const listCrossEntityLinks = (
     );
     const value = links.flatMap((link): CrossEntityLinkWithTitle[] => {
       const other = otherEndOf(link, endpoint);
-      const match = ends.find((end) => isSameEndpoint(end, other));
+      const match = ends.find((end) => end.listable && isSameEndpoint(end, other));
       return match === undefined ? [] : [{ link, end: match }];
     });
     return { outcome: "found", value };

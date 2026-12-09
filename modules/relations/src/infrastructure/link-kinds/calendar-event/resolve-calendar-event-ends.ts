@@ -22,6 +22,7 @@ export const resolveCalendarEventEnds = async (
     entityId: row.entityId,
     title: row.title,
     access: "write",
+    listable: true,
     details: {},
   }));
 };

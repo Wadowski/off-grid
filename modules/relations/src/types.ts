@@ -241,6 +241,7 @@ export interface ResolvedLinkEnd {
   readonly entityId: string;
   readonly title: string;
   readonly access: EndAccess;
+  readonly listable: boolean;
   readonly details: LinkEndDetails;
 }
 

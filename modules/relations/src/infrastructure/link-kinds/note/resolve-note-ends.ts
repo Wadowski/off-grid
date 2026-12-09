@@ -16,6 +16,7 @@ export const resolveNoteEnds = async (
     entityId: note.noteId,
     title: note.title,
     access: noteAccessToEndAccess(note.access),
+    listable: true,
     details: {},
   }));
 };
