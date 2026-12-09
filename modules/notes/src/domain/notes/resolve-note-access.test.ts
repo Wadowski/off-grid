@@ -11,10 +11,12 @@ describe("resolveNoteAccess", () => {
     );
   });
 
-  it("gives a family member manage access to a family note", () => {
-    expect(resolveNoteAccess({ ownerUserId: null, ownerFamilyId: "f1" }, "u2", null)).toBe(
-      "manage",
-    );
+  it("gives a family member edit access to a family note, not manage", () => {
+    expect(resolveNoteAccess({ ownerUserId: null, ownerFamilyId: "f1" }, "u2", null)).toBe("edit");
+  });
+
+  it("gives the creator of a family note edit access, not manage", () => {
+    expect(resolveNoteAccess({ ownerUserId: "u2", ownerFamilyId: "f1" }, "u2", null)).toBe("edit");
   });
 
   it("gives an edit share edit access to a family note, not manage", () => {

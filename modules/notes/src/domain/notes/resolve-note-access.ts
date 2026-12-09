@@ -4,17 +4,16 @@
 import { buildNoteResource, highestAccess } from "@offgrid/access-control";
 import type { NoteAccess, NoteOwner } from "../../types.js";
 import { noteOwnerGroup } from "./note-owner-group.js";
-import { noteSubjectGroups } from "./note-subject-groups.js";
 
 export const resolveNoteAccess = (
   owner: NoteOwner,
   userId: string,
   shareAccess: NoteAccess | null,
 ): NoteAccess => {
-  const subject = {
-    userId,
-    groups: noteSubjectGroups(owner, userId, shareAccess),
-  };
+  if (owner.ownerFamilyId !== null && shareAccess === null) {
+    return "edit";
+  }
+  const subject = { userId, groups: [{ id: userId, kind: "user" as const }] };
   const shares = shareAccess === null ? [] : [{ sharedWithUserId: userId, access: shareAccess }];
   const resource = buildNoteResource(noteOwnerGroup(owner), shares);
   return highestAccess(subject, resource) ?? "view";
