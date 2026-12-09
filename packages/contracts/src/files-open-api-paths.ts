@@ -349,11 +349,19 @@ export const filesOpenApiPaths = {
           schema: z.toJSONSchema(fileSearchQuerySchema.shape.limit),
         },
         { name: "cursor", in: "query", required: false, schema: { type: "string" } },
+        {
+          name: "includeFolders",
+          in: "query",
+          required: false,
+          description:
+            "Also list live folders whose name matches. Folder hits are marked isFolder true and carry parentPath, the names of their ancestor folders, root first. Without it only files are listed.",
+          schema: { type: "boolean", default: false },
+        },
       ],
       responses: {
         "200": {
           description:
-            "A page of matching files and the cursor of the next page. Folders are never listed.",
+            "A page of matching files, and folders when includeFolders is true, and the cursor of the next page.",
           content: jsonContent("FileSearchResult"),
         },
         "400": validationFailed,
