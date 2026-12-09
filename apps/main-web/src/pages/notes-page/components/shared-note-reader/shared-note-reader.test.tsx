@@ -15,7 +15,16 @@ const sharedGroups = [
   {
     sharedByUserId: "user-anna",
     sharedByDisplayName: "Anna Kowalska",
-    notes: [],
+    notes: [
+      {
+        id: "note-1",
+        title: "Gift ideas",
+        excerpt: "",
+        color: null,
+        accessType: "view",
+        updatedAt: "2026-10-26T12:00:00Z",
+      },
+    ],
   },
 ];
 
@@ -26,10 +35,10 @@ const noteOf = (access: "view" | "edit") => ({
   access,
 });
 
-const renderReader = (refresh = vi.fn(async () => undefined)) => {
+const renderReader = (refresh = vi.fn(async () => undefined), groups: unknown = sharedGroups) => {
   const shared: SharedWithMeState = {
     status: "ready",
-    groups: sharedGroups as never,
+    groups: groups as never,
     refresh,
     retry: vi.fn(async () => undefined),
   };
@@ -92,6 +101,15 @@ describe("SharedNoteReader", () => {
     );
     expect(screen.getByTestId("shared-note-back")).toHaveAttribute("href", "/notes/personal/all");
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+  });
+
+  it("shows that the note is no longer shared once the shared list no longer names it", async () => {
+    vi.mocked(loadSharedNote).mockResolvedValue(noteOf("view") as never);
+    renderReader(undefined, [{ ...sharedGroups[0], notes: [] }]);
+    expect(await screen.findByTestId("shared-note-not-shared")).toHaveTextContent(
+      "This note is no longer shared with you.",
+    );
+    expect(screen.queryByText("View only")).toBeNull();
   });
 
   it("shows the error and loads the note again when Retry is selected", async () => {

@@ -15,6 +15,9 @@ export const SharedNoteReader = ({ sharerId, noteId }: SharedNoteReaderProps) =>
   const { shared } = useOutletContext<NotesOutletContext>();
   const reader = useSharedNote(noteId, () => void shared.refresh());
   const sharer = findSharerGroup(shared.groups, sharerId);
+  const listedInShared = sharer?.notes.some((note) => note.id === noteId) ?? false;
+  const isNoLongerShared =
+    reader.status === "notShared" || (shared.status === "ready" && !listedInShared);
   return (
     <div style={sharedNoteReaderStyle} data-testid="shared-note-reader">
       {reader.status === "loading" ? <Skeleton variant="block" width="100%" height="8rem" /> : null}
@@ -26,8 +29,8 @@ export const SharedNoteReader = ({ sharerId, noteId }: SharedNoteReaderProps) =>
           </Button>
         </div>
       ) : null}
-      {reader.status === "notShared" ? <SharedNoteNotShared /> : null}
-      {reader.status === "ready" && reader.note !== null ? (
+      {isNoLongerShared ? <SharedNoteNotShared /> : null}
+      {!isNoLongerShared && reader.status === "ready" && reader.note !== null ? (
         <SharedNoteBody note={reader.note} sharerName={sharer?.sharedByDisplayName ?? null} />
       ) : null}
     </div>
