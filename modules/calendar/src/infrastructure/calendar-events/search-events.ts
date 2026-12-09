@@ -3,8 +3,8 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 import type { EventSearchCriteria, EventSearchPage } from "../../types.js";
-import { searchEventsByStart } from "./search-events-by-start.js";
 import { searchEventsBySearchOrder } from "./search-events-by-search-order.js";
+import { searchEventsByStart } from "./search-events-by-start.js";
 
 export const searchEvents = (
   tx: ModuleTransaction,
