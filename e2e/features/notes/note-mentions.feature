@@ -55,3 +55,24 @@ Feature: Mentions in notes
     And Anna has a personal note "Pancakes" with the content "@Ben likes these"
     When Anna moves the note "Pancakes" to the family "Home"
     Then Ben has no unread inbox items
+
+  @wip
+  Scenario: A person with edit access can mention a person who can see the note
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Cara belongs to a family of her own
+    And Anna has a note "Weekly menu" in the family "Home"
+    And Anna has shared the note "Weekly menu" with Cara for editing
+    When Cara saves the note "Weekly menu" with the content "@Ben please buy the pasta"
+    Then Ben has one unread inbox item about a mention by Cara
+
+  @wip
+  Scenario: A person with edit access cannot mention a person who has no access to the note
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Cara belongs to a family of her own
+    And Dan belongs to a family of his own
+    And Anna has a note "Weekly menu" in the family "Home"
+    And Anna has shared the note "Weekly menu" with Cara for editing
+    When Cara saves the note "Weekly menu" with the content "@Dan please buy the pasta"
+    Then Dan has no unread inbox items

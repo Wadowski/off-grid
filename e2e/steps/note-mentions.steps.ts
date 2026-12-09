@@ -150,7 +150,7 @@ Then(
   },
 );
 
-Then(/^(Ben|Cara) has no unread inbox items$/, async ({ world }, who: string) => {
+Then(/^(Ben|Cara|Dan) has no unread inbox items$/, async ({ world }, who: string) => {
   expect(await unreadMentionsOf(world, who)).toEqual([]);
   const inbox = await listOwnNotifications(world.api, await sessionOf(world, who));
   expect(inbox.body.notifications.filter((item) => item.readAt === null)).toEqual([]);
