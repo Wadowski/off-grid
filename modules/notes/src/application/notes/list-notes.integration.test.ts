@@ -235,6 +235,33 @@ describe("listNotes", { timeout: 120_000 }, () => {
     expect(seenIds.sort()).toEqual([...ids].sort());
   });
 
+  it("pages mixed-case and accented titles in the same order as one full list", async () => {
+    for (const title of ["école", "Eclair", "apple", "Apple", "Zèbre", "zebra", "Éclair"]) {
+      await seedPersonal(title);
+    }
+
+    const fullOrder = await titlesOf(anna, { sort: "title", direction: "asc" });
+    const pagedTitles: string[] = [];
+    let cursor: string | undefined;
+    let pages = 0;
+    do {
+      const outcome = await listNotes(
+        db.db,
+        anna,
+        query({ limit: 2, sort: "title", direction: "asc", cursor }),
+      );
+      if (outcome.outcome !== "found") {
+        throw new Error(`unexpected ${outcome.outcome}`);
+      }
+      pagedTitles.push(...outcome.value.items.map((item) => item.title));
+      cursor = outcome.value.nextCursor ?? undefined;
+      pages += 1;
+    } while (cursor !== undefined && pages < 10);
+
+    expect(fullOrder).toHaveLength(7);
+    expect(pagedTitles).toEqual(fullOrder);
+  });
+
   it("refuses a cursor that was made for another sort", async () => {
     await seedPersonal("One");
     await seedPersonal("Two");

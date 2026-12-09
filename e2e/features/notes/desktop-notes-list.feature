@@ -58,6 +58,14 @@ Feature: The desktop notes list pane with cards, filter, sort and states
     Then the card for "Lasagne" shows no reading time, thumbnail or table count
 
   @wip
+  Scenario: A folder shows the number of notes it holds
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with 3 notes
+    When Anna opens the notes page on a desktop screen
+    And Anna opens the folder "Recipes" in the collections rail
+    Then the notes list count reads "3 items"
+
+  @wip
   Scenario: Opening a folder lists only that folder's notes and counts them
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes" with a note "Lasagne"
@@ -74,8 +82,15 @@ Feature: The desktop notes list pane with cards, filter, sort and states
     When Anna opens the notes page on a desktop screen
     And Anna clicks the card "Lasagne" in the notes list
     Then the card "Lasagne" is marked as the current note
-    And the address shows the note "Lasagne"
-    When Anna reloads the notes page
+    And the note "Lasagne" is open
+
+  @wip
+  Scenario: The selected note stays selected after a reload
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal note "Lasagne" and a personal note "Soup"
+    When Anna opens the notes page on a desktop screen
+    And Anna clicks the card "Lasagne" in the notes list
+    And Anna reloads the notes page
     Then the card "Lasagne" is marked as the current note
 
   @wip
@@ -105,6 +120,22 @@ Feature: The desktop notes list pane with cards, filter, sort and states
     And Anna has a personal note "Soup" and a personal note "Apples"
     When Anna opens the notes page on a desktop screen
     And Anna sorts the notes list by "Title"
+    Then the notes list shows the cards in the order "Apples", "Soup"
+
+  @wip
+  Scenario: Notes are listed most recently updated first by default
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal note "Soup" created first and a personal note "Apples" created second
+    When Anna opens the notes page on a desktop screen
+    Then the notes list shows the cards in the order "Apples", "Soup"
+
+  @wip
+  Scenario: Sorting by Updated shows the most recently updated notes first
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal note "Soup" created first and a personal note "Apples" created second
+    When Anna opens the notes page on a desktop screen
+    And Anna sorts the notes list by "Title"
+    And Anna sorts the notes list by "Updated"
     Then the notes list shows the cards in the order "Apples", "Soup"
 
   @wip
@@ -146,14 +177,14 @@ Feature: The desktop notes list pane with cards, filter, sort and states
     And Anna has a personal note "Lasagne"
     When Anna opens the notes page on a desktop screen
     And the note "Lasagne" is renamed to "Lasagne al forno" in another session
-    And the notes list is told that notes changed
-    Then the notes list shows a card for "Lasagne al forno"
+    And Anna's note is renamed elsewhere
+    Then the list shows the new title "Lasagne al forno"
 
   @wip @screen:notes-desktop-list-loading
   Scenario: The list shows a loading skeleton and then the cards
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Lasagne"
-    And the notes list loads slowly
+    And the notes service is slow
     When Anna opens the notes page on a desktop screen
     Then the notes list shows a loading skeleton
     And the notes list shows the card "Lasagne" once loaded
@@ -162,7 +193,7 @@ Feature: The desktop notes list pane with cards, filter, sort and states
   Scenario: A failed list load shows an error and Try again loads the notes
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Lasagne"
-    And the next notes list request fails
+    And the notes service is unavailable
     When Anna opens the notes page on a desktop screen
     Then the notes list shows the error "Could not load notes"
     When Anna clicks "Try again" in the notes list

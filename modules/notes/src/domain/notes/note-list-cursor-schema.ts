@@ -1,19 +1,23 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { noteListQuerySchema } from "@offgrid/contracts";
+import { NOTE_TITLE_MAX_LENGTH, noteListQuerySchema } from "@offgrid/contracts";
 import { z } from "zod";
 
-const MAX_SORT_VALUE_LENGTH = 1000;
+const cursorBase = {
+  pinned: z.boolean(),
+  noteId: z.uuid(),
+  direction: noteListQuerySchema.shape.direction.unwrap(),
+};
 
-export const noteListCursorSchema = z
-  .strictObject({
-    pinned: z.boolean(),
-    sortValue: z.string().min(1).max(MAX_SORT_VALUE_LENGTH),
-    noteId: z.uuid(),
-    sort: noteListQuerySchema.shape.sort.unwrap(),
-    direction: noteListQuerySchema.shape.direction.unwrap(),
-  })
-  .refine((cursor) => cursor.sort === "title" || !Number.isNaN(Date.parse(cursor.sortValue)), {
-    path: ["sortValue"],
-  });
+const dateSortValueSchema = z.iso.datetime();
+
+export const noteListCursorSchema = z.discriminatedUnion("sort", [
+  z.strictObject({ ...cursorBase, sort: z.literal("updated"), sortValue: dateSortValueSchema }),
+  z.strictObject({ ...cursorBase, sort: z.literal("created"), sortValue: dateSortValueSchema }),
+  z.strictObject({
+    ...cursorBase,
+    sort: z.literal("title"),
+    sortValue: z.string().min(1).max(NOTE_TITLE_MAX_LENGTH),
+  }),
+]);

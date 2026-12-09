@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOutletContext } from "react-router-dom";
 import { useDebouncedValue } from "../../../../files/use-debounced-value.js";
@@ -34,7 +34,11 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
   const filterText = useDebouncedValue(filterInput, NOTES_LIST_FILTER_DEBOUNCE_MS);
   const [sort, setSort] = useState<NotesListSortValue>(readNotesListSortPreference);
   const isFiltering = filterInput.trim().length > 0;
-  const list = useNotesList(toNoteListQuery(selection, filterText, sort));
+  const request = useMemo(
+    () => toNoteListQuery(selection, filterText, sort),
+    [selection, filterText, sort],
+  );
+  const list = useNotesList(request);
 
   useNotesChanged(() => {
     void list.refreshQuietly();

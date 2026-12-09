@@ -6,6 +6,7 @@ import { createBdd } from "playwright-bdd";
 import { blockingViolationDescriptions } from "../support/accessibility.js";
 import { createFamilyAs } from "../support/factories/files.js";
 import { createNoteAs, getNoteAs, patchNoteAs } from "../support/factories/notes.js";
+import { createNoteFolderAs } from "../support/factories/note-folders.js";
 import { sessionOf } from "../support/factories/calendar-events.js";
 import { shareNoteAs } from "../support/factories/note-shares.js";
 import type { NotesWorld, StoredNote } from "../support/factories/types.js";
@@ -184,6 +185,29 @@ Given(
   },
 );
 
+Given(
+  /^Anna has a personal folder "([^"]*)" with (\d+) notes$/,
+  async ({ world }, name: string, count: string) => {
+    const session = await ownSessionOf(world);
+    const response = await createNoteFolderAs(world.api, session, {
+      scope: "personal",
+      parentId: null,
+      name,
+    });
+    expect(response.status, `Anna could not create the folder ${name}`).toBe(201);
+    const folderId = (response.body as { id: string }).id;
+    for (let index = 1; index <= Number(count); index += 1) {
+      const noteResponse = await createNoteAs(world.api, session, {
+        scope: "personal",
+        title: `Note ${index}`,
+        content: "",
+        folderId,
+      });
+      expect(noteResponse.status, `Anna could not create note ${index}`).toBe(201);
+    }
+  },
+);
+
 Given(/^Anna has (\d+) personal notes$/, async ({ world }, count: string) => {
   const session = await ownSessionOf(world);
   for (let index = 1; index <= Number(count); index += 1) {
@@ -214,11 +238,11 @@ Given(
   },
 );
 
-Given("the notes list loads slowly", async ({ page }) => {
+Given("the notes service is slow", async ({ page }) => {
   await holdResponseUntilReleased(page, { key: NOTES_LIST_KEY, pattern: NOTES_LIST_ROUTE });
 });
 
-Given("the next notes list request fails", async ({ page }) => {
+Given("the notes service is unavailable", async ({ page }) => {
   let failed = false;
   await page.route(NOTES_LIST_ROUTE, async (route) => {
     if (route.request().method() !== "GET" || failed) {
@@ -282,7 +306,7 @@ When(
   },
 );
 
-When("the notes list is told that notes changed", async ({ page }) => {
+When("Anna's note is renamed elsewhere", async ({ page }) => {
   await railOf(page).getByTestId("rail-new-folder").click();
   const dialog = page.getByTestId("notes-new-folder-dialog");
   await dialog.getByTestId("new-folder-name").fill("Changes");
@@ -363,7 +387,7 @@ Then(
   },
 );
 
-Then(/^the address shows the note "([^"]*)"$/, async ({ page, world }, title: string) => {
+Then(/^the note "([^"]*)" is open$/, async ({ page, world }, title: string) => {
   await expect(page).toHaveURL(new RegExp(noteOf(world, title).id));
 });
 
@@ -374,6 +398,13 @@ Then(/^the notes list shows the message "([^"]*)"$/, async ({ page }, message: s
 Then("the notes list sort control is disabled", async ({ page }) => {
   await expect(page.getByTestId("notes-list-sort")).toBeDisabled();
 });
+
+Then(
+  /^the list shows the new title "([^"]*)"$/,
+  async ({ page }, title: string) => {
+    await expect(cardTitled(page, title)).toBeVisible();
+  },
+);
 
 Then(
   /^the notes list shows the cards in the order "([^"]*)", "([^"]*)"$/,

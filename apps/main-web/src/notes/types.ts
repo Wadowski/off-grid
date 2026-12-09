@@ -4,6 +4,7 @@
 import type {
   noteFolderSchema,
   noteListItemSchema,
+  noteListSortSchema,
   noteTagCountListSchema,
 } from "@offgrid/contracts";
 import type { AsyncStatus } from "../async-resource/types.js";
@@ -82,7 +83,7 @@ export type NoteListOptions = Parameters<typeof webNotesClient.listNotes>[0];
 
 export type NoteListItem = ReturnType<typeof noteListItemSchema.parse>;
 
-export type NotesListSortValue = "updated" | "created" | "title";
+export type NotesListSortValue = ReturnType<typeof noteListSortSchema.parse>;
 
 export type NotesListRequest = {
   readonly options: NoteListOptions;
