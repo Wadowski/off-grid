@@ -36,8 +36,5 @@ export const useSharedWithMe = (): SharedWithMeState => {
     void refresh();
   }, [refresh]);
 
-  return useMemo(
-    () => ({ status, groups, refresh, retry }),
-    [status, groups, refresh, retry],
-  );
+  return useMemo(() => ({ status, groups, refresh, retry }), [status, groups, refresh, retry]);
 };

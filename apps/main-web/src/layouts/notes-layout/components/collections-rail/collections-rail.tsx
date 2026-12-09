@@ -26,6 +26,7 @@ import type { CollectionsRailProps } from "./types.js";
 export const CollectionsRail = ({
   families,
   rail,
+  shared,
   selection,
   onNewFolder,
 }: CollectionsRailProps) => {
@@ -71,7 +72,7 @@ export const CollectionsRail = ({
           />
         );
       })}
-      <SharedWithMeSection />
+      <SharedWithMeSection shared={shared} selection={selection} />
       {selection.owner === SHARED_OWNER ? null : (
         <TagCloud
           owner={selection.owner}
