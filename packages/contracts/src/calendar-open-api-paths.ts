@@ -87,7 +87,8 @@ export const calendarOpenApiPaths = {
   "/calendar/events": {
     get: {
       operationId: "searchCalendarEvents",
-      summary: "List the events the signed-in person can see, ordered by start, with title search",
+      summary:
+        "List the events the signed-in person can see, with title search. Ordered by start, or with order=search: upcoming events first, then past events",
       parameters: [
         {
           name: "query",
@@ -107,6 +108,12 @@ export const calendarOpenApiPaths = {
           required: false,
           schema: { type: "integer", minimum: 1, maximum: 50, default: 25 },
         },
+        {
+          name: "order",
+          in: "query",
+          required: false,
+          schema: z.toJSONSchema(calendarEventSearchQuerySchema.shape.order),
+        },
         { name: "cursor", in: "query", required: false, schema: { type: "string" } },
       ],
       responses: {
@@ -114,7 +121,9 @@ export const calendarOpenApiPaths = {
           description: "A page of visible events and the cursor of the next page.",
           content: jsonContent("CalendarEventSearchResult"),
         },
-        "400": errorResponse("VALIDATION_FAILED: a query parameter does not match the schema."),
+        "400": errorResponse(
+          "VALIDATION_FAILED: a query parameter does not match the schema, or the cursor belongs to another order.",
+        ),
         "401": unauthenticated,
       },
     },

@@ -235,7 +235,7 @@
     "/calendar/events": {
       "get": {
         "operationId": "searchCalendarEvents",
-        "summary": "List the events the signed-in person can see, ordered by start, with title search",
+        "summary": "List the events the signed-in person can see, with title search. Ordered by start, or with order=search: upcoming events first, then past events",
         "parameters": [
           {
             "name": "query",
@@ -270,6 +270,20 @@
             }
           },
           {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "default": "start",
+              "type": "string",
+              "enum": [
+                "start",
+                "search"
+              ]
+            }
+          },
+          {
             "name": "cursor",
             "in": "query",
             "required": false,
@@ -290,7 +304,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED: a query parameter does not match the schema.",
+            "description": "VALIDATION_FAILED: a query parameter does not match the schema, or the cursor belongs to another order.",
             "content": {
               "application/json": {
                 "schema": {
