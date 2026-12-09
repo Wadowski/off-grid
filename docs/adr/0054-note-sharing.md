@@ -87,7 +87,7 @@ The share `sourceVersion` must keep rising after a share is deleted and added ag
 
 No event carries the title, content or tags ([ADR 0053](0053-notes-module.md) section 6), and logs never carry them. Consumers:
 
-- Notifications maps `note-share-added-v1` to a "note shared with you" notice for `sharedWithUserId`. The inbox id is the event id, the text uses the sharer's name from its own projection, and the notice never contains the note title ([ADR 0026](0026-notifications-map-domain-facts.md)). `note-share-removed-v1` makes no notice. A removal reaches an open web client as an ephemeral signal on the notifications stream, not as a notice ([ADR 0060](0060-ephemeral-live-signals-on-the-notifications-stream.md)).
+- Notifications maps `note-share-added-v1` to a "note shared with you" notice for `sharedWithUserId`. The inbox id is the event id, the text uses the sharer's name from its own projection, and the notice never contains the note title ([ADR 0026](0026-notifications-map-domain-facts.md)). `note-share-removed-v1` makes no notice. A removal reaches an open web client as an ephemeral signal on the notifications stream, not as a notice ([ADR 0060](0061-ephemeral-live-signals-on-the-notifications-stream.md)).
 - Relations will use both events to keep a guest-style projection for note links once notes are linkable (OG-225, pattern of [ADR 0031](0031-cross-entity-links.md)). Until then it ignores them.
 - Cascade deletes (permanent delete, purge, move) publish no share events; consumers drop their shares on `note-removed-v1`.
 

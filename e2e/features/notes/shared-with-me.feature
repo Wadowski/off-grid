@@ -3,7 +3,7 @@
 
 # Decisions: ADR 0054 section 4 (a share is removed when the note is moved or
 # deleted, with no notice) and section 5 (a note that is not visible is not
-# found). ADR 0060 (ephemeral live signal for a removed share).
+# found). ADR 0061 (ephemeral live signal for a removed share).
 
 @module:notes @ui
 Feature: Notes shared with me
