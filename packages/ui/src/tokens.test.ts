@@ -182,6 +182,15 @@ describe("tokens", () => {
     );
   });
 
+  it("makes a full-height sheet fill the viewport inside the phone media query only", () => {
+    const phoneQuery = tokensStylesheet.indexOf("@media (max-width: 639px)");
+    const fullSheetRule = tokensStylesheet.indexOf(
+      "dialog.og-dialog-sheet.og-dialog-sheet-full { height: calc(100dvh - 2.5rem); max-height: none; }",
+    );
+    expect(fullSheetRule).toBeGreaterThan(phoneQuery);
+    expect(tokensStylesheet.slice(fullSheetRule).split("}")[0]).not.toMatch(/\d+m?s\b/);
+  });
+
   it("drives the switch, progress fill and skeleton pulse from motion tokens", () => {
     expect(tokensStylesheet).toContain(
       "transition: background-color var(--og-motion-duration-fast) var(--og-motion-ease-standard);",

@@ -170,6 +170,7 @@ export const tokensStylesheet = [
   .og-select-field { min-height: 3rem; border-radius: var(--og-radius-lg); background: var(--og-color-surface-2); font-size: var(--og-font-size-body-lg); line-height: var(--og-line-height-body-lg); letter-spacing: var(--og-letter-spacing-body-lg); }
   dialog.og-dialog-sheet { position: fixed; top: auto; right: 0; bottom: 0; left: 0; width: 100%; max-width: none; max-height: 90dvh; height: auto; margin: 0; padding: 0 0 env(safe-area-inset-bottom, 0px); border: none; border-top: 1px solid var(--og-color-line); border-radius: var(--og-radius-lg) var(--og-radius-lg) 0 0; background: var(--og-color-surface); box-shadow: var(--og-elevation-2); overflow: hidden; opacity: 1; transform: translateY(100%); }
   dialog.og-dialog-sheet[open] { transform: translateY(0); }
+  dialog.og-dialog-sheet.og-dialog-sheet-full { height: calc(100dvh - 2.5rem); max-height: none; }
   .og-dialog-sheet .og-dialog-sheet-handle { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: var(--og-space-2) 0; cursor: grab; touch-action: none; }
   .og-dialog-sheet-handle-pill { width: 2.5rem; height: 0.25rem; border-radius: var(--og-radius-full); background: color-mix(in srgb, var(--og-color-muted) 45%, transparent); }
   @supports (transition-behavior: allow-discrete) {

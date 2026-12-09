@@ -13,6 +13,7 @@ export type DialogProps = {
   readonly style?: CSSProperties;
   readonly dismissOnBackdropClick?: boolean;
   readonly placement?: DialogPlacement;
+  readonly fullHeight?: boolean;
   readonly testId?: string;
   readonly children: ReactNode;
 };

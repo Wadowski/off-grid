@@ -17,6 +17,7 @@ export const Dialog = ({
   style,
   dismissOnBackdropClick = false,
   placement = "center",
+  fullHeight = false,
   testId,
   children,
 }: DialogProps) => {
@@ -33,7 +34,7 @@ export const Dialog = ({
     <dialog
       ref={ref}
       aria-labelledby={labelledBy}
-      className={dialogClassName(className, placement)}
+      className={dialogClassName(className, placement, fullHeight)}
       style={{ ...dialogBaseStyle, ...style }}
       onClose={handleClose}
       onClick={
