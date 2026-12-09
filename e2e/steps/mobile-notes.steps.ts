@@ -155,6 +155,14 @@ Given(/^Anna has a personal folder "([^"]*)" with two notes$/, async ({ world },
 });
 
 Given(
+  /^Anna has a personal folder "([^"]*)" with the note "([^"]*)"$/,
+  async ({ world }, name: string, title: string) => {
+    const folderId = await createAnnaFolder(world, name);
+    await createAnnaNote(world, title, "", folderId);
+  },
+);
+
+Given(
   /^Anna has a personal folder "([^"]*)" with the notes "([^"]*)" and "([^"]*)"(?: in that order)?$/,
   async ({ world }, name: string, first: string, second: string) => {
     const folderId = await createAnnaFolder(world, name);
@@ -273,7 +281,7 @@ Then(
   async ({ page, world }, name: string, count: string) => {
     const row = page.getByTestId(`folder-row-${folderIdOf(world, name)}`);
     await expect(row).toBeVisible();
-    await expect(row).toContainText(count);
+    await expect(row).toContainText(String(count));
   },
 );
 
@@ -291,7 +299,7 @@ Then(
   async ({ page }, name: string, count: string) => {
     const card = page.getByTestId(CARD_TEST_IDS[name] ?? "");
     await expect(card).toBeVisible();
-    await expect(card).toContainText(count);
+    await expect(card).toContainText(String(count));
   },
 );
 
