@@ -8,25 +8,22 @@ Feature: Global search dialog
   Results are grouped by type. Choosing a result opens it. Everything here is
   reached by keyboard and by touch.
 
-  @wip @smoke
+  @smoke
   Scenario: Anna opens search with Ctrl+K on desktop
     Given I am signed in as "Anna Kowalska", a regular member
     When I press Ctrl+K
     Then the search dialog opens with the search field focused
 
-  @wip
   Scenario: Anna opens search with Cmd+K on desktop
     Given I am signed in as "Anna Kowalska", a regular member
     When I press Cmd+K
     Then the search dialog opens with the search field focused
 
-  @wip
   Scenario: Anna opens search from the search icon on mobile
     Given I am signed in as "Anna Kowalska" on a phone
     When I tap the search icon in the header
     Then the search opens as a full-height sheet with the search field focused
 
-  @wip
   Scenario: Anna sees a hint before she types anything
     Given I am signed in as "Anna Kowalska", a regular member
     When I open the search dialog
@@ -184,7 +181,7 @@ Feature: Global search dialog
     And I press Enter
     Then the note "Dentist questions" opens
 
-  @wip @a11y
+  @a11y
   Scenario: Anna closes search with Escape
     Given I am signed in as "Anna Kowalska", a regular member
     When I open the search dialog
@@ -198,12 +195,38 @@ Feature: Global search dialog
     Then the search field is announced as a combobox
     And the results are announced as a listbox
 
-  @wip
   Scenario: Anna closes the mobile sheet with its close button
     Given I am signed in as "Anna Kowalska" on a phone
     And I have opened the search sheet
     When I tap the close button
     Then the search sheet closes
+
+  @wip
+  Scenario: Anna opens search from the header field on desktop
+    Given I am signed in as "Anna Kowalska", a regular member
+    When I click the search field in the header
+    Then the search dialog opens with the search field focused
+
+  @wip
+  Scenario: Anna closes search by pressing Ctrl+K again
+    Given I am signed in as "Anna Kowalska", a regular member
+    And I have opened the search dialog
+    When I press Ctrl+K
+    Then the search dialog closes
+
+  @wip
+  Scenario: Anna closes search by clicking outside the dialog
+    Given I am signed in as "Anna Kowalska", a regular member
+    And I have opened the search dialog
+    When I click outside the search dialog
+    Then the search dialog closes
+
+  @wip @a11y
+  Scenario: Focus returns to the header search field after closing
+    Given I am signed in as "Anna Kowalska", a regular member
+    And I have opened the search dialog from the header field
+    When I press Escape
+    Then the header search field has focus
 
   @wip
   Scenario: Search covers every family Anna belongs to
