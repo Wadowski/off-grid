@@ -40,7 +40,7 @@ export const NotesLayout = () => {
           onNewFolder={newFolder.open}
         />
       </div>
-      {phone ? null : <Outlet />}
+      {phone ? null : <Outlet context={{ rail, families }} />}
       {newFolder.isOpen ? (
         <NewFolderDialog
           owner={selection.owner}
