@@ -229,7 +229,15 @@ describe("createFilesClient listing", () => {
   it("rejects a folder hit without a parent path", async () => {
     const { files } = filesWith(
       jsonResponse({
-        items: [{ id: FOLDER_ID, driveId: DRIVE_ID, name: "Photos", isFolder: true, updatedAt: TIMESTAMP }],
+        items: [
+          {
+            id: FOLDER_ID,
+            driveId: DRIVE_ID,
+            name: "Photos",
+            isFolder: true,
+            updatedAt: TIMESTAMP,
+          },
+        ],
         nextCursor: null,
       }),
     );

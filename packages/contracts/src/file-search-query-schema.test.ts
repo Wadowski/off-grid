@@ -9,7 +9,11 @@ const DRIVE_B = "22222222-2222-4222-8222-222222222222";
 
 describe("fileSearchQuerySchema", () => {
   it("trims the query and defaults the limit", () => {
-    expect(fileSearchQuerySchema.parse({ q: "  plan " })).toEqual({ q: "plan", limit: 25, includeFolders: false });
+    expect(fileSearchQuerySchema.parse({ q: "  plan " })).toEqual({
+      q: "plan",
+      limit: 25,
+      includeFolders: false,
+    });
   });
 
   it("reads the limit from a string and keeps the cursor", () => {

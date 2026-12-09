@@ -525,9 +525,15 @@ export interface FileSearchQuery {
   readonly driveIds: readonly string[];
   readonly cursor: FileSearchCursor | null;
   readonly limit: number;
+  readonly includeFolders: boolean;
+}
+
+export interface FileSearchHit {
+  readonly record: FileRecord;
+  readonly parentPath: readonly string[];
 }
 
 export interface FileSearchPage {
-  readonly records: readonly FileRecord[];
+  readonly hits: readonly FileSearchHit[];
   readonly nextCursor: FileSearchCursor | null;
 }

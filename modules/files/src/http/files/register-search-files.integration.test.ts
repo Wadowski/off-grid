@@ -6,6 +6,7 @@ import type { FastifyInstance } from "fastify";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createFilesTestApp } from "../../../test/create-files-test-app.js";
 import { seedDrive } from "../../../test/seed-drive.js";
+import { seedFolder } from "../../../test/seed-folder.js";
 import { seedRegularFile } from "../../../test/seed-regular-file.js";
 import { startFilesTestDatabase } from "../../../test/start-files-test-database.js";
 import type { FilesTestDatabase, SeedOwner } from "../../../test/types.js";
@@ -59,8 +60,69 @@ describe("GET /files/search", { timeout: 60_000 }, () => {
       "Plan 2.txt",
     ]);
     expect(body.items[0]).toMatchObject({ driveId, mimeType: "text/plain", size: 7 });
-    expect(body.items[0]).not.toHaveProperty("isFolder");
+    expect(body.items[0]).toMatchObject({ isFolder: false });
     expect(typeof body.nextCursor).toBe("string");
+  });
+
+  it("answers with files only when includeFolders is not given", async () => {
+    const driveId = await seedDrive(db.admin, { owner, name: "Personal" });
+    await seedFolder(db.admin, { driveId, owner, parentId: null, name: "Plan folder" });
+    await seedRegularFile(db.admin, {
+      driveId,
+      owner,
+      parentId: null,
+      name: "Plan.txt",
+      sizeBytes: 7,
+      createdByUserId: anna,
+    });
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/files/search?q=plan&driveId=${driveId}`,
+      headers: { "x-user-id": anna },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json().items.map((item: { name: string }) => item.name)).toEqual(["Plan.txt"]);
+  });
+
+  it("answers a matching folder with isFolder and its parent path when includeFolders is true", async () => {
+    const driveId = await seedDrive(db.admin, { owner, name: "Personal" });
+    const documentsId = await seedFolder(db.admin, {
+      driveId,
+      owner,
+      parentId: null,
+      name: "Documents",
+    });
+    await seedFolder(db.admin, { driveId, owner, parentId: documentsId, name: "Plan folder" });
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/files/search?q=plan&driveId=${driveId}&includeFolders=true`,
+      headers: { "x-user-id": anna },
+    });
+
+    expect(response.statusCode).toBe(200);
+    const [folder] = response.json().items;
+    expect(folder).toMatchObject({
+      name: "Plan folder",
+      driveId,
+      isFolder: true,
+      parentPath: ["Documents"],
+    });
+    expect(folder).not.toHaveProperty("mimeType");
+    expect(folder).not.toHaveProperty("size");
+  });
+
+  it("answers 400 for an includeFolders value that is not true or false", async () => {
+    const response = await app.inject({
+      method: "GET",
+      url: `/files/search?q=plan&driveId=${randomUUID()}&includeFolders=yes`,
+      headers: { "x-user-id": anna },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json().code).toBe("VALIDATION_FAILED");
   });
 
   it("answers 401 without a signed-in person", async () => {

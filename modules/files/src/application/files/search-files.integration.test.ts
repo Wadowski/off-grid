@@ -59,9 +59,19 @@ describe("searchFiles", { timeout: 60_000 }, () => {
     q: string,
     limit = 25,
     cursor: FileSearchCursor | null = null,
-  ): Promise<FileSearchPage> => searchFiles(db.db, userId, { q, driveIds, cursor, limit });
+    includeFolders = false,
+  ): Promise<FileSearchPage> =>
+    searchFiles(db.db, userId, { q, driveIds, cursor, limit, includeFolders });
 
-  const namesOf = (page: FileSearchPage) => page.records.map((record) => record.name);
+  const namesOf = (page: FileSearchPage) => page.hits.map((hit) => hit.record.name);
+
+  const seedNamedFolder = (
+    driveId: string,
+    owner: SeedOwner,
+    name: string,
+    parentId: string | null = null,
+    trashed = false,
+  ) => seedFolder(db.admin, { driveId, owner, parentId, name, trashed });
 
   it("finds live files by name, case-insensitively, across the given drives", async () => {
     const driveId = await seedDrive(db.admin, { owner: annaOwner, name: "Personal" });
@@ -192,5 +202,122 @@ describe("searchFiles", { timeout: 60_000 }, () => {
 
     expect(namesOf(await search(anna, [annaDrive], "plan"))).toEqual(["Plan mine.txt"]);
     expect(namesOf(await search(anna, [familyDrive.driveId], "plan"))).toEqual(["Plan family.txt"]);
+  });
+
+  it("does not return folders unless asked, so the link picker stays files only", async () => {
+    const driveId = await seedDrive(db.admin, { owner: annaOwner, name: "Personal" });
+    await seedNamedFolder(driveId, annaOwner, "Plan folder");
+    await seedFile(driveId, annaOwner, "Plan.txt");
+
+    expect(namesOf(await search(anna, [driveId], "plan"))).toEqual(["Plan.txt"]);
+    expect(namesOf(await search(anna, [driveId], "plan", 25, null, false))).toEqual(["Plan.txt"]);
+  });
+
+  it("returns a matching folder as a folder hit with its parent path when asked", async () => {
+    const driveId = await seedDrive(db.admin, { owner: annaOwner, name: "Personal" });
+    const documentsId = await seedNamedFolder(driveId, annaOwner, "Documents");
+    await seedNamedFolder(driveId, annaOwner, "Plan folder", documentsId);
+
+    const page = await search(anna, [driveId], "plan", 25, null, true);
+
+    expect(
+      page.hits.map((hit) => ({
+        name: hit.record.name,
+        isFolder: hit.record.isFolder,
+        parentPath: hit.parentPath,
+      })),
+    ).toEqual([{ name: "Plan folder", isFolder: true, parentPath: ["Documents"] }]);
+  });
+
+  it("lists the ancestor folder names of a folder hit, root first", async () => {
+    const driveId = await seedDrive(db.admin, { owner: annaOwner, name: "Personal" });
+    const documentsId = await seedNamedFolder(driveId, annaOwner, "Documents");
+    const travelId = await seedNamedFolder(driveId, annaOwner, "Travel", documentsId);
+    await seedNamedFolder(driveId, annaOwner, "Plan folder", travelId);
+
+    const page = await search(anna, [driveId], "plan", 25, null, true);
+
+    expect(page.hits[0]?.parentPath).toEqual(["Documents", "Travel"]);
+  });
+
+  it("has an empty parent path for a folder at the drive root", async () => {
+    const driveId = await seedDrive(db.admin, { owner: annaOwner, name: "Personal" });
+    await seedNamedFolder(driveId, annaOwner, "Plan folder");
+
+    const page = await search(anna, [driveId], "plan", 25, null, true);
+
+    expect(page.hits[0]?.parentPath).toEqual([]);
+  });
+
+  it("does not return a file inside a matching folder because of the folder's name", async () => {
+    const driveId = await seedDrive(db.admin, { owner: annaOwner, name: "Personal" });
+    const folderId = await seedNamedFolder(driveId, annaOwner, "Plan folder");
+    await seedFile(driveId, annaOwner, "Notes.txt", folderId);
+
+    expect(namesOf(await search(anna, [driveId], "plan", 25, null, true))).toEqual(["Plan folder"]);
+  });
+
+  it("does not return a trashed folder or the files and folders inside it", async () => {
+    const driveId = await seedDrive(db.admin, { owner: annaOwner, name: "Personal" });
+    const archiveId = await seedNamedFolder(driveId, annaOwner, "Plan archive", null, true);
+    await seedNamedFolder(driveId, annaOwner, "Plan inner", archiveId);
+    await seedNamedFolder(driveId, annaOwner, "Plan live");
+
+    expect(namesOf(await search(anna, [driveId], "plan", 25, null, true))).toEqual(["Plan live"]);
+  });
+
+  it("does not return a folder below a trashed ancestor", async () => {
+    const driveId = await seedDrive(db.admin, { owner: annaOwner, name: "Personal" });
+    const outerId = await seedNamedFolder(driveId, annaOwner, "Outer");
+    const innerId = await seedNamedFolder(driveId, annaOwner, "Inner", outerId);
+    await seedNamedFolder(driveId, annaOwner, "Plan deep", innerId);
+    await db.admin.query("UPDATE files.file SET deleted_at = now() WHERE file_id = $1", [outerId]);
+
+    expect(namesOf(await search(anna, [driveId], "plan", 25, null, true))).toEqual([]);
+  });
+
+  it("orders folders and files together by name and pages across both", async () => {
+    const driveId = await seedDrive(db.admin, { owner: annaOwner, name: "Personal" });
+    await seedFile(driveId, annaOwner, "Page 01.txt");
+    await seedNamedFolder(driveId, annaOwner, "Page 02");
+    await seedFile(driveId, annaOwner, "Page 03.txt");
+    await seedNamedFolder(driveId, annaOwner, "Page 04");
+    const names = ["Page 01.txt", "Page 02", "Page 03.txt", "Page 04"];
+    const seen: string[] = [];
+    let cursor: FileSearchCursor | null = null;
+    for (let step = 0; step < 10; step += 1) {
+      const page = await search(anna, [driveId], "page", 1, cursor, true);
+      seen.push(...namesOf(page));
+      cursor = page.nextCursor;
+      if (cursor === null) {
+        break;
+      }
+    }
+
+    expect(seen).toEqual(names);
+  });
+
+  it("skips hidden folders while filling a page with folders included", async () => {
+    const driveId = await seedDrive(db.admin, { owner: annaOwner, name: "Personal" });
+    const archiveId = await seedNamedFolder(driveId, annaOwner, "Archive", null, true);
+    await seedNamedFolder(driveId, annaOwner, "Hidden 1", archiveId);
+    await seedNamedFolder(driveId, annaOwner, "Hidden 2", archiveId);
+    await seedNamedFolder(driveId, annaOwner, "Hidden 3");
+    await seedFile(driveId, annaOwner, "Hidden 4.txt");
+
+    const first = await search(anna, [driveId], "hidden", 1, null, true);
+    const second = await search(anna, [driveId], "hidden", 1, first.nextCursor, true);
+
+    expect(namesOf(first)).toEqual(["Hidden 3"]);
+    expect(first.nextCursor).not.toBeNull();
+    expect(namesOf(second)).toEqual(["Hidden 4.txt"]);
+    expect(second.nextCursor).toBeNull();
+  });
+
+  it("does not return a folder in another person's drive, even when asked for folders", async () => {
+    const benDrive = await seedDrive(db.admin, { owner: benOwner, name: "Personal" });
+    await seedNamedFolder(benDrive, benOwner, "Plan secret");
+
+    expect(namesOf(await search(anna, [benDrive], "plan", 25, null, true))).toEqual([]);
   });
 });
