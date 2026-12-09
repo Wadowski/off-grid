@@ -81,7 +81,10 @@ const uploadSheet = async (apiKey, file) => {
   const { uploadUrl, assetUrl, headers } = data.fileUpload.uploadFile;
   const putHeaders = Object.fromEntries(headers.map(({ key, value }) => [key, value]));
   const put = await fetch(uploadUrl, { method: "PUT", headers: putHeaders, body: bytes });
-  if (!put.ok) throw new Error(`upload of ${filename} failed: HTTP ${put.status}`);
+  if (!put.ok) {
+    const detail = (await put.text()).slice(0, 500);
+    throw new Error(`upload of ${filename} failed: HTTP ${put.status}: ${detail}`);
+  }
   return assetUrl;
 };
 
