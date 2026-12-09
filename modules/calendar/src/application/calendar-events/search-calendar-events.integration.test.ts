@@ -241,6 +241,49 @@ describe("searchCalendarEvents", { timeout: 60_000 }, () => {
     expect([...seen].sort()).toEqual(["P1", "P2", "P3", "U1", "U2", "U3"]);
   });
 
+  it("walks every page of limit 2 in the full search order across the boundary", async () => {
+    await addOwnEvent(annaCalendarId, anna, "U1", "2026-11-10T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "U2", "2026-11-11T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "U3", "2026-11-12T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "P1", "2026-10-10T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "P2", "2026-10-11T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "P3", "2026-09-01T09:00:00Z");
+
+    const full = await titlesOf(anna, { ...searchOrder, limit: 100 });
+    expect(full).toEqual(["U1", "U2", "U3", "P2", "P1", "P3"]);
+
+    const walked: string[] = [];
+    let page = await searchCalendarEvents(db.db, anna, { ...searchOrder, limit: 2 });
+    walked.push(...page.events.map((event) => event.title));
+    while (page.nextCursor !== null) {
+      const cursor = eventSearchCursorSchema.parse(page.nextCursor);
+      page = await searchCalendarEvents(db.db, anna, { ...searchOrder, limit: 2, cursor });
+      walked.push(...page.events.map((event) => event.title));
+    }
+
+    expect(walked).toEqual(full);
+    expect(page.nextCursor).toBeNull();
+  });
+
+  it("hands over to past events with an upcoming cursor when limit equals the upcoming count", async () => {
+    await addOwnEvent(annaCalendarId, anna, "U1", "2026-11-10T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "U2", "2026-11-11T09:00:00Z");
+    const lastUpcomingId = await addOwnEvent(annaCalendarId, anna, "U3", "2026-11-12T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "P1", "2026-10-10T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "P2", "2026-10-11T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "P3", "2026-09-01T09:00:00Z");
+
+    const first = await searchCalendarEvents(db.db, anna, { ...searchOrder, limit: 3 });
+    expect(first.events.map((event) => event.title)).toEqual(["U1", "U2", "U3"]);
+    const cursor = eventSearchCursorSchema.parse(first.nextCursor);
+    expect(cursor.phase).toBe("upcoming");
+    expect(cursor.eventId).toBe(lastUpcomingId);
+
+    const second = await searchCalendarEvents(db.db, anna, { ...searchOrder, limit: 3, cursor });
+    expect(second.events.map((event) => event.title)).toEqual(["P2", "P1", "P3"]);
+    expect(second.nextCursor).toBeNull();
+  });
+
   it("does not lose the past events when a page fills with upcoming events", async () => {
     await addOwnEvent(annaCalendarId, anna, "U1", "2026-11-10T09:00:00Z");
     await addOwnEvent(annaCalendarId, anna, "U2", "2026-11-11T09:00:00Z");
