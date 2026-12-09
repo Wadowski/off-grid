@@ -19,14 +19,14 @@ export const NotesPage = () => {
     return selection.noteId === null ? (
       <MobileFolderList key={`${selection.owner}/${selection.folder}`} selection={selection} />
     ) : (
-      <NoteEditorPane noteId={selection.noteId} />
+      <NoteEditorPane selection={selection} />
     );
   }
 
   return (
     <>
       <NotesListPane selection={selection} />
-      <NoteEditorPane noteId={selection.noteId} />
+      <NoteEditorPane selection={selection} />
     </>
   );
 };

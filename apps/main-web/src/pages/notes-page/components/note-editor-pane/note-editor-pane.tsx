@@ -3,20 +3,30 @@
 
 import { Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { notesPaneStyle } from "../../styles.js";
+import { NoteEditorContent } from "./components/note-editor-content/note-editor-content.js";
+import { notesEditorPaneStyle } from "./styles.js";
 import type { NoteEditorPaneProps } from "./types.js";
 
-export const NoteEditorPane = ({ noteId }: NoteEditorPaneProps) => {
+export const NoteEditorPane = ({ selection }: NoteEditorPaneProps) => {
   const { t } = useTranslation();
   return (
     <div
       role="region"
-      style={notesPaneStyle}
+      style={notesEditorPaneStyle}
       aria-label={t("notes.editor.label")}
       data-testid="note-editor-pane"
-      data-note-id={noteId ?? undefined}
+      data-note-id={selection.noteId ?? undefined}
     >
-      {noteId === null ? <Text variant="caption" textId="notes.editor.empty" /> : null}
+      {selection.noteId === null ? (
+        <Text variant="caption" textId="notes.editor.empty" />
+      ) : (
+        <NoteEditorContent
+          key={selection.noteId}
+          noteId={selection.noteId}
+          owner={selection.owner}
+          folder={selection.folder}
+        />
+      )}
     </div>
   );
 };
