@@ -6,18 +6,18 @@ import { canMoveNote } from "./can-move-note.js";
 
 describe("canMoveNote", () => {
   it("lets the owner move a personal note", () => {
-    expect(canMoveNote("manage", null)).toBe(true);
+    expect(canMoveNote("manage")).toBe(true);
   });
 
-  it("lets a family member move a family note", () => {
-    expect(canMoveNote("edit", "family-home")).toBe(true);
+  it("lets a family member move a family note, who has manage access to it", () => {
+    expect(canMoveNote("manage")).toBe(true);
   });
 
-  it("refuses a sharee with edit access to a personal note", () => {
-    expect(canMoveNote("edit", null)).toBe(false);
+  it("refuses a sharee with edit access, including to a family note", () => {
+    expect(canMoveNote("edit")).toBe(false);
   });
 
   it("refuses a sharee with view access", () => {
-    expect(canMoveNote("view", null)).toBe(false);
+    expect(canMoveNote("view")).toBe(false);
   });
 });

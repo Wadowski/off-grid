@@ -23,7 +23,7 @@ export const moveNote = (
     if (note === null) {
       return { outcome: "not-found" };
     }
-    if (!canMoveNote(note.access, note.ownerFamilyId)) {
+    if (!canMoveNote(note.access)) {
       return { outcome: "forbidden" };
     }
     const target = input.scope === undefined ? noteOwner(note) : ownerForScope(input.scope, actor);

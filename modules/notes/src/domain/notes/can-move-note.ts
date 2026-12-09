@@ -3,5 +3,4 @@
 
 import type { NoteAccess } from "../../types.js";
 
-export const canMoveNote = (access: NoteAccess, ownerFamilyId: string | null): boolean =>
-  access === "manage" || (access === "edit" && ownerFamilyId !== null);
+export const canMoveNote = (access: NoteAccess): boolean => access === "manage";
