@@ -1125,8 +1125,11 @@
             "required": false,
             "description": "Also list live folders whose name matches. Folder hits are marked isFolder true and carry parentPath, the names of their ancestor folders, root first. Without it only files are listed.",
             "schema": {
-              "type": "boolean",
-              "default": false
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
             }
           }
         ],

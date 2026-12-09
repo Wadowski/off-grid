@@ -2518,7 +2518,7 @@ export interface operations {
                 driveId?: string[];
                 limit?: number;
                 cursor?: string;
-                includeFolders?: boolean;
+                includeFolders?: "true" | "false";
             };
             header?: never;
             path?: never;
