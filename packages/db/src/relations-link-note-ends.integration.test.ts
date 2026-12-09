@@ -93,6 +93,20 @@ describe("relations links with a note end", { timeout: 120_000 }, () => {
       [annaNoteViewedByCarl, carl, anna, annaNoteEditedByDana, dana],
     );
     await db.admin.query(
+      `INSERT INTO relations.linkable_entity (entity_type, entity_id, family_id, user_id, title, source_version, links_governed_by_end) VALUES
+         ('note', $1, $2, NULL, 'Family plan', 1, true),
+         ('note', $3, NULL, $4, 'Anna notes', 1, true),
+         ('note', $5, NULL, $4, 'Viewed by Carl', 1, true),
+         ('note', $6, NULL, $4, 'Edited by Dana', 1, true)`,
+      [familyNote, familyHome, annaNote, anna, annaNoteViewedByCarl, annaNoteEditedByDana],
+    );
+    await db.admin.query(
+      `INSERT INTO relations.linkable_entity_grant (entity_type, entity_id, grantee_user_id, family_id, user_id, access_type, source_version) VALUES
+         ('note', $1, $2, NULL, $3, 'view', 1),
+         ('note', $4, $5, NULL, $3, 'edit', 1)`,
+      [annaNoteViewedByCarl, carl, anna, annaNoteEditedByDana, dana],
+    );
+    await db.admin.query(
       `INSERT INTO relations.linkable_entity (entity_type, entity_id, family_id, user_id, title, source_version) VALUES
          ('calendar-event', $1, NULL, $2, 'Dentist', 1)`,
       [eventId, anna],
@@ -126,7 +140,7 @@ describe("relations links with a note end", { timeout: 120_000 }, () => {
     await db?.stop();
   });
 
-  it("accepts a note as a link end and refuses an unknown end type", async () => {
+  it("accepts a note as a link end and refuses a malformed end type", async () => {
     await expect(
       db.admin.query(
         `INSERT INTO relations.cross_entity_link (link_id, source_type, source_id, target_type, target_id, user_id, created_by)
@@ -137,7 +151,7 @@ describe("relations links with a note end", { timeout: 120_000 }, () => {
     await expect(
       db.admin.query(
         `INSERT INTO relations.cross_entity_link (link_id, source_type, source_id, target_type, target_id, user_id, created_by)
-         VALUES ($1, 'list', $2, 'file', $3, $4, $4)`,
+         VALUES ($1, 'Bad Type', $2, 'file', $3, $4, $4)`,
         [randomUUID(), randomUUID(), randomUUID(), anna],
       ),
     ).rejects.toThrow();

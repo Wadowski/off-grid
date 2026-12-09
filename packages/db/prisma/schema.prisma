@@ -352,16 +352,50 @@ generator client {
 }
 
 model RelationsLinkableEntity {
-  entityType    String  @map("entity_type") @db.VarChar(40)
-  entityId      String  @map("entity_id") @db.Uuid
-  familyId      String? @map("family_id") @db.Uuid
-  userId        String? @map("user_id") @db.Uuid
-  title         String  @db.VarChar(200)
-  sourceVersion Int     @map("source_version")
-  isRemoved     Boolean @default(false) @map("is_removed")
+  entityType         String    @map("entity_type") @db.VarChar(40)
+  entityId           String    @map("entity_id") @db.Uuid
+  familyId           String?   @map("family_id") @db.Uuid
+  userId             String?   @map("user_id") @db.Uuid
+  title              String    @db.VarChar(200)
+  sourceVersion      Int       @map("source_version")
+  isRemoved          Boolean   @default(false) @map("is_removed")
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(6)
+  containerId        String?   @map("container_id") @db.Uuid
+  linksGovernedByEnd Boolean   @default(false) @map("links_governed_by_end")
 
   @@id([entityType, entityId])
   @@map("linkable_entity")
+  @@schema("relations")
+}
+
+model RelationsLinkableEntityGrant {
+  entityType    String  @map("entity_type") @db.VarChar(63)
+  entityId      String  @map("entity_id") @db.Uuid
+  granteeUserId String  @map("grantee_user_id") @db.Uuid
+  familyId      String? @map("family_id") @db.Uuid
+  userId        String? @map("user_id") @db.Uuid
+  accessType    String  @map("access_type")
+  isRemoved     Boolean @default(false) @map("is_removed")
+  sourceVersion Int     @map("source_version")
+
+  @@id([entityType, entityId, granteeUserId])
+  @@index([granteeUserId])
+  @@map("linkable_entity_grant")
+  @@schema("relations")
+}
+
+model RelationsLinkableContainer {
+  entityType    String    @map("entity_type") @db.VarChar(63)
+  containerId   String    @map("container_id") @db.Uuid
+  familyId      String?   @map("family_id") @db.Uuid
+  userId        String?   @map("user_id") @db.Uuid
+  parentId      String?   @map("parent_id") @db.Uuid
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  sourceVersion Int       @map("source_version")
+
+  @@id([entityType, containerId])
+  @@index([entityType, parentId])
+  @@map("linkable_container")
   @@schema("relations")
 }
 
@@ -412,13 +446,13 @@ model RelationsLinkableNote {
 }
 
 model RelationsLinkableNoteShare {
-  noteId            String  @map("note_id") @db.Uuid
-  sharedWithUserId  String  @map("shared_with_user_id") @db.Uuid
-  familyId          String? @map("family_id") @db.Uuid
-  userId            String? @map("user_id") @db.Uuid
-  accessType        String  @map("access_type")
-  isRemoved         Boolean @default(false) @map("is_removed")
-  sourceVersion     Int     @map("source_version")
+  noteId           String  @map("note_id") @db.Uuid
+  sharedWithUserId String  @map("shared_with_user_id") @db.Uuid
+  familyId         String? @map("family_id") @db.Uuid
+  userId           String? @map("user_id") @db.Uuid
+  accessType       String  @map("access_type")
+  isRemoved        Boolean @default(false) @map("is_removed")
+  sourceVersion    Int     @map("source_version")
 
   @@id([noteId, sharedWithUserId])
   @@index([sharedWithUserId])
