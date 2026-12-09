@@ -54,17 +54,8 @@ describe("file link ends", { timeout: 120_000 }, () => {
     ]);
   });
 
-  it("resolves a file without a drive id but marks it not listable", async () => {
-    expect(await endsOf({ userId: anna, familyId: null }, [withoutDrive])).toEqual([
-      {
-        entityType: "file",
-        entityId: withoutDrive,
-        title: "Legacy.pdf",
-        access: "write",
-        listable: false,
-        details: {},
-      },
-    ]);
+  it("hides a file without a drive id until a later event fills it", async () => {
+    expect(await endsOf({ userId: anna, familyId: null }, [withoutDrive])).toEqual([]);
   });
 
   it("resolves nothing for a stranger", async () => {
