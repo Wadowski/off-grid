@@ -6,9 +6,11 @@ import { noteListSchema } from "@offgrid/contracts";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createNotesTestApp } from "../../../test/create-notes-test-app.js";
+import { seedUserDirectory } from "../../../test/seed-user-directory.js";
 import { startNotesTestDatabase } from "../../../test/start-notes-test-database.js";
 import type { NotesTestDatabase } from "../../../test/types.js";
 import { createNote } from "../../application/notes/create-note.js";
+import { shareNote } from "../../application/shares/share-note.js";
 
 describe("GET /notes with q", { timeout: 60_000 }, () => {
   let db: NotesTestDatabase;
@@ -94,5 +96,30 @@ describe("GET /notes with q", { timeout: 60_000 }, () => {
     const response = await list(`/notes?q=spoon&cursor=${encodeURIComponent(cursor ?? "")}`);
 
     expect(response.statusCode).toBe(400);
+  });
+
+  it("finds a note shared with the caller and does not find it for a stranger", async () => {
+    const benId = randomUUID();
+    const eveId = randomUUID();
+    await seedUserDirectory(db.admin, benId, "Ben");
+    const created = await createNote(
+      db.db,
+      { userId: annaId, familyId: null },
+      { ownerUserId: annaId, ownerFamilyId: null },
+      { scope: "personal", folderId: null, title: "Trip", content: "Lighthouse map", color: null },
+    );
+    if (created.outcome !== "found") {
+      throw new Error("the note was not created");
+    }
+    await shareNote(db.db, { userId: annaId, familyId: null }, created.value.id, {
+      sharedWithUserId: benId,
+      accessType: "view",
+    });
+
+    const shared = await list("/notes?q=Lighthouse", { "x-user-id": benId });
+    const stranger = await list("/notes?q=Lighthouse", { "x-user-id": eveId });
+
+    expect(shared.body).toContain(created.value.id);
+    expect(stranger.body).not.toContain(created.value.id);
   });
 });

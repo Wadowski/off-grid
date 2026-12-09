@@ -164,4 +164,26 @@ describe("note mention sync", { timeout: 60_000 }, () => {
     );
     expect(shares.rows).toEqual([{ shared_with_user_id: benId }]);
   });
+
+  it("lets an edit sharee mention the owner, and gives no notice to a person outside the audience", async () => {
+    const noteId = await createPersonalNote("Plan");
+    await seedNoteShare(db.admin, noteId, benId, authorId, "edit");
+
+    await updateNote(db.db, { userId: benId, familyId: null }, noteId, {
+      expectedVersion: 1,
+      content: "Hi @Anna and @Carol",
+    });
+
+    expect(await storedMentionIds(db, noteId)).toEqual([authorId]);
+    expect(await mentionNotices(db)).toEqual([
+      {
+        payload: {
+          noteId,
+          mentionedUserId: authorId,
+          mentionedByUserId: benId,
+          mentionedByDisplayName: "Ben",
+        },
+      },
+    ]);
+  });
 });
