@@ -276,8 +276,7 @@ describe("searchCalendarEvents", { timeout: 60_000 }, () => {
     const first = await searchCalendarEvents(db.db, anna, { ...searchOrder, limit: 3 });
     expect(first.events.map((event) => event.title)).toEqual(["U1", "U2", "U3"]);
     const cursor = eventSearchCursorSchema.parse(first.nextCursor);
-    expect(cursor.phase).toBe("upcoming");
-    expect(cursor.eventId).toBe(lastUpcomingId);
+    expect(cursor).toMatchObject({ phase: "upcoming", eventId: lastUpcomingId });
 
     const second = await searchCalendarEvents(db.db, anna, { ...searchOrder, limit: 3, cursor });
     expect(second.events.map((event) => event.title)).toEqual(["P2", "P1", "P3"]);
