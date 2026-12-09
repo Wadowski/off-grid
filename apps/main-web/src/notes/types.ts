@@ -10,7 +10,6 @@ import type {
 import type { AsyncStatus } from "../async-resource/types.js";
 import type { webNotesClient } from "../api/web-api-client.js";
 import type { CreateFolderStatus, FilesErrorTextId } from "../files/types.js";
-import type { FamilySummary } from "../types.js";
 
 export type NoteFolder = ReturnType<typeof noteFolderSchema.parse>;
 
@@ -79,11 +78,75 @@ export type NoteCountFilters = {
   readonly archived?: "true";
 };
 
-export type NoteListOptions = Parameters<typeof webNotesClient.listNotes>[0];
+export type NoteSort = "updated" | "created";
+
+export type NoteDirection = "asc" | "desc";
+
+export type NoteViewMode = "list" | "grid";
+
+export type NoteViewOption = {
+  readonly value: NoteViewMode;
+  readonly icon: string;
+  readonly ariaLabelTextId: "notes.mobile.viewGrid" | "notes.mobile.viewList";
+};
 
 export type NoteListItem = ReturnType<typeof noteListItemSchema.parse>;
 
 export type NotesListSortValue = ReturnType<typeof noteListSortSchema.parse>;
+
+export type NoteSortOption = {
+  readonly sort: NoteSort;
+  readonly direction: NoteDirection;
+  readonly labelTextId: NoteSortLabelTextId;
+};
+
+export type NoteSortLabelTextId =
+  | "notes.mobile.sortUpdatedDesc"
+  | "notes.mobile.sortUpdatedAsc"
+  | "notes.mobile.sortCreatedDesc"
+  | "notes.mobile.sortCreatedAsc";
+
+export type FolderNotesQuery = {
+  readonly search: string;
+  readonly sort: NoteSort;
+  readonly direction: NoteDirection;
+  readonly tags: readonly string[];
+  readonly openTodosOnly: boolean;
+};
+
+export type FolderNotesRequest = {
+  readonly owner: NoteOwner;
+  readonly folder: string;
+  readonly query: FolderNotesQuery;
+};
+
+export type FolderNotesStatus = AsyncStatus;
+
+export type FolderNotesState = {
+  readonly status: FolderNotesStatus;
+  readonly items: readonly NoteListItem[];
+  readonly total: number;
+  readonly hasMore: boolean;
+  readonly loadingMore: boolean;
+  readonly loadMore: () => void;
+  readonly retry: () => void;
+};
+
+export type TodoProgress = {
+  readonly done: number;
+  readonly total: number;
+  readonly percent: number;
+};
+
+export type SmartViewTitleTextId =
+  "notes.rail.allNotes" | "notes.rail.pinned" | "notes.rail.archived" | "notes.rail.trash";
+
+export type NoteListOptions = NonNullable<Parameters<typeof webNotesClient.listNotes>[0]>;
+
+export type NotesFamily = {
+  readonly id: string;
+  readonly name: string;
+};
 
 export type NotesListRequest = {
   readonly options: NoteListOptions;
@@ -118,8 +181,11 @@ export type NotesListSortPreference = {
 
 export type NotesOutletContext = {
   readonly rail: CollectionsRail;
-  readonly families: readonly FamilySummary[];
+  readonly families: readonly NotesFamily[];
+  readonly openNewFolder: () => void;
 };
+
+export type ComposeStatus = "idle" | "saving" | "failed";
 
 export type NotesListSnapshot = {
   readonly items: readonly NoteListItem[];

@@ -23,9 +23,6 @@ const notesOf = (world: ScenarioWorld): NotesWorld => {
   return world.notes;
 };
 
-// A mention is stored only for people the author can see in the audience, and the
-// names come from the notes user directory, which is filled by an event subscriber.
-// Wait until the author's mentionable list shows the person before saving the mention.
 const waitUntilMentionable = async (
   world: ScenarioWorld,
   author: string,
@@ -150,7 +147,7 @@ Then(
   },
 );
 
-Then(/^(Ben|Cara) has no unread inbox items$/, async ({ world }, who: string) => {
+Then(/^(Ben|Cara|Dan) has no unread inbox items$/, async ({ world }, who: string) => {
   expect(await unreadMentionsOf(world, who)).toEqual([]);
   const inbox = await listOwnNotifications(world.api, await sessionOf(world, who));
   expect(inbox.body.notifications.filter((item) => item.readAt === null)).toEqual([]);

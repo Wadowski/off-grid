@@ -15,6 +15,7 @@ import {
 import { createNoteAs, getNoteAs, listNotesAs } from "../support/factories/notes.js";
 import type { NotesWorld, StoredFolder, StoredNote } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { ownSessionOf } from "../support/own-session.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -38,6 +39,11 @@ const storedFolderOf = (world: ScenarioWorld, key: string): StoredFolder => {
   }
   return folder;
 };
+
+const writerSessionOf = (world: ScenarioWorld, who: string) =>
+  who === "Anna" && world.people?.anna === undefined && world.ownAccount !== undefined
+    ? ownSessionOf(world)
+    : sessionOf(world, who);
 
 const storedNoteOf = (world: ScenarioWorld, title: string): StoredNote => {
   const note = notesOf(world).notes[title];
@@ -221,7 +227,7 @@ Given(
   async ({ world }, who: string, title: string, content: string | undefined, folder: string) => {
     const response = recordResponse(
       world,
-      await createNoteAs(world.api, await sessionOf(world, who), {
+      await createNoteAs(world.api, await writerSessionOf(world, who), {
         scope: "personal",
         folderId: storedFolderOf(world, folder).id,
         title,

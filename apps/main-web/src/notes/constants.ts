@@ -3,6 +3,7 @@
 
 import { noteListSortSchema } from "@offgrid/contracts";
 import type {
+  NoteViewOption,
   NotesListSnapshot,
   NotesListSortValue,
   OwnerCollections,
@@ -67,3 +68,22 @@ export const EMPTY_NOTES_LIST_SNAPSHOT: NotesListSnapshot = {
   isLoadingMore: false,
   loadMoreFailed: false,
 };
+
+export const NOTES_PAGE_SIZE = 50;
+export const NOTES_SEARCH_DEBOUNCE_MS = 300;
+export const NOTES_SEARCH_MAX_LENGTH = 200;
+export const NOTES_VIEW_PREFERENCE_KEY = "offgrid.notes.view-mode";
+
+export const NOTE_SORT_OPTIONS = [
+  { sort: "updated", direction: "desc", labelTextId: "notes.mobile.sortUpdatedDesc" },
+  { sort: "updated", direction: "asc", labelTextId: "notes.mobile.sortUpdatedAsc" },
+  { sort: "created", direction: "desc", labelTextId: "notes.mobile.sortCreatedDesc" },
+  { sort: "created", direction: "asc", labelTextId: "notes.mobile.sortCreatedAsc" },
+] as const;
+
+export const DEFAULT_NOTE_SORT_OPTION = NOTE_SORT_OPTIONS[0];
+
+export const NOTE_VIEW_OPTIONS: readonly NoteViewOption[] = [
+  { value: "grid", icon: "grid_view", ariaLabelTextId: "notes.mobile.viewGrid" },
+  { value: "list", icon: "view_list", ariaLabelTextId: "notes.mobile.viewList" },
+];

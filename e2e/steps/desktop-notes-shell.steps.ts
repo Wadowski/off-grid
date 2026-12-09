@@ -424,8 +424,12 @@ Then(/^the editor pane shows the note "([^"]*)"$/, async ({ page, world }, title
   );
 });
 
-Then("the collections rail is shown as a single column", async ({ page }) => {
-  await expect(railOf(page)).toBeVisible();
+Then("the Folders screen is shown", async ({ page }) => {
+  await expect(page.getByTestId("notes-folders-page")).toBeVisible();
+});
+
+Then("the collections rail is not shown", async ({ page }) => {
+  await expect(railOf(page)).toHaveCount(0);
 });
 
 Then("the notes list pane is not shown", async ({ page }) => {

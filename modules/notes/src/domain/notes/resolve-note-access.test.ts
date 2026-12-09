@@ -11,8 +11,22 @@ describe("resolveNoteAccess", () => {
     );
   });
 
-  it("gives a family member edit access to a family note", () => {
+  it("gives a family member edit access to a family note, not manage", () => {
     expect(resolveNoteAccess({ ownerUserId: null, ownerFamilyId: "f1" }, "u2", null)).toBe("edit");
+  });
+
+  it("gives the creator of a family note edit access, not manage", () => {
+    expect(resolveNoteAccess({ ownerUserId: "u2", ownerFamilyId: "f1" }, "u2", null)).toBe("edit");
+  });
+
+  it("gives an edit share edit access to a family note, not manage", () => {
+    expect(resolveNoteAccess({ ownerUserId: null, ownerFamilyId: "f1" }, "u3", "edit")).toBe(
+      "edit",
+    );
+  });
+
+  it("gives a stranger without a share no access to a personal note", () => {
+    expect(resolveNoteAccess({ ownerUserId: "u1", ownerFamilyId: null }, "u2", null)).toBe("view");
   });
 
   it("uses the share access for a person the note is shared with", () => {

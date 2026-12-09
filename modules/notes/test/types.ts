@@ -28,3 +28,19 @@ export interface OutboxEventRow {
   readonly source_version: number;
   readonly payload: Record<string, unknown>;
 }
+
+export type AccessMatrixLevel = "owner" | "member" | "view" | "edit" | "stranger";
+export type AccessMatrixNoteKind = "personal" | "family";
+export type AccessMatrixMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+export type AccessMatrixAttempt = { method: AccessMatrixMethod; url: string; payload?: object };
+export type AccessMatrixRow = {
+  level: AccessMatrixLevel;
+  noteKind: AccessMatrixNoteKind;
+  actorId: string;
+};
+export type AccessMatrixRoute = {
+  name: string;
+  trashed?: boolean;
+  expected: Record<AccessMatrixLevel, number>;
+  attempt: (noteId: string, actorId: string, expectedVersion: number) => AccessMatrixAttempt;
+};

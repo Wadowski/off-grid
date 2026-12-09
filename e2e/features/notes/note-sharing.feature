@@ -280,3 +280,23 @@ Feature: Sharing a note with one person
     And Anna has a personal note "Gift ideas"
     When Ben tries to open the note "Gift ideas"
     Then Ben is told the note cannot be found
+
+  @wip
+  Scenario: Removing a share removes the note from the search of the person it was shared with
+    Given Anna is signed in
+    And Ben belongs to a family of his own
+    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
+    And Anna has shared the note "Gift ideas" with Ben for viewing
+    When Anna removes the share of the note "Gift ideas" with Ben
+    And Ben searches his notes for "Wooden"
+    Then the search does not find the note "Gift ideas"
+
+  @wip
+  Scenario: Removing a share removes the note from the to-do view of the person it was shared with at once
+    Given Anna is signed in
+    And Ben belongs to a family of his own
+    And Anna has a personal note "Packing" with the checklist items "Passport" and "Charger"
+    And Anna has shared the note "Packing" with Ben for viewing
+    When Anna removes the share of the note "Packing" with Ben
+    And Ben opens the notes to-do view
+    Then Ben sees no note "Packing" in the to-do view
