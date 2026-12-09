@@ -47,4 +47,10 @@ describe("TextField", () => {
 
     expect(container.querySelector(".og-text-field-shell")).toHaveClass("og-text-field-shake");
   });
+
+  it("renders a borderless input for the bare variant", () => {
+    render(<TextField label="Search" variant="bare" />);
+
+    expect(screen.getByLabelText("Search")).toHaveClass("og-input", "og-text-field-bare");
+  });
 });
