@@ -3,21 +3,17 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 import type { EventSearchCriteria, EventSearchPage } from "../../types.js";
-import { eventSearchAfterFilter } from "./event-search-after-filter.js";
 import { eventSearchPageOfRows } from "./event-search-page-of-rows.js";
-import { eventSearchTitleFilter } from "./event-search-title-filter.js";
+import { searchUpcomingEvents } from "./search-upcoming-events.js";
 
 export const searchEventsByStart = async (
   tx: ModuleTransaction,
   criteria: EventSearchCriteria,
 ): Promise<EventSearchPage> => {
-  const rows = await tx.calendarEvent.findMany({
-    where: {
-      endsAt: { gt: criteria.endsAfter },
-      ...eventSearchTitleFilter(criteria.title),
-      ...eventSearchAfterFilter(criteria.after, "ascending"),
-    },
-    orderBy: [{ startsAt: "asc" }, { eventId: "asc" }],
+  const rows = await searchUpcomingEvents(tx, {
+    title: criteria.title,
+    endsAfter: criteria.endsAfter,
+    after: criteria.after,
     take: criteria.limit + 1,
   });
   return eventSearchPageOfRows(tx, rows, criteria.limit, undefined);
