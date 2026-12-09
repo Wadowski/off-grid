@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:notes @ui
+@module:notes
 Feature: The desktop notes list pane with cards, filter, sort and states
 
   The notes list sits between the collections rail and the editor. It shows the notes of
