@@ -1246,7 +1246,7 @@ export interface components {
         NotificationList: {
             notifications: {
                 id: string;
-                type: "password-changed" | "recovery-code-regenerated" | "event-invited" | "event-reminder" | "note-mentioned";
+                type: "password-changed" | "recovery-code-regenerated" | "event-invited" | "event-reminder" | "note-shared" | "note-mentioned";
                 category: "calendar" | "account-security" | "notes";
                 data: {
                     [key: string]: string;
@@ -4140,6 +4140,7 @@ export interface operations {
                 tag?: string[];
                 pinned?: "true" | "false";
                 archived?: "true" | "false";
+                q?: string;
                 hasOpenTodos?: "true" | "false";
             };
             header?: never;

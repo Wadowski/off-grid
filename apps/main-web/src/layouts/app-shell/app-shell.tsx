@@ -19,7 +19,6 @@ export const AppShell = () => {
   const familiesState = useOutletContext<FamiliesContext>();
   const calendarsState = useCalendars(session.status === "signedIn");
   const { pathname } = useLocation();
-  // Notes views share one layout, so moving between them keeps the collections rail mounted.
   const boundaryKey = pathname.startsWith("/notes") ? "/notes" : pathname;
   const shellContext: ShellContext = { ...familiesState, calendars: calendarsState };
   if (session.status !== "signedIn") {

@@ -11,6 +11,7 @@ import {
   listNoteTagsAs,
   listNoteTrashAs,
   listNotesAs,
+  listNotesResponseAs,
   patchNoteAs,
   purgeNoteAs,
   restoreNoteAs,
@@ -136,6 +137,16 @@ const saveFromViewAs = async (
   const version = notesOf(world).viewedVersions[viewKey(who, device, title)];
   expect(version, `${who} has not opened ${title}`).toBeDefined();
   return saveNoteAs(world, who, title, content, version ?? 0);
+};
+
+const saveWithoutOpeningAs = async (
+  world: ScenarioWorld,
+  who: string,
+  title: string,
+  content: string,
+): Promise<JsonResponse> => {
+  const version = await currentVersionAs(world, who, storedNoteOf(world, title));
+  return saveNoteAs(world, who, title, content, version);
 };
 
 const setFlagAs = async (
@@ -356,6 +367,13 @@ When(
   /^(\w+) saves the note "([^"]*)" with the content "([^"]*)"$/,
   async ({ world }, who: string, title: string, content: string) => {
     await saveFromViewAs(world, who, "", title, content);
+  },
+);
+
+When(
+  /^(\w+) saves the note "([^"]*)" without having opened it, with the content "([^"]*)"$/,
+  async ({ world }, who: string, title: string, content: string) => {
+    await saveWithoutOpeningAs(world, who, title, content);
   },
 );
 
@@ -779,3 +797,41 @@ Then(
     expect(isTicked(await contentOf(world, title), item)).toBe(state === "ticked");
   },
 );
+
+const searchQueryOf = (
+  world: ScenarioWorld,
+  text: string,
+  folder?: string | null,
+): Record<string, string> =>
+  folder ? { q: text, folderId: notesOf(world).folders?.[folder]?.id ?? "" } : { q: text };
+
+When(
+  /^(\w+) searches (?:his|her) notes for "([^"]*)"(?: in the folder "([^"]*)")?$/,
+  async ({ world }, who: string, text: string, folder: string | null | undefined) => {
+    const query = searchQueryOf(world, text, folder);
+    const response = await listNotesResponseAs(
+      world.api,
+      await sessionOf(world, who),
+      query,
+      notesOf(world).activeFamilies[who] ?? null,
+    );
+    const body = await response.text();
+    expect(
+      response.status(),
+      `search ${JSON.stringify(query)} for ${who} returned ${response.status()}: ${body}`,
+    ).toBe(200);
+    notesOf(world).lastList = (JSON.parse(body) as { items: NoteListEntry[] }).items;
+  },
+);
+
+Then(/^the search finds the note "([^"]*)"$/, ({ world }, title: string) => {
+  expect(titlesOf(notesOf(world).lastList ?? [])).toContain(title);
+});
+
+Then(/^the search does not find the note "([^"]*)"$/, ({ world }, title: string) => {
+  expect(titlesOf(notesOf(world).lastList ?? [])).not.toContain(title);
+});
+
+Then("the search finds no notes", ({ world }) => {
+  expect(notesOf(world).lastList ?? []).toEqual([]);
+});

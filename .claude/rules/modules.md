@@ -21,6 +21,7 @@ paths:
 - DON'T import another module's code, even from its `src/` folder. Cross-module imports fail `module-public-api`.
 - DON'T import from `apps/` into `modules/`. Apps wire modules together.
 - DON'T add a circular import between files. `no-circular` fails the build.
+- Exception: the notes module runs one parameterized `$queryRaw` for the full-text match in `modules/notes/src/infrastructure/notes/find-search-match-ids.ts`, recorded in [ADR 0059](../../docs/adr/0059-notes-full-text-search.md). No other raw SQL is allowed.
 - DON'T add a SQL join across module schemas ([ADR 0009](../../docs/adr/0009-table-ownership-scopes.md)).
 - DO read the caller from `request.requestContext` (through `currentUserId` in the module context). The server middleware sets it from the bearer access token; a module never parses the `Authorization` header itself.
 - DO treat the request context as the only source of identity. Its shape is `RequestContext` in [apps/main-server/src/types.ts](../../apps/main-server/src/types.ts): `userId`, `familyId` and `accessGroupIds`.

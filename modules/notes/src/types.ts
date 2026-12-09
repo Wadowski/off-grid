@@ -8,10 +8,13 @@ import type { EventBus } from "@offgrid/event-bus";
 import type { FastifyRequest } from "fastify";
 import type {
   createNoteFolderRequestSchema,
+  createNoteShareRequestSchema,
   createNoteRequestSchema,
   moveNoteFolderRequestSchema,
   moveNoteRequestSchema,
   noteAccessSchema,
+  noteShareAccessSchema,
+  noteShareRemovedPayloadSchema,
   noteFolderListQuerySchema,
   noteListQuerySchema,
   noteTagListQuerySchema,
@@ -54,18 +57,14 @@ export interface NotesSubscriberContext {
   readonly db: ModuleDatabase;
 }
 
-export interface UserDirectoryChange {
-  readonly userId: string;
-  readonly displayName: string;
-  readonly sourceVersion: number;
-}
-
 export interface NotesActor {
   readonly userId: string;
   readonly familyId: string | null;
 }
 
 export type NoteAccess = z.infer<typeof noteAccessSchema>;
+
+export type NoteShareAccess = z.infer<typeof noteShareAccessSchema>;
 
 export interface NoteOwner {
   readonly ownerUserId: string | null;
@@ -156,6 +155,12 @@ export interface NoteListCursor {
   readonly noteId: string;
   readonly sort: NoteSortKey;
   readonly direction: NoteSortDirection;
+}
+
+export interface NoteSearchCursor {
+  readonly kind: "search";
+  readonly offset: number;
+  readonly queryDigest: string;
 }
 
 export interface NoteListPage {
@@ -287,6 +292,131 @@ export type NotePurgeOutcome =
   | { readonly outcome: "forbidden" }
   | { readonly outcome: "not-trashed" };
 
+export interface FamilyMemberRoleChange {
+  readonly familyId: string;
+  readonly userId: string;
+  readonly isAdmin: boolean;
+  readonly sourceVersion: number | null;
+}
+
+export interface ShareManagementCase {
+  readonly owner: NoteOwner;
+  readonly actorUserId: string;
+  readonly sharedByUserId: string;
+  readonly sharedWithUserId: string;
+  readonly isFamilyAdmin: boolean;
+  readonly removal: boolean;
+}
+
+export interface SharedNoteEntry {
+  readonly sharedByUserId: string;
+  readonly sharedByDisplayName: string;
+  readonly noteId: string;
+  readonly title: string;
+  readonly excerpt: string;
+  readonly color: string | null;
+  readonly accessType: NoteShareAccess;
+  readonly updatedAt: Date;
+}
+
+export interface SharedNoteSummary {
+  readonly id: string;
+  readonly title: string;
+  readonly excerpt: string;
+  readonly color: string | null;
+  readonly accessType: NoteShareAccess;
+  readonly updatedAt: Date;
+}
+
+export interface SharedNotesGroup {
+  readonly sharedByUserId: string;
+  readonly sharedByDisplayName: string;
+  readonly notes: readonly SharedNoteSummary[];
+}
+
+export interface NoteShareFullRow {
+  readonly noteId: string;
+  readonly sharedWithUserId: string;
+  readonly accessType: string;
+  readonly sharedByUserId: string;
+  readonly familyId: string | null;
+  readonly userId: string | null;
+  readonly version: number;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+export interface NoteShareRecord extends NoteOwner {
+  readonly noteId: string;
+  readonly sharedWithUserId: string;
+  readonly sharedWithDisplayName: string;
+  readonly accessType: NoteShareAccess;
+  readonly sharedByUserId: string;
+  readonly version: number;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+export interface NewNoteShareInput extends NoteOwner {
+  readonly noteId: string;
+  readonly sharedWithUserId: string;
+  readonly accessType: NoteShareAccess;
+  readonly sharedByUserId: string;
+}
+
+export interface DirectoryEntry {
+  readonly userId: string;
+  readonly displayName: string;
+}
+
+export interface ShareTargetCursor {
+  readonly displayName: string;
+  readonly userId: string;
+}
+
+export interface ShareTargetPage {
+  readonly users: readonly DirectoryEntry[];
+  readonly nextCursor: string | null;
+}
+
+export type ShareTargetPageOutcome =
+  | { readonly outcome: "found"; readonly value: ShareTargetPage }
+  | { readonly outcome: "invalid-cursor" };
+
+export type ShareNoteInput = z.infer<typeof createNoteShareRequestSchema>;
+
+export type ShareNoteOutcome =
+  | { readonly outcome: "created"; readonly value: NoteShareRecord }
+  | { readonly outcome: "unchanged"; readonly value: NoteShareRecord }
+  | { readonly outcome: "changed"; readonly value: NoteShareRecord }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "target-refused" };
+
+export type NoteShareChangeOutcome =
+  | { readonly outcome: "found"; readonly value: NoteShareRecord }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" };
+
+export type NoteShareRemovalOutcome =
+  | { readonly outcome: "removed" }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" };
+
+export type NoteShareRemovalReason = z.infer<typeof noteShareRemovedPayloadSchema>["reason"];
+
+export interface NoteShareRemoval extends NoteOwner {
+  readonly noteId: string;
+  readonly sharedWithUserId: string;
+  readonly removedByUserId: string | null;
+  readonly reason: NoteShareRemovalReason;
+  readonly sourceVersion: number;
+}
+
+export type ManageableShareOutcome =
+  | { readonly outcome: "found"; readonly note: NoteRecord; readonly share: NoteShareFullRow }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" };
 export interface MentionCandidate {
   readonly userId: string;
   readonly displayName: string;

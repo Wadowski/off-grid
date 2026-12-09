@@ -286,6 +286,149 @@ jobs:
           [ "$PLAN" = success ] || exit 1
           if [ "$TOTAL" = 0 ]; then [ "$SHARDS" = skipped ]; else [ "$SHARDS" = success ]; fi
 
+  screenshots:
+    name: screenshots
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      E2E_COMPOSE_PROJECT: offgrid-e2e-local
+      E2E_REUSE_STACK: "1"
+    outputs:
+      run: ${{ steps.scope.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: List the @ui spec files of the feature files this change touches
+        id: scope
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          specs=""
+          for feature in $(git diff --name-only --diff-filter=d "$BASE_REF...HEAD" -- e2e/features | grep '\.feature$'); do
+            if grep -q '@ui' "$feature"; then
+              specs="$specs .features-gen/${feature#e2e/features/}.spec.js"
+            fi
+          done
+          if [ -n "$specs" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+          echo "specs=$specs" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v4
+        if: steps.scope.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.scope.outputs.run == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        if: steps.scope.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Build server image
+        if: steps.scope.outputs.run == 'true'
+        run: docker compose -p offgrid-e2e-local -f infra/compose/docker-compose.yml build server
+      - uses: actions/cache@v4
+        if: steps.scope.outputs.run == 'true'
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Chromium
+        if: steps.scope.outputs.run == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @offgrid/e2e exec playwright install --with-deps chromium
+      - name: Install Chromium system dependencies
+        if: steps.scope.outputs.run == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @offgrid/e2e exec playwright install-deps chromium
+      - name: Bring up the compose stack
+        if: steps.scope.outputs.run == 'true'
+        run: pnpm --filter @offgrid/e2e e2e:stack:up
+      - name: Capture the @ui screens
+        if: steps.scope.outputs.run == 'true'
+        env:
+          E2E_SCREENSHOTS: "1"
+          SPECS: ${{ steps.scope.outputs.specs }}
+        run: pnpm --filter @offgrid/e2e exec bddgen && pnpm --filter @offgrid/e2e exec playwright test $SPECS --grep @ui --grep-invert @wip --trace off
+      - name: Tear down the compose stack
+        if: always() && steps.scope.outputs.run == 'true'
+        run: pnpm --filter @offgrid/e2e e2e:stack:down
+      - name: Build one contact sheet per captured screen
+        if: steps.scope.outputs.run == 'true'
+        run: node scripts/ui-sheets.mjs
+      - name: Upload the captured screens
+        if: steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screens
+          path: e2e/artifacts/screens/
+          retention-days: 14
+          if-no-files-found: error
+
+  linear-upload:
+    name: linear-upload
+    needs:
+      - lint
+      - typecheck
+      - test
+      - contracts
+      - boundaries
+      - license
+      - secrets
+      - audit
+      - wip-tags
+      - stack-guard
+      - install-script
+      - e2e-smoke
+      - e2e-shuffle-calendar
+      - screenshots
+    if: >-
+      always() &&
+      !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled') &&
+      needs.screenshots.result == 'success' &&
+      needs.screenshots.outputs.run == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: linear-upload-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+      HEAD_REF: ${{ github.head_ref }}
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      BASE_REF: origin/${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Find the Linear issue named in the branch or title
+        id: issue
+        run: |
+          key=$(printf '%s\n%s\n' "$HEAD_REF" "$PR_TITLE" | grep -oiE '\bOG-[0-9]+\b' | head -n 1 | tr '[:lower:]' '[:upper:]')
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: steps.issue.outputs.key != ''
+        with:
+          name: ui-screens
+          path: e2e/artifacts/screens/
+      - name: Post the changed screens to the Linear issue
+        if: steps.issue.outputs.key != ''
+        env:
+          ISSUE: ${{ steps.issue.outputs.key }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          node scripts/linear-screens.mjs
+          --manifest e2e/artifacts/screens/manifest.json
+          --base "$BASE_REF"
+          --issue "$ISSUE"
+          --branch "$HEAD_REF"
+          --sha "$SHA"
+
   e2e-shuffle-calendar:
     name: e2e-shuffle-calendar
     if: github.event_name == 'push' || github.event_name == 'pull_request'

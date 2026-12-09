@@ -17,8 +17,6 @@ export const useFamilies = () => {
   const loadFamilies = useCallback(async () => {
     const request = ++latestListRequest.current;
     const isLatest = () => request === latestListRequest.current;
-    // Keep the current list on a refresh: the shell unmounts its content while the
-    // list is loading, which would remount the routes below it.
     if (!hasLoaded.current) {
       setListStatus("loading");
     }

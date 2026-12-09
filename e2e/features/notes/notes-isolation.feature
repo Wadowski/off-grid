@@ -76,7 +76,6 @@ Feature: Notes isolation between families and people
     When Cara opens her tags
     Then Cara sees no tag "dinner"
 
-  @wip
   Scenario: The shares of another family's note cannot be listed
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -87,7 +86,6 @@ Feature: Notes isolation between families and people
     When Cara tries to open the shares of the note "Weekly menu"
     Then Cara is told the note cannot be found
 
-  @wip
   Scenario: A share cannot be added to another family's note
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -97,7 +95,6 @@ Feature: Notes isolation between families and people
     When Cara tries to share the note "Weekly menu" with Dan for viewing
     Then Cara is told the note cannot be found
 
-  @wip
   Scenario: A person with a share does not see the folders of the note owner
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -107,7 +104,6 @@ Feature: Notes isolation between families and people
     When Ben opens his notes
     Then Ben sees no note folder "Surprise party"
 
-  @wip
   Scenario: A person with a share does not see the other notes of the owner
     Given Anna is signed in
     And Ben belongs to a family of his own

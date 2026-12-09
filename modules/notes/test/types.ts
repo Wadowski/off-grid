@@ -16,3 +16,15 @@ export interface FamilyMembershipRow {
   readonly source_version: number;
   readonly is_member: boolean;
 }
+
+export interface FamilyMemberRoleRow {
+  readonly source_version: number;
+  readonly is_admin: boolean;
+}
+
+export interface OutboxEventRow {
+  readonly id: string;
+  readonly type: string;
+  readonly source_version: number;
+  readonly payload: Record<string, unknown>;
+}

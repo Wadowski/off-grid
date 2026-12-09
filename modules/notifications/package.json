@@ -18,6 +18,7 @@
     "@offgrid/event-bus": "workspace:*",
     "@offgrid/http": "workspace:*",
     "@offgrid/observability": "workspace:*",
+    "@offgrid/user-projection": "workspace:*",
     "fastify": "5.12.7",
     "zod": "^4.6.7"
   },

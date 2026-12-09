@@ -74,7 +74,7 @@ Offgrid is a public repository. Never commit real credentials, tokens or keys, i
 Secrets are caught in three places:
 
 1. **Pre-commit hook.** `pnpm install` installs the git hooks through [lefthook](lefthook.yml). The hook runs gitleaks on the staged changes. Install the [gitleaks](https://github.com/gitleaks/gitleaks#installing) binary first, or the hook fails with a message that says so.
-2. **CI.** `.github/workflows/secret-scan.yml` runs gitleaks on every pull request and push to `main`.
+2. **CI.** The `secrets` job in `.github/workflows/ci.yml` runs gitleaks on every pull request and push to `main`.
 3. **History.** `.github/workflows/history-scan.yml` runs trufflehog over the full git history every week.
 
 Rules are in [.gitleaks.toml](.gitleaks.toml). Do not allowlist a path to silence a finding. For a single known false positive, add a `gitleaks:allow` comment to that line and explain it in the commit.

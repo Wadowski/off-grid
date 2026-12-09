@@ -36,7 +36,7 @@ describe("noticeCopy", () => {
     expect(resolve(copy.fallbackTitleId ?? "")).toEqual(expect.any(String));
   });
 
-  it.each(["password-changed", "recovery-code-regenerated"] as const)(
+  it.each(["password-changed", "recovery-code-regenerated", "note-shared"] as const)(
     "offers no action for %s",
     (type) => {
       expect(noticeCopy(type).actionId).toBeUndefined();

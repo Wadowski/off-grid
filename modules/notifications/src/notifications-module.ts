@@ -9,7 +9,9 @@ import {
   SUBSCRIBER_QUEUE_LIMIT,
 } from "./constants.js";
 import { registerNotificationRoutes } from "./http/register-notification-routes.js";
+import { registerNoteSharedSubscriber } from "./events/note-shared/register-note-shared-subscriber.js";
 import { registerFactSubscribers } from "./events/register-fact-subscribers.js";
+import { registerUserNameSubscribers } from "./events/user-names/register-user-name-subscribers.js";
 import { createNotificationHubProvider } from "./infrastructure/realtime/create-notification-hub-provider.js";
 import { createRealtimeChannel } from "./infrastructure/realtime/create-realtime-channel.js";
 import { createRealtimeWorker } from "./workers/realtime/create-realtime-worker.js";
@@ -39,7 +41,10 @@ export const createNotificationsModule = (options: NotificationsModuleOptions = 
     },
     registerSubscribers: (context: NotificationsModuleContext): void => {
       const realtimeChannel = createRealtimeChannel(provideRealtimeHub(context.logger));
-      registerFactSubscribers(context, [realtimeChannel, ...(options.channels ?? [])]);
+      const channels = [realtimeChannel, ...(options.channels ?? [])];
+      registerFactSubscribers(context, channels);
+      registerUserNameSubscribers(context);
+      registerNoteSharedSubscriber(context, channels);
     },
     workers: (context: NotificationsWorkerContext): readonly NotificationsWorker[] => [
       createRealtimeWorker(provideRealtimeHub(context.logger)),
