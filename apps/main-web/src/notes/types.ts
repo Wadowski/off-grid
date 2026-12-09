@@ -130,9 +130,19 @@ export type TodoProgress = {
 };
 
 export type SmartViewTitleTextId =
-  | "notes.rail.allNotes"
-  | "notes.rail.pinned"
-  | "notes.rail.archived"
-  | "notes.rail.trash";
+  "notes.rail.allNotes" | "notes.rail.pinned" | "notes.rail.archived" | "notes.rail.trash";
 
 export type NoteListOptions = NonNullable<Parameters<typeof webNotesClient.listNotes>[0]>;
+
+export type NotesFamily = {
+  readonly id: string;
+  readonly name: string;
+};
+
+export type NotesOutletContext = {
+  readonly rail: CollectionsRail;
+  readonly families: readonly NotesFamily[];
+  readonly openNewFolder: () => void;
+};
+
+export type ComposeStatus = "idle" | "saving" | "failed";
