@@ -21,11 +21,11 @@ import { FoldersError } from "./components/folders-error/folders-error.js";
 import { FoldersHeader } from "./components/folders-header/folders-header.js";
 import { FoldersSearch } from "./components/folders-search/folders-search.js";
 import { FoldersSkeleton } from "./components/folders-skeleton/folders-skeleton.js";
-import { SharedWithMeRow } from "./components/shared-with-me-row/shared-with-me-row.js";
+import { SharedSharersSection } from "./components/shared-sharers-section/shared-sharers-section.js";
 import { notesFoldersPageStyle } from "./styles.js";
 
 export const NotesFoldersPage = () => {
-  const { rail, families, openNewFolder } = useOutletContext<NotesOutletContext>();
+  const { rail, families, shared, openNewFolder } = useOutletContext<NotesOutletContext>();
   const personal = rail.owners[PERSONAL_OWNER] ?? EMPTY_OWNER_COLLECTIONS;
   const composeInAll = useComposeNote(PERSONAL_OWNER, "all");
   const folderCount = Object.values(rail.owners).reduce(
@@ -65,11 +65,7 @@ export const NotesFoldersPage = () => {
           />
         );
       })}
-      <FolderSection
-        heading={<Text variant="label" textId="notes.rail.sharedWithMe" />}
-        rows={[<SharedWithMeRow key="shared" />]}
-        testId="folders-section-shared"
-      />
+      <SharedSharersSection shared={shared} />
       <FolderSection
         heading={<Text variant="label" textId="notes.mobile.more" />}
         rows={[

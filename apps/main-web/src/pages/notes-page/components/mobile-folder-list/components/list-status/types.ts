@@ -6,5 +6,5 @@ export type ListStatusProps =
   | { readonly kind: "failed"; readonly onRetry: () => void }
   | {
       readonly kind: "empty";
-      readonly emptyTextId: "notes.list.empty" | "notes.mobile.emptySearch";
+      readonly emptyTextId: "notes.list.empty" | "notes.mobile.emptySearch" | "notes.shared.empty";
     };

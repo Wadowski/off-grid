@@ -29,7 +29,12 @@ const renderPage = (overrides: Partial<NotesOutletContext["rail"]["owners"]["per
       refreshTags: vi.fn(async () => undefined),
     },
     families: [],
-    shared: { status: "ready", groups: [], refresh: vi.fn(async () => undefined), retry: vi.fn(async () => undefined) },
+    shared: {
+      status: "ready",
+      groups: [],
+      refresh: vi.fn(async () => undefined),
+      retry: vi.fn(async () => undefined),
+    },
     openNewFolder,
   };
   render(
@@ -56,7 +61,7 @@ describe("NotesFoldersPage", () => {
     expect(screen.getByTestId("collection-card-pinned").textContent).toContain("1");
     expect(screen.getByTestId("folders-row-archived").textContent).toContain("2");
     expect(screen.getByTestId("folders-row-trash").textContent).toContain("3");
-    expect(screen.getByTestId("shared-with-me-placeholder").textContent).toContain(
+    expect(screen.getByTestId("folders-section-shared").textContent).toContain(
       "Notes shared with you will appear here.",
     );
   });

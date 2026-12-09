@@ -1053,7 +1053,6 @@ export const en = {
       archived: "Archived",
       folderEmpty: "No folders yet",
       sharedWithMe: "Shared with me",
-      sharedPlaceholder: "Notes shared with you will appear here.",
       tags: "Tags",
       tagsTotal_one: "{{count}} tag",
       tagsTotal_other: "{{count}} tags",

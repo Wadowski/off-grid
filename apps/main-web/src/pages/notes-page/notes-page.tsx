@@ -4,8 +4,10 @@
 import { useLocation, useParams } from "react-router-dom";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
+import { SHARED_OWNER } from "../../notes/constants.js";
 import { toNotesSelection } from "../../notes/to-notes-selection.js";
 import { MobileFolderList } from "./components/mobile-folder-list/mobile-folder-list.js";
+import { SharedNotesList } from "./components/shared-notes-list/shared-notes-list.js";
 import { NoteEditorPane } from "./components/note-editor-pane/note-editor-pane.js";
 import { NotesListPane } from "./components/notes-list-pane/notes-list-pane.js";
 
@@ -16,10 +18,14 @@ export const NotesPage = () => {
   const selection = toNotesSelection(params, location.search);
 
   if (phone) {
-    return selection.noteId === null ? (
+    if (selection.noteId !== null) {
+      return <NoteEditorPane noteId={selection.noteId} />;
+    }
+    if (selection.owner === SHARED_OWNER) {
+      return <SharedNotesList key={selection.folder} sharerId={selection.folder} />;
+    }
+    return (
       <MobileFolderList key={`${selection.owner}/${selection.folder}`} selection={selection} />
-    ) : (
-      <NoteEditorPane noteId={selection.noteId} />
     );
   }
 
