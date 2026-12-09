@@ -3,12 +3,13 @@
 
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useNotificationsInboxContext } from "../notifications/inbox-context/use-notifications-inbox-context.js";
 import { loadSharedWithMe } from "./load-shared-with-me.js";
 import { useSharedWithMe } from "./use-shared-with-me.js";
 
 vi.mock("./load-shared-with-me.js", () => ({ loadSharedWithMe: vi.fn() }));
 vi.mock("../notifications/inbox-context/use-notifications-inbox-context.js", () => ({
-  useNotificationsInboxContext: () => ({ items: [] }),
+  useNotificationsInboxContext: vi.fn(() => ({ items: [], sharedNotesSignal: 0 })),
 }));
 
 const sharedGroup = (sharer: string) => ({
@@ -86,5 +87,22 @@ describe("useSharedWithMe", () => {
       resolveOld([sharedGroup("Old") as never]);
     });
     expect(result.current.groups).toEqual([sharedGroup("Cara")]);
+  });
+});
+
+describe("useSharedWithMe live signal", () => {
+  it("refreshes the shared notes when the stream reports a removed share", async () => {
+    vi.mocked(loadSharedWithMe).mockResolvedValue([]);
+    const { result, rerender } = renderHook(() => useSharedWithMe());
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    const callsBefore = vi.mocked(loadSharedWithMe).mock.calls.length;
+    vi.mocked(useNotificationsInboxContext).mockReturnValue({
+      items: [],
+      sharedNotesSignal: 1,
+    } as never);
+    rerender();
+    await waitFor(() =>
+      expect(vi.mocked(loadSharedWithMe).mock.calls.length).toBe(callsBefore + 1),
+    );
   });
 });

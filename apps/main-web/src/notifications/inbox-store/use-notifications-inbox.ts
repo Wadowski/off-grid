@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { subscribeToNotificationStream } from "../subscribe-to-notification-stream.js";
 import { INITIAL_INBOX_FILTERS } from "./constants.js";
 import { createInitialInboxState } from "./create-initial-inbox-state.js";
@@ -20,6 +20,7 @@ export const useNotificationsInbox = (idle = false): NotificationsInbox => {
   );
   const latestState = useRef<InboxState>(state);
   const latestGeneration = useRef(0);
+  const [sharedNotesSignal, setSharedNotesSignal] = useState(0);
 
   const dispatchInbox = useCallback((action: InboxAction) => {
     latestState.current = inboxReducer(latestState.current, action);
@@ -51,6 +52,11 @@ export const useNotificationsInbox = (idle = false): NotificationsInbox => {
       signal: controller.signal,
       onNotification: (notification) =>
         dispatchInbox({ type: "liveNotificationReceived", notification }),
+      onSignal: (signal) => {
+        if (signal.kind === "shared-notes-changed") {
+          setSharedNotesSignal((count) => count + 1);
+        }
+      },
       onReset: () => void reload(),
       onError: () => dispatchInbox({ type: "streamFailed" }),
     });
@@ -100,5 +106,5 @@ export const useNotificationsInbox = (idle = false): NotificationsInbox => {
     [dispatchInbox, reload],
   );
 
-  return { ...state, setFilters, reload, loadMore, markRead, markAllRead };
+  return { ...state, sharedNotesSignal, setFilters, reload, loadMore, markRead, markAllRead };
 };

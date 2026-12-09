@@ -45,6 +45,7 @@ export type InboxAction =
   | { readonly type: "markAllReadFailed" };
 
 export type NotificationsInbox = InboxState & {
+  readonly sharedNotesSignal: number;
   readonly setFilters: (filters: InboxFilters) => void;
   readonly reload: () => Promise<void>;
   readonly loadMore: () => Promise<void>;

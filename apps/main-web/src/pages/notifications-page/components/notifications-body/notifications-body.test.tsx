@@ -31,6 +31,7 @@ const inboxWith = (overrides: Partial<NotificationsInbox> = {}): NotificationsIn
     total: items.length,
     status: "ready",
     errorKind: undefined,
+    sharedNotesSignal: 0,
     setFilters: vi.fn(),
     reload: vi.fn(async () => undefined),
     loadMore: vi.fn(async () => undefined),

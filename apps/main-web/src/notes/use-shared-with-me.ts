@@ -6,6 +6,8 @@ import type { AsyncStatus } from "../async-resource/types.js";
 import { loadSharedWithMe } from "./load-shared-with-me.js";
 import { useSharedFallbackRefresh } from "./use-shared-fallback-refresh.js";
 import { useSharedInboxRefresh } from "./use-shared-inbox-refresh.js";
+import { useSharedSignalRefresh } from "./use-shared-signal-refresh.js";
+import { useNotificationsInboxContext } from "../notifications/inbox-context/use-notifications-inbox-context.js";
 import type { SharedNotesGroup, SharedWithMeState } from "./types.js";
 
 export const useSharedWithMe = (): SharedWithMeState => {
@@ -41,6 +43,8 @@ export const useSharedWithMe = (): SharedWithMeState => {
   const refreshInBackground = useCallback(() => void refresh(), [refresh]);
   useSharedFallbackRefresh(refreshInBackground);
   useSharedInboxRefresh(refreshInBackground);
+  const { sharedNotesSignal } = useNotificationsInboxContext();
+  useSharedSignalRefresh(sharedNotesSignal, refreshInBackground);
 
   return useMemo(() => ({ status, groups, refresh, retry }), [status, groups, refresh, retry]);
 };
