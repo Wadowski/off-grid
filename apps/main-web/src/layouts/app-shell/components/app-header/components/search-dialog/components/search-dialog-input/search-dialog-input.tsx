@@ -56,10 +56,10 @@ export const SearchDialogInput = ({ query, onQueryChange, onClose }: SearchDialo
         data-testid="search-dialog-close"
       >
         <span className={searchDialogEscChipClassName}>
-          <Text variant="caption" value="ESC" />
+          <Text variant="caption" element="span" value="ESC" />
         </span>
         <span className={searchDialogCancelClassName}>
-          <Text variant="label" textId="shell.search.cancel" />
+          <Text variant="label" element="span" textId="shell.search.cancel" />
         </span>
       </Button>
     </div>
