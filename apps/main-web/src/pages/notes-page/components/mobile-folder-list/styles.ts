@@ -1,20 +1,34 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { tokens } from "@offgrid/ui";
+import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
 export const mobileFolderListStyle: CSSProperties = {
   display: "grid",
   alignContent: "start",
-  gap: tokens.space[3],
+  gap: tokens.space[5],
   minWidth: 0,
   padding: tokens.space[4],
+};
+
+export const mobileFolderListTitleStyle: CSSProperties = {
+  fontSize: cssVar("font-size-headline-xl"),
+  lineHeight: cssVar("line-height-headline-xl"),
+  letterSpacing: cssVar("letter-spacing-headline-xl"),
+  fontWeight: cssVar("font-weight-semibold"),
 };
 
 export const mobileFolderListToolbarStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
-  justifyContent: "space-between",
-  gap: tokens.space[3],
+  gap: tokens.space[2],
+  minWidth: 0,
+};
+
+export const mobileFolderListDividerStyle: CSSProperties = {
+  flexShrink: 0,
+  width: "1px",
+  height: "1rem",
+  background: cssVar("color-line"),
 };

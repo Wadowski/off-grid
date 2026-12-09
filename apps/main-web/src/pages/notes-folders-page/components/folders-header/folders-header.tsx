@@ -2,12 +2,17 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Text } from "@offgrid/ui";
-import { foldersHeaderStyle } from "./styles.js";
+import { foldersHeaderCountStyle, foldersHeaderStyle, foldersHeaderTitleStyle } from "./styles.js";
 import type { FoldersHeaderProps } from "./types.js";
 
 export const FoldersHeader = ({ count }: FoldersHeaderProps) => (
   <header style={foldersHeaderStyle}>
-    <Text variant="heading" textId="notes.mobile.foldersTitle" />
-    <Text variant="caption" textId="notes.mobile.collectionsCount" values={{ count }} />
+    <Text variant="heading" textId="notes.mobile.foldersTitle" style={foldersHeaderTitleStyle} />
+    <Text
+      variant="caption"
+      textId="notes.mobile.collectionsCount"
+      values={{ count }}
+      style={foldersHeaderCountStyle}
+    />
   </header>
 );

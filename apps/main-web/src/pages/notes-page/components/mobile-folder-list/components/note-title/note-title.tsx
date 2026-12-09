@@ -6,7 +6,7 @@ import type { NoteTitleProps } from "./types.js";
 
 export const NoteTitle = ({ title }: NoteTitleProps) =>
   title.length === 0 ? (
-    <Text variant="label" textId="notes.mobile.untitled" />
+    <Text variant="action" textId="notes.mobile.untitled" />
   ) : (
-    <Text variant="label" value={title} />
+    <Text variant="action" value={title} />
   );

@@ -37,7 +37,12 @@ import { RecentNotesSection } from "./components/recent-notes-section/recent-not
 import { SortMenu } from "./components/sort-menu/sort-menu.js";
 import { TagPills } from "./components/tag-pills/tag-pills.js";
 import { ViewToggle } from "./components/view-toggle/view-toggle.js";
-import { mobileFolderListStyle, mobileFolderListToolbarStyle } from "./styles.js";
+import {
+  mobileFolderListDividerStyle,
+  mobileFolderListStyle,
+  mobileFolderListTitleStyle,
+  mobileFolderListToolbarStyle,
+} from "./styles.js";
 import type { MobileFolderListProps } from "./types.js";
 
 export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
@@ -79,12 +84,13 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
   const titleTextId = toFolderTitleTextId(folder);
   const subfolders = collections.folders.filter((candidate) => candidate.parentId === folder);
   const compose = useComposeNote(owner, folder);
+  const hasTagPills = !isTrash && rail.tags.tags.length > 0;
 
   const renderTitle = () => {
     if (titleTextId !== null) {
-      return <Text variant="heading" textId={titleTextId} />;
+      return <Text variant="heading" textId={titleTextId} style={mobileFolderListTitleStyle} />;
     }
-    return <Text variant="heading" value={folderName} />;
+    return <Text variant="heading" value={folderName} style={mobileFolderListTitleStyle} />;
   };
 
   const renderSubtitle = () =>
@@ -144,18 +150,6 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
         title={renderTitle()}
         subtitle={renderSubtitle()}
       />
-      {isTrash ? null : (
-        <NoteSearchField value={searchText} folderName={folderName} onChange={setSearchText} />
-      )}
-      {isTrash ? null : (
-        <div style={mobileFolderListToolbarStyle}>
-          <SortMenu value={sortOption} onChange={setSortOption} />
-          <ViewToggle value={viewMode} onChange={changeViewMode} />
-        </div>
-      )}
-      {isTrash || rail.tags.tags.length === 0 ? null : (
-        <TagPills owner={owner} folder={folder} tags={rail.tags.tags} selectedTags={tags} />
-      )}
       {subfolders.length === 0 ? null : (
         <FolderSection
           heading={<Text variant="label" textId="notes.mobile.subfolders" />}
@@ -164,11 +158,24 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
               key={child.id}
               to={toNotesPath({ owner, folder: child.id })}
               icon="folder"
-              label={<Text variant="body" value={child.name} />}
+              label={<Text variant="action" value={child.name} />}
               count={child.noteCount}
             />
           ))}
         />
+      )}
+      {isTrash ? null : (
+        <NoteSearchField value={searchText} folderName={folderName} onChange={setSearchText} />
+      )}
+      {isTrash ? null : (
+        <div style={mobileFolderListToolbarStyle}>
+          <SortMenu value={sortOption} onChange={setSortOption} />
+          <ViewToggle value={viewMode} onChange={changeViewMode} />
+          {hasTagPills ? <span style={mobileFolderListDividerStyle} aria-hidden="true" /> : null}
+          {hasTagPills ? (
+            <TagPills owner={owner} folder={folder} tags={rail.tags.tags} selectedTags={tags} />
+          ) : null}
+        </div>
       )}
       {renderState()}
       <ListAccessoryBar

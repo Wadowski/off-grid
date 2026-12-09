@@ -4,12 +4,14 @@
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
+export const folderRowTileSize = "2rem";
+
 export const folderRowStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   gap: tokens.space[3],
   minHeight: "3.5rem",
-  padding: `0 ${tokens.space[4]}`,
+  padding: `${tokens.space[8]} ${tokens.space[3]}`,
   color: cssVar("color-fg"),
   textDecoration: "none",
 };
@@ -20,4 +22,10 @@ export const folderRowLabelStyle: CSSProperties = {
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
+};
+
+export const folderRowCountStyle: CSSProperties = {
+  flexShrink: 0,
+  color: cssVar("color-outline"),
+  fontWeight: cssVar("font-weight-medium"),
 };

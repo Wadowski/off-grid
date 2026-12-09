@@ -9,17 +9,10 @@ export const folderSectionStyle: CSSProperties = {
   gap: tokens.space[2],
 };
 
-export const folderSectionHeadingStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: tokens.space[2],
-  color: cssVar("color-muted"),
-};
-
 export const folderSectionListStyle: CSSProperties = {
   display: "grid",
   borderRadius: tokens.radius.lg,
-  border: `1px solid ${cssVar("color-line")}`,
   background: cssVar("color-surface"),
+  boxShadow: tokens.elevation[1],
   overflow: "hidden",
 };

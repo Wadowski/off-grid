@@ -2,9 +2,16 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, Text } from "@offgrid/ui";
+import { Fragment } from "react";
+import { SectionHeading } from "../../../../../../lists/section-heading/section-heading.js";
 import { NoteGridCard } from "../note-grid-card/note-grid-card.js";
 import { NoteRow } from "../note-row/note-row.js";
-import { recentNotesGridStyle, recentNotesListStyle, recentNotesSectionStyle } from "./styles.js";
+import {
+  recentNotesGridStyle,
+  recentNotesListStyle,
+  recentNotesSectionStyle,
+  recentNotesSeparatorStyle,
+} from "./styles.js";
 import type { RecentNotesSectionProps } from "./types.js";
 
 export const RecentNotesSection = ({
@@ -17,7 +24,7 @@ export const RecentNotesSection = ({
   onLoadMore,
 }: RecentNotesSectionProps) => (
   <section style={recentNotesSectionStyle} data-testid="recent-notes-section">
-    <Text variant="label" textId="notes.mobile.recentSection" />
+    <SectionHeading label={<Text variant="label" textId="notes.mobile.recentSection" />} />
     {viewMode === "grid" ? (
       <div style={recentNotesGridStyle}>
         {notes.map((note) => (
@@ -26,8 +33,11 @@ export const RecentNotesSection = ({
       </div>
     ) : (
       <div style={recentNotesListStyle}>
-        {notes.map((note) => (
-          <NoteRow key={note.id} owner={owner} folder={folder} note={note} />
+        {notes.map((note, index) => (
+          <Fragment key={note.id}>
+            {index === 0 ? null : <span aria-hidden="true" style={recentNotesSeparatorStyle} />}
+            <NoteRow owner={owner} folder={folder} note={note} />
+          </Fragment>
         ))}
       </div>
     )}

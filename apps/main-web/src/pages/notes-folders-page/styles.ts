@@ -7,7 +7,7 @@ import type { CSSProperties } from "react";
 export const notesFoldersPageStyle: CSSProperties = {
   display: "grid",
   alignContent: "start",
-  gap: tokens.space[4],
+  gap: tokens.space[5],
   minWidth: 0,
   padding: tokens.space[4],
 };

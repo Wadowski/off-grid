@@ -39,7 +39,7 @@ export const NotesFoldersPage = () => {
         key={folder.id}
         to={toNotesPath({ owner, folder: folder.id })}
         icon="folder"
-        label={<Text variant="body" value={folder.name} />}
+        label={<Text variant="action" value={folder.name} />}
         count={folder.noteCount}
         testId={`folder-row-${folder.id}`}
       />
@@ -77,7 +77,7 @@ export const NotesFoldersPage = () => {
             key={SMART_VIEW_ARCHIVED}
             to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_ARCHIVED })}
             icon="archive"
-            label={<Text variant="body" textId="notes.rail.archived" />}
+            label={<Text variant="action" textId="notes.rail.archived" />}
             count={personal.counts.archived}
             testId="folders-row-archived"
           />,
@@ -85,7 +85,7 @@ export const NotesFoldersPage = () => {
             key={SMART_VIEW_TRASH}
             to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_TRASH })}
             icon="delete"
-            label={<Text variant="body" textId="notes.rail.trash" />}
+            label={<Text variant="action" textId="notes.rail.trash" />}
             count={personal.trashCount}
             testId="folders-row-trash"
           />,

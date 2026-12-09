@@ -6,11 +6,11 @@ import type { CSSProperties } from "react";
 
 export const pinnedNoteCardStyle: CSSProperties = {
   display: "grid",
-  gap: tokens.space[2],
+  gap: tokens.space[8],
   padding: tokens.space[4],
   borderRadius: tokens.radius.lg,
-  border: `1px solid ${cssVar("color-line")}`,
   background: cssVar("color-surface"),
+  boxShadow: tokens.elevation[1],
   color: cssVar("color-fg"),
   textDecoration: "none",
 };
@@ -25,6 +25,20 @@ export const pinnedNoteCardTitleStyle: CSSProperties = {
 
 export const pinnedNoteCardFooterStyle: CSSProperties = {
   display: "flex",
+  alignItems: "center",
   justifyContent: "space-between",
+  gap: tokens.space[2],
+  color: cssVar("color-muted"),
+};
+
+export const pinnedNoteCardDateStyle: CSSProperties = {
+  fontFamily: cssVar("font-family-mono"),
+  color: cssVar("color-outline"),
+};
+
+export const pinnedNoteCardSharedStyle: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: tokens.space[1],
   color: cssVar("color-muted"),
 };

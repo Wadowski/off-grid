@@ -12,9 +12,15 @@ export const recentNotesSectionStyle: CSSProperties = {
 export const recentNotesListStyle: CSSProperties = {
   display: "grid",
   borderRadius: tokens.radius.lg,
-  border: `1px solid ${cssVar("color-line")}`,
   background: cssVar("color-surface"),
+  boxShadow: tokens.elevation[1],
   overflow: "hidden",
+};
+
+export const recentNotesSeparatorStyle: CSSProperties = {
+  height: "1px",
+  margin: `0 ${tokens.space[3]}`,
+  background: cssVar("color-surface-high"),
 };
 
 export const recentNotesGridStyle: CSSProperties = {

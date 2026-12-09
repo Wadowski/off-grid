@@ -7,7 +7,7 @@ import type { CSSProperties } from "react";
 export const noteRowStyle: CSSProperties = {
   display: "block",
   minHeight: "4rem",
-  padding: `${tokens.space[2]} ${tokens.space[4]}`,
+  padding: tokens.space[3],
   color: cssVar("color-fg"),
   textDecoration: "none",
 };
@@ -24,4 +24,29 @@ export const noteRowMetaStyle: CSSProperties = {
   justifyContent: "space-between",
   gap: tokens.space[2],
   minWidth: 0,
+};
+
+export const noteRowDateStyle: CSSProperties = {
+  flexShrink: 0,
+  color: cssVar("color-outline"),
+};
+
+export const noteRowChipsStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: tokens.space[2],
+  minWidth: 0,
+  marginTop: tokens.space[1],
+};
+
+export const noteRowTagStyle: CSSProperties = {
+  padding: `0 ${tokens.space[2]}`,
+  borderRadius: tokens.radius.sm,
+  background: cssVar("color-surface-2"),
+  color: cssVar("color-muted"),
+};
+
+export const noteRowSharedStyle: CSSProperties = {
+  display: "inline-flex",
+  color: cssVar("color-muted"),
 };

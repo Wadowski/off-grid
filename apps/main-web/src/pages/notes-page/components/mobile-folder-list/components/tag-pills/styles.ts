@@ -8,6 +8,8 @@ export const tagPillsStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   gap: tokens.space[2],
+  flex: "1 1 auto",
+  minWidth: 0,
   overflowX: "auto",
   scrollbarWidth: "none",
 };

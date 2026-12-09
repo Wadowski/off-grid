@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { TextField, Text, VisuallyHidden } from "@offgrid/ui";
+import { MaterialIcon, Text, TextField, VisuallyHidden, cssVar } from "@offgrid/ui";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -32,6 +32,7 @@ export const FoldersSearch = () => {
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         placeholder={t("notes.mobile.searchFolders")}
+        leading={<MaterialIcon name="search" size="20px" color={cssVar("color-muted")} />}
         label={
           <VisuallyHidden>
             <Text variant="label" textId="notes.mobile.searchFolders" />
