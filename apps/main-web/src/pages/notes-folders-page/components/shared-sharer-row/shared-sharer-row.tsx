@@ -3,7 +3,7 @@
 
 import { Avatar, cssVar, MaterialIcon, Text } from "@offgrid/ui";
 import { Link } from "react-router-dom";
-import { toSharerInitials } from "../../../../notes/to-sharer-initials.js";
+import { initialsOf } from "../../../../session/initials-of.js";
 import { toSharedSharerPath } from "../../../../notes/to-shared-sharer-path.js";
 import {
   sharedSharerCountStyle,
@@ -19,7 +19,7 @@ export const SharedSharerRow = ({ group }: SharedSharerRowProps) => (
     style={sharedSharerRowStyle}
     data-testid="shared-sharer-row"
   >
-    <Avatar initials={toSharerInitials(group.sharedByDisplayName)} size="2.25rem" />
+    <Avatar initials={initialsOf(group.sharedByDisplayName)} size="2.25rem" />
     <span style={sharedSharerTextStyle}>
       <Text variant="action" value={group.sharedByDisplayName} />
       <Text
