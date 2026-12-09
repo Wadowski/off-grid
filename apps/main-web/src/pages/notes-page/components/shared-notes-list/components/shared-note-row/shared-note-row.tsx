@@ -35,7 +35,7 @@ export const SharedNoteRow = ({ sharerId, note }: SharedNoteRowProps) => {
           />
         </div>
         <NoteExcerpt excerpt={note.excerpt} />
-        <AccessLabel accessType={note.accessType} />
+        <AccessLabel canEdit={note.accessType === "edit"} />
       </div>
     </Link>
   );

@@ -154,6 +154,16 @@ export type SharedWithMeState = {
   readonly retry: () => Promise<void>;
 };
 
+export type SharedNote = Awaited<ReturnType<typeof webNotesClient.getNote>>;
+
+export type SharedNoteStatus = "loading" | "ready" | "notShared" | "failed";
+
+export type SharedNoteState = {
+  readonly status: SharedNoteStatus;
+  readonly note: SharedNote | null;
+  readonly retry: () => void;
+};
+
 export type NotesFamily = {
   readonly id: string;
   readonly name: string;
