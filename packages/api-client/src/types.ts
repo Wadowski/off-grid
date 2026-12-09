@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { StreamSignal } from "@offgrid/contracts";
 import type { components, operations, paths } from "./generated/schema.js";
 
 export type Notification = components["schemas"]["NotificationList"]["notifications"][number];
@@ -24,6 +25,7 @@ export type LineEnd = {
 
 export type NotificationStreamHandlers = {
   readonly onNotification: (notification: Notification) => void;
+  readonly onSignal?: (signal: StreamSignal) => void;
   readonly onReset: () => void;
   readonly onError: (error: Error) => void;
 };
