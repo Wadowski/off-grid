@@ -49,14 +49,14 @@ const SHARE_WRITE: Record<AccessMatrixLevel, number> = {
 };
 const SHARE_CHANGE: Record<AccessMatrixLevel, number> = {
   owner: 200,
-  member: 200,
+  member: 403,
   view: 403,
   edit: 403,
   stranger: 404,
 };
 const SHARE_REMOVE: Record<AccessMatrixLevel, number> = {
   owner: 204,
-  member: 204,
+  member: 403,
   view: 403,
   edit: 403,
   stranger: 404,
