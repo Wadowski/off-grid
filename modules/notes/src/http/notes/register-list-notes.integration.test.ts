@@ -7,9 +7,11 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createNotesTestApp } from "../../../test/create-notes-test-app.js";
 import { seedFamilyMember } from "../../../test/seed-family-member.js";
+import { seedUserDirectory } from "../../../test/seed-user-directory.js";
 import { startNotesTestDatabase } from "../../../test/start-notes-test-database.js";
 import type { NotesTestDatabase } from "../../../test/types.js";
 import { createNote } from "../../application/notes/create-note.js";
+import { shareNote } from "../../application/shares/share-note.js";
 
 describe("GET /notes", { timeout: 60_000 }, () => {
   let db: NotesTestDatabase;
@@ -127,5 +129,27 @@ describe("GET /notes", { timeout: 60_000 }, () => {
 
     expect(response.statusCode).toBe(401);
     expect(response.json()).toMatchObject({ code: "UNAUTHENTICATED" });
+  });
+
+  it("answers a shared note with open to-do items only for the person it is shared with", async () => {
+    const benId = randomUUID();
+    const eveId = randomUUID();
+    await seedUserDirectory(db.admin, benId, "Ben");
+    const created = await createPackingNote();
+    if (created.outcome !== "found") {
+      throw new Error("the note was not created");
+    }
+    await shareNote(db.db, { userId: annaId, familyId: null }, created.value.id, {
+      sharedWithUserId: benId,
+      accessType: "view",
+    });
+
+    const shared = await list("/notes?hasOpenTodos=true", { "x-user-id": benId });
+    const stranger = await list("/notes?hasOpenTodos=true", { "x-user-id": eveId });
+
+    expect(noteListSchema.parse(shared.json()).items.map((item) => item.title)).toEqual([
+      "Packing",
+    ]);
+    expect(noteListSchema.parse(stranger.json()).items).toEqual([]);
   });
 });

@@ -43,3 +43,10 @@ export type ReadOutcomeInput<Value> = {
 };
 
 export type FamilyRole = "admin" | "member";
+
+export type GrantableAccess = "view" | "edit";
+
+export type NoteShareGrant = {
+  sharedWithUserId: string;
+  access: AccessType;
+};

@@ -75,3 +75,15 @@ Feature: Notes to-do view
     And Ben's active family is "Home"
     When Ben opens the notes to-do view
     Then Ben sees the note "Shopping" in the to-do view
+
+  @wip
+  Scenario: A shared note with open checklist items is in the to-do view of the person it is shared with
+    Given Anna is signed in
+    And Ben belongs to a family of his own
+    And Cara belongs to a family of her own
+    And Anna has a personal note "Packing" with the checklist items "Passport" and "Charger"
+    And Anna has shared the note "Packing" with Ben for viewing
+    When Ben opens the notes to-do view
+    Then Ben sees the note "Packing" in the to-do view
+    When Cara opens the notes to-do view
+    Then Cara sees no note "Packing" in the to-do view

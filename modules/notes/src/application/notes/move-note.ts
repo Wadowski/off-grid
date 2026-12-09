@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleDatabase } from "@offgrid/db";
-import { canMoveNote } from "../../domain/notes/can-move-note.js";
 import { isSameOwner } from "../../domain/notes/is-same-owner.js";
 import { noteOwner } from "../../domain/notes/note-owner.js";
 import { ownerForScope } from "../../domain/notes/owner-for-scope.js";
@@ -11,6 +10,7 @@ import { writeAsUser } from "../write-as-user.js";
 import { loadVisibleNote } from "./load-visible-note.js";
 import { moveNoteAcrossOwners } from "./move-note-across-owners.js";
 import { moveNoteWithinOwner } from "./move-note-within-owner.js";
+import { mayOrganizeNote } from "./may-organize-note.js";
 
 export const moveNote = (
   db: ModuleDatabase,
@@ -23,7 +23,7 @@ export const moveNote = (
     if (note === null) {
       return { outcome: "not-found" };
     }
-    if (!canMoveNote(note.access, note.ownerFamilyId)) {
+    if (!(await mayOrganizeNote(tx, note, actor))) {
       return { outcome: "forbidden" };
     }
     const target = input.scope === undefined ? noteOwner(note) : ownerForScope(input.scope, actor);

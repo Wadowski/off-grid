@@ -78,3 +78,15 @@ Feature: Searching notes
     And Anna has a note "Weekly menu" with the content "Pasta" in the family "Home"
     When Cara searches her notes for "Pasta"
     Then the search finds no notes
+
+  @wip
+  Scenario: A shared note is found in the search of the person it is shared with
+    Given Anna is signed in
+    And Ben belongs to a family of his own
+    And Cara belongs to a family of her own
+    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
+    And Anna has shared the note "Gift ideas" with Ben for viewing
+    When Ben searches his notes for "Wooden"
+    Then the search finds the note "Gift ideas"
+    When Cara searches her notes for "Wooden"
+    Then the search does not find the note "Gift ideas"
