@@ -201,27 +201,24 @@ Feature: Global search dialog
     When I tap the close button
     Then the search sheet closes
 
-  @wip
   Scenario: Anna opens search from the header field on desktop
     Given I am signed in as "Anna Kowalska", a regular member
     When I click the search field in the header
     Then the search dialog opens with the search field focused
 
-  @wip
   Scenario: Anna closes search by pressing Ctrl+K again
     Given I am signed in as "Anna Kowalska", a regular member
     And I have opened the search dialog
     When I press Ctrl+K
     Then the search dialog closes
 
-  @wip
   Scenario: Anna closes search by clicking outside the dialog
     Given I am signed in as "Anna Kowalska", a regular member
     And I have opened the search dialog
     When I click outside the search dialog
     Then the search dialog closes
 
-  @wip @a11y
+  @a11y
   Scenario: Focus returns to the header search field after closing
     Given I am signed in as "Anna Kowalska", a regular member
     And I have opened the search dialog from the header field
