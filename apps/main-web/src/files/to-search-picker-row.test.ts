@@ -9,6 +9,7 @@ const hit = {
   id: "file-1",
   driveId: "drive-1",
   name: "Plan.pdf",
+  isFolder: false,
   mimeType: "application/pdf",
   size: 2048,
   updatedAt: "2026-01-02T10:00:00.000Z",
