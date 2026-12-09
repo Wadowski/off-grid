@@ -391,12 +391,6 @@ Then(/^the list pane heading reads "([^"]*)"$/, async ({ page }, heading: string
   await expect(page.getByTestId("notes-list-pane")).toContainText(heading);
 });
 
-Then(/^the collections rail shows the "Shared with me" placeholder line$/, async ({ page }) => {
-  await expect(page.getByTestId("rail-shared-with-me")).toContainText(
-    "Notes shared with you will appear here.",
-  );
-});
-
 Then(/^the personal section shows the line "([^"]*)"$/, async ({ page }, line: string) => {
   await expect(page.getByTestId("rail-personal").getByText(line)).toBeVisible();
 });
