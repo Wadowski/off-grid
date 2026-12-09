@@ -4133,7 +4133,7 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: number;
-                sort?: "updated" | "created";
+                sort?: "updated" | "created" | "title";
                 direction?: "asc" | "desc";
                 scope?: "personal" | "family";
                 folderId?: string;

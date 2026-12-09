@@ -4,11 +4,12 @@
 import type {
   noteFolderSchema,
   noteListItemSchema,
+  noteListSortSchema,
   noteTagCountListSchema,
 } from "@offgrid/contracts";
 import type { AsyncStatus } from "../async-resource/types.js";
-import type { CreateFolderStatus, FilesErrorTextId } from "../files/types.js";
 import type { webNotesClient } from "../api/web-api-client.js";
+import type { CreateFolderStatus, FilesErrorTextId } from "../files/types.js";
 
 export type NoteFolder = ReturnType<typeof noteFolderSchema.parse>;
 
@@ -91,6 +92,8 @@ export type NoteViewOption = {
 
 export type NoteListItem = ReturnType<typeof noteListItemSchema.parse>;
 
+export type NotesListSortValue = ReturnType<typeof noteListSortSchema.parse>;
+
 export type NoteSortOption = {
   readonly sort: NoteSort;
   readonly direction: NoteDirection;
@@ -145,6 +148,37 @@ export type NotesFamily = {
   readonly name: string;
 };
 
+export type NotesListRequest = {
+  readonly options: NoteListOptions;
+  readonly familyId: string | undefined;
+};
+
+export type NotesListStatus = "loading" | "ready" | "failed";
+
+export type NotesListState = {
+  readonly items: readonly NoteListItem[];
+  readonly total: number;
+  readonly status: NotesListStatus;
+  readonly hasMore: boolean;
+  readonly isLoadingMore: boolean;
+  readonly loadMoreFailed: boolean;
+  readonly refresh: () => Promise<void>;
+  readonly refreshQuietly: () => Promise<void>;
+  readonly loadMore: () => Promise<void>;
+};
+
+export type NoteCardValues = {
+  readonly updatedAt: Date;
+  readonly progress: { readonly done: number; readonly total: number } | null;
+  readonly shared: boolean;
+  readonly pinned: boolean;
+  readonly untitled: boolean;
+};
+
+export type NotesListSortPreference = {
+  readonly sort: NotesListSortValue;
+};
+
 export type NotesOutletContext = {
   readonly rail: CollectionsRail;
   readonly families: readonly NotesFamily[];
@@ -152,3 +186,15 @@ export type NotesOutletContext = {
 };
 
 export type ComposeStatus = "idle" | "saving" | "failed";
+
+export type NotesListSnapshot = {
+  readonly items: readonly NoteListItem[];
+  readonly total: number;
+  readonly nextCursor: string | null;
+  readonly status: NotesListStatus;
+  readonly isLoadingMore: boolean;
+  readonly loadMoreFailed: boolean;
+};
+
+export type NotesListPage =
+  ReturnType<typeof webNotesClient.listNotes> extends Promise<infer Page> ? Page : never;

@@ -25,7 +25,7 @@ export const NotesPage = () => {
 
   return (
     <>
-      <NotesListPane />
+      <NotesListPane selection={selection} />
       <NoteEditorPane noteId={selection.noteId} />
     </>
   );

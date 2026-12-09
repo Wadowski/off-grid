@@ -1,7 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { NoteViewOption, OwnerCollections, OwnerTags } from "./types.js";
+import { noteListSortSchema } from "@offgrid/contracts";
+import type {
+  NoteViewOption,
+  NotesListSnapshot,
+  NotesListSortValue,
+  OwnerCollections,
+  OwnerTags,
+} from "./types.js";
 
 export const PERSONAL_OWNER = "personal";
 
@@ -23,6 +30,44 @@ export const EMPTY_OWNER_COLLECTIONS: OwnerCollections = {
 };
 
 export const EMPTY_OWNER_TAGS: OwnerTags = { status: "loading", tags: [] };
+
+export const NOTES_LIST_PAGE_SIZE = 50;
+
+export const NOTES_LIST_FILTER_DEBOUNCE_MS = 250;
+
+export const NOTES_LIST_SORT_PREFERENCE_KEY = "offgrid.notes.listSortPreference";
+
+export const DEFAULT_NOTES_LIST_SORT = "updated";
+
+const NOTES_LIST_SORT_VALUES = noteListSortSchema.options;
+
+export const NOTES_LIST_SORT_ORDERS = {
+  updated: { sort: "updated", direction: "desc" },
+  created: { sort: "created", direction: "desc" },
+  title: { sort: "title", direction: "asc" },
+} as const satisfies Record<NotesListSortValue, unknown>;
+
+const NOTES_LIST_SORT_LABEL_IDS = {
+  updated: "notes.list.sortUpdated",
+  created: "notes.list.sortCreated",
+  title: "notes.list.sortTitle",
+} as const satisfies Record<NotesListSortValue, string>;
+
+export const NOTES_LIST_SORT_OPTIONS = NOTES_LIST_SORT_VALUES.map((value) => ({
+  value,
+  labelTextId: NOTES_LIST_SORT_LABEL_IDS[value],
+}));
+
+export const NOTES_LIST_SKELETON_COUNT = 4;
+
+export const EMPTY_NOTES_LIST_SNAPSHOT: NotesListSnapshot = {
+  items: [],
+  total: 0,
+  nextCursor: null,
+  status: "loading",
+  isLoadingMore: false,
+  loadMoreFailed: false,
+};
 
 export const NOTES_PAGE_SIZE = 50;
 export const NOTES_SEARCH_DEBOUNCE_MS = 300;
