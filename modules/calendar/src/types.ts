@@ -126,9 +126,14 @@ export type EventGuestListing =
 export type RemoveEventGuestOutcome =
   { readonly outcome: "removed" } | { readonly outcome: "not-found" };
 
+export type EventSearchOrder = "start" | "search";
+
+export type EventSearchPhase = "upcoming" | "past";
+
 export interface EventSearchCursor {
   readonly startsAt: Date;
   readonly eventId: string;
+  readonly phase?: EventSearchPhase;
 }
 
 export interface EventSearchCriteria {

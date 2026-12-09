@@ -14,7 +14,25 @@ describe("event search cursor", () => {
     expect(eventSearchCursorSchema.parse(encodeEventSearchCursor(cursor))).toEqual(cursor);
   });
 
+  it("round-trips the phase with the start and the event id", () => {
+    const cursor = {
+      phase: "past" as const,
+      startsAt: new Date("2026-10-10T09:00:00.000Z"),
+      eventId: EVENT_ID,
+    };
+
+    expect(eventSearchCursorSchema.parse(encodeEventSearchCursor(cursor))).toEqual(cursor);
+  });
+
   it.each(["", "not a cursor", "bm90LWEtY3Vyc29y", "!!!"])("rejects %j", (value) => {
+    expect(eventSearchCursorSchema.safeParse(value).success).toBe(false);
+  });
+
+  it("rejects a cursor whose phase is not upcoming or past", () => {
+    const value = Buffer.from(
+      `later|2026-10-10T09:00:00.000Z|${EVENT_ID}`,
+    ).toString("base64url");
+
     expect(eventSearchCursorSchema.safeParse(value).success).toBe(false);
   });
 });
