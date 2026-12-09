@@ -64,20 +64,20 @@ describe("cross-entity link routes with a note end", { timeout: 120_000 }, () =>
       [dentist, home, annaEvent, anna, danaEvent, dana, carlEvent, carl],
     );
     await db.admin.query(
-      `INSERT INTO relations.linkable_note (note_id, family_id, user_id, title, folder_id, source_version) VALUES
-         ($1, $2, NULL, 'Family plan', NULL, 1),
-         ($3, NULL, $4, 'Anna notes', $5, 1)`,
+      `INSERT INTO relations.linkable_entity (entity_type, entity_id, family_id, user_id, title, container_id, source_version, links_governed_by_end) VALUES
+         ('note', $1, $2, NULL, 'Family plan', NULL, 1, true),
+         ('note', $3, NULL, $4, 'Anna notes', $5, 1, true)`,
       [familyNote, home, annaNote, anna, annaFolder],
     );
     await db.admin.query(
-      `INSERT INTO relations.linkable_note_folder (folder_id, user_id, parent_id, source_version) VALUES
-         ($1, $2, NULL, 1)`,
+      `INSERT INTO relations.linkable_container (entity_type, container_id, user_id, parent_id, source_version) VALUES
+         ('note', $1, $2, NULL, 1)`,
       [annaFolder, anna],
     );
     await db.admin.query(
-      `INSERT INTO relations.linkable_note_share (note_id, shared_with_user_id, user_id, access_type, source_version) VALUES
-         ($1, $2, $3, 'edit', 1),
-         ($1, $4, $3, 'view', 1)`,
+      `INSERT INTO relations.linkable_entity_grant (entity_type, entity_id, grantee_user_id, user_id, access_type, source_version) VALUES
+         ('note', $1, $2, $3, 'edit', 1),
+         ('note', $1, $4, $3, 'view', 1)`,
       [annaNote, dana, anna, carl],
     );
   });
@@ -236,7 +236,7 @@ describe("cross-entity link routes with a note end", { timeout: 120_000 }, () =>
   it("hides the links of a trashed note and shows them after restore", async () => {
     await linkNoteToEvent(annaNote, owner);
     await db.admin.query(
-      "UPDATE relations.linkable_note SET deleted_at = now() WHERE note_id = $1",
+      "UPDATE relations.linkable_entity SET deleted_at = now() WHERE entity_type = 'note' AND entity_id = $1",
       [annaNote],
     );
 
@@ -244,7 +244,7 @@ describe("cross-entity link routes with a note end", { timeout: 120_000 }, () =>
     expect((await linkNoteToEvent(annaNote, owner)).statusCode).toBe(404);
 
     await db.admin.query(
-      "UPDATE relations.linkable_note SET deleted_at = NULL WHERE note_id = $1",
+      "UPDATE relations.linkable_entity SET deleted_at = NULL WHERE entity_type = 'note' AND entity_id = $1",
       [annaNote],
     );
 
@@ -254,7 +254,7 @@ describe("cross-entity link routes with a note end", { timeout: 120_000 }, () =>
   it("hides the links of a note in a trashed folder and shows them after the folder is restored", async () => {
     await linkNoteToEvent(annaNote, owner);
     await db.admin.query(
-      "UPDATE relations.linkable_note_folder SET deleted_at = now() WHERE folder_id = $1",
+      "UPDATE relations.linkable_container SET deleted_at = now() WHERE entity_type = 'note' AND container_id = $1",
       [annaFolder],
     );
 
@@ -262,7 +262,7 @@ describe("cross-entity link routes with a note end", { timeout: 120_000 }, () =>
     expect(await linksOf("calendar-event", annaEvent, owner)).toEqual([]);
 
     await db.admin.query(
-      "UPDATE relations.linkable_note_folder SET deleted_at = NULL WHERE folder_id = $1",
+      "UPDATE relations.linkable_container SET deleted_at = NULL WHERE entity_type = 'note' AND container_id = $1",
       [annaFolder],
     );
 
@@ -272,7 +272,7 @@ describe("cross-entity link routes with a note end", { timeout: 120_000 }, () =>
   it("hides a note from a sharee whose share is removed, on list and on create", async () => {
     await linkNoteToEvent(annaNote, owner);
     await db.admin.query(
-      "UPDATE relations.linkable_note_share SET is_removed = true WHERE note_id = $1 AND shared_with_user_id = $2",
+      "UPDATE relations.linkable_entity_grant SET is_removed = true WHERE entity_type = 'note' AND entity_id = $1 AND grantee_user_id = $2",
       [annaNote, dana],
     );
 
@@ -282,7 +282,7 @@ describe("cross-entity link routes with a note end", { timeout: 120_000 }, () =>
 
   it("removes the links the owner made to a note when the note is removed", async () => {
     await db.admin.query(
-      `INSERT INTO relations.linkable_note (note_id, user_id, title, source_version) VALUES ($1, $2, 'Gone', 1)`,
+      `INSERT INTO relations.linkable_entity (entity_type, entity_id, user_id, title, source_version, links_governed_by_end) VALUES ('note', $1, $2, 'Gone', 1, true)`,
       [annaNoteToRemove, anna],
     );
     await db.admin.query(

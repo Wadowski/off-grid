@@ -10,7 +10,7 @@ import { insertCrossEntityLink } from "../../infrastructure/cross-entity-links/i
 import { reverseLinkExists } from "../../infrastructure/cross-entity-links/reverse-link-exists.js";
 import { setLinkContext } from "../../infrastructure/cross-entity-links/set-link-context.js";
 import { findVisibleLinkableTitle } from "../../infrastructure/linkable-entities/find-visible-linkable-title.js";
-import { findNoteAccesses } from "../../infrastructure/linkable-notes/find-note-accesses.js";
+import { findNoteAccesses } from "../../infrastructure/linkable-entities/find-note-accesses.js";
 import { noteIdsOfEndpoints } from "../../domain/note-ids-of-endpoints.js";
 import type { ActingContext, CreateCrossEntityLinkOutcome, LinkEndpoint } from "../../types.js";
 

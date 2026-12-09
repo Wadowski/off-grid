@@ -37,20 +37,20 @@ describe("note accesses", { timeout: 120_000 }, () => {
       [familyId, anna, ben],
     );
     await db.admin.query(
-      `INSERT INTO relations.linkable_note (note_id, family_id, user_id, title, folder_id, source_version) VALUES
-         ($1, $2, NULL, 'Family plan', NULL, 1),
-         ($3, NULL, $4, '', $5, 1)`,
+      `INSERT INTO relations.linkable_entity (entity_type, entity_id, family_id, user_id, title, container_id, source_version, links_governed_by_end) VALUES
+         ('note', $1, $2, NULL, 'Family plan', NULL, 1, true),
+         ('note', $3, NULL, $4, '', $5, 1, true)`,
       [familyNote, familyId, annaNote, anna, annaFolder],
     );
     await db.admin.query(
-      `INSERT INTO relations.linkable_note_folder (folder_id, user_id, parent_id, source_version) VALUES
-         ($1, $2, NULL, 1)`,
+      `INSERT INTO relations.linkable_container (entity_type, container_id, user_id, parent_id, source_version) VALUES
+         ('note', $1, $2, NULL, 1)`,
       [annaFolder, anna],
     );
     await db.admin.query(
-      `INSERT INTO relations.linkable_note_share (note_id, shared_with_user_id, user_id, access_type, source_version) VALUES
-         ($1, $2, $3, 'edit', 1),
-         ($1, $4, $3, 'view', 1)`,
+      `INSERT INTO relations.linkable_entity_grant (entity_type, entity_id, grantee_user_id, user_id, access_type, source_version) VALUES
+         ('note', $1, $2, $3, 'edit', 1),
+         ('note', $1, $4, $3, 'view', 1)`,
       [annaNote, dana, anna, carl],
     );
   });
@@ -86,7 +86,7 @@ describe("note accesses", { timeout: 120_000 }, () => {
 
   it("hides a note from a sharee whose share is removed", async () => {
     await db.admin.query(
-      "UPDATE relations.linkable_note_share SET is_removed = true WHERE note_id = $1 AND shared_with_user_id = $2",
+      "UPDATE relations.linkable_entity_grant SET is_removed = true WHERE entity_id = $1 AND grantee_user_id = $2",
       [annaNote, carl],
     );
 
@@ -95,13 +95,13 @@ describe("note accesses", { timeout: 120_000 }, () => {
 
   it("hides a trashed note and shows it again after restore", async () => {
     await db.admin.query(
-      "UPDATE relations.linkable_note SET deleted_at = now() WHERE note_id = $1",
+      "UPDATE relations.linkable_entity SET deleted_at = now() WHERE entity_type = 'note' AND entity_id = $1",
       [annaNote],
     );
     expect(await levelOf({ userId: anna, familyId: null }, annaNote)).toBeUndefined();
 
     await db.admin.query(
-      "UPDATE relations.linkable_note SET deleted_at = NULL WHERE note_id = $1",
+      "UPDATE relations.linkable_entity SET deleted_at = NULL WHERE entity_type = 'note' AND entity_id = $1",
       [annaNote],
     );
     expect(await levelOf({ userId: anna, familyId: null }, annaNote)).toBe("owner");
@@ -109,22 +109,23 @@ describe("note accesses", { timeout: 120_000 }, () => {
 
   it("hides a note whose folder is trashed and shows it again after the folder is restored", async () => {
     await db.admin.query(
-      "UPDATE relations.linkable_note_folder SET deleted_at = now() WHERE folder_id = $1",
+      "UPDATE relations.linkable_container SET deleted_at = now() WHERE entity_type = 'note' AND container_id = $1",
       [annaFolder],
     );
     expect(await levelOf({ userId: anna, familyId: null }, annaNote)).toBeUndefined();
 
     await db.admin.query(
-      "UPDATE relations.linkable_note_folder SET deleted_at = NULL WHERE folder_id = $1",
+      "UPDATE relations.linkable_container SET deleted_at = NULL WHERE entity_type = 'note' AND container_id = $1",
       [annaFolder],
     );
     expect(await levelOf({ userId: anna, familyId: null }, annaNote)).toBe("owner");
   });
 
   it("hides a note whose folder row is missing", async () => {
-    await db.admin.query("DELETE FROM relations.linkable_note_folder WHERE folder_id = $1", [
-      annaFolder,
-    ]);
+    await db.admin.query(
+      "DELETE FROM relations.linkable_container WHERE entity_type = 'note' AND container_id = $1",
+      [annaFolder],
+    );
 
     expect(await levelOf({ userId: anna, familyId: null }, annaNote)).toBeUndefined();
   });
@@ -139,15 +140,15 @@ describe("note accesses", { timeout: 120_000 }, () => {
       randomUUID(),
     ];
     await db.admin.query(
-      `INSERT INTO relations.linkable_note_folder (folder_id, user_id, parent_id, source_version) VALUES
-         ($1, $2, NULL, 1), ($3, $2, $1, 1), ($4, $2, $3, 1), ($5, $2, $4, 1), ($6, $2, $5, 1), ($7, $2, $6, 1)`,
+      `INSERT INTO relations.linkable_container (entity_type, container_id, user_id, parent_id, source_version) VALUES
+         ('note', $1, $2, NULL, 1), ('note', $3, $2, $1, 1), ('note', $4, $2, $3, 1), ('note', $5, $2, $4, 1), ('note', $6, $2, $5, 1), ('note', $7, $2, $6, 1)`,
       [chain[0], anna, chain[1], chain[2], chain[3], chain[4], chain[5]],
     );
     const fiveDeepNote = randomUUID();
     const sixDeepNote = randomUUID();
     await db.admin.query(
-      `INSERT INTO relations.linkable_note (note_id, user_id, title, folder_id, source_version) VALUES
-         ($1, $2, 'Five deep', $3, 1), ($4, $2, 'Six deep', $5, 1)`,
+      `INSERT INTO relations.linkable_entity (entity_type, entity_id, user_id, title, container_id, source_version, links_governed_by_end) VALUES
+         ('note', $1, $2, 'Five deep', $3, 1, true), ('note', $4, $2, 'Six deep', $5, 1, true)`,
       [fiveDeepNote, anna, chain[4], sixDeepNote, chain[5]],
     );
 

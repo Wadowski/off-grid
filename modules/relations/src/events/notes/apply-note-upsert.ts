@@ -3,22 +3,22 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 import { classifySourceVersion } from "@offgrid/event-bus";
-import { LinkableNoteOutOfOrderError } from "../../application/errors/linkable-note-out-of-order-error.js";
-import { findStoredLinkableNote } from "../../infrastructure/linkable-notes/find-stored-linkable-note.js";
-import { upsertLinkableNote } from "../../infrastructure/linkable-notes/upsert-linkable-note.js";
-import type { LinkableNoteUpsert } from "../../types.js";
+import { LinkableEntityOutOfOrderError } from "../../application/errors/linkable-entity-out-of-order-error.js";
+import { findStoredLinkableEntity } from "../../infrastructure/linkable-entities/find-stored-linkable-entity.js";
+import { upsertLinkableEntityState } from "../../infrastructure/linkable-entities/upsert-linkable-entity-state.js";
+import type { LinkableEntityState } from "../../types.js";
 
 export const applyNoteUpsert = async (
   tx: ModuleTransaction,
-  change: LinkableNoteUpsert,
+  change: LinkableEntityState,
 ): Promise<void> => {
-  const stored = await findStoredLinkableNote(tx, change.noteId);
+  const stored = await findStoredLinkableEntity(tx, change.endpoint);
   const decision = classifySourceVersion(stored?.sourceVersion ?? null, change.sourceVersion);
   if (decision === "duplicate" || decision === "stale") {
     return;
   }
   if (decision === "gap") {
-    throw new LinkableNoteOutOfOrderError();
+    throw new LinkableEntityOutOfOrderError();
   }
-  await upsertLinkableNote(tx, change);
+  await upsertLinkableEntityState(tx, change);
 };

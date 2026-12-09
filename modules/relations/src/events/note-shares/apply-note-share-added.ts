@@ -3,22 +3,22 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 import { classifySourceVersion } from "@offgrid/event-bus";
-import { LinkableNoteShareOutOfOrderError } from "../../application/errors/linkable-note-share-out-of-order-error.js";
-import { findStoredNoteShare } from "../../infrastructure/linkable-note-shares/find-stored-note-share.js";
-import { upsertNoteShare } from "../../infrastructure/linkable-note-shares/upsert-note-share.js";
-import type { NoteShareUpsert } from "../../types.js";
+import { LinkableEntityOutOfOrderError } from "../../application/errors/linkable-entity-out-of-order-error.js";
+import { findStoredLinkableGrant } from "../../infrastructure/linkable-grants/find-stored-linkable-grant.js";
+import { upsertLinkableGrant } from "../../infrastructure/linkable-grants/upsert-linkable-grant.js";
+import type { LinkableGrantState } from "../../types.js";
 
 export const applyNoteShareAdded = async (
   tx: ModuleTransaction,
-  change: NoteShareUpsert,
+  change: LinkableGrantState,
 ): Promise<void> => {
-  const stored = await findStoredNoteShare(tx, change.noteId, change.sharedWithUserId);
+  const stored = await findStoredLinkableGrant(tx, change.endpoint, change.granteeUserId);
   const decision = classifySourceVersion(stored?.sourceVersion ?? null, change.sourceVersion);
   if (decision === "duplicate" || decision === "stale") {
     return;
   }
   if (decision === "gap") {
-    throw new LinkableNoteShareOutOfOrderError();
+    throw new LinkableEntityOutOfOrderError();
   }
-  await upsertNoteShare(tx, change);
+  await upsertLinkableGrant(tx, change);
 };

@@ -3,29 +3,29 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 import { classifySourceVersion } from "@offgrid/event-bus";
-import { LinkableNoteOutOfOrderError } from "../../application/errors/linkable-note-out-of-order-error.js";
+import { LinkableEntityOutOfOrderError } from "../../application/errors/linkable-entity-out-of-order-error.js";
 import { deleteCrossEntityLinksOf } from "../../infrastructure/cross-entity-links/delete-cross-entity-links-of.js";
-import { deleteNoteSharesOf } from "../../infrastructure/linkable-note-shares/delete-note-shares-of.js";
-import { findStoredLinkableNote } from "../../infrastructure/linkable-notes/find-stored-linkable-note.js";
-import { markLinkableNoteRemoved } from "../../infrastructure/linkable-notes/mark-linkable-note-removed.js";
-import type { LinkableNoteRemoval } from "../../types.js";
+import { findStoredLinkableEntity } from "../../infrastructure/linkable-entities/find-stored-linkable-entity.js";
+import { markLinkableEntityDeleted } from "../../infrastructure/linkable-entities/mark-linkable-entity-deleted.js";
+import { deleteLinkableGrantsOf } from "../../infrastructure/linkable-grants/delete-linkable-grants-of.js";
+import type { LinkableEntityDeletion } from "../../types.js";
 
 export const applyNoteRemoval = async (
   tx: ModuleTransaction,
-  removal: LinkableNoteRemoval,
+  deletion: LinkableEntityDeletion,
 ): Promise<void> => {
-  const stored = await findStoredLinkableNote(tx, removal.noteId);
+  const stored = await findStoredLinkableEntity(tx, deletion.endpoint);
   if (stored === null) {
     return;
   }
-  const decision = classifySourceVersion(stored.sourceVersion, removal.sourceVersion);
+  const decision = classifySourceVersion(stored.sourceVersion, deletion.sourceVersion);
   if (decision === "duplicate" || decision === "stale") {
     return;
   }
   if (decision === "gap") {
-    throw new LinkableNoteOutOfOrderError();
+    throw new LinkableEntityOutOfOrderError();
   }
-  await markLinkableNoteRemoved(tx, removal);
-  await deleteNoteSharesOf(tx, removal.noteId);
-  await deleteCrossEntityLinksOf(tx, { entityType: "note", entityId: removal.noteId });
+  await markLinkableEntityDeleted(tx, deletion);
+  await deleteLinkableGrantsOf(tx, deletion.endpoint);
+  await deleteCrossEntityLinksOf(tx, deletion.endpoint);
 };

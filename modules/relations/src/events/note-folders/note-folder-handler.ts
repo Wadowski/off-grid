@@ -22,15 +22,17 @@ export const noteFolderHandler = (
     await setOwnerContext(tx, owner);
     if (event.type === noteFolderRemovedV1.name) {
       return applyNoteFolderRemoval(tx, {
-        folderId: event.payload.folderId,
+        entityType: "note",
+        containerId: event.payload.folderId,
         deletedAt: new Date(event.occurredAt),
         sourceVersion: event.sourceVersion,
       });
     }
     return applyNoteFolderUpsert(tx, {
-      folderId: event.payload.folderId,
+      entityType: "note",
+      containerId: event.payload.folderId,
       owner,
-      parentFolderId: event.payload.parentFolderId,
+      parentId: event.payload.parentFolderId,
       deletedAt: deletedAtOfNoteFolderEvent(event),
       sourceVersion: event.sourceVersion,
     });

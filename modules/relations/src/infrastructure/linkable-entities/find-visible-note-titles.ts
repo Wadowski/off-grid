@@ -4,7 +4,7 @@
 import type { ModuleTransaction } from "@offgrid/db";
 import { noteIdsOfEndpoints } from "../../domain/note-ids-of-endpoints.js";
 import type { ActingContext, LinkableEnd, LinkEndpoint } from "../../types.js";
-import { findNoteAccesses } from "../linkable-notes/find-note-accesses.js";
+import { findNoteAccesses } from "./find-note-accesses.js";
 
 export const findVisibleNoteTitles = async (
   tx: ModuleTransaction,

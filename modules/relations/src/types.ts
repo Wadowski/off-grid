@@ -167,81 +167,81 @@ export interface VisibleLinkableFile {
   readonly driveId: string | null;
 }
 
-export interface LinkableNoteUpsert {
-  readonly noteId: string;
+export type NoteAccessLevel = "owner" | "edit" | "view";
+
+export type GrantAccessType = "view" | "edit";
+
+export interface LinkableEntityState extends LinkableEntityVersion {
   readonly owner: LinkOwner;
-  readonly folderId: string | null;
   readonly title: string;
+  readonly containerId: string | null;
+  readonly deletedAt: Date | null;
+  readonly linksGovernedByEnd: boolean;
+}
+
+export interface LinkableEntityDeletion extends LinkableEntityVersion {
+  readonly deletedAt: Date;
+}
+
+export interface LinkableEntityRow {
+  readonly entityId: string;
+  readonly familyId: string | null;
+  readonly userId: string | null;
+  readonly title: string;
+  readonly containerId: string | null;
+  readonly deletedAt: Date | null;
+  readonly linksGovernedByEnd: boolean;
+}
+
+export interface LinkableContainerState {
+  readonly entityType: LinkableEntityType;
+  readonly containerId: string;
+  readonly owner: LinkOwner;
+  readonly parentId: string | null;
   readonly deletedAt: Date | null;
   readonly sourceVersion: number;
 }
 
-export interface LinkableNoteRemoval {
-  readonly noteId: string;
+export interface LinkableContainerDeletion {
+  readonly entityType: LinkableEntityType;
+  readonly containerId: string;
   readonly deletedAt: Date;
   readonly sourceVersion: number;
 }
 
-export interface StoredLinkableNote {
+export interface StoredLinkableContainer {
   readonly sourceVersion: number;
 }
 
-export interface NoteShareUpsert {
-  readonly noteId: string;
+export interface LinkableContainerRow {
+  readonly containerId: string;
+  readonly parentId: string | null;
+  readonly deletedAt: Date | null;
+}
+
+export interface LinkableGrantState {
+  readonly endpoint: LinkEndpoint;
   readonly owner: LinkOwner;
-  readonly sharedWithUserId: string;
-  readonly accessType: "view" | "edit";
+  readonly granteeUserId: string;
+  readonly accessType: GrantAccessType;
   readonly sourceVersion: number;
 }
 
-export interface NoteShareRemoval {
-  readonly noteId: string;
-  readonly sharedWithUserId: string;
+export interface LinkableGrantRemoval {
+  readonly endpoint: LinkEndpoint;
+  readonly granteeUserId: string;
   readonly sourceVersion: number;
 }
 
-export interface StoredNoteShare {
+export interface StoredLinkableGrant {
   readonly sourceVersion: number;
   readonly isRemoved: boolean;
 }
 
-export interface NoteFolderUpsert {
-  readonly folderId: string;
-  readonly owner: LinkOwner;
-  readonly parentFolderId: string | null;
-  readonly deletedAt: Date | null;
-  readonly sourceVersion: number;
+export interface ActiveLinkableGrantRow {
+  readonly entityId: string;
+  readonly accessType: GrantAccessType;
 }
-
-export interface NoteFolderRemoval {
-  readonly folderId: string;
-  readonly deletedAt: Date;
-  readonly sourceVersion: number;
-}
-
-export interface StoredNoteFolder {
-  readonly sourceVersion: number;
-}
-
-export type NoteAccessLevel = "owner" | "edit" | "view";
-
-export type NoteShareAccessLevel = "view" | "edit";
-
-export interface LinkableNoteRow {
-  readonly noteId: string;
-  readonly familyId: string | null;
-  readonly userId: string | null;
-  readonly title: string;
-  readonly folderId: string | null;
-  readonly deletedAt: Date | null;
-}
-
-export interface ActiveNoteShareRow {
-  readonly noteId: string;
-  readonly accessType: NoteShareAccessLevel;
-}
-
-export type NoteFolderChainRow = LinkableFileChainRow;
 
 export interface NoteAccessRecord {
   readonly noteId: string;

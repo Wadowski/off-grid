@@ -6,7 +6,7 @@ import { noteEndIdsOf } from "../../domain/note-end-ids-of.js";
 import { deleteCrossEntityLink } from "../../infrastructure/cross-entity-links/delete-cross-entity-link.js";
 import { findCrossEntityLinkById } from "../../infrastructure/cross-entity-links/find-cross-entity-link-by-id.js";
 import { setLinkContext } from "../../infrastructure/cross-entity-links/set-link-context.js";
-import { findNoteAccesses } from "../../infrastructure/linkable-notes/find-note-accesses.js";
+import { findNoteAccesses } from "../../infrastructure/linkable-entities/find-note-accesses.js";
 import type { ActingContext, RemoveCrossEntityLinkOutcome } from "../../types.js";
 
 export const removeCrossEntityLink = (

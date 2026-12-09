@@ -6,6 +6,7 @@ import type { ModuleDatabase } from "@offgrid/db";
 import type { EventOf } from "@offgrid/event-bus";
 import { setOwnerContext } from "../../infrastructure/linkable-entities/set-owner-context.js";
 import { requireOwner } from "../require-owner.js";
+import { noteEndpointOf } from "../../infrastructure/link-kinds/note/note-endpoint-of.js";
 import { applyNoteShareAdded } from "./apply-note-share-added.js";
 import { applyNoteShareRemoved } from "./apply-note-share-removed.js";
 
@@ -18,15 +19,15 @@ export const noteShareHandler = (
     await setOwnerContext(tx, owner);
     if (event.type === noteShareRemovedV1.name) {
       return applyNoteShareRemoved(tx, {
-        noteId: event.payload.noteId,
-        sharedWithUserId: event.payload.sharedWithUserId,
+        endpoint: noteEndpointOf(event.payload.noteId),
+        granteeUserId: event.payload.sharedWithUserId,
         sourceVersion: event.sourceVersion,
       });
     }
     return applyNoteShareAdded(tx, {
-      noteId: event.payload.noteId,
+      endpoint: noteEndpointOf(event.payload.noteId),
       owner,
-      sharedWithUserId: event.payload.sharedWithUserId,
+      granteeUserId: event.payload.sharedWithUserId,
       accessType: event.payload.accessType,
       sourceVersion: event.sourceVersion,
     });

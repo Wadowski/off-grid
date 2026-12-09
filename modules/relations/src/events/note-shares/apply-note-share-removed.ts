@@ -2,24 +2,24 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleTransaction } from "@offgrid/db";
-import { LinkableNoteShareOutOfOrderError } from "../../application/errors/linkable-note-share-out-of-order-error.js";
-import { findStoredNoteShare } from "../../infrastructure/linkable-note-shares/find-stored-note-share.js";
-import { markNoteShareRemoved } from "../../infrastructure/linkable-note-shares/mark-note-share-removed.js";
-import type { NoteShareRemoval } from "../../types.js";
+import { LinkableEntityOutOfOrderError } from "../../application/errors/linkable-entity-out-of-order-error.js";
+import { findStoredLinkableGrant } from "../../infrastructure/linkable-grants/find-stored-linkable-grant.js";
+import { markLinkableGrantRemoved } from "../../infrastructure/linkable-grants/mark-linkable-grant-removed.js";
+import type { LinkableGrantRemoval } from "../../types.js";
 
 export const applyNoteShareRemoved = async (
   tx: ModuleTransaction,
-  removal: NoteShareRemoval,
+  removal: LinkableGrantRemoval,
 ): Promise<void> => {
-  const stored = await findStoredNoteShare(tx, removal.noteId, removal.sharedWithUserId);
+  const stored = await findStoredLinkableGrant(tx, removal.endpoint, removal.granteeUserId);
   if (stored === null || removal.sourceVersion < stored.sourceVersion) {
     return;
   }
   if (removal.sourceVersion > stored.sourceVersion) {
-    throw new LinkableNoteShareOutOfOrderError();
+    throw new LinkableEntityOutOfOrderError();
   }
   if (stored.isRemoved) {
     return;
   }
-  await markNoteShareRemoved(tx, removal);
+  await markLinkableGrantRemoved(tx, removal);
 };

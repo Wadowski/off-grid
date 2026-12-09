@@ -8,6 +8,7 @@ import { setOwnerContext } from "../../infrastructure/linkable-entities/set-owne
 import { requireOwner } from "../require-owner.js";
 import { applyNoteRemoval } from "./apply-note-removal.js";
 import { applyNoteUpsert } from "./apply-note-upsert.js";
+import { noteEndpointOf } from "../../infrastructure/link-kinds/note/note-endpoint-of.js";
 import { deletedAtOfNoteEvent } from "./deleted-at-of-note-event.js";
 
 export const noteProjectionHandler = (
@@ -20,17 +21,18 @@ export const noteProjectionHandler = (
     await setOwnerContext(tx, owner);
     if (event.type === noteRemovedV1.name) {
       return applyNoteRemoval(tx, {
-        noteId: event.payload.noteId,
+        endpoint: noteEndpointOf(event.payload.noteId),
         deletedAt: new Date(event.occurredAt),
         sourceVersion: event.sourceVersion,
       });
     }
     return applyNoteUpsert(tx, {
-      noteId: event.payload.noteId,
+      endpoint: noteEndpointOf(event.payload.noteId),
       owner,
-      folderId: event.payload.folderId,
+      containerId: event.payload.folderId,
       title: event.payload.title,
       deletedAt: deletedAtOfNoteEvent(event),
+      linksGovernedByEnd: true,
       sourceVersion: event.sourceVersion,
     });
   });

@@ -2,22 +2,24 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleTransaction } from "@offgrid/db";
-import type { LinkableNoteUpsert } from "../../types.js";
+import type { LinkableContainerState } from "../../types.js";
 
-export const upsertLinkableNote = async (
+export const upsertLinkableContainer = async (
   tx: ModuleTransaction,
-  change: LinkableNoteUpsert,
+  change: LinkableContainerState,
 ): Promise<void> => {
   const fields = {
-    title: change.title,
-    folderId: change.folderId,
+    parentId: change.parentId,
     deletedAt: change.deletedAt,
     sourceVersion: change.sourceVersion,
   };
-  await tx.relationsLinkableNote.upsert({
-    where: { noteId: change.noteId },
+  await tx.relationsLinkableContainer.upsert({
+    where: {
+      entityType_containerId: { entityType: change.entityType, containerId: change.containerId },
+    },
     create: {
-      noteId: change.noteId,
+      entityType: change.entityType,
+      containerId: change.containerId,
       familyId: change.owner.familyId,
       userId: change.owner.userId,
       ...fields,

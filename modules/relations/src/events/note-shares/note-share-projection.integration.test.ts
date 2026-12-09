@@ -80,7 +80,7 @@ describe("note share projection", { timeout: 60_000 }, () => {
       user_id: string | null;
     }>(
       `SELECT access_type, is_removed, source_version, family_id, user_id
-         FROM relations.linkable_note_share WHERE note_id = $1 AND shared_with_user_id = $2`,
+         FROM relations.linkable_entity_grant WHERE entity_type = 'note' AND entity_id = $1 AND grantee_user_id = $2`,
       [noteId, sharee],
     );
     return rows[0];
