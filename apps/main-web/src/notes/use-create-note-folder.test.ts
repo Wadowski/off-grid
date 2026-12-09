@@ -4,6 +4,7 @@
 import { renderHook, act } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createNoteFolder } from "./create-note-folder.js";
+import { subscribeNotesChanged } from "./subscribe-notes-changed.js";
 import { useCreateNoteFolder } from "./use-create-note-folder.js";
 
 vi.mock("./create-note-folder.js", () => ({ createNoteFolder: vi.fn() }));
@@ -28,6 +29,18 @@ describe("useCreateNoteFolder", () => {
     );
     expect(onCreated).toHaveBeenCalledOnce();
     expect(result.current.status).toBe("idle");
+  });
+
+  it("tells the notes views that notes changed after the folder is created", async () => {
+    vi.mocked(createNoteFolder).mockResolvedValue({} as never);
+    const listener = vi.fn();
+    const unsubscribe = subscribeNotesChanged(listener);
+    const { result } = renderHook(() => useCreateNoteFolder("personal", vi.fn()));
+    await act(async () => {
+      await result.current.create("Travel");
+    });
+    expect(listener).toHaveBeenCalledOnce();
+    unsubscribe();
   });
 
   it("reports a failed status and the failure text when the request fails", async () => {
