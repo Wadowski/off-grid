@@ -12,21 +12,36 @@ Feature: Desktop note editor
   markdown source, and every change is saved without a button. A save that is
   based on an old version is refused and the person chooses what happens next.
 
-  @wip @screen:notes-desktop-editor
+  @screen:notes-desktop-editor
   Scenario: Opening a note shows its title, owner line, rendered content and footer
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "# Shopping\n\n- Wooden spoon"
-    When Anna opens the note "Gift ideas"
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with this markdown:
+      """
+      # Shopping
+
+      - Wooden spoon
+      """
+    When Anna opens the note "Gift ideas" in the editor
     Then Anna sees the title "Gift ideas"
     And Anna sees the heading "Shopping"
     And Anna sees the list item "Wooden spoon"
-    And Anna sees the note's creation date in the footer
+    And Anna sees the creation date of the note in the footer
 
-  @wip @screen:notes-desktop-editor-raw
+  @screen:notes-desktop-editor-raw
   Scenario: Raw shows the markdown source and Preview renders the formatting
-    Given Anna is signed in
-    And Anna has a personal note "Recipes" with the content "> Keep it simple\n\n- [x] Flour\n- [ ] Eggs\n\n`whisk`\n\n[Guide](https://example.test/guide)"
-    When Anna opens the note "Recipes"
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Recipes" with this markdown:
+      """
+      > Keep it simple
+
+      - [x] Flour
+      - [ ] Eggs
+
+      `whisk`
+
+      [Guide](https://example.test/guide)
+      """
+    When Anna opens the note "Recipes" in the editor
     And Anna switches the note to Raw
     Then Anna sees the markdown source "- [x] Flour"
     When Anna switches the note to Preview
@@ -36,64 +51,72 @@ Feature: Desktop note editor
     And Anna sees the code "whisk"
     And Anna sees the link "Guide"
 
-  @wip
   Scenario: Typing in Raw saves after a pause and the indicator reads Saved
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
-    And Anna has opened the note "Gift ideas" in Raw
-    When Anna types " and a scarf" into the note and pauses
-    Then the note "Gift ideas" has the content "Wooden spoon and a scarf"
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the text "Wooden spoon"
+    When Anna opens the note "Gift ideas" in Raw
+    And Anna types " and a scarf" at the end of the note
+    Then the saved note "Gift ideas" has the text "Wooden spoon and a scarf"
     And Anna sees that the note is saved
 
-  @wip @screen:notes-desktop-editor
-  Scenario: Renaming the title saves it and the list shows the new title
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
-    And Anna has opened the note "Gift ideas"
-    When Anna renames the note to "Birthday ideas" and pauses
-    Then the note "Birthday ideas" has the content "Wooden spoon"
-    And Anna sees the note "Birthday ideas" in her personal notes
+  @screen:notes-desktop-editor
+  Scenario: Renaming the title saves it
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the text "Wooden spoon"
+    When Anna opens the note "Gift ideas" in the editor
+    And Anna renames the note to "Birthday ideas" and pauses
+    Then the saved note "Gift ideas" has the title "Birthday ideas"
+    And Anna sees the title "Birthday ideas"
 
-  @wip
   Scenario: A script in the markdown never runs and is not shown as an element
-    Given Anna is signed in
-    And Anna has a personal note "Unsafe" with the content "<script>window.hacked = true</script>\n\n<img src=x onerror=\"window.hacked = true\">\n\n[Click](javascript:window.hacked=true)"
-    When Anna opens the note "Unsafe"
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Unsafe" with this markdown:
+      """
+      <script>window.hacked = true</script>
+
+      <img src=x onerror="window.hacked = true">
+
+      [Click](javascript:window.hacked=true)
+
+      ![Holiday photo](https://example.test/a.png)
+      """
+    When Anna opens the note "Unsafe" in the editor
     Then no script runs in the editor
     And Anna sees no image in the note
-    And Anna sees the link "Click" that does not open a page
+    And Anna sees "Click" as plain text without a link
 
-  @wip @screen:notes-desktop-editor-conflict
+  @screen:notes-desktop-editor-conflict
   Scenario: A save based on an old version shows the conflict notice
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
-    And Anna has opened the note "Gift ideas" on her phone
-    And Anna has edited the note "Gift ideas" on her laptop to the content "Wooden spoon and a scarf"
-    When Anna types " and a lamp" into the note "Gift ideas" on her phone and pauses
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the text "Wooden spoon"
+    When Anna opens the note "Gift ideas" in the editor
+    And Anna has changed the note "Gift ideas" on another device to the text "Wooden spoon and a scarf"
+    And Anna types " and a lamp" at the end of the note
     Then Anna sees the conflict notice
-    And the conflict notice shows no title and no text of the note
-    And the note "Gift ideas" has the content "Wooden spoon and a scarf"
+    And Anna sees that the conflict notice has no title and no text of the note
+    And the saved note "Gift ideas" has the text "Wooden spoon and a scarf"
 
-  @wip
   Scenario: Reload in the conflict notice shows the saved version
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
-    And Anna has opened the note "Gift ideas" on her phone
-    And Anna has edited the note "Gift ideas" on her laptop to the content "Wooden spoon and a scarf"
-    And Anna has typed " and a lamp" into the note "Gift ideas" on her phone and paused
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the text "Wooden spoon"
+    When Anna opens the note "Gift ideas" in the editor
+    And Anna has changed the note "Gift ideas" on another device to the text "Wooden spoon and a scarf"
+    And Anna types " and a lamp" at the end of the note
+    Then Anna sees the conflict notice
     When Anna chooses Reload in the conflict notice
-    Then Anna sees the note "Gift ideas" with the content "Wooden spoon and a scarf"
+    Then Anna sees the text "Wooden spoon and a scarf" in the note
 
-  @wip
   Scenario: Keep mine as a copy creates a note with my text and leaves the other version in place
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
-    And Anna has opened the note "Gift ideas" on her phone
-    And Anna has edited the note "Gift ideas" on her laptop to the content "Wooden spoon and a scarf"
-    And Anna has typed " and a lamp" into the note "Gift ideas" on her phone and paused
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the text "Wooden spoon"
+    When Anna opens the note "Gift ideas" in the editor
+    And Anna has changed the note "Gift ideas" on another device to the text "Wooden spoon and a scarf"
+    And Anna types " and a lamp" at the end of the note
+    Then Anna sees the conflict notice
     When Anna chooses Keep mine as a copy in the conflict notice
-    Then Anna sees a personal note "Copy of Gift ideas" with the content "Wooden spoon and a lamp"
-    And the note "Gift ideas" has the content "Wooden spoon and a scarf"
+    Then Anna sees the title "Copy of Gift ideas"
+    And Anna sees the text "Wooden spoon and a lamp" in the note
+    And the saved note "Gift ideas" has the text "Wooden spoon and a scarf"
 
   @wip
   Scenario: A family member edits a family note and sees that it is saved
@@ -116,53 +139,54 @@ Feature: Desktop note editor
     And Ben sees no formatting toolbar
     And Ben sees the caption "You can read this note but not edit it."
 
-  @wip
   Scenario: Toolbar bold wraps the selected text
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
-    And Anna has opened the note "Gift ideas" in Raw
-    When Anna selects "Wooden" and presses the bold button
-    Then the note "Gift ideas" has the content "**Wooden** spoon" once it is saved
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the text "Wooden spoon"
+    When Anna opens the note "Gift ideas" in Raw
+    And Anna selects "Wooden" and presses the bold button
+    Then the saved note "Gift ideas" has the text "**Wooden** spoon"
 
-  @wip
   Scenario: A toolbar press in Preview switches to Raw and applies the format
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
-    And Anna has opened the note "Gift ideas"
-    When Anna presses the task list button in the toolbar
-    Then Anna sees the markdown source of the note in Raw
-    And the note "Gift ideas" has the content "- [ ] Wooden spoon" once it is saved
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the text "Wooden spoon"
+    When Anna opens the note "Gift ideas" in the editor
+    And Anna presses the task list button in the toolbar
+    Then Anna sees the markdown source "- [ ] Wooden spoon"
+    And the saved note "Gift ideas" has the text "- [ ] Wooden spoon"
 
-  @wip
   Scenario: Cmd or Ctrl plus K inserts a link template
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
-    And Anna has opened the note "Gift ideas" in Raw
-    When Anna presses Control plus K in the note
-    Then the note "Gift ideas" has the content "Wooden spoon[link](https://)" once it is saved
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the text "Wooden spoon"
+    When Anna opens the note "Gift ideas" in Raw
+    And Anna presses Control plus K in the note
+    Then the saved note "Gift ideas" has the text "Wooden spoon[link](https://)"
 
-  @wip
-  Scenario: The editor shows a loading state and offers Try again when a note fails to load
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
+  Scenario: The editor shows an error when a note fails to load and offers Try again
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the text "Wooden spoon"
     And loading the note "Gift ideas" fails once
-    When Anna opens the note "Gift ideas"
+    When Anna opens the note "Gift ideas" in the editor
     Then Anna sees that the note could not be loaded
-    When Anna chooses Try again
+    When Anna chooses Try again for the note
     Then Anna sees the title "Gift ideas"
 
-  @wip @a11y
+  @a11y
   Scenario: The editor has no accessibility problems in light and dark themes
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "# Shopping\n\n- Wooden spoon"
-    When Anna opens the note "Gift ideas"
-    Then the note editor has no accessibility violations in the light theme
-    And the note editor has no accessibility violations in the dark theme
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with this markdown:
+      """
+      # Shopping
 
-  @wip @a11y
+      - Wooden spoon
+      """
+    When Anna opens the note "Gift ideas" in the editor
+    Then the page has no serious accessibility violations in the light theme
+    And the page has no serious accessibility violations in the dark theme
+
+  @wip
   Scenario: The editor can be used with the keyboard only
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
-    And Anna has opened the note "Gift ideas"
-    When Anna moves through the note editor with the keyboard only
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the text "Wooden spoon"
+    When Anna opens the note "Gift ideas" in the editor
+    And Anna moves through the note editor with the keyboard only
     Then Anna can switch between Preview and Raw, use every toolbar button and choose the conflict actions

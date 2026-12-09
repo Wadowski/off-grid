@@ -29,7 +29,6 @@ Feature: Personal notes
     When Anna edits the note "Gift ideas" to the content "Wooden spoon and a scarf"
     Then the note "Gift ideas" has the content "Wooden spoon and a scarf"
 
-  @wip
   Scenario: Typing in a note saves it without a button
     Given Anna is signed in
     And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
