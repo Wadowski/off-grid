@@ -3,8 +3,8 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 import { findSearchRows } from "../../infrastructure/files/find-search-rows.js";
-import type { FileRecord, FileSearchCursor, FileSearchQuery } from "../../types.js";
-import { keepReachableFiles } from "./keep-reachable-files.js";
+import type { FileSearchCursor, FileSearchHit, FileSearchQuery } from "../../types.js";
+import { keepReachableSearchHits } from "./keep-reachable-search-hits.js";
 import { toSearchCursor } from "./to-search-cursor.js";
 
 export const collectSearchMatches = async (
@@ -12,10 +12,10 @@ export const collectSearchMatches = async (
   query: FileSearchQuery,
   wanted: number,
   cursor: FileSearchCursor | null,
-  found: readonly FileRecord[],
-): Promise<FileRecord[]> => {
+  found: readonly FileSearchHit[],
+): Promise<FileSearchHit[]> => {
   const batch = await findSearchRows(tx, { ...query, cursor, take: wanted });
-  const matches = [...found, ...(await keepReachableFiles(tx, batch))];
+  const matches = [...found, ...(await keepReachableSearchHits(tx, batch))];
   const last = batch.at(-1);
   if (matches.length >= wanted || batch.length < wanted || last === undefined) {
     return matches.slice(0, wanted);

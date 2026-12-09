@@ -102,7 +102,10 @@ export type CalendarEventSearchOptions = NonNullable<
   paths["/calendar/events"]["get"]["parameters"]["query"]
 >;
 
-export type FileSearchOptions = NonNullable<paths["/files/search"]["get"]["parameters"]["query"]>;
+export type FileSearchOptions = Omit<
+  NonNullable<paths["/files/search"]["get"]["parameters"]["query"]>,
+  "includeFolders"
+> & { includeFolders?: boolean };
 
 export type TrashListOptions = NonNullable<
   paths["/drives/{id}/trash"]["get"]["parameters"]["query"]

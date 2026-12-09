@@ -41,6 +41,7 @@ const hit = {
   id: "file-9",
   driveId: "drive-personal",
   name: "Receipt.pdf",
+  isFolder: false,
   mimeType: "application/pdf",
   size: 10,
   updatedAt: "2026-01-02T10:00:00.000Z",

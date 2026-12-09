@@ -30,4 +30,8 @@ export const fileSearchQuerySchema = z.object({
     .max(FILE_SEARCH_MAX_LIMIT)
     .default(FILE_SEARCH_DEFAULT_LIMIT),
   cursor: z.string().min(1).max(512).optional(),
+  includeFolders: z
+    .enum(["true", "false"])
+    .transform((value) => value === "true")
+    .default(false),
 });

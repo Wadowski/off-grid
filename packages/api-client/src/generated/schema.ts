@@ -1124,14 +1124,22 @@ export interface components {
             nextCursor: string | null;
         };
         FileSearchResult: {
-            items: {
+            items: ({
                 id: string;
                 driveId: string;
                 name: string;
+                isFolder: false;
                 mimeType: string;
                 size: number;
                 updatedAt: string;
-            }[];
+            } | {
+                id: string;
+                driveId: string;
+                name: string;
+                isFolder: true;
+                updatedAt: string;
+                parentPath: string[];
+            })[];
             nextCursor: string | null;
         };
         CreateCalendarRequest: {
@@ -2510,6 +2518,7 @@ export interface operations {
                 driveId?: string[];
                 limit?: number;
                 cursor?: string;
+                includeFolders?: "true" | "false";
             };
             header?: never;
             path?: never;

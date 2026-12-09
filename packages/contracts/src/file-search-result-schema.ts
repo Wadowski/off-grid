@@ -2,16 +2,35 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { z } from "zod";
-import { regularFileSchema } from "./file-schema.js";
+import { fileNameSchema } from "./file-name-schema.js";
+import { folderSchema, regularFileSchema } from "./file-schema.js";
 
-const fileSearchHitSchema = regularFileSchema.pick({
+const fileSearchFileHitSchema = regularFileSchema.pick({
   id: true,
   driveId: true,
   name: true,
+  isFolder: true,
   mimeType: true,
   size: true,
   updatedAt: true,
 });
+
+const fileSearchFolderHitSchema = folderSchema
+  .pick({
+    id: true,
+    driveId: true,
+    name: true,
+    isFolder: true,
+    updatedAt: true,
+  })
+  .extend({
+    parentPath: z.array(fileNameSchema),
+  });
+
+const fileSearchHitSchema = z.discriminatedUnion("isFolder", [
+  fileSearchFileHitSchema,
+  fileSearchFolderHitSchema,
+]);
 
 export const fileSearchResultSchema = z.object({
   items: z.array(fileSearchHitSchema),

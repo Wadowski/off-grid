@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { z } from "zod";
+import { booleanQueryParameter } from "./boolean-query-parameter.js";
 import { contentTicketParamsSchema } from "./content-ticket-params-schema.js";
 import { driveParamsSchema } from "./drive-params-schema.js";
 import { fileIdSchema } from "./file-id-schema.js";
@@ -349,11 +350,15 @@ export const filesOpenApiPaths = {
           schema: z.toJSONSchema(fileSearchQuerySchema.shape.limit),
         },
         { name: "cursor", in: "query", required: false, schema: { type: "string" } },
+        booleanQueryParameter(
+          "includeFolders",
+          "Also list live folders whose name matches. Folder hits are marked isFolder true and carry parentPath, the names of their ancestor folders, root first. Without it only files are listed.",
+        ),
       ],
       responses: {
         "200": {
           description:
-            "A page of matching files and the cursor of the next page. Folders are never listed.",
+            "A page of matching files, and folders when includeFolders is true, and the cursor of the next page.",
           content: jsonContent("FileSearchResult"),
         },
         "400": validationFailed,
