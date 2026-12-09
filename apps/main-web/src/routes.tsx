@@ -18,6 +18,7 @@ import { loadAuthPages } from "./route-loading/route-groups/load-auth-pages.js";
 import { loadCalendarPages } from "./route-loading/route-groups/load-calendar-pages.js";
 import { loadFamilyPages } from "./route-loading/route-groups/load-family-pages.js";
 import { loadFilesPages } from "./route-loading/route-groups/load-files-pages.js";
+import { loadNotesPages } from "./route-loading/route-groups/load-notes-pages.js";
 import { loadSettingsPages } from "./route-loading/route-groups/load-settings-pages.js";
 
 const SignInRoute = lazyPage(loadAuthPages, "SignInPage");
@@ -44,6 +45,9 @@ const DriveRootRedirectRoute = lazyPage(loadFilesPages, "DriveRootRedirect");
 const FilesTrashRoute = lazyPage(loadFilesPages, "FilesTrashPage");
 const FilesRoute = lazyPage(loadFilesPages, "FilesPage");
 const FileDetailsRoute = lazyPage(loadFilesPages, "FileDetailsPage");
+const NotesLayoutRoute = lazyPage(loadNotesPages, "NotesLayout");
+const NotesIndexRedirectRoute = lazyPage(loadNotesPages, "NotesIndexRedirect");
+const NotesPageRoute = lazyPage(loadNotesPages, "NotesPage");
 const SettingsRoute = lazyPage(loadSettingsPages, "SettingsPage");
 const SettingsFamiliesRoute = lazyPage(loadSettingsPages, "SettingsFamiliesPage");
 const FamilyManagerRoute = lazyPage(loadSettingsPages, "FamilyManagerPage");
@@ -91,6 +95,11 @@ export const appRoutes = createRoutesFromElements(
               <Route path=":driveId/trash" element={<FilesTrashRoute />} />
               <Route path=":driveId/folder/:folderId?" element={<FilesRoute />} />
               <Route path=":driveId/file/:fileId" element={<FileDetailsRoute />} />
+            </Route>
+            <Route path="notes" element={<NotesLayoutRoute />}>
+              <Route index element={<NotesIndexRedirectRoute />} />
+              <Route path=":owner" element={<NotesIndexRedirectRoute />} />
+              <Route path=":owner/:folder/:noteId?" element={<NotesPageRoute />} />
             </Route>
             <Route path="calendar/calendars" element={<CalendarsRoute />} />
             <Route path="calendar/new" element={<CreateCalendarRoute />} />
