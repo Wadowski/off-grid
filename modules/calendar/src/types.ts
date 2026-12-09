@@ -141,6 +141,14 @@ export interface EventSearchCriteria {
   readonly endsAfter: Date;
   readonly after: EventSearchCursor | undefined;
   readonly limit: number;
+  readonly order: EventSearchOrder;
+}
+
+export interface EventSearchWindow {
+  readonly title: string | undefined;
+  readonly endsAfter: Date;
+  readonly after: EventSearchCursor | undefined;
+  readonly take: number;
 }
 
 export interface EventSearchPage {

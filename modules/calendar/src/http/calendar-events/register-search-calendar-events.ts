@@ -35,6 +35,7 @@ export const registerSearchCalendarEvents = (
         from: query.data.from,
         limit: query.data.limit,
         cursor: cursor?.data,
+        order: query.data.order,
       });
       return reply.send(
         calendarEventSearchResultSchema.parse({

@@ -9,7 +9,14 @@ import { eventSearchCursorSchema } from "../../domain/event-search-cursor-schema
 import { inviteEventGuest } from "../event-guests/invite-event-guest.js";
 import { searchCalendarEvents } from "./search-calendar-events.js";
 
-const noFilter = { query: undefined, from: "2026-11-01", limit: 25, cursor: undefined };
+const noFilter = {
+  query: undefined,
+  from: "2026-11-01",
+  limit: 25,
+  cursor: undefined,
+  order: "start" as const,
+};
+const searchOrder = { ...noFilter, order: "search" as const };
 
 describe("searchCalendarEvents", { timeout: 60_000 }, () => {
   let db: CalendarTestDatabase;
@@ -70,7 +77,10 @@ describe("searchCalendarEvents", { timeout: 60_000 }, () => {
     return eventId;
   };
 
-  const titlesOf = async (userId: string, input = noFilter) =>
+  const titlesOf = async (
+    userId: string,
+    input: Parameters<typeof searchCalendarEvents>[2] = noFilter,
+  ) =>
     (await searchCalendarEvents(db.db, userId, input)).events.map((event) => event.title);
 
   it("lists the own and the family events ordered by start", async () => {
@@ -178,5 +188,74 @@ describe("searchCalendarEvents", { timeout: 60_000 }, () => {
     await addOwnEvent(annaCalendarId, anna, "Far ahead", "2099-01-01T09:00:00Z");
 
     expect(await titlesOf(anna, { ...noFilter, from: undefined })).toEqual(["Far ahead"]);
+  });
+
+  it("lists upcoming events first and then past events, newest first, in search order", async () => {
+    await addOwnEvent(annaCalendarId, anna, "Older", "2026-09-01T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "Old", "2026-10-10T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "Later", "2026-11-20T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "Soon", "2026-11-10T09:00:00Z");
+
+    expect(await titlesOf(anna, searchOrder)).toEqual(["Soon", "Later", "Old", "Older"]);
+  });
+
+  it("finds a past event by a piece of its title in search order", async () => {
+    await addOwnEvent(annaCalendarId, anna, "Dentist 2025", "2026-10-10T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "Team sync", "2026-10-11T09:00:00Z");
+
+    expect(await titlesOf(anna, { ...searchOrder, query: "DENT" })).toEqual(["Dentist 2025"]);
+  });
+
+  it("counts an event that spans the start date as upcoming in search order", async () => {
+    await addOwnEvent(annaCalendarId, anna, "Old", "2026-10-10T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "Spans", "2026-10-30T09:00:00Z", "2026-11-02T09:00:00Z");
+
+    expect(await titlesOf(anna, searchOrder)).toEqual(["Spans", "Old"]);
+  });
+
+  it("pages across the upcoming and past boundary without repeats or skips", async () => {
+    await addOwnEvent(annaCalendarId, anna, "U1", "2026-11-10T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "U2", "2026-11-11T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "U3", "2026-11-11T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "P1", "2026-10-10T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "P2", "2026-10-10T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "P3", "2026-09-01T09:00:00Z");
+
+    const seen: string[] = [];
+    let page = await searchCalendarEvents(db.db, anna, { ...searchOrder, limit: 2 });
+    seen.push(...page.events.map((event) => event.title));
+    while (page.nextCursor !== null) {
+      const cursor = eventSearchCursorSchema.parse(page.nextCursor);
+      page = await searchCalendarEvents(db.db, anna, { ...searchOrder, limit: 2, cursor });
+      seen.push(...page.events.map((event) => event.title));
+    }
+
+    expect(seen.slice(0, 3).sort()).toEqual(["U1", "U2", "U3"]);
+    expect(seen.slice(3, 5).sort()).toEqual(["P1", "P2"]);
+    expect(seen[5]).toBe("P3");
+    expect([...seen].sort()).toEqual(["P1", "P2", "P3", "U1", "U2", "U3"]);
+  });
+
+  it("does not lose the past events when a page fills with upcoming events", async () => {
+    await addOwnEvent(annaCalendarId, anna, "U1", "2026-11-10T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "U2", "2026-11-11T09:00:00Z");
+    await addOwnEvent(annaCalendarId, anna, "P1", "2026-10-10T09:00:00Z");
+
+    const first = await searchCalendarEvents(db.db, anna, { ...searchOrder, limit: 2 });
+    const cursor = eventSearchCursorSchema.parse(first.nextCursor);
+    const second = await searchCalendarEvents(db.db, anna, { ...searchOrder, limit: 2, cursor });
+
+    expect(first.events.map((event) => event.title)).toEqual(["U1", "U2"]);
+    expect(second.events.map((event) => event.title)).toEqual(["P1"]);
+    expect(second.nextCursor).toBeNull();
+  });
+
+  it("shows a shared past event to a guest and hides it from a non-member in search order", async () => {
+    const eventId = await addOwnEvent(benCalendarId, ben, "Ben past", "2026-10-10T09:00:00Z");
+    await addOwnEvent(benCalendarId, ben, "Ben private past", "2026-10-11T09:00:00Z");
+    await inviteEventGuest(db.db, ben, eventId, anna);
+
+    expect(await titlesOf(anna, searchOrder)).toEqual(["Ben past"]);
+    expect(await titlesOf(stranger, searchOrder)).toEqual([]);
   });
 });
