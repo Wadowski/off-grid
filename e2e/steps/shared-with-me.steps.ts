@@ -3,6 +3,7 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { createFamilyAs } from "../support/factories/files.js";
 import { createNoteAs } from "../support/factories/notes.js";
 import { shareNoteAs, removeNoteShareAs } from "../support/factories/note-shares.js";
 import { signedInPerson, type SignedInPerson } from "../support/factories/notifications.js";
@@ -23,6 +24,7 @@ const LIVE_STREAM_ROUTE = /\/me\/notifications\/stream/;
 const SECTION_TEST_ID = "rail-shared-with-me";
 const MAX_KEYBOARD_STEPS = 60;
 const CHANGE_TIMEOUT = { timeout: MEMBER_READY_TIMEOUT_MS };
+const FIRST_FAMILY_NAME = "Home";
 
 const notesOf = (world: ScenarioWorld): NotesWorld => {
   world.notes ??= { notes: {}, viewedVersions: {}, activeFamilies: {} };
@@ -109,6 +111,7 @@ const isFocusedOn = (locator: Locator): Promise<boolean> =>
 
 Given("Ben is signed in to the web app", async ({ page, world }) => {
   const ben = await personOf(world, "Ben");
+  await createFamilyAs(world.api, ben.session, FIRST_FAMILY_NAME);
   await signInThroughUi(page, { email: ben.email, password: ben.password, displayName: "Ben" });
 });
 
