@@ -1,0 +1,166 @@
+# SPDX-FileCopyrightText: 2026 Dominik Wadowski
+# SPDX-License-Identifier: FSL-1.1-ALv2
+
+@module:notes @ui
+Feature: The phone notes screens with the folders and the folder list
+
+  On a phone the notes page opens on the Folders screen, which lists the personal and
+  family folders with their counts and the smart views. A folder opens its folder list,
+  with the pinned notes, the recent notes, search, sort, tags and a compose button.
+
+  @screen:notes-mobile-folders
+  Scenario: The Folders screen lists the personal and family folders with their counts
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with two notes
+    And Anna belongs to the family "Kowalski" with a folder "Groceries"
+    When Anna opens the notes page on a phone
+    Then the Folders screen lists the personal folder "Recipes" with a count of 2
+    And the Folders screen lists the family "Kowalski" with the folder "Groceries"
+
+  Scenario: The Folders screen shows the All Notes and Pinned cards with their counts
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal note "Lasagne" that is pinned
+    When Anna opens the notes page on a phone
+    Then the Folders screen shows the All Notes card with a count of 1
+    And the Folders screen shows the Pinned card with a count of 1
+
+  Scenario: The Folders screen shows the Shared with me placeholder
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna opens the notes page on a phone
+    Then the Folders screen shows the "Shared with me" placeholder line
+
+  Scenario: The Folders screen shows the Archived row
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna opens the notes page on a phone
+    Then the Folders screen shows the Archived row
+
+  Scenario: The Folders screen shows the Trash row
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna opens the notes page on a phone
+    Then the Folders screen shows the Trash row
+
+  Scenario: Opening a folder shows its folder list with the title, count and owner
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with two notes
+    When Anna opens the notes page on a phone
+    And Anna opens the folder "Recipes" on the Folders screen
+    Then the folder list title reads "Recipes"
+    And the folder list subtitle reads "2 notes - Personal"
+
+  Scenario: Going back from the folder list returns to the Folders screen
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes"
+    When Anna opens the notes page on a phone
+    And Anna opens the folder "Recipes" on the Folders screen
+    And Anna goes back to the Folders screen
+    Then the Folders screen is shown
+
+  Scenario: The folder list shows a pinned note with its checklist progress
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes"
+    And Anna has a pinned personal note "Lasagne" in the folder "Recipes" with three to-dos, two of them done
+    And Anna has a personal note "Soup" in the folder "Recipes"
+    When Anna opens the notes page on a phone
+    And Anna opens the folder "Recipes" on the Folders screen
+    Then the folder list shows the pinned note "Lasagne" with the progress "2 of 3 items done"
+    And the recent notes list shows "Soup"
+    And the recent notes list does not show "Lasagne"
+
+  Scenario: Searching in a folder shows only the matching notes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the notes "Lasagne" and "Soup"
+    When Anna opens the folder "Recipes" on a phone
+    And Anna searches the folder for "Lasagne"
+    Then the folder list shows only the note "Lasagne"
+
+  Scenario: A search without a match shows the empty search line
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the note "Soup"
+    When Anna opens the folder "Recipes" on a phone
+    And Anna searches the folder for "Tiramisu"
+    Then the folder list shows the line "No notes match your search"
+
+  Scenario: Sorting by oldest created puts the first created note first
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the notes "Lasagne" and "Soup" in that order
+    When Anna opens the folder "Recipes" on a phone
+    And Anna sorts the notes by oldest created
+    Then the folder list shows "Lasagne" before "Soup"
+
+  Scenario: Selecting a tag pill filters the list to that tag and keeps the filter after a reload
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal note "Lasagne" tagged "#recipes"
+    And Anna has a personal note "Soup" without a tag
+    When Anna opens the folder "All Notes" on a phone
+    And Anna selects the tag pill "#recipes"
+    Then the folder list shows only the note "Lasagne"
+    When Anna reloads the notes page
+    Then the folder list shows only the note "Lasagne"
+
+  Scenario: Deselecting a tag pill shows all notes again
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal note "Lasagne" tagged "#recipes"
+    And Anna has a personal note "Soup" without a tag
+    When Anna opens the folder "All Notes" on a phone
+    And Anna selects the tag pill "#recipes"
+    And Anna deselects the tag pill "#recipes"
+    Then the folder list shows the notes "Lasagne" and "Soup"
+
+  Scenario: The grid toggle switches the recent notes between a list and a grid
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the note "Soup"
+    When Anna opens the folder "Recipes" on a phone
+    And Anna switches the notes to the grid view
+    Then the recent notes are shown as cards
+
+  Scenario: Compose creates a note in the folder and opens it
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes"
+    When Anna opens the folder "Recipes" on a phone
+    And Anna selects New note
+    Then the new note opens in the folder "Recipes"
+    And the new note is saved in the folder "Recipes"
+
+  @screen:notes-mobile-empty
+  Scenario: A folder with no notes shows its empty line
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes"
+    When Anna opens the folder "Recipes" on a phone
+    Then the folder list shows the line "No notes here yet"
+
+  @screen:notes-mobile-loading
+  Scenario: The folder list shows a loading skeleton while its notes load
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the note "Soup"
+    And the folder notes load slowly
+    When Anna opens the folder "Recipes" on a phone
+    Then the folder list shows a loading skeleton
+    When the notes requests finish loading
+    Then the folder list shows the note "Soup"
+
+  Scenario: A failed folder list load shows an error and Retry loads the notes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the note "Soup"
+    And the next folder notes request fails
+    When Anna opens the folder "Recipes" on a phone
+    Then the folder list shows the error "Could not load notes"
+    When Anna selects Retry on the folder list
+    Then the folder list shows the note "Soup"
+
+  @a11y
+  Scenario: The Folders screen has no accessibility violations in light and dark themes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the note "Soup"
+    When Anna opens the notes page on a phone in the light theme
+    Then the Folders screen has no accessibility violations
+    When Anna opens the notes page on a phone in the dark theme
+    Then the Folders screen has no accessibility violations
+
+  @a11y
+  Scenario: The folder list has no accessibility violations in light and dark themes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the note "Soup"
+    When Anna opens the folder "Recipes" on a phone in the light theme
+    Then the folder list has no accessibility violations
+    When Anna opens the folder "Recipes" on a phone in the dark theme
+    Then the folder list has no accessibility violations

@@ -1,0 +1,414 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { expect, type Locator, type Page } from "@playwright/test";
+import { createBdd } from "playwright-bdd";
+import { blockingViolationDescriptions } from "../support/accessibility.js";
+import { familyIdNamed } from "../support/factories/calendar-events.js";
+import { createNoteFolderAs } from "../support/factories/note-folders.js";
+import { createNoteAs, listNotesAs, setNoteFlagAs } from "../support/factories/notes.js";
+import type { NotesWorld, StoredFolder, StoredNote } from "../support/factories/types.js";
+import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
+import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { ownSessionOf } from "../support/own-session.js";
+import { captureScreen, screenOptionsFor } from "../support/screenshots.js";
+import { webBaseUrl } from "../support/stack.js";
+
+const { Given, When, Then } = createBdd(test);
+
+const FEATURE = "The phone notes screens with the folders and the folder list";
+const SCREEN_TAG = "@screen:";
+const PHONE_VIEWPORT = { width: 375, height: 812 };
+const PERSONAL_OWNER = "personal";
+const ANNA = "Anna";
+const ALL_NOTES_NAME = "All Notes";
+const ALL_NOTES_SEGMENT = "all";
+const CARD_TEST_IDS: Record<string, string> = {
+  "All Notes": "collection-card-all",
+  Pinned: "collection-card-pinned",
+};
+const ROW_TEST_IDS: Record<string, string> = {
+  Archived: "folders-row-archived",
+  Trash: "folders-row-trash",
+};
+const SHARED_PLACEHOLDER_TEXT = "Notes shared with you will appear here.";
+const FOLDER_NOTES_ROUTE = /\/api\/notes\?(?:.*&)?folderId=/;
+const NOTE_ROW_SELECTOR = '[data-testid^="note-row-"]';
+const NOTE_GRID_CARD_SELECTOR = '[data-testid^="note-grid-card-"]';
+
+const notesOf = (world: ScenarioWorld): NotesWorld => {
+  world.notes ??= { notes: {}, viewedVersions: {}, activeFamilies: {} };
+  world.notes.folders ??= {};
+  return world.notes;
+};
+
+const folderIdOf = (world: ScenarioWorld, name: string): string => {
+  const folder = notesOf(world).folders?.[name];
+  if (folder === undefined) {
+    throw new Error(`The folder ${name} was not set up in this scenario.`);
+  }
+  return folder.id;
+};
+
+const noteOf = (world: ScenarioWorld, title: string): StoredNote => {
+  const note = notesOf(world).notes[title];
+  if (note === undefined) {
+    throw new Error(`The note ${title} was not set up in this scenario.`);
+  }
+  return note;
+};
+
+const storeFolder = (world: ScenarioWorld, name: string, folder: StoredFolder): void => {
+  notesOf(world).folders = { ...notesOf(world).folders, [name]: folder };
+};
+
+const createAnnaFolder = async (world: ScenarioWorld, name: string): Promise<string> => {
+  const response = await createNoteFolderAs(world.api, await ownSessionOf(world), {
+    scope: "personal",
+    parentId: null,
+    name,
+  });
+  expect(response.status, `Anna could not create the folder ${name}`).toBe(201);
+  const id = (response.body as { id: string }).id;
+  storeFolder(world, name, { id, ownerName: ANNA, familyId: null });
+  return id;
+};
+
+const createAnnaNote = async (
+  world: ScenarioWorld,
+  title: string,
+  content: string,
+  folderId: string | null = null,
+): Promise<string> => {
+  const response = await createNoteAs(world.api, await ownSessionOf(world), {
+    scope: "personal",
+    title,
+    content,
+    folderId,
+  });
+  expect(response.status, `Anna could not create the note ${title}`).toBe(201);
+  const id = (response.body as { id: string }).id;
+  notesOf(world).notes[title] = { id, title, ownerName: ANNA, familyId: null };
+  return id;
+};
+
+const pinAnnaNote = async (world: ScenarioWorld, title: string): Promise<void> => {
+  const response = await setNoteFlagAs(
+    world.api,
+    await ownSessionOf(world),
+    noteOf(world, title).id,
+    "pin",
+    true,
+  );
+  expect(response.status, `Anna could not pin ${title}`).toBe(200);
+};
+
+const checklistContent = (items: readonly { text: string; done: boolean }[]): string =>
+  items.map((item) => `- [${item.done ? "x" : " "}] ${item.text}`).join("\n");
+
+const openNotesPhone = async (page: Page, theme?: string): Promise<void> => {
+  if (theme !== undefined) {
+    await page.emulateMedia({ colorScheme: theme === "dark" ? "dark" : "light" });
+  }
+  await page.setViewportSize(PHONE_VIEWPORT);
+  await page.goto(`${webBaseUrl()}/notes`);
+};
+
+const segmentOf = (world: ScenarioWorld, name: string): string =>
+  name === ALL_NOTES_NAME ? ALL_NOTES_SEGMENT : folderIdOf(world, name);
+
+const openFolderOnPhone = async (
+  page: Page,
+  world: ScenarioWorld,
+  name: string,
+  theme?: string,
+): Promise<void> => {
+  if (theme !== undefined) {
+    await page.emulateMedia({ colorScheme: theme === "dark" ? "dark" : "light" });
+  }
+  await page.setViewportSize(PHONE_VIEWPORT);
+  await page.goto(`${webBaseUrl()}/notes/${PERSONAL_OWNER}/${segmentOf(world, name)}`);
+};
+
+const listOf = (page: Page): Locator => page.getByTestId("mobile-folder-list");
+
+const noteRowsOf = (page: Page): Locator => listOf(page).locator(NOTE_ROW_SELECTOR);
+
+const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise<void> => {
+  const screenTag = tags.find((tag) => tag.startsWith(SCREEN_TAG));
+  if (screenTag === undefined) {
+    return;
+  }
+  await captureScreen(
+    page,
+    screenTag.slice(SCREEN_TAG.length),
+    FEATURE,
+    undefined,
+    screenOptionsFor(tags),
+  );
+};
+
+Given(/^Anna has a personal folder "([^"]*)" with two notes$/, async ({ world }, name: string) => {
+  const folderId = await createAnnaFolder(world, name);
+  await createAnnaNote(world, "Soup", "", folderId);
+  await createAnnaNote(world, "Stew", "", folderId);
+});
+
+Given(
+  /^Anna has a personal folder "([^"]*)" with the note "([^"]*)"$/,
+  async ({ world }, name: string, title: string) => {
+    const folderId = await createAnnaFolder(world, name);
+    await createAnnaNote(world, title, "", folderId);
+  },
+);
+
+Given(
+  /^Anna has a personal folder "([^"]*)" with the notes "([^"]*)" and "([^"]*)"(?: in that order)?$/,
+  async ({ world }, name: string, first: string, second: string) => {
+    const folderId = await createAnnaFolder(world, name);
+    await createAnnaNote(world, first, "", folderId);
+    await createAnnaNote(world, second, "", folderId);
+  },
+);
+
+Given(/^Anna has a personal note "([^"]*)" that is pinned$/, async ({ world }, title: string) => {
+  await createAnnaNote(world, title, "");
+  await pinAnnaNote(world, title);
+});
+
+Given(
+  /^Anna has a pinned personal note "([^"]*)" in the folder "([^"]*)" with three to-dos, two of them done$/,
+  async ({ world }, title: string, folder: string) => {
+    const content = checklistContent([
+      { text: "Buy mince", done: true },
+      { text: "Boil pasta", done: true },
+      { text: "Bake", done: false },
+    ]);
+    await createAnnaNote(world, title, content, folderIdOf(world, folder));
+    await pinAnnaNote(world, title);
+  },
+);
+
+Given(
+  /^Anna has a personal note "([^"]*)" tagged "([^"]*)"$/,
+  async ({ world }, title: string, tag: string) => {
+    await createAnnaNote(world, title, tag);
+  },
+);
+
+Given(/^Anna has a personal note "([^"]*)" without a tag$/, async ({ world }, title: string) => {
+  await createAnnaNote(world, title, "");
+});
+
+Given("the folder notes load slowly", async ({ page }) => {
+  await holdResponseUntilReleased(page, {
+    key: "folder-notes",
+    pattern: FOLDER_NOTES_ROUTE,
+  });
+});
+
+Given("the next folder notes request fails", async ({ page }) => {
+  let failed = false;
+  await page.route(FOLDER_NOTES_ROUTE, async (route) => {
+    if (route.request().method() !== "GET" || failed) {
+      await route.continue();
+      return;
+    }
+    failed = true;
+    await route.fulfill({ status: 500, contentType: "application/json", body: "{}" });
+  });
+});
+
+When(
+  /^Anna opens the notes page on a phone in the (light|dark) theme$/,
+  async ({ page }, theme: string) => {
+    await openNotesPhone(page, theme);
+  },
+);
+
+When(
+  /^Anna opens the folder "([^"]*)" on the Folders screen$/,
+  async ({ page, world }, name: string) => {
+    await page.getByTestId(`folder-row-${folderIdOf(world, name)}`).click();
+  },
+);
+
+When(/^Anna opens the folder "([^"]*)" on a phone$/, async ({ page, world }, name: string) => {
+  await openFolderOnPhone(page, world, name);
+});
+
+When(
+  /^Anna opens the folder "([^"]*)" on a phone in the (light|dark) theme$/,
+  async ({ page, world }, name: string, theme: string) => {
+    await openFolderOnPhone(page, world, name, theme);
+  },
+);
+
+When("Anna goes back to the Folders screen", async ({ page }) => {
+  await page.getByTestId("folder-list-back").click();
+});
+
+When(/^Anna searches the folder for "([^"]*)"$/, async ({ page }, text: string) => {
+  await page.getByTestId("note-search-input").fill(text);
+});
+
+When(
+  /^Anna (selects|deselects) the tag pill "#([^"]*)"$/,
+  async ({ page }, _verb: string, tag: string) => {
+    await page.getByTestId(`note-tag-pill-${tag}`).click();
+  },
+);
+
+When("Anna sorts the notes by oldest created", async ({ page }) => {
+  await page.getByTestId("notes-sort-trigger").click();
+  await page.getByTestId("sort-option-created-asc").click();
+});
+
+When("Anna switches the notes to the grid view", async ({ page }) => {
+  await page.getByLabel("Grid view").click();
+});
+
+When("Anna selects New note", async ({ page }) => {
+  await page.getByTestId("list-compose").click();
+});
+
+When("Anna selects Retry on the folder list", async ({ page }) => {
+  await page.getByTestId("folder-list-retry").click();
+});
+
+Then(
+  /^the Folders screen lists the personal folder "([^"]*)" with a count of (\d+)$/,
+  async ({ page, world }, name: string, count: string) => {
+    const row = page.getByTestId(`folder-row-${folderIdOf(world, name)}`);
+    await expect(row).toBeVisible();
+    await expect(row).toContainText(String(count));
+  },
+);
+
+Then(
+  /^the Folders screen lists the family "([^"]*)" with the folder "([^"]*)"$/,
+  async ({ page, world, $tags }, family: string, name: string) => {
+    const section = page.getByTestId(`folders-section-${familyIdNamed(world, family)}`);
+    await expect(section.getByTestId(`folder-row-${folderIdOf(world, name)}`)).toBeVisible();
+    await captureTaggedScreen(page, $tags);
+  },
+);
+
+Then(
+  /^the Folders screen shows the (All Notes|Pinned) card with a count of (\d+)$/,
+  async ({ page }, name: string, count: string) => {
+    const card = page.getByTestId(CARD_TEST_IDS[name] ?? "");
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(String(count));
+  },
+);
+
+Then(/^the Folders screen shows the "Shared with me" placeholder line$/, async ({ page }) => {
+  await expect(page.getByTestId("shared-with-me-placeholder")).toContainText(
+    SHARED_PLACEHOLDER_TEXT,
+  );
+});
+
+Then(/^the Folders screen shows the (Archived|Trash) row$/, async ({ page }, name: string) => {
+  await expect(page.getByTestId(ROW_TEST_IDS[name] ?? "")).toBeVisible();
+});
+
+Then(/^the folder list title reads "([^"]*)"$/, async ({ page }, title: string) => {
+  await expect(listOf(page).getByText(title, { exact: true }).first()).toBeVisible();
+});
+
+Then(/^the folder list subtitle reads "([^"]*)"$/, async ({ page }, subtitle: string) => {
+  await expect(listOf(page).getByText(subtitle, { exact: true })).toBeVisible();
+});
+
+Then(
+  /^the folder list shows the pinned note "([^"]*)" with the progress "([^"]*)"$/,
+  async ({ page }, title: string, progress: string) => {
+    const pinned = page.getByTestId("pinned-section");
+    await expect(pinned).toContainText(title);
+    await expect(pinned).toContainText(progress);
+  },
+);
+
+Then(/^the recent notes list shows "([^"]*)"$/, async ({ page }, title: string) => {
+  await expect(page.getByTestId("recent-notes-section")).toContainText(title);
+});
+
+Then(/^the recent notes list does not show "([^"]*)"$/, async ({ page }, title: string) => {
+  const recent = page.getByTestId("recent-notes-section");
+  await expect(recent).toBeVisible();
+  await expect(recent).not.toContainText(title);
+});
+
+Then(/^the folder list shows only the note "([^"]*)"$/, async ({ page, $tags }, title: string) => {
+  const rows = noteRowsOf(page);
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText(title);
+  await captureTaggedScreen(page, $tags);
+});
+
+Then(/^the folder list shows the note "([^"]*)"$/, async ({ page }, title: string) => {
+  await expect(noteRowsOf(page).filter({ hasText: title })).toHaveCount(1);
+});
+
+Then(/^the folder list shows the line "([^"]*)"$/, async ({ page, $tags }, line: string) => {
+  await expect(page.getByTestId("folder-list-empty")).toContainText(line);
+  await captureTaggedScreen(page, $tags);
+});
+
+Then(
+  /^the folder list shows "([^"]*)" before "([^"]*)"$/,
+  async ({ page }, first: string, second: string) => {
+    const rows = noteRowsOf(page);
+    await expect(rows.nth(0)).toContainText(first);
+    await expect(rows.nth(1)).toContainText(second);
+  },
+);
+
+Then(
+  /^the folder list shows the notes "([^"]*)" and "([^"]*)"$/,
+  async ({ page }, first: string, second: string) => {
+    const rows = noteRowsOf(page);
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: first })).toHaveCount(1);
+    await expect(rows.filter({ hasText: second })).toHaveCount(1);
+  },
+);
+
+Then("the recent notes are shown as cards", async ({ page }) => {
+  await expect(
+    page.getByTestId("recent-notes-section").locator(NOTE_GRID_CARD_SELECTOR).first(),
+  ).toBeVisible();
+});
+
+Then(/^the new note opens in the folder "([^"]*)"$/, async ({ page, world }, folder: string) => {
+  const folderId = folderIdOf(world, folder);
+  await expect(page).toHaveURL(new RegExp(`/notes/${PERSONAL_OWNER}/${folderId}/[^/?#]+`));
+});
+
+Then(/^the new note is saved in the folder "([^"]*)"$/, async ({ world }, folder: string) => {
+  const notes = await listNotesAs(world.api, await ownSessionOf(world), {
+    scope: PERSONAL_OWNER,
+    folderId: folderIdOf(world, folder),
+  });
+  expect(notes.length, `No note was saved in the folder ${folder}`).toBe(1);
+});
+
+Then("the folder list shows a loading skeleton", async ({ page, $tags }) => {
+  const skeleton = page.getByTestId("folder-list-skeleton");
+  await expect(skeleton).toBeVisible();
+  await expect(skeleton).toHaveAttribute("aria-busy", "true");
+  await captureTaggedScreen(page, $tags);
+});
+
+Then(/^the folder list shows the error "([^"]*)"$/, async ({ page }, message: string) => {
+  await expect(page.getByTestId("folder-list-error")).toContainText(message);
+});
+
+Then("the Folders screen has no accessibility violations", async ({ page }) => {
+  expect(await blockingViolationDescriptions(page)).toEqual([]);
+});
+
+Then("the folder list has no accessibility violations", async ({ page }) => {
+  expect(await blockingViolationDescriptions(page)).toEqual([]);
+});

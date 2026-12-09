@@ -9,6 +9,7 @@ import { NOTES_DEFAULT_PATH, PERSONAL_OWNER } from "../../notes/constants.js";
 import { isKnownNotesOwner } from "../../notes/is-known-notes-owner.js";
 import { useCollectionsRail } from "../../notes/use-collections-rail.js";
 import { toNotesSelection } from "../../notes/to-notes-selection.js";
+import type { NotesOutletContext } from "../../notes/types.js";
 import type { ShellContext } from "../../types.js";
 import { CollectionsRail } from "./components/collections-rail/collections-rail.js";
 import { NewFolderDialog } from "./components/new-folder-dialog/new-folder-dialog.js";
@@ -30,17 +31,21 @@ export const NotesLayout = () => {
     return <Navigate to={NOTES_DEFAULT_PATH} replace />;
   }
 
+  const outletContext: NotesOutletContext = { rail, families, openNewFolder: newFolder.open };
+
   return (
     <div style={notesLayoutStyle(phone)} data-testid="notes-layout">
-      <div style={notesLayoutRailStyle}>
-        <CollectionsRail
-          families={families}
-          rail={rail}
-          selection={selection}
-          onNewFolder={newFolder.open}
-        />
-      </div>
-      {phone ? null : <Outlet />}
+      {phone ? null : (
+        <div style={notesLayoutRailStyle}>
+          <CollectionsRail
+            families={families}
+            rail={rail}
+            selection={selection}
+            onNewFolder={newFolder.open}
+          />
+        </div>
+      )}
+      <Outlet context={outletContext} />
       {newFolder.isOpen ? (
         <NewFolderDialog
           owner={selection.owner}
