@@ -4,5 +4,5 @@
 import { sendError } from "@offgrid/http";
 import type { FastifyReply } from "fastify";
 
-export const sendNoteToNoteLinkError = (reply: FastifyReply) =>
-  sendError(reply, 422, "NOTE_TO_NOTE_LINK", "A note cannot be linked to another note.");
+export const sendLinkPairNotAllowedError = (reply: FastifyReply) =>
+  sendError(reply, 422, "LINK_PAIR_NOT_ALLOWED", "These two kinds of item cannot be linked.");

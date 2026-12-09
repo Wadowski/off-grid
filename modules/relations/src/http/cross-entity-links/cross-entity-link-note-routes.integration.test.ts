@@ -164,7 +164,7 @@ describe("cross-entity link routes with a note end", { timeout: 120_000 }, () =>
     });
 
     expect(response.statusCode).toBe(422);
-    expect(response.json()).toMatchObject({ code: "NOTE_TO_NOTE_LINK" });
+    expect(response.json()).toMatchObject({ code: "LINK_PAIR_NOT_ALLOWED" });
   });
 
   it("refuses a link with an unknown end type with 400", async () => {

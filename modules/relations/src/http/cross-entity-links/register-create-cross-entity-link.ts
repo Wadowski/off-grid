@@ -11,9 +11,9 @@ import type { FastifyInstance } from "fastify";
 import { createCrossEntityLink } from "../../application/cross-entity-links/create-cross-entity-link.js";
 import type { RelationsRouteContext } from "../../types.js";
 import { actorOf } from "./actor-of.js";
-import { isNoteToNoteRequest } from "./is-note-to-note-request.js";
+import { isLinkPairRefusal } from "./is-link-pair-refusal.js";
 import { sendForbiddenLinkError } from "./send-forbidden-link-error.js";
-import { sendNoteToNoteLinkError } from "./send-note-to-note-link-error.js";
+import { sendLinkPairNotAllowedError } from "./send-link-pair-not-allowed-error.js";
 import { toCrossEntityLink } from "./to-cross-entity-link.js";
 
 export const registerCreateCrossEntityLink = (
@@ -25,8 +25,8 @@ export const registerCreateCrossEntityLink = (
     withUser(context.currentUserId, async (request, reply, userId) => {
       const body = createCrossEntityLinkRequestSchema.safeParse(request.body);
       if (!body.success) {
-        return isNoteToNoteRequest(request.body)
-          ? sendNoteToNoteLinkError(reply)
+        return isLinkPairRefusal(body.error)
+          ? sendLinkPairNotAllowedError(reply)
           : sendValidationFailed(reply, body.error);
       }
       const outcome = await createCrossEntityLink(
