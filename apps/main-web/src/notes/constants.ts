@@ -23,3 +23,17 @@ export const EMPTY_OWNER_COLLECTIONS: OwnerCollections = {
 };
 
 export const EMPTY_OWNER_TAGS: OwnerTags = { status: "loading", tags: [] };
+
+export const NOTES_PAGE_SIZE = 50;
+export const NOTES_SEARCH_DEBOUNCE_MS = 300;
+export const NOTES_SEARCH_MAX_LENGTH = 200;
+export const NOTES_VIEW_PREFERENCE_KEY = "offgrid.notes.view-mode";
+
+export const NOTE_SORT_OPTIONS = [
+  { sort: "updated", direction: "desc", labelTextId: "notes.mobile.sortUpdatedDesc" },
+  { sort: "updated", direction: "asc", labelTextId: "notes.mobile.sortUpdatedAsc" },
+  { sort: "created", direction: "desc", labelTextId: "notes.mobile.sortCreatedDesc" },
+  { sort: "created", direction: "asc", labelTextId: "notes.mobile.sortCreatedAsc" },
+] as const;
+
+export const DEFAULT_NOTE_SORT_OPTION = NOTE_SORT_OPTIONS[0];
