@@ -10,9 +10,25 @@ import type {
 } from "./types.js";
 import { listFolderNotes } from "./list-folder-notes.js";
 
+const TAG_SEPARATOR = "\u0000";
+
 export const useFolderNotes = (request: FolderNotesRequest): FolderNotesState => {
-  const requestKey = JSON.stringify(request);
-  const stableRequest = useMemo(() => JSON.parse(requestKey) as FolderNotesRequest, [requestKey]);
+  const { owner, folder, query } = request;
+  const tagsKey = query.tags.join(TAG_SEPARATOR);
+  const stableRequest = useMemo<FolderNotesRequest>(
+    () => ({
+      owner,
+      folder,
+      query: {
+        search: query.search,
+        sort: query.sort,
+        direction: query.direction,
+        tags: tagsKey === "" ? [] : tagsKey.split(TAG_SEPARATOR),
+        openTodosOnly: query.openTodosOnly,
+      },
+    }),
+    [owner, folder, query.search, query.sort, query.direction, tagsKey, query.openTodosOnly],
+  );
   const [status, setStatus] = useState<FolderNotesStatus>("loading");
   const [items, setItems] = useState<readonly NoteListItem[]>([]);
   const [total, setTotal] = useState(0);

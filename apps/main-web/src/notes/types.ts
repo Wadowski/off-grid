@@ -83,6 +83,12 @@ export type NoteDirection = "asc" | "desc";
 
 export type NoteViewMode = "list" | "grid";
 
+export type NoteViewOption = {
+  readonly value: NoteViewMode;
+  readonly icon: string;
+  readonly ariaLabelTextId: "notes.mobile.viewGrid" | "notes.mobile.viewList";
+};
+
 export type NoteListItem = ReturnType<typeof noteListItemSchema.parse>;
 
 export type NoteSortOption = {

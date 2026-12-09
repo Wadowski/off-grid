@@ -13,14 +13,15 @@ const FOLDERLESS_VIEWS: readonly string[] = [
 ];
 
 export const createNoteInFolder = async (owner: NoteOwner, folder: string): Promise<string> => {
+  const scope = toOwnerScope(owner);
   const note = await webNotesClient.createNote(
     {
-      scope: toOwnerScope(owner).scope,
+      scope: scope.scope,
       folderId: FOLDERLESS_VIEWS.includes(folder) ? null : folder,
       title: "",
       content: "",
     },
-    toOwnerScope(owner).familyId,
+    scope.familyId,
   );
   return note.id;
 };

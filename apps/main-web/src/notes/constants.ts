@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { OwnerCollections, OwnerTags } from "./types.js";
+import type { NoteViewOption, OwnerCollections, OwnerTags } from "./types.js";
 
 export const PERSONAL_OWNER = "personal";
 
@@ -37,3 +37,8 @@ export const NOTE_SORT_OPTIONS = [
 ] as const;
 
 export const DEFAULT_NOTE_SORT_OPTION = NOTE_SORT_OPTIONS[0];
+
+export const NOTE_VIEW_OPTIONS: readonly NoteViewOption[] = [
+  { value: "grid", icon: "grid_view", ariaLabelTextId: "notes.mobile.viewGrid" },
+  { value: "list", icon: "view_list", ariaLabelTextId: "notes.mobile.viewList" },
+];
