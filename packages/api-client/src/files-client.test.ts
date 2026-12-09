@@ -34,6 +34,7 @@ const FILE_HIT = {
   id: FILE_ID,
   driveId: DRIVE_ID,
   name: "Report.pdf",
+  isFolder: false,
   mimeType: "application/pdf",
   size: 1024,
   updatedAt: TIMESTAMP,
@@ -188,10 +189,52 @@ describe("createFilesClient listing", () => {
     );
   });
 
-  it("rejects a search response that holds a folder-shaped hit", async () => {
-    const { files } = filesWith(jsonResponse({ items: [FOLDER], nextCursor: null }));
+  it("leaves folders out of the search request unless asked to include them", async () => {
+    const { files, transport } = filesWith(jsonResponse({ items: [FILE_HIT], nextCursor: null }));
 
-    await expect(files.searchFiles({ q: "photos" })).rejects.toThrow();
+    await files.searchFiles({ q: "report", driveId: [DRIVE_ID] });
+    expect(transport).toHaveBeenCalledWith(
+      `${BASE_URL}/files/search?q=report&driveId=${DRIVE_ID}`,
+      expect.objectContaining({ method: "GET" }),
+    );
+  });
+
+  it("asks for folders in the search request when includeFolders is true", async () => {
+    const { files, transport } = filesWith(jsonResponse({ items: [FILE_HIT], nextCursor: null }));
+
+    await files.searchFiles({ q: "report", driveId: [DRIVE_ID], includeFolders: true });
+    expect(transport).toHaveBeenCalledWith(
+      `${BASE_URL}/files/search?q=report&driveId=${DRIVE_ID}&includeFolders=true`,
+      expect.objectContaining({ method: "GET" }),
+    );
+  });
+
+  it("reads a folder hit with its parent path", async () => {
+    const folderHit = {
+      id: FOLDER_ID,
+      driveId: DRIVE_ID,
+      name: "Photos",
+      isFolder: true,
+      updatedAt: TIMESTAMP,
+      parentPath: ["Documents", "Trips"],
+    };
+    const { files } = filesWith(jsonResponse({ items: [folderHit], nextCursor: null }));
+
+    await expect(files.searchFiles({ q: "photos", includeFolders: true })).resolves.toEqual({
+      items: [folderHit],
+      nextCursor: null,
+    });
+  });
+
+  it("rejects a folder hit without a parent path", async () => {
+    const { files } = filesWith(
+      jsonResponse({
+        items: [{ id: FOLDER_ID, driveId: DRIVE_ID, name: "Photos", isFolder: true, updatedAt: TIMESTAMP }],
+        nextCursor: null,
+      }),
+    );
+
+    await expect(files.searchFiles({ q: "photos", includeFolders: true })).rejects.toThrow();
   });
 
   it("lists the children of a folder", async () => {
