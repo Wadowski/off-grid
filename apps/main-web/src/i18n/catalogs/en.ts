@@ -1122,6 +1122,17 @@ export const en = {
       loadMoreFailed: "Could not load more notes",
       loadMore: "Load more",
     },
+    move: {
+      title: 'Move "{{title}}"',
+      hint: "Choose where this note should go.",
+      personal: "Personal",
+      noFolder: "No folder",
+      folders: "Folders",
+      crossOwnerNotice:
+        "The note is copied to the other owner. Shares and mentions are not carried over.",
+      cancel: "Cancel",
+      submit: "Move",
+    },
     delete: {
       confirmTitle: "Move this note to the trash?",
       confirmBody: "You can restore it from the trash for 30 days.",
