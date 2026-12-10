@@ -13,8 +13,4 @@ export const toListOrderBy = (sort: NoteSortKey, direction: NoteSortDirection) =
         { updatedAt: "desc" as const },
         { noteId: "desc" as const },
       ]
-    : [
-        { pinned: "desc" as const },
-        { [NOTE_SORT_COLUMN[sort]]: direction },
-        { noteId: direction },
-      ];
+    : [{ pinned: "desc" as const }, { [NOTE_SORT_COLUMN[sort]]: direction }, { noteId: direction }];

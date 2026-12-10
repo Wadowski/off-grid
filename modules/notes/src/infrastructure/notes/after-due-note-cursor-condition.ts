@@ -10,10 +10,7 @@ import type { NoteDueListCursor } from "../../types.js";
 export const afterDueNoteCursorCondition = (cursor: NoteDueListCursor) => {
   const updatedAt = new Date(cursor.updatedAt);
   const afterTie = {
-    OR: [
-      { updatedAt: { lt: updatedAt } },
-      { updatedAt, noteId: { lt: cursor.noteId } },
-    ],
+    OR: [{ updatedAt: { lt: updatedAt } }, { updatedAt, noteId: { lt: cursor.noteId } }],
   };
   if (cursor.dueOn === null) {
     return { todoDueOn: null, ...afterTie };
