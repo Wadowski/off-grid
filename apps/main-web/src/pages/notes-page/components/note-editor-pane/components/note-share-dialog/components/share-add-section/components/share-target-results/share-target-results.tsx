@@ -33,6 +33,8 @@ export const ShareTargetResults = ({ search, chosenUserId, onChoose }: ShareTarg
           align="start"
           fullWidth
           aria-pressed={chosenUserId === target.userId}
+          data-testid="share-target-option"
+          data-user-id={target.userId}
           onClick={() => onChoose(target)}
         >
           <Avatar initials={initialsOf(target.displayName)} size="1.75rem" />

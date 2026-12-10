@@ -13,7 +13,7 @@ Feature: Sharing a note from the share dialog
   with, lets the manager add a person, change a share level and remove a share.
   People who only read or edit a shared note do not see the share controls.
 
-  @wip @screen:notes-share-dialog-desktop
+  @screen:notes-share-dialog-desktop
   Scenario: Anna shares a note for viewing from the share dialog on a desktop screen
     Given I am signed in as "Anna Kowalska", a regular member
     And Ben belongs to a family of his own
@@ -25,7 +25,6 @@ Feature: Sharing a note from the share dialog
     And Anna clicks the button "Share" in the share dialog
     Then the share dialog lists "Ben" with the access "Can view"
 
-  @wip
   Scenario: Anna shares a note for editing from the share dialog
     Given I am signed in as "Anna Kowalska", a regular member
     And Ben belongs to a family of his own
@@ -38,7 +37,6 @@ Feature: Sharing a note from the share dialog
     And Anna clicks the button "Share" in the share dialog
     Then Ben can edit the note "Gift ideas"
 
-  @wip
   Scenario: Anna changes a share from viewing to editing in the share dialog
     Given I am signed in as "Anna Kowalska", a regular member
     And Ben belongs to a family of his own
@@ -49,7 +47,6 @@ Feature: Sharing a note from the share dialog
     And Anna changes the access of "Ben" to "Can edit" in the share dialog
     Then Ben can edit the note "Gift ideas"
 
-  @wip
   Scenario: Anna removes a share in the share dialog
     Given I am signed in as "Anna Kowalska", a regular member
     And Ben belongs to a family of his own
@@ -60,7 +57,6 @@ Feature: Sharing a note from the share dialog
     And Anna removes "Ben" from the share dialog
     Then the share dialog shows "Not shared with anyone yet."
 
-  @wip
   Scenario: The share dialog shows the family as owner of a family note
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
@@ -69,7 +65,6 @@ Feature: Sharing a note from the share dialog
     And Anna opens the share dialog from the note editor
     Then the share dialog shows the owner "Owned by Home"
 
-  @wip
   Scenario: A family member shares a family note from the share dialog
     Given I am signed in as "Ben Nowak", a regular member
     And Anna and Ben are both members of the family "Home"
@@ -82,7 +77,6 @@ Feature: Sharing a note from the share dialog
     And Ben clicks the button "Share" in the share dialog
     Then the share dialog lists "Cara" with the access "Can view"
 
-  @wip
   Scenario: A person already shared with is not offered again
     Given I am signed in as "Anna Kowalska", a regular member
     And Ben belongs to a family of his own
@@ -91,9 +85,8 @@ Feature: Sharing a note from the share dialog
     When Anna opens the note "Gift ideas" on a desktop screen
     And Anna opens the share dialog from the note editor
     And Anna searches for people named "Ben"
-    Then the share dialog shows "No people found."
+    Then the share dialog does not offer "Ben" again
 
-  @wip
   Scenario: A search with no match shows that no people were found
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Gift ideas"
@@ -102,7 +95,7 @@ Feature: Sharing a note from the share dialog
     And Anna searches for people named "Nobody Like This"
     Then the share dialog shows "No people found."
 
-  @wip @screen:notes-share-dialog-mobile
+  @screen:notes-share-dialog-mobile
   Scenario: The share dialog opens as a bottom sheet on a phone
     Given I am signed in as "Anna Kowalska", a regular member
     And Ben belongs to a family of his own
@@ -115,7 +108,6 @@ Feature: Sharing a note from the share dialog
     And Anna clicks the button "Share" in the share dialog
     Then the share dialog lists "Ben" with the access "Can view"
 
-  @wip
   Scenario: A person who can only edit a shared note sees no share button
     Given I am signed in as "Ben Nowak", a regular member
     And Anna is signed in
