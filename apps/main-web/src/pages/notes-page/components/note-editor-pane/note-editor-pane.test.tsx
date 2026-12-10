@@ -14,6 +14,7 @@ vi.mock("../../../../api/web-api-client.js", () => ({
     getNote: vi.fn(),
     updateNote: vi.fn(),
     createNote: vi.fn(),
+    listNoteShares: vi.fn(),
     toggleNoteTodo: vi.fn(),
   },
   webRelationsClient: { listCrossEntityLinks: vi.fn(async () => []) },
@@ -73,6 +74,8 @@ describe("NoteEditorPane", () => {
     vi.mocked(webNotesClient.getNote).mockReset();
     vi.mocked(webNotesClient.updateNote).mockReset();
     vi.mocked(webNotesClient.createNote).mockReset();
+    vi.mocked(webNotesClient.listNoteShares).mockReset();
+    vi.mocked(webNotesClient.listNoteShares).mockResolvedValue({ shares: [] } as never);
     vi.mocked(webNotesClient.toggleNoteTodo).mockReset();
   });
 
@@ -209,6 +212,45 @@ describe("NoteEditorPane", () => {
     await openRaw();
     const raw = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
     expect(raw.violations).toEqual([]);
+  });
+
+  it("shows the share button to a person who manages the note", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf({ access: "manage" }) as never);
+    renderPane();
+    expect(await screen.findByTestId("note-share-button")).toBeInTheDocument();
+  });
+
+  it.each([["view"], ["edit"]])(
+    "hides the share button and chip from a person with %s access",
+    async (access) => {
+      vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf({ access }) as never);
+      vi.mocked(webNotesClient.listNoteShares).mockResolvedValue({
+        shares: [{ sharedWithUserId: "user-2" }],
+      } as never);
+      renderPane();
+      await screen.findByTestId("note-title");
+      expect(screen.queryByTestId("note-share-button")).toBeNull();
+      expect(screen.queryByTestId("note-shared-chip")).toBeNull();
+      expect(webNotesClient.listNoteShares).not.toHaveBeenCalled();
+    },
+  );
+
+  it("hides the share button for a trashed note", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(
+      noteOf({ access: "manage", deletedAt: "2026-11-03T10:00:00.000Z" }) as never,
+    );
+    renderPane();
+    await screen.findByTestId("note-title");
+    expect(screen.queryByTestId("note-share-button")).toBeNull();
+  });
+
+  it("shows the shared chip when the note has at least one share", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf({ access: "manage" }) as never);
+    vi.mocked(webNotesClient.listNoteShares).mockResolvedValue({
+      shares: [{ sharedWithUserId: "user-2" }],
+    } as never);
+    renderPane();
+    expect(await screen.findByTestId("note-shared-chip")).toBeInTheDocument();
   });
 
   it("has no axe violations in the dark theme", async () => {
