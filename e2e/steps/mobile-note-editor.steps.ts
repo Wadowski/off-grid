@@ -122,7 +122,7 @@ When("Anna goes back from the note to the folder list", async ({ page }) => {
   await backLinkOf(page).click();
 });
 
-When("the on-screen keyboard opens on the phone", async ({ page }) => {
+When("the on-screen keyboard opens on a phone", async ({ page }) => {
   await page.addInitScript(KEYBOARD_EMULATION);
   await page.reload();
   await expectEditorLoaded(page);
@@ -183,11 +183,11 @@ Then(
   },
 );
 
-Then("Ben sees no formatting toolbar on the phone", async ({ page, world }) => {
+Then("Ben sees no formatting toolbar on a phone", async ({ page, world }) => {
   await expect(toolbarOf(await personPage(page, world, "Ben"))).toHaveCount(0);
 });
 
-Then("Ben sees no save indicator on the phone", async ({ page, world }) => {
+Then("Ben sees no save indicator on a phone", async ({ page, world }) => {
   await expect(
     (await personPage(page, world, "Ben")).getByTestId("note-save-indicator"),
   ).toHaveCount(0);

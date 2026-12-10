@@ -62,7 +62,7 @@ Feature: The phone note editor
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Gift ideas" with the content "Wooden spoon"
     When Anna opens the note "Gift ideas" in the editor on a phone
-    And the on-screen keyboard opens on the phone
+    And the on-screen keyboard opens on a phone
     Then the formatting toolbar sits above the on-screen keyboard
 
   @screen:notes-mobile-editor-conflict
@@ -83,8 +83,8 @@ Feature: The phone note editor
     And Anna shares the note "Gift ideas" with Ben Nowak for viewing
     When Ben opens the note "Gift ideas" in the editor on a phone
     Then Ben sees the title "Gift ideas" as read-only text
-    And Ben sees no formatting toolbar on the phone
-    And Ben sees no save indicator on the phone
+    And Ben sees no formatting toolbar on a phone
+    And Ben sees no save indicator on a phone
 
   @a11y
   Scenario: The phone editor has no accessibility problems and its touch targets are large enough
