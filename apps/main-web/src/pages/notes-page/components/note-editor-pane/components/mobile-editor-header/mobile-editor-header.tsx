@@ -21,7 +21,11 @@ export const MobileEditorHeader = ({
 }: MobileEditorHeaderProps) => {
   const { t } = useTranslation();
   const folderName =
-    backLabel === null ? null : backLabel.kind === "smartView" ? t(backLabel.textId) : backLabel.name;
+    backLabel === null
+      ? null
+      : backLabel.kind === "smartView"
+        ? t(backLabel.textId)
+        : backLabel.name;
 
   return (
     <header style={mobileEditorHeaderStyle} data-testid="mobile-editor-header">
@@ -29,7 +33,9 @@ export const MobileEditorHeader = ({
         motion="slide-back"
         to={backTo}
         className="og-focusable"
-        aria-label={folderName === null ? undefined : t("notes.editor.back", { folder: folderName })}
+        aria-label={
+          folderName === null ? undefined : t("notes.editor.back", { folder: folderName })
+        }
         style={mobileEditorBackStyle}
         data-testid="mobile-editor-back"
       >

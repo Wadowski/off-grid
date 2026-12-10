@@ -23,10 +23,10 @@ const useObservedChrome = (enabled: boolean): boolean => {
 
 describe("useHidePhoneChrome", () => {
   it("hides the chrome while enabled and restores it when disabled", () => {
-    const { result, rerender } = renderHook(
-      (enabled: boolean) => useObservedChrome(enabled),
-      { wrapper: Wrapper, initialProps: true },
-    );
+    const { result, rerender } = renderHook((enabled: boolean) => useObservedChrome(enabled), {
+      wrapper: Wrapper,
+      initialProps: true,
+    });
     expect(result.current).toBe(true);
     act(() => rerender(false));
     expect(result.current).toBe(false);
