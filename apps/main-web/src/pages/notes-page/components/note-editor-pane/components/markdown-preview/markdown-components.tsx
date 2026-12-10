@@ -22,7 +22,9 @@ export const markdownComponents: Components = {
   blockquote: ({ children }) => <blockquote style={markdownQuoteStyle}>{children}</blockquote>,
   ul: ({ children }) => <ul style={markdownListStyle}>{children}</ul>,
   ol: ({ children }) => <ol style={markdownListStyle}>{children}</ol>,
-  li: ({ children }) => <MarkdownListItem>{children}</MarkdownListItem>,
+  li: ({ children, node }) => (
+    <MarkdownListItem sourceLine={node?.position?.start.line}>{children}</MarkdownListItem>
+  ),
   code: ({ children }) => <code style={markdownInlineCodeStyle}>{children}</code>,
   pre: ({ children }) => <pre style={markdownCodeBlockStyle}>{children}</pre>,
   a: ({ href, children }) => <SafeLink href={href}>{children}</SafeLink>,

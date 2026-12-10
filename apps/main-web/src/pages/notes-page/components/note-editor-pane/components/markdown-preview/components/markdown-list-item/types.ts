@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 export type MarkdownListItemProps = {
   readonly children?: ReactNode;
+  readonly sourceLine?: number;
 };
 
 export type TaskInputProps = {

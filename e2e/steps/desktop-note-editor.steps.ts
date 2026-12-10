@@ -580,3 +580,33 @@ Then(/^the note "([^"]*)" is saved with the new content$/, async ({ world }, tit
     .poll(async () => (await readStoredNote(world, title)).content, { timeout: SAVE_TIMEOUT_MS })
     .toContain(" and a scarf");
 });
+
+When(/^Anna ticks the checkbox "([^"]*)" in Preview$/, async ({ page }, text: string) => {
+  await previewOf(page).getByRole("checkbox", { name: text }).click();
+});
+
+When(/^Anna unticks the checkbox "([^"]*)" in Preview$/, async ({ page }, text: string) => {
+  await previewOf(page).getByRole("checkbox", { name: text }).click();
+});
+
+Then(
+  /^the saved note "([^"]*)" has this markdown:$/,
+  async ({ world }, title: string, markdown: string) => {
+    await expect
+      .poll(async () => (await readStoredNote(world, title)).content, { timeout: SAVE_TIMEOUT_MS })
+      .toBe(markdown);
+  },
+);
+
+Then(/^Anna sees the checked item "([^"]*)" struck through$/, async ({ page }, text: string) => {
+  await expect(previewOf(page).locator("span[style*='line-through']")).toContainText(text);
+});
+
+Then(
+  /^Ben sees the checkbox "([^"]*)" disabled in Preview$/,
+  async ({ page, world }, text: string) => {
+    await expect(
+      (await personPage(page, world, "Ben")).getByRole("checkbox", { name: text }),
+    ).toBeDisabled();
+  },
+);

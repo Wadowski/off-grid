@@ -5,6 +5,8 @@ import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { signInWith } from "../support/factories/instance-admin.js";
+import { ownAccountOf } from "../support/own-account.js";
+import { submitSignInForm } from "../support/sign-in-form.js";
 import {
   createWebAccount,
   openSettingsFromSidebar,
@@ -17,19 +19,6 @@ import { webBaseUrl } from "../support/stack.js";
 const { Given, When, Then } = createBdd(test);
 
 const PROTECTED_PATH = "/settings";
-
-const accountOf = (world: ScenarioWorld): WebAccount => {
-  if (world.ownAccount === undefined) {
-    throw new Error("No web account has been created for this scenario.");
-  }
-  return world.ownAccount;
-};
-
-const submitSignInForm = async (page: Page, account: WebAccount): Promise<void> => {
-  await page.getByTestId("sign-in-email").fill(account.email);
-  await page.getByTestId("sign-in-password").fill(account.password);
-  await page.getByTestId("sign-in-submit").click();
-};
 
 const signedInWebAccount = async (page: Page, world: ScenarioWorld): Promise<WebAccount> => {
   const account = await createWebAccount(world.api, "Anna Kowalska");
@@ -87,7 +76,7 @@ Then("I am taken to the home page", async ({ page }) => {
 
 Then("after signing in I land on the page I asked for", async ({ page, world }) => {
   await page.waitForURL(`${webBaseUrl()}/sign-in`);
-  await submitSignInForm(page, accountOf(world));
+  await submitSignInForm(page, ownAccountOf(world));
   await page.waitForURL(`${webBaseUrl()}${PROTECTED_PATH}`);
   expect(new URL(page.url()).pathname).toBe(PROTECTED_PATH);
 });

@@ -13,6 +13,8 @@ describe("routeGroupForPath", () => {
   it("maps paths inside an area to that area's group", () => {
     expect(routeGroupForPath("/calendar/month")).toBe(ROUTE_GROUP_LOADERS.calendar);
     expect(routeGroupForPath("/files/drive-1/folder/folder-2")).toBe(ROUTE_GROUP_LOADERS.files);
+    expect(routeGroupForPath("/notes")).toBe(ROUTE_GROUP_LOADERS.notes);
+    expect(routeGroupForPath("/notes/personal/all")).toBe(ROUTE_GROUP_LOADERS.notes);
     expect(routeGroupForPath("/settings/families/family-1")).toBe(ROUTE_GROUP_LOADERS.settings);
     expect(routeGroupForPath("/admin/email")).toBe(ROUTE_GROUP_LOADERS.admin);
   });
