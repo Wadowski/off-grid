@@ -12,8 +12,8 @@ export const createApiClient = ({
   sendUpload,
 }: ApiClientOptions): ApiClient => ({
   baseUrl,
-  request: (method, path, body, headers) =>
-    requestApi(transport, baseUrl, method, path, body, headers),
+  request: (method, path, body, headers, signal) =>
+    requestApi(transport, baseUrl, method, path, body, headers, signal),
   requestBytes: (method, path, body, headers, contentType) =>
     requestBytes(transport, baseUrl, method, path, body, headers, contentType),
   uploadBytes: (path, body, headers, options) =>

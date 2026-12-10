@@ -12,7 +12,14 @@ import {
 } from "./styles.js";
 import type { SearchDialogInputProps } from "./types.js";
 
-export const SearchDialogInput = ({ query, onQueryChange, onClose }: SearchDialogInputProps) => {
+export const SearchDialogInput = ({
+  query,
+  onQueryChange,
+  onClose,
+  listboxId,
+  activeOptionId,
+  onKeyDown,
+}: SearchDialogInputProps) => {
   const { t } = useTranslation();
   const inputId = useId();
   const clearQuery = () => {
@@ -27,8 +34,13 @@ export const SearchDialogInput = ({ query, onQueryChange, onClose }: SearchDialo
         <TextField
           id={inputId}
           type="search"
+          role="combobox"
           variant="bare"
           autoComplete="off"
+          aria-expanded={listboxId !== undefined}
+          aria-controls={listboxId}
+          aria-autocomplete="list"
+          aria-activedescendant={activeOptionId}
           placeholder={t("shell.searchPlaceholder")}
           label={
             <VisuallyHidden>
@@ -37,6 +49,7 @@ export const SearchDialogInput = ({ query, onQueryChange, onClose }: SearchDialo
           }
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
+          onKeyDown={onKeyDown}
         />
       </div>
       {query === "" ? null : (

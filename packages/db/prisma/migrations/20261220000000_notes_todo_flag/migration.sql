@@ -1,7 +1,7 @@
 -- SPDX-FileCopyrightText: 2026 Dominik Wadowski
 -- SPDX-License-Identifier: FSL-1.1-ALv2
 
--- A to-do is a flag on any note with an optional end date (ADR 0062). The date is a
+-- A to-do is a flag on any note with an optional end date (ADR 0063). The date is a
 -- calendar day with no time zone. A date is allowed only on a flagged note.
 ALTER TABLE notes.note
   ADD COLUMN todo boolean NOT NULL DEFAULT false,
@@ -11,7 +11,7 @@ ALTER TABLE notes.note
 CREATE INDEX note_todo_idx ON notes.note (todo_due_on ASC NULLS LAST, updated_at DESC)
   WHERE todo AND deleted_at IS NULL;
 
--- A shared editor may not change the to-do flag or its date (ADR 0062 section 1, ADR 0054
+-- A shared editor may not change the to-do flag or its date (ADR 0063 section 1, ADR 0054
 -- section 2). This replaces the trigger function of the sharing migration with the same
 -- rules and the two new columns added to the frozen list.
 CREATE OR REPLACE FUNCTION notes.guard_note_update() RETURNS trigger

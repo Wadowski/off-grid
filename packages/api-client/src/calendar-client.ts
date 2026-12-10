@@ -53,11 +53,14 @@ export const createCalendarClient = (client: ApiClient) => ({
       ),
     ),
 
-  searchCalendarEvents: async (options: CalendarEventSearchOptions = {}) =>
+  searchCalendarEvents: async (options: CalendarEventSearchOptions = {}, signal?: AbortSignal) =>
     calendarEventSearchResultSchema.parse(
       await client.request(
         "GET",
         withEventSearchQuery(calendarRoutes.calendarEventSearch, options),
+        undefined,
+        undefined,
+        signal,
       ),
     ),
 

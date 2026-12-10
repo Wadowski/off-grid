@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-# Decisions: a to-do is a flag on any note with an optional end date (ADR 0062,
+# Decisions: a to-do is a flag on any note with an optional end date (ADR 0063,
 # extends ADR 0053 section 3). Checklist items do not make a to-do. Sharees cannot
 # set the flag (ADR 0054 section 2). ADR 0053 section 5 (a save is checked by version).
 

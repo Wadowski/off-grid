@@ -3,9 +3,17 @@
 
 import { useId } from "react";
 import { TextFieldFrame } from "../text-field/text-field-frame.js";
+import { textareaClassName } from "./textarea-class-name.js";
 import type { TextareaProps } from "./types.js";
 
-export const Textarea = ({ label, error, id, ...rest }: TextareaProps) => {
+export const Textarea = ({
+  label,
+  error,
+  id,
+  variant = "default",
+  mono = false,
+  ...rest
+}: TextareaProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
 
@@ -14,7 +22,7 @@ export const Textarea = ({ label, error, id, ...rest }: TextareaProps) => {
       {({ errorId, invalid }) => (
         <textarea
           id={inputId}
-          className="og-input og-textarea"
+          className={textareaClassName(variant, mono)}
           aria-invalid={invalid}
           aria-describedby={errorId}
           {...rest}

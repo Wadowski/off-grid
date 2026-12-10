@@ -23,13 +23,7 @@ export const NotesPage = () => {
 
   if (phone) {
     if (selection.noteId !== null) {
-      return (
-        <NoteEditorPane
-          owner={selection.owner}
-          folder={selection.folder}
-          noteId={selection.noteId}
-        />
-      );
+      return <NoteEditorPane selection={selection} />;
     }
     if (selection.owner === SHARED_OWNER) {
       return <SharedNotesList key={selection.folder} sharerId={selection.folder} />;
@@ -64,7 +58,7 @@ export const NotesPage = () => {
   return (
     <>
       {listPane}
-      <NoteEditorPane owner={selection.owner} folder={selection.folder} noteId={selection.noteId} />
+      <NoteEditorPane selection={selection} />
     </>
   );
 };

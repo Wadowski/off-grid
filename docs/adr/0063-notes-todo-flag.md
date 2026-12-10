@@ -1,4 +1,4 @@
-# 0062. Notes to-do flag: a to-do is a flag on any note with an optional end date
+# 0063. Notes to-do flag: a to-do is a flag on any note with an optional end date
 
 - **Status:** Accepted
 - **Extends:** [ADR 0053](0053-notes-module.md) section 3 (organizing flags). It does not supersede ADR 0053.

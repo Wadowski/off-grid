@@ -1,0 +1,163 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { ApiError } from "@offgrid/api-client";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import axe from "axe-core";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { webNotesClient } from "../../../../api/web-api-client.js";
+import { NoteEditorPane } from "./note-editor-pane.js";
+
+vi.mock("../../../../api/web-api-client.js", () => ({
+  webNotesClient: { getNote: vi.fn(), updateNote: vi.fn(), createNote: vi.fn() },
+}));
+
+vi.mock("react-router-dom", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react-router-dom")>();
+  return {
+    ...actual,
+    useOutletContext: () => ({
+      rail: { owners: {} },
+      families: [],
+      openNewFolder: () => undefined,
+    }),
+  };
+});
+
+const noteOf = (overrides: Record<string, unknown> = {}) => ({
+  id: "note-1",
+  scope: "personal",
+  ownerUserId: "user-1",
+  familyId: null,
+  folderId: null,
+  title: "Gift ideas",
+  content: "Wooden spoon",
+  color: null,
+  pinned: false,
+  archived: false,
+  deletedAt: null,
+  version: 3,
+  tags: ["home"],
+  openTodoCount: 0,
+  totalTodoCount: 0,
+  access: "edit",
+  createdAt: "2026-11-02T10:00:00.000Z",
+  updatedAt: "2026-11-02T10:00:00.000Z",
+  ...overrides,
+});
+
+const renderPane = () =>
+  render(
+    <MemoryRouter>
+      <NoteEditorPane
+        selection={{ owner: "personal", folder: "all", noteId: "note-1", tags: [] }}
+      />
+    </MemoryRouter>,
+  );
+
+const openRaw = async () => {
+  const toggle = await screen.findByTestId("segmented-option-raw");
+  fireEvent.click(toggle);
+  return screen.findByTestId("note-raw-editor");
+};
+
+describe("NoteEditorPane", () => {
+  beforeEach(() => {
+    vi.mocked(webNotesClient.getNote).mockReset();
+    vi.mocked(webNotesClient.updateNote).mockReset();
+    vi.mocked(webNotesClient.createNote).mockReset();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("shows the conflict notice when a save is based on an old version", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf() as never);
+    vi.mocked(webNotesClient.updateNote).mockRejectedValue(
+      new ApiError(409, "VERSION_CONFLICT", "conflict", { currentVersion: 4 }),
+    );
+    renderPane();
+    const raw = await openRaw();
+    fireEvent.change(raw, { target: { value: "Local text" } });
+    const notice = await screen.findByTestId("note-conflict-notice", undefined, { timeout: 3000 });
+    expect(notice).toHaveAttribute("role", "alert");
+    expect(notice).not.toHaveTextContent("Wooden spoon");
+    expect(notice).not.toHaveTextContent("Gift ideas");
+  });
+
+  it("reload replaces the local text with the saved version", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValueOnce(noteOf() as never);
+    vi.mocked(webNotesClient.updateNote).mockRejectedValue(
+      new ApiError(409, "VERSION_CONFLICT", "conflict"),
+    );
+    renderPane();
+    const raw = await openRaw();
+    fireEvent.change(raw, { target: { value: "Local text" } });
+    await screen.findByTestId("note-conflict-notice", undefined, { timeout: 3000 });
+    vi.mocked(webNotesClient.getNote).mockResolvedValueOnce(
+      noteOf({ content: "Wooden spoon and a scarf", version: 4 }) as never,
+    );
+    fireEvent.click(screen.getByTestId("conflict-reload"));
+    await waitFor(() =>
+      expect(screen.getByTestId("note-raw-editor")).toHaveValue("Wooden spoon and a scarf"),
+    );
+    expect(screen.queryByTestId("note-conflict-notice")).toBeNull();
+  });
+
+  it("keep mine as a copy creates a note with the local text", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf() as never);
+    vi.mocked(webNotesClient.updateNote).mockRejectedValue(
+      new ApiError(409, "VERSION_CONFLICT", "conflict"),
+    );
+    vi.mocked(webNotesClient.createNote).mockResolvedValue({ id: "copy-1" } as never);
+    renderPane();
+    const raw = await openRaw();
+    fireEvent.change(raw, { target: { value: "Local text" } });
+    await screen.findByTestId("note-conflict-notice", undefined, { timeout: 3000 });
+    fireEvent.click(screen.getByTestId("conflict-keep-copy"));
+    await waitFor(() =>
+      expect(webNotesClient.createNote).toHaveBeenCalledWith(
+        { scope: "personal", folderId: null, title: "Copy of Gift ideas", content: "Local text" },
+        undefined,
+      ),
+    );
+  });
+
+  it("shows a skeleton while loading and a retry when the note cannot be loaded", async () => {
+    vi.mocked(webNotesClient.getNote).mockRejectedValueOnce(new Error("offline"));
+    renderPane();
+    expect(screen.getByTestId("editor-skeleton")).toBeInTheDocument();
+    fireEvent.click(await screen.findByTestId("note-editor-retry"));
+    expect(webNotesClient.getNote).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows not found when the note does not exist", async () => {
+    vi.mocked(webNotesClient.getNote).mockRejectedValue(new ApiError(404, "NOT_FOUND", "missing"));
+    renderPane();
+    expect(await screen.findByTestId("note-editor-not-found")).toBeInTheDocument();
+  });
+
+  it("has no axe violations in preview and raw modes", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf() as never);
+    const { container } = renderPane();
+    await screen.findByTestId("note-title");
+    expect(screen.queryByTestId("note-title-input")).toBeNull();
+    const preview = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+    expect(preview.violations.map((v) => v.id)).toEqual([]);
+    await openRaw();
+    const raw = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+    expect(raw.violations).toEqual([]);
+  });
+
+  it("has no axe violations in the dark theme", async () => {
+    document.documentElement.dataset.theme = "dark";
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf() as never);
+    const { container } = renderPane();
+    await screen.findByTestId("note-title");
+    const results = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+    expect(results.violations).toEqual([]);
+    delete document.documentElement.dataset.theme;
+  });
+});

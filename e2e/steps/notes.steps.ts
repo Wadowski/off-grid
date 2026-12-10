@@ -25,6 +25,7 @@ import type {
   NotesWorld,
   StoredNote,
 } from "../support/factories/types.js";
+import { eventually } from "../support/eventually.js";
 import { leaveFamily } from "../support/family-sessions.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 
@@ -258,7 +259,18 @@ Given(/^(\w+)'s active family is "([^"]*)"$/, ({ world }, who: string, family: s
 });
 
 Given(/^(\w+) has left the family "([^"]*)"$/, async ({ world }, who: string, family: string) => {
-  await leaveFamily(world.api, await sessionOf(world, who), familyIdNamed(world, family));
+  const familyId = familyIdNamed(world, family);
+  const session = await sessionOf(world, who);
+  await leaveFamily(world.api, session, familyId);
+  const familyNotes = Object.values(notesOf(world).notes).filter(
+    (note) => note.familyId === familyId,
+  );
+  for (const note of familyNotes) {
+    await eventually(async () => {
+      const response = await getNoteAs(world.api, session, note.id, null);
+      expect(response.status).toBe(404);
+    });
+  }
 });
 
 Given(
