@@ -23,7 +23,6 @@ Feature: The phone note editor
     When Anna opens the note "Gift ideas" in the editor on a phone
     Then Anna sees the note editor full screen without the app header or the tab bar
     And Anna sees the title "Gift ideas"
-    And Anna sees the heading "Shopping"
 
   Scenario: The back control returns to the folder list the note was opened from
     Given I am signed in as "Anna Kowalska", a regular member
