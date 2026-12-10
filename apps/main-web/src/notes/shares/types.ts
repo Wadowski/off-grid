@@ -36,6 +36,7 @@ export type ShareTargetsState = {
   readonly targets: readonly NoteShareTarget[];
   readonly nextCursor: string | null;
   readonly loadingMore: boolean;
+  readonly loadMoreFailed: boolean;
   readonly loadMore: () => void;
   readonly retry: () => void;
 };

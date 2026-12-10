@@ -41,7 +41,14 @@ export const ShareTargetResults = ({ search, chosenUserId, onChoose }: ShareTarg
           <Text variant="body" value={target.displayName} />
         </Button>
       ))}
-      {search.nextCursor === null ? null : (
+      {search.loadMoreFailed ? (
+        <div style={shareTargetRetryStyle}>
+          <Text variant="error" textId="notes.share.searchFailed" />
+          <Button type="button" variant="ghost" size="small" onClick={search.loadMore}>
+            <Text variant="action" textId="notes.share.retry" />
+          </Button>
+        </div>
+      ) : search.nextCursor === null ? null : (
         <Button
           type="button"
           variant="ghost"

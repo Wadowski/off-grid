@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { webNotesClient } from "../../api/web-api-client.js";
 import type { AsyncStatus } from "../../async-resource/types.js";
 import { useDebouncedValue } from "../../files/use-debounced-value.js";
@@ -19,7 +19,9 @@ export const useShareTargets = (
   const [targets, setTargets] = useState<readonly NoteShareTarget[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const loadMoreScopeRef = useRef<{ active: boolean } | null>(null);
   const debouncedQuery = useDebouncedValue(query, NOTES_SEARCH_DEBOUNCE_MS);
 
   const fetchPage = useCallback(
@@ -52,18 +54,40 @@ export const useShareTargets = (
     };
   }, [fetchPage, retryCount]);
 
+  useEffect(() => {
+    const scope = { active: true };
+    loadMoreScopeRef.current = scope;
+    setLoadingMore(false);
+    setLoadMoreFailed(false);
+    return () => {
+      scope.active = false;
+    };
+  }, [fetchPage]);
+
   const loadMore = useCallback(() => {
-    if (nextCursor === null || loadingMore) {
+    const scope = loadMoreScopeRef.current;
+    if (nextCursor === null || loadingMore || scope === null) {
       return;
     }
     setLoadingMore(true);
+    setLoadMoreFailed(false);
     fetchPage(nextCursor)
       .then((page) => {
-        setTargets((current) => [...current, ...page.users]);
-        setNextCursor(page.nextCursor);
+        if (scope.active) {
+          setTargets((current) => [...current, ...page.users]);
+          setNextCursor(page.nextCursor);
+        }
       })
-      .catch(() => setStatus("failed"))
-      .finally(() => setLoadingMore(false));
+      .catch(() => {
+        if (scope.active) {
+          setLoadMoreFailed(true);
+        }
+      })
+      .finally(() => {
+        if (scope.active) {
+          setLoadingMore(false);
+        }
+      });
   }, [fetchPage, nextCursor, loadingMore]);
 
   const retry = useCallback(() => setRetryCount((count) => count + 1), []);
@@ -80,6 +104,7 @@ export const useShareTargets = (
     targets: visibleTargets,
     nextCursor,
     loadingMore,
+    loadMoreFailed,
     loadMore,
     retry,
   };

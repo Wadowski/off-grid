@@ -140,6 +140,20 @@ describe("NoteShareDialog", () => {
     expect(await screen.findByText("No people found.")).toBeInTheDocument();
   });
 
+  it("offers a retry in place of load more when the next page fails", async () => {
+    vi.mocked(webNotesClient.listNoteShareTargets)
+      .mockResolvedValueOnce({
+        users: [{ userId: "ben", displayName: "Ben" }],
+        nextCursor: "next",
+      } as never)
+      .mockRejectedValueOnce(new TypeError("offline"));
+    renderDialog(sharingOf());
+    const results = await screen.findByTestId("share-target-results");
+    fireEvent.click(within(results).getByRole("button", { name: "Load more" }));
+    expect(await within(results).findByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(within(results).getByRole("button", { name: /Ben/ })).toBeInTheDocument();
+  });
+
   it("opens as a bottom sheet on a narrow viewport", async () => {
     viewport.narrow = true;
     renderDialog(sharingOf());

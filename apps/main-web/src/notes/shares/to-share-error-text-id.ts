@@ -2,11 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { ApiError } from "@offgrid/api-client";
-import {
-  NOTE_SHARE_FORBIDDEN_STATUS,
-  NOTE_SHARE_NOT_FOUND_STATUS,
-  NOTE_SHARE_REFUSED_STATUS,
-} from "./constants.js";
+import { isNotFoundError } from "../is-not-found-error.js";
+import { NOTE_SHARE_FORBIDDEN_STATUS, NOTE_SHARE_REFUSED_STATUS } from "./constants.js";
 import type { ShareErrorTextId } from "./types.js";
 
 export const toShareErrorTextId = (
@@ -22,7 +19,7 @@ export const toShareErrorTextId = (
   if (error.status === NOTE_SHARE_FORBIDDEN_STATUS) {
     return "notes.share.forbidden";
   }
-  if (error.status === NOTE_SHARE_NOT_FOUND_STATUS) {
+  if (isNotFoundError(error)) {
     return "notes.share.notFound";
   }
   return fallback;

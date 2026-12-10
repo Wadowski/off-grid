@@ -4,6 +4,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { webNotesClient } from "../../api/web-api-client.js";
+import type { ShareTargetPage } from "./types.js";
 import { useShareTargets } from "./use-share-targets.js";
 
 vi.mock("../../api/web-api-client.js", () => ({
@@ -45,4 +46,44 @@ describe("useShareTargets", () => {
     const { result } = renderHook(() => useShareTargets(undefined, []));
     await waitFor(() => expect(result.current.status).toBe("failed"));
   });
+
+  it("drops a page loaded for a query that has since changed", async () => {
+    const late = deferred<ShareTargetPage>();
+    vi.mocked(webNotesClient.listNoteShareTargets)
+      .mockResolvedValueOnce(page(["ben"], "next") as never)
+      .mockReturnValueOnce(late.promise as never)
+      .mockResolvedValueOnce(page(["dana"]) as never);
+    const { result } = renderHook(() => useShareTargets(undefined, []));
+    await waitFor(() => expect(result.current.nextCursor).toBe("next"));
+    act(() => result.current.loadMore());
+    act(() => result.current.setQuery("dana"));
+    await waitFor(() => expect(result.current.targets.map((t) => t.userId)).toEqual(["dana"]));
+    await act(async () => late.resolve(page(["stale"]) as never));
+    expect(result.current.targets.map((t) => t.userId)).toEqual(["dana"]);
+  });
+
+  it("keeps the loaded targets and flags a failed load-more for retry", async () => {
+    vi.mocked(webNotesClient.listNoteShareTargets)
+      .mockResolvedValueOnce(page(["ben"], "next") as never)
+      .mockRejectedValueOnce(new TypeError("offline"))
+      .mockResolvedValueOnce(page(["cara"]) as never);
+    const { result } = renderHook(() => useShareTargets(undefined, []));
+    await waitFor(() => expect(result.current.nextCursor).toBe("next"));
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.loadMoreFailed).toBe(true));
+    expect(result.current.status).toBe("ready");
+    expect(result.current.targets.map((t) => t.userId)).toEqual(["ben"]);
+    expect(result.current.nextCursor).toBe("next");
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.targets).toHaveLength(2));
+    expect(result.current.loadMoreFailed).toBe(false);
+  });
 });
+
+const deferred = <T>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+};

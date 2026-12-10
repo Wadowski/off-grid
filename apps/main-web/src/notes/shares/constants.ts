@@ -11,6 +11,4 @@ export const NOTE_SHARE_DEFAULT_LEVEL: NoteShareLevel = "view";
 
 export const NOTE_SHARE_FORBIDDEN_STATUS = 403;
 
-export const NOTE_SHARE_NOT_FOUND_STATUS = 404;
-
 export const NOTE_SHARE_REFUSED_STATUS = 400;

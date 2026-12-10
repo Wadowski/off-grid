@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { webNotesClient } from "../../api/web-api-client.js";
 import type { AsyncStatus } from "../../async-resource/types.js";
 import { toShareErrorTextId } from "./to-share-error-text-id.js";
@@ -18,14 +18,30 @@ export const useNoteShares = (
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
   const [actionErrorTextId, setActionErrorTextId] = useState<ShareErrorTextId | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
+  const scopeRef = useRef<{ active: boolean } | null>(null);
+
+  useEffect(() => {
+    const scope = { active: true };
+    scopeRef.current = scope;
+    setLoadStatus("loading");
+    setShares([]);
+    return () => {
+      scope.active = false;
+    };
+  }, [noteId]);
 
   const refresh = useCallback(async (): Promise<void> => {
+    const scope = scopeRef.current;
     try {
       const result = await webNotesClient.listNoteShares(noteId, familyId);
-      setShares(result.shares);
-      setLoadStatus("ready");
+      if (scope?.active) {
+        setShares(result.shares);
+        setLoadStatus("ready");
+      }
     } catch {
-      setLoadStatus("failed");
+      if (scope?.active) {
+        setLoadStatus("failed");
+      }
     }
   }, [noteId, familyId]);
 
