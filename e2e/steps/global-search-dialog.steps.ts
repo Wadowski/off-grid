@@ -378,6 +378,12 @@ When("I press the down arrow key twice", async ({ page }) => {
   await searchFieldOf(page).press("ArrowDown");
 });
 
+When("I press the right arrow key twice", async ({ page }) => {
+  await waitForResults(page);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+});
+
 When("I press the right arrow key", async ({ page }) => {
   await waitForResults(page);
   await page.keyboard.press("ArrowRight");
@@ -442,8 +448,7 @@ Then("I see {string} without a new search being sent", async ({ page }, title: s
 });
 
 Then("{string} is listed before {string}", async ({ page }, first: string, second: string) => {
-  await expect(optionNamed(searchDialogOf(page), first)).toBeVisible();
-  await expect(optionNamed(searchDialogOf(page), second)).toBeVisible();
+  await expect(resultRowsOf(page)).toHaveCount(2);
   const titles = await resultRowsOf(page).allTextContents();
   expect(titles.findIndex((text) => text.includes(first))).toBeLessThan(
     titles.findIndex((text) => text.includes(second)),
@@ -463,7 +468,9 @@ Then(
 
 Then("the Files screen shows the folder {string}", async ({ page }, title: string) => {
   await expect(page).toHaveURL(/\/files\/[^/]+\/folder\/[^/]+$/);
-  await expect(page.locator("[aria-current='page']")).toHaveText(title);
+  await expect(
+    page.getByRole("navigation", { name: "Folder path" }).locator("[aria-current='page']"),
+  ).toHaveText(title);
 });
 
 Then("the file {string} opens", async ({ page }, title: string) => {

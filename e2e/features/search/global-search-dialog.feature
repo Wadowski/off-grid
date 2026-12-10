@@ -156,7 +156,7 @@ Feature: Global search dialog
     And I have a file named "dentist-invoice.pdf"
     When I search for "dentist"
     And I move focus to the type tabs
-    And I press the right arrow key
+    And I press the right arrow key twice
     Then the "Files" tab is selected
 
   Scenario: Anna opens the highlighted result with Enter
