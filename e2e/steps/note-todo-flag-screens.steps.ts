@@ -21,7 +21,7 @@ const SMART_VIEW_ALL = "all";
 const TODO_LIST_ROUTE = /\/api\/notes\?.*\btodo=true\b/;
 const TODO_LOAD_FAILED = "The to-do list could not be loaded.";
 const RETRY_LABEL = "Try again";
-const COUNT_ONE = /\b1\b/;
+const COUNT_ONE = /(?<!\d)1(?!\d)/;
 
 const todoViewUrl = (): string => `${webBaseUrl()}/notes/${TODO_OWNER}/${SMART_VIEW_ALL}`;
 

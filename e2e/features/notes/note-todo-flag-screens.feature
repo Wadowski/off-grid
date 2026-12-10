@@ -42,7 +42,7 @@ Feature: Marking a note as to-do and the to-do view on desktop and phone
     And Anna clicks the button "Mark as to-do"
     And Anna enters the end date "2026-12-20" in the dialog
     And Anna clicks the button "Mark as to-do" in the dialog
-    Then the note details show the due chip "Due 20 Dec"
+    Then the note details show the due chip "Due Dec 20"
 
   @wip
   Scenario: I cancel the dialog and nothing changes
@@ -90,10 +90,10 @@ Feature: Marking a note as to-do and the to-do view on desktop and phone
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Tax return" that is a to-do with the end date "2026-12-20"
     When Anna opens the note "Tax return" on a desktop screen
-    And Anna clicks the due chip "Due 20 Dec"
+    And Anna clicks the due chip "Due Dec 20"
     And Anna enters the end date "2026-12-31" in the dialog
     And Anna clicks the button "Save" in the dialog
-    Then the note details show the due chip "Due 31 Dec"
+    Then the note details show the due chip "Due Dec 31"
 
   @screen:notes-todo-desktop
   Scenario: The rail shows the to-do count
@@ -117,7 +117,7 @@ Feature: Marking a note as to-do and the to-do view on desktop and phone
     And Anna has a personal note "Tax return" that is a to-do with the end date "2026-12-20"
     And Anna has a note "Shopping" that is a to-do without an end date in the family "Kowalski"
     When Anna opens the to-do view on a desktop screen
-    Then the to-do list shows the card "Tax return" with the due label "Due 20 Dec"
+    Then the to-do list shows the card "Tax return" with the due label "Due Dec 20"
     And the to-do list shows the card "Shopping" with the owner label "Kowalski" and the label "No end date"
 
   @screen:notes-todo-desktop
@@ -125,7 +125,7 @@ Feature: Marking a note as to-do and the to-do view on desktop and phone
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Old form" that is a to-do with the end date "2026-11-01"
     When Anna opens the to-do view on a desktop screen
-    Then the to-do list shows the card "Old form" with the due label "Overdue, 1 Nov"
+    Then the to-do list shows the card "Old form" with the due label "Overdue, Nov 1"
 
   @screen:notes-todo-mobile
   Scenario: The to-do view is empty until I flag a note
