@@ -9,6 +9,7 @@ import type {
   noteTagCountListSchema,
 } from "@offgrid/contracts";
 import type { AsyncStatus } from "../async-resource/types.js";
+import type { RefObject } from "react";
 import type { webNotesClient } from "../api/web-api-client.js";
 import type { CreateFolderStatus, FilesErrorTextId } from "../files/types.js";
 
@@ -431,3 +432,65 @@ export type MobileBackTarget = {
 };
 
 export type ViewportMetrics = { readonly height: number; readonly offsetTop: number };
+
+export type MentionPerson = {
+  readonly userId: string;
+  readonly displayName: string;
+};
+
+export type MentionQuery = {
+  readonly start: number;
+  readonly caret: number;
+  readonly query: string;
+};
+
+export type MentionPickerItem = {
+  readonly person: MentionPerson;
+  readonly sharesName: boolean;
+};
+
+export type MentionPickerView =
+  | { readonly kind: "closed" }
+  | { readonly kind: "loading" }
+  | { readonly kind: "noOne" }
+  | { readonly kind: "list"; readonly items: readonly MentionPickerItem[] };
+
+export type NoteMentionables = {
+  readonly status: "loading" | "ready" | "failed";
+  readonly people: readonly MentionPerson[];
+};
+
+export type MentionCombobox = {
+  readonly expanded: boolean;
+  readonly listId: string;
+  readonly activeOptionId: string | undefined;
+};
+
+export type MentionSegment =
+  | { readonly kind: "text"; readonly value: string }
+  | { readonly kind: "mention"; readonly name: string };
+
+export type MentionPickerControls = {
+  readonly isOpen: boolean;
+  readonly itemCount: number;
+  readonly moveHighlight: (step: number) => void;
+  readonly pickHighlighted: () => void;
+  readonly close: () => void;
+};
+
+export type ListNoteMentionables = (
+  noteId: string,
+  familyId?: string,
+) => Promise<{ readonly users: readonly MentionPerson[] }>;
+
+export type MentionablesWithRefresh = NoteMentionables & {
+  readonly refreshIfStale: () => void;
+};
+
+export type UseMentionPickerOptions = {
+  readonly enabled: boolean;
+  readonly content: string;
+  readonly mentionables: MentionablesWithRefresh;
+  readonly textareaRef: RefObject<HTMLTextAreaElement | null>;
+  readonly commitTextResult: (result: TextChangeResult) => void;
+};

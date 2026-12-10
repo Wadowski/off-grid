@@ -1199,6 +1199,14 @@ export const en = {
       imageBlocked: "Image not shown: {{alt}}",
       ownerPersonal: "Personal",
       ownerFamily: "Family",
+      mentions: {
+        listLabel: "People who can see this note",
+        loading: "Loading people",
+        noOne: "No one else can see this note",
+        resultCount_one: "{{count}} person found",
+        resultCount_other: "{{count}} people found",
+        ambiguous: "Same name as someone else. No notice is sent.",
+      },
     },
     shared: {
       count_one: "{{count}} note",

@@ -126,3 +126,7 @@ export const EMPTY_NOTE_EDITOR_DATA: NoteEditorData = {
 export const CHECKLIST_ITEM_PATTERN = /^\s*[-*+]\s+\[( |x|X)\](\s|$)/;
 
 export const CHECKLIST_MARKER_PATTERN = /^(\s*[-*+]\s+\[)( |x|X)(?=\])/;
+
+export const MENTION_QUERY_MAX_LENGTH = 50;
+
+export const MENTIONABLES_STALE_MS = 60_000;
