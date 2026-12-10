@@ -3,12 +3,8 @@
 
 import { useId } from "react";
 import { TextFieldFrame } from "../text-field/text-field-frame.js";
+import { textareaClassName } from "./textarea-class-name.js";
 import type { TextareaProps } from "./types.js";
-
-const textareaClassName = (variant: NonNullable<TextareaProps["variant"]>, mono: boolean): string =>
-  ["og-input", "og-textarea", variant === "bare" && "og-textarea-bare", mono && "og-textarea-mono"]
-    .filter((className): className is string => typeof className === "string")
-    .join(" ");
 
 export const Textarea = ({
   label,
