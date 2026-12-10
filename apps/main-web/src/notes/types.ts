@@ -431,3 +431,29 @@ export type MobileBackTarget = {
 };
 
 export type ViewportMetrics = { readonly height: number; readonly offsetTop: number };
+
+export type NoteActionStatus = "idle" | "saving" | "failed";
+
+export type RunNoteActionInput<T> = {
+  readonly action: () => Promise<T>;
+  readonly successTextId?: NoteActionSuccessTextId;
+};
+
+export type NoteActionSuccessTextId =
+  | "notes.actions.pinned"
+  | "notes.actions.unpinned"
+  | "notes.actions.archived"
+  | "notes.actions.unarchived"
+  | "notes.actions.moved"
+  | "notes.actions.movedToOwner"
+  | "notes.actions.trashed"
+  | "notes.actions.restored"
+  | "notes.actions.purged"
+  | "notes.folder.created"
+  | "notes.folder.renamed"
+  | "notes.folder.trashed";
+
+export type NoteActionState = {
+  readonly status: NoteActionStatus;
+  readonly run: <T>(input: RunNoteActionInput<T>) => Promise<T | null>;
+};

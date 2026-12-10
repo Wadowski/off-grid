@@ -4,5 +4,8 @@
 import { webNotesClient } from "../api/web-api-client.js";
 import type { NoteOwnerScope } from "./types.js";
 
-export const createNoteFolder = ({ scope, familyId }: NoteOwnerScope, name: string) =>
-  webNotesClient.createNoteFolder({ scope, parentId: null, name }, familyId);
+export const createNoteFolder = (
+  { scope, familyId }: NoteOwnerScope,
+  name: string,
+  parentId: string | null = null,
+) => webNotesClient.createNoteFolder({ scope, parentId, name }, familyId);

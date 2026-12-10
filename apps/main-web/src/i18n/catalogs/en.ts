@@ -1122,6 +1122,23 @@ export const en = {
       loadMoreFailed: "Could not load more notes",
       loadMore: "Load more",
     },
+    actions: {
+      failed: "Could not do that. Try again.",
+      pinned: "Note pinned",
+      unpinned: "Note unpinned",
+      archived: "Note archived",
+      unarchived: "Note unarchived",
+      moved: "Note moved",
+      movedToOwner: "Note moved to another owner",
+      trashed: "Note moved to the trash",
+      restored: "Note restored",
+      purged: "Note deleted for good",
+    },
+    folder: {
+      created: "Folder created",
+      renamed: "Folder renamed",
+      trashed: "Folder moved to the trash",
+    },
     todo: {
       heading: "To-do",
       count_one: "{{count}} note",
