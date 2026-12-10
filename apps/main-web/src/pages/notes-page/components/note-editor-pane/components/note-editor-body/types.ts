@@ -1,0 +1,24 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import type {
+  BreadcrumbLabel,
+  NoteDraft,
+  NoteRecord,
+  NoteSaveStatus,
+} from "../../../../../../notes/types.js";
+
+export type NoteEditorBodyProps = {
+  readonly note: NoteRecord;
+  readonly draft: NoteDraft;
+  readonly readOnly: boolean;
+  readonly saveStatus: NoteSaveStatus;
+  readonly breadcrumb: BreadcrumbLabel | null;
+  readonly ownerLabel: string | null;
+  readonly isFamily: boolean;
+  readonly onSetTitle: (title: string) => void;
+  readonly onSetContent: (content: string) => void;
+  readonly onFlush: () => void;
+  readonly onReload: () => void;
+  readonly onKeepCopy: () => void;
+};

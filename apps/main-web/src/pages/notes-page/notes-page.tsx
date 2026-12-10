@@ -8,9 +8,9 @@ import { useMediaQuery } from "../../media/use-media-query.js";
 import { SHARED_OWNER } from "../../notes/constants.js";
 import { toNotesSelection } from "../../notes/to-notes-selection.js";
 import { MobileFolderList } from "./components/mobile-folder-list/mobile-folder-list.js";
-import { SharedNotesList } from "./components/shared-notes-list/shared-notes-list.js";
 import { NoteEditorPane } from "./components/note-editor-pane/note-editor-pane.js";
 import { NotesListPane } from "./components/notes-list-pane/notes-list-pane.js";
+import { SharedNotesList } from "./components/shared-notes-list/shared-notes-list.js";
 import { notesPaneStyle } from "./styles.js";
 
 export const NotesPage = () => {
@@ -22,13 +22,7 @@ export const NotesPage = () => {
 
   if (phone) {
     if (selection.noteId !== null) {
-      return (
-        <NoteEditorPane
-          owner={selection.owner}
-          folder={selection.folder}
-          noteId={selection.noteId}
-        />
-      );
+      return <NoteEditorPane selection={selection} />;
     }
     if (selection.owner === SHARED_OWNER) {
       return <SharedNotesList key={selection.folder} sharerId={selection.folder} />;
@@ -50,7 +44,7 @@ export const NotesPage = () => {
   return (
     <>
       {listPane}
-      <NoteEditorPane owner={selection.owner} folder={selection.folder} noteId={selection.noteId} />
+      <NoteEditorPane selection={selection} />
     </>
   );
 };

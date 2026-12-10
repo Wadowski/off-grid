@@ -1,0 +1,60 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { useTranslation } from "react-i18next";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { PERSONAL_OWNER } from "../../../../../../notes/constants.js";
+import { useNoteEditor } from "../../../../../../notes/editor/use-note-editor.js";
+import { toCopyTitle } from "../../../../../../notes/editor/to-copy-title.js";
+import { toBreadcrumb } from "../../../../../../notes/editor/to-breadcrumb.js";
+import { openKeptCopy } from "../../../../../../notes/editor/open-kept-copy.js";
+import { toOwnerLabel } from "../../../../../../notes/to-owner-label.js";
+import type { NotesOutletContext } from "../../../../../../notes/types.js";
+import { EditorError } from "../editor-error/editor-error.js";
+import { EditorNotFound } from "../editor-not-found/editor-not-found.js";
+import { EditorSkeleton } from "../editor-skeleton/editor-skeleton.js";
+import { NoteEditorBody } from "../note-editor-body/note-editor-body.js";
+import type { NoteEditorContentProps } from "./types.js";
+
+export const NoteEditorContent = ({ noteId, owner, folder }: NoteEditorContentProps) => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { rail, families } = useOutletContext<NotesOutletContext>();
+  const editor = useNoteEditor(noteId, owner);
+  const note = editor.note;
+
+  if (editor.loadStatus === "failed") {
+    return <EditorError onRetry={editor.reload} />;
+  }
+  if (editor.loadStatus === "notFound") {
+    return <EditorNotFound />;
+  }
+  if (note === null) {
+    return <EditorSkeleton />;
+  }
+
+  const copyTitle = toCopyTitle(
+    editor.draft.title,
+    (title) => t("notes.editor.copyTitle", { title }),
+    t("notes.editor.copyTitleUntitled"),
+  );
+
+  return (
+    <NoteEditorBody
+      note={note}
+      draft={editor.draft}
+      readOnly={editor.readOnly}
+      saveStatus={editor.saveStatus}
+      breadcrumb={toBreadcrumb(folder, rail.owners[owner]?.folders ?? [])}
+      ownerLabel={toOwnerLabel(owner, families)}
+      isFamily={owner !== PERSONAL_OWNER}
+      onSetTitle={editor.setTitle}
+      onSetContent={editor.setContent}
+      onFlush={editor.flush}
+      onReload={editor.reload}
+      onKeepCopy={() =>
+        void openKeptCopy(editor.keepMineAsCopy, copyTitle, { owner, folder }, navigate)
+      }
+    />
+  );
+};

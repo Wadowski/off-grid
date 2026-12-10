@@ -5,6 +5,7 @@ import type {
   noteFolderSchema,
   noteListItemSchema,
   noteListSortSchema,
+  noteSchema,
   noteTagCountListSchema,
 } from "@offgrid/contracts";
 import type { AsyncStatus } from "../async-resource/types.js";
@@ -220,3 +221,150 @@ export type NotesListSnapshot = {
 
 export type NotesListPage =
   ReturnType<typeof webNotesClient.listNotes> extends Promise<infer Page> ? Page : never;
+
+export type NoteRecord = ReturnType<typeof noteSchema.parse>;
+
+export type NoteUpdateRequest = Parameters<typeof webNotesClient.updateNote>[1];
+
+export type NoteCreateRequest = Parameters<typeof webNotesClient.createNote>[0];
+
+export type NoteDraft = {
+  readonly title: string;
+  readonly content: string;
+};
+
+export type NoteSavedSnapshot = NoteDraft & {
+  readonly version: number;
+};
+
+export type NoteLoadStatus = "loading" | "ready" | "failed" | "notFound";
+
+export type NoteSaveStatus = "saved" | "dirty" | "saving" | "failed" | "conflict";
+
+export type NoteSaveFlags = {
+  readonly hasUnsavedChanges: boolean;
+  readonly inFlight: boolean;
+  readonly failed: boolean;
+  readonly conflict: boolean;
+};
+
+export type NoteSaveOutcome =
+  | { readonly kind: "saved"; readonly note: NoteRecord }
+  | { readonly kind: "conflict" }
+  | { readonly kind: "failed" };
+
+export type NoteEditorMode = "preview" | "raw";
+
+export type NoteFormat = "bold" | "italic" | "heading" | "taskList" | "codeBlock" | "link";
+
+export type TextEdit = {
+  readonly text: string;
+  readonly selectionStart: number;
+  readonly selectionEnd: number;
+};
+
+export type BreadcrumbLabel =
+  | { readonly kind: "smartView"; readonly textId: SmartViewTitleTextId }
+  | { readonly kind: "folder"; readonly name: string };
+
+export type NoteEditorData = {
+  readonly loadStatus: NoteLoadStatus;
+  readonly note: NoteRecord | null;
+  readonly saved: NoteSavedSnapshot | null;
+  readonly draft: NoteDraft;
+  readonly inFlight: boolean;
+  readonly failed: boolean;
+  readonly conflict: boolean;
+};
+
+export type NoteEditorState = {
+  readonly loadStatus: NoteLoadStatus;
+  readonly note: NoteRecord | null;
+  readonly draft: NoteDraft;
+  readonly saveStatus: NoteSaveStatus;
+  readonly readOnly: boolean;
+  readonly setTitle: (title: string) => void;
+  readonly setContent: (content: string) => void;
+  readonly flush: () => void;
+  readonly reload: () => void;
+  readonly keepMineAsCopy: (copyTitle: string) => Promise<string | null>;
+};
+
+export type TextSelection = {
+  readonly start: number;
+  readonly end: number;
+};
+
+export type NoteSnapshotRequest = {
+  readonly title?: string;
+  readonly content?: string;
+};
+
+export type NoteUpdateFn = typeof webNotesClient.updateNote;
+
+export type NoteCreateFn = typeof webNotesClient.createNote;
+
+export type NoteFetchFn = (noteId: string, familyId: string | undefined) => Promise<NoteEditorData>;
+
+export type NoteEditorStore = {
+  readonly data: { current: NoteEditorData };
+  readonly timer: { current: number | null };
+  readonly setData: (data: NoteEditorData) => void;
+};
+
+export type NoteSaveDeps = {
+  readonly store: NoteEditorStore;
+  readonly noteId: string;
+  readonly familyId: string | undefined;
+  readonly updateNote: NoteUpdateFn;
+  readonly notifyChanged: () => void;
+};
+
+export type NoteReloadDeps = {
+  readonly store: NoteEditorStore;
+  readonly noteId: string;
+  readonly familyId: string | undefined;
+  readonly fetchData: NoteFetchFn;
+};
+
+export type NoteCopyDeps = {
+  readonly store: NoteEditorStore;
+  readonly owner: NoteOwner;
+  readonly copyTitle: string;
+  readonly createNote: NoteCreateFn;
+  readonly notifyChanged: () => void;
+  readonly reload: () => void;
+};
+
+export type NoteEditorView = {
+  readonly loadStatus: NoteLoadStatus;
+  readonly note: NoteRecord | null;
+  readonly draft: NoteDraft;
+  readonly saveStatus: NoteSaveStatus;
+  readonly readOnly: boolean;
+};
+
+export type MutableSelection = { current: TextSelection | null };
+
+export type TextChange = (edit: TextEdit) => TextEdit;
+
+export type TextChangeResult = {
+  readonly content: string;
+  readonly selection: TextSelection;
+};
+
+export type KeyboardShortcutEvent = {
+  readonly key: string;
+  readonly metaKey: boolean;
+  readonly ctrlKey: boolean;
+};
+
+export type RawKeyDownEvent = KeyboardShortcutEvent & {
+  readonly preventDefault: () => void;
+  readonly stopPropagation: () => void;
+};
+
+export type RawKeyDownOptions = {
+  readonly readOnly: boolean;
+  readonly insertLink: () => void;
+};
