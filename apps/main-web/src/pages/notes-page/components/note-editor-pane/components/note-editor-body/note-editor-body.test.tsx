@@ -25,6 +25,8 @@ const renderBody = (overrides: Partial<NoteEditorBodyProps> = {}) => {
     note: { tags: [], createdAt: "2026-11-02T10:00:00.000Z" } as never,
     owner: "personal",
     folder: "folder-1",
+    noteId: "note-1",
+    familyId: null,
     draft: { title: "Gift ideas", content: "Wooden spoon" },
     readOnly: false,
     saveStatus: "saved",

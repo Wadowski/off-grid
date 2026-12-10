@@ -2,10 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Text } from "@offgrid/ui";
+import { useIsNarrow } from "../../../../../../media/use-is-narrow.js";
+import { revealLinkedItems } from "../../../../../../notes/links/reveal-linked-items.js";
+import { useNoteLinkItems } from "../../../../../../notes/links/use-note-link-items.js";
 import { handleRawBlur } from "../../../../../../notes/editor/handle-raw-blur.js";
 import { handleRawKeyDown } from "../../../../../../notes/editor/handle-raw-key-down.js";
 import { useKeyboardInset } from "../../../../../../notes/editor/use-keyboard-inset.js";
 import { useNoteFormatting } from "../../../../../../notes/editor/use-note-formatting.js";
+import { BacklinksChip } from "../backlinks-chip/backlinks-chip.js";
 import { ConflictNotice } from "../conflict-notice/conflict-notice.js";
 import { EditorFooter } from "../editor-footer/editor-footer.js";
 import { EditorHeader } from "../editor-header/editor-header.js";
@@ -14,6 +18,7 @@ import { MarkdownPreview } from "../markdown-preview/markdown-preview.js";
 import { MobileEditorHeader } from "../mobile-editor-header/mobile-editor-header.js";
 import { NoteMetaLine } from "../note-meta-line/note-meta-line.js";
 import { NoteEditorActions } from "../note-editor-actions/note-editor-actions.js";
+import { NoteLinksSection } from "../note-links-section/note-links-section.js";
 import { NoteTitleField } from "../note-title-field/note-title-field.js";
 import { RawEditor } from "../raw-editor/raw-editor.js";
 import { SaveIndicator } from "../save-indicator/save-indicator.js";
@@ -31,6 +36,8 @@ export const NoteEditorBody = ({
   note,
   owner,
   folder,
+  noteId,
+  familyId,
   draft,
   readOnly,
   saveStatus,
@@ -49,6 +56,9 @@ export const NoteEditorBody = ({
 }: NoteEditorBodyProps) => {
   const formatting = useNoteFormatting(draft.content, onSetContent);
   const toolbarVisible = readOnly === false;
+  const links = useNoteLinkItems(noteId, familyId, readOnly === false);
+  const isNarrow = useIsNarrow();
+  const linkCount = links.status === "ready" ? links.items.length : 0;
   const keyboardInset = useKeyboardInset(phone && toolbarVisible);
   const visibleSaveStatus = readOnly ? null : saveStatus;
   const dockedBottom = `calc(${TOOLBAR_DOCKED_CLEARANCE} + ${keyboardInset}px)`;
@@ -92,15 +102,18 @@ export const NoteEditorBody = ({
           saveStatus={visibleSaveStatus}
           onRetrySave={onFlush}
           trailing={
-            readOnly ? null : (
-              <NoteEditorActions
-                note={note}
-                owner={owner}
-                folder={folder}
-                onFlush={onFlush}
-                onDone={onReload}
-              />
-            )
+            <>
+              <BacklinksChip count={linkCount} onActivate={revealLinkedItems} />
+              {readOnly ? null : (
+                <NoteEditorActions
+                  note={note}
+                  owner={owner}
+                  folder={folder}
+                  onFlush={onFlush}
+                  onDone={onReload}
+                />
+              )}
+            </>
           }
         />
       )}
@@ -149,6 +162,19 @@ export const NoteEditorBody = ({
           keyboardInset={keyboardInset}
         />
       ) : null}
+      <NoteLinksSection
+        status={links.status}
+        items={links.items}
+        variant={isNarrow ? "compact" : "full"}
+        retry={links.retry}
+        removeTarget={links.removeTarget}
+        familyId={familyId}
+        cancelRemove={links.cancelRemove}
+        onRemoved={() => {
+          links.cancelRemove();
+          links.reload();
+        }}
+      />
       <EditorFooter tags={note.tags} createdAt={note.createdAt} />
     </div>
   );

@@ -1227,6 +1227,14 @@ export const en = {
       },
       region: "To-do notes",
     },
+    links: {
+      chip_one: "{{count}} backlink",
+      chip_other: "{{count}} backlinks",
+      heading: "Linked items",
+      empty: "Nothing is linked to this note yet.",
+      loadFailed: "Could not load the links.",
+      retry: "Try again",
+    },
     editor: {
       label: "Note editor",
       empty: "Select a note to read it",

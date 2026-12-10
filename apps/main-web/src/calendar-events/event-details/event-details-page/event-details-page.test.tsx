@@ -9,7 +9,7 @@ import { jsonResponse } from "../../../test-support/json-response.js";
 import type { CalendarEventDetails } from "../types.js";
 import { EventDetailsPage } from "./event-details-page.js";
 
-import type { EventLinkRecord } from "../../event-links/types.js";
+import type { EntityLinkRecord as EventLinkRecord } from "../../../relations/types.js";
 
 const FILE_ID = "3d6f1a2b-5c4e-4f7a-8b9c-0d1e2f3a4b5c";
 const DRIVE_ID = "8a9b0c1d-2e3f-4a5b-9c6d-7e8f9a0b1c2d";

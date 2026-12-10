@@ -9,6 +9,7 @@ import { toCopyTitle } from "../../../../../../notes/editor/to-copy-title.js";
 import { toBreadcrumb } from "../../../../../../notes/editor/to-breadcrumb.js";
 import { toMobileBackTarget } from "../../../../../../notes/editor/to-mobile-back-target.js";
 import { openKeptCopy } from "../../../../../../notes/editor/open-kept-copy.js";
+import { toNoteFamilyId } from "../../../../../../notes/links/to-note-family-id.js";
 import { toOwnerLabel } from "../../../../../../notes/to-owner-label.js";
 import type { NotesOutletContext } from "../../../../../../notes/types.js";
 import { EditorError } from "../editor-error/editor-error.js";
@@ -66,6 +67,8 @@ export const NoteEditorContent = ({ noteId, owner, folder, phone }: NoteEditorCo
       note={note}
       owner={owner}
       folder={folder}
+      noteId={noteId}
+      familyId={toNoteFamilyId(owner)}
       draft={editor.draft}
       readOnly={editor.readOnly}
       saveStatus={editor.saveStatus}
