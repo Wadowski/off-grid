@@ -106,13 +106,64 @@ describe("GET /calendar/events", { timeout: 60_000 }, () => {
     expect((await get("/calendar/events", null)).statusCode).toBe(401);
   });
 
-  it.each(["limit=0", "limit=51", "from=tomorrow", "cursor=not-a-cursor", "cursor=%20"])(
-    "answers 400 for %s",
-    async (parameter) => {
-      const response = await get(`/calendar/events?${parameter}`);
+  it("answers the upcoming events first and then the past events in search order", async () => {
+    const first = (await get("/calendar/events?from=2026-11-01&order=search&limit=1")).json<{
+      events: { title: string }[];
+      nextCursor: string;
+    }>();
+    const second = await get(
+      `/calendar/events?from=2026-11-01&order=search&limit=1&cursor=${encodeURIComponent(first.nextCursor)}`,
+    );
 
-      expect(response.statusCode).toBe(400);
-      expect(response.body).not.toContain(PRIVATE_TITLE);
-    },
-  );
+    expect(first.events.map((event) => event.title)).toEqual([PRIVATE_TITLE]);
+    expect(
+      second.json<{ events: { title: string }[] }>().events.map((event) => event.title),
+    ).toEqual(["Standup"]);
+  });
+
+  it("lists past events newest first and finds a past event by its title in search order", async () => {
+    const all = await get("/calendar/events?from=2026-11-20&order=search");
+    const matching = await get("/calendar/events?from=2026-11-20&order=search&query=private");
+
+    expect(all.json<{ events: { title: string }[] }>().events.map((event) => event.title)).toEqual([
+      "Standup",
+      PRIVATE_TITLE,
+    ]);
+    expect(
+      matching.json<{ events: { title: string }[] }>().events.map((event) => event.title),
+    ).toEqual([PRIVATE_TITLE]);
+  });
+
+  it("answers 400 for a cursor that belongs to the other order", async () => {
+    const searchCursor = (await get("/calendar/events?from=2026-11-01&order=search&limit=1")).json<{
+      nextCursor: string;
+    }>().nextCursor;
+    const startCursor = (await get("/calendar/events?from=2026-11-01&limit=1")).json<{
+      nextCursor: string;
+    }>().nextCursor;
+
+    const startOrderWithSearchCursor = await get(
+      `/calendar/events?from=2026-11-01&cursor=${encodeURIComponent(searchCursor)}`,
+    );
+    const searchOrderWithStartCursor = await get(
+      `/calendar/events?from=2026-11-01&order=search&cursor=${encodeURIComponent(startCursor)}`,
+    );
+
+    expect(startOrderWithSearchCursor.statusCode).toBe(400);
+    expect(searchOrderWithStartCursor.statusCode).toBe(400);
+  });
+
+  it.each([
+    "limit=0",
+    "limit=51",
+    "from=tomorrow",
+    "cursor=not-a-cursor",
+    "cursor=%20",
+    "order=relevance",
+  ])("answers 400 for %s", async (parameter) => {
+    const response = await get(`/calendar/events?${parameter}`);
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body).not.toContain(PRIVATE_TITLE);
+  });
 });

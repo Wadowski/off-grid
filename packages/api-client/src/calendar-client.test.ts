@@ -230,11 +230,12 @@ describe("createCalendarClient views and time zone", () => {
         query: "den tist",
         from: "2026-11-18",
         limit: 10,
+        order: "search",
         cursor: "abc",
       }),
     ).resolves.toEqual(page);
     expect(transport).toHaveBeenCalledWith(
-      `${BASE_URL}/calendar/events?query=den+tist&from=2026-11-18&limit=10&cursor=abc`,
+      `${BASE_URL}/calendar/events?query=den+tist&from=2026-11-18&limit=10&order=search&cursor=abc`,
       expect.objectContaining({ method: "GET" }),
     );
   });

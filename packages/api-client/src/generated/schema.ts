@@ -1968,6 +1968,7 @@ export interface operations {
                 query?: string;
                 from?: string;
                 limit?: number;
+                order?: "start" | "search";
                 cursor?: string;
             };
             header?: never;

@@ -126,9 +126,14 @@ export type EventGuestListing =
 export type RemoveEventGuestOutcome =
   { readonly outcome: "removed" } | { readonly outcome: "not-found" };
 
+export type EventSearchOrder = "start" | "search";
+
+export type EventSearchPhase = "upcoming" | "past";
+
 export interface EventSearchCursor {
   readonly startsAt: Date;
   readonly eventId: string;
+  readonly phase?: EventSearchPhase;
 }
 
 export interface EventSearchCriteria {
@@ -136,7 +141,12 @@ export interface EventSearchCriteria {
   readonly endsAfter: Date;
   readonly after: EventSearchCursor | undefined;
   readonly limit: number;
+  readonly order: EventSearchOrder;
 }
+
+export type EventSearchWindow = Pick<EventSearchCriteria, "title" | "endsAfter" | "after"> & {
+  readonly take: number;
+};
 
 export interface EventSearchPage {
   readonly records: CalendarViewEventRecord[];

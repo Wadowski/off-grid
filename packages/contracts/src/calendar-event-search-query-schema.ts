@@ -17,5 +17,6 @@ export const calendarEventSearchQuerySchema = z.object({
     .min(1)
     .max(CALENDAR_EVENT_SEARCH_MAX_LIMIT)
     .default(CALENDAR_EVENT_SEARCH_DEFAULT_LIMIT),
+  order: z.enum(["start", "search"]).default("start"),
   cursor: z.string().min(1).max(200).optional(),
 });
