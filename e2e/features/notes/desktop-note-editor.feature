@@ -193,7 +193,7 @@ Feature: Desktop note editor
     When Anna selects Reload in the conflict notice with the keyboard
     Then Anna sees the content "Wooden spoon and a scarf" in the note
 
-  @wip @screen:notes-editor-preview-todos
+  @screen:notes-editor-preview-todos
   Scenario: Anna ticks an item in Preview and the saved note changes
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Travel" with this markdown:
@@ -203,11 +203,14 @@ Feature: Desktop note editor
       """
     When Anna opens the note "Travel" in the editor
     And Anna ticks the checkbox "Passport" in Preview
-    Then the saved note "Travel" has the content "- [x] Passport\n- [ ] Charger"
+    Then the saved note "Travel" has this markdown:
+      """
+      - [x] Passport
+      - [ ] Charger
+      """
     And Anna sees the checked item "Passport"
     And Anna sees the unchecked item "Charger"
 
-  @wip
   Scenario: Anna unticks an item in Preview and the saved note changes
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Travel" with the content "- [x] Passport"
@@ -215,14 +218,12 @@ Feature: Desktop note editor
     And Anna unticks the checkbox "Passport" in Preview
     Then the saved note "Travel" has the content "- [ ] Passport"
 
-  @wip
   Scenario: A ticked item is shown struck through in Preview
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Travel" with the content "- [x] Passport"
     When Anna opens the note "Travel" in the editor
     Then Anna sees the checked item "Passport" struck through
 
-  @wip
   Scenario: A person with a view-only share sees the checkboxes disabled
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Travel" with the content "- [ ] Passport"
@@ -230,11 +231,10 @@ Feature: Desktop note editor
     When Ben opens the note "Travel" in the editor
     Then Ben sees the checkbox "Passport" disabled in Preview
 
-  @wip
   Scenario: Ticking after the note was changed on another device shows the conflict notice
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Travel" with the content "- [ ] Passport"
     When Anna opens the note "Travel" in the editor
-    And Anna has changed the note "Travel" on another device to the content "- [ ] Passport\n- [ ] Charger"
+    And Anna has changed the note "Travel" on another device to the content "- [ ] Passport and a charger"
     And Anna ticks the checkbox "Passport" in Preview
     Then Anna sees the conflict notice
