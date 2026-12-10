@@ -82,7 +82,10 @@ describe("toNoteLinkItems", () => {
   });
 
   it("offers no remove on any row when removal is not allowed", () => {
-    const items = toNoteLinkItems([eventLink(), fileLink(true)], actions({ requestRemove: undefined }));
+    const items = toNoteLinkItems(
+      [eventLink(), fileLink(true)],
+      actions({ requestRemove: undefined }),
+    );
 
     expect(items.every((item) => item.onRemove === undefined)).toBe(true);
   });

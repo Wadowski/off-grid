@@ -10,14 +10,13 @@ import {
   MaterialIcon,
   Text,
 } from "@offgrid/ui";
-import { NOTE_LINKS_HEADING_ID, NOTE_LINKS_SECTION_ID } from "../../../../../../notes/links/constants.js";
+import {
+  NOTE_LINKS_HEADING_ID,
+  NOTE_LINKS_SECTION_ID,
+} from "../../../../../../notes/links/constants.js";
 import { RemoveLinkConfirmation } from "../../../../../../files/components/remove-link-confirmation/remove-link-confirmation.js";
 import { NoteLinksSkeleton } from "./components/note-links-skeleton/note-links-skeleton.js";
-import {
-  noteLinksErrorStyle,
-  noteLinksHeadingStyle,
-  noteLinksSectionStyle,
-} from "./styles.js";
+import { noteLinksErrorStyle, noteLinksHeadingStyle, noteLinksSectionStyle } from "./styles.js";
 import type { NoteLinksSectionProps } from "./types.js";
 
 export const NoteLinksSection = ({
@@ -43,10 +42,7 @@ export const NoteLinksSection = ({
       </span>
       {status === "ready" && items.length > 0 && <CountPill count={items.length} />}
     </div>
-    <CrossFade
-      isLoading={status === "loading"}
-      skeleton={<NoteLinksSkeleton variant={variant} />}
-    >
+    <CrossFade isLoading={status === "loading"} skeleton={<NoteLinksSkeleton variant={variant} />}>
       {status === "failed" && (
         <div role="alert" style={noteLinksErrorStyle}>
           <Text variant="error" textId="notes.links.loadFailed" />
@@ -60,9 +56,7 @@ export const NoteLinksSection = ({
           <Text variant="body" textId="notes.links.empty" />
         </div>
       )}
-      {status === "ready" && items.length > 0 && (
-        <EntityLinkList items={items} variant={variant} />
-      )}
+      {status === "ready" && items.length > 0 && <EntityLinkList items={items} variant={variant} />}
       {removeTarget !== null && (
         <RemoveLinkConfirmation
           target={removeTarget}
