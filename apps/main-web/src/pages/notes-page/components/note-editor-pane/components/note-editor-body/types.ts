@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { Drive } from "../../../../../../files/types.js";
 import type {
   BreadcrumbLabel,
   NoteDraft,
@@ -10,6 +11,8 @@ import type {
 
 export type NoteEditorBodyProps = {
   readonly note: NoteRecord;
+  readonly noteId: string;
+  readonly familyId: Drive["familyId"];
   readonly draft: NoteDraft;
   readonly readOnly: boolean;
   readonly saveStatus: NoteSaveStatus;

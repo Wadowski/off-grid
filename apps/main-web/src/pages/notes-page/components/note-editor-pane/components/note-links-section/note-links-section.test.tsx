@@ -30,7 +30,7 @@ const renderSection = (overrides: Partial<NoteLinksSectionProps> = {}) =>
       variant="full"
       retry={vi.fn()}
       removeTarget={null}
-      familyId={undefined}
+      familyId={null}
       cancelRemove={vi.fn()}
       onRemoved={vi.fn()}
       {...overrides}

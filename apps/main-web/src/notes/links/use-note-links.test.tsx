@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { familyIdSchema } from "@offgrid/contracts";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { jsonResponse } from "../../test-support/json-response.js";
@@ -8,7 +9,7 @@ import { notifyNotesChanged } from "../notify-notes-changed.js";
 import { useNoteLinks } from "./use-note-links.js";
 
 const NOTE_ID = "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e";
-const FAMILY_ID = "9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b";
+const FAMILY_ID = familyIdSchema.parse("9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b");
 const FILE_ID = "3d6f1a2b-5c4e-4f7a-8b9c-0d1e2f3a4b5c";
 const DRIVE_ID = "8a9b0c1d-2e3f-4a5b-9c6d-7e8f9a0b1c2d";
 const LINK = {
@@ -36,7 +37,7 @@ describe("useNoteLinks", () => {
       vi.fn(async () => linksResponse([LINK])),
     );
 
-    const { result } = renderHook(() => useNoteLinks(NOTE_ID, undefined));
+    const { result } = renderHook(() => useNoteLinks(NOTE_ID, null));
 
     expect(result.current.status).toBe("loading");
     await waitFor(() => expect(result.current.status).toBe("ready"));
@@ -62,7 +63,7 @@ describe("useNoteLinks", () => {
       .mockResolvedValueOnce(linksResponse([LINK]));
     vi.stubGlobal("fetch", fetchMock);
 
-    const { result } = renderHook(() => useNoteLinks(NOTE_ID, undefined));
+    const { result } = renderHook(() => useNoteLinks(NOTE_ID, null));
 
     await waitFor(() => expect(result.current.status).toBe("failed"));
     act(() => result.current.retry());
@@ -73,7 +74,7 @@ describe("useNoteLinks", () => {
   it("reloads the links when a note changes without showing the loading state", async () => {
     const fetchMock = vi.fn(async () => linksResponse([LINK]));
     vi.stubGlobal("fetch", fetchMock);
-    const { result } = renderHook(() => useNoteLinks(NOTE_ID, undefined));
+    const { result } = renderHook(() => useNoteLinks(NOTE_ID, null));
     await waitFor(() => expect(result.current.status).toBe("ready"));
 
     act(() => notifyNotesChanged());

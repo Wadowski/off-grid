@@ -11,6 +11,7 @@ import { NoteEditorPane } from "./note-editor-pane.js";
 
 vi.mock("../../../../api/web-api-client.js", () => ({
   webNotesClient: { getNote: vi.fn(), updateNote: vi.fn(), createNote: vi.fn() },
+  webRelationsClient: { listCrossEntityLinks: vi.fn(async () => []) },
 }));
 
 vi.mock("react-router-dom", async (importOriginal) => {

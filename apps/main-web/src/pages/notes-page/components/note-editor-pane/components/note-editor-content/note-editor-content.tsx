@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { familyIdSchema } from "@offgrid/contracts";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { PERSONAL_OWNER } from "../../../../../../notes/constants.js";
@@ -42,6 +43,8 @@ export const NoteEditorContent = ({ noteId, owner, folder }: NoteEditorContentPr
   return (
     <NoteEditorBody
       note={note}
+      noteId={noteId}
+      familyId={owner === PERSONAL_OWNER ? null : familyIdSchema.parse(owner)}
       draft={editor.draft}
       readOnly={editor.readOnly}
       saveStatus={editor.saveStatus}
