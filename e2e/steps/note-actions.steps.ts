@@ -13,6 +13,7 @@ import {
   listNoteTrashAs,
   listNotesAs,
 } from "../support/factories/notes.js";
+import { listNoteFoldersAs } from "../support/factories/note-folders.js";
 import { signedInPerson } from "../support/factories/notifications.js";
 import type { StoredFolder, StoredNote } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
@@ -292,7 +293,7 @@ Given(
 Given(/^the pin request for the note "([^"]*)" fails$/, async ({ page, world }, title: string) => {
   const id = noteOf(world, title).id;
   await page.route(new RegExp(`/api/notes/${id}/pin$`), async (route) => {
-    if (route.request().method() !== "POST") {
+    if (route.request().method() !== "PUT") {
       await route.continue();
       return;
     }
@@ -322,6 +323,10 @@ When("Anna opens the note trash on the desktop", async ({ page, world }) => {
 When("Anna pins the note from the editor menu", async ({ page }) => {
   await chooseInEditorMenu(page, "pin");
   await expectToast(page, "Note pinned");
+});
+
+When("Anna tries to pin the note from the editor menu", async ({ page }) => {
+  await chooseInEditorMenu(page, "pin");
 });
 
 When(/^Anna unpins the note "([^"]*)" from its card menu$/, async ({ page }, title: string) => {
@@ -395,19 +400,67 @@ When(/^Anna selects the personal folder "([^"]*)"$/, async ({ page, world }, nam
   await railFolderItem(page, folderOf(world, name)).click();
 });
 
-When(/^Anna creates the folder "([^"]*)" from the rail$/, async ({ page }, name: string) => {
-  await page.getByTestId("rail-new-folder").click();
-  await fillFolderName(page, "notes-new-folder-dialog", "new-folder", name);
-  await expectToast(page, "Folder created");
-});
+const storeCreatedSubfolder = async (
+  world: ScenarioWorld,
+  name: string,
+  parentName: string,
+): Promise<void> => {
+  const parent = folderOf(world, parentName);
+  const folders = await listNoteFoldersAs(world.api, personOf(world, ANNA).session);
+  const created = folders.find((folder) => folder.name === name && folder.parentId === parent.id);
+  if (created === undefined) {
+    throw new Error(`Anna's folder ${name} inside ${parentName} was not created.`);
+  }
+  notesOf(world).folders = {
+    ...notesOf(world).folders,
+    [`${parentName}/${name}`]: { id: created.id, ownerName: ANNA, familyId: null },
+  };
+};
+
+const renameStoredFolder = (world: ScenarioWorld, from: string, to: string): void => {
+  const folders = { ...notesOf(world).folders };
+  const folder = folders[from];
+  if (folder === undefined) {
+    throw new Error(`The note folder ${from} was not set up in this scenario.`);
+  }
+  delete folders[from];
+  notesOf(world).folders = { ...folders, [to]: folder };
+};
+
+const submitFolderRename = async (
+  page: Page,
+  world: ScenarioWorld,
+  from: string,
+  to: string,
+): Promise<void> => {
+  await openPage(page, world, DESKTOP_VIEWPORT, `/notes/${PERSONAL}/${ALL_VIEW}`);
+  await chooseFolderAction(page, folderOf(world, from), "rename");
+  await fillFolderName(page, "rename-folder-dialog", "rename-entry", to);
+};
+
+When(
+  /^Anna creates the folder "([^"]*)" inside "([^"]*)" from the rail$/,
+  async ({ page, world }, name: string, parentName: string) => {
+    await page.getByTestId("rail-new-folder").click();
+    await fillFolderName(page, "notes-new-folder-dialog", "new-folder", name);
+    await expectToast(page, "Folder created");
+    await storeCreatedSubfolder(world, name, parentName);
+  },
+);
 
 When(
   /^Anna renames the note folder "([^"]*)" to "([^"]*)"$/,
   async ({ page, world }, from: string, to: string) => {
-    await openPage(page, world, DESKTOP_VIEWPORT, `/notes/${PERSONAL}/${ALL_VIEW}`);
-    await chooseFolderAction(page, folderOf(world, from), "rename");
-    await fillFolderName(page, "rename-folder-dialog", "rename-entry", to);
+    await submitFolderRename(page, world, from, to);
     await expectToast(page, "Folder renamed");
+    renameStoredFolder(world, from, to);
+  },
+);
+
+When(
+  /^Anna tries to rename the note folder "([^"]*)" to "([^"]*)"$/,
+  async ({ page, world }, from: string, to: string) => {
+    await submitFolderRename(page, world, from, to);
   },
 );
 
@@ -608,6 +661,7 @@ When(
     await chooseFolderAction(page, folderOf(world, from), "rename");
     await fillFolderName(page, "rename-folder-dialog", "rename-entry", to);
     await expectToast(page, "Folder renamed");
+    renameStoredFolder(world, from, to);
   },
 );
 

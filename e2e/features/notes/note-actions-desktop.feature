@@ -121,7 +121,7 @@ Feature: Acting on a note from the desktop notes screen
     Given Anna is signed in
     And Anna has a personal note folder "Recipes"
     And Anna selects the personal folder "Recipes"
-    When Anna creates the folder "Desserts" from the rail
+    When Anna creates the folder "Desserts" inside "Recipes" from the rail
     Then Anna sees the note folder "Desserts" inside "Recipes"
 
   Scenario: I rename a folder
@@ -134,7 +134,7 @@ Feature: Acting on a note from the desktop notes screen
     Given Anna is signed in
     And Anna has a personal note folder "Recipes"
     And Anna has a personal note folder "Cooking"
-    When Anna renames the note folder "Recipes" to "Cooking"
+    When Anna tries to rename the note folder "Recipes" to "Cooking"
     Then Anna is told the folder name is already used here
 
   Scenario: I delete a folder to the trash after confirming
@@ -156,6 +156,6 @@ Feature: Acting on a note from the desktop notes screen
     And Anna has a personal note "Gift ideas"
     And Anna opens the note "Gift ideas" on the desktop
     And the pin request for the note "Gift ideas" fails
-    When Anna pins the note from the editor menu
+    When Anna tries to pin the note from the editor menu
     Then Anna is told the action failed
     And the note "Gift ideas" is not pinned

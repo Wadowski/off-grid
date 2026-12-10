@@ -29,9 +29,9 @@ export const SharedNoteBody = ({ note, sharerName }: SharedNoteBodyProps) => {
         <BacklinksChip count={linkCount} onActivate={revealLinkedItems} />
       </header>
       {note.title.length === 0 ? (
-        <Text variant="heading" textId="notes.mobile.untitled" />
+        <Text variant="heading" textId="notes.mobile.untitled" data-testid="note-title" />
       ) : (
-        <Text variant="heading" value={note.title} />
+        <Text variant="heading" value={note.title} data-testid="note-title" />
       )}
       <Text variant="body" value={note.content} style={sharedNoteBodyTextStyle} />
       <NoteLinksSection
