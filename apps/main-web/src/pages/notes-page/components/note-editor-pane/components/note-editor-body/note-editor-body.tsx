@@ -23,9 +23,8 @@ import {
   noteEditorBodyStyle,
   noteEditorStackStyle,
 } from "./styles.js";
+import { TOOLBAR_DOCKED_CLEARANCE } from "./constants.js";
 import type { NoteEditorBodyProps } from "./types.js";
-
-const TOOLBAR_DOCKED_CLEARANCE = "calc(3.5rem + env(safe-area-inset-bottom))";
 
 export const NoteEditorBody = ({
   note,
@@ -52,7 +51,9 @@ export const NoteEditorBody = ({
   const dockedBottom = `calc(${TOOLBAR_DOCKED_CLEARANCE} + ${keyboardInset}px)`;
   return (
     <div
-      style={phone ? mobileNoteEditorBodyStyle(toolbarVisible ? dockedBottom : "0") : noteEditorBodyStyle}
+      style={
+        phone ? mobileNoteEditorBodyStyle(toolbarVisible ? dockedBottom : "0") : noteEditorBodyStyle
+      }
       data-testid="note-editor-body"
     >
       {phone ? (
