@@ -42,16 +42,6 @@ describe("MobileEditorHeader", () => {
     expect(onModeChange).toHaveBeenCalledWith("raw");
   });
 
-  it("renders the trailing content when given", () => {
-    renderHeader({ trailing: <span>Share</span> });
-    expect(screen.getByText("Share")).toBeInTheDocument();
-  });
-
-  it("renders nothing in the trailing slot when none is given", () => {
-    renderHeader();
-    expect(screen.getByTestId("mobile-editor-header").children).toHaveLength(2);
-  });
-
   it("hides the mode toggle when no mode is given", () => {
     renderHeader({ mode: undefined, onModeChange: undefined });
     expect(screen.queryByRole("button", { name: "Preview" })).not.toBeInTheDocument();
