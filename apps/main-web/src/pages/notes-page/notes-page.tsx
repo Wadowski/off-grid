@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { useTranslation } from "react-i18next";
 import { useLocation, useParams } from "react-router-dom";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
@@ -10,8 +11,10 @@ import { MobileFolderList } from "./components/mobile-folder-list/mobile-folder-
 import { SharedNotesList } from "./components/shared-notes-list/shared-notes-list.js";
 import { NoteEditorPane } from "./components/note-editor-pane/note-editor-pane.js";
 import { NotesListPane } from "./components/notes-list-pane/notes-list-pane.js";
+import { notesPaneStyle } from "./styles.js";
 
 export const NotesPage = () => {
+  const { t } = useTranslation();
   const params = useParams();
   const location = useLocation();
   const phone = useMediaQuery(PHONE_CHROME_MEDIA_QUERY);
@@ -35,9 +38,18 @@ export const NotesPage = () => {
     );
   }
 
+  const listPane =
+    selection.owner === SHARED_OWNER ? (
+      <div role="region" style={notesPaneStyle} aria-label={t("notes.list.label")}>
+        <SharedNotesList key={selection.folder} sharerId={selection.folder} />
+      </div>
+    ) : (
+      <NotesListPane selection={selection} />
+    );
+
   return (
     <>
-      <NotesListPane selection={selection} />
+      {listPane}
       <NoteEditorPane owner={selection.owner} folder={selection.folder} noteId={selection.noteId} />
     </>
   );

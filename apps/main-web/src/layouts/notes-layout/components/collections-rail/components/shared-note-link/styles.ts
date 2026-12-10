@@ -13,7 +13,7 @@ export const sharedNoteLinkStyle = (selected: boolean): CSSProperties => ({
   padding: `${tokens.space[1]} ${tokens.space[2]}`,
   borderRadius: tokens.radius.md,
   background: selected ? cssVar("color-accent-soft") : "transparent",
-  color: selected ? cssVar("color-accent-fg") : cssVar("color-fg"),
+  color: cssVar("color-fg"),
   fontWeight: selected ? 600 : 400,
   textDecoration: "none",
 });
