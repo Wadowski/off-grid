@@ -1102,6 +1102,27 @@ export const en = {
       loadFailed: "The to-do list could not be loaded.",
       saveFailed: "The to-do could not be saved. Try again.",
       done: "Mark done",
+      flag: {
+        mark: "Mark as to-do",
+        marked: "To-do",
+        remove: "Remove from to-do",
+        dueChip: "Due {{date}}",
+        addDate: "Add end date",
+      },
+      dialog: {
+        titleMark: "Mark as to-do",
+        titleEdit: "Change end date",
+        dateLabel: "End date (optional)",
+        dateHint: "Leave empty for no end date.",
+        confirmMark: "Mark as to-do",
+        confirmSave: "Save",
+        cancel: "Cancel",
+      },
+      toast: {
+        marked: "Added to your to-do list",
+        removed: "Removed from your to-do list",
+        dateSaved: "End date saved",
+      },
       due: {
         overdue: "Overdue, {{date}}",
         today: "Due today",
