@@ -19,8 +19,6 @@ const { Given, When, Then } = createBdd(test);
 
 const PERSONAL_FOLDER = "all";
 const PERSONAL_OWNER = "personal";
-const SHARED_SHARER_ROW = "shared-sharer-row";
-const SHARED_NOTE_ROW = "shared-note-row";
 
 const storedNoteOf = (world: ScenarioWorld, title: string): StoredNote => {
   const note = world.notes?.notes[title];
@@ -50,13 +48,7 @@ const openNoteEditor = async (page: Page, world: ScenarioWorld, title: string): 
 const openSharedNote = async (page: Page, world: ScenarioWorld, title: string): Promise<void> => {
   await signInThroughUi(page, accountOf(world, "Cara"));
   await page.goto(`${webBaseUrl()}/notes`);
-  await page
-    .getByRole("link", { name: "Shared with me" })
-    .or(page.getByRole("button", { name: "Shared with me" }))
-    .first()
-    .click();
-  await page.getByTestId(SHARED_SHARER_ROW).filter({ hasText: "Anna" }).click();
-  await page.getByTestId(SHARED_NOTE_ROW).filter({ hasText: title }).click();
+  await page.getByTestId("rail-shared-with-me").getByRole("link", { name: title }).click();
   await expect(linksSectionOf(page)).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
   await settleLinks(page);
 };

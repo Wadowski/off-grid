@@ -348,7 +348,12 @@ Then(/^the note reader shows the label "([^"]*)"$/, async ({ page }, label: stri
 
 Then(/^the note reader has no editable controls$/, async ({ page }) => {
   await expect(readerOf(page).getByRole("textbox")).toHaveCount(0);
-  await expect(readerOf(page).getByRole("button")).toHaveCount(0);
+  // The backlinks chip is a read-only button by design; no other button may appear.
+  await expect(
+    readerOf(page)
+      .getByRole("button")
+      .filter({ hasNotText: /backlinks/ }),
+  ).toHaveCount(0);
 });
 
 Then(/^the note reader shows the note "([^"]*)"$/, async ({ page }, title: string) => {
