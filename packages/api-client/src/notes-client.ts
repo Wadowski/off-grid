@@ -8,6 +8,7 @@ import type {
   MoveNoteFolderRequest,
   MoveNoteRequest,
   RenameNoteFolderRequest,
+  ToggleNoteTodoRequest,
   UpdateNoteRequest,
   UpdateNoteShareRequest,
 } from "@offgrid/contracts";
@@ -88,6 +89,21 @@ export const createNotesClient = (client: ApiClient) => ({
         "GET",
         withNoteListQuery(notesRoutes.notes, options),
         undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  toggleNoteTodo: async (
+    noteId: string,
+    index: number,
+    input: ToggleNoteTodoRequest,
+    familyId?: string,
+  ) =>
+    noteSchema.parse(
+      await client.request(
+        "PUT",
+        fillRoute(notesRoutes.noteTodo, { id: noteId, index: String(index) }),
+        input,
         familyHeaders(familyId),
       ),
     ),
