@@ -20,10 +20,21 @@ const checklistIndexFixtures: readonly { name: string; content: string; expected
     content: "```md\n- [x] a\n```\n- [ ] b",
     expected: [3],
   },
+  { name: "tilde fence", content: "~~~\n- [ ] a\n~~~\n- [ ] b", expected: [3] },
   {
-    name: "tilde fence is not skipped (known gap, server matches)",
-    content: "~~~\n- [ ] a\n~~~\n- [ ] b",
-    expected: [1, 3],
+    name: "tilde fence with a language",
+    content: "~~~md\n- [x] a\n~~~\n- [ ] b",
+    expected: [3],
+  },
+  {
+    name: "backtick fence is not closed by a tilde line",
+    content: "```\n- [ ] a\n~~~\n- [ ] b\n```\n- [ ] c",
+    expected: [5],
+  },
+  {
+    name: "closing fence shorter than the opening fence does not close",
+    content: "````\n- [ ] a\n```\n- [ ] b\n````\n- [ ] c",
+    expected: [5],
   },
   {
     name: "nested items with mixed bullets",

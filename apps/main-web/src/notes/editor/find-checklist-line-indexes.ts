@@ -2,18 +2,26 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { CHECKLIST_ITEM_PATTERN } from "../constants.js";
-import { isFenceLine } from "./is-fence-line.js";
+import type { Fence } from "../types.js";
+import { closesFence, openFence } from "./is-fence-line.js";
 import { removeInlineCode } from "./remove-inline-code.js";
 
 export const findChecklistLineIndexes = (content: string): number[] => {
-  let insideFence = false;
+  let fence: Fence | null = null;
   return content.split("\n").flatMap((line, lineIndex) => {
-    if (isFenceLine(line)) {
-      insideFence = !insideFence;
+    if (fence === null) {
+      fence = openFence(line);
+      if (fence !== null) {
+        return [];
+      }
+    } else {
+      if (closesFence(line, fence)) {
+        fence = null;
+      }
       return [];
     }
     const isChecklistItem =
       CHECKLIST_ITEM_PATTERN.test(line) && CHECKLIST_ITEM_PATTERN.test(removeInlineCode(line));
-    return insideFence === false && isChecklistItem ? [lineIndex] : [];
+    return isChecklistItem ? [lineIndex] : [];
   });
 };

@@ -383,3 +383,5 @@ export type RawKeyDownOptions = {
   readonly readOnly: boolean;
   readonly insertLink: () => void;
 };
+
+export type Fence = { readonly char: string; readonly length: number };
