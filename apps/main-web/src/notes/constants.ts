@@ -122,3 +122,7 @@ export const EMPTY_NOTE_EDITOR_DATA: NoteEditorData = {
   failed: false,
   conflict: false,
 };
+
+export const CHECKLIST_ITEM_PATTERN = /^\s*[-*+]\s+\[( |x|X)\](\s|$)/;
+
+export const CHECKLIST_MARKER_PATTERN = /^(\s*[-*+]\s+\[)( |x|X)(?=\])/;

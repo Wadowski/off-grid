@@ -22,6 +22,8 @@ export type NoteEditorBodyProps = {
   readonly onSetTitle: (title: string) => void;
   readonly onSetContent: (content: string) => void;
   readonly onFlush: () => void;
+  readonly canToggleTodo: boolean;
+  readonly onToggleTodo: (todoIndex: number, checked: boolean) => void;
   readonly onReload: () => void;
   readonly onKeepCopy: () => void;
 };

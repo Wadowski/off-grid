@@ -5,5 +5,7 @@ import type { ReactNode } from "react";
 
 export type TaskListItemProps = {
   readonly checked: boolean;
+  readonly enabled: boolean;
+  readonly onToggle: (checked: boolean) => void;
   readonly children?: ReactNode;
 };

@@ -447,3 +447,5 @@ export interface MentionCandidate {
   readonly userId: string;
   readonly displayName: string;
 }
+
+export type Fence = { readonly char: string; readonly length: number };
