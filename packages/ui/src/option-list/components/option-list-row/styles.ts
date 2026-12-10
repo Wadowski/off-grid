@@ -10,7 +10,10 @@ const ROW_MIN_HEIGHT: Record<OptionListDensity, string> = {
   compact: "2.25rem",
 };
 
-export const optionListRowStyle = (selected: boolean, density: OptionListDensity): CSSProperties => ({
+export const optionListRowStyle = (
+  selected: boolean,
+  density: OptionListDensity,
+): CSSProperties => ({
   display: "flex",
   alignItems: "center",
   gap: cssVar("space-3"),

@@ -2,19 +2,18 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { MentionPerson } from "../types.js";
-
-const normalize = (text: string): string => text.toLowerCase();
+import { normalizeMentionName } from "./normalize-mention-name.js";
 
 export const filterMentionPeople = (
   people: readonly MentionPerson[],
   query: string,
 ): MentionPerson[] => {
-  const needle = normalize(query);
+  const needle = normalizeMentionName(query);
   return people
-    .filter((person) => normalize(person.displayName).includes(needle))
+    .filter((person) => normalizeMentionName(person.displayName).includes(needle))
     .sort(
       (left, right) =>
-        Number(!normalize(left.displayName).startsWith(needle)) -
-        Number(!normalize(right.displayName).startsWith(needle)),
+        Number(!normalizeMentionName(left.displayName).startsWith(needle)) -
+        Number(!normalizeMentionName(right.displayName).startsWith(needle)),
     );
 };

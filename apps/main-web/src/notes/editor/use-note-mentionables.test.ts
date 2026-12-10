@@ -36,6 +36,20 @@ describe("useNoteMentionables", () => {
     expect(result.current.people).toEqual([]);
   });
 
+  it("asks again on the next @ after a refused request", async () => {
+    vi.mocked(webNotesClient.listNoteMentionables)
+      .mockRejectedValueOnce(new Error("500"))
+      .mockResolvedValueOnce({ users: [BEN] } as never);
+    const { result } = renderHook(() => useNoteMentionables("note-1", undefined));
+    await waitFor(() => expect(result.current.status).toBe("failed"));
+
+    act(() => result.current.refreshIfStale());
+
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    expect(result.current.people).toEqual([BEN]);
+    expect(webNotesClient.listNoteMentionables).toHaveBeenCalledTimes(2);
+  });
+
   it("does not fetch again when the list is still fresh", async () => {
     vi.mocked(webNotesClient.listNoteMentionables).mockResolvedValue({ users: [BEN] } as never);
     const { result } = renderHook(() => useNoteMentionables("note-1", undefined));

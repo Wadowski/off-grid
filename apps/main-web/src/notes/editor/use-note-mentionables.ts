@@ -22,7 +22,7 @@ export const useNoteMentionables = (noteId: string, familyId: string | undefined
         if (requestId !== requestRef.current) {
           return;
         }
-        loadedAtRef.current = Date.now();
+        loadedAtRef.current = next.status === "ready" ? Date.now() : null;
         setMentionables(next);
       },
     );
@@ -32,6 +32,9 @@ export const useNoteMentionables = (noteId: string, familyId: string | undefined
     loadedAtRef.current = null;
     setMentionables(LOADING);
     load();
+    return () => {
+      requestRef.current += 1;
+    };
   }, [noteId, familyId]);
 
   const refreshIfStale = (): void => {

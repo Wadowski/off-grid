@@ -2,24 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { MentionSegment } from "../types.js";
-import { isNameCharacter } from "./is-name-character.js";
+import { isMentionBoundary } from "./is-mention-boundary.js";
+import { matchedNameAt } from "./matched-name-at.js";
 import { unambiguousMentionNames } from "./unambiguous-mention-names.js";
 
 const AT = "@";
-
-const namesMatchAt = (text: string, start: number, name: string): boolean =>
-  text.slice(start, start + name.length).toLowerCase() === name.toLowerCase();
-
-const isNameEndAt = (text: string, index: number): boolean =>
-  index >= text.length || !isNameCharacter(text.charAt(index));
-
-const isMentionStartAt = (text: string, index: number): boolean =>
-  text.charAt(index) === AT && (index === 0 || !isNameCharacter(text.charAt(index - 1)));
-
-const matchedNameAt = (text: string, nameStart: number, names: readonly string[]): string | null =>
-  names.find(
-    (name) => namesMatchAt(text, nameStart, name) && isNameEndAt(text, nameStart + name.length),
-  ) ?? null;
 
 export const splitMentions = (text: string, names: readonly string[]): MentionSegment[] => {
   const usable = unambiguousMentionNames(names);
@@ -27,9 +14,10 @@ export const splitMentions = (text: string, names: readonly string[]): MentionSe
   let plainStart = 0;
   let index = 0;
   while (index < text.length) {
-    const matched = isMentionStartAt(text, index)
-      ? matchedNameAt(text, index + AT.length, usable)
-      : null;
+    const matched =
+      text.charAt(index) === AT && isMentionBoundary(text, index)
+        ? matchedNameAt(text, index + AT.length, usable)
+        : null;
     if (matched === null) {
       index++;
       continue;

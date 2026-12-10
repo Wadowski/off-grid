@@ -33,7 +33,9 @@ describe("OptionList", () => {
   it("renders a listbox named by its label with one option per item", () => {
     renderList(0);
 
-    expect(screen.getByRole("listbox", { name: "People who can see this note" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("listbox", { name: "People who can see this note" }),
+    ).toBeInTheDocument();
     expect(screen.getAllByRole("option")).toHaveLength(2);
   });
 

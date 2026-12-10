@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Text } from "@offgrid/ui";
+import type { KeyboardEvent } from "react";
 import { handleRawBlur } from "../../../../../../notes/editor/handle-raw-blur.js";
 import { handleRawKeyDown } from "../../../../../../notes/editor/handle-raw-key-down.js";
 import { handleMentionKeyDown } from "../../../../../../notes/editor/handle-mention-key-down.js";
@@ -64,6 +65,23 @@ export const NoteEditorBody = ({
     textareaRef: formatting.textareaRef,
     commitTextResult: formatting.commitTextResult,
   });
+  const handleRawEditorChange = (content: string) => {
+    onSetContent(content);
+    mention.syncWithText(content);
+  };
+  const handleRawEditorBlur = () => {
+    mention.close();
+    handleRawBlur(formatting.rememberSelection, onFlush);
+  };
+  const handleRawEditorSelect = () => {
+    formatting.rememberSelection();
+    mention.syncWithText(formatting.textareaRef.current?.value ?? draft.content);
+  };
+  const handleRawEditorKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (!handleMentionKeyDown(event, mention.controls)) {
+      handleRawKeyDown(event, { readOnly, insertLink: formatting.insertLink });
+    }
+  };
   return (
     <div
       style={
@@ -119,23 +137,10 @@ export const NoteEditorBody = ({
               readOnly={readOnly}
               textareaRef={formatting.textareaRef}
               combobox={mention.combobox}
-              onChange={(content) => {
-                onSetContent(content);
-                mention.syncWithText(content);
-              }}
-              onBlur={() => {
-                mention.close();
-                handleRawBlur(formatting.rememberSelection, onFlush);
-              }}
-              onSelect={() => {
-                formatting.rememberSelection();
-                mention.syncWithText(formatting.textareaRef.current?.value ?? draft.content);
-              }}
-              onKeyDown={(event) => {
-                if (!handleMentionKeyDown(event, mention.controls)) {
-                  handleRawKeyDown(event, { readOnly, insertLink: formatting.insertLink });
-                }
-              }}
+              onChange={handleRawEditorChange}
+              onBlur={handleRawEditorBlur}
+              onSelect={handleRawEditorSelect}
+              onKeyDown={handleRawEditorKeyDown}
             />
             <MentionPicker
               view={mention.view}

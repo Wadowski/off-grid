@@ -8,8 +8,8 @@ import type {
   noteSchema,
   noteTagCountListSchema,
 } from "@offgrid/contracts";
-import type { AsyncStatus } from "../async-resource/types.js";
 import type { RefObject } from "react";
+import type { AsyncStatus } from "../async-resource/types.js";
 import type { webNotesClient } from "../api/web-api-client.js";
 import type { CreateFolderStatus, FilesErrorTextId } from "../files/types.js";
 

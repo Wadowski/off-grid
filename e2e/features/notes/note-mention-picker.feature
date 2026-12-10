@@ -11,7 +11,6 @@ Feature: Mention picker in the note editor
   that note. Picking one writes their name as plain text. The picker never lists
   the author or anyone outside the note's audience.
 
-  @wip
   @screen:notes-desktop-editor-mention-picker
   Scenario: Typing @ lists the people who can see the family note but not the author
     Given I am signed in as "Anna Kowalska", a regular member
@@ -24,7 +23,6 @@ Feature: Mention picker in the note editor
     And Anna sees the people picker without "Anna"
     And Anna sees the people picker without "Cara"
 
-  @wip
   Scenario: Typing letters after @ narrows the list, and text that matches nobody closes it
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
@@ -35,7 +33,6 @@ Feature: Mention picker in the note editor
     When Anna types "zzz" at the end of the note
     Then Anna sees no people picker
 
-  @wip
   Scenario: Picking a person with the keyboard writes their name and saves the note
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
@@ -46,7 +43,6 @@ Feature: Mention picker in the note editor
     Then the saved note "Weekly menu" has the content "Pasta @Ben "
     And Anna sees that the note is saved
 
-  @wip
   Scenario: Escape closes the people picker and keeps the text as typed
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
@@ -57,7 +53,6 @@ Feature: Mention picker in the note editor
     Then Anna sees no people picker
     And the editor text reads "Pasta @be"
 
-  @wip
   @screen:notes-mobile-editor-mention-picker
   Scenario: Tapping a person on a phone writes their name
     Given I am signed in as "Anna Kowalska", a regular member
@@ -69,7 +64,6 @@ Feature: Mention picker in the note editor
     And Anna taps "Ben" in the people picker
     Then the saved note "Weekly menu" has the content "Pasta @Ben "
 
-  @wip
   Scenario: Preview shows a mention of a family member as a name chip
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
