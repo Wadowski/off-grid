@@ -10,7 +10,6 @@ export const useKeyboardInset = (enabled: boolean): number => {
   useEffect(() => {
     const viewport = window.visualViewport ?? undefined;
     if (!enabled || viewport === undefined) {
-      setInset(0);
       return undefined;
     }
     const update = () =>
@@ -29,5 +28,5 @@ export const useKeyboardInset = (enabled: boolean): number => {
     };
   }, [enabled]);
 
-  return inset;
+  return enabled ? inset : 0;
 };
