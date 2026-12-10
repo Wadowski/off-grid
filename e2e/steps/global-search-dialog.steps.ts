@@ -3,10 +3,124 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { test } from "../support/fixtures.js";
+import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { ownSessionOf } from "../support/own-session.js";
+import {
+  createFolderAs,
+  findFolderFrom,
+  personalDriveIdAs,
+  postAs,
+  uploadFileAs,
+} from "../support/factories/files.js";
+import { webBaseUrl } from "../support/stack.js";
 import { createWebAccount, signInThroughUi } from "../support/web-session.js";
 
 const { Given, When, Then } = createBdd(test);
+
+const FILES_SEARCH_ROUTE = "**/api/files/search**";
+const EVENTS_SEARCH_ROUTE = "**/api/calendar/events**";
+const SLOW_SEARCH_DELAY_MS = 3000;
+const NEXT_WEEK_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const EVENT_START_HOUR_UTC = 10;
+
+const searchRequestCounts = new WeakMap<Page, number>();
+const folderIdsByName = new WeakMap<ScenarioWorld, Map<string, string>>();
+const failingRoutes = new WeakMap<Page, boolean>();
+const requestsBeforeTab = new WeakMap<Page, number>();
+
+const groupOf = (page: Page, name: string): Locator =>
+  searchDialogOf(page).getByRole("group", { name, exact: true });
+
+const optionNamed = (container: Locator, title: string): Locator =>
+  container.getByRole("option", { name: new RegExp(title, "i") });
+
+const resultRowsOf = (page: Page): Locator =>
+  page.getByTestId("search-results").getByRole("option");
+
+const trackSearchRequests = (page: Page): void => {
+  if (searchRequestCounts.has(page)) {
+    return;
+  }
+  searchRequestCounts.set(page, 0);
+  page.on("request", (request) => {
+    if (
+      request.url().includes("/api/files/search") ||
+      request.url().includes("/api/calendar/events")
+    ) {
+      searchRequestCounts.set(page, (searchRequestCounts.get(page) ?? 0) + 1);
+    }
+  });
+};
+
+const eventStartingIn = (days: number, hour: number): Date => {
+  const start = new Date(Date.now() + days * DAY_MS);
+  start.setUTCHours(hour, 0, 0, 0);
+  return start;
+};
+
+const createEventAt = async (
+  world: ScenarioWorld,
+  title: string,
+  startsAt: Date,
+): Promise<void> => {
+  const session = await ownSessionOf(world);
+  const calendars = await world.api.get("/api/calendars", {
+    headers: { authorization: `Bearer ${session.accessToken}` },
+  });
+  const calendarId = ((await calendars.json()) as { calendars: { id: string }[] }).calendars[0]?.id;
+  if (calendarId === undefined) {
+    throw new Error("No calendar is listed for the signed-in person.");
+  }
+  const response = await postAs(world.api, session, `/api/calendars/${calendarId}/events`, {
+    title,
+    isAllDay: false,
+    startsAt: startsAt.toISOString(),
+    endsAt: new Date(startsAt.getTime() + HOUR_MS).toISOString(),
+    location: null,
+    description: null,
+  });
+  if (response.status !== 201) {
+    throw new Error(`The event ${title} could not be created (${response.status}).`);
+  }
+};
+
+const uploadFileNamed = async (world: ScenarioWorld, name: string): Promise<void> => {
+  const session = await ownSessionOf(world);
+  const driveId = await personalDriveIdAs(world.api, session);
+  const response = await uploadFileAs(world.api, session, driveId, {
+    name,
+    parentId: null,
+    body: `Contents of ${name}`,
+  });
+  if (response.status !== 201) {
+    throw new Error(`The file ${name} could not be uploaded (${response.status}).`);
+  }
+};
+
+const folderNamed = async (world: ScenarioWorld, name: string): Promise<string> => {
+  const session = await ownSessionOf(world);
+  const driveId = await personalDriveIdAs(world.api, session);
+  const known = folderIdsByName.get(world) ?? new Map<string, string>();
+  folderIdsByName.set(world, known);
+  const existing = known.get(name);
+  if (existing !== undefined) {
+    return existing;
+  }
+  await createFolderAs(world.api, session, driveId, null, name);
+  const id = await findFolderFrom(world.api, session, [{ kind: "drive", id: driveId }], name);
+  known.set(name, id);
+  return id;
+};
+
+const trashItem = async (world: ScenarioWorld, id: string): Promise<void> => {
+  const session = await ownSessionOf(world);
+  const response = await postAs(world.api, session, `/api/files/${id}/trash`, undefined);
+  if (response.status !== 200) {
+    throw new Error(`The item could not be moved to the trash (${response.status}).`);
+  }
+};
 
 const PHONE_VIEWPORT = { width: 390, height: 844 };
 const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
@@ -17,7 +131,7 @@ const OUTSIDE_CLICK_OFFSET_PX = 5;
 const searchDialogOf = (page: Page): Locator => page.getByTestId("search-dialog");
 
 const searchFieldOf = (page: Page): Locator =>
-  searchDialogOf(page).getByRole("searchbox", { name: "Search events, notes and files" });
+  searchDialogOf(page).getByRole("combobox", { name: "Search events, notes and files" });
 
 const headerSearchOf = (page: Page): Locator => page.getByTestId("header-search");
 
@@ -127,4 +241,255 @@ Then("the search sheet closes", async ({ page }) => {
 
 Then("the header search field has focus", async ({ page }) => {
   await expect(headerSearchOf(page)).toBeFocused();
+});
+
+Given(/^my family has an event "([^"]*)" next week$/, async ({ world }, title: string) => {
+  await createEventAt(world, title, eventStartingIn(NEXT_WEEK_DAYS, EVENT_START_HOUR_UTC));
+});
+
+Given(/^my family has an event "([^"]*)" last week$/, async ({ world }, title: string) => {
+  await createEventAt(world, title, eventStartingIn(-NEXT_WEEK_DAYS, EVENT_START_HOUR_UTC));
+});
+
+Given(
+  /^my family has (\d+) events that match "([^"]*)" next week$/,
+  async ({ world }, count: string, query: string) => {
+    for (let index = 1; index <= Number(count); index += 1) {
+      await createEventAt(
+        world,
+        `${query} ${index}`,
+        eventStartingIn(NEXT_WEEK_DAYS, EVENT_START_HOUR_UTC),
+      );
+    }
+  },
+);
+
+Given(/^I have a file named "([^"]*)"$/, async ({ world }, name: string) => {
+  await uploadFileNamed(world, name);
+});
+
+Given(
+  /^I have (\d+) files that match "([^"]*)"$/,
+  async ({ world }, count: string, query: string) => {
+    for (let index = 1; index <= Number(count); index += 1) {
+      await uploadFileNamed(world, `${query}-${index}.txt`);
+    }
+  },
+);
+
+Given(/^I have a file named "([^"]*)" in the trash$/, async ({ world }, name: string) => {
+  const session = await ownSessionOf(world);
+  const driveId = await personalDriveIdAs(world.api, session);
+  const response = await uploadFileAs(world.api, session, driveId, {
+    name,
+    parentId: null,
+    body: `Contents of ${name}`,
+  });
+  expect(response.status, `${name} is uploaded`).toBe(201);
+  const id = (response.body as { id: string }).id;
+  await trashItem(world, id);
+});
+
+Given(/^I have a folder named "([^"]*)" in the trash$/, async ({ world }, name: string) => {
+  await trashItem(world, await folderNamed(world, name));
+});
+
+Given(
+  /^I have a file named "([^"]*)" inside "([^"]*)"$/,
+  async ({ world }, fileName: string, folderName: string) => {
+    const session = await ownSessionOf(world);
+    const driveId = await personalDriveIdAs(world.api, session);
+    const folderId = await folderNamed(world, folderName);
+    const response = await uploadFileAs(world.api, session, driveId, {
+      name: fileName,
+      parentId: folderId,
+      body: `Contents of ${fileName}`,
+    });
+    expect(response.status, `${fileName} is uploaded`).toBe(201);
+  },
+);
+
+Given(
+  /^I have a folder named "([^"]*)" in "([^"]*)"$/,
+  async ({ world }, name: string, parent: string) => {
+    const session = await ownSessionOf(world);
+    const driveId = await personalDriveIdAs(world.api, session);
+    const parentId = await folderNamed(world, parent);
+    const response = await postAs(world.api, session, `/api/drives/${driveId}/folders`, {
+      parentId,
+      name,
+    });
+    expect(response.status, `${name} is created`).toBe(201);
+  },
+);
+
+Given("the files search is unavailable", async ({ page }) => {
+  failingRoutes.set(page, true);
+  await page.route(FILES_SEARCH_ROUTE, (route) =>
+    route.fulfill({ status: 500, contentType: "application/json", body: "{}" }),
+  );
+});
+
+Given("the files search becomes available", async ({ page }) => {
+  failingRoutes.set(page, false);
+  await page.unroute(FILES_SEARCH_ROUTE);
+});
+
+Given("the events search is slow", async ({ page }) => {
+  await page.route(EVENTS_SEARCH_ROUTE, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, SLOW_SEARCH_DELAY_MS));
+    await route.continue();
+  });
+});
+
+Given("I am on the family calendar", async ({ page }) => {
+  await page.goto(`${webBaseUrl()}/calendar`);
+});
+
+When("I search for {string}", async ({ page }, query: string) => {
+  trackSearchRequests(page);
+  await searchFieldOf(page).fill(query);
+});
+
+When("I press the down arrow key once", async ({ page }) => {
+  await searchFieldOf(page).press("ArrowDown");
+});
+
+When("I press the down arrow key twice", async ({ page }) => {
+  await searchFieldOf(page).press("ArrowDown");
+  await searchFieldOf(page).press("ArrowDown");
+});
+
+When("I press the right arrow key", async ({ page }) => {
+  await page.keyboard.press("ArrowRight");
+});
+
+When("I press Enter", async ({ page }) => {
+  await searchFieldOf(page).press("Enter");
+});
+
+When("I move focus to the type tabs", async ({ page }) => {
+  await searchDialogOf(page).getByRole("tab", { name: /^All/ }).focus();
+});
+
+When("I choose the {string} tab", async ({ page }, tab: string) => {
+  requestsBeforeTab.set(page, searchRequestCounts.get(page) ?? 0);
+  await searchDialogOf(page)
+    .getByRole("tab", { name: new RegExp(`^${tab}`) })
+    .click();
+});
+
+When("I choose the folder result {string}", async ({ page }, title: string) => {
+  await optionNamed(searchDialogOf(page), title).click();
+});
+
+When("I choose the file result {string}", async ({ page }, title: string) => {
+  await optionNamed(searchDialogOf(page), title).click();
+});
+
+When("I choose the event result {string}", async ({ page }, title: string) => {
+  await optionNamed(searchDialogOf(page), title).click();
+});
+
+When("I choose {string} in the {string} group", async ({ page }, action: string, group: string) => {
+  await groupOf(page, group).getByRole("button", { name: action }).click();
+});
+
+Then("I see a group {string} with {string}", async ({ page }, group: string, title: string) => {
+  await expect(optionNamed(groupOf(page, group), title)).toBeVisible();
+});
+
+Then("the {string} group shows {int} results", async ({ page }, group: string, count: number) => {
+  await expect(groupOf(page, group).getByRole("option")).toHaveCount(count);
+});
+
+Then("the {string} group offers to show more", async ({ page }, group: string) => {
+  await expect(groupOf(page, group).getByRole("button", { name: "Show all" })).toBeVisible();
+});
+
+Then("the {string} group count reads {string}", async ({ page }, group: string, label: string) => {
+  await expect(groupOf(page, group)).toContainText(label);
+});
+
+Then("I see {int} files", async ({ page }, count: number) => {
+  await expect(resultRowsOf(page)).toHaveCount(count);
+});
+
+Then("I see {string} without a new search being sent", async ({ page }, title: string) => {
+  await expect(optionNamed(searchDialogOf(page), title)).toBeVisible();
+  expect(searchRequestCounts.get(page)).toBe(requestsBeforeTab.get(page));
+});
+
+Then("{string} is listed before {string}", async ({ page }, first: string, second: string) => {
+  const titles = await resultRowsOf(page).allTextContents();
+  expect(titles.findIndex((text) => text.includes(first))).toBeLessThan(
+    titles.findIndex((text) => text.includes(second)),
+  );
+});
+
+Then("I see no result {string}", async ({ page }, title: string) => {
+  await expect(optionNamed(searchDialogOf(page), title)).toHaveCount(0);
+});
+
+Then(
+  "I see a folder result {string} with the path {string}",
+  async ({ page }, title: string, path: string) => {
+    await expect(optionNamed(searchDialogOf(page), title)).toContainText(path);
+  },
+);
+
+Then("the Files screen shows the folder {string}", async ({ page }, title: string) => {
+  await expect(page).toHaveURL(/\/files\/[^/]+\/folder\/[^/]+$/);
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+});
+
+Then("the file {string} opens", async ({ page }) => {
+  await expect(page).toHaveURL(/\/files\/[^/]+\/file\/[^/]+/);
+});
+
+Then("the details of {string} open over the calendar", async ({ page }, title: string) => {
+  await expect(page).toHaveURL(/\/calendar\/event\//);
+  await expect(page.getByText(title).first()).toBeVisible();
+});
+
+Then("I see that nothing matches my search", async ({ page }) => {
+  await expect(page.getByTestId("search-empty-state")).toBeVisible();
+});
+
+Then("I see no result groups", async ({ page }) => {
+  await expect(
+    page.locator(
+      '[data-testid^="search-group-"]:not([data-testid="search-group-skeleton"]):not([data-testid="search-group-error"]):not([data-testid="search-group-retry"])',
+    ),
+  ).toHaveCount(0);
+});
+
+Then("the {string} group shows an error", async ({ page }, group: string) => {
+  await expect(groupOf(page, group).getByTestId("search-group-error")).toBeVisible();
+});
+
+Then("the {string} group shows {string}", async ({ page }, group: string, title: string) => {
+  await expect(optionNamed(groupOf(page, group), title)).toBeVisible();
+});
+
+Then("I see a loading placeholder in the {string} group", async ({ page }, group: string) => {
+  await expect(groupOf(page, group).getByTestId("search-group-skeleton")).toBeVisible();
+});
+
+Then("{string} is highlighted", async ({ page }, title: string) => {
+  await expect(optionNamed(searchDialogOf(page), title)).toHaveAttribute("aria-selected", "true");
+});
+
+Then("the {string} tab is selected", async ({ page }, tab: string) => {
+  await expect(
+    searchDialogOf(page).getByRole("tab", { name: new RegExp(`^${tab}`) }),
+  ).toHaveAttribute("aria-selected", "true");
+});
+
+Then("the search field is announced as a combobox", async ({ page }) => {
+  await expect(searchFieldOf(page)).toHaveAttribute("aria-expanded", "true");
+});
+
+Then("the results are announced as a listbox", async ({ page }) => {
+  await expect(page.getByRole("listbox", { name: "Search results" })).toBeVisible();
 });
