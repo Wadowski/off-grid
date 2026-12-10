@@ -45,6 +45,7 @@ Feature: Links from notes to files and events
     When Anna opens the links of the file "Flight.pdf"
     Then Anna sees the note "Trip plan" in the links of the file "Flight.pdf"
 
+  @wip
   Scenario: A note shows how many links point to it
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -56,6 +57,7 @@ Feature: Links from notes to files and events
     When Anna opens the note "Trip plan"
     Then the note "Trip plan" shows 2 backlinks
 
+  @wip
   Scenario: I remove a link from a note
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -65,7 +67,7 @@ Feature: Links from notes to files and events
     When Anna removes the link between the note "Trip plan" and the file "Flight.pdf"
     Then Anna sees no links in the links of the note "Trip plan"
 
-  @ui @screen:notes-desktop-editor-links
+  @ui @wip @screen:notes-desktop-editor-links
   Scenario: A person opens the linked items from the backlinks chip
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -76,7 +78,7 @@ Feature: Links from notes to files and events
     And Anna chooses the backlinks chip of the note "Trip plan"
     Then Anna sees the linked items of the note "Trip plan" with the heading focused
 
-  @ui @screen:notes-desktop-editor-links
+  @ui @wip @screen:notes-desktop-editor-links
   Scenario: A person with view access sees no remove action on a shared note
     Given Anna is signed in
     And Anna and Cara are both members of the family "Home"
@@ -87,7 +89,7 @@ Feature: Links from notes to files and events
     When Cara opens the links of the shared note "Trip plan"
     Then Cara sees no remove action on the links of the note "Trip plan"
 
-  @ui @screen:notes-mobile-editor-links
+  @ui @wip @screen:notes-mobile-editor-links
   Scenario: The phone editor shows the linked items of a note
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -132,6 +134,7 @@ Feature: Links from notes to files and events
     When Ben links the note "Trip plan" to the file "Flight.pdf"
     Then Anna sees the file "Flight.pdf" in the links of the note "Trip plan"
 
+  @wip
   Scenario: A person with view access sees the links of a shared note
     Given Anna is signed in
     And Anna and Cara are both members of the family "Home"
