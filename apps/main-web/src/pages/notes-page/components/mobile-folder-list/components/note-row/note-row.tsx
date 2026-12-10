@@ -63,7 +63,7 @@ export const NoteRow = ({ owner, folder, note }: NoteRowProps) => {
           folder={folder}
           isOpen={false}
           includeTodo
-          triggerTestId={`note-row-actions-${note.id}`}
+          triggerTestId={`note-item-actions-${note.id}`}
         />
       </div>
     </div>

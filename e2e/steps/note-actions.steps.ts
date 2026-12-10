@@ -168,7 +168,7 @@ const submitMove = async (page: Page, folderName: string) => {
 
 const openSheetFor = async (page: Page, world: ScenarioWorld, title: string) => {
   const note = noteOf(world, title);
-  await page.getByTestId(`note-row-actions-${note.id}`).first().click();
+  await page.getByTestId(`note-item-actions-${note.id}`).first().click();
   await expect(page.getByTestId("note-actions-sheet")).toBeVisible();
 };
 
