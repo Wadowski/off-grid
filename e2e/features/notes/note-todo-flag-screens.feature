@@ -95,7 +95,7 @@ Feature: Marking a note as to-do and the to-do view on desktop and phone
     And Anna clicks the button "Save" in the dialog
     Then the note details show the due chip "Due 31 Dec"
 
-  @wip @screen:notes-todo-desktop
+  @screen:notes-todo-desktop
   Scenario: The rail shows the to-do count
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Tax return" that is a to-do with the end date "2026-12-20"
@@ -103,14 +103,14 @@ Feature: Marking a note as to-do and the to-do view on desktop and phone
     When Anna opens the notes page on a desktop screen
     Then the collections rail shows the To-do entry with a count of 1
 
-  @wip @screen:notes-todo-mobile
+  @screen:notes-todo-mobile
   Scenario: The phone Folders screen shows the to-do count
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Tax return" that is a to-do with the end date "2026-12-20"
     When Anna opens the notes folders page on a phone screen
     Then the folders page shows the To-do card with a count of 1
 
-  @wip @screen:notes-todo-desktop
+  @screen:notes-todo-desktop
   Scenario: The to-do view lists flagged notes with their due dates
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna is a member of the family "Kowalski"
@@ -120,28 +120,27 @@ Feature: Marking a note as to-do and the to-do view on desktop and phone
     Then the to-do list shows the card "Tax return" with the due label "Due 20 Dec"
     And the to-do list shows the card "Shopping" with the owner label "Kowalski" and the label "No end date"
 
-  @wip @screen:notes-todo-desktop
+  @screen:notes-todo-desktop
   Scenario: An overdue to-do is labelled overdue in text
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Old form" that is a to-do with the end date "2026-11-01"
     When Anna opens the to-do view on a desktop screen
     Then the to-do list shows the card "Old form" with the due label "Overdue, 1 Nov"
 
-  @wip @screen:notes-todo-mobile
+  @screen:notes-todo-mobile
   Scenario: The to-do view is empty until I flag a note
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
     When Anna opens the to-do view on a phone screen
     Then the to-do view shows the empty message "Mark a note as to-do and it shows up here."
 
-  @wip @screen:notes-todo-mobile
+  @screen:notes-todo-mobile
   Scenario: The to-do view shows an error with retry
     Given I am signed in as "Anna Kowalska", a regular member
     And the server fails to list the to-dos
     When Anna opens the to-do view on a phone screen
     Then the to-do view shows an error with a retry button
 
-  @wip
   Scenario: Marking a to-do as done removes it from the to-do view
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Call the plumber" that is a to-do without an end date
