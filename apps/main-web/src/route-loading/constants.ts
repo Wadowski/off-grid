@@ -16,6 +16,7 @@ export const ROUTE_GROUP_PATH_RULES: ReadonlyArray<RouteGroupPathRule> = [
   { path: "/forgot-password", group: "auth", matchesChildren: false },
   { path: "/reset-password", group: "auth", matchesChildren: false },
   { path: "/calendar", group: "calendar", matchesChildren: true },
+  { path: "/notes", group: "notes", matchesChildren: true },
   { path: "/files", group: "files", matchesChildren: true },
   { path: "/settings", group: "settings", matchesChildren: true },
   { path: "/admin", group: "admin", matchesChildren: true },
