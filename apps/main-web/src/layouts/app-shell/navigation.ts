@@ -35,7 +35,13 @@ export const appNavItems: readonly AppNavItem[] = [
     path: "/calendar",
     matchSubpaths: true,
   },
-  { id: "notes", labelTextId: "nav.notes", iconName: "description" },
+  {
+    id: "notes",
+    labelTextId: "nav.notes",
+    iconName: "description",
+    path: "/notes",
+    matchSubpaths: true,
+  },
   { id: "smart-lists", labelTextId: "nav.smartLists", iconName: "checklist" },
   {
     id: "vault",

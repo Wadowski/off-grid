@@ -38,7 +38,7 @@ describe("AppNav", () => {
       "href",
       "/calendar",
     );
-    expect(nav.querySelectorAll(".og-app-nav-item-disabled")).toHaveLength(3);
+    expect(nav.querySelectorAll(".og-app-nav-item-disabled")).toHaveLength(2);
   });
 
   it("links to the Files screen", () => {
@@ -61,6 +61,31 @@ describe("AppNav", () => {
 
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(nav).getByRole("link", { name: "Files" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("links to the Notes screen", () => {
+    render(
+      <MemoryRouter>
+        <AppNav />
+      </MemoryRouter>,
+    );
+
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(within(nav).getByRole("link", { name: "Notes" })).toHaveAttribute("href", "/notes");
+  });
+
+  it.each(["/notes", "/notes/personal/all"])("keeps the Notes item active on %s", (path) => {
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <AppNav />
+      </MemoryRouter>,
+    );
+
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(within(nav).getByRole("link", { name: "Notes" })).toHaveAttribute(
       "aria-current",
       "page",
     );
