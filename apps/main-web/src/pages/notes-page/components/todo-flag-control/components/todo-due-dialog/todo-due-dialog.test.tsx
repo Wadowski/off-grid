@@ -41,7 +41,6 @@ afterEach(() => {
 });
 
 describe("TodoDueDialog", () => {
-
   it("names the dialog and offers an optional end date with a hint", () => {
     renderDialog();
 
