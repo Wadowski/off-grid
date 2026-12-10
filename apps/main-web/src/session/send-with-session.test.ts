@@ -71,9 +71,9 @@ describe("sendWithSession", () => {
       });
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(sendWithSession(FAMILIES_URL, { signal: controller.signal })).rejects.toMatchObject(
-      { name: "AbortError" },
-    );
+    await expect(
+      sendWithSession(FAMILIES_URL, { signal: controller.signal }),
+    ).rejects.toMatchObject({ name: "AbortError" });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
