@@ -1133,6 +1133,17 @@ export const en = {
       cancel: "Cancel",
       submit: "Move",
     },
+    trash: {
+      restore: "Restore",
+      deleteForGood: "Delete for good",
+      deletedOn: "Deleted {{date}}",
+      loadFailed: "The trash could not be loaded.",
+    },
+    purge: {
+      confirmTitle: "Delete this note for good?",
+      confirmBody: "This cannot be undone. The note will be removed for everyone with access.",
+      confirm: "Delete for good",
+    },
     delete: {
       confirmTitle: "Move this note to the trash?",
       confirmBody: "You can restore it from the trash for 30 days.",

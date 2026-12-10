@@ -4,8 +4,11 @@
 import { webNotesClient } from "../api/web-api-client.js";
 import { NOTES_PAGE_SIZE } from "./constants.js";
 
-export const listTrashNotes = (cursor: string | null) =>
-  webNotesClient.listNoteTrash({
-    limit: NOTES_PAGE_SIZE,
-    ...(cursor === null ? {} : { cursor }),
-  });
+export const listTrashNotes = (cursor: string | null, familyId: string | undefined) =>
+  webNotesClient.listNoteTrash(
+    {
+      limit: NOTES_PAGE_SIZE,
+      ...(cursor === null ? {} : { cursor }),
+    },
+    familyId,
+  );

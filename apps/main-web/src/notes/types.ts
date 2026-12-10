@@ -503,3 +503,19 @@ export type UseNoteMenuHandlersInput = {
   readonly archived: boolean;
   readonly onDone: () => void;
 };
+
+export type TrashNotesSnapshot = {
+  readonly status: NotesListStatus;
+  readonly items: readonly NoteListItem[];
+  readonly nextCursor: string | null;
+  readonly isLoadingMore: boolean;
+};
+
+export type TrashNotesState = {
+  readonly status: NotesListStatus;
+  readonly items: readonly NoteListItem[];
+  readonly hasMore: boolean;
+  readonly isLoadingMore: boolean;
+  readonly loadMore: () => Promise<void>;
+  readonly refresh: () => Promise<void>;
+};
