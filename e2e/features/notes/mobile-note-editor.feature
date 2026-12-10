@@ -12,6 +12,7 @@ Feature: The phone note editor
   bottom above the on-screen keyboard, and saving and conflicts work as on desktop.
 
   @screen:notes-mobile-editor
+  @smoke
   Scenario: Opening a note on a phone shows a full-screen editor without the app chrome
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Gift ideas" with this markdown:
