@@ -31,4 +31,24 @@ describe("toNoteEditorView", () => {
       toNoteEditorView({ ...EMPTY_NOTE_EDITOR_DATA, note: { access: "view" } as never }).readOnly,
     ).toBe(true);
   });
+
+  it("allows ticking only when the draft is saved and no save is in flight", () => {
+    const saved = { title: "a", content: "- [ ] a", version: 1 };
+    expect(
+      toNoteEditorView({
+        ...EMPTY_NOTE_EDITOR_DATA,
+        note: { access: "manage" } as never,
+        saved,
+        draft: { title: "a", content: "- [ ] a" },
+      }).canToggleTodo,
+    ).toBe(true);
+    expect(
+      toNoteEditorView({
+        ...EMPTY_NOTE_EDITOR_DATA,
+        note: { access: "manage" } as never,
+        saved,
+        draft: { title: "a", content: "- [ ] ab" },
+      }).canToggleTodo,
+    ).toBe(false);
+  });
 });
