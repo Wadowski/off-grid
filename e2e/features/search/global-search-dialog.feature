@@ -163,7 +163,7 @@ Feature: Global search dialog
     Given I am signed in as "Anna Kowalska", a regular member
     And I have a file named "dentist-invoice.pdf"
     When I search for "dentist"
-    And I press Enter
+    And I press Enter to open the highlighted search result
     Then the file "dentist-invoice.pdf" opens
 
   @a11y @ui

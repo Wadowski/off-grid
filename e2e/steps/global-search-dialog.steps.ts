@@ -361,7 +361,7 @@ When("I press the right arrow key", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
 });
 
-When("I press Enter", async ({ page }) => {
+When("I press Enter to open the highlighted search result", async ({ page }) => {
   await searchFieldOf(page).press("Enter");
 });
 
