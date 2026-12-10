@@ -124,7 +124,7 @@ When(/^Anna opens the card "([^"]*)" from the to-do list$/, async ({ page }, tit
 Then(
   /^the collections rail shows the To-do entry with a count of (\d+)$/,
   async ({ page, $tags }, count: string) => {
-    await expect(railOf(page).getByTestId("rail-todo")).toContainText(count);
+    await expect(railOf(page).getByTestId("rail-todo")).toContainText(String(count));
     await captureTaggedScreen(page, $tags);
   },
 );
@@ -185,7 +185,7 @@ Then(/^the notice "([^"]*)" is shown$/, async ({ page }, text: string) => {
 Then(
   /^the Folders screen shows the To-do card with a count of (\d+)$/,
   async ({ page, $tags }, count: string) => {
-    await expect(page.getByTestId("collection-card-todo")).toContainText(count);
+    await expect(page.getByTestId("collection-card-todo")).toContainText(String(count));
     await captureTaggedScreen(page, $tags);
   },
 );
