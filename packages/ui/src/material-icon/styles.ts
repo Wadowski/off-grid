@@ -5,6 +5,9 @@ import type { CSSProperties } from "react";
 
 export const materialIconStyle = (size: string, color: string, filled: boolean): CSSProperties => ({
   fontSize: size,
+  width: "1em",
+  height: "1em",
+  overflow: "hidden",
   color,
   lineHeight: 1,
   flexShrink: 0,
