@@ -81,6 +81,16 @@ describe("useNotificationsInbox", () => {
     expect(result.current.unreadCount).toBe(2);
   });
 
+  it("counts each shared-notes-changed signal from the stream", async () => {
+    const { result } = await renderInbox(pageOf([]));
+
+    act(() => streamOptions().onSignal?.({ kind: "shared-notes-changed" }));
+    act(() => streamOptions().onSignal?.({ kind: "shared-notes-changed" }));
+
+    expect(result.current.sharedNotesSignal).toBe(2);
+    expect(result.current.items).toEqual([]);
+  });
+
   it("marks one notice read and reverts it with an error when the request fails", async () => {
     mocks.markRead.mockRejectedValueOnce(new Error("offline"));
     const { result } = await renderInbox(pageOf([notice("a")]));

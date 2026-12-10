@@ -4,4 +4,10 @@
 import type { EventSearchCursor } from "../types.js";
 
 export const encodeEventSearchCursor = (cursor: EventSearchCursor): string =>
-  Buffer.from(`${cursor.startsAt.toISOString()}|${cursor.eventId}`).toString("base64url");
+  Buffer.from(
+    [
+      ...(cursor.phase === undefined ? [] : [cursor.phase]),
+      cursor.startsAt.toISOString(),
+      cursor.eventId,
+    ].join("|"),
+  ).toString("base64url");

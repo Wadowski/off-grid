@@ -15,5 +15,8 @@ export const withFileSearchQuery = (path: string, options: FileSearchOptions): s
   if (options.cursor !== undefined) {
     params.set("cursor", options.cursor);
   }
+  if (options.includeFolders === true) {
+    params.set("includeFolders", "true");
+  }
   return `${path}?${params.toString()}`;
 };

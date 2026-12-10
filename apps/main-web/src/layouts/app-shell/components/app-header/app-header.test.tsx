@@ -16,6 +16,7 @@ const inbox: NotificationsInbox = {
   total: 0,
   status: "ready",
   errorKind: undefined,
+  sharedNotesSignal: 0,
   setFilters: vi.fn(),
   reload: vi.fn(async () => undefined),
   loadMore: vi.fn(async () => undefined),

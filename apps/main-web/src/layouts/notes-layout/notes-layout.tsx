@@ -9,6 +9,8 @@ import { NOTES_DEFAULT_PATH, PERSONAL_OWNER } from "../../notes/constants.js";
 import { isKnownNotesOwner } from "../../notes/is-known-notes-owner.js";
 import { useCollectionsRail } from "../../notes/use-collections-rail.js";
 import { toNotesSelection } from "../../notes/to-notes-selection.js";
+import { toRailOwner } from "../../notes/to-rail-owner.js";
+import { useSharedWithMe } from "../../notes/use-shared-with-me.js";
 import type { NotesOutletContext } from "../../notes/types.js";
 import type { ShellContext } from "../../types.js";
 import { CollectionsRail } from "./components/collections-rail/collections-rail.js";
@@ -25,13 +27,20 @@ export const NotesLayout = () => {
   const familyIds = families.map((family) => family.id);
   const selection = toNotesSelection(params, location.search);
   const knownOwner = isKnownNotesOwner(selection.owner, familyIds);
-  const rail = useCollectionsRail(familyIds, knownOwner ? selection.owner : PERSONAL_OWNER);
+  const railOwner = knownOwner ? toRailOwner(selection.owner) : PERSONAL_OWNER;
+  const rail = useCollectionsRail(familyIds, railOwner);
+  const shared = useSharedWithMe();
 
   if (!knownOwner) {
     return <Navigate to={NOTES_DEFAULT_PATH} replace />;
   }
 
-  const outletContext: NotesOutletContext = { rail, families, openNewFolder: newFolder.open };
+  const outletContext: NotesOutletContext = {
+    rail,
+    families,
+    shared,
+    openNewFolder: newFolder.open,
+  };
 
   return (
     <div style={notesLayoutStyle(phone)} data-testid="notes-layout">
@@ -40,6 +49,7 @@ export const NotesLayout = () => {
           <CollectionsRail
             families={families}
             rail={rail}
+            shared={shared}
             selection={selection}
             onNewFolder={newFolder.open}
           />
@@ -48,8 +58,8 @@ export const NotesLayout = () => {
       <Outlet context={outletContext} />
       {newFolder.isOpen ? (
         <NewFolderDialog
-          owner={selection.owner}
-          onCreated={() => void rail.refreshOwner(selection.owner)}
+          owner={railOwner}
+          onCreated={() => void rail.refreshOwner(railOwner)}
           onClose={newFolder.close}
         />
       ) : null}

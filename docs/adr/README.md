@@ -75,4 +75,5 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0058](0058-global-search-by-querying-each-modules-search.md)       | Global search queries each module's own search endpoint                                          | Proposed                  |
 | [0059](0059-notes-full-text-search.md)                              | Notes full-text search: simple config, prefix match per word, one raw SQL exception              | Accepted                  |
 | [0060](0060-generic-linkable-entity-kinds.md)                       | Generic linkable entity kinds: a kind is a plug-in in contracts, relations and projections       | Accepted                  |
-| [0061](0061-markdown-preview-rendering-and-sanitizing.md)           | Markdown preview: React element rendering, no raw HTML, no images, pinned react-markdown         | Accepted                  |
+| [0061](0061-ephemeral-live-signals-on-the-notifications-stream.md)  | Ephemeral live signals on the notifications stream                                               | Accepted                  |
+| [0062](0062-markdown-preview-rendering-and-sanitizing.md)           | Markdown preview: React element rendering, no raw HTML, no images, pinned react-markdown         | Accepted                  |

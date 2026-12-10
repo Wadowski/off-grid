@@ -14,6 +14,9 @@ export const withEventSearchQuery = (path: string, options: CalendarEventSearchO
   if (options.limit !== undefined) {
     params.set("limit", String(options.limit));
   }
+  if (options.order !== undefined) {
+    params.set("order", options.order);
+  }
   if (options.cursor !== undefined) {
     params.set("cursor", options.cursor);
   }

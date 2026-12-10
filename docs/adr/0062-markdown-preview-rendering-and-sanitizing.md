@@ -1,4 +1,4 @@
-# 0061. Markdown preview: React element rendering, no raw HTML, no images
+# 0062. Markdown preview: React element rendering, no raw HTML, no images
 
 - **Status:** Accepted
 

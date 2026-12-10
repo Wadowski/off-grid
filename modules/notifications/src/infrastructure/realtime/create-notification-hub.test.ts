@@ -233,4 +233,53 @@ describe("createNotificationHub", () => {
       expect(evicted.close).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe("signals", () => {
+    it("delivers a signal only to the subscribers of that user", async () => {
+      const { logger } = loggerSpy();
+      const hub = createNotificationHub(logger, 10, MAX_NOTIFICATION_STREAMS_PER_USER);
+      const signals: string[] = [];
+      const target: NoticeSubscriber = {
+        send: vi.fn(async () => undefined),
+        sendSignal: async (signal) => {
+          signals.push(signal.kind);
+        },
+        close: vi.fn(),
+      };
+      const other = recordingSubscriber();
+      hub.subscribe(USER_A, target);
+      hub.subscribe(USER_B, other.subscriber);
+
+      hub.publishSignal(USER_A, { kind: "shared-notes-changed" });
+
+      await waitUntil(() => signals.length === 1);
+      expect(signals).toEqual(["shared-notes-changed"]);
+      expect(other.received).toEqual([]);
+    });
+
+    it("sends no notice for a signal and no signal for a notice", async () => {
+      const { logger } = loggerSpy();
+      const hub = createNotificationHub(logger, 10, MAX_NOTIFICATION_STREAMS_PER_USER);
+      const sendSignal = vi.fn(async () => undefined);
+      const subscriber = { send: vi.fn(async () => undefined), sendSignal, close: vi.fn() };
+      hub.subscribe(USER_A, subscriber);
+
+      hub.publishSignal(USER_A, { kind: "shared-notes-changed" });
+      await waitUntil(() => sendSignal.mock.calls.length === 1);
+
+      expect(subscriber.send).not.toHaveBeenCalled();
+    });
+
+    it("publishes nothing after the hub is closed", async () => {
+      const { logger } = loggerSpy();
+      const hub = createNotificationHub(logger, 10, MAX_NOTIFICATION_STREAMS_PER_USER);
+      const sendSignal = vi.fn(async () => undefined);
+      hub.subscribe(USER_A, { send: vi.fn(async () => undefined), sendSignal, close: vi.fn() });
+      hub.close();
+
+      hub.publishSignal(USER_A, { kind: "shared-notes-changed" });
+
+      expect(sendSignal).not.toHaveBeenCalled();
+    });
+  });
 });

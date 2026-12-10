@@ -293,7 +293,10 @@ export type LinkEventToFileState = {
   readonly link: (fileId: FileEntry["id"], familyId: Drive["familyId"]) => Promise<boolean>;
 };
 
-export type FileSearchHit = ReturnType<typeof fileSearchResultSchema.parse>["items"][number];
+export type FileSearchHit = Extract<
+  ReturnType<typeof fileSearchResultSchema.parse>["items"][number],
+  { readonly isFolder: false }
+>;
 
 export type LinkFilePickerFolder = {
   readonly id: FileEntry["id"];

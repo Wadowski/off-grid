@@ -9,9 +9,11 @@ export const toFileSearchQuery = (query: {
   readonly driveId?: readonly string[] | undefined;
   readonly limit: number;
   readonly cursor?: string | undefined;
+  readonly includeFolders: boolean;
 }): FileSearchQuery => ({
   q: query.q,
   driveIds: query.driveId ?? [],
   cursor: query.cursor === undefined ? null : decodeFileSearchCursor(query.cursor),
   limit: query.limit,
+  includeFolders: query.includeFolders,
 });

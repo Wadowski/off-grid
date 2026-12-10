@@ -234,7 +234,7 @@ describe("buildOpenApiDocument files error codes", () => {
 });
 
 describe("buildOpenApiDocument file search path", () => {
-  it("publishes the search as a GET with a repeatable drive filter and a paged result", () => {
+  it("publishes the search as a GET with a repeatable drive filter, an opt-in folder flag and a paged result", () => {
     const { paths } = buildOpenApiDocument();
     const search = paths["/files/search"].get;
 
@@ -244,6 +244,7 @@ describe("buildOpenApiDocument file search path", () => {
       "driveId",
       "limit",
       "cursor",
+      "includeFolders",
     ]);
     expect(search.responses["200"].content["application/json"].schema.$ref).toBe(
       "#/components/schemas/FileSearchResult",

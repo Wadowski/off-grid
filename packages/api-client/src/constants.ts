@@ -20,6 +20,7 @@ export const LAST_EVENT_ID_HEADER = "last-event-id";
 export const NOTIFICATION_EVENT_NAME = "notification";
 
 export const RESET_COMMENT = "reset";
+export const SIGNAL_EVENT_NAME = "signal";
 
 export const EMPTY_SSE_FRAME = {
   event: undefined,

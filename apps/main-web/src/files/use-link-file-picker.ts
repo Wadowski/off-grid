@@ -69,7 +69,10 @@ export const useLinkFilePicker = (
         limit: LINK_FILE_PICKER_PAGE_SIZE,
         ...(cursor === null ? {} : { cursor }),
       });
-      return { items: result.items, nextCursor: result.nextCursor };
+      return {
+        items: result.items.flatMap((item) => (item.isFolder ? [] : [item])),
+        nextCursor: result.nextCursor,
+      };
     },
     [query, driveIds],
   );

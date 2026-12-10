@@ -8,7 +8,7 @@ import { encodeEventSearchCursor } from "../../domain/encode-event-search-cursor
 import { DEFAULT_TIME_ZONE } from "../../domain/time-zone.js";
 import { searchEvents } from "../../infrastructure/calendar-events/search-events.js";
 import { findTimeZone } from "../../infrastructure/time-zones/find-time-zone.js";
-import type { EventSearchCursor } from "../../types.js";
+import type { EventSearchCursor, EventSearchOrder } from "../../types.js";
 import { findReadOnlyEventIds } from "../event-guests/find-read-only-event-ids.js";
 import { toEventView } from "./event-view.js";
 
@@ -20,6 +20,7 @@ export const searchCalendarEvents = (
     readonly from: string | undefined;
     readonly limit: number;
     readonly cursor: EventSearchCursor | undefined;
+    readonly order: EventSearchOrder;
   },
 ) =>
   db.$transaction(async (tx) => {
@@ -31,6 +32,7 @@ export const searchCalendarEvents = (
       endsAfter: localMidnight(fromDate, timeZone),
       after: input.cursor,
       limit: input.limit,
+      order: input.order,
     });
     const readOnlyEventIds = await findReadOnlyEventIds(tx, { guestUserId: userId, records });
     return {

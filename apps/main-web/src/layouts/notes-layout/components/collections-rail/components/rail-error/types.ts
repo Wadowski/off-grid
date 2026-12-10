@@ -3,5 +3,6 @@
 
 export type RailErrorProps = {
   readonly onRetry: () => void;
+  readonly messageTextId?: "notes.rail.loadFailed" | "notes.shared.loadFailed";
   readonly testId?: string;
 };

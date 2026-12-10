@@ -6,6 +6,6 @@ import type { ReactNode } from "react";
 export type FolderSectionProps = {
   readonly heading: ReactNode;
   readonly rows: ReactNode[];
-  readonly emptyTextId?: "notes.rail.folderEmpty";
+  readonly emptyTextId?: "notes.rail.folderEmpty" | "notes.shared.empty";
   readonly testId?: string;
 };

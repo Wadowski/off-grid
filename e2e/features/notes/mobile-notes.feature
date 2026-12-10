@@ -24,11 +24,6 @@ Feature: The phone notes screens with the folders and the folder list
     Then the Folders screen shows the All Notes card with a count of 1
     And the Folders screen shows the Pinned card with a count of 1
 
-  Scenario: The Folders screen shows the Shared with me placeholder
-    Given I am signed in as "Anna Kowalska", a regular member
-    When Anna opens the notes page on a phone
-    Then the Folders screen shows the "Shared with me" placeholder line
-
   Scenario: The Folders screen shows the Archived row
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the notes page on a phone

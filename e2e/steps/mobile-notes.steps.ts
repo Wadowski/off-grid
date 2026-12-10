@@ -31,7 +31,6 @@ const ROW_TEST_IDS: Record<string, string> = {
   Archived: "folders-row-archived",
   Trash: "folders-row-trash",
 };
-const SHARED_PLACEHOLDER_TEXT = "Notes shared with you will appear here.";
 const FOLDER_NOTES_ROUTE = /\/api\/notes\?(?:.*&)?folderId=/;
 const NOTE_ROW_SELECTOR = '[data-testid^="note-row-"]';
 const NOTE_GRID_CARD_SELECTOR = '[data-testid^="note-grid-card-"]';
@@ -302,12 +301,6 @@ Then(
     await expect(card).toContainText(String(count));
   },
 );
-
-Then(/^the Folders screen shows the "Shared with me" placeholder line$/, async ({ page }) => {
-  await expect(page.getByTestId("shared-with-me-placeholder")).toContainText(
-    SHARED_PLACEHOLDER_TEXT,
-  );
-});
 
 Then(/^the Folders screen shows the (Archived|Trash) row$/, async ({ page }, name: string) => {
   await expect(page.getByTestId(ROW_TEST_IDS[name] ?? "")).toBeVisible();

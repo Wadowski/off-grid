@@ -63,11 +63,12 @@ Decision record: [ADR 0029](../../docs/adr/0029-event-guest-access.md).
 
 ## Event search
 
-`GET /calendar/events?query=&from=YYYY-MM-DD&limit=&cursor=`, in `src/http/calendar-events/register-search-calendar-events.ts`. The use case is `src/application/calendar-events/search-calendar-events.ts`. It lists the events the caller can see, ordered by start and then id, for pickers such as the link picker on the file details (OG-219).
+`GET /calendar/events?query=&from=YYYY-MM-DD&limit=&order=start|search&cursor=`, in `src/http/calendar-events/register-search-calendar-events.ts`. The use case is `src/application/calendar-events/search-calendar-events.ts`. It lists the events the caller can see, ordered by start and then id, for pickers such as the link picker on the file details (OG-219).
 
 - The query runs in the caller's user context, so row-level security decides visibility: own, family and guest events are listed, and another person's private event is not.
 - `query` matches the title case-insensitively as plain text; `%`, `_` and `\` are escaped. `from` defaults to today in the caller's time zone, and an event is listed while it ends after the start of that day. `limit` is 1 to 50 and defaults to 25.
-- `nextCursor` is an opaque keyset cursor over the start and the event id, or `null` on the last page. A cursor that does not decode answers 400 `VALIDATION_FAILED`.
+- `order=search` lists the events that end after `from` first, oldest start first, and then the events that ended on or before `from`, newest start first. The default `order=start` is unchanged.
+- `nextCursor` is an opaque keyset cursor over the start and the event id, or `null` on the last page. Under `order=search` it also carries the phase (`upcoming` or `past`). A cursor that does not decode, or that belongs to the other order, answers 400 `VALIDATION_FAILED`.
 - Each event carries `calendarName` and `calendarColor`, as in the views.
 
 ## Events

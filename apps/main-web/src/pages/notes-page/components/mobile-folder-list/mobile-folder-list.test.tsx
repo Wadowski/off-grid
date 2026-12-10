@@ -41,6 +41,12 @@ const context: NotesOutletContext = {
     refreshTags: vi.fn(async () => undefined),
   },
   families: [],
+  shared: {
+    status: "ready",
+    groups: [],
+    refresh: vi.fn(async () => undefined),
+    retry: vi.fn(async () => undefined),
+  },
   openNewFolder: vi.fn(),
 };
 

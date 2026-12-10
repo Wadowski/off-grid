@@ -4,7 +4,11 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CollectionsRail, OwnerCollections } from "../../../../notes/types.js";
+import type {
+  CollectionsRail,
+  OwnerCollections,
+  SharedWithMeState,
+} from "../../../../notes/types.js";
 import { CollectionsRail as Rail } from "./collections-rail.js";
 import type { CollectionsRailProps } from "./types.js";
 
@@ -23,6 +27,13 @@ const buildRail = (overrides: Partial<CollectionsRail> = {}): CollectionsRail =>
   ...overrides,
 });
 
+const buildShared = (): SharedWithMeState => ({
+  status: "ready",
+  groups: [],
+  refresh: vi.fn(async () => undefined),
+  retry: vi.fn(async () => undefined),
+});
+
 const renderRail = (props: Partial<CollectionsRailProps> = {}) => {
   const onNewFolder = vi.fn();
   render(
@@ -30,6 +41,7 @@ const renderRail = (props: Partial<CollectionsRailProps> = {}) => {
       <Rail
         families={[]}
         rail={buildRail()}
+        shared={buildShared()}
         selection={{ owner: "personal", folder: "all", noteId: null, tags: [] }}
         onNewFolder={onNewFolder}
         {...props}
@@ -87,5 +99,111 @@ describe("CollectionsRail", () => {
   it("shows the empty line when the personal section has no folders", () => {
     renderRail();
     expect(screen.getByText("No folders yet")).toBeTruthy();
+  });
+});
+
+const sharedGroups = [
+  {
+    sharedByUserId: "user-anna",
+    sharedByDisplayName: "Anna",
+    notes: [
+      {
+        id: "note-1",
+        title: "Gift ideas",
+        excerpt: "",
+        color: null,
+        accessType: "view",
+        updatedAt: "2026-10-26T12:00:00Z",
+      },
+      {
+        id: "note-2",
+        title: "Shopping",
+        excerpt: "",
+        color: null,
+        accessType: "edit",
+        updatedAt: "2026-10-26T12:00:00Z",
+      },
+    ],
+  },
+  {
+    sharedByUserId: "user-cara",
+    sharedByDisplayName: "Cara",
+    notes: [
+      {
+        id: "note-3",
+        title: "Garden plan",
+        excerpt: "",
+        color: null,
+        accessType: "view",
+        updatedAt: "2026-10-26T12:00:00Z",
+      },
+    ],
+  },
+];
+
+const sharedState = (overrides: Partial<SharedWithMeState> = {}): SharedWithMeState => ({
+  status: "ready",
+  groups: sharedGroups as never,
+  refresh: vi.fn(async () => undefined),
+  retry: vi.fn(async () => undefined),
+  ...overrides,
+});
+
+const personalSelection = { owner: "personal", folder: "all", noteId: null, tags: [] };
+
+describe("Shared with me section in the collections rail", () => {
+  it("shows the total note count and one group per sharer with its notes", () => {
+    renderRail({ shared: sharedState(), selection: personalSelection });
+    const section = screen.getByTestId("rail-shared-with-me");
+    expect(within(section).getByText("3 notes")).toBeVisible();
+    const annaGroup = within(section).getByRole("list", { name: "Shared by Anna" });
+    expect(within(annaGroup).getByRole("link", { name: "Gift ideas" })).toHaveAttribute(
+      "href",
+      "/notes/shared/user-anna/note-1",
+    );
+    expect(within(section).getByRole("list", { name: "Shared by Cara" })).toBeVisible();
+  });
+
+  it("marks the open shared note as the current page", () => {
+    renderRail({
+      shared: sharedState(),
+      selection: { owner: "shared", folder: "user-anna", noteId: "note-2", tags: [] },
+    });
+    const section = screen.getByTestId("rail-shared-with-me");
+    expect(within(section).getByRole("link", { name: "Shopping" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(section).getByRole("link", { name: "Gift ideas" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
+  it("shows one caption line when no note is shared", () => {
+    renderRail({ shared: sharedState({ groups: [] }), selection: personalSelection });
+    expect(screen.getByTestId("rail-shared-with-me")).toHaveTextContent(
+      "Notes shared with you will appear here.",
+    );
+  });
+
+  it("shows a skeleton while the shared notes load", () => {
+    renderRail({
+      shared: sharedState({ status: "loading", groups: [] }),
+      selection: personalSelection,
+    });
+    expect(screen.getByTestId("rail-shared-skeleton")).toBeVisible();
+  });
+
+  it("shows the error and retries the shared notes when Retry is selected", () => {
+    const retry = vi.fn(async () => undefined);
+    renderRail({
+      shared: sharedState({ status: "failed", groups: [], retry }),
+      selection: personalSelection,
+    });
+    expect(screen.getByTestId("rail-shared-with-me-error")).toHaveTextContent(
+      "Could not load shared notes",
+    );
+    fireEvent.click(screen.getByTestId("rail-retry"));
+    expect(retry).toHaveBeenCalledTimes(1);
   });
 });

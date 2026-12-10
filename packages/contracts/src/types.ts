@@ -5,6 +5,7 @@ import type { z } from "zod";
 import type { notificationCategorySchema } from "./notification-category-schema.js";
 import type { notificationTypeSchema } from "./notification-type-schema.js";
 import type { notificationSchema } from "./notification-schema.js";
+import type { streamSignalSchema } from "./notification-stream-signal-schema.js";
 import type { createNoteFolderRequestSchema } from "./create-note-folder-request-schema.js";
 import type { moveNoteFolderRequestSchema } from "./move-note-folder-request-schema.js";
 import type { moveNoteRequestSchema } from "./move-note-request-schema.js";
@@ -113,6 +114,7 @@ export type ReleaseManifest = z.infer<typeof releaseManifestSchema>;
 export type NotificationCategory = z.infer<typeof notificationCategorySchema>;
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
 export type Notice = z.infer<typeof notificationSchema>;
+export type StreamSignal = z.infer<typeof streamSignalSchema>;
 
 export type CreateNoteRequest = z.input<typeof createNoteRequestSchema>;
 export type UpdateNoteRequest = z.input<typeof updateNoteRequestSchema>;

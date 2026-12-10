@@ -84,10 +84,11 @@ The HTTP routes are listed in the API sections below, and the event payloads in 
 
 ## Search API
 
-- `GET /files/search` searches file names (not folders) across the drives named by the repeated `driveId` query. Without `driveId` nothing is searched and the answer is an empty page. `q` is 1 to 100 characters after trimming, and `LIKE` wildcards in it match literally. `limit` is 1 to 50, default 25, and `cursor` is opaque.
-- It answers 200 with `{ items, nextCursor }`. Each item has `id`, `driveId`, `name`, `mimeType`, `size` and `updatedAt`, and no `isFolder` or `version`. Errors: 400 `VALIDATION_FAILED` for a bad query or cursor, and 401.
-- Visibility is RLS only, as for the browse API. A drive the caller cannot see yields no hits, not 403. A trashed file, a folder, and a file with a trashed or hidden ancestor are never returned; the ancestor check reads one parent per query, so a page may scan more rows than it returns.
-- Order is by file name, then file id, in the database collation. The cursor is an opaque base64url payload of the last returned name and id.
+- `GET /files/search` searches names across the drives named by the repeated `driveId` query. Without `driveId` nothing is searched and the answer is an empty page. `q` is 1 to 100 characters after trimming, and `LIKE` wildcards in it match literally. `limit` is 1 to 50, default 25, and `cursor` is opaque.
+- `includeFolders=true` also lists live folders whose name matches. Without it, or with `false`, only files are listed (the link picker relies on this). Any other value is a 400.
+- It answers 200 with `{ items, nextCursor }`. A file item has `isFolder: false`, `id`, `driveId`, `name`, `mimeType`, `size` and `updatedAt`. A folder item has `isFolder: true`, `id`, `driveId`, `name`, `updatedAt` and `parentPath`, the names of its ancestor folders, root first and without the drive name; it is empty for a folder at the drive root. Errors: 400 `VALIDATION_FAILED` for a bad query or cursor, and 401.
+- Visibility is RLS only, as for the browse API. A drive the caller cannot see yields no hits, not 403. A trashed file or folder, and anything with a trashed or hidden ancestor, is never returned; the ancestor check reads one parent per query, so a page may scan more rows than it returns. The same ancestor read yields the folder's `parentPath`.
+- Order is by name, then id, in the database collation, with files and folders together. The cursor is an opaque base64url payload of the last returned name and id.
 
 ## Organising API
 

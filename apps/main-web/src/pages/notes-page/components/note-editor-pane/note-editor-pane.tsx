@@ -3,12 +3,27 @@
 
 import { Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
+import { SHARED_OWNER } from "../../../../notes/constants.js";
+import { SharedNoteReader } from "../shared-note-reader/shared-note-reader.js";
 import { NoteEditorContent } from "./components/note-editor-content/note-editor-content.js";
 import { notesEditorPaneStyle } from "./styles.js";
 import type { NoteEditorPaneProps } from "./types.js";
 
 export const NoteEditorPane = ({ selection }: NoteEditorPaneProps) => {
   const { t } = useTranslation();
+  if (selection.noteId !== null && selection.owner === SHARED_OWNER) {
+    return (
+      <div
+        role="region"
+        style={notesEditorPaneStyle}
+        aria-label={t("notes.editor.label")}
+        data-testid="note-editor-pane"
+        data-note-id={selection.noteId}
+      >
+        <SharedNoteReader sharerId={selection.folder} noteId={selection.noteId} />
+      </div>
+    );
+  }
   return (
     <div
       role="region"

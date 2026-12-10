@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
 # Decisions: ADR 0053 sections 2 and 5 (plain markdown content, version check on
-# save), ADR 0054 (note sharing), ADR 0057 (plain-text mentions), ADR 0061
+# save), ADR 0054 (note sharing), ADR 0057 (plain-text mentions), ADR 0062
 # (markdown preview rendering and sanitizing).
 
 @module:notes @ui

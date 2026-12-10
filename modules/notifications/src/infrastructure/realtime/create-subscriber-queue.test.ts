@@ -29,6 +29,62 @@ const flushMicrotasks = async (): Promise<void> => {
 };
 
 describe("createSubscriberQueue", () => {
+  it("delivers a signal through sendSignal in the same order as notices", async () => {
+    const sent: string[] = [];
+    const subscriber: NoticeSubscriber = {
+      send: async (item) => {
+        sent.push(item.id);
+      },
+      sendSignal: async (signal) => {
+        sent.push(signal.kind);
+      },
+      close: vi.fn(),
+    };
+    const queue = createSubscriberQueue(subscriber, 10, vi.fn());
+
+    queue.push(notice("n1"));
+    queue.pushSignal({ kind: "shared-notes-changed" });
+    queue.push(notice("n2"));
+    await flushMicrotasks();
+
+    expect(sent).toEqual(["n1", "shared-notes-changed", "n2"]);
+  });
+
+  it("drops a signal for a subscriber that does not take signals, and keeps the notices", async () => {
+    const sent: string[] = [];
+    const subscriber: NoticeSubscriber = {
+      send: async (item) => {
+        sent.push(item.id);
+      },
+      close: vi.fn(),
+    };
+    const queue = createSubscriberQueue(subscriber, 10, vi.fn());
+
+    queue.pushSignal({ kind: "shared-notes-changed" });
+    queue.push(notice("n1"));
+    await flushMicrotasks();
+
+    expect(sent).toEqual(["n1"]);
+  });
+
+  it("reports overflow for a signal when the queue is full", () => {
+    const gate = deferred();
+    const subscriber: NoticeSubscriber = {
+      send: async () => {
+        await gate.promise;
+      },
+      sendSignal: async () => {
+        await gate.promise;
+      },
+      close: vi.fn(),
+    };
+    const queue = createSubscriberQueue(subscriber, 1, vi.fn());
+
+    expect(queue.push(notice("n1"))).toBe("queued");
+    expect(queue.pushSignal({ kind: "shared-notes-changed" })).toBe("overflow");
+    gate.resolve();
+  });
+
   it("sends queued notices one at a time, in push order", async () => {
     const sent: string[] = [];
     const gate = deferred();

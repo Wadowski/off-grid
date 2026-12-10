@@ -12,6 +12,7 @@ import type {
 } from "./types.js";
 
 export const PERSONAL_OWNER = "personal";
+export const SHARED_OWNER = "shared";
 
 export const SMART_VIEW_ALL = "all";
 export const SMART_VIEW_PINNED = "pinned";
@@ -69,6 +70,8 @@ export const EMPTY_NOTES_LIST_SNAPSHOT: NotesListSnapshot = {
   isLoadingMore: false,
   loadMoreFailed: false,
 };
+
+export const SHARED_REFRESH_INTERVAL_MS = 30_000;
 
 export const NOTES_PAGE_SIZE = 50;
 export const NOTES_SEARCH_DEBOUNCE_MS = 300;

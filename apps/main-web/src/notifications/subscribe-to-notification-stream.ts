@@ -7,7 +7,10 @@ import { serverOrigin } from "../api/server-origin.js";
 import { sendWithSession } from "../session/send-with-session.js";
 
 export const subscribeToNotificationStream = (
-  options: Pick<SubscribeNotificationsOptions, "signal" | "onNotification" | "onReset" | "onError">,
+  options: Pick<
+    SubscribeNotificationsOptions,
+    "signal" | "onNotification" | "onSignal" | "onReset" | "onError"
+  >,
 ): Promise<void> =>
   subscribeNotifications({
     ...options,

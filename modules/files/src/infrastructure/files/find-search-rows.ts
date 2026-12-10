@@ -9,7 +9,7 @@ import { toFileRecord } from "./to-file-record.js";
 
 export const findSearchRows = async (
   tx: ModuleTransaction,
-  input: Pick<FileSearchQuery, "q" | "driveIds"> & {
+  input: Pick<FileSearchQuery, "q" | "driveIds" | "includeFolders"> & {
     readonly cursor: FileSearchCursor | null;
     readonly take: number;
   },
@@ -17,7 +17,7 @@ export const findSearchRows = async (
   const rows = await tx.filesFile.findMany({
     where: {
       driveId: { in: [...input.driveIds] },
-      isFolder: false,
+      isFolder: input.includeFolders ? undefined : false,
       deletedAt: null,
       AND: [
         { name: { contains: escapeLikePattern(input.q), mode: "insensitive" } },
