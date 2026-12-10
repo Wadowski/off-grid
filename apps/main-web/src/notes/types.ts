@@ -426,13 +426,6 @@ export type RawKeyDownOptions = {
 
 export type Fence = { readonly char: string; readonly length: number };
 
-export type MobileBackTarget = {
-  readonly to: string;
-  readonly label: BreadcrumbLabel | null;
-};
-
-export type ViewportMetrics = { readonly height: number; readonly offsetTop: number };
-
 export type NoteActionStatus = "idle" | "saving" | "failed";
 
 export type RunNoteActionInput<T> = {
@@ -525,3 +518,9 @@ export type RenameNoteFolderState = {
   readonly errorTextId: FilesErrorTextId | null;
   readonly rename: (folderId: string, name: string) => Promise<boolean>;
 };
+export type MobileBackTarget = {
+  readonly to: string;
+  readonly label: BreadcrumbLabel | null;
+};
+
+export type ViewportMetrics = { readonly height: number; readonly offsetTop: number };

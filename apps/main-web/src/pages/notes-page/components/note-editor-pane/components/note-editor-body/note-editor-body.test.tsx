@@ -5,11 +5,26 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { NoteEditorBody } from "./note-editor-body.js";
+import { ToastProvider } from "../../../../../../toasts/toast-provider.js";
 import type { NoteEditorBodyProps } from "./types.js";
+
+vi.mock("react-router-dom", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react-router-dom")>();
+  return {
+    ...actual,
+    useOutletContext: () => ({
+      rail: { owners: {} },
+      families: [],
+      openNewFolder: () => undefined,
+    }),
+  };
+});
 
 const renderBody = (overrides: Partial<NoteEditorBodyProps> = {}) => {
   const props: NoteEditorBodyProps = {
     note: { tags: [], createdAt: "2026-11-02T10:00:00.000Z" } as never,
+    owner: "personal",
+    folder: "folder-1",
     draft: { title: "Gift ideas", content: "Wooden spoon" },
     readOnly: false,
     saveStatus: "saved",
@@ -29,7 +44,9 @@ const renderBody = (overrides: Partial<NoteEditorBodyProps> = {}) => {
   };
   render(
     <MemoryRouter>
-      <NoteEditorBody {...props} />
+      <ToastProvider placement="bottom-start">
+        <NoteEditorBody {...props} />
+      </ToastProvider>
     </MemoryRouter>,
   );
 };

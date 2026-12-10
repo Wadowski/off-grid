@@ -66,6 +66,17 @@ export const NoteEditorBody = ({
             backLabel={backTarget.label}
             mode={formatting.mode}
             onModeChange={formatting.setMode}
+            trailing={
+              readOnly ? null : (
+                <NoteEditorActions
+                  note={note}
+                  owner={owner}
+                  folder={folder}
+                  onFlush={onFlush}
+                  onDone={onReload}
+                />
+              )
+            }
           />
           {visibleSaveStatus === null ? null : (
             <div style={mobileSaveRowStyle}>
@@ -88,7 +99,6 @@ export const NoteEditorBody = ({
                 folder={folder}
                 onFlush={onFlush}
                 onDone={onReload}
-                onTrashed={onTrashed}
               />
             )
           }
