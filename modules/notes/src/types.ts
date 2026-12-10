@@ -57,6 +57,11 @@ export interface NotesSubscriberContext {
   readonly db: ModuleDatabase;
 }
 
+export interface NoteTodoTarget {
+  readonly todo: boolean;
+  readonly todoDueOn: string | null;
+}
+
 export interface NotesActor {
   readonly userId: string;
   readonly familyId: string | null;
@@ -119,7 +124,6 @@ export type NoteListFilter = Omit<NoteListQuery, "cursor" | "limit">;
 
 export type NoteSortKey = NoteListQuery["sort"];
 
-// The sort keys that name a column of the note. The to-do order (due) has its own cursor.
 export type NoteColumnSortKey = Exclude<NoteSortKey, "due">;
 
 export type NoteSortDirection = NoteListQuery["direction"];
@@ -158,7 +162,6 @@ export type NoteChanges = Omit<UpdateNoteInput, "expectedVersion"> & Partial<Tod
 
 export type NoteWriteOutcome<Value> = NotesOutcome<Value> | { readonly outcome: "forbidden" };
 
-// The cursor of a list sorted by a column of the note.
 export interface NoteColumnListCursor {
   readonly pinned: boolean;
   readonly sortValue: string;
@@ -167,8 +170,6 @@ export interface NoteColumnListCursor {
   readonly direction: NoteSortDirection;
 }
 
-// The cursor of the to-do order (sort=due): the end date (null when there is none), then
-// the last update and the note id, which break ties (ADR 0062 section 3).
 export interface NoteDueListCursor {
   readonly sort: "due";
   readonly direction: NoteSortDirection;

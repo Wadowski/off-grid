@@ -4,8 +4,6 @@
 import { NOTE_SORT_COLUMN } from "../../constants.js";
 import type { NoteSortDirection, NoteSortKey } from "../../types.js";
 
-// The to-do order (sort=due) does not put pinned notes first: a pinned note with a later end
-// date must not come before an overdue one (ADR 0062 section 3). Undated notes come last.
 export const toListOrderBy = (sort: NoteSortKey, direction: NoteSortDirection) =>
   sort === "due"
     ? [

@@ -7,9 +7,6 @@ import { notifyNotesChanged } from "./notify-notes-changed.js";
 import { setNoteTodo } from "./set-note-todo.js";
 import type { NoteTodoState, NoteTodoStatus } from "./types.js";
 
-// Marks a note as a to-do or removes the flag. The family is the note's own family, or none for a
-// personal note, because one list shows notes of several owners. A success tells the lists to
-// reload; a failure keeps the caller's state and returns false, so the dialog stays open.
 export const useSetNoteTodo = (): NoteTodoState => {
   const [status, setStatus] = useState<NoteTodoStatus>("idle");
   const [errorTextId, setErrorTextId] = useState<NoteTodoState["errorTextId"]>(null);

@@ -80,8 +80,6 @@ export type NoteCountFilters = {
   readonly todo?: "true";
 };
 
-// How a to-do's end date reads against the person's today. `kind` is never conveyed by colour
-// alone: the card shows the text too.
 export type TodoDueLabel = {
   readonly kind: "overdue" | "today" | "upcoming" | "none";
   readonly date: string | null;
@@ -133,8 +131,6 @@ export type NoteViewOption = {
 
 export type NoteListItem = ReturnType<typeof noteListItemSchema.parse>;
 
-// The sorts the person can pick. The to-do view sorts by end date (due) on its own query, so the
-// sort menu does not offer it.
 export type NotesListSortValue = Exclude<ReturnType<typeof noteListSortSchema.parse>, "due">;
 
 export type NoteSortOption = {

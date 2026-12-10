@@ -11,8 +11,6 @@ import { TodoDueDialog } from "./components/todo-due-dialog/todo-due-dialog.js";
 import { todoFlagControlStyle } from "./styles.js";
 import type { TodoFlagControlProps, TodoFlagDialogMode } from "./types.js";
 
-// The to-do control of a note: mark it, unmark it in one click, and change its end date. The
-// pressed toggle removes the flag at once; the due chip and the mark button open the dialog.
 export const TodoFlagControl = ({
   noteId,
   familyId,

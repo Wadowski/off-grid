@@ -5,7 +5,6 @@ import type { ModuleDatabase } from "@offgrid/db";
 import type { NoteRecord, NoteWriteOutcome, NotesActor } from "../../types.js";
 import { writeNoteTodo } from "./write-note-todo.js";
 
-// Removes the to-do flag. The end date goes with it.
 export const clearNoteTodo = (
   db: ModuleDatabase,
   actor: NotesActor,

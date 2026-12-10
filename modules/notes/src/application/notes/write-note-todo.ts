@@ -5,19 +5,11 @@ import type { ModuleDatabase } from "@offgrid/db";
 import { publishNoteUpdated } from "../../events/notes/publish-note-updated.js";
 import { toDueOnDate } from "../../domain/notes/to-due-on-date.js";
 import { updateNoteTodo } from "../../infrastructure/notes/update-note-todo.js";
-import type { NoteRecord, NoteWriteOutcome, NotesActor } from "../../types.js";
+import type { NoteRecord, NoteTodoTarget, NoteWriteOutcome, NotesActor } from "../../types.js";
 import { writeAsUser } from "../write-as-user.js";
 import { loadVisibleNote } from "./load-visible-note.js";
 import { mayOrganizeNote } from "./may-organize-note.js";
 
-export interface NoteTodoTarget {
-  readonly todo: boolean;
-  readonly todoDueOn: string | null;
-}
-
-// Sets the to-do flag and its end date to the target. A note already in the target state is
-// returned unchanged, so the version does not move. Sharees and people who cannot see the note
-// get the same answers as for the pin flag (ADR 0062, ADR 0054 section 2).
 export const writeNoteTodo = (
   db: ModuleDatabase,
   actor: NotesActor,

@@ -6,9 +6,6 @@ import { useRef, useState, type FormEvent } from "react";
 import { todoDueDialogFooterStyle, todoDueDialogFormStyle } from "./styles.js";
 import type { TodoDueDialogProps } from "./types.js";
 
-// Asks for the optional end date of a to-do. The parent mounts it when the person asks to mark a
-// note or to change its date, and unmounts it when the dialog closes. An empty date means no end
-// date. The form lets Enter confirm, and Escape or Cancel close without a call.
 export const TodoDueDialog = ({
   mode,
   initialDueOn,
