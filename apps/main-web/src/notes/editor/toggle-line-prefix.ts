@@ -2,14 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { TextEdit } from "../types.js";
-
-const findLineStart = (text: string, position: number): number =>
-  position === 0 ? 0 : text.lastIndexOf("\n", position - 1) + 1;
-
-const findLineEnd = (text: string, position: number): number => {
-  const newline = text.indexOf("\n", position);
-  return newline === -1 ? text.length : newline;
-};
+import { findLineEnd } from "./find-line-end.js";
+import { findLineStart } from "./find-line-start.js";
 
 export const toggleLinePrefix = (edit: TextEdit, prefix: string): TextEdit => {
   const { text, selectionStart: start, selectionEnd: end } = edit;
