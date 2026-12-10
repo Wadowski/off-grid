@@ -176,6 +176,7 @@ Feature: Global search dialog
   @a11y
   Scenario: Search is announced as a combobox with a listbox of results
     Given I am signed in as "Anna Kowalska", a regular member
+    And I have a file named "dentist-invoice.pdf"
     When I search for "dentist"
     Then the search field is announced as a combobox
     And the results are announced as a listbox

@@ -51,6 +51,10 @@ const optionNamed = (container: Locator, title: string): Locator =>
 const resultRowsOf = (page: Page): Locator =>
   page.getByTestId("search-results").getByRole("option");
 
+const waitForResults = async (page: Page): Promise<void> => {
+  await expect(resultRowsOf(page).first()).toBeVisible();
+};
+
 const trackSearchRequests = (page: Page): void => {
   if (searchRequestCounts.has(page)) {
     return;
@@ -340,6 +344,7 @@ Given("the files search is unavailable", async ({ page }) => {
 });
 
 Given("the files search becomes available", async ({ page }) => {
+  await expect(groupOf(page, "Files").getByRole("button", { name: "Retry" })).toBeVisible();
   await page.unroute(FILES_SEARCH_ROUTE);
 });
 
@@ -363,19 +368,23 @@ When("I search for {string}", async ({ page }, query: string) => {
 });
 
 When("I press the down arrow key once", async ({ page }) => {
+  await waitForResults(page);
   await searchFieldOf(page).press("ArrowDown");
 });
 
 When("I press the down arrow key twice", async ({ page }) => {
+  await waitForResults(page);
   await searchFieldOf(page).press("ArrowDown");
   await searchFieldOf(page).press("ArrowDown");
 });
 
 When("I press the right arrow key", async ({ page }) => {
+  await waitForResults(page);
   await page.keyboard.press("ArrowRight");
 });
 
 When("I press Enter to open the highlighted search result", async ({ page }) => {
+  await waitForResults(page);
   await searchFieldOf(page).press("Enter");
 });
 
@@ -384,6 +393,7 @@ When("I move focus to the type tabs", async ({ page }) => {
 });
 
 When("I choose the {string} tab", async ({ page }, tab: string) => {
+  await waitForResults(page);
   requestsBeforeTab.set(page, searchRequestCounts.get(page) ?? 0);
   await searchDialogOf(page)
     .getByRole("tab", { name: new RegExp(`^${tab}`) })
@@ -432,6 +442,8 @@ Then("I see {string} without a new search being sent", async ({ page }, title: s
 });
 
 Then("{string} is listed before {string}", async ({ page }, first: string, second: string) => {
+  await expect(optionNamed(searchDialogOf(page), first)).toBeVisible();
+  await expect(optionNamed(searchDialogOf(page), second)).toBeVisible();
   const titles = await resultRowsOf(page).allTextContents();
   expect(titles.findIndex((text) => text.includes(first))).toBeLessThan(
     titles.findIndex((text) => text.includes(second)),
@@ -451,7 +463,7 @@ Then(
 
 Then("the Files screen shows the folder {string}", async ({ page }, title: string) => {
   await expect(page).toHaveURL(/\/files\/[^/]+\/folder\/[^/]+$/);
-  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expect(page.locator("[aria-current='page']")).toHaveText(title);
 });
 
 Then("the file {string} opens", async ({ page }, title: string) => {
