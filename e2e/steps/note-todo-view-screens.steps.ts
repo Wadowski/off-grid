@@ -94,11 +94,18 @@ Given(
     const note = noteOf(world, title);
     const session = await ownSessionOf(world);
     const current = await getNoteAs(world.api, session, note.id);
+    expect(
+      current.status,
+      `The note ${title} could not be read before the change (status ${current.status}): ${JSON.stringify(current.body)}`,
+    ).toBe(200);
     const response = await patchNoteAs(world.api, session, note.id, {
       expectedVersion: (current.body as { version: number }).version,
       content: checklistContentOf(quotedItemsOf(items)),
     });
-    expect(response.status, `The note ${title} could not be changed`).toBe(200);
+    expect(
+      response.status,
+      `The note ${title} could not be changed (status ${response.status}): ${JSON.stringify(response.body)}`,
+    ).toBe(200);
   },
 );
 
