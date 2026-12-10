@@ -4,6 +4,7 @@
 import { expect, type APIRequestContext, type APIResponse } from "@playwright/test";
 import { accountSessionOf, bearer } from "../family-sessions.js";
 import type { ScenarioWorld } from "../fixtures.js";
+import { ownSessionOf } from "../own-session.js";
 import { worldFamilyNamed } from "../world-family-named.js";
 import type { Session } from "./instance-admin.js";
 import type { ListedCalendar } from "./types.js";
@@ -58,6 +59,12 @@ export const sessionOf = async (world: ScenarioWorld, who: string): Promise<Sess
   if (session === undefined) {
     if (name === "Anna" && world.people?.anna !== undefined) {
       session = world.people.anna.session;
+    } else if (
+      world.ownAccount !== undefined &&
+      world.ownAccount.displayName.split(" ")[0] === name
+    ) {
+      session = await ownSessionOf(world);
+      scenario.accounts = { ...scenario.accounts, [name]: world.ownAccount };
     } else {
       const created = await accountSessionOf(world.api, name);
       session = created.session;
