@@ -21,6 +21,7 @@ Feature: Acting on a note from the desktop notes screen
 
   Scenario: I unpin a note from the note card menu
     Given Anna is signed in
+    And Anna has a personal note "Gift ideas"
     And Anna has pinned the note "Gift ideas"
     And Anna opens the notes list on the desktop
     When Anna unpins the note "Gift ideas" from its card menu
@@ -36,6 +37,7 @@ Feature: Acting on a note from the desktop notes screen
 
   Scenario: I unarchive a note from the archived view
     Given Anna is signed in
+    And Anna has a personal note "Old recipes"
     And Anna has archived the note "Old recipes"
     And Anna opens the archived notes on the desktop
     When Anna unarchives the note "Old recipes" from its card menu
@@ -83,12 +85,14 @@ Feature: Acting on a note from the desktop notes screen
 
   Scenario: The trash view lists a deleted note with restore and delete for good
     Given Anna is signed in
+    And Anna has a personal note "Gift ideas"
     And Anna has deleted the note "Gift ideas"
     When Anna opens the note trash on the desktop
     Then Anna sees the note "Gift ideas" with the actions "Restore" and "Delete for good"
 
   Scenario: I restore a note from the trash view
     Given Anna is signed in
+    And Anna has a personal note "Gift ideas"
     And Anna has deleted the note "Gift ideas"
     And Anna opens the note trash on the desktop
     When Anna restores the note "Gift ideas" from the trash view
@@ -97,6 +101,7 @@ Feature: Acting on a note from the desktop notes screen
 
   Scenario: Deleting a note for good asks for confirmation and says it cannot be undone
     Given Anna is signed in
+    And Anna has a personal note "Gift ideas"
     And Anna has deleted the note "Gift ideas"
     And Anna opens the note trash on the desktop
     When Anna asks to delete the note "Gift ideas" for good
@@ -104,6 +109,7 @@ Feature: Acting on a note from the desktop notes screen
 
   Scenario: A note deleted for good is gone
     Given Anna is signed in
+    And Anna has a personal note "Gift ideas"
     And Anna has deleted the note "Gift ideas"
     And Anna opens the note trash on the desktop
     When Anna asks to delete the note "Gift ideas" for good

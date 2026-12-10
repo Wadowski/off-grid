@@ -5,6 +5,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { blockingViolationDescriptions } from "../support/accessibility.js";
 import { familyIdNamed } from "../support/factories/calendar-events.js";
+import { createFamilyOfOwn } from "../support/factories/family-of-own.js";
 import { shareNoteAs } from "../support/factories/note-shares.js";
 import {
   createNoteAs,
@@ -87,6 +88,16 @@ const storeNote = (
   notesOf(world).notes[title] = { id, title, ownerName, familyId };
 };
 
+const scenariosWithFamily = new WeakSet<ScenarioWorld>();
+
+const ensureAnnaHasFamily = async (world: ScenarioWorld) => {
+  if (scenariosWithFamily.has(world)) {
+    return;
+  }
+  await createFamilyOfOwn(world, ANNA);
+  scenariosWithFamily.add(world);
+};
+
 const openPage = async (
   page: Page,
   world: ScenarioWorld,
@@ -94,6 +105,7 @@ const openPage = async (
   path: string,
 ) => {
   if (!signedInPages.has(page)) {
+    await ensureAnnaHasFamily(world);
     const anna = personOf(world, ANNA);
     await signInThroughUi(page, { email: anna.email, password: anna.password, displayName: ANNA });
     signedInPages.add(page);

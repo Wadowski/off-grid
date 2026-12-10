@@ -55,6 +55,7 @@ Feature: Acting on a note from the phone notes screens
 
   Scenario: I restore a note from the phone trash screen
     Given Anna is signed in on a phone
+    And Anna has a personal note "Gift ideas"
     And Anna has deleted the note "Gift ideas"
     And Anna opens the trash screen on the phone
     When Anna restores the note "Gift ideas" from the trash screen
@@ -62,6 +63,7 @@ Feature: Acting on a note from the phone notes screens
 
   Scenario: Deleting a note for good on the phone says it cannot be undone
     Given Anna is signed in on a phone
+    And Anna has a personal note "Gift ideas"
     And Anna has deleted the note "Gift ideas"
     And Anna opens the trash screen on the phone
     When Anna asks to delete the note "Gift ideas" for good
