@@ -67,6 +67,16 @@ const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise
 const openTodoView = async (page: Page, viewport: { width: number; height: number }) => {
   await page.setViewportSize(viewport);
   await page.goto(`${webBaseUrl()}${TODO_PATH}`);
+  await page
+    .locator(
+      [
+        '[data-testid="todo-note-card"]',
+        '[data-testid="notes-list-empty"]',
+        '[data-testid="todo-notes-error"]',
+      ].join(", "),
+    )
+    .first()
+    .waitFor();
 };
 
 Given(
