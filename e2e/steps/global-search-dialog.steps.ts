@@ -4,6 +4,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
+import type { Session } from "../support/factories/instance-admin.js";
 import { ownSessionOf } from "../support/own-session.js";
 import {
   createFolderAs,
@@ -24,6 +25,18 @@ const NEXT_WEEK_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 const EVENT_START_HOUR_UTC = 10;
+
+const sessions = new WeakMap<ScenarioWorld, Session>();
+
+const sessionOf = async (world: ScenarioWorld): Promise<Session> => {
+  const known = sessions.get(world);
+  if (known !== undefined) {
+    return known;
+  }
+  const session = await ownSessionOf(world);
+  sessions.set(world, session);
+  return session;
+};
 
 const searchRequestCounts = new WeakMap<Page, number>();
 const folderIdsByName = new WeakMap<ScenarioWorld, Map<string, string>>();
@@ -64,7 +77,7 @@ const createEventAt = async (
   title: string,
   startsAt: Date,
 ): Promise<void> => {
-  const session = await ownSessionOf(world);
+  const session = await sessionOf(world);
   const calendars = await world.api.get("/api/calendars", {
     headers: { authorization: `Bearer ${session.accessToken}` },
   });
@@ -84,7 +97,7 @@ const createEventAt = async (
 };
 
 const uploadFileNamed = async (world: ScenarioWorld, name: string): Promise<void> => {
-  const session = await ownSessionOf(world);
+  const session = await sessionOf(world);
   const driveId = await personalDriveIdAs(world.api, session);
   const response = await uploadFileAs(world.api, session, driveId, {
     name,
@@ -97,7 +110,7 @@ const uploadFileNamed = async (world: ScenarioWorld, name: string): Promise<void
 };
 
 const folderNamed = async (world: ScenarioWorld, name: string): Promise<string> => {
-  const session = await ownSessionOf(world);
+  const session = await sessionOf(world);
   const driveId = await personalDriveIdAs(world.api, session);
   const known = folderIdsByName.get(world) ?? new Map<string, string>();
   folderIdsByName.set(world, known);
@@ -112,7 +125,7 @@ const folderNamed = async (world: ScenarioWorld, name: string): Promise<string> 
 };
 
 const trashItem = async (world: ScenarioWorld, id: string): Promise<void> => {
-  const session = await ownSessionOf(world);
+  const session = await sessionOf(world);
   const response = await postAs(world.api, session, `/api/files/${id}/trash`, undefined);
   if (response.status !== 200) {
     throw new Error(`The item could not be moved to the trash (${response.status}).`);
@@ -275,7 +288,7 @@ Given(
 );
 
 Given(/^I have a file named "([^"]*)" in the trash$/, async ({ world }, name: string) => {
-  const session = await ownSessionOf(world);
+  const session = await sessionOf(world);
   const driveId = await personalDriveIdAs(world.api, session);
   const response = await uploadFileAs(world.api, session, driveId, {
     name,
@@ -294,7 +307,7 @@ Given(/^I have a folder named "([^"]*)" in the trash$/, async ({ world }, name: 
 Given(
   /^I have a file named "([^"]*)" inside "([^"]*)"$/,
   async ({ world }, fileName: string, folderName: string) => {
-    const session = await ownSessionOf(world);
+    const session = await sessionOf(world);
     const driveId = await personalDriveIdAs(world.api, session);
     const folderId = await folderNamed(world, folderName);
     const response = await uploadFileAs(world.api, session, driveId, {
@@ -309,7 +322,7 @@ Given(
 Given(
   /^I have a folder named "([^"]*)" in "([^"]*)"$/,
   async ({ world }, name: string, parent: string) => {
-    const session = await ownSessionOf(world);
+    const session = await sessionOf(world);
     const driveId = await personalDriveIdAs(world.api, session);
     const parentId = await folderNamed(world, parent);
     const response = await postAs(world.api, session, `/api/drives/${driveId}/folders`, {
@@ -343,6 +356,9 @@ Given("I am on the family calendar", async ({ page }) => {
 
 When("I search for {string}", async ({ page }, query: string) => {
   trackSearchRequests(page);
+  if (!(await searchDialogOf(page).isVisible())) {
+    await openSearchWithShortcut(page);
+  }
   await searchFieldOf(page).fill(query);
 });
 
