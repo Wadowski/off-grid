@@ -240,6 +240,18 @@ describe("createCalendarClient views and time zone", () => {
     );
   });
 
+  it("passes the abort signal of a search to the transport", async () => {
+    const { calendars, transport } = calendarsWith(jsonResponse({ events: [], nextCursor: null }));
+    const controller = new AbortController();
+
+    await calendars.searchCalendarEvents({ query: "dentist" }, controller.signal);
+
+    expect(transport).toHaveBeenCalledWith(
+      `${BASE_URL}/calendar/events?query=dentist`,
+      expect.objectContaining({ method: "GET", signal: controller.signal }),
+    );
+  });
+
   it("searches without a query string when no option is given", async () => {
     const { calendars, transport } = calendarsWith(jsonResponse({ events: [], nextCursor: null }));
 

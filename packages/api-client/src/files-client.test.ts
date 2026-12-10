@@ -209,6 +209,18 @@ describe("createFilesClient listing", () => {
     );
   });
 
+  it("passes the abort signal of a search to the transport", async () => {
+    const { files, transport } = filesWith(jsonResponse({ items: [], nextCursor: null }));
+    const controller = new AbortController();
+
+    await files.searchFiles({ q: "report", driveId: [DRIVE_ID] }, controller.signal);
+
+    expect(transport).toHaveBeenCalledWith(
+      `${BASE_URL}/files/search?q=report&driveId=${DRIVE_ID}`,
+      expect.objectContaining({ method: "GET", signal: controller.signal }),
+    );
+  });
+
   it("reads a folder hit with its parent path", async () => {
     const folderHit = {
       id: FOLDER_ID,

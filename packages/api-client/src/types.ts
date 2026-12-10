@@ -80,6 +80,7 @@ export type ApiClient = {
     path: string,
     body?: unknown,
     headers?: Readonly<Record<string, string>>,
+    signal?: AbortSignal,
   ) => Promise<unknown>;
   readonly requestBytes: (
     method: HttpMethod,
