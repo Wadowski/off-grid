@@ -62,11 +62,6 @@ Feature: The desktop notes shell with the collections rail
     And Anna reloads the notes page
     Then the editor pane shows the note "Lasagne"
 
-  Scenario: The Shared with me section shows its placeholder line
-    Given I am signed in as "Anna Kowalska", a regular member
-    When Anna opens the notes page on a desktop screen
-    Then the collections rail shows the "Shared with me" placeholder line
-
   Scenario: A person with no folders and no tags sees the empty lines
     Given I am signed in as "Anna Kowalska", a regular member with no notes
     When Anna opens the notes page on a desktop screen

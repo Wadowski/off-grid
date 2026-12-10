@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { StreamSignal } from "@offgrid/contracts";
 import type { Logger } from "@offgrid/observability";
 import type {
   ListedNotification,
   NoticeSubscriber,
   NotificationHub,
   SubscriberEntry,
+  SubscriberPushResult,
 } from "../../types.js";
 import { closeSubscriberSafely } from "./close-subscriber-safely.js";
 import { createSubscriberQueue } from "./create-subscriber-queue.js";
@@ -76,8 +78,11 @@ export const createNotificationHub = (
     return () => removeEntry(entry);
   };
 
-  const publishToEntry = (entry: SubscriberEntry, notice: ListedNotification): void => {
-    if (entry.queue.push(notice) === "overflow") {
+  const pushToEntry = (
+    entry: SubscriberEntry,
+    push: (queue: SubscriberEntry["queue"]) => SubscriberPushResult,
+  ): void => {
+    if (push(entry.queue) === "overflow") {
       logger.warn("notification stream closed because its queue is full");
       closeEntry(entry);
     }
@@ -88,7 +93,16 @@ export const createNotificationHub = (
       return;
     }
     for (const entry of [...(entriesByUser.get(userId) ?? [])]) {
-      publishToEntry(entry, notice);
+      pushToEntry(entry, (queue) => queue.push(notice));
+    }
+  };
+
+  const publishSignal = (userId: string, signal: StreamSignal): void => {
+    if (closed) {
+      return;
+    }
+    for (const entry of [...(entriesByUser.get(userId) ?? [])]) {
+      pushToEntry(entry, (queue) => queue.pushSignal(signal));
     }
   };
 
@@ -101,5 +115,5 @@ export const createNotificationHub = (
     entriesByUser.clear();
   };
 
-  return { subscribe, publish, close };
+  return { subscribe, publish, publishSignal, close };
 };

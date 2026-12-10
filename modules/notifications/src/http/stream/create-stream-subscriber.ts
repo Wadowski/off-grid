@@ -4,32 +4,15 @@
 import type { ServerResponse } from "node:http";
 import type { ListedNotification, NoticeSubscriber } from "../../types.js";
 import { formatNoticeFrame } from "./format-notice-frame.js";
-
-const waitForDrain = (response: ServerResponse): Promise<void> =>
-  new Promise<void>((resolve, reject) => {
-    const onDrain = (): void => {
-      response.off("close", onClose);
-      resolve();
-    };
-    const onClose = (): void => {
-      response.off("drain", onDrain);
-      reject(new Error("notification stream closed"));
-    };
-    response.once("drain", onDrain);
-    response.once("close", onClose);
-  });
+import { formatSignalFrame } from "./format-signal-frame.js";
+import { writeStreamFrame } from "./write-stream-frame.js";
 
 export const createStreamSubscriber = (
   response: ServerResponse,
   endStream: () => void,
 ): NoticeSubscriber => ({
-  send: async (notice: ListedNotification): Promise<void> => {
-    if (response.destroyed || response.writableEnded) {
-      throw new Error("notification stream closed");
-    }
-    if (!response.write(formatNoticeFrame(notice))) {
-      await waitForDrain(response);
-    }
-  },
+  send: (notice: ListedNotification): Promise<void> =>
+    writeStreamFrame(response, formatNoticeFrame(notice)),
+  sendSignal: (signal) => writeStreamFrame(response, formatSignalFrame(signal)),
   close: endStream,
 });

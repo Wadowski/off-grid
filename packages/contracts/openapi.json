@@ -3029,7 +3029,7 @@
         ],
         "responses": {
           "200": {
-            "description": "A text/event-stream. A notice is sent as `event: notification`, `id: <notification id>` and `data: <notification JSON on one line>`, ended by a blank line. Replayed notices use the same frame. A comment line `: reset` is sent when Last-Event-ID cannot be replayed: it is invalid, unknown, another person's, or more than 200 notices are newer. A comment line `: heartbeat` is sent about every 25 seconds and carries no data.",
+            "description": "A text/event-stream. A notice is sent as `event: notification`, `id: <notification id>` and `data: <notification JSON on one line>`, ended by a blank line. Replayed notices use the same frame. A comment line `: reset` is sent when Last-Event-ID cannot be replayed: it is invalid, unknown, another person's, or more than 200 notices are newer. A comment line `: heartbeat` is sent about every 25 seconds and carries no data. A signal is sent as `event: signal` and `data: <signal JSON on one line>`, with no `id:` line: it is not stored, is not replayed and makes no inbox row. Its kind is `shared-notes-changed`, sent when a note stops being shared with the person. A signal carries no id, name or title. Unknown kinds must be ignored.",
             "content": {
               "text/event-stream": {
                 "schema": {

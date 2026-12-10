@@ -7,9 +7,11 @@ import { useNavigate } from "react-router-dom";
 import {
   EMPTY_OWNER_COLLECTIONS,
   PERSONAL_OWNER,
+  SHARED_OWNER,
   SMART_VIEW_TRASH,
 } from "../../../../notes/constants.js";
 import { toNotesPath } from "../../../../notes/to-notes-path.js";
+import { toRailOwner } from "../../../../notes/to-rail-owner.js";
 import { NewFolderButton } from "./components/new-folder-button/new-folder-button.js";
 import { OwnerSection } from "./components/owner-section/owner-section.js";
 import { RailError } from "./components/rail-error/rail-error.js";
@@ -24,6 +26,7 @@ import type { CollectionsRailProps } from "./types.js";
 export const CollectionsRail = ({
   families,
   rail,
+  shared,
   selection,
   onNewFolder,
 }: CollectionsRailProps) => {
@@ -69,17 +72,19 @@ export const CollectionsRail = ({
           />
         );
       })}
-      <SharedWithMeSection />
-      <TagCloud
-        owner={selection.owner}
-        folder={selection.folder}
-        tags={rail.tags.tags}
-        status={rail.tags.status}
-        activeTags={selection.tags}
-        onRetry={() => void rail.refreshTags(selection.owner)}
-      />
+      <SharedWithMeSection shared={shared} selection={selection} />
+      {selection.owner === SHARED_OWNER ? null : (
+        <TagCloud
+          owner={selection.owner}
+          folder={selection.folder}
+          tags={rail.tags.tags}
+          status={rail.tags.status}
+          activeTags={selection.tags}
+          onRetry={() => void rail.refreshTags(selection.owner)}
+        />
+      )}
       <RailLink
-        to={toNotesPath({ owner: selection.owner, folder: SMART_VIEW_TRASH })}
+        to={toNotesPath({ owner: toRailOwner(selection.owner), folder: SMART_VIEW_TRASH })}
         icon="delete"
         selected={selection.folder === SMART_VIEW_TRASH}
         count={selectedTrashCount}

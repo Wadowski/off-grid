@@ -5,9 +5,13 @@ import { Button, Text } from "@offgrid/ui";
 import { railErrorStyle } from "./styles.js";
 import type { RailErrorProps } from "./types.js";
 
-export const RailError = ({ onRetry, testId }: RailErrorProps) => (
+export const RailError = ({
+  onRetry,
+  testId,
+  messageTextId = "notes.rail.loadFailed",
+}: RailErrorProps) => (
   <div style={railErrorStyle} data-testid={testId ?? "rail-error"}>
-    <Text variant="error" role="alert" textId="notes.rail.loadFailed" />
+    <Text variant="error" role="alert" textId={messageTextId} />
     <Button variant="secondary" size="small" onClick={onRetry} data-testid="rail-retry">
       <Text variant="action" textId="notes.rail.retry" />
     </Button>

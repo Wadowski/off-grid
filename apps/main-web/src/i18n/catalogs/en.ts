@@ -1053,7 +1053,6 @@ export const en = {
       archived: "Archived",
       folderEmpty: "No folders yet",
       sharedWithMe: "Shared with me",
-      sharedPlaceholder: "Notes shared with you will appear here.",
       tags: "Tags",
       tagsTotal_one: "{{count}} tag",
       tagsTotal_other: "{{count}} tags",
@@ -1096,6 +1095,20 @@ export const en = {
     editor: {
       label: "Note editor",
       empty: "Select a note to read it",
+    },
+    shared: {
+      count_one: "{{count}} note",
+      count_other: "{{count}} notes",
+      sharerCount_one: "{{count}} note shared with you",
+      sharerCount_other: "{{count}} notes shared with you",
+      empty: "Notes shared with you will appear here.",
+      groupLabel: "Shared by {{name}}",
+      sharedBy: "Shared by {{name}}",
+      viewOnly: "View only",
+      canEdit: "Can edit",
+      notShared: "This note is no longer shared with you.",
+      backToNotes: "Back to my notes",
+      loadFailed: "Could not load shared notes",
     },
     mobile: {
       foldersTitle: "Collections",
