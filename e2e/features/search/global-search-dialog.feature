@@ -112,7 +112,6 @@ Feature: Global search dialog
     And I choose the note result "Dentist questions"
     Then the note "Dentist questions" opens
 
-  @wip
   Scenario: A note matching the query is a result
     Given I am signed in as "Anna Kowalska", a regular member
     And I have a note titled "Dentist questions"
