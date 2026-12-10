@@ -50,6 +50,8 @@ export const NoteEditorContent = ({ noteId, owner, folder }: NoteEditorContentPr
       isFamily={owner !== PERSONAL_OWNER}
       onSetTitle={editor.setTitle}
       onSetContent={editor.setContent}
+      canToggleTodo={editor.canToggleTodo}
+      onToggleTodo={editor.toggleTodo}
       onFlush={editor.flush}
       onReload={editor.reload}
       onKeepCopy={() =>

@@ -27,6 +27,8 @@ export const NoteEditorBody = ({
   onSetTitle,
   onSetContent,
   onFlush,
+  canToggleTodo,
+  onToggleTodo,
   onReload,
   onKeepCopy,
 }: NoteEditorBodyProps) => {
@@ -54,7 +56,10 @@ export const NoteEditorBody = ({
           onBlur={onFlush}
         />
         {formatting.mode === "preview" ? (
-          <MarkdownPreview content={draft.content} />
+          <MarkdownPreview
+            content={draft.content}
+            todo={{ enabled: canToggleTodo, onToggle: onToggleTodo }}
+          />
         ) : (
           <RawEditor
             content={draft.content}

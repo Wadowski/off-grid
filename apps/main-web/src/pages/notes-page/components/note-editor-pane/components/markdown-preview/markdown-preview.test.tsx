@@ -1,12 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MarkdownPreview } from "./markdown-preview.js";
 
 const renderPreview = (content: string) => render(<MarkdownPreview content={content} />);
+
+const renderTodoPreview = (content: string, enabled: boolean, onToggle = vi.fn()) =>
+  render(<MarkdownPreview content={content} todo={{ enabled, onToggle }} />);
 
 describe("MarkdownPreview", () => {
   afterEach(() => {
@@ -110,5 +113,45 @@ describe("MarkdownPreview", () => {
         "Image not shown: Holiday photo",
       );
     });
+  });
+
+  it("reports a tick on an enabled checkbox with the server index of its item", () => {
+    const onToggle = vi.fn();
+    renderTodoPreview("- [ ] Passport\n- [x] Charger", true, onToggle);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Passport" }));
+
+    expect(onToggle).toHaveBeenCalledWith(0, true);
+  });
+
+  it("counts only the checklist items outside code when it reports the index", () => {
+    const onToggle = vi.fn();
+    renderTodoPreview("- [ ] First\n\n```\n- [ ] Not a task\n```\n\n- [x] Second", true, onToggle);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Second" }));
+
+    expect(onToggle).toHaveBeenCalledWith(1, false);
+  });
+
+  it("disables every checkbox when ticking is not allowed and reports nothing", () => {
+    const onToggle = vi.fn();
+    renderTodoPreview("- [ ] Passport", false, onToggle);
+
+    const box = screen.getByRole("checkbox", { name: "Passport" });
+    expect(box).toBeDisabled();
+    fireEvent.click(box);
+    expect(onToggle).not.toHaveBeenCalled();
+  });
+
+  it("keeps the checkboxes disabled when no toggle is given", () => {
+    renderPreview("- [ ] Passport");
+
+    expect(screen.getByRole("checkbox", { name: "Passport" })).toBeDisabled();
+  });
+
+  it("disables a task inside a blockquote, which the server does not count", () => {
+    renderTodoPreview("> - [ ] Quoted", true);
+
+    expect(screen.getByRole("checkbox", { name: "Quoted" })).toBeDisabled();
   });
 });
