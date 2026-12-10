@@ -39,14 +39,14 @@ export const useNoteLinks = (noteId: string, familyId: Drive["familyId"]): NoteL
     };
   }, [noteId, familyId, attempt]);
 
-  useEffect(() => subscribeNotesChanged(() => setAttempt((count) => count + 1)), []);
-
   const retry = useCallback(() => setAttempt((count) => count + 1), []);
 
   const reload = useCallback(() => {
     silentRequest.current = true;
     setAttempt((count) => count + 1);
   }, []);
+
+  useEffect(() => subscribeNotesChanged(reload), [reload]);
 
   return { status, links, retry, reload };
 };
