@@ -4,6 +4,7 @@
 import { Children, useContext } from "react";
 import { toTodoIndex } from "../../../../../../../../notes/editor/to-todo-index.js";
 import { MarkdownTodoContext } from "../../todo-context.js";
+import { MentionText } from "../mention-text/mention-text.js";
 import { isTaskInput } from "./is-task-input.js";
 import { TaskListItem } from "../task-list-item/task-list-item.js";
 import { markdownTaskListStyle } from "./styles.js";
@@ -27,10 +28,14 @@ export const MarkdownListItem = ({ children, sourceLine }: MarkdownListItemProps
           enabled={todo?.enabled === true && todoIndex !== null}
           onToggle={toggleTask}
         >
-          {rest}
+          <MentionText>{rest}</MentionText>
         </TaskListItem>
       </li>
     );
   }
-  return <li>{children}</li>;
+  return (
+    <li>
+      <MentionText>{children}</MentionText>
+    </li>
+  );
 };

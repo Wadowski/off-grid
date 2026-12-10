@@ -15,4 +15,5 @@ export type MarkdownTodoContextValue = MarkdownTodoProps & {
 export type MarkdownPreviewProps = {
   readonly content: string;
   readonly todo?: MarkdownTodoProps;
+  readonly mentionNames?: readonly string[];
 };
