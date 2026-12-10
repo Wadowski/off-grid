@@ -38,7 +38,6 @@ Feature: Searching the events I can see by title
     When Anna searches her events for "zzz" starting on 2026-11-01
     Then Anna finds no events
 
-  @wip
   Scenario: I find a past event when I search in search order
     Given Carol is signed in
     And Carol has a personal calendar named "Work"
@@ -46,7 +45,6 @@ Feature: Searching the events I can see by title
     When Carol searches her events for "Old" starting on 2026-11-01 in search order
     Then Carol finds the events "Old meeting"
 
-  @wip
   Scenario: Upcoming events come before past events in search order
     Given Carol is signed in
     And Carol has a personal calendar named "Work"
@@ -55,7 +53,6 @@ Feature: Searching the events I can see by title
     When Carol searches her events for "Team lunch" starting on 2026-11-01 in search order
     Then Carol finds the events "Team lunch review, Team lunch"
 
-  @wip
   Scenario: Past events are listed newest first in search order
     Given Carol is signed in
     And Carol has a personal calendar named "Work"
@@ -65,7 +62,6 @@ Feature: Searching the events I can see by title
     When Carol searches her events for "Standup" starting on 2026-11-01 in search order
     Then Carol finds the events "Standup 3, Standup 2, Standup 1"
 
-  @wip
   Scenario: I do not find a past event when no title matches in search order
     Given Carol is signed in
     And Carol has a personal calendar named "Work"
@@ -73,7 +69,6 @@ Feature: Searching the events I can see by title
     When Carol searches her events for "zzz" starting on 2026-11-01 in search order
     Then Carol finds no events
 
-  @wip
   Scenario: I do not find another person's private past event in search order
     Given Carol is signed in
     And Carol and Ben are both members of the family "Home"
@@ -82,7 +77,6 @@ Feature: Searching the events I can see by title
     When Ben searches his events for "Private" starting on 2026-11-01 in search order
     Then Ben finds no events
 
-  @wip
   Scenario: A guest finds a past event shared with her in search order
     Given Carol is signed in
     And Carol and Ben are both members of the family "Home"
