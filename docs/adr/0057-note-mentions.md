@@ -56,4 +56,5 @@ A mention never grants access. The sync writes no share row and no membership ro
 - The notice reveals a display name, which is an exception to [ADR 0023](0023-display-names-visible-to-family-members.md) for the people who share a note, as [ADR 0054](0054-note-sharing.md) allows for the share picker.
 - A name typed as plain text may match a mention that the author did not intend. The longest-name and ambiguity rules limit this. A mention is only ever a notice; it grants nothing.
 - Name snapshots can go stale after a rename. This is accepted.
-- Mention removal notices, `@all`, group mentions, backfill of existing notes and the web picker are not part of this decision.
+- The web picker ([OG-247](https://linear.app/offgridos/issue/OG-247)) inserts the plain text of section 1 and needed no contract change. Its matching rules are a copy in `apps/main-web/src/notes/editor/`, because the web may not import `modules/`. A change to section 1 must change both copies.
+- Mention removal notices, `@all`, group mentions and backfill of existing notes are not part of this decision.
