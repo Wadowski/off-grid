@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { PERSONAL_OWNER } from "../../../../../../notes/constants.js";
 import { useNoteEditor } from "../../../../../../notes/editor/use-note-editor.js";
+import { toOwnerScope } from "../../../../../../notes/to-owner-scope.js";
 import { toCopyTitle } from "../../../../../../notes/editor/to-copy-title.js";
 import { toBreadcrumb } from "../../../../../../notes/editor/to-breadcrumb.js";
 import { toMobileBackTarget } from "../../../../../../notes/editor/to-mobile-back-target.js";
@@ -70,6 +71,7 @@ export const NoteEditorContent = ({ noteId, owner, folder, phone }: NoteEditorCo
       breadcrumb={toBreadcrumb(folder, folders)}
       ownerLabel={toOwnerLabel(owner, families)}
       isFamily={owner !== PERSONAL_OWNER}
+      familyId={toOwnerScope(owner).familyId}
       phone={phone}
       backTarget={backTarget}
       onSetTitle={editor.setTitle}

@@ -1,11 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
+import { webNotesClient } from "../../../../../../api/web-api-client.js";
 import { NoteEditorBody } from "./note-editor-body.js";
 import type { NoteEditorBodyProps } from "./types.js";
+
+vi.mock("../../../../../../api/web-api-client.js", () => ({
+  webNotesClient: { listNoteMentionables: vi.fn() },
+}));
 
 const renderBody = (overrides: Partial<NoteEditorBodyProps> = {}) => {
   const props: NoteEditorBodyProps = {
@@ -16,6 +21,7 @@ const renderBody = (overrides: Partial<NoteEditorBodyProps> = {}) => {
     breadcrumb: { kind: "folder", name: "Recipes" },
     ownerLabel: "Personal",
     isFamily: false,
+    familyId: undefined,
     phone: false,
     backTarget: { to: "/notes/personal/folder-1", label: { kind: "folder", name: "Recipes" } },
     onSetTitle: vi.fn(),
@@ -59,5 +65,74 @@ describe("NoteEditorBody", () => {
     renderBody({ phone: true, readOnly: true });
     expect(screen.queryByTestId("formatting-toolbar")).not.toBeInTheDocument();
     expect(screen.queryByTestId("note-save-indicator")).not.toBeInTheDocument();
+  });
+});
+
+const BEN = { userId: "ben", displayName: "Ben" };
+
+const bodyOf = (props: NoteEditorBodyProps) => (
+  <MemoryRouter>
+    <NoteEditorBody {...props} />
+  </MemoryRouter>
+);
+
+const rawPropsOf = (overrides: Partial<NoteEditorBodyProps> = {}): NoteEditorBodyProps => ({
+  ...propsOf(),
+  familyId: "family-1",
+  draft: { title: "Weekly menu", content: "Pasta " },
+  ...overrides,
+});
+
+const propsOf = (overrides: Partial<NoteEditorBodyProps> = {}): NoteEditorBodyProps => ({
+  note: { id: "note-1", tags: [], createdAt: "2026-11-02T10:00:00.000Z" } as never,
+  draft: { title: "Gift ideas", content: "Wooden spoon" },
+  readOnly: false,
+  saveStatus: "saved",
+  breadcrumb: { kind: "folder", name: "Recipes" },
+  ownerLabel: "Personal",
+  isFamily: false,
+  familyId: undefined,
+  phone: false,
+  backTarget: { to: "/notes/personal/folder-1", label: { kind: "folder", name: "Recipes" } },
+  onSetTitle: vi.fn(),
+  onSetContent: vi.fn(),
+  onFlush: vi.fn(),
+  canToggleTodo: false,
+  onToggleTodo: vi.fn(),
+  onReload: vi.fn(),
+  onKeepCopy: vi.fn(),
+  ...overrides,
+});
+
+describe("NoteEditorBody mention picker", () => {
+  it("offers the people of the audience after an at sign and writes the picked name", async () => {
+    vi.mocked(webNotesClient.listNoteMentionables).mockResolvedValue({ users: [BEN] } as never);
+    const onSetContent = vi.fn();
+    const props = rawPropsOf({ onSetContent });
+    const { rerender } = render(bodyOf(props));
+    fireEvent.click(screen.getByRole("button", { name: "Raw" }));
+    const textarea = screen.getByTestId("note-raw-editor");
+
+    fireEvent.change(textarea, { target: { value: "Pasta @" } });
+
+    expect(onSetContent).toHaveBeenLastCalledWith("Pasta @");
+    expect(await screen.findByRole("option", { name: /Ben/ })).toBeInTheDocument();
+    expect(webNotesClient.listNoteMentionables).toHaveBeenCalledWith("note-1", "family-1");
+    expect(textarea).toHaveAttribute("aria-expanded", "true");
+
+    rerender(bodyOf({ ...props, draft: { title: "Weekly menu", content: "Pasta @" } }));
+    fireEvent.click(screen.getByRole("option", { name: /Ben/ }));
+
+    expect(onSetContent).toHaveBeenLastCalledWith("Pasta @Ben ");
+  });
+
+  it("does not open for a note that is read-only", async () => {
+    vi.mocked(webNotesClient.listNoteMentionables).mockResolvedValue({ users: [BEN] } as never);
+    render(bodyOf(rawPropsOf({ readOnly: true })));
+    fireEvent.click(screen.getByRole("button", { name: "Raw" }));
+
+    fireEvent.change(screen.getByTestId("note-raw-editor"), { target: { value: "Pasta @" } });
+
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
   });
 });
