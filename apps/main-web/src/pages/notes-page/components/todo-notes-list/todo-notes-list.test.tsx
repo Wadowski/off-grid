@@ -22,6 +22,7 @@ const note = (id: string, title: string): NoteListItem =>
     updatedAt: "2026-10-26T12:00:00Z",
     openTodoCount: 1,
     totalTodoCount: 2,
+    todoDueOn: null,
   }) as unknown as NoteListItem;
 
 const todoState = (overrides: Partial<TodoNotesState> = {}): TodoNotesState => ({

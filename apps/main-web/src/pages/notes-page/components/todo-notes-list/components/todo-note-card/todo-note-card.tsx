@@ -6,7 +6,10 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ChecklistProgressPill } from "../../../mobile-folder-list/components/checklist-progress-pill/checklist-progress-pill.js";
 import { formatNoteTimestamp } from "../../../../../../notes/format-note-timestamp.js";
+import { formatTodoDueDate } from "../../../../../../notes/format-todo-due-date.js";
 import { toNoteCardValues } from "../../../../../../notes/to-note-card-values.js";
+import { toLocalCalendarDay } from "../../../../../../notes/to-local-calendar-day.js";
+import { toTodoDueLabel } from "../../../../../../notes/to-todo-due-label.js";
 import { toTodoProgress } from "../../../../../../notes/to-todo-progress.js";
 import {
   todoNoteCardLabelStyle,
@@ -22,6 +25,8 @@ export const TodoNoteCard = ({ item, label, to, phone }: TodoNoteCardProps) => {
   const { t, i18n } = useTranslation();
   const values = toNoteCardValues(item);
   const progress = toTodoProgress(item.openTodoCount, item.totalTodoCount);
+  const dueLabel = toTodoDueLabel(item.todoDueOn, toLocalCalendarDay(new Date()));
+  const dueDate = dueLabel.date === null ? "" : formatTodoDueDate(dueLabel.date, i18n.language);
   const timeLabel = formatNoteTimestamp(
     values.updatedAt,
     new Date(),
@@ -49,6 +54,18 @@ export const TodoNoteCard = ({ item, label, to, phone }: TodoNoteCardProps) => {
             <Text variant="subheading" value={item.title} />
           )}
         </Link>
+        {dueLabel.kind === "none" ? (
+          <Text variant="caption" textId="notes.todo.due.none" data-testid="todo-note-due" />
+        ) : dueLabel.kind === "today" ? (
+          <Text variant="caption" textId="notes.todo.due.today" data-testid="todo-note-due" />
+        ) : (
+          <Text
+            variant="caption"
+            textId={dueLabel.kind === "overdue" ? "notes.todo.due.overdue" : "notes.todo.due.on"}
+            values={{ date: dueDate }}
+            data-testid="todo-note-due"
+          />
+        )}
         {phone ? (
           <ChecklistProgressPill
             openTodoCount={item.openTodoCount}

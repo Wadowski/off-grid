@@ -18,6 +18,7 @@ const card = (overrides: Partial<NoteListItem> = {}): NoteListItem =>
     updatedAt: "2026-10-26T12:00:00Z",
     openTodoCount: 4,
     totalTodoCount: 5,
+    todoDueOn: null,
     ...overrides,
   }) as unknown as NoteListItem;
 
@@ -37,6 +38,24 @@ describe("TodoNoteCard", () => {
 
     expect(screen.getByTestId("todo-note-title")).toHaveAttribute("href", "/notes/todo/all/note-1");
     expect(screen.getByTestId("todo-note-progress")).toHaveTextContent("1 of 5 items done");
+  });
+
+  it("says there is no end date when the to-do has none", () => {
+    renderCard(card());
+
+    expect(screen.getByTestId("todo-note-due")).toHaveTextContent("No end date");
+  });
+
+  it("shows an end date that has passed as overdue, with the day in text", () => {
+    renderCard(card({ todoDueOn: "2000-01-01" }));
+
+    expect(screen.getByTestId("todo-note-due")).toHaveTextContent(/Overdue, (1 Jan|Jan 1)/);
+  });
+
+  it("shows a later end date as due on that day", () => {
+    renderCard(card({ todoDueOn: "2999-12-31" }));
+
+    expect(screen.getByTestId("todo-note-due")).toHaveTextContent(/Due (31 Dec|Dec 31)/);
   });
 
   it("shows no checklist items and no tick control", () => {
