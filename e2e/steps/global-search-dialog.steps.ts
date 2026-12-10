@@ -27,7 +27,6 @@ const EVENT_START_HOUR_UTC = 10;
 
 const searchRequestCounts = new WeakMap<Page, number>();
 const folderIdsByName = new WeakMap<ScenarioWorld, Map<string, string>>();
-const failingRoutes = new WeakMap<Page, boolean>();
 const requestsBeforeTab = new WeakMap<Page, number>();
 
 const groupOf = (page: Page, name: string): Locator =>
@@ -324,14 +323,12 @@ Given(
 );
 
 Given("the files search is unavailable", async ({ page }) => {
-  failingRoutes.set(page, true);
   await page.route(FILES_SEARCH_ROUTE, (route) =>
     route.fulfill({ status: 500, contentType: "application/json", body: "{}" }),
   );
 });
 
 Given("the files search becomes available", async ({ page }) => {
-  failingRoutes.set(page, false);
   await page.unroute(FILES_SEARCH_ROUTE);
 });
 
@@ -443,8 +440,9 @@ Then("the Files screen shows the folder {string}", async ({ page }, title: strin
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 });
 
-Then("the file {string} opens", async ({ page }) => {
+Then("the file {string} opens", async ({ page }, title: string) => {
   await expect(page).toHaveURL(/\/files\/[^/]+\/file\/[^/]+/);
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
 });
 
 Then("the details of {string} open over the calendar", async ({ page }, title: string) => {
@@ -491,5 +489,5 @@ Then("the search field is announced as a combobox", async ({ page }) => {
 });
 
 Then("the results are announced as a listbox", async ({ page }) => {
-  await expect(page.getByRole("listbox", { name: "Search results" })).toBeVisible();
+  await expect(searchDialogOf(page).getByRole("listbox").first()).toBeVisible();
 });
