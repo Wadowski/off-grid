@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { canToggleTodo } from "./can-toggle-todo.js";
 import { toSaveRequest } from "./to-save-request.js";
 import { toSaveStatus } from "./to-save-status.js";
 import type { NoteEditorData, NoteEditorView } from "../types.js";
@@ -18,5 +19,6 @@ export const toNoteEditorView = (data: NoteEditorData): NoteEditorView => {
       conflict: data.conflict,
     }),
     readOnly: data.note?.access === "view",
+    canToggleTodo: canToggleTodo(data),
   };
 };

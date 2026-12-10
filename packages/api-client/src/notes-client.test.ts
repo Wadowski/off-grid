@@ -178,6 +178,33 @@ describe("createNotesClient", () => {
     expect(new URL(url).searchParams.get("q")).toBe("zażółć gęślą");
   });
 
+  it("toggles a checklist item with a PUT to its todo path and returns the parsed note", async () => {
+    const { notes, transport } = notesWith({ ...NOTE, version: 2 });
+
+    const toggled = await notes.toggleNoteTodo(NOTE_ID, 3, { checked: true, expectedVersion: 1 });
+
+    expect(toggled).toMatchObject({ id: NOTE_ID, version: 2 });
+    const { url, init } = requestOf(transport);
+    expect(url).toBe(`${BASE_URL}/notes/${NOTE_ID}/todos/3`);
+    expect(init.method).toBe("PUT");
+    expect(JSON.parse(String(init.body))).toEqual({ checked: true, expectedVersion: 1 });
+  });
+
+  it("surfaces a 409 on a checklist toggle as an ApiError carrying the conflict code", async () => {
+    const { notes } = notesWith(
+      {
+        code: "VERSION_CONFLICT",
+        message: "The note was changed in the meantime.",
+        currentVersion: 4,
+      },
+      409,
+    );
+
+    await expect(
+      notes.toggleNoteTodo(NOTE_ID, 0, { checked: false, expectedVersion: 1 }),
+    ).rejects.toMatchObject({ status: 409, code: "VERSION_CONFLICT" });
+  });
+
   it("pins and unpins with PUT and DELETE on the pin path", async () => {
     const { notes, transport } = notesWith({ ...NOTE, pinned: true, version: 2 });
 

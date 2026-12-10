@@ -10,7 +10,12 @@ import { webNotesClient } from "../../../../api/web-api-client.js";
 import { NoteEditorPane } from "./note-editor-pane.js";
 
 vi.mock("../../../../api/web-api-client.js", () => ({
-  webNotesClient: { getNote: vi.fn(), updateNote: vi.fn(), createNote: vi.fn() },
+  webNotesClient: {
+    getNote: vi.fn(),
+    updateNote: vi.fn(),
+    createNote: vi.fn(),
+    toggleNoteTodo: vi.fn(),
+  },
 }));
 
 vi.mock("react-router-dom", async (importOriginal) => {
@@ -67,10 +72,64 @@ describe("NoteEditorPane", () => {
     vi.mocked(webNotesClient.getNote).mockReset();
     vi.mocked(webNotesClient.updateNote).mockReset();
     vi.mocked(webNotesClient.createNote).mockReset();
+    vi.mocked(webNotesClient.toggleNoteTodo).mockReset();
   });
 
   afterEach(() => {
     cleanup();
+  });
+
+  it("ticks a checklist item in Preview, shows it checked and saves the tick alone", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(
+      noteOf({ content: "- [ ] Passport" }) as never,
+    );
+    vi.mocked(webNotesClient.toggleNoteTodo).mockResolvedValue(
+      noteOf({ content: "- [x] Passport", version: 4 }) as never,
+    );
+    renderPane();
+
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Passport" }));
+
+    await waitFor(() =>
+      expect(webNotesClient.toggleNoteTodo).toHaveBeenCalledWith(
+        "note-1",
+        0,
+        { checked: true, expectedVersion: 3 },
+        undefined,
+      ),
+    );
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: "Passport" })).toBeChecked());
+    expect(webNotesClient.updateNote).not.toHaveBeenCalled();
+  });
+
+  it("disables the checkboxes of a note shared for viewing", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(
+      noteOf({ content: "- [ ] Passport", access: "view" }) as never,
+    );
+    renderPane();
+
+    expect(await screen.findByRole("checkbox", { name: "Passport" })).toBeDisabled();
+    expect(webNotesClient.toggleNoteTodo).not.toHaveBeenCalled();
+  });
+
+  it("shows the conflict notice when a tick is based on an old version", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(
+      noteOf({ content: "- [ ] Passport" }) as never,
+    );
+    vi.mocked(webNotesClient.toggleNoteTodo).mockRejectedValue(
+      new ApiError(409, "VERSION_CONFLICT", "conflict", { currentVersion: 4 }),
+    );
+    vi.mocked(webNotesClient.getNote).mockResolvedValueOnce(
+      noteOf({ content: "- [ ] Passport\n- [ ] Charger", version: 4 }) as never,
+    );
+    renderPane();
+
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Passport" }));
+
+    expect(
+      await screen.findByTestId("note-conflict-notice", undefined, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Passport" })).not.toBeChecked();
   });
 
   it("shows the conflict notice when a save is based on an old version", async () => {

@@ -294,6 +294,18 @@ export type NoteSaveOutcome =
 
 export type NoteEditorMode = "preview" | "raw";
 
+export type NoteTodoToggleFn = typeof webNotesClient.toggleNoteTodo;
+
+export type NoteTodoDeps = {
+  readonly store: NoteEditorStore;
+  readonly noteId: string;
+  readonly familyId: string | undefined;
+  readonly toggleNoteTodo: NoteTodoToggleFn;
+  readonly notifyChanged: () => void;
+  readonly save: () => Promise<void>;
+  readonly reloadAfterConflict: () => void;
+};
+
 export type NoteFormat = "bold" | "italic" | "heading" | "taskList" | "codeBlock" | "link";
 
 export type TextEdit = {
@@ -322,8 +334,10 @@ export type NoteEditorState = {
   readonly draft: NoteDraft;
   readonly saveStatus: NoteSaveStatus;
   readonly readOnly: boolean;
+  readonly canToggleTodo: boolean;
   readonly setTitle: (title: string) => void;
   readonly setContent: (content: string) => void;
+  readonly toggleTodo: (todoIndex: number, checked: boolean) => void;
   readonly flush: () => void;
   readonly reload: () => void;
   readonly keepMineAsCopy: (copyTitle: string) => Promise<string | null>;
@@ -381,6 +395,7 @@ export type NoteEditorView = {
   readonly draft: NoteDraft;
   readonly saveStatus: NoteSaveStatus;
   readonly readOnly: boolean;
+  readonly canToggleTodo: boolean;
 };
 
 export type MutableSelection = { current: TextSelection | null };
@@ -407,3 +422,5 @@ export type RawKeyDownOptions = {
   readonly readOnly: boolean;
   readonly insertLink: () => void;
 };
+
+export type Fence = { readonly char: string; readonly length: number };

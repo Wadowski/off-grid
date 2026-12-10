@@ -5,11 +5,12 @@ import { Checkbox } from "@offgrid/ui";
 import { taskLabelStyle, taskLabelCheckedStyle } from "./styles.js";
 import type { TaskListItemProps } from "./types.js";
 
-export const TaskListItem = ({ checked, children }: TaskListItemProps) => (
+export const TaskListItem = ({ checked, enabled, onToggle, children }: TaskListItemProps) => (
   <Checkbox
+    data-testid="note-todo-checkbox"
     checked={checked}
-    readOnly
-    disabled
+    disabled={enabled === false}
+    onChange={(event) => onToggle(event.currentTarget.checked)}
     label={<span style={checked ? taskLabelCheckedStyle : taskLabelStyle}>{children}</span>}
   />
 );

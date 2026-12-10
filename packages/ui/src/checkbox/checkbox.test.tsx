@@ -3,6 +3,7 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { tokensStylesheet } from "../tokens-stylesheet.js";
 import { Checkbox } from "./checkbox.js";
 
 describe("Checkbox", () => {
@@ -45,5 +46,9 @@ describe("Checkbox", () => {
 
     expect(screen.getByRole("switch")).toHaveClass("og-switch");
     expect(screen.getByRole("switch")).not.toHaveClass("og-checkbox");
+  });
+
+  it("draws the box at least 24 CSS pixels square, the WCAG 2.2 target size", () => {
+    expect(tokensStylesheet).toMatch(/\.og-checkbox \{[^}]*width: 1\.5rem; height: 1\.5rem;/);
   });
 });

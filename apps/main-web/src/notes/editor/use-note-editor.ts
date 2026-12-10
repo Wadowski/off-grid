@@ -10,11 +10,13 @@ import type { NoteEditorData, NoteEditorState, NoteEditorStore, NoteOwner } from
 import { clearSaveTimer } from "./clear-save-timer.js";
 import { commitEditorData } from "./commit-editor-data.js";
 import { editNoteDraft } from "./edit-note-draft.js";
+import { fetchConflictNoteEditorData } from "./fetch-conflict-note-editor-data.js";
 import { fetchNoteEditorData } from "./fetch-note-editor-data.js";
 import { flushNoteSave } from "./flush-note-save.js";
 import { reloadNoteEditor } from "./reload-note-editor.js";
 import { runKeepMineAsCopy } from "./run-keep-mine-as-copy.js";
 import { runNoteSave } from "./run-note-save.js";
+import { runNoteTodoToggle } from "./run-note-todo-toggle.js";
 import { scheduleNoteSave } from "./schedule-note-save.js";
 import { toNoteEditorView } from "./to-note-editor-view.js";
 
@@ -40,6 +42,21 @@ export const useNoteEditor = (noteId: string, owner: NoteOwner): NoteEditorState
   const flush = (): void => flushNoteSave(saveDeps);
   const reload = (): void =>
     reloadNoteEditor({ store, noteId, familyId, fetchData: fetchNoteEditorData });
+  const toggleTodo = (todoIndex: number, checked: boolean): void =>
+    void runNoteTodoToggle(
+      {
+        store,
+        noteId,
+        familyId,
+        toggleNoteTodo: webNotesClient.toggleNoteTodo,
+        notifyChanged: notifyNotesChanged,
+        save,
+        reloadAfterConflict: () =>
+          reloadNoteEditor({ store, noteId, familyId, fetchData: fetchConflictNoteEditorData }),
+      },
+      todoIndex,
+      checked,
+    );
 
   useEffect(() => {
     void fetchNoteEditorData(noteId, familyId).then((loaded) => commitEditorData(store, loaded));
@@ -59,6 +76,7 @@ export const useNoteEditor = (noteId: string, owner: NoteOwner): NoteEditorState
     ...view,
     setTitle: (title) => editNoteDraft(store, { title }, scheduleSave),
     setContent: (content) => editNoteDraft(store, { content }, scheduleSave),
+    toggleTodo,
     flush,
     reload,
     keepMineAsCopy: (copyTitle) =>
