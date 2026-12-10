@@ -4,7 +4,7 @@
 # Decisions: ADR 0062 (formatting toolbar buttons and markdown preview), ADR 0053
 # (plain markdown content, version check on save), ADR 0054 (note sharing).
 
-@module:notes @ui @wip
+@module:notes @ui
 Feature: The phone note editor
 
   On a phone a note opens full screen, reusing the desktop editor. The top bar
