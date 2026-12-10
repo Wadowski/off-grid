@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Text } from "@offgrid/ui";
+import { handleRawBlur } from "../../../../../../notes/editor/handle-raw-blur.js";
+import { handleRawKeyDown } from "../../../../../../notes/editor/handle-raw-key-down.js";
 import { useNoteFormatting } from "../../../../../../notes/editor/use-note-formatting.js";
 import { ConflictNotice } from "../conflict-notice/conflict-notice.js";
 import { EditorFooter } from "../editor-footer/editor-footer.js";
@@ -59,22 +61,11 @@ export const NoteEditorBody = ({
             readOnly={readOnly}
             textareaRef={formatting.textareaRef}
             onChange={onSetContent}
-            onBlur={() => {
-              formatting.rememberSelection();
-              onFlush();
-            }}
+            onBlur={() => handleRawBlur(formatting.rememberSelection, onFlush)}
             onSelect={formatting.rememberSelection}
-            onKeyDown={(event) => {
-              if (
-                !readOnly &&
-                (event.metaKey || event.ctrlKey) &&
-                event.key.toLowerCase() === "k"
-              ) {
-                event.preventDefault();
-                event.stopPropagation();
-                formatting.insertLink();
-              }
-            }}
+            onKeyDown={(event) =>
+              handleRawKeyDown(event, { readOnly, insertLink: formatting.insertLink })
+            }
           />
         )}
         {toolbarVisible ? (

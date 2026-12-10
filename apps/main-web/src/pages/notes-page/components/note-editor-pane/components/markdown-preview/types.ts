@@ -4,8 +4,3 @@
 export type MarkdownPreviewProps = {
   readonly content: string;
 };
-
-export type TaskInputProps = {
-  readonly type?: string;
-  readonly checked?: boolean;
-};

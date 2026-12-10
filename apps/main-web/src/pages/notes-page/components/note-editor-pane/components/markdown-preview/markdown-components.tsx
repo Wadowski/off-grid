@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { Components } from "react-markdown";
-import { Children } from "react";
-import { isTaskInput } from "./is-task-input.js";
 import { BlockedImage } from "./components/blocked-image/blocked-image.js";
 import { SafeLink } from "./components/safe-link/safe-link.js";
-import { TaskListItem } from "./components/task-list-item/task-list-item.js";
+import { MarkdownListItem } from "./components/markdown-list-item/markdown-list-item.js";
 import {
   markdownCodeBlockStyle,
   markdownHeadingStyle,
@@ -14,7 +12,6 @@ import {
   markdownListStyle,
   markdownParagraphStyle,
   markdownQuoteStyle,
-  markdownTaskListStyle,
 } from "./styles.js";
 
 export const markdownComponents: Components = {
@@ -25,17 +22,7 @@ export const markdownComponents: Components = {
   blockquote: ({ children }) => <blockquote style={markdownQuoteStyle}>{children}</blockquote>,
   ul: ({ children }) => <ul style={markdownListStyle}>{children}</ul>,
   ol: ({ children }) => <ol style={markdownListStyle}>{children}</ol>,
-  li: ({ children }) => {
-    const [first, ...rest] = Children.toArray(children);
-    if (isTaskInput(first)) {
-      return (
-        <li style={markdownTaskListStyle}>
-          <TaskListItem checked={first.props.checked === true}>{rest}</TaskListItem>
-        </li>
-      );
-    }
-    return <li>{children}</li>;
-  },
+  li: ({ children }) => <MarkdownListItem>{children}</MarkdownListItem>,
   code: ({ children }) => <code style={markdownInlineCodeStyle}>{children}</code>,
   pre: ({ children }) => <pre style={markdownCodeBlockStyle}>{children}</pre>,
   a: ({ href, children }) => <SafeLink href={href}>{children}</SafeLink>,

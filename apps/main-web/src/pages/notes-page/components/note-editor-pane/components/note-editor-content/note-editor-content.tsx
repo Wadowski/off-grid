@@ -7,7 +7,7 @@ import { PERSONAL_OWNER } from "../../../../../../notes/constants.js";
 import { useNoteEditor } from "../../../../../../notes/editor/use-note-editor.js";
 import { toCopyTitle } from "../../../../../../notes/editor/to-copy-title.js";
 import { toBreadcrumb } from "../../../../../../notes/editor/to-breadcrumb.js";
-import { toNotesPath } from "../../../../../../notes/to-notes-path.js";
+import { openKeptCopy } from "../../../../../../notes/editor/open-kept-copy.js";
 import { toOwnerLabel } from "../../../../../../notes/to-owner-label.js";
 import type { NotesOutletContext } from "../../../../../../notes/types.js";
 import { EditorError } from "../editor-error/editor-error.js";
@@ -39,13 +39,6 @@ export const NoteEditorContent = ({ noteId, owner, folder }: NoteEditorContentPr
     t("notes.editor.copyTitleUntitled"),
   );
 
-  const keepCopy = async (): Promise<void> => {
-    const copyId = await editor.keepMineAsCopy(copyTitle);
-    if (copyId !== null) {
-      navigate(toNotesPath({ owner, folder, noteId: copyId }));
-    }
-  };
-
   return (
     <NoteEditorBody
       note={note}
@@ -59,9 +52,9 @@ export const NoteEditorContent = ({ noteId, owner, folder }: NoteEditorContentPr
       onSetContent={editor.setContent}
       onFlush={editor.flush}
       onReload={editor.reload}
-      onKeepCopy={() => {
-        void keepCopy();
-      }}
+      onKeepCopy={() =>
+        void openKeptCopy(editor.keepMineAsCopy, copyTitle, { owner, folder }, navigate)
+      }
     />
   );
 };
