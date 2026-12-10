@@ -5,4 +5,5 @@ import type { NoteSelection } from "../../../../notes/types.js";
 
 export type NoteEditorPaneProps = {
   readonly selection: NoteSelection;
+  readonly phone?: boolean;
 };

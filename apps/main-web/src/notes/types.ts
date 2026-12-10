@@ -424,3 +424,10 @@ export type RawKeyDownOptions = {
 };
 
 export type Fence = { readonly char: string; readonly length: number };
+
+export type MobileBackTarget = {
+  readonly to: string;
+  readonly label: BreadcrumbLabel | null;
+};
+
+export type ViewportMetrics = { readonly height: number; readonly offsetTop: number };

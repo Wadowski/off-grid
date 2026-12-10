@@ -146,6 +146,26 @@ describe("SegmentedControl", () => {
     expect(screen.getByRole("button", { name: "Agenda" })).toHaveAttribute("aria-pressed", "false");
   });
 
+  it("sizes each option to a 44 pixel touch target when the touch size is used", () => {
+    renderWithI18n(
+      <SegmentedControl
+        size="touch"
+        labelTextId="calendar.viewControl"
+        options={[
+          { value: "agenda", label: "A", ariaLabelTextId: "calendar.views.agenda" },
+          { value: "day", label: "D", ariaLabelTextId: "calendar.views.day" },
+        ]}
+        value="day"
+        onChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Day" })).toHaveStyle({
+      width: "44px",
+      height: "44px",
+    });
+  });
+
   it("has no axe violations", async () => {
     const { container } = render(
       <SegmentedControl

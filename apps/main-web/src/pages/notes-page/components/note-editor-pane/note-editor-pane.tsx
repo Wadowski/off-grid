@@ -9,7 +9,7 @@ import { NoteEditorContent } from "./components/note-editor-content/note-editor-
 import { notesEditorPaneStyle } from "./styles.js";
 import type { NoteEditorPaneProps } from "./types.js";
 
-export const NoteEditorPane = ({ selection }: NoteEditorPaneProps) => {
+export const NoteEditorPane = ({ selection, phone = false }: NoteEditorPaneProps) => {
   const { t } = useTranslation();
   if (selection.noteId !== null && selection.owner === SHARED_OWNER) {
     return (
@@ -40,6 +40,7 @@ export const NoteEditorPane = ({ selection }: NoteEditorPaneProps) => {
           noteId={selection.noteId}
           owner={selection.owner}
           folder={selection.folder}
+          phone={phone}
         />
       )}
     </div>
