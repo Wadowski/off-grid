@@ -11,4 +11,7 @@ export const noteSchema = z
     ...noteRecordFieldsSchema,
     content: noteContentSchema,
   })
-  .refine(isValidNoteRecord, "The note has one owner and open to-dos do not exceed the total.");
+  .refine(
+    isValidNoteRecord,
+    "The note has one owner, open checklist items do not exceed the total, and an end date needs the to-do flag.",
+  );

@@ -3787,6 +3787,19 @@
                 "false"
               ]
             }
+          },
+          {
+            "name": "todo",
+            "in": "query",
+            "required": false,
+            "description": "Notes flagged as a to-do (true) or not (false). With sort=due, dated to-dos come first by end date, then undated ones.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
           }
         ],
         "responses": {
@@ -5012,6 +5025,146 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NoteVersionConflict"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notes/{id}/todo": {
+      "put": {
+        "operationId": "setNoteTodo",
+        "summary": "Mark a note as a to-do, with an optional end date",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetNoteTodoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The note marked as a to-do.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: a path parameter, query value or body does not match the request schema. Content or a title over its limit is refused with this code too.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the request has no signed-in person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the note is visible to the person, but the action needs more access than they have, for example a sharee who trashes or moves the note.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the note, folder or share does not exist or the person cannot see it. Hidden items are never reported as forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "clearNoteTodo",
+        "summary": "Remove the to-do flag and the end date from a note",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The note without the to-do flag.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the request has no signed-in person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the note is visible to the person, but the action needs more access than they have, for example a sharee who trashes or moves the note.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the note, folder or share does not exist or the person cannot see it. Hidden items are never reported as forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -9918,6 +10071,20 @@
           "archived": {
             "type": "boolean"
           },
+          "todo": {
+            "type": "boolean"
+          },
+          "todoDueOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "deletedAt": {
             "anyOf": [
               {
@@ -9986,6 +10153,8 @@
           "color",
           "pinned",
           "archived",
+          "todo",
+          "todoDueOn",
           "deletedAt",
           "version",
           "tags",
@@ -10076,6 +10245,20 @@
                 "archived": {
                   "type": "boolean"
                 },
+                "todo": {
+                  "type": "boolean"
+                },
+                "todoDueOn": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "deletedAt": {
                   "anyOf": [
                     {
@@ -10147,6 +10330,8 @@
                 "color",
                 "pinned",
                 "archived",
+                "todo",
+                "todoDueOn",
                 "deletedAt",
                 "version",
                 "tags",
@@ -10602,6 +10787,20 @@
               "archived": {
                 "type": "boolean"
               },
+              "todo": {
+                "type": "boolean"
+              },
+              "todoDueOn": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "deletedAt": {
                 "anyOf": [
                   {
@@ -10670,6 +10869,8 @@
               "color",
               "pinned",
               "archived",
+              "todo",
+              "todoDueOn",
               "deletedAt",
               "version",
               "tags",
@@ -10709,6 +10910,24 @@
           "checked",
           "expectedVersion"
         ],
+        "additionalProperties": false
+      },
+      "SetNoteTodoRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "dueOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
         "additionalProperties": false
       },
       "NoteVersionConflict": {

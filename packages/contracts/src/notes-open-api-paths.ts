@@ -179,6 +179,10 @@ const noteListParameters = [
     "hasOpenTodos",
     "Notes with open checklist items (true) or without (false).",
   ),
+  booleanQueryParameter(
+    "todo",
+    "Notes flagged as a to-do (true) or not (false). With sort=due, dated to-dos come first by end date, then undated ones.",
+  ),
 ];
 
 const trashCursorParameter = {
@@ -460,6 +464,32 @@ export const notesOpenApiPaths = {
         "403": forbidden,
         "404": notFound,
         "409": versionConflict,
+      },
+    },
+  },
+  [toOpenApiPath(notesRoutes.noteTodoFlag)]: {
+    put: {
+      operationId: "setNoteTodo",
+      summary: "Mark a note as a to-do, with an optional end date",
+      parameters: [noteIdParameter],
+      requestBody: noteRequestBody("SetNoteTodoRequest"),
+      responses: {
+        "200": { description: "The note marked as a to-do.", content: noteContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "403": forbidden,
+        "404": notFound,
+      },
+    },
+    delete: {
+      operationId: "clearNoteTodo",
+      summary: "Remove the to-do flag and the end date from a note",
+      parameters: [noteIdParameter],
+      responses: {
+        "200": { description: "The note without the to-do flag.", content: noteContent },
+        "401": unauthenticated,
+        "403": forbidden,
+        "404": notFound,
       },
     },
   },

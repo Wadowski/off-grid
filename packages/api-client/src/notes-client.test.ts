@@ -33,6 +33,8 @@ const NOTE = {
   color: null,
   pinned: false,
   archived: false,
+  todo: false,
+  todoDueOn: null,
   deletedAt: null,
   version: 1,
   tags: [],

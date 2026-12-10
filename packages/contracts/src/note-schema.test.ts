@@ -18,6 +18,8 @@ const cardPayload = {
   color: "teal",
   pinned: false,
   archived: false,
+  todo: false,
+  todoDueOn: null,
   deletedAt: null,
   version: 2,
   tags: ["shopping"],
@@ -49,6 +51,25 @@ describe("noteSchema", () => {
   it("rejects open to-dos above the total", () => {
     expect(
       noteSchema.safeParse({ ...notePayload, openTodoCount: 3, totalTodoCount: 2 }).success,
+    ).toBe(false);
+  });
+
+  it("accepts a to-do with or without an end date", () => {
+    expect(noteSchema.safeParse({ ...notePayload, todo: true }).success).toBe(true);
+    expect(
+      noteSchema.safeParse({ ...notePayload, todo: true, todoDueOn: "2026-12-20" }).success,
+    ).toBe(true);
+  });
+
+  it("rejects an end date on a note that is not a to-do", () => {
+    expect(
+      noteSchema.safeParse({ ...notePayload, todo: false, todoDueOn: "2026-12-20" }).success,
+    ).toBe(false);
+  });
+
+  it("rejects an end date that is not a real calendar day", () => {
+    expect(
+      noteSchema.safeParse({ ...notePayload, todo: true, todoDueOn: "2026-02-30" }).success,
     ).toBe(false);
   });
 

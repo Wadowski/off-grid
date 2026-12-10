@@ -85,6 +85,7 @@ import { updateNoteRequestSchema } from "./update-note-request-schema.js";
 import { moveNoteRequestSchema } from "./move-note-request-schema.js";
 import { moveNoteResultSchema } from "./move-note-result-schema.js";
 import { toggleNoteTodoRequestSchema } from "./toggle-note-todo-request-schema.js";
+import { setNoteTodoRequestSchema } from "./set-note-todo-request-schema.js";
 import { noteVersionConflictSchema } from "./note-version-conflict-schema.js";
 import { notesErrorCodeSchema } from "./notes-error-code-schema.js";
 import { noteFolderSchema } from "./note-folder-schema.js";
@@ -182,6 +183,7 @@ export const openApiComponentSchemas = {
   MoveNoteRequest: moveNoteRequestSchema,
   MoveNoteResult: moveNoteResultSchema,
   ToggleNoteTodoRequest: toggleNoteTodoRequestSchema,
+  SetNoteTodoRequest: setNoteTodoRequestSchema,
   NoteVersionConflict: noteVersionConflictSchema,
   NotesErrorCode: notesErrorCodeSchema,
   NoteFolder: noteFolderSchema,

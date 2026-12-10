@@ -26,4 +26,5 @@ export const noteListQuerySchema = z.strictObject({
   pinned: noteBooleanQuerySchema.optional(),
   archived: noteBooleanQuerySchema.default(false),
   hasOpenTodos: noteBooleanQuerySchema.optional(),
+  todo: noteBooleanQuerySchema.optional(),
 });

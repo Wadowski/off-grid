@@ -12,4 +12,7 @@ export const noteListItemSchema = z
     excerpt: z.string().max(NOTE_EXCERPT_MAX_LENGTH),
     shared: z.boolean(),
   })
-  .refine(isValidNoteRecord, "The note has one owner and open to-dos do not exceed the total.");
+  .refine(
+    isValidNoteRecord,
+    "The note has one owner, open checklist items do not exceed the total, and an end date needs the to-do flag.",
+  );

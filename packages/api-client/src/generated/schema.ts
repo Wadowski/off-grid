@@ -834,6 +834,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/notes/{id}/todo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setNoteTodo"];
+        post?: never;
+        delete: operations["clearNoteTodo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/notes/{id}/shares": {
         parameters: {
             query?: never;
@@ -1578,6 +1594,8 @@ export interface components {
             color: ("blue" | "teal" | "green" | "amber" | "rose" | "violet") | null;
             pinned: boolean;
             archived: boolean;
+            todo: boolean;
+            todoDueOn: string | null;
             deletedAt: string | null;
             version: number;
             tags: string[];
@@ -1598,6 +1616,8 @@ export interface components {
                 color: ("blue" | "teal" | "green" | "amber" | "rose" | "violet") | null;
                 pinned: boolean;
                 archived: boolean;
+                todo: boolean;
+                todoDueOn: string | null;
                 deletedAt: string | null;
                 version: number;
                 tags: string[];
@@ -1672,6 +1692,8 @@ export interface components {
                 color: ("blue" | "teal" | "green" | "amber" | "rose" | "violet") | null;
                 pinned: boolean;
                 archived: boolean;
+                todo: boolean;
+                todoDueOn: string | null;
                 deletedAt: string | null;
                 version: number;
                 tags: string[];
@@ -1687,6 +1709,9 @@ export interface components {
         ToggleNoteTodoRequest: {
             checked: boolean;
             expectedVersion: number;
+        };
+        SetNoteTodoRequest: {
+            dueOn?: string | null;
         };
         NoteVersionConflict: {
             code: "VERSION_CONFLICT";
@@ -4152,6 +4177,7 @@ export interface operations {
                 archived?: "true" | "false";
                 q?: string;
                 hasOpenTodos?: "true" | "false";
+                todo?: "true" | "false";
             };
             header?: never;
             path?: never;
@@ -5041,6 +5067,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NoteVersionConflict"];
+                };
+            };
+        };
+    };
+    setNoteTodo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetNoteTodoRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Note"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    clearNoteTodo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Note"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
