@@ -1,17 +1,71 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  listDrives,
+  searchFiles,
+  searchLinkableEvents,
+} from "../../../../../../files/files-api.js";
 import { SearchDialog } from "./search-dialog.js";
+
+vi.mock("../../../../../../files/files-api.js", () => ({
+  listDrives: vi.fn(),
+  searchFiles: vi.fn(),
+  searchLinkableEvents: vi.fn(),
+}));
 
 const originalShowModal = HTMLDialogElement.prototype.showModal;
 const originalClose = HTMLDialogElement.prototype.close;
 
-const renderSearchDialog = (onClose = vi.fn()) => render(<SearchDialog onClose={onClose} />);
+const renderSearchDialog = (onClose = vi.fn()) =>
+  render(
+    <MemoryRouter>
+      <SearchDialog onClose={onClose} />
+    </MemoryRouter>,
+  );
 
 const searchFieldOf = (): HTMLInputElement =>
-  screen.getByRole("searchbox", { name: "Search events, notes and files" }) as HTMLInputElement;
+  screen.getByRole("combobox", { name: "Search events, notes and files" }) as HTMLInputElement;
+
+const DRIVE = { id: "drive-1", name: "Family", familyId: "family-1" };
+
+const EVENT_HIT = {
+  id: "event-1",
+  calendarId: "calendar-1",
+  title: "Dentist visit",
+  location: null,
+  description: null,
+  isAllDay: false,
+  startsAt: "2026-12-12T10:00:00.000Z",
+  endsAt: "2026-12-12T11:00:00.000Z",
+  startDate: null,
+  endDate: null,
+  readOnly: false,
+  calendarName: "Family",
+  calendarColor: "#2563eb",
+};
+
+const FILE_HIT = {
+  id: "file-1",
+  driveId: "drive-1",
+  name: "dentist-invoice.pdf",
+  isFolder: false,
+  mimeType: "application/pdf",
+  size: 1200,
+  updatedAt: "2026-12-01T10:00:00.000Z",
+};
+
+const mockResults = (): void => {
+  vi.mocked(listDrives).mockResolvedValue([DRIVE] as never);
+  vi.mocked(searchLinkableEvents).mockResolvedValue({
+    events: [EVENT_HIT],
+    nextCursor: null,
+  } as never);
+  vi.mocked(searchFiles).mockResolvedValue({ items: [FILE_HIT], nextCursor: null } as never);
+};
 
 describe("SearchDialog", () => {
   beforeEach(() => {
@@ -25,9 +79,73 @@ describe("SearchDialog", () => {
 
   afterEach(() => {
     cleanup();
+    vi.clearAllMocks();
     HTMLDialogElement.prototype.showModal = originalShowModal;
     HTMLDialogElement.prototype.close = originalClose;
     vi.restoreAllMocks();
+  });
+
+  it("searches events and files for the query and groups the results", async () => {
+    mockResults();
+    renderSearchDialog();
+
+    fireEvent.change(searchFieldOf(), { target: { value: "dentist" } });
+
+    expect(await screen.findByText("Dentist visit")).toBeInTheDocument();
+    expect(screen.getByText("dentist-invoice.pdf")).toBeInTheDocument();
+    expect(screen.getByRole("listbox", { name: "Search results" })).toBeInTheDocument();
+  });
+
+  it("sends no search for a blank query", async () => {
+    mockResults();
+    renderSearchDialog();
+
+    fireEvent.change(searchFieldOf(), { target: { value: "   " } });
+
+    await waitFor(() => expect(screen.getByTestId("search-dialog-hint")).toBeInTheDocument());
+    expect(searchLinkableEvents).not.toHaveBeenCalled();
+    expect(listDrives).not.toHaveBeenCalled();
+  });
+
+  it("moves the highlight with the arrow keys and closes the dialog on Enter", async () => {
+    mockResults();
+    const closeSpy = vi.spyOn(HTMLDialogElement.prototype, "close");
+    renderSearchDialog();
+    fireEvent.change(searchFieldOf(), { target: { value: "dentist" } });
+    const firstRow = await screen.findByText("Dentist visit");
+    const optionIds = screen.getAllByRole("option").map((option) => option.id);
+
+    expect(searchFieldOf()).toHaveAttribute("aria-activedescendant", optionIds[0]);
+    fireEvent.keyDown(searchFieldOf(), { key: "ArrowDown" });
+    expect(searchFieldOf()).toHaveAttribute("aria-activedescendant", optionIds[1]);
+    fireEvent.keyDown(searchFieldOf(), { key: "Enter" });
+
+    expect(firstRow).toBeInTheDocument();
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the empty state when no source has a match", async () => {
+    vi.mocked(listDrives).mockResolvedValue([DRIVE] as never);
+    vi.mocked(searchLinkableEvents).mockResolvedValue({ events: [], nextCursor: null } as never);
+    vi.mocked(searchFiles).mockResolvedValue({ items: [], nextCursor: null } as never);
+    renderSearchDialog();
+
+    fireEvent.change(searchFieldOf(), { target: { value: "nothing" } });
+
+    expect(await screen.findByTestId("search-empty-state")).toBeInTheDocument();
+  });
+
+  it("shows an error for the failing source without hiding the other one", async () => {
+    mockResults();
+    vi.mocked(searchFiles).mockRejectedValue(new Error("unavailable"));
+    renderSearchDialog();
+
+    fireEvent.change(searchFieldOf(), { target: { value: "dentist" } });
+
+    expect(await screen.findByText("Dentist visit")).toBeInTheDocument();
+    expect(await screen.findByTestId("search-group-error")).toHaveTextContent(
+      "Could not search files",
+    );
   });
 
   it("is a modal dialog named Search with a labelled search field", () => {
