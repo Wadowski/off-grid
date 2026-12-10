@@ -11,7 +11,6 @@ Feature: Acting on a note from the phone notes screens
   a person can take. The trash screen lists deleted notes with restore and
   delete for good.
 
-  @wip
   Scenario: I pin a note from its sheet on the phone
     Given Anna is signed in on a phone
     And Anna has a personal note "Gift ideas"
@@ -20,7 +19,6 @@ Feature: Acting on a note from the phone notes screens
     And Anna pins the note from the actions sheet
     Then the note "Gift ideas" is pinned
 
-  @wip
   Scenario: I archive a note from its sheet on the phone
     Given Anna is signed in on a phone
     And Anna has a personal note "Old recipes"
@@ -29,7 +27,6 @@ Feature: Acting on a note from the phone notes screens
     And Anna archives the note from the actions sheet
     Then Anna sees no note "Old recipes" in her personal notes
 
-  @wip
   Scenario: I move a note to a folder from its sheet on the phone
     Given Anna is signed in on a phone
     And Anna has a personal note folder "Recipes"
@@ -38,7 +35,6 @@ Feature: Acting on a note from the phone notes screens
     When Anna moves the note "Pancakes" to the folder "Recipes" from the actions sheet
     Then Anna sees the note "Pancakes" in the folder "Recipes"
 
-  @wip
   Scenario: I mark a note as a to-do from its sheet on the phone
     Given Anna is signed in on a phone
     And Anna has a personal note "Call the plumber"
@@ -47,7 +43,6 @@ Feature: Acting on a note from the phone notes screens
     And Anna marks the note as a to-do from the actions sheet
     Then the note "Call the plumber" is marked as a to-do
 
-  @wip
   Scenario: Moving a note to the trash from its sheet asks for confirmation
     Given Anna is signed in on a phone
     And Anna has a personal note "Gift ideas"
@@ -58,41 +53,37 @@ Feature: Acting on a note from the phone notes screens
     And Anna confirms moving the note to the trash
     And Anna sees no note "Gift ideas" in her personal notes
 
-  @wip
   Scenario: I restore a note from the phone trash screen
     Given Anna is signed in on a phone
     And Anna has deleted the note "Gift ideas"
     And Anna opens the trash screen on the phone
-    When Anna restores the note "Gift ideas"
+    When Anna restores the note "Gift ideas" from the trash screen
     Then Anna sees no note "Gift ideas" on the trash screen
 
-  @wip
   Scenario: Deleting a note for good on the phone says it cannot be undone
     Given Anna is signed in on a phone
     And Anna has deleted the note "Gift ideas"
     And Anna opens the trash screen on the phone
     When Anna asks to delete the note "Gift ideas" for good
     Then Anna is told this cannot be undone
-    And Anna confirms deleting the note "Gift ideas" for good
+    And Anna confirms deleting the note "Gift ideas" for good in the dialog
     And Anna sees no note "Gift ideas" on the trash screen
 
-  @wip
   Scenario: I rename a folder from the Folders screen on the phone
     Given Anna is signed in on a phone
     And Anna has a personal note folder "Recipes"
     And Anna opens the Folders screen on the phone
-    When Anna renames the folder "Recipes" to "Cooking" from its actions sheet
-    Then Anna sees the folder "Cooking" on the Folders screen
+    When Anna renames the note folder "Recipes" to "Cooking" from its actions sheet
+    Then Anna sees the note folder "Cooking" on the Folders screen
 
-  @wip
   Scenario: I move a folder to the trash from the Folders screen on the phone
     Given Anna is signed in on a phone
     And Anna has a personal note folder "Recipes"
     And Anna opens the Folders screen on the phone
-    When Anna moves the folder "Recipes" to the trash from its actions sheet
-    Then Anna sees no folder "Recipes" on the Folders screen
+    When Anna moves the note folder "Recipes" to the trash from its actions sheet
+    Then Anna sees no note folder "Recipes" on the Folders screen
 
-  @wip @a11y
+  @a11y
   Scenario: The note actions sheet has no accessibility problems in light and dark mode
     Given Anna is signed in on a phone
     And Anna has a personal note "Gift ideas"
