@@ -77,7 +77,14 @@ export type CreateNoteFolderState = {
 export type NoteCountFilters = {
   readonly pinned?: "true";
   readonly archived?: "true";
-  readonly hasOpenTodos?: "true";
+  readonly todo?: "true";
+};
+
+// How a to-do's end date reads against the person's today. `kind` is never conveyed by colour
+// alone: the card shows the text too.
+export type TodoDueLabel = {
+  readonly kind: "overdue" | "today" | "upcoming" | "none";
+  readonly date: string | null;
 };
 
 export type TodoSourceState = {

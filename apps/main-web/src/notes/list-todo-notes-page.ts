@@ -14,7 +14,9 @@ export const listTodoNotesPage = (
   return webNotesClient.listNotes(
     {
       scope,
-      hasOpenTodos: "true",
+      todo: "true",
+      sort: "due",
+      direction: "asc",
       limit: TODO_LIST_PAGE_SIZE,
       ...(cursor === null ? {} : { cursor }),
     },

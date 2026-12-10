@@ -15,7 +15,7 @@ export const loadOwnerCollections = async (
     countNotes(ownerScope),
     countNotes(ownerScope, { pinned: "true" }),
     countNotes(ownerScope, { archived: "true" }),
-    countNotes(ownerScope, { hasOpenTodos: "true" }),
+    countNotes(ownerScope, { todo: "true" }),
     includeTrash ? countTrashedNotes() : Promise.resolve(0),
   ]);
   return {
