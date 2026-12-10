@@ -18,6 +18,7 @@ import type { passwordRecoveryOptionsSchema } from "./password-recovery-options-
 import type { createNoteRequestSchema } from "./create-note-request-schema.js";
 import type { createNoteShareRequestSchema } from "./create-note-share-request-schema.js";
 import type { updateNoteRequestSchema } from "./update-note-request-schema.js";
+import type { setNoteTodoRequestSchema } from "./set-note-todo-request-schema.js";
 import type { updateNoteShareRequestSchema } from "./update-note-share-request-schema.js";
 import type { passwordRecoveryRequestSchema } from "./password-recovery-request-schema.js";
 import type { passwordResetRequestSchema } from "./password-reset-request-schema.js";
@@ -121,6 +122,7 @@ export type UpdateNoteRequest = z.input<typeof updateNoteRequestSchema>;
 export type CreateNoteShareRequest = z.input<typeof createNoteShareRequestSchema>;
 export type UpdateNoteShareRequest = z.input<typeof updateNoteShareRequestSchema>;
 export type MoveNoteRequest = z.input<typeof moveNoteRequestSchema>;
+export type SetNoteTodoRequest = z.input<typeof setNoteTodoRequestSchema>;
 export type CreateNoteFolderRequest = z.input<typeof createNoteFolderRequestSchema>;
 export type RenameNoteFolderRequest = z.input<typeof renameNoteFolderRequestSchema>;
 export type MoveNoteFolderRequest = z.input<typeof moveNoteFolderRequestSchema>;

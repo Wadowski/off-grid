@@ -5,4 +5,5 @@ import type { OwnerCounts } from "../../../../notes/types.js";
 
 export type CollectionCardsProps = {
   readonly counts: OwnerCounts;
+  readonly todoCount: number;
 };

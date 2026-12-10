@@ -15,7 +15,7 @@ import type { CollectionsRailProps } from "./types.js";
 const READY: OwnerCollections = {
   status: "ready",
   folders: [],
-  counts: { all: 4, pinned: 1, archived: 2 },
+  counts: { all: 4, pinned: 1, archived: 2, todo: 0 },
   trashCount: 3,
 };
 
@@ -66,6 +66,18 @@ describe("CollectionsRail", () => {
     expect(screen.getByTestId("rail-shared-with-me").textContent).toContain(
       "Notes shared with you will appear here.",
     );
+  });
+
+  it("shows the To-do entry with the number of notes with open items across the owners", () => {
+    const withTodo = (todo: number): OwnerCollections => ({
+      ...READY,
+      counts: { ...READY.counts, todo },
+    });
+    renderRail({
+      rail: buildRail({ owners: { personal: withTodo(2), familyA: withTodo(1) } }),
+    });
+
+    expect(screen.getByTestId("rail-todo").textContent).toContain("3");
   });
 
   it("marks the selected smart view as the current page", () => {

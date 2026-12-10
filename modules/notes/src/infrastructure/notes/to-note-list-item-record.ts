@@ -4,6 +4,7 @@
 import { noteShareAccessSchema } from "@offgrid/contracts";
 import { makeExcerpt } from "../../domain/notes/make-excerpt.js";
 import { resolveNoteAccess } from "../../domain/notes/resolve-note-access.js";
+import { toDueOnDay } from "../../domain/notes/to-due-on-day.js";
 import type { NoteListItemRecord, NoteRow, NoteShareRow, NoteAccess } from "../../types.js";
 
 export const toNoteListItemRecord = (
@@ -24,6 +25,8 @@ export const toNoteListItemRecord = (
     color: row.color,
     pinned: row.pinned,
     archived: row.archived,
+    todo: row.todo,
+    todoDueOn: row.todoDueOn === null ? null : toDueOnDay(row.todoDueOn),
     deletedAt: row.deletedAt,
     version: row.version,
     openTodoCount: row.openTodoCount,

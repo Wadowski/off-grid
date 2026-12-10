@@ -12,6 +12,8 @@ export const toNoteListItem = (note: NoteListItemRecord) => ({
   color: note.color,
   pinned: note.pinned,
   archived: note.archived,
+  todo: note.todo,
+  todoDueOn: note.todoDueOn,
   deletedAt: note.deletedAt === null ? null : note.deletedAt.toISOString(),
   version: note.version,
   tags: [...note.tags],

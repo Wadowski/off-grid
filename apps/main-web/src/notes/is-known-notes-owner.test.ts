@@ -13,6 +13,10 @@ describe("isKnownNotesOwner", () => {
     expect(isKnownNotesOwner("shared", [])).toBe(true);
   });
 
+  it("accepts the to-do owner that lists the open items of the person's notes", () => {
+    expect(isKnownNotesOwner("todo", [])).toBe(true);
+  });
+
   it("accepts a family the person belongs to", () => {
     expect(isKnownNotesOwner("family-1", ["family-1"])).toBe(true);
   });

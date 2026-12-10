@@ -8,6 +8,9 @@ export const isValidNoteRecord = (record: {
   ownerFamilyId: string | null;
   openTodoCount: number;
   totalTodoCount: number;
+  todo: boolean;
+  todoDueOn: string | null;
 }): boolean =>
   hasExactlyOneOwner(record.ownerUserId, record.ownerFamilyId) &&
-  record.openTodoCount <= record.totalTodoCount;
+  record.openTodoCount <= record.totalTodoCount &&
+  (record.todoDueOn === null || record.todo);

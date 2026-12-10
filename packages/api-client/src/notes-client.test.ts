@@ -33,6 +33,8 @@ const NOTE = {
   color: null,
   pinned: false,
   archived: false,
+  todo: false,
+  todoDueOn: null,
   deletedAt: null,
   version: 1,
   tags: [],
@@ -190,6 +192,33 @@ describe("createNotesClient", () => {
       url: `${BASE_URL}/notes/${NOTE_ID}/pin`,
       init: { method: "DELETE" },
     });
+  });
+
+  it("sets and clears the to-do flag with PUT and DELETE on the to-do flag path", async () => {
+    const { notes, transport } = notesWith({ ...NOTE, todo: true, todoDueOn: "2026-12-20" });
+
+    await notes.setNoteTodo(NOTE_ID, { dueOn: "2026-12-20" }, FAMILY_ID);
+    await notes.clearNoteTodo(NOTE_ID, FAMILY_ID);
+
+    const set = requestOf(transport, 0);
+    expect(set).toMatchObject({
+      url: `${BASE_URL}/notes/${NOTE_ID}/todo`,
+      init: { method: "PUT" },
+    });
+    expect(new Headers(set.init.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
+    expect(JSON.parse(String(set.init.body))).toEqual({ dueOn: "2026-12-20" });
+    expect(requestOf(transport, 1)).toMatchObject({
+      url: `${BASE_URL}/notes/${NOTE_ID}/todo`,
+      init: { method: "DELETE" },
+    });
+  });
+
+  it("lists the to-do notes with the todo filter", async () => {
+    const { notes, transport } = notesWith({ items: [], nextCursor: null, total: 0 });
+
+    await notes.listNotes({ todo: true, sort: "updated" });
+
+    expect(new URL(requestOf(transport).url).searchParams.get("todo")).toBe("true");
   });
 
   it("archives and unarchives with PUT and DELETE on the archive path", async () => {

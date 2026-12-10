@@ -77,3 +77,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0060](0060-generic-linkable-entity-kinds.md)                       | Generic linkable entity kinds: a kind is a plug-in in contracts, relations and projections       | Accepted                  |
 | [0061](0061-ephemeral-live-signals-on-the-notifications-stream.md)  | Ephemeral live signals on the notifications stream                                               | Accepted                  |
 | [0062](0062-markdown-preview-rendering-and-sanitizing.md)           | Markdown preview: React element rendering, no raw HTML, no images, pinned react-markdown         | Accepted                  |
+| [0063](0063-notes-todo-flag.md)                                     | Notes to-do flag: a to-do is a flag on any note with an optional end date (extends 0053)         | Accepted                  |

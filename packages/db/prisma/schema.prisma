@@ -618,6 +618,8 @@ model NotesNote {
   color          String?   @db.Text
   pinned         Boolean   @default(false)
   archived       Boolean   @default(false)
+  todo           Boolean   @default(false)
+  todoDueOn      DateTime? @map("todo_due_on") @db.Date
   version        Int       @default(1)
   openTodoCount  Int       @default(0) @map("open_todo_count")
   totalTodoCount Int       @default(0) @map("total_todo_count")

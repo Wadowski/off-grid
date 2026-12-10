@@ -20,4 +20,14 @@ export const noteListCursorSchema = z.discriminatedUnion("sort", [
     sort: z.literal("title"),
     sortValue: z.string().min(1).max(NOTE_TITLE_MAX_LENGTH),
   }),
+  z.strictObject({
+    sort: z.literal("due"),
+    direction: cursorBase.direction,
+    noteId: z.uuid(),
+    dueOn: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .nullable(),
+    updatedAt: dateSortValueSchema,
+  }),
 ]);

@@ -8,6 +8,7 @@ import { noteColorSchema } from "./note-color-schema.js";
 import { noteFolderIdSchema } from "./note-folder-id-schema.js";
 import { noteIdSchema } from "./note-id-schema.js";
 import { noteTagSchema } from "./note-tag-schema.js";
+import { noteTodoDueOnSchema } from "./note-todo-due-on-schema.js";
 import { noteTitleSchema } from "./note-title-schema.js";
 import { timestampSchema } from "./timestamp-schema.js";
 
@@ -19,6 +20,8 @@ export const noteRecordFieldsSchema = {
   color: noteColorSchema.nullable(),
   pinned: z.boolean(),
   archived: z.boolean(),
+  todo: z.boolean(),
+  todoDueOn: noteTodoDueOnSchema.nullable(),
   deletedAt: timestampSchema.nullable(),
   version: z.number().int().min(1),
   tags: z.array(noteTagSchema),

@@ -30,6 +30,7 @@ describe("notesRoutes", () => {
       noteArchive: "/notes/:id/archive",
       noteMove: "/notes/:id/move",
       noteTodo: "/notes/:id/todos/:index",
+      noteTodoFlag: "/notes/:id/todo",
       noteShares: "/notes/:id/shares",
       noteShare: "/notes/:id/shares/:sharedWithUserId",
       noteFolders: "/note-folders",
