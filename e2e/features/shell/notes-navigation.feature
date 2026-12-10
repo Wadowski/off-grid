@@ -11,7 +11,7 @@ Feature: Notes navigation
   Scenario: Notes opens from the navigation on a desktop
     Given I am signed in as "Anna Kowalska", a regular member
     Given a 1280 px wide screen
-    When I open Notes from the navigation
+    When I open "Notes" from the navigation
     Then I see the notes page
     And the sidebar marks "Notes" as the current page
 
