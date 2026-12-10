@@ -42,8 +42,10 @@ export const createFilesClient = (client: ApiClient) => ({
   getUploadLimit: async () =>
     uploadLimitSchema.parse(await client.request("GET", filesRoutes.uploadLimit)),
 
-  listDrives: async () =>
-    driveListSchema.parse(await client.request("GET", filesRoutes.drives)).drives,
+  listDrives: async (signal?: AbortSignal) =>
+    driveListSchema.parse(
+      await client.request("GET", filesRoutes.drives, undefined, undefined, signal),
+    ).drives,
 
   listDriveChildren: async (driveId: string, options: FileListOptions = {}) =>
     fileListSchema.parse(
@@ -53,9 +55,15 @@ export const createFilesClient = (client: ApiClient) => ({
       ),
     ),
 
-  searchFiles: async (options: FileSearchOptions) =>
+  searchFiles: async (options: FileSearchOptions, signal?: AbortSignal) =>
     fileSearchResultSchema.parse(
-      await client.request("GET", withFileSearchQuery(filesRoutes.fileSearch, options)),
+      await client.request(
+        "GET",
+        withFileSearchQuery(filesRoutes.fileSearch, options),
+        undefined,
+        undefined,
+        signal,
+      ),
     ),
 
   listDriveTrash: async (driveId: string, options: TrashListOptions = {}) =>

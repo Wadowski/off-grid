@@ -33,50 +33,43 @@ Feature: Global search dialog
     Then I see a hint that says what I can search for
     And I see no results
 
-  @wip @smoke
-  Scenario: One query finds matching items of every type
+  @smoke
+  Scenario: One query finds matching events and files
     Given I am signed in as "Anna Kowalska", a regular member
     And my family has an event "Dentist visit" next week
-    And I have a note titled "Dentist questions"
     And I have a file named "dentist-invoice.pdf"
     When I search for "dentist"
     Then I see a group "Events" with "Dentist visit"
-    And I see a group "Notes" with "Dentist questions"
     And I see a group "Files" with "dentist-invoice.pdf"
 
-  @wip
   Scenario: Each group shows at most five results
     Given I am signed in as "Anna Kowalska", a regular member
-    And I have 8 notes that match "budget"
+    And my family has 8 events that match "budget" next week
     When I search for "budget"
-    Then the "Notes" group shows 5 results
-    And the "Notes" group offers to show more
+    Then the "Events" group shows 5 results
+    And the "Events" group offers to show more
 
-  @wip
   Scenario: A group with more results than it shows says so
     Given I am signed in as "Anna Kowalska", a regular member
-    And I have 8 notes that match "budget"
+    And my family has 8 events that match "budget" next week
     When I search for "budget"
-    Then the "Notes" group count reads "5+"
+    Then the "Events" group count reads "5+"
 
-  @wip
   Scenario: A type tab shows up to twenty-five results of that type
     Given I am signed in as "Anna Kowalska", a regular member
-    And I have 30 notes that match "budget"
+    And I have 30 files that match "budget"
     When I search for "budget"
-    And I choose the "Notes" tab
-    Then I see 25 notes
+    And I choose the "Files" tab
+    Then I see 25 files
 
-  @wip
   Scenario: Switching type tabs does not search again
     Given I am signed in as "Anna Kowalska", a regular member
-    And I have a note titled "Budget 2027"
+    And my family has an event "Budget review" next week
     And I have a file named "budget.xlsx"
     When I search for "budget"
     And I choose the "Files" tab
     Then I see "budget.xlsx" without a new search being sent
 
-  @wip
   Scenario: Past events appear after upcoming events
     Given I am signed in as "Anna Kowalska", a regular member
     And my family has an event "Team lunch" last week
@@ -84,14 +77,12 @@ Feature: Global search dialog
     When I search for "team lunch"
     Then "Team lunch review" is listed before "Team lunch"
 
-  @wip
   Scenario: A folder matching the query is a result
     Given I am signed in as "Anna Kowalska", a regular member
     And I have a folder named "Tax 2026" in "Documents"
     When I search for "tax"
     Then I see a folder result "Tax 2026" with the path "Documents"
 
-  @wip
   Scenario: Choosing a folder result opens that folder
     Given I am signed in as "Anna Kowalska", a regular member
     And I have a folder named "Tax 2026" in "Documents"
@@ -99,7 +90,6 @@ Feature: Global search dialog
     And I choose the folder result "Tax 2026"
     Then the Files screen shows the folder "Tax 2026"
 
-  @wip
   Scenario: Choosing a file result opens that file
     Given I am signed in as "Anna Kowalska", a regular member
     And I have a file named "dentist-invoice.pdf"
@@ -107,7 +97,6 @@ Feature: Global search dialog
     And I choose the file result "dentist-invoice.pdf"
     Then the file "dentist-invoice.pdf" opens
 
-  @wip
   Scenario: Choosing an event result opens the event over the current page
     Given I am signed in as "Anna Kowalska", a regular member
     And my family has an event "Dentist visit" next week
@@ -124,23 +113,20 @@ Feature: Global search dialog
     And I choose the note result "Dentist questions"
     Then the note "Dentist questions" opens
 
-  @wip
   Scenario: A query with no matches shows an empty state
     Given I am signed in as "Anna Kowalska", a regular member
     When I search for "nothing like this exists"
     Then I see that nothing matches my search
     And I see no result groups
 
-  @wip
   Scenario: One failing source does not hide the others
     Given I am signed in as "Anna Kowalska", a regular member
-    And I have a note titled "Dentist questions"
+    And my family has an event "Dentist visit" next week
     And the files search is unavailable
     When I search for "dentist"
     Then the "Files" group shows an error
-    And the "Notes" group shows "Dentist questions"
+    And the "Events" group shows "Dentist visit"
 
-  @wip
   Scenario: Anna retries a group that failed
     Given I am signed in as "Anna Kowalska", a regular member
     And I have a file named "dentist-invoice.pdf"
@@ -150,39 +136,35 @@ Feature: Global search dialog
     And I choose "Retry" in the "Files" group
     Then the "Files" group shows "dentist-invoice.pdf"
 
-  @wip
   Scenario: Anna sees a loading placeholder while results arrive
     Given I am signed in as "Anna Kowalska", a regular member
-    And the notes search is slow
+    And the events search is slow
     When I search for "dentist"
-    Then I see a loading placeholder in the "Notes" group
+    Then I see a loading placeholder in the "Events" group
 
-  @wip
   Scenario: Anna moves through results with the arrow keys
     Given I am signed in as "Anna Kowalska", a regular member
-    And I have a note titled "Dentist questions"
+    And my family has an event "Dentist visit" next week
     And I have a file named "dentist-invoice.pdf"
     When I search for "dentist"
-    And I press the down arrow key twice
+    And I press the down arrow key once
     Then "dentist-invoice.pdf" is highlighted
 
-  @wip @a11y
+  @a11y
   Scenario: Anna switches type tabs with the arrow keys
     Given I am signed in as "Anna Kowalska", a regular member
-    And I have a note titled "Dentist questions"
+    And I have a file named "dentist-invoice.pdf"
     When I search for "dentist"
     And I move focus to the type tabs
-    And I press the right arrow key
-    Then the "Notes" tab is selected
+    And I press the right arrow key twice
+    Then the "Files" tab is selected
 
-  @wip
   Scenario: Anna opens the highlighted result with Enter
     Given I am signed in as "Anna Kowalska", a regular member
-    And I have a note titled "Dentist questions"
+    And I have a file named "dentist-invoice.pdf"
     When I search for "dentist"
-    And I press the down arrow key
-    And I press Enter
-    Then the note "Dentist questions" opens
+    And I press Enter to open the highlighted search result
+    Then the file "dentist-invoice.pdf" opens
 
   @a11y @ui
   Scenario: Anna closes search with Escape
@@ -191,9 +173,10 @@ Feature: Global search dialog
     And I press Escape
     Then the search dialog closes
 
-  @wip @a11y
+  @a11y
   Scenario: Search is announced as a combobox with a listbox of results
     Given I am signed in as "Anna Kowalska", a regular member
+    And I have a file named "dentist-invoice.pdf"
     When I search for "dentist"
     Then the search field is announced as a combobox
     And the results are announced as a listbox
@@ -254,25 +237,22 @@ Feature: Global search dialog
     When I search for "dentist"
     Then I see no result "dentist-invoice.pdf"
 
-  @wip
   Scenario: Anna does not see a file in the trash
     Given I am signed in as "Anna Kowalska", a regular member
     And I have a file named "dentist-invoice.pdf" in the trash
     When I search for "dentist"
     Then I see no result "dentist-invoice.pdf"
 
-  @wip
   Scenario: Anna does not see a folder in the trash
     Given I am signed in as "Anna Kowalska", a regular member
     And I have a folder named "Tax 2026" in the trash
     When I search for "tax"
     Then I see no result "Tax 2026"
 
-  @wip
   Scenario: Anna does not see a file inside a folder in the trash
     Given I am signed in as "Anna Kowalska", a regular member
-    And I have a folder named "Tax 2026" in the trash
     And I have a file named "tax-return.pdf" inside "Tax 2026"
+    And I have a folder named "Tax 2026" in the trash
     When I search for "tax"
     Then I see no result "tax-return.pdf"
 

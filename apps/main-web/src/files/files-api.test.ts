@@ -83,7 +83,7 @@ describe("files API", () => {
     const search = vi.spyOn(webCalendarClient, "searchCalendarEvents").mockResolvedValue(page);
 
     await expect(searchLinkableEvents({ query: "den", limit: 25 })).resolves.toEqual(page);
-    expect(search).toHaveBeenCalledWith({ query: "den", limit: 25 });
+    expect(search).toHaveBeenCalledWith({ query: "den", limit: 25 }, undefined);
   });
 
   it("creates a folder through the files client", async () => {

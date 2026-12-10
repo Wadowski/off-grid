@@ -61,6 +61,25 @@ describe("sendWithSession", () => {
     expect(bearerOf(fetchMock.mock.calls.at(-1)?.[1])).toBe("Bearer newer-token");
   });
 
+  it("forwards the abort signal to fetch and does not renew the session when the request is aborted", async () => {
+    const controller = new AbortController();
+    const fetchMock = vi
+      .fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>()
+      .mockImplementationOnce(async () => {
+        controller.abort();
+        throw new DOMException("The operation was aborted.", "AbortError");
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      sendWithSession(FAMILIES_URL, { signal: controller.signal }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
+    expect(getAccessToken()).toBe("old-token");
+  });
+
   it("keeps the session and returns the 401 when the renewal fails with a server fault", async () => {
     stubApi([
       { status: 401, body: { code: "UNAUTHENTICATED", message: "Sign in required." } },

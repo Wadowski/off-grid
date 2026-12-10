@@ -23,7 +23,8 @@ import type {
   TrashListOptions,
 } from "./types.js";
 
-export const listDrives = (): Promise<readonly Drive[]> => webFilesClient.listDrives();
+export const listDrives = (signal?: AbortSignal): Promise<readonly Drive[]> =>
+  webFilesClient.listDrives(signal);
 
 export const listDriveChildren = (
   driveId: Drive["id"],
@@ -67,10 +68,11 @@ export const createEventFileLink = (
     familyId ?? undefined,
   );
 
-export const searchLinkableEvents = (options: CalendarEventSearchOptions) =>
-  webCalendarClient.searchCalendarEvents(options);
+export const searchLinkableEvents = (options: CalendarEventSearchOptions, signal?: AbortSignal) =>
+  webCalendarClient.searchCalendarEvents(options, signal);
 
-export const searchFiles = (options: FileSearchOptions) => webFilesClient.searchFiles(options);
+export const searchFiles = (options: FileSearchOptions, signal?: AbortSignal) =>
+  webFilesClient.searchFiles(options, signal);
 
 export const createFolder = (
   driveId: Drive["id"],
