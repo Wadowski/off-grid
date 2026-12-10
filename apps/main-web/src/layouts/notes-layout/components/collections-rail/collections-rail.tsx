@@ -8,10 +8,13 @@ import {
   EMPTY_OWNER_COLLECTIONS,
   PERSONAL_OWNER,
   SHARED_OWNER,
+  SMART_VIEW_ALL,
   SMART_VIEW_TRASH,
+  TODO_OWNER,
 } from "../../../../notes/constants.js";
 import { toNotesPath } from "../../../../notes/to-notes-path.js";
 import { toRailOwner } from "../../../../notes/to-rail-owner.js";
+import { toTodoCount } from "../../../../notes/to-todo-count.js";
 import { NewFolderButton } from "./components/new-folder-button/new-folder-button.js";
 import { OwnerSection } from "./components/owner-section/owner-section.js";
 import { RailError } from "./components/rail-error/rail-error.js";
@@ -37,6 +40,15 @@ export const CollectionsRail = ({
 
   const renderSections = () => (
     <div style={collectionsRailSectionsStyle}>
+      <RailLink
+        to={toNotesPath({ owner: TODO_OWNER, folder: SMART_VIEW_ALL })}
+        icon="checklist"
+        selected={selection.owner === TODO_OWNER}
+        count={toTodoCount(rail.owners)}
+        testId="rail-todo"
+      >
+        <Text variant="body" element="span" textId="notes.rail.todo" />
+      </RailLink>
       <OwnerSection
         owner={PERSONAL_OWNER}
         heading={<Text variant="label" element="span" textId="notes.rail.personal" />}
@@ -73,7 +85,7 @@ export const CollectionsRail = ({
         );
       })}
       <SharedWithMeSection shared={shared} selection={selection} />
-      {selection.owner === SHARED_OWNER ? null : (
+      {selection.owner === SHARED_OWNER || selection.owner === TODO_OWNER ? null : (
         <TagCloud
           owner={selection.owner}
           folder={selection.folder}

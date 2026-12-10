@@ -57,6 +57,11 @@ export interface NotesSubscriberContext {
   readonly db: ModuleDatabase;
 }
 
+export interface NoteTodoTarget {
+  readonly todo: boolean;
+  readonly todoDueOn: string | null;
+}
+
 export interface NotesActor {
   readonly userId: string;
   readonly familyId: string | null;
@@ -89,6 +94,8 @@ export interface NoteRecord extends NoteOwner, TodoCounts {
   readonly color: string | null;
   readonly pinned: boolean;
   readonly archived: boolean;
+  readonly todo: boolean;
+  readonly todoDueOn: string | null;
   readonly deletedAt: Date | null;
   readonly version: number;
   readonly tags: readonly string[];
@@ -117,6 +124,8 @@ export type NoteListFilter = Omit<NoteListQuery, "cursor" | "limit">;
 
 export type NoteSortKey = NoteListQuery["sort"];
 
+export type NoteColumnSortKey = Exclude<NoteSortKey, "due">;
+
 export type NoteSortDirection = NoteListQuery["direction"];
 
 export interface NoteRow extends TodoCounts {
@@ -129,6 +138,8 @@ export interface NoteRow extends TodoCounts {
   readonly color: string | null;
   readonly pinned: boolean;
   readonly archived: boolean;
+  readonly todo: boolean;
+  readonly todoDueOn: Date | null;
   readonly version: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -143,19 +154,31 @@ export interface NewNoteInput extends NoteOwner, TodoCounts {
   readonly color: string | null;
   readonly pinned?: boolean;
   readonly archived?: boolean;
+  readonly todo?: boolean;
+  readonly todoDueOn?: string | null;
 }
 
 export type NoteChanges = Omit<UpdateNoteInput, "expectedVersion"> & Partial<TodoCounts>;
 
 export type NoteWriteOutcome<Value> = NotesOutcome<Value> | { readonly outcome: "forbidden" };
 
-export interface NoteListCursor {
+export interface NoteColumnListCursor {
   readonly pinned: boolean;
   readonly sortValue: string;
   readonly noteId: string;
-  readonly sort: NoteSortKey;
+  readonly sort: NoteColumnSortKey;
   readonly direction: NoteSortDirection;
 }
+
+export interface NoteDueListCursor {
+  readonly sort: "due";
+  readonly direction: NoteSortDirection;
+  readonly dueOn: string | null;
+  readonly updatedAt: string;
+  readonly noteId: string;
+}
+
+export type NoteListCursor = NoteColumnListCursor | NoteDueListCursor;
 
 export interface NoteSearchCursor {
   readonly kind: "search";
@@ -280,7 +303,10 @@ export type MoveNoteInput = z.infer<typeof moveNoteRequestSchema>;
 
 export type MoveNoteFolderInput = z.infer<typeof moveNoteFolderRequestSchema>;
 
-export type CopyableNote = Pick<NoteRecord, "title" | "content" | "color" | "pinned" | "archived">;
+export type CopyableNote = Pick<
+  NoteRecord,
+  "title" | "content" | "color" | "pinned" | "archived" | "todo" | "todoDueOn"
+>;
 
 export type NoteFolderFailureOutcome = Exclude<
   NoteFolderOutcome<unknown>,

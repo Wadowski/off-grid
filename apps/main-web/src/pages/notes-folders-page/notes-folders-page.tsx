@@ -9,6 +9,7 @@ import {
   SMART_VIEW_ARCHIVED,
   SMART_VIEW_TRASH,
 } from "../../notes/constants.js";
+import { toTodoCount } from "../../notes/to-todo-count.js";
 import { toNotesPath } from "../../notes/to-notes-path.js";
 import { toTopLevelFolders } from "../../notes/to-top-level-folders.js";
 import { useComposeNote } from "../../notes/use-compose-note.js";
@@ -100,7 +101,7 @@ export const NotesFoldersPage = () => {
     }
     return (
       <>
-        <CollectionCards counts={personal.counts} />
+        <CollectionCards counts={personal.counts} todoCount={toTodoCount(rail.owners)} />
         {renderOwners()}
       </>
     );

@@ -45,6 +45,13 @@ describe("noteListQuerySchema", () => {
     expect(noteListQuerySchema.parse({ q: "a".repeat(200) }).q).toHaveLength(200);
   });
 
+  it("accepts the to-do filter and the due sort", () => {
+    expect(
+      noteListQuerySchema.parse({ todo: "true", sort: "due", direction: "asc" }),
+    ).toMatchObject({ todo: true, sort: "due", direction: "asc" });
+    expect(noteListQuerySchema.safeParse({ todo: "yes" }).success).toBe(false);
+  });
+
   it("rejects unknown keys and a cursor longer than 512", () => {
     expect(noteListQuerySchema.safeParse({ owner: ID }).success).toBe(false);
     expect(noteListQuerySchema.safeParse({ cursor: "c".repeat(513) }).success).toBe(false);

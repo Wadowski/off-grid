@@ -220,6 +220,20 @@ describe("note access matrix", { timeout: 120_000 }, () => {
       attempt: (noteId) => ({ method: "DELETE", url: `/notes/${noteId}/pin` }),
     },
     {
+      name: "marks the note as a to-do with an end date",
+      expected: ORGANIZE,
+      attempt: (noteId) => ({
+        method: "PUT",
+        url: `/notes/${noteId}/todo`,
+        payload: { dueOn: "2026-12-20" },
+      }),
+    },
+    {
+      name: "removes the to-do flag from the note",
+      expected: ORGANIZE,
+      attempt: (noteId) => ({ method: "DELETE", url: `/notes/${noteId}/todo` }),
+    },
+    {
       name: "archives the note",
       expected: ORGANIZE,
       attempt: (noteId) => ({ method: "PUT", url: `/notes/${noteId}/archive` }),

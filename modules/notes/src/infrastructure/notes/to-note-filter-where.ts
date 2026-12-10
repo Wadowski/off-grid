@@ -17,5 +17,6 @@ export const toNoteFilterWhere = (
   ...(query.hasOpenTodos === undefined
     ? {}
     : { openTodoCount: query.hasOpenTodos ? { gt: 0 } : 0 }),
+  ...(query.todo === undefined ? {} : { todo: query.todo }),
   ...(taggedNoteIds === null ? {} : { noteId: { in: [...taggedNoteIds] } }),
 });

@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { noteListSortSchema } from "@offgrid/contracts";
 import type {
   NoteEditorData,
   NoteViewOption,
@@ -13,6 +12,7 @@ import type {
 
 export const PERSONAL_OWNER = "personal";
 export const SHARED_OWNER = "shared";
+export const TODO_OWNER = "todo";
 
 export const SMART_VIEW_ALL = "all";
 export const SMART_VIEW_PINNED = "pinned";
@@ -27,7 +27,7 @@ export const NOTES_DEFAULT_PATH = "/notes/personal/all";
 export const EMPTY_OWNER_COLLECTIONS: OwnerCollections = {
   status: "loading",
   folders: [],
-  counts: { all: 0, pinned: 0, archived: 0 },
+  counts: { all: 0, pinned: 0, archived: 0, todo: 0 },
   trashCount: 0,
 };
 
@@ -35,13 +35,15 @@ export const EMPTY_OWNER_TAGS: OwnerTags = { status: "loading", tags: [] };
 
 export const NOTES_LIST_PAGE_SIZE = 50;
 
+export const TODO_LIST_PAGE_SIZE = 50;
+
 export const NOTES_LIST_FILTER_DEBOUNCE_MS = 250;
 
 export const NOTES_LIST_SORT_PREFERENCE_KEY = "offgrid.notes.listSortPreference";
 
 export const DEFAULT_NOTES_LIST_SORT = "updated";
 
-const NOTES_LIST_SORT_VALUES = noteListSortSchema.options;
+const NOTES_LIST_SORT_VALUES: readonly NotesListSortValue[] = ["updated", "created", "title"];
 
 export const NOTES_LIST_SORT_ORDERS = {
   updated: { sort: "updated", direction: "desc" },

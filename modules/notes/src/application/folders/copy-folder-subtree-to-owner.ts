@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import type { ModuleTransaction } from "@offgrid/db";
 import { publishNoteFolderCreated } from "../../events/folders/publish-note-folder-created.js";
+import { toDueOnDay } from "../../domain/notes/to-due-on-day.js";
 import { insertFolderRow } from "../../infrastructure/folders/insert-folder-row.js";
 import type { NoteFolderRow, NoteOwner, NoteRow, NotesActor } from "../../types.js";
 import { copyNoteToOwner } from "../notes/copy-note-to-owner.js";
@@ -31,7 +32,13 @@ export const copyFolderSubtreeToOwner = async (
   }
   for (const note of notes) {
     const copiedFolder = note.folderId === null ? undefined : copiedFolders.get(note.folderId);
-    await copyNoteToOwner(tx, actor, note, target, copiedFolder?.folderId ?? null);
+    await copyNoteToOwner(
+      tx,
+      actor,
+      { ...note, todoDueOn: note.todoDueOn === null ? null : toDueOnDay(note.todoDueOn) },
+      target,
+      copiedFolder?.folderId ?? null,
+    );
   }
   return copiedFolders;
 };

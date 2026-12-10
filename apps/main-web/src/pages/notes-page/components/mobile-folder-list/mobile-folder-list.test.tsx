@@ -32,7 +32,7 @@ const context: NotesOutletContext = {
       personal: {
         status: "ready",
         folders: [],
-        counts: { all: 0, pinned: 0, archived: 0 },
+        counts: { all: 0, pinned: 0, archived: 0, todo: 0 },
         trashCount: 0,
       },
     },

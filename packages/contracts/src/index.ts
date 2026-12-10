@@ -242,6 +242,7 @@ export * from "./note-updated-v1.js";
 export * from "./note-version-conflict-schema.js";
 export * from "./notes-error-code-schema.js";
 export * from "./notes-routes.js";
+export * from "./set-note-todo-request-schema.js";
 export * from "./shared-notes-group-list-schema.js";
 export * from "./toggle-note-todo-request-schema.js";
 export * from "./update-note-request-schema.js";

@@ -4,6 +4,8 @@
 import { noteListSortSchema } from "@offgrid/contracts";
 import { z } from "zod";
 
+export const notesListSortValueSchema = noteListSortSchema.exclude(["due"]);
+
 export const notesListSortPreferenceSchema = z.object({
-  sort: noteListSortSchema,
+  sort: notesListSortValueSchema,
 });

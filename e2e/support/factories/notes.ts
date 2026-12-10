@@ -187,3 +187,18 @@ export const toggleNoteTodoAs = async (
       failOnStatusCode: false,
     }),
   );
+
+export const setNoteTodoAs = async (
+  api: APIRequestContext,
+  session: Session,
+  noteId: string,
+  dueOn: string | null,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.put(`/api/notes/${noteId}/todo`, {
+      headers: headersFor(session, familyId),
+      data: { dueOn },
+      failOnStatusCode: false,
+    }),
+  );

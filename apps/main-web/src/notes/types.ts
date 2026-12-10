@@ -36,6 +36,7 @@ export type OwnerCounts = {
   readonly all: number;
   readonly pinned: number;
   readonly archived: number;
+  readonly todo: number;
 };
 
 export type OwnerCollections = {
@@ -77,6 +78,44 @@ export type CreateNoteFolderState = {
 export type NoteCountFilters = {
   readonly pinned?: "true";
   readonly archived?: "true";
+  readonly todo?: "true";
+};
+
+export type TodoDueLabel = {
+  readonly kind: "overdue" | "today" | "upcoming" | "none";
+  readonly date: string | null;
+};
+
+export type NoteTodoStatus = "idle" | "saving" | "failed";
+
+export type NoteTodoState = {
+  readonly status: NoteTodoStatus;
+  readonly errorTextId: "notes.todo.saveFailed" | null;
+  readonly set: (
+    noteId: string,
+    familyId: string | undefined,
+    dueOn: string | null,
+  ) => Promise<boolean>;
+  readonly clear: (noteId: string, familyId: string | undefined) => Promise<boolean>;
+};
+
+export type TodoSourceState = {
+  readonly owner: NoteOwner;
+  readonly items: readonly NoteListItem[];
+  readonly total: number;
+  readonly nextCursor: string | null;
+};
+
+export type TodoNotesState = {
+  readonly status: NotesListStatus;
+  readonly items: readonly NoteListItem[];
+  readonly total: number;
+  readonly hasMore: boolean;
+  readonly isLoadingMore: boolean;
+  readonly loadMoreFailed: boolean;
+  readonly refresh: () => Promise<void>;
+  readonly refreshQuietly: () => Promise<void>;
+  readonly loadMore: () => Promise<void>;
 };
 
 export type NoteSort = "updated" | "created";
@@ -93,7 +132,7 @@ export type NoteViewOption = {
 
 export type NoteListItem = ReturnType<typeof noteListItemSchema.parse>;
 
-export type NotesListSortValue = ReturnType<typeof noteListSortSchema.parse>;
+export type NotesListSortValue = Exclude<ReturnType<typeof noteListSortSchema.parse>, "due">;
 
 export type NoteSortOption = {
   readonly sort: NoteSort;

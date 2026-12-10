@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { noteListSortSchema } from "@offgrid/contracts";
 import { cssVar, MaterialIcon, Select, Text, TextField, VisuallyHidden } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { NOTES_LIST_SORT_OPTIONS } from "../../../../../../notes/constants.js";
+import { notesListSortValueSchema } from "../../../../../../notes/notes-list-sort-preference-schema.js";
 import type { NotesListHeaderProps } from "./types.js";
 import {
   notesListHeaderStyle,
@@ -46,7 +46,7 @@ export const NotesListHeader = ({
             value={sort}
             disabled={sortDisabled}
             onChange={(event) => {
-              const parsed = noteListSortSchema.safeParse(event.target.value);
+              const parsed = notesListSortValueSchema.safeParse(event.target.value);
               if (parsed.success) {
                 onSortChange(parsed.data);
               }
