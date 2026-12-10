@@ -422,12 +422,20 @@ When("Anna selects Reload in the conflict notice with the keyboard", async ({ pa
 Then(/^Anna sees the title "([^"]*)"$/, async ({ page }, title: string) => {
   const field = page.getByTestId("note-title-input");
   const heading = page.getByTestId("note-title");
-  await expect(field.or(heading)).toBeVisible();
-  if (await field.isVisible()) {
-    await expect(field).toHaveValue(title);
-  } else {
-    await expect(heading).toHaveText(title);
-  }
+  await expect
+    .poll(
+      async () => {
+        if (await field.isVisible()) {
+          return field.inputValue();
+        }
+        if (await heading.isVisible()) {
+          return heading.innerText();
+        }
+        return null;
+      },
+      { timeout: SAVE_TIMEOUT_MS },
+    )
+    .toBe(title);
 });
 
 Then(/^Anna sees the owner line "([^"]*)"$/, async ({ page }, owner: string) => {
