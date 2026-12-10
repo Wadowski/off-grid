@@ -9,9 +9,14 @@ import { useRenameNoteFolder } from "./use-rename-note-folder.js";
 
 vi.mock("./rename-note-folder.js", () => ({ renameNoteFolder: vi.fn() }));
 vi.mock("./notify-notes-changed.js", () => ({ notifyNotesChanged: vi.fn() }));
+vi.mock("../toasts/use-toast.js", () => ({
+  useToast: () => ({ showToast: showToastMock, dismissToast: vi.fn() }),
+}));
+
+const showToastMock = vi.fn();
 
 describe("useRenameNoteFolder", () => {
-  it("renames the folder in the family scope and tells the lists", async () => {
+  it("renames the folder in the family scope, tells the lists and shows the success toast", async () => {
     vi.mocked(renameNoteFolder).mockResolvedValue({} as never);
     const onRenamed = vi.fn();
     const { result } = renderHook(() => useRenameNoteFolder("family-1", onRenamed));
@@ -24,6 +29,7 @@ describe("useRenameNoteFolder", () => {
     expect(renamed).toBe(true);
     expect(renameNoteFolder).toHaveBeenCalledWith("folder-1", "Cooking", "family-1");
     expect(onRenamed).toHaveBeenCalledTimes(1);
+    expect(showToastMock).toHaveBeenCalledWith({ tone: "success", textId: "notes.folder.renamed" });
   });
 
   it("shows the name-taken message when a sibling has the name", async () => {

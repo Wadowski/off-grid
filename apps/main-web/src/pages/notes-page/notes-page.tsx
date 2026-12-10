@@ -76,7 +76,12 @@ export const NotesPage = () => {
     }
     if (selection.folder === SMART_VIEW_TRASH) {
       return (
-        <div role="region" style={notesPaneStyle} aria-label={t("notes.list.label")}>
+        <div
+          role="region"
+          style={notesPaneStyle}
+          aria-label={t("notes.list.label")}
+          data-testid="notes-trash-list"
+        >
           <NotesTrashList owner={selection.owner} />
         </div>
       );

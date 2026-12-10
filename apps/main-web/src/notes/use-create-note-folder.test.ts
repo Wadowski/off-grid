@@ -8,13 +8,19 @@ import { subscribeNotesChanged } from "./subscribe-notes-changed.js";
 import { useCreateNoteFolder } from "./use-create-note-folder.js";
 
 vi.mock("./create-note-folder.js", () => ({ createNoteFolder: vi.fn() }));
+vi.mock("../toasts/use-toast.js", () => ({
+  useToast: () => ({ showToast: showToastMock, dismissToast: vi.fn() }),
+}));
+
+const showToastMock = vi.fn();
 
 describe("useCreateNoteFolder", () => {
   beforeEach(() => {
     vi.mocked(createNoteFolder).mockReset();
+    showToastMock.mockReset();
   });
 
-  it("creates the folder in the owner scope and reports the rail should refresh", async () => {
+  it("creates the folder in the owner scope, reports the rail should refresh and shows the success toast", async () => {
     vi.mocked(createNoteFolder).mockResolvedValue({} as never);
     const onCreated = vi.fn();
     const { result } = renderHook(() => useCreateNoteFolder("family-1", null, onCreated));
@@ -29,6 +35,7 @@ describe("useCreateNoteFolder", () => {
       null,
     );
     expect(onCreated).toHaveBeenCalledOnce();
+    expect(showToastMock).toHaveBeenCalledWith({ tone: "success", textId: "notes.folder.created" });
     expect(result.current.status).toBe("idle");
   });
 

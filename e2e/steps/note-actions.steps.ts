@@ -140,9 +140,11 @@ const expectToast = async (page: Page, text: string) => {
   await expect(toastWith(page, text).first()).toBeVisible({ timeout: EXPECT_TIMEOUT_MS });
 };
 
+const editorHeaderOf = (page: Page): Locator => page.getByTestId("editor-header");
+
 const chooseInEditorMenu = async (page: Page, action: string) => {
-  await page.getByTestId("note-editor-actions-trigger").click();
-  await page.getByTestId(`note-action-${action}`).click();
+  await editorHeaderOf(page).getByTestId("note-editor-actions-trigger").click();
+  await editorHeaderOf(page).getByTestId(`note-action-${action}`).click();
 };
 
 const cardItemOf = (page: Page, title: string): Locator =>
@@ -198,9 +200,12 @@ const confirmPurgeNote = async (page: Page) => {
 const folderActionsOf = (page: Page, folder: StoredFolder): Locator =>
   page.getByTestId(`folder-actions-${folder.id}`);
 
+const folderActionsMenuOf = (page: Page, folder: StoredFolder): Locator =>
+  page.getByTestId(`folder-actions-menu-${folder.id}`);
+
 const chooseFolderAction = async (page: Page, folder: StoredFolder, action: string) => {
   await folderActionsOf(page, folder).click();
-  await page.getByTestId(`folder-action-${action}`).click();
+  await folderActionsMenuOf(page, folder).getByTestId(`folder-action-${action}`).click();
 };
 
 const fillFolderName = async (page: Page, dialogTestId: string, prefix: string, name: string) => {
@@ -266,14 +271,21 @@ Given(
     expect(created.status, `Ben could not create ${title}`).toBe(201);
     const id = (created.body as { id: string }).id;
     storeNote(world, title, id, BEN, null);
-    const shared = await shareNoteAs(
-      world.api,
-      ben.session,
-      id,
-      { sharedWithUserId: anna.userId, accessType: "view" },
-      null,
-    );
-    expect(shared.status, `Ben could not share ${title}`).toBeLessThan(300);
+    await expect
+      .poll(
+        async () =>
+          (
+            await shareNoteAs(
+              world.api,
+              ben.session,
+              id,
+              { sharedWithUserId: anna.userId, accessType: "view" },
+              null,
+            )
+          ).status,
+        { message: `Ben could not share ${title}`, timeout: EXPECT_TIMEOUT_MS },
+      )
+      .toBeLessThan(300);
   },
 );
 
@@ -304,7 +316,7 @@ When("Anna opens the archived notes on the desktop", async ({ page, world }) => 
 
 When("Anna opens the note trash on the desktop", async ({ page, world }) => {
   await openPage(page, world, DESKTOP_VIEWPORT, `/notes/${PERSONAL}/${TRASH_VIEW}`);
-  await expect(page.getByTestId("notes-list-pane")).toBeVisible({ timeout: EXPECT_TIMEOUT_MS });
+  await expect(page.getByTestId("notes-trash-list")).toBeVisible({ timeout: EXPECT_TIMEOUT_MS });
 });
 
 When("Anna pins the note from the editor menu", async ({ page }) => {
@@ -567,9 +579,7 @@ When("Anna moves the note to the trash from the actions sheet", async ({ page })
 
 When("Anna opens the trash screen on the phone", async ({ page, world }) => {
   await openPage(page, world, PHONE_VIEWPORT, `/notes/${PERSONAL}/${TRASH_VIEW}`);
-  await expect(
-    page.getByTestId("notes-list-pane").or(page.getByTestId("notes-trash-list")),
-  ).toBeVisible({
+  await expect(page.getByTestId("notes-trash-screen")).toBeVisible({
     timeout: EXPECT_TIMEOUT_MS,
   });
 });

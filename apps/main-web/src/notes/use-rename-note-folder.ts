@@ -4,6 +4,7 @@
 import { useCallback, useState } from "react";
 import { ApiError } from "@offgrid/api-client";
 import type { CreateFolderStatus, FilesErrorTextId } from "../files/types.js";
+import { useToast } from "../toasts/use-toast.js";
 import { notifyNotesChanged } from "./notify-notes-changed.js";
 import { renameNoteFolder } from "./rename-note-folder.js";
 import { toOwnerScope } from "./to-owner-scope.js";
@@ -17,6 +18,7 @@ export const useRenameNoteFolder = (
 ): RenameNoteFolderState => {
   const [status, setStatus] = useState<CreateFolderStatus>("idle");
   const [errorTextId, setErrorTextId] = useState<FilesErrorTextId | null>(null);
+  const { showToast } = useToast();
 
   const rename = useCallback(
     async (folderId: string, name: string): Promise<boolean> => {
@@ -27,6 +29,7 @@ export const useRenameNoteFolder = (
         await renameNoteFolder(folderId, name, familyId);
         setStatus("idle");
         notifyNotesChanged();
+        showToast({ tone: "success", textId: "notes.folder.renamed" });
         onRenamed();
         return true;
       } catch (error) {
@@ -39,7 +42,7 @@ export const useRenameNoteFolder = (
         return false;
       }
     },
-    [owner, onRenamed],
+    [owner, onRenamed, showToast],
   );
 
   return { status, errorTextId, rename };

@@ -32,7 +32,8 @@ Feature: Acting on a note from the phone notes screens
     And Anna has a personal note folder "Recipes"
     And Anna has a personal note "Pancakes"
     And Anna opens the personal folder list on the phone
-    When Anna moves the note "Pancakes" to the folder "Recipes" from the actions sheet
+    When Anna opens the actions sheet for the note "Pancakes"
+    And Anna moves the note "Pancakes" to the folder "Recipes" from the actions sheet
     Then Anna sees the note "Pancakes" in the folder "Recipes"
 
   Scenario: I mark a note as a to-do from its sheet on the phone
