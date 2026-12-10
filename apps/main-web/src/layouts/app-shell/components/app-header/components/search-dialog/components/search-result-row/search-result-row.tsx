@@ -18,11 +18,17 @@ export const SearchResultRow = ({ id, item, highlighted, onOpen }: SearchResultR
   >
     {item.iconKind === "event" ? (
       <MaterialIcon name="event" size="22px" color="currentColor" />
+    ) : item.iconKind === "note" ? (
+      <MaterialIcon name="description" size="22px" color="currentColor" />
     ) : (
       <FileTypeIcon kind={item.iconKind} size="sm" />
     )}
     <div style={searchResultTextStyle}>
-      <Text variant="body" value={item.title} />
+      {item.iconKind === "note" && item.title.trim() === "" ? (
+        <Text variant="body" textId="notes.list.untitled" />
+      ) : (
+        <Text variant="body" value={item.title} />
+      )}
       {item.subtitle === null ? null : item.subtitle.kind === "inPath" ? (
         <Text
           variant="caption"

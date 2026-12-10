@@ -6,4 +6,5 @@ import type { SearchSourceStates } from "./types.js";
 export const idleSourceStates = (): SearchSourceStates => ({
   events: { status: "idle", items: [], hasMore: false },
   files: { status: "idle", items: [], hasMore: false },
+  notes: { status: "idle", items: [], hasMore: false },
 });

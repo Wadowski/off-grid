@@ -13,6 +13,12 @@ const sources: RegisteredSearchSource[] = [
     open: () => undefined,
   },
   {
+    id: "notes",
+    labelTextId: "shell.search.groups.notes",
+    load: async () => ({ items: [], hasMore: false }),
+    open: () => undefined,
+  },
+  {
     id: "files",
     labelTextId: "shell.search.groups.files",
     load: async () => ({ items: [], hasMore: false }),
@@ -22,6 +28,7 @@ const sources: RegisteredSearchSource[] = [
 
 const states: SearchSourceStates = {
   events: { status: "ready", items: [], hasMore: false },
+  notes: { status: "loading", items: [], hasMore: false },
   files: { status: "error", items: [], hasMore: false },
 };
 
@@ -32,6 +39,13 @@ describe("groupResults", () => {
         sourceId: "events",
         labelTextId: "shell.search.groups.events",
         status: "ready",
+        items: [],
+        hasMore: false,
+      },
+      {
+        sourceId: "notes",
+        labelTextId: "shell.search.groups.notes",
+        status: "loading",
         items: [],
         hasMore: false,
       },

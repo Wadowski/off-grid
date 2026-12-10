@@ -39,10 +39,12 @@ export const en = {
         all: "All",
         events: "Events",
         files: "Files",
+        notes: "Notes",
       },
       groups: {
         events: "Events",
         files: "Files",
+        notes: "Notes",
       },
       countExact: "{{count}}",
       countAtLeast: "{{count}}+",
@@ -55,6 +57,7 @@ export const en = {
       error: {
         events: "Could not search events",
         files: "Could not search files",
+        notes: "Could not search notes",
         retry: "Retry",
       },
       results: "Search results",
@@ -63,6 +66,7 @@ export const en = {
       failed: {
         events: "Search failed for events",
         files: "Search failed for files",
+        notes: "Search failed for notes",
       },
     },
     privateNode: "Private Node",
