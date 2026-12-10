@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import type { Session } from "../support/factories/instance-admin.js";
@@ -13,6 +13,8 @@ import {
   postAs,
   uploadFileAs,
 } from "../support/factories/files.js";
+import { createNoteAs, setNoteFlagAs } from "../support/factories/notes.js";
+import { accountSessionOf } from "../support/family-sessions.js";
 import { webBaseUrl } from "../support/stack.js";
 import { createWebAccount, signInThroughUi } from "../support/web-session.js";
 
@@ -20,6 +22,9 @@ const { Given, When, Then } = createBdd(test);
 
 const FILES_SEARCH_ROUTE = "**/api/files/search**";
 const EVENTS_SEARCH_ROUTE = "**/api/calendar/events**";
+const NOTES_SEARCH_PATH = "/api/notes?q=";
+const PERSONAL_NOTE_SCOPE = "personal";
+const NOTE_ROUTE_PATTERN = /\/notes\/personal\/all\/[^/]+$/;
 const SLOW_SEARCH_DELAY_MS = 3000;
 const NEXT_WEEK_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -63,7 +68,8 @@ const trackSearchRequests = (page: Page): void => {
   page.on("request", (request) => {
     if (
       request.url().includes("/api/files/search") ||
-      request.url().includes("/api/calendar/events")
+      request.url().includes("/api/calendar/events") ||
+      request.url().includes(NOTES_SEARCH_PATH)
     ) {
       searchRequestCounts.set(page, (searchRequestCounts.get(page) ?? 0) + 1);
     }
@@ -126,6 +132,23 @@ const folderNamed = async (world: ScenarioWorld, name: string): Promise<string> 
   const id = await findFolderFrom(world.api, session, [{ kind: "drive", id: driveId }], name);
   known.set(name, id);
   return id;
+};
+
+const createNoteTitled = async (
+  api: APIRequestContext,
+  session: Session,
+  title: string,
+): Promise<string> => {
+  const response = await createNoteAs(api, session, {
+    scope: PERSONAL_NOTE_SCOPE,
+    title,
+    content: "",
+    folderId: null,
+  });
+  if (response.status !== 201) {
+    throw new Error(`The note ${title} could not be created (${response.status}).`);
+  }
+  return (response.body as { id: string }).id;
 };
 
 const trashItem = async (world: ScenarioWorld, id: string): Promise<void> => {
@@ -337,6 +360,25 @@ Given(
   },
 );
 
+Given(/^I have a note titled "([^"]*)"$/, async ({ world }, title: string) => {
+  await createNoteTitled(world.api, await sessionOf(world), title);
+});
+
+Given(/^I have an archived note titled "([^"]*)"$/, async ({ world }, title: string) => {
+  const session = await sessionOf(world);
+  const id = await createNoteTitled(world.api, session, title);
+  const response = await setNoteFlagAs(world.api, session, id, "archive", true);
+  expect(response.status, `${title} is archived`).toBe(200);
+});
+
+Given(
+  /^"([^"]*)" has a private note titled "([^"]*)"$/,
+  async ({ world }, displayName: string, title: string) => {
+    const { session } = await accountSessionOf(world.api, displayName);
+    await createNoteTitled(world.api, session, title);
+  },
+);
+
 Given("the files search is unavailable", async ({ page }) => {
   await page.route(FILES_SEARCH_ROUTE, (route) =>
     route.fulfill({ status: 500, contentType: "application/json", body: "{}" }),
@@ -418,6 +460,10 @@ When("I choose the event result {string}", async ({ page }, title: string) => {
   await optionNamed(searchDialogOf(page), title).click();
 });
 
+When("I choose the note result {string}", async ({ page }, title: string) => {
+  await optionNamed(searchDialogOf(page), title).click();
+});
+
 When("I choose {string} in the {string} group", async ({ page }, action: string, group: string) => {
   await groupOf(page, group).getByRole("button", { name: action }).click();
 });
@@ -471,6 +517,11 @@ Then("the Files screen shows the folder {string}", async ({ page }, title: strin
   await expect(
     page.getByRole("navigation", { name: "Folder path" }).locator("[aria-current='page']"),
   ).toHaveText(title);
+});
+
+Then("the note {string} opens", async ({ page }, title: string) => {
+  await expect(page).toHaveURL(NOTE_ROUTE_PATTERN);
+  await expect(page.getByTestId("note-title")).toHaveText(title);
 });
 
 Then("the file {string} opens", async ({ page }, title: string) => {
