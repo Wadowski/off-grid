@@ -3,6 +3,7 @@
 
 import { CHECKLIST_ITEM_PATTERN } from "../constants.js";
 import { isFenceLine } from "./is-fence-line.js";
+import { removeInlineCode } from "./remove-inline-code.js";
 
 export const findChecklistLineIndexes = (content: string): number[] => {
   let insideFence = false;
@@ -11,6 +12,8 @@ export const findChecklistLineIndexes = (content: string): number[] => {
       insideFence = !insideFence;
       return [];
     }
-    return insideFence === false && CHECKLIST_ITEM_PATTERN.test(line) ? [lineIndex] : [];
+    const isChecklistItem =
+      CHECKLIST_ITEM_PATTERN.test(line) && CHECKLIST_ITEM_PATTERN.test(removeInlineCode(line));
+    return insideFence === false && isChecklistItem ? [lineIndex] : [];
   });
 };
