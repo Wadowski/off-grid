@@ -92,6 +92,18 @@ describe("createFilesClient listing", () => {
     );
   });
 
+  it("passes the abort signal of a drive list to the transport", async () => {
+    const { files, transport } = filesWith(jsonResponse({ drives: [DRIVE] }));
+    const controller = new AbortController();
+
+    await files.listDrives(controller.signal);
+
+    expect(transport).toHaveBeenCalledWith(
+      `${BASE_URL}/drives`,
+      expect.objectContaining({ method: "GET", signal: controller.signal }),
+    );
+  });
+
   it("reads the upload limit from the upload-limit route", async () => {
     const { files, transport } = filesWith(jsonResponse({ maxUploadBytes: 1024 }));
 
