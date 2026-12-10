@@ -21,6 +21,23 @@ export const formattingToolbarStyle: CSSProperties = {
   boxShadow: cssVar("elevation-2"),
 };
 
+export const formattingToolbarDockedStyle = (keyboardInset: number): CSSProperties => ({
+  position: "fixed",
+  right: 0,
+  bottom: `${keyboardInset}px`,
+  left: 0,
+  zIndex: 30,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-around",
+  gap: tokens.space[1],
+  boxSizing: "border-box",
+  width: "100%",
+  padding: `${tokens.space[1]} ${tokens.space[2]} calc(${tokens.space[1]} + env(safe-area-inset-bottom))`,
+  borderTop: `1px solid ${cssVar("color-line")}`,
+  background: cssVar("color-surface-high"),
+});
+
 export const toolbarDividerStyle: CSSProperties = {
   width: "1px",
   height: "1.25rem",

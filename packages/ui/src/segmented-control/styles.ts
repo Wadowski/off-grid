@@ -12,7 +12,7 @@ export const segmentedControlStyle = (
 ): CSSProperties =>
   ({
     position: "relative",
-    display: size === "compact" ? "inline-flex" : "flex",
+    display: size === "default" ? "flex" : "inline-flex",
     padding: cssVar("space-1"),
     gap: cssVar("space-1"),
     borderRadius: cssVar("radius-full"),
@@ -46,6 +46,18 @@ export const segmentedOptionCompactStyle: CSSProperties = {
   flex: "0 0 auto",
   width: "1.5rem",
   height: "1.5rem",
+  padding: 0,
+};
+
+export const segmentedOptionTouchStyle: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  flex: "0 0 auto",
+  minWidth: "2.75rem",
+  minHeight: "2.75rem",
+  width: "2.75rem",
+  height: "2.75rem",
   padding: 0,
 };
 

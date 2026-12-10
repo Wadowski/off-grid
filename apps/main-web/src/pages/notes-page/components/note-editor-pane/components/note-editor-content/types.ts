@@ -5,4 +5,5 @@ export type NoteEditorContentProps = {
   readonly noteId: string;
   readonly owner: string;
   readonly folder: string;
+  readonly phone: boolean;
 };

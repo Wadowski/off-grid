@@ -3,16 +3,25 @@
 
 import { Button, MaterialIcon } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { formattingToolbarStyle, toolbarDividerStyle } from "./styles.js";
+import {
+  formattingToolbarDockedStyle,
+  formattingToolbarStyle,
+  toolbarDividerStyle,
+} from "./styles.js";
 import type { FormattingToolbarProps } from "./types.js";
 
-export const FormattingToolbar = ({ onFormat, onLink }: FormattingToolbarProps) => {
+export const FormattingToolbar = ({
+  onFormat,
+  onLink,
+  docked = false,
+  keyboardInset = 0,
+}: FormattingToolbarProps) => {
   const { t } = useTranslation();
   return (
     <div
       role="toolbar"
       aria-label={t("notes.editor.toolbarLabel")}
-      style={formattingToolbarStyle}
+      style={docked ? formattingToolbarDockedStyle(keyboardInset) : formattingToolbarStyle}
       data-testid="formatting-toolbar"
     >
       <Button

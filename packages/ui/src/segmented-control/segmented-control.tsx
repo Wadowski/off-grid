@@ -7,6 +7,7 @@ import {
   segmentedOptionBaseStyle,
   segmentedOptionCompactStyle,
   segmentedOptionSelectedStyle,
+  segmentedOptionTouchStyle,
 } from "./styles.js";
 import type { SegmentedControlProps, Translate } from "./types.js";
 
@@ -47,6 +48,7 @@ export const SegmentedControl = <Value extends string>({
             style={{
               ...segmentedOptionBaseStyle,
               ...(size === "compact" ? segmentedOptionCompactStyle : {}),
+              ...(size === "touch" ? segmentedOptionTouchStyle : {}),
               ...(selected ? segmentedOptionSelectedStyle : {}),
             }}
             onClick={() => onChange(option.value)}

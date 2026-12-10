@@ -108,7 +108,11 @@ const addPerson = async (
   return record;
 };
 
-const personPage = async (page: Page, world: ScenarioWorld, firstName: string): Promise<Page> => {
+export const personPage = async (
+  page: Page,
+  world: ScenarioWorld,
+  firstName: string,
+): Promise<Page> => {
   const record = recordOf(world, firstName);
   if (record.page !== undefined) {
     return record.page;

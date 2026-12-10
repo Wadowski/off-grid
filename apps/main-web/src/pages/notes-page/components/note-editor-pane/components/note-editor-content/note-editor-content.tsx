@@ -7,6 +7,7 @@ import { PERSONAL_OWNER } from "../../../../../../notes/constants.js";
 import { useNoteEditor } from "../../../../../../notes/editor/use-note-editor.js";
 import { toCopyTitle } from "../../../../../../notes/editor/to-copy-title.js";
 import { toBreadcrumb } from "../../../../../../notes/editor/to-breadcrumb.js";
+import { toMobileBackTarget } from "../../../../../../notes/editor/to-mobile-back-target.js";
 import { openKeptCopy } from "../../../../../../notes/editor/open-kept-copy.js";
 import { toOwnerLabel } from "../../../../../../notes/to-owner-label.js";
 import { toOwnerScope } from "../../../../../../notes/to-owner-scope.js";
@@ -14,24 +15,45 @@ import type { NotesOutletContext } from "../../../../../../notes/types.js";
 import { EditorError } from "../editor-error/editor-error.js";
 import { EditorNotFound } from "../editor-not-found/editor-not-found.js";
 import { EditorSkeleton } from "../editor-skeleton/editor-skeleton.js";
+import { MobileEditorHeader } from "../mobile-editor-header/mobile-editor-header.js";
 import { NoteEditorBody } from "../note-editor-body/note-editor-body.js";
 import type { NoteEditorContentProps } from "./types.js";
 
-export const NoteEditorContent = ({ noteId, owner, folder }: NoteEditorContentProps) => {
+export const NoteEditorContent = ({ noteId, owner, folder, phone }: NoteEditorContentProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { rail, families } = useOutletContext<NotesOutletContext>();
   const editor = useNoteEditor(noteId, owner);
   const note = editor.note;
+  const folders = rail.owners[owner]?.folders ?? [];
+  const backTarget = toMobileBackTarget(owner, folder, folders);
+  const phoneBackBar = phone ? (
+    <MobileEditorHeader backTo={backTarget.to} backLabel={backTarget.label} />
+  ) : null;
 
   if (editor.loadStatus === "failed") {
-    return <EditorError onRetry={editor.reload} />;
+    return (
+      <>
+        {phoneBackBar}
+        <EditorError onRetry={editor.reload} />
+      </>
+    );
   }
   if (editor.loadStatus === "notFound") {
-    return <EditorNotFound />;
+    return (
+      <>
+        {phoneBackBar}
+        <EditorNotFound />
+      </>
+    );
   }
   if (note === null) {
-    return <EditorSkeleton />;
+    return (
+      <>
+        {phoneBackBar}
+        <EditorSkeleton />
+      </>
+    );
   }
 
   const copyTitle = toCopyTitle(
@@ -46,10 +68,12 @@ export const NoteEditorContent = ({ noteId, owner, folder }: NoteEditorContentPr
       draft={editor.draft}
       readOnly={editor.readOnly}
       saveStatus={editor.saveStatus}
-      breadcrumb={toBreadcrumb(folder, rail.owners[owner]?.folders ?? [])}
+      breadcrumb={toBreadcrumb(folder, folders)}
       ownerLabel={toOwnerLabel(owner, families)}
       isFamily={owner !== PERSONAL_OWNER}
       familyId={toOwnerScope(owner).familyId}
+      phone={phone}
+      backTarget={backTarget}
       onSetTitle={editor.setTitle}
       onSetContent={editor.setContent}
       canToggleTodo={editor.canToggleTodo}
