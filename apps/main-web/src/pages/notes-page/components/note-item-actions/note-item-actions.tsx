@@ -48,7 +48,12 @@ export const NoteItemActions = ({
     archived: note.archived,
     onDone,
   });
-  const actionIds = toNoteMenuActions({ note, owner, readOnly: false, includeTodo });
+  const actionIds = toNoteMenuActions({
+    note,
+    owner,
+    readOnly: note.access === "view",
+    includeTodo,
+  });
   const handlers: NoteMenuHandlers = {
     ...stateHandlers,
     move: () => {
