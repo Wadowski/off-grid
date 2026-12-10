@@ -451,7 +451,7 @@ Then("{string} is listed before {string}", async ({ page }, first: string, secon
   await expect(resultRowsOf(page)).toHaveCount(2);
   const titles = await resultRowsOf(page).allTextContents();
   expect(titles.findIndex((text) => text.includes(first))).toBeLessThan(
-    titles.findIndex((text) => text.includes(second)),
+    titles.findIndex((text) => text.includes(second) && !text.includes(first)),
   );
 });
 
