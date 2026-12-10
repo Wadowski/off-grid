@@ -30,7 +30,9 @@ const searchEvents = async (
     failOnStatusCode: false,
   });
   expect(response.status(), "the events could not be searched").toBe(200);
-  const diagnosticBody = (await response.json()) as { events: { title: string; startsAt?: string; endsAt?: string }[] };
+  const diagnosticBody = (await response.json()) as {
+    events: { title: string; startsAt?: string; endsAt?: string }[];
+  };
   console.log(`DIAG ${who} ${parameters.toString()} ${JSON.stringify(diagnosticBody.events)}`);
   return diagnosticBody.events.map((event) => event.title);
 };
