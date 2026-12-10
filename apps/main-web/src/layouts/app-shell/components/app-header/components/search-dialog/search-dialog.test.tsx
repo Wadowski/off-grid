@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import axe from "axe-core";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -93,7 +94,8 @@ describe("SearchDialog", () => {
 
     expect(await screen.findByText("Dentist visit")).toBeInTheDocument();
     expect(screen.getByText("dentist-invoice.pdf")).toBeInTheDocument();
-    expect(screen.getByRole("listbox", { name: "Search results" })).toBeInTheDocument();
+    expect(screen.getByTestId("search-results")).toHaveAttribute("role", "tabpanel");
+    expect(screen.getAllByRole("listbox").length).toBeGreaterThan(0);
   });
 
   it("sends no search for a blank query", async () => {
@@ -146,6 +148,31 @@ describe("SearchDialog", () => {
     expect(await screen.findByTestId("search-group-error")).toHaveTextContent(
       "Could not search files",
     );
+  });
+
+  it("has no axe violations with results", async () => {
+    mockResults();
+    const { container } = renderSearchDialog();
+    fireEvent.change(searchFieldOf(), { target: { value: "dentist" } });
+    await screen.findByText("Dentist visit");
+
+    expect(container.querySelector('[role="listbox"]')).not.toBeNull();
+    const results = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+
+    expect(results.violations).toEqual([]);
+  });
+
+  it("has no axe violations in the empty state", async () => {
+    vi.mocked(listDrives).mockResolvedValue([DRIVE] as never);
+    vi.mocked(searchLinkableEvents).mockResolvedValue({ events: [], nextCursor: null } as never);
+    vi.mocked(searchFiles).mockResolvedValue({ items: [], nextCursor: null } as never);
+    const { container } = renderSearchDialog();
+    fireEvent.change(searchFieldOf(), { target: { value: "nothing" } });
+    await screen.findByTestId("search-empty-state");
+
+    const results = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+
+    expect(results.violations).toEqual([]);
   });
 
   it("is a modal dialog named Search with a labelled search field", () => {

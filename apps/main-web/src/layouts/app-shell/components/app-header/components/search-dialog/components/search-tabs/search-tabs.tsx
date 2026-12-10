@@ -5,6 +5,7 @@ import { Text } from "@offgrid/ui";
 import type { KeyboardEvent } from "react";
 import { SEARCH_TAB_TEXT_IDS } from "../../../../../../../../global-search/constants.js";
 import { nextTabIndex } from "../../../../../../../../global-search/next-tab-index.js";
+import { SearchCountLabelText } from "../../../../../../../../global-search/search-count-label.js";
 import type { SearchTab } from "../../../../../../../../global-search/types.js";
 import { searchTabStyle, searchTabsStyle } from "./styles.js";
 import type { SearchTabsProps } from "./types.js";
@@ -42,6 +43,7 @@ export const SearchTabs = ({
             type="button"
             role="tab"
             aria-selected={selected}
+            aria-controls={idPrefix}
             tabIndex={selected ? 0 : -1}
             className="og-focusable"
             style={searchTabStyle(selected)}
@@ -49,14 +51,7 @@ export const SearchTabs = ({
             onClick={() => onSelectTab(tab)}
           >
             <Text variant="label" element="span" textId={SEARCH_TAB_TEXT_IDS[tab]} />
-            {count === undefined ? null : (
-              <Text
-                variant="caption"
-                element="span"
-                textId={count.atLeast ? "shell.search.countAtLeast" : "shell.search.countExact"}
-                values={{ count: count.count }}
-              />
-            )}
+            {count === undefined ? null : <SearchCountLabelText count={count} />}
           </button>
         );
       })}

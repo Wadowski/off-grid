@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, Text } from "@offgrid/ui";
+import { SearchCountLabelText } from "../../../../../../../../global-search/search-count-label.js";
 import { countLabel } from "../../../../../../../../global-search/count-label.js";
 import { itemsForTab } from "../../../../../../../../global-search/items-for-tab.js";
 import { SEARCH_GROUP_LIMIT } from "../../../../../../../../global-search/constants.js";
@@ -22,7 +23,6 @@ export const SearchResultGroup = ({
   onRetry,
 }: SearchResultGroupProps) => {
   const headingId = `${listboxId}-group-${group.sourceId}`;
-  const count = countLabel(group);
   const rows = itemsForTab(group, tab);
   const offersShowAll = tab === "all" && (group.items.length > SEARCH_GROUP_LIMIT || group.hasMore);
 
@@ -35,14 +35,7 @@ export const SearchResultGroup = ({
     >
       <div style={searchResultGroupHeadingStyle}>
         <Text variant="label" element="span" id={headingId} textId={group.labelTextId} />
-        {group.status === "ready" ? (
-          <Text
-            variant="caption"
-            element="span"
-            textId={count.atLeast ? "shell.search.countAtLeast" : "shell.search.countExact"}
-            values={{ count: count.count }}
-          />
-        ) : null}
+        {group.status === "ready" ? <SearchCountLabelText count={countLabel(group)} /> : null}
         {offersShowAll ? (
           <Button variant="ghost" size="small" onClick={() => onShowAll(group.sourceId)}>
             <Text variant="action" element="span" textId="shell.search.showAll" />
@@ -53,8 +46,9 @@ export const SearchResultGroup = ({
       {group.status === "error" ? (
         <SearchGroupError sourceId={group.sourceId} onRetry={() => onRetry(group.sourceId)} />
       ) : null}
-      {group.status === "ready"
-        ? rows.map((item) => (
+      {group.status === "ready" && rows.length > 0 ? (
+        <div role="listbox" aria-labelledby={headingId} style={searchResultGroupStyle}>
+          {rows.map((item) => (
             <SearchResultRow
               key={item.key}
               id={optionIdOf(listboxId, item.key)}
@@ -62,8 +56,9 @@ export const SearchResultGroup = ({
               highlighted={item.key === highlightedKey}
               onOpen={onOpen}
             />
-          ))
-        : null}
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 };

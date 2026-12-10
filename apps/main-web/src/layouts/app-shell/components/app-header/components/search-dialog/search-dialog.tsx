@@ -18,7 +18,6 @@ import { useGlobalSearch } from "../../../../../../global-search/use-global-sear
 import type {
   SearchNavigation,
   SearchResultItem,
-  SearchSourceId,
   SearchTab,
 } from "../../../../../../global-search/types.js";
 import { SearchDialogHint } from "./components/search-dialog-hint/search-dialog-hint.js";
@@ -67,8 +66,6 @@ export const SearchDialog = ({ onClose }: SearchDialogProps) => {
     closeDialog();
     findSource(SEARCH_SOURCES, item.sourceId)?.open(item, navigation);
   };
-  const showAllOf = (sourceId: SearchSourceId) => setSelectedTab(sourceId);
-  const retrySource = (sourceId: SearchSourceId) => retry(sourceId);
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (!hasQuery) {
       return;
@@ -82,7 +79,6 @@ export const SearchDialog = ({ onClose }: SearchDialogProps) => {
       openItem(highlightedItem);
     }
   };
-  const selectTab = (tab: SearchTab) => setSelectedTab(tab);
 
   return (
     <Dialog
@@ -116,7 +112,7 @@ export const SearchDialog = ({ onClose }: SearchDialogProps) => {
               tabs={tabs}
               selectedTab={selectedTab}
               countsByTab={countsByTab(groups)}
-              onSelectTab={selectTab}
+              onSelectTab={setSelectedTab}
             />
             <SearchResults
               listboxId={listboxId}
@@ -124,8 +120,8 @@ export const SearchDialog = ({ onClose }: SearchDialogProps) => {
               tab={selectedTab}
               highlightedKey={highlightedItem?.key ?? null}
               onOpen={openItem}
-              onShowAll={showAllOf}
-              onRetry={retrySource}
+              onShowAll={setSelectedTab}
+              onRetry={retry}
             />
             {isSearchEmpty(groups, isPending) ? <SearchEmptyState /> : null}
             <SearchLiveRegion announcement={liveAnnouncement(groups, isPending, hasQuery)} />
