@@ -424,3 +424,5 @@ export type RawKeyDownOptions = {
 };
 
 export type Fence = { readonly char: string; readonly length: number };
+
+export type ViewportMetrics = { readonly height: number; readonly offsetTop: number };
