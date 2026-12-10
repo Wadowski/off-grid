@@ -31,3 +31,9 @@ export type LinkScenario = {
   readonly links: RecordedLink[];
   readonly familyOfEntity: Map<string, string>;
 };
+
+export type EditorPersonRecord = {
+  readonly account: import("./web-session.js").WebAccount;
+  readonly session: import("./factories/instance-admin.js").Session;
+  page?: import("@playwright/test").Page;
+};

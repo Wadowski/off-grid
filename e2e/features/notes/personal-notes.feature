@@ -33,7 +33,7 @@ Feature: Personal notes
     Given Anna is signed in
     And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
     When Anna types more text into the note "Gift ideas" and pauses
-    Then the note "Gift ideas" is saved with the new text
+    Then the note "Gift ideas" is saved with the new content
     And Anna sees that the note is saved
 
   Scenario: A save based on an old version is refused with a conflict notice

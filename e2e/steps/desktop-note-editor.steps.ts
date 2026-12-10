@@ -1,15 +1,21 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { createNoteAs, getNoteAs, patchNoteAs } from "../support/factories/notes.js";
+import { shareNoteAs } from "../support/factories/note-shares.js";
+import { joinFamilyAs } from "../support/factories/files.js";
+import { signInWith } from "../support/factories/instance-admin.js";
 import type { JsonResponse } from "../support/factories/instance-admin.js";
+import type { Session } from "../support/factories/instance-admin.js";
 import type { NotesWorld, StoredNote } from "../support/factories/types.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { webBaseUrl } from "../support/stack.js";
-import { signInThroughUi, type WebAccount } from "../support/web-session.js";
+import { createWebAccount, signInThroughUi } from "../support/web-session.js";
+import type { WebAccount } from "../support/web-session.js";
+import type { EditorPersonRecord } from "../support/types.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -17,17 +23,17 @@ const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
 const PERSONAL_FOLDER = "all";
 const PERSONAL_OWNER = "personal";
 const SAVE_TIMEOUT_MS = 15_000;
-const CONFLICT_NOTICE = "note-conflict-notice";
-const RAW_EDITOR = "note-raw-editor";
-const PREVIEW = "markdown-preview";
-const TITLE_INPUT = "note-title-input";
-const SAVE_INDICATOR = "note-save-indicator";
-const TOOLBAR_BOLD = "toolbar-bold";
-const TOOLBAR_TASK_LIST = "toolbar-task-list";
-const NOTE_ERROR = "note-editor-error";
-const NOTE_RETRY = "note-editor-retry";
 const ANNA = "Anna";
 const ANNA_DISPLAY_NAME = "Anna Kowalska";
+const HOSTILE_MARKDOWN = [
+  "<script>window.hacked = true</script>",
+  "",
+  '<img src=x onerror="window.hacked = true">',
+  "",
+  "[Click](javascript:window.hacked=true)",
+  "",
+  "![Holiday photo](https://example.test/a.png)",
+].join("\n");
 
 const notesOf = (world: ScenarioWorld): NotesWorld => {
   world.notes ??= { notes: {}, viewedVersions: {}, activeFamilies: {} };
@@ -42,7 +48,9 @@ const storedNoteOf = (world: ScenarioWorld, title: string): StoredNote => {
   return note;
 };
 
-const annaSessionOf = async (world: ScenarioWorld) => {
+const otherPeople = new WeakMap<ScenarioWorld, Map<string, EditorPersonRecord>>();
+
+const annaSessionOf = async (world: ScenarioWorld): Promise<Session> => {
   if (world.ownAccount !== undefined) {
     return ownSessionOf(world);
   }
@@ -70,43 +78,122 @@ const ensureBrowserSignedIn = async (page: Page, world: ScenarioWorld): Promise<
   await signInThroughUi(page, account);
 };
 
+const recordOf = (world: ScenarioWorld, firstName: string): EditorPersonRecord => {
+  const records = otherPeople.get(world);
+  const record = records?.get(firstName);
+  if (record === undefined) {
+    throw new Error(`${firstName} is not set up in this scenario.`);
+  }
+  return record;
+};
+
+const addPerson = async (
+  world: ScenarioWorld,
+  displayName: string,
+): Promise<EditorPersonRecord> => {
+  const firstName = displayName.split(" ")[0] ?? displayName;
+  const existing = otherPeople.get(world)?.get(firstName);
+  if (existing !== undefined) {
+    return existing;
+  }
+  const account = await createWebAccount(world.api, displayName);
+  const signedIn = await signInWith(world.api, account.email, account.password);
+  if (signedIn.session === undefined) {
+    throw new Error(`${displayName} cannot sign in`);
+  }
+  const record: EditorPersonRecord = { account, session: signedIn.session };
+  const records = otherPeople.get(world) ?? new Map<string, EditorPersonRecord>();
+  records.set(firstName, record);
+  otherPeople.set(world, records);
+  return record;
+};
+
+const personPage = async (page: Page, world: ScenarioWorld, firstName: string): Promise<Page> => {
+  const record = recordOf(world, firstName);
+  if (record.page !== undefined) {
+    return record.page;
+  }
+  const browser: Browser | null = page.context().browser();
+  if (browser === null) {
+    throw new Error("No browser is available for a second person.");
+  }
+  const context = await browser.newContext();
+  const personal = await context.newPage();
+  await personal.setViewportSize(DESKTOP_VIEWPORT);
+  await signInThroughUi(personal, record.account);
+  record.page = personal;
+  return personal;
+};
+
+const familyIdNamedFor = async (
+  world: ScenarioWorld,
+  session: Session,
+  name: string,
+): Promise<string> => {
+  const response = await world.api.get("/api/families", {
+    headers: { authorization: `Bearer ${session.accessToken}` },
+    failOnStatusCode: false,
+  });
+  const body = (await response.json()) as { families?: { id: string; name: string }[] };
+  const family = (body.families ?? []).find((candidate) => candidate.name === name);
+  if (family === undefined) {
+    throw new Error(`Anna is not a member of the family ${name}.`);
+  }
+  return family.id;
+};
+
 const createAnnaNote = async (
   world: ScenarioWorld,
   title: string,
   content: string,
+  familyId: string | null,
+  familyName?: string,
 ): Promise<void> => {
+  const session = await annaSessionOf(world);
+  const resolvedFamilyId =
+    familyName === undefined ? null : await familyIdNamedFor(world, session, familyName);
+  const scope = resolvedFamilyId === null ? "personal" : "family";
   const response: JsonResponse = await createNoteAs(
     world.api,
-    await annaSessionOf(world),
-    { scope: "personal", title, content },
-    null,
+    session,
+    { scope, title, content },
+    resolvedFamilyId ?? familyId,
   );
   expect(response.status, `Anna could not create ${title}`).toBe(201);
   notesOf(world).notes[title] = {
     id: (response.body as { id: string }).id,
     title,
     ownerName: ANNA,
-    familyId: null,
+    familyId: resolvedFamilyId,
   };
 };
 
 const readStoredNote = async (world: ScenarioWorld, title: string) => {
   const note = storedNoteOf(world, title);
-  const response = await getNoteAs(world.api, await annaSessionOf(world), note.id, null);
+  const response = await getNoteAs(world.api, await annaSessionOf(world), note.id, note.familyId);
   expect(response.status, `Anna cannot read ${title}`).toBe(200);
   return response.body as { title: string; content: string; version: number };
 };
 
-const openInEditor = async (page: Page, world: ScenarioWorld, title: string): Promise<void> => {
-  await ensureBrowserSignedIn(page, world);
-  await page.setViewportSize(DESKTOP_VIEWPORT);
-  await page.goto(
-    `${webBaseUrl()}/notes/${PERSONAL_OWNER}/${PERSONAL_FOLDER}/${storedNoteOf(world, title).id}`,
-  );
-  await expect(page.getByTestId("note-editor-pane")).toBeVisible();
-  await expect(page.getByTestId(TITLE_INPUT).or(page.getByTestId(NOTE_ERROR))).toBeVisible({
+const openIn = async (target: Page, world: ScenarioWorld, title: string): Promise<void> => {
+  const note = storedNoteOf(world, title);
+  const owner = note.familyId ?? PERSONAL_OWNER;
+  await target.setViewportSize(DESKTOP_VIEWPORT);
+  await target.goto(`${webBaseUrl()}/notes/${owner}/${PERSONAL_FOLDER}/${note.id}`);
+  await expect(target.getByTestId("note-editor-pane")).toBeVisible();
+  await expect(
+    target
+      .getByTestId("note-title-input")
+      .or(target.getByTestId("note-title"))
+      .or(target.getByTestId("note-editor-error")),
+  ).toBeVisible({
     timeout: SAVE_TIMEOUT_MS,
   });
+};
+
+const openAsAnna = async (page: Page, world: ScenarioWorld, title: string): Promise<void> => {
+  await ensureBrowserSignedIn(page, world);
+  await openIn(page, world, title);
 };
 
 const switchMode = async (page: Page, mode: "raw" | "preview"): Promise<void> => {
@@ -114,7 +201,7 @@ const switchMode = async (page: Page, mode: "raw" | "preview"): Promise<void> =>
 };
 
 const ensureRawMode = async (page: Page): Promise<Locator> => {
-  const raw = page.getByTestId(RAW_EDITOR);
+  const raw = page.getByTestId("note-raw-editor");
   if (!(await raw.isVisible())) {
     await switchMode(page, "raw");
   }
@@ -130,26 +217,68 @@ const typeAtEnd = async (page: Page, text: string): Promise<void> => {
 };
 
 const visibleNoteText = async (page: Page): Promise<string> => {
-  const raw = page.getByTestId(RAW_EDITOR);
+  const raw = page.getByTestId("note-raw-editor");
   if (await raw.isVisible()) {
     return raw.inputValue();
   }
-  return (await page.getByTestId(PREVIEW).textContent()) ?? "";
+  return (await page.getByTestId("markdown-preview").textContent()) ?? "";
 };
 
-const previewOf = (page: Page): Locator => page.getByTestId(PREVIEW);
+const previewOf = (page: Page): Locator => page.getByTestId("markdown-preview");
+
+const saveIndicatorOf = (page: Page): Locator => page.getByTestId("note-save-indicator");
 
 Given(
-  /^Anna writes a personal note "([^"]*)" with this markdown:$/,
-  async ({ world }, title: string, docString: string) => {
-    await createAnnaNote(world, title, docString);
+  /^Anna writes a personal note "([^"]*)" with the content "([^"]*)"$/,
+  async ({ world }, title: string, content: string) => {
+    await createAnnaNote(world, title, content, null);
   },
 );
 
 Given(
-  /^Anna writes a personal note "([^"]*)" with the text "([^"]*)"$/,
-  async ({ world }, title: string, text: string) => {
-    await createAnnaNote(world, title, text);
+  /^Anna writes a personal note "([^"]*)" with this markdown:$/,
+  async ({ world }, title: string, markdown: string) => {
+    await createAnnaNote(world, title, markdown, null);
+  },
+);
+
+Given(
+  /^Anna writes a personal note "([^"]*)" with hostile markdown$/,
+  async ({ world }, title: string) => {
+    await createAnnaNote(world, title, HOSTILE_MARKDOWN, null);
+  },
+);
+
+Given(
+  /^Anna writes a family note "([^"]*)" in the family "([^"]*)" with the content "([^"]*)"$/,
+  async ({ world }, title: string, family: string, content: string) => {
+    await createAnnaNote(world, title, content, null, family);
+  },
+);
+
+Given(
+  /^Anna invites ([A-Z][a-z]+ [A-Z][a-z]+) to the family "([^"]*)"$/,
+  async ({ world }, displayName: string, family: string) => {
+    const session = await annaSessionOf(world);
+    const familyId = await familyIdNamedFor(world, session, family);
+    const record = await addPerson(world, displayName.trim());
+    await joinFamilyAs(world.api, session, familyId, record.session);
+  },
+);
+
+Given(
+  /^Anna shares the note "([^"]*)" with ([A-Z][a-z]+ [A-Z][a-z]+) for viewing$/,
+  async ({ world }, title: string, displayName: string) => {
+    const record = await addPerson(world, displayName.trim());
+    const note = storedNoteOf(world, title);
+    const response = await shareNoteAs(
+      world.api,
+      await annaSessionOf(world),
+      note.id,
+      { sharedWithUserId: record.session.userId, accessType: "view" },
+      note.familyId,
+    );
+    expect(response.status, `Anna could not share ${title}`).toBeLessThan(300);
   },
 );
 
@@ -167,30 +296,43 @@ Given(/^loading the note "([^"]*)" fails once$/, async ({ page, world }, title: 
 });
 
 Given(
-  /^Anna has changed the note "([^"]*)" on another device to the text "([^"]*)"$/,
-  async ({ world }, title: string, text: string) => {
+  /^Anna has changed the note "([^"]*)" on another device to the content "([^"]*)"$/,
+  async ({ world }, title: string, content: string) => {
     const note = storedNoteOf(world, title);
     const current = await readStoredNote(world, title);
     const response = await patchNoteAs(
       world.api,
       await annaSessionOf(world),
       note.id,
-      { expectedVersion: current.version, content: text },
-      null,
+      { expectedVersion: current.version, content },
+      note.familyId,
     );
     expect(response.status, `Anna could not change ${title} on another device`).toBe(200);
   },
 );
 
 When(/^Anna opens the note "([^"]*)" in the editor$/, async ({ page, world }, title: string) => {
-  await openInEditor(page, world, title);
+  await openAsAnna(page, world, title);
 });
 
 When(/^Anna opens the note "([^"]*)" in Raw$/, async ({ page, world }, title: string) => {
-  await openInEditor(page, world, title);
+  await openAsAnna(page, world, title);
   await switchMode(page, "raw");
-  await expect(page.getByTestId(RAW_EDITOR)).toBeVisible();
+  await expect(page.getByTestId("note-raw-editor")).toBeVisible();
 });
+
+When(/^Ben opens the note "([^"]*)" in the editor$/, async ({ page, world }, title: string) => {
+  const benPage = await personPage(page, world, "Ben");
+  await openIn(benPage, world, title);
+});
+
+When(
+  /^Ben opens the family note "([^"]*)" in the editor$/,
+  async ({ page, world }, title: string) => {
+    const benPage = await personPage(page, world, "Ben");
+    await openIn(benPage, world, title);
+  },
+);
 
 When(/^Anna switches the note to (Raw|Preview)$/, async ({ page }, mode: string) => {
   await switchMode(page, mode.toLowerCase() === "raw" ? "raw" : "preview");
@@ -200,16 +342,20 @@ When(/^Anna types "([^"]*)" at the end of the note$/, async ({ page }, text: str
   await typeAtEnd(page, text);
 });
 
+When(/^Ben types "([^"]*)" at the end of the note$/, async ({ page, world }, text: string) => {
+  await typeAtEnd(await personPage(page, world, "Ben"), text);
+});
+
 When(
   /^Anna types more text into the note "([^"]*)" and pauses$/,
   async ({ page, world }, title: string) => {
-    await openInEditor(page, world, title);
+    await openAsAnna(page, world, title);
     await typeAtEnd(page, " and a scarf");
   },
 );
 
 When(/^Anna renames the note to "([^"]*)" and pauses$/, async ({ page }, title: string) => {
-  await page.getByTestId(TITLE_INPUT).fill(title);
+  await page.getByTestId("note-title-input").fill(title);
 });
 
 When(/^Anna selects "([^"]*)" and presses the bold button$/, async ({ page }, text: string) => {
@@ -224,11 +370,11 @@ When(/^Anna selects "([^"]*)" and presses the bold button$/, async ({ page }, te
     },
     [start, start + text.length],
   );
-  await page.getByTestId(TOOLBAR_BOLD).click();
+  await page.getByTestId("toolbar-bold").click();
 });
 
 When("Anna presses the task list button in the toolbar", async ({ page }) => {
-  await page.getByTestId(TOOLBAR_TASK_LIST).click();
+  await page.getByTestId("toolbar-task-list").click();
 });
 
 When(/^Anna presses Control plus K in the note$/, async ({ page }) => {
@@ -238,20 +384,39 @@ When(/^Anna presses Control plus K in the note$/, async ({ page }) => {
   await page.keyboard.press("Control+k");
 });
 
-When(/^Anna chooses Reload in the conflict notice$/, async ({ page }) => {
+When("Anna chooses Reload in the conflict notice", async ({ page }) => {
   await page.getByTestId("conflict-reload").click();
 });
 
-When(/^Anna chooses Keep mine as a copy in the conflict notice$/, async ({ page }) => {
+When("Anna chooses Keep mine as a copy in the conflict notice", async ({ page }) => {
   await page.getByTestId("conflict-keep-copy").click();
 });
 
-When(/^Anna chooses Try again for the note$/, async ({ page }) => {
-  await page.getByTestId(NOTE_RETRY).click();
+When("Anna chooses Try again for the note", async ({ page }) => {
+  await page.getByTestId("note-editor-retry").click();
+});
+
+When("Anna selects Raw with the keyboard", async ({ page }) => {
+  await page.getByTestId("segmented-option-raw").focus();
+  await page.keyboard.press("Enter");
+});
+
+When("Anna selects the task list button with the keyboard", async ({ page }) => {
+  await page.getByTestId("toolbar-task-list").focus();
+  await page.keyboard.press("Enter");
+});
+
+When("Anna selects Reload in the conflict notice with the keyboard", async ({ page }) => {
+  await page.getByTestId("conflict-reload").focus();
+  await page.keyboard.press("Enter");
 });
 
 Then(/^Anna sees the title "([^"]*)"$/, async ({ page }, title: string) => {
-  await expect(page.getByTestId(TITLE_INPUT)).toHaveValue(title);
+  await expect(page.getByTestId("note-title-input")).toHaveValue(title);
+});
+
+Then(/^Anna sees the owner line "([^"]*)"$/, async ({ page }, owner: string) => {
+  await expect(page.getByTestId("note-meta-line")).toContainText(owner);
 });
 
 Then(/^Anna sees the heading "([^"]*)"$/, async ({ page }, heading: string) => {
@@ -268,7 +433,7 @@ Then("Anna sees the creation date of the note in the footer", async ({ page }) =
 
 Then(/^Anna sees the markdown source "([^"]*)"$/, async ({ page }, text: string) => {
   await expect
-    .poll(async () => (await page.getByTestId(RAW_EDITOR).inputValue()).includes(text), {
+    .poll(async () => (await page.getByTestId("note-raw-editor").inputValue()).includes(text), {
       timeout: SAVE_TIMEOUT_MS,
     })
     .toBe(true);
@@ -303,7 +468,7 @@ Then("Anna sees no image in the note", async ({ page }) => {
   await expect(previewOf(page).locator("img")).toHaveCount(0);
 });
 
-Then("no script runs in the editor", async ({ page }) => {
+Then("the note never runs its script", async ({ page }) => {
   const ran = await page.evaluate(
     () => (window as unknown as { hacked?: boolean }).hacked === true,
   );
@@ -311,44 +476,61 @@ Then("no script runs in the editor", async ({ page }) => {
 });
 
 Then("Anna sees that the note is saved", async ({ page }) => {
-  await expect(page.getByTestId(SAVE_INDICATOR)).toHaveAttribute("data-status", "saved", {
+  await expect(saveIndicatorOf(page)).toHaveAttribute("data-status", "saved", {
     timeout: SAVE_TIMEOUT_MS,
   });
 });
 
-Then(/^Anna sees the conflict notice$/, async ({ page }) => {
-  await expect(page.getByTestId(CONFLICT_NOTICE)).toBeVisible({ timeout: SAVE_TIMEOUT_MS });
+Then("Ben sees that the note is saved", async ({ page, world }) => {
+  await expect(saveIndicatorOf(await personPage(page, world, "Ben"))).toHaveAttribute(
+    "data-status",
+    "saved",
+    {
+      timeout: SAVE_TIMEOUT_MS,
+    },
+  );
 });
 
-Then(
-  /^Anna sees that the conflict notice has no title and no text of the note$/,
-  async ({ page }) => {
-    const notice = page.getByTestId(CONFLICT_NOTICE);
-    await expect(notice).not.toContainText("Gift ideas");
-    await expect(notice).not.toContainText("Wooden spoon");
-  },
-);
+Then("Anna sees the conflict notice", async ({ page }) => {
+  await expect(page.getByTestId("note-conflict-notice")).toBeVisible({ timeout: SAVE_TIMEOUT_MS });
+});
 
-Then(/^Anna sees the text "([^"]*)" in the note$/, async ({ page }, text: string) => {
+Then("Anna sees that the conflict notice shows no note content", async ({ page }) => {
+  const notice = page.getByTestId("note-conflict-notice");
+  await expect(notice).not.toContainText("Gift ideas");
+  await expect(notice).not.toContainText("Wooden spoon");
+});
+
+Then(/^Anna sees the content "([^"]*)" in the note$/, async ({ page }, text: string) => {
   await expect
-    .poll(async () => (await visibleNoteText(page)).includes(text), {
-      timeout: SAVE_TIMEOUT_MS,
-    })
+    .poll(async () => (await visibleNoteText(page)).includes(text), { timeout: SAVE_TIMEOUT_MS })
     .toBe(true);
 });
 
 Then("Anna sees that the note could not be loaded", async ({ page }) => {
-  await expect(page.getByTestId(NOTE_ERROR)).toBeVisible();
+  await expect(page.getByTestId("note-editor-error")).toBeVisible();
+});
+
+Then(/^Ben sees the title "([^"]*)" as read-only text$/, async ({ page, world }, title: string) => {
+  await expect((await personPage(page, world, "Ben")).getByTestId("note-title")).toHaveText(title);
+});
+
+Then("Ben sees no formatting toolbar", async ({ page, world }) => {
+  await expect(
+    (await personPage(page, world, "Ben")).getByTestId("formatting-toolbar"),
+  ).toHaveCount(0);
+});
+
+Then(/^Ben sees the caption "([^"]*)"$/, async ({ page, world }, caption: string) => {
+  await expect((await personPage(page, world, "Ben")).getByText(caption)).toBeVisible();
 });
 
 Then(
-  /^the saved note "([^"]*)" has the text "([^"]*)"$/,
-  async ({ world }, title: string, text: string) => {
+  /^the saved note "([^"]*)" has the content "([^"]*)"$/,
+  async ({ world }, title: string, content: string) => {
     await expect
-      .poll(async () => (await readStoredNote(world, title)).content, {
-        timeout: SAVE_TIMEOUT_MS,
-      })
-      .toBe(text);
+      .poll(async () => (await readStoredNote(world, title)).content, { timeout: SAVE_TIMEOUT_MS })
+      .toBe(content);
   },
 );
 
@@ -356,17 +538,22 @@ Then(
   /^the saved note "([^"]*)" has the title "([^"]*)"$/,
   async ({ world }, title: string, expected: string) => {
     await expect
-      .poll(async () => (await readStoredNote(world, title)).title, {
-        timeout: SAVE_TIMEOUT_MS,
-      })
+      .poll(async () => (await readStoredNote(world, title)).title, { timeout: SAVE_TIMEOUT_MS })
       .toBe(expected);
   },
 );
 
-Then(/^the note "([^"]*)" is saved with the new text$/, async ({ world }, title: string) => {
+Then(
+  /^the saved family note "([^"]*)" has the content "([^"]*)"$/,
+  async ({ world }, title: string, content: string) => {
+    await expect
+      .poll(async () => (await readStoredNote(world, title)).content, { timeout: SAVE_TIMEOUT_MS })
+      .toBe(content);
+  },
+);
+
+Then(/^the note "([^"]*)" is saved with the new content$/, async ({ world }, title: string) => {
   await expect
-    .poll(async () => (await readStoredNote(world, title)).content, {
-      timeout: SAVE_TIMEOUT_MS,
-    })
+    .poll(async () => (await readStoredNote(world, title)).content, { timeout: SAVE_TIMEOUT_MS })
     .toContain(" and a scarf");
 });
