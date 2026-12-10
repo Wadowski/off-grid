@@ -10,6 +10,7 @@ import type {
 } from "@offgrid/contracts";
 import type { AsyncStatus } from "../async-resource/types.js";
 import type { webNotesClient } from "../api/web-api-client.js";
+import type { TreeNode } from "@offgrid/ui";
 import type { CreateFolderStatus, FilesErrorTextId } from "../files/types.js";
 
 export type NoteFolder = ReturnType<typeof noteFolderSchema.parse>;
@@ -457,3 +458,38 @@ export type NoteActionState = {
   readonly status: NoteActionStatus;
   readonly run: <T>(input: RunNoteActionInput<T>) => Promise<T | null>;
 };
+
+export type NoteMenuActionId =
+  "pin" | "unpin" | "archive" | "unarchive" | "move" | "todo" | "trash";
+
+export type NoteMenuNote = Pick<
+  NoteListItem,
+  "pinned" | "archived" | "todo" | "deletedAt" | "access"
+>;
+
+export type NoteMenuInput = {
+  readonly note: NoteMenuNote;
+  readonly owner: NoteOwner;
+  readonly readOnly: boolean;
+  readonly includeTodo: boolean;
+};
+
+export type MoveTarget = {
+  readonly owner: NoteOwner;
+  readonly folderId: string | null;
+};
+
+export type MoveTargetFamily = {
+  readonly family: NotesFamily;
+  readonly folders: readonly NoteFolder[];
+};
+
+export type MoveTargetSection = {
+  readonly owner: NoteOwner;
+  readonly familyName: string | null;
+  readonly isCurrentOwner: boolean;
+  readonly noFolderDisabled: boolean;
+  readonly nodes: readonly TreeNode[];
+};
+
+export type MoveConfirmKind = "same-owner" | "cross-owner";

@@ -1133,6 +1133,16 @@ export const en = {
       trashed: "Note moved to the trash",
       restored: "Note restored",
       purged: "Note deleted for good",
+      menu: {
+        label: "Note actions",
+        pin: "Pin note",
+        unpin: "Unpin note",
+        archive: "Archive note",
+        unarchive: "Unarchive note",
+        move: "Move to folder...",
+        todo: "To-do",
+        trash: "Move to trash",
+      },
     },
     folder: {
       created: "Folder created",
