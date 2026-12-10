@@ -10,7 +10,6 @@ import { useNoteAction } from "./use-note-action.js";
 import type {
   NoteActionSuccessTextId,
   NoteMenuHandlers,
-  NoteOwner,
   UseNoteMenuHandlersInput,
 } from "./types.js";
 
