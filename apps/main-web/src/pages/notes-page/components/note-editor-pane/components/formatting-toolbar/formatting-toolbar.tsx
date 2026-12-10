@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, MaterialIcon, Text } from "@offgrid/ui";
+import { Button, MaterialIcon } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { isApplePlatform } from "../../../../../../notes/editor/is-apple-platform.js";
-import { toLinkShortcutTextId } from "../../../../../../notes/editor/to-link-shortcut-text-id.js";
 import { formattingToolbarStyle, toolbarDividerStyle } from "./styles.js";
 import type { FormattingToolbarProps } from "./types.js";
 
@@ -72,12 +70,13 @@ export const FormattingToolbar = ({ onFormat, onLink }: FormattingToolbarProps) 
       <Button
         type="button"
         variant="ghost"
-        size="small"
+        size="icon"
+        ariaLabelTextId="notes.editor.link"
         data-testid="toolbar-link"
         onClick={onLink}
         aria-keyshortcuts="Control+K Meta+K"
       >
-        <Text variant="caption" textId={toLinkShortcutTextId(isApplePlatform())} />
+        <MaterialIcon name="link" size="20px" color="currentColor" />
       </Button>
     </div>
   );
