@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { noteListSortSchema } from "@offgrid/contracts";
 import type {
   NoteViewOption,
   NotesListSnapshot,
@@ -43,7 +42,7 @@ export const NOTES_LIST_SORT_PREFERENCE_KEY = "offgrid.notes.listSortPreference"
 
 export const DEFAULT_NOTES_LIST_SORT = "updated";
 
-const NOTES_LIST_SORT_VALUES = noteListSortSchema.options;
+const NOTES_LIST_SORT_VALUES: readonly NotesListSortValue[] = ["updated", "created", "title"];
 
 export const NOTES_LIST_SORT_ORDERS = {
   updated: { sort: "updated", direction: "desc" },

@@ -113,7 +113,9 @@ export type NoteViewOption = {
 
 export type NoteListItem = ReturnType<typeof noteListItemSchema.parse>;
 
-export type NotesListSortValue = ReturnType<typeof noteListSortSchema.parse>;
+// The sorts the person can pick. The to-do view sorts by end date (due) on its own query, so the
+// sort menu does not offer it.
+export type NotesListSortValue = Exclude<ReturnType<typeof noteListSortSchema.parse>, "due">;
 
 export type NoteSortOption = {
   readonly sort: NoteSort;

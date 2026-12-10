@@ -45,8 +45,10 @@ describe("noteListQuerySchema", () => {
     expect(noteListQuerySchema.parse({ q: "a".repeat(200) }).q).toHaveLength(200);
   });
 
-  it("accepts the to-do filter", () => {
-    expect(noteListQuerySchema.parse({ todo: "true" }).todo).toBe(true);
+  it("accepts the to-do filter and the due sort", () => {
+    expect(
+      noteListQuerySchema.parse({ todo: "true", sort: "due", direction: "asc" }),
+    ).toMatchObject({ todo: true, sort: "due", direction: "asc" });
     expect(noteListQuerySchema.safeParse({ todo: "yes" }).success).toBe(false);
   });
 

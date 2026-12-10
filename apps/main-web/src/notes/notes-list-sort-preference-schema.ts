@@ -4,6 +4,9 @@
 import { noteListSortSchema } from "@offgrid/contracts";
 import { z } from "zod";
 
+// The sorts the sort menu offers. The to-do view's end-date order (due) is not one of them.
+export const notesListSortValueSchema = noteListSortSchema.exclude(["due"]);
+
 export const notesListSortPreferenceSchema = z.object({
-  sort: noteListSortSchema,
+  sort: notesListSortValueSchema,
 });

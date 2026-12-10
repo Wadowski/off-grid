@@ -3680,7 +3680,8 @@
               "enum": [
                 "updated",
                 "created",
-                "title"
+                "title",
+                "due"
               ]
             }
           },

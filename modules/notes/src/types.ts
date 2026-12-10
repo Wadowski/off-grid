@@ -119,6 +119,9 @@ export type NoteListFilter = Omit<NoteListQuery, "cursor" | "limit">;
 
 export type NoteSortKey = NoteListQuery["sort"];
 
+// The sort keys that name a column of the note. The to-do order (due) has its own cursor.
+export type NoteColumnSortKey = Exclude<NoteSortKey, "due">;
+
 export type NoteSortDirection = NoteListQuery["direction"];
 
 export interface NoteRow extends TodoCounts {
@@ -155,13 +158,26 @@ export type NoteChanges = Omit<UpdateNoteInput, "expectedVersion"> & Partial<Tod
 
 export type NoteWriteOutcome<Value> = NotesOutcome<Value> | { readonly outcome: "forbidden" };
 
-export interface NoteListCursor {
+// The cursor of a list sorted by a column of the note.
+export interface NoteColumnListCursor {
   readonly pinned: boolean;
   readonly sortValue: string;
   readonly noteId: string;
-  readonly sort: NoteSortKey;
+  readonly sort: NoteColumnSortKey;
   readonly direction: NoteSortDirection;
 }
+
+// The cursor of the to-do order (sort=due): the end date (null when there is none), then
+// the last update and the note id, which break ties (ADR 0062 section 3).
+export interface NoteDueListCursor {
+  readonly sort: "due";
+  readonly direction: NoteSortDirection;
+  readonly dueOn: string | null;
+  readonly updatedAt: string;
+  readonly noteId: string;
+}
+
+export type NoteListCursor = NoteColumnListCursor | NoteDueListCursor;
 
 export interface NoteSearchCursor {
   readonly kind: "search";

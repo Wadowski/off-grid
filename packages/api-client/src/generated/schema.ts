@@ -4168,7 +4168,7 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: number;
-                sort?: "updated" | "created" | "title";
+                sort?: "updated" | "created" | "title" | "due";
                 direction?: "asc" | "desc";
                 scope?: "personal" | "family";
                 folderId?: string;
