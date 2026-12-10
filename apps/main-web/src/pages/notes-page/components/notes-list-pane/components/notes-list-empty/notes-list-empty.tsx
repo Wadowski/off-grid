@@ -12,7 +12,14 @@ export const NotesListEmpty = ({ variant, onClearFilter }: NotesListEmptyProps) 
         <Text variant="subheading" textId="notes.list.empty" />
         <Text variant="caption" textId="notes.list.emptyHint" />
       </>
-    ) : (
+    ) : null}
+    {variant === "todo" ? (
+      <>
+        <Text variant="subheading" textId="notes.todo.emptyTitle" />
+        <Text variant="caption" textId="notes.todo.emptyBody" />
+      </>
+    ) : null}
+    {variant === "noMatch" ? (
       <>
         <Text variant="subheading" textId="notes.list.noMatch" />
         <Button
@@ -24,6 +31,6 @@ export const NotesListEmpty = ({ variant, onClearFilter }: NotesListEmptyProps) 
           <Text variant="action" textId="notes.list.clearFilter" />
         </Button>
       </>
-    )}
+    ) : null}
   </div>
 );

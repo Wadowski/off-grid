@@ -14,6 +14,9 @@ vi.mock("./components/notes-list-pane/notes-list-pane.js", () => ({
 vi.mock("./components/note-editor-pane/note-editor-pane.js", () => ({
   NoteEditorPane: () => <div data-testid="editor-pane" />,
 }));
+vi.mock("./components/todo-notes-list/todo-notes-list.js", () => ({
+  TodoNotesList: () => <div data-testid="todo-list-pane" />,
+}));
 
 const shared = {
   status: "ready",
@@ -73,6 +76,23 @@ describe("NotesPage on desktop for a shared owner", () => {
   it("does not query the personal list when only the sharer is selected", () => {
     renderAt("/notes/shared/user-anna");
     expect(screen.getByTestId("shared-notes-list")).toBeVisible();
+    expect(screen.queryByTestId("personal-list-pane")).toBeNull();
+  });
+});
+
+describe("NotesPage on desktop for the to-do owner", () => {
+  afterEach(cleanup);
+
+  it("shows the to-do list in the middle pane, not the personal list", () => {
+    renderAt("/notes/todo/all");
+    expect(screen.getByTestId("todo-list-pane")).toBeVisible();
+    expect(screen.queryByTestId("personal-list-pane")).toBeNull();
+    expect(screen.getByTestId("editor-pane")).toBeVisible();
+  });
+
+  it("keeps the to-do list when a to-do note is selected", () => {
+    renderAt("/notes/todo/all/note-1");
+    expect(screen.getByTestId("todo-list-pane")).toBeVisible();
     expect(screen.queryByTestId("personal-list-pane")).toBeNull();
   });
 });

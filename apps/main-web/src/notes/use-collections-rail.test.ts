@@ -12,7 +12,7 @@ vi.mock("./load-owner-tags.js", () => ({ loadOwnerTags: vi.fn() }));
 
 const collections = (all: number) => ({
   folders: [],
-  counts: { all, pinned: 0, archived: 0 },
+  counts: { all, pinned: 0, archived: 0, todo: 0 },
   trashCount: 0,
 });
 

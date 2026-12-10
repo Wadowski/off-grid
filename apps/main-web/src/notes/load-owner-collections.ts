@@ -10,16 +10,17 @@ export const loadOwnerCollections = async (
   ownerScope: NoteOwnerScope,
   includeTrash: boolean,
 ): Promise<Omit<OwnerCollections, "status">> => {
-  const [folderList, all, pinned, archived, trashCount] = await Promise.all([
+  const [folderList, all, pinned, archived, todo, trashCount] = await Promise.all([
     listNoteFolders(ownerScope),
     countNotes(ownerScope),
     countNotes(ownerScope, { pinned: "true" }),
     countNotes(ownerScope, { archived: "true" }),
+    countNotes(ownerScope, { hasOpenTodos: "true" }),
     includeTrash ? countTrashedNotes() : Promise.resolve(0),
   ]);
   return {
     folders: folderList.items,
-    counts: { all, pinned, archived },
+    counts: { all, pinned, archived, todo },
     trashCount,
   };
 };

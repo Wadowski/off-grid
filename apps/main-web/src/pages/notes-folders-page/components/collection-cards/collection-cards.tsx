@@ -3,7 +3,12 @@
 
 import { IconTile, MaterialIcon, Text, cssVar } from "@offgrid/ui";
 import { Link } from "react-router-dom";
-import { PERSONAL_OWNER, SMART_VIEW_ALL, SMART_VIEW_PINNED } from "../../../../notes/constants.js";
+import {
+  PERSONAL_OWNER,
+  SMART_VIEW_ALL,
+  SMART_VIEW_PINNED,
+  TODO_OWNER,
+} from "../../../../notes/constants.js";
 import { toNotesPath } from "../../../../notes/to-notes-path.js";
 import {
   collectionCardsStyle,
@@ -13,7 +18,7 @@ import {
 } from "./styles.js";
 import type { CollectionCardsProps } from "./types.js";
 
-export const CollectionCards = ({ counts }: CollectionCardsProps) => (
+export const CollectionCards = ({ counts, todoCount }: CollectionCardsProps) => (
   <nav style={collectionCardsStyle}>
     <Link
       to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_ALL })}
@@ -48,6 +53,23 @@ export const CollectionCards = ({ counts }: CollectionCardsProps) => (
         <Text variant="subheading" element="span" value={String(counts.pinned)} />
       </span>
       <Text variant="action" textId="notes.rail.pinned" />
+    </Link>
+    <Link
+      to={toNotesPath({ owner: TODO_OWNER, folder: SMART_VIEW_ALL })}
+      style={collectionCardStyle}
+      data-testid="collection-card-todo"
+    >
+      <span style={collectionCardTopStyle}>
+        <IconTile
+          size={collectionCardTileSize}
+          background={cssVar("color-accent-soft")}
+          color={cssVar("color-accent")}
+        >
+          <MaterialIcon name="checklist" size="20px" color="currentColor" />
+        </IconTile>
+        <Text variant="subheading" element="span" value={String(todoCount)} />
+      </span>
+      <Text variant="action" textId="notes.rail.todo" />
     </Link>
   </nav>
 );

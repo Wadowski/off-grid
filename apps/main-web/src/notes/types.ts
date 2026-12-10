@@ -35,6 +35,7 @@ export type OwnerCounts = {
   readonly all: number;
   readonly pinned: number;
   readonly archived: number;
+  readonly todo: number;
 };
 
 export type OwnerCollections = {
@@ -76,6 +77,33 @@ export type CreateNoteFolderState = {
 export type NoteCountFilters = {
   readonly pinned?: "true";
   readonly archived?: "true";
+  readonly hasOpenTodos?: "true";
+};
+
+export type TodoSourceState = {
+  readonly owner: NoteOwner;
+  readonly items: readonly NoteListItem[];
+  readonly total: number;
+  readonly nextCursor: string | null;
+};
+
+export type TodoNotesState = {
+  readonly status: NotesListStatus;
+  readonly items: readonly NoteListItem[];
+  readonly total: number;
+  readonly hasMore: boolean;
+  readonly isLoadingMore: boolean;
+  readonly loadMoreFailed: boolean;
+  readonly refresh: () => Promise<void>;
+  readonly refreshQuietly: () => Promise<void>;
+  readonly loadMore: () => Promise<void>;
+};
+
+export type ToggleTodoOutcome = "ticked" | "conflict" | "failed";
+
+export type ToggleTodoState = {
+  readonly isPending: (item: NoteListItem, index: number) => boolean;
+  readonly tick: (item: NoteListItem, index: number) => Promise<ToggleTodoOutcome>;
 };
 
 export type NoteSort = "updated" | "created";

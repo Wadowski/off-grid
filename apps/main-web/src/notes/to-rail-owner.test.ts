@@ -13,4 +13,8 @@ describe("toRailOwner", () => {
   it("maps the shared owner to the personal owner, which is the only owner the API is asked for", () => {
     expect(toRailOwner("shared")).toBe("personal");
   });
+
+  it("maps the to-do owner to the personal owner", () => {
+    expect(toRailOwner("todo")).toBe("personal");
+  });
 });

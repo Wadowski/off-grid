@@ -13,7 +13,7 @@ const folder = (id: string, name: string, noteCount: number) =>
 const READY: OwnerCollections = {
   status: "ready",
   folders: [folder("f-1", "Recipes", 1)],
-  counts: { all: 4, pinned: 1, archived: 2 },
+  counts: { all: 4, pinned: 1, archived: 2, todo: 0 },
   trashCount: 3,
 };
 
@@ -64,6 +64,14 @@ describe("NotesFoldersPage", () => {
     expect(screen.getByTestId("folders-section-shared").textContent).toContain(
       "Notes shared with you will appear here.",
     );
+  });
+
+  it("shows the to-do card with the open to-do count across the owners", () => {
+    renderPage({ counts: { all: 4, pinned: 1, archived: 2, todo: 2 } });
+    const todoCard = screen.getByTestId("collection-card-todo");
+    expect(todoCard.textContent).toContain("To-do");
+    expect(todoCard.textContent).toContain("2");
+    expect(todoCard).toHaveAttribute("href", "/notes/todo/all");
   });
 
   it("opens the new folder dialog from the accessory bar", () => {
