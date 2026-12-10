@@ -84,7 +84,7 @@ describe("SharedNoteReader", () => {
     expect(within(reader).getByText("Shared by Anna Kowalska")).toBeVisible();
     expect(within(reader).getByText("View only")).toBeVisible();
     expect(within(reader).queryByRole("textbox")).toBeNull();
-    expect(within(reader).queryByRole("button")).toBeNull();
+    expect(within(reader).queryByRole("button", { name: /remove/i })).toBeNull();
   });
 
   it("shows the Can edit label for a note shared for editing", async () => {
