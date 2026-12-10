@@ -3,7 +3,7 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { NoteListItem } from "../../../../../../notes/types.js";
 import { TodoNoteCard } from "./todo-note-card.js";
 
@@ -18,61 +18,47 @@ const card = (overrides: Partial<NoteListItem> = {}): NoteListItem =>
     updatedAt: "2026-10-26T12:00:00Z",
     openTodoCount: 4,
     totalTodoCount: 5,
-    openTodoItems: [
-      { index: 0, text: "Passport" },
-      { index: 1, text: "Charger" },
-      { index: 2, text: "Adapter" },
-    ],
     ...overrides,
   }) as unknown as NoteListItem;
 
-const renderCard = (item: NoteListItem, isPending: (index: number) => boolean = () => false) => {
-  const onTick = vi.fn();
+const renderCard = (item: NoteListItem, phone = false) => {
   render(
     <MemoryRouter>
       <TodoNoteCard
         item={item}
         label={null}
         to={`/notes/todo/all/${item.id}`}
-        phone={false}
-        isPending={isPending}
-        onTick={onTick}
+        phone={phone}
       />
     </MemoryRouter>,
   );
-  return { onTick };
 };
 
 describe("TodoNoteCard", () => {
   afterEach(cleanup);
 
-  it("lists the first open items as checkboxes with their accessible names", () => {
+  it("links the title to the note and shows the checklist progress", () => {
     renderCard(card());
 
-    expect(screen.getAllByTestId("todo-item")).toHaveLength(3);
-    expect(screen.getByRole("checkbox", { name: 'Mark "Passport" as done' })).toBeTruthy();
+    expect(screen.getByTestId("todo-note-title")).toHaveAttribute(
+      "href",
+      "/notes/todo/all/note-1",
+    );
+    expect(screen.getByTestId("todo-note-progress")).toHaveTextContent("1 of 5 items done");
   });
 
-  it("shows how many open items are not listed", () => {
+  it("shows no checklist items and no tick control", () => {
     renderCard(card());
 
-    expect(screen.getByTestId("todo-note-more").textContent).toBe("+1 more open items");
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByTestId("todo-item")).toBeNull();
+    expect(screen.queryByTestId("todo-note-more")).toBeNull();
   });
 
-  it("ticks the item by its index", () => {
-    const { onTick } = renderCard(card());
+  it("replaces the progress bar with the progress pill on phones", () => {
+    renderCard(card(), true);
 
-    screen.getByRole("checkbox", { name: 'Mark "Charger" as done' }).click();
-
-    expect(onTick).toHaveBeenCalledWith(1);
-  });
-
-  it("disables an item while its tick is pending", () => {
-    renderCard(card(), (index) => index === 0);
-
-    expect(
-      (screen.getByRole("checkbox", { name: 'Mark "Passport" as done' }) as HTMLInputElement)
-        .disabled,
-    ).toBe(true);
+    expect(screen.queryByTestId("todo-note-progress")).toBeNull();
+    expect(screen.getByTestId("todo-note-card")).toBeVisible();
   });
 });

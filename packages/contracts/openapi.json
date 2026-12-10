@@ -10136,29 +10136,6 @@
                 },
                 "shared": {
                   "type": "boolean"
-                },
-                "openTodoItems": {
-                  "maxItems": 3,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "index": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
-                      "text": {
-                        "type": "string",
-                        "maxLength": 200
-                      }
-                    },
-                    "required": [
-                      "index",
-                      "text"
-                    ],
-                    "additionalProperties": false
-                  }
                 }
               },
               "required": [
@@ -10179,8 +10156,7 @@
                 "createdAt",
                 "updatedAt",
                 "excerpt",
-                "shared",
-                "openTodoItems"
+                "shared"
               ],
               "additionalProperties": false
             }

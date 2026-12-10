@@ -35,14 +35,6 @@ export const todoNoteCardTitleStyle: CSSProperties = {
   textDecoration: "none",
 };
 
-export const todoNoteCardItemsStyle: CSSProperties = {
-  display: "grid",
-  gap: tokens.space[1],
-  margin: 0,
-  padding: 0,
-  listStyle: "none",
-};
-
 export const todoNoteCardProgressStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[1],

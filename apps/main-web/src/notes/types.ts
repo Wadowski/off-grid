@@ -99,13 +99,6 @@ export type TodoNotesState = {
   readonly loadMore: () => Promise<void>;
 };
 
-export type ToggleTodoOutcome = "ticked" | "conflict" | "failed";
-
-export type ToggleTodoState = {
-  readonly isPending: (item: NoteListItem, index: number) => boolean;
-  readonly tick: (item: NoteListItem, index: number) => Promise<ToggleTodoOutcome>;
-};
-
 export type NoteSort = "updated" | "created";
 
 export type NoteDirection = "asc" | "desc";

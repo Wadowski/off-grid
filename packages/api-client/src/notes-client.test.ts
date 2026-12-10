@@ -123,40 +123,6 @@ describe("createNotesClient", () => {
     expect(JSON.parse(String(init.body))).toEqual({ expectedVersion: 1, content: "Lamp" });
   });
 
-  it("ticks a checklist item with a PUT to its index and the family header", async () => {
-    const { notes, transport } = notesWith({ ...NOTE, version: 2, content: "- [x] Milk" });
-
-    const ticked = await notes.toggleNoteTodo(
-      NOTE_ID,
-      0,
-      { checked: true, expectedVersion: 1 },
-      FAMILY_ID,
-    );
-
-    expect(ticked).toMatchObject({ version: 2, content: "- [x] Milk" });
-    const { url, init } = requestOf(transport);
-    expect(url).toBe(`${BASE_URL}/notes/${NOTE_ID}/todos/0`);
-    expect(init.method).toBe("PUT");
-    expect(new Headers(init.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
-    expect(JSON.parse(String(init.body))).toEqual({ checked: true, expectedVersion: 1 });
-  });
-
-  it("maps a 409 version conflict to an ApiError on a tick", async () => {
-    const conflict = {
-      code: "VERSION_CONFLICT",
-      message: "The note was changed in the meantime.",
-      currentVersion: 3,
-    };
-    const { notes } = notesWith(conflict, 409);
-
-    const error = await notes
-      .toggleNoteTodo(NOTE_ID, 0, { checked: true, expectedVersion: 1 })
-      .catch((caught: unknown) => caught);
-
-    expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ status: 409, code: "VERSION_CONFLICT" });
-  });
-
   it("maps a 409 version conflict to an ApiError whose body carries the current version", async () => {
     const conflict = {
       code: "VERSION_CONFLICT",

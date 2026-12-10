@@ -104,10 +104,6 @@ export const NOTE_TAG_MAX_LENGTH = 50;
 
 export const NOTE_EXCERPT_MAX_LENGTH = 200;
 
-export const NOTE_TODO_PREVIEW_LIMIT = 3;
-
-export const NOTE_TODO_TEXT_MAX_LENGTH = 200;
-
 export const NOTE_COLORS = ["blue", "teal", "green", "amber", "rose", "violet"] as const;
 
 export const FOLDER_MAX_DEPTH = 5;

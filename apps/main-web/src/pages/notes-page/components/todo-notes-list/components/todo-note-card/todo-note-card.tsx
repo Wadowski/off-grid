@@ -5,12 +5,10 @@ import { ProgressBar, Tag, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ChecklistProgressPill } from "../../../mobile-folder-list/components/checklist-progress-pill/checklist-progress-pill.js";
-import { TodoItemRow } from "../todo-item-row/todo-item-row.js";
 import { formatNoteTimestamp } from "../../../../../../notes/format-note-timestamp.js";
 import { toNoteCardValues } from "../../../../../../notes/to-note-card-values.js";
 import { toTodoProgress } from "../../../../../../notes/to-todo-progress.js";
 import {
-  todoNoteCardItemsStyle,
   todoNoteCardLabelStyle,
   todoNoteCardMetaStyle,
   todoNoteCardProgressStyle,
@@ -20,11 +18,10 @@ import {
 } from "./styles.js";
 import type { TodoNoteCardProps } from "./types.js";
 
-export const TodoNoteCard = ({ item, label, to, phone, isPending, onTick }: TodoNoteCardProps) => {
+export const TodoNoteCard = ({ item, label, to, phone }: TodoNoteCardProps) => {
   const { t, i18n } = useTranslation();
   const values = toNoteCardValues(item);
   const progress = toTodoProgress(item.openTodoCount, item.totalTodoCount);
-  const moreCount = item.openTodoCount - item.openTodoItems.length;
   const timeLabel = formatNoteTimestamp(
     values.updatedAt,
     new Date(),
@@ -71,25 +68,6 @@ export const TodoNoteCard = ({ item, label, to, phone, isPending, onTick }: Todo
             />
           </div>
         )}
-        <ul style={todoNoteCardItemsStyle}>
-          {item.openTodoItems.map((openItem) => (
-            <TodoItemRow
-              key={openItem.index}
-              text={openItem.text}
-              index={openItem.index}
-              pending={isPending(openItem.index)}
-              onTick={onTick}
-            />
-          ))}
-        </ul>
-        {moreCount > 0 ? (
-          <Text
-            variant="caption"
-            textId="notes.todo.moreItems"
-            values={{ count: moreCount }}
-            data-testid="todo-note-more"
-          />
-        ) : null}
         <div style={todoNoteCardMetaStyle}>
           {item.tags.map((tag) => (
             <Tag key={tag}>

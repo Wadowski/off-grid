@@ -1097,13 +1097,9 @@ export const en = {
       heading: "To-do",
       count_one: "{{count}} note",
       count_other: "{{count}} notes",
-      moreItems: "+{{count}} more open items",
-      itemLabel: 'Mark "{{item}}" as done',
       emptyTitle: "Nothing to do",
       emptyBody: "Notes with open checklist items show up here.",
       loadFailed: "The to-do list could not be loaded.",
-      tickFailed: "The item could not be ticked. Try again.",
-      noteChanged: "This note changed. The list is up to date again.",
       region: "To-do notes",
     },
     editor: {

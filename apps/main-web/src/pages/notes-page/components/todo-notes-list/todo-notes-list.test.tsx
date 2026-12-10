@@ -3,14 +3,12 @@
 
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useTodoNotes } from "../../../../notes/use-todo-notes.js";
-import { useToggleTodoItem } from "../../../../notes/use-toggle-todo-item.js";
 import type { NoteListItem, NotesOutletContext, TodoNotesState } from "../../../../notes/types.js";
 import { TodoNotesList } from "./todo-notes-list.js";
 
 vi.mock("../../../../notes/use-todo-notes.js", () => ({ useTodoNotes: vi.fn() }));
-vi.mock("../../../../notes/use-toggle-todo-item.js", () => ({ useToggleTodoItem: vi.fn() }));
 
 const note = (id: string, title: string): NoteListItem =>
   ({
@@ -24,7 +22,6 @@ const note = (id: string, title: string): NoteListItem =>
     updatedAt: "2026-10-26T12:00:00Z",
     openTodoCount: 1,
     totalTodoCount: 2,
-    openTodoItems: [{ index: 1, text: "Charger" }],
   }) as unknown as NoteListItem;
 
 const todoState = (overrides: Partial<TodoNotesState> = {}): TodoNotesState => ({
@@ -63,13 +60,7 @@ const renderList = (phone = false) => {
   );
 };
 
-const toggle = { isPending: vi.fn(() => false), tick: vi.fn(async () => "ticked" as const) };
-
 describe("TodoNotesList", () => {
-  beforeEach(() => {
-    vi.mocked(useToggleTodoItem).mockReturnValue(toggle as never);
-  });
-
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -90,13 +81,6 @@ describe("TodoNotesList", () => {
     vi.mocked(useTodoNotes).mockReturnValue(todoState());
     renderList();
     expect(screen.getByTestId("todo-note-title")).toHaveAttribute("href", "/notes/todo/all/note-1");
-  });
-
-  it("ticks an open item through the toggle hook", () => {
-    vi.mocked(useTodoNotes).mockReturnValue(todoState());
-    renderList();
-    fireEvent.click(screen.getByRole("checkbox", { name: 'Mark "Charger" as done' }));
-    expect(toggle.tick).toHaveBeenCalledWith(expect.objectContaining({ id: "note-1" }), 1);
   });
 
   it("shows the empty to-do state when no note has open items", () => {

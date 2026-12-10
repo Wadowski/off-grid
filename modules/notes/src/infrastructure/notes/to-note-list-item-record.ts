@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { noteShareAccessSchema } from "@offgrid/contracts";
-import { findOpenTodoItems } from "../../domain/notes/find-open-todo-items.js";
 import { makeExcerpt } from "../../domain/notes/make-excerpt.js";
 import { resolveNoteAccess } from "../../domain/notes/resolve-note-access.js";
 import type { NoteListItemRecord, NoteRow, NoteShareRow, NoteAccess } from "../../types.js";
@@ -39,6 +38,5 @@ export const toNoteListItemRecord = (
     updatedAt: row.updatedAt,
     excerpt: makeExcerpt(row.content),
     shared: shares.length > 0,
-    openTodoItems: findOpenTodoItems(row.content),
   };
 };

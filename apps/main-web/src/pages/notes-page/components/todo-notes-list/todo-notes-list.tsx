@@ -15,7 +15,6 @@ import { toNoteCardLabel } from "../../../../notes/to-note-card-label.js";
 import { toNotesPath } from "../../../../notes/to-notes-path.js";
 import { useNotesChanged } from "../../../../notes/use-notes-changed.js";
 import { useTodoNotes } from "../../../../notes/use-todo-notes.js";
-import { useToggleTodoItem } from "../../../../notes/use-toggle-todo-item.js";
 import type { NoteListItem, NotesOutletContext } from "../../../../notes/types.js";
 import { FolderListHeader } from "../mobile-folder-list/components/folder-list-header/folder-list-header.js";
 import { NotesListEnd } from "../notes-list-pane/components/notes-list-end/notes-list-end.js";
@@ -38,7 +37,6 @@ export const TodoNotesList = ({ phone }: TodoNotesListProps) => {
     [families],
   );
   const todo = useTodoNotes(owners);
-  const toggle = useToggleTodoItem();
 
   useNotesChanged(() => {
     for (const owner of owners) {
@@ -100,8 +98,6 @@ export const TodoNotesList = ({ phone }: TodoNotesListProps) => {
               label={labelFor(item)}
               to={toNotesPath({ owner: TODO_OWNER, folder: SMART_VIEW_ALL, noteId: item.id })}
               phone={phone}
-              isPending={(index) => toggle.isPending(item, index)}
-              onTick={(index) => void toggle.tick(item, index)}
             />
           ))}
         </ul>
