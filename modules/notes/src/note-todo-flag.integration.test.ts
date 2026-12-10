@@ -68,9 +68,10 @@ describe("note to-do flag columns", { timeout: 60_000 }, () => {
     try {
       await db.admin.query("SELECT set_config('app.user_id', $1, true)", [sharee]);
       await expect(
-        db.admin.query("UPDATE notes.note SET todo = true, version = version + 1 WHERE note_id = $1", [
-          noteId,
-        ]),
+        db.admin.query(
+          "UPDATE notes.note SET todo = true, version = version + 1 WHERE note_id = $1",
+          [noteId],
+        ),
       ).rejects.toThrow(/a shared editor may change only the title, the content and the color/);
     } finally {
       await db.admin.query("ROLLBACK");

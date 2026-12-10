@@ -30,6 +30,8 @@ export const copyNoteToOwner = async (
     color: source.color,
     pinned: source.pinned,
     archived: source.archived,
+    todo: source.todo,
+    todoDueOn: source.todoDueOn,
     ...countChecklistItems(source.content),
   });
   await replaceNoteTags(tx, noteId, target, tags);

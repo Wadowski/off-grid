@@ -89,6 +89,8 @@ export interface NoteRecord extends NoteOwner, TodoCounts {
   readonly color: string | null;
   readonly pinned: boolean;
   readonly archived: boolean;
+  readonly todo: boolean;
+  readonly todoDueOn: string | null;
   readonly deletedAt: Date | null;
   readonly version: number;
   readonly tags: readonly string[];
@@ -129,6 +131,8 @@ export interface NoteRow extends TodoCounts {
   readonly color: string | null;
   readonly pinned: boolean;
   readonly archived: boolean;
+  readonly todo: boolean;
+  readonly todoDueOn: Date | null;
   readonly version: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -143,6 +147,8 @@ export interface NewNoteInput extends NoteOwner, TodoCounts {
   readonly color: string | null;
   readonly pinned?: boolean;
   readonly archived?: boolean;
+  readonly todo?: boolean;
+  readonly todoDueOn?: string | null;
 }
 
 export type NoteChanges = Omit<UpdateNoteInput, "expectedVersion"> & Partial<TodoCounts>;
@@ -280,7 +286,10 @@ export type MoveNoteInput = z.infer<typeof moveNoteRequestSchema>;
 
 export type MoveNoteFolderInput = z.infer<typeof moveNoteFolderRequestSchema>;
 
-export type CopyableNote = Pick<NoteRecord, "title" | "content" | "color" | "pinned" | "archived">;
+export type CopyableNote = Pick<
+  NoteRecord,
+  "title" | "content" | "color" | "pinned" | "archived" | "todo" | "todoDueOn"
+>;
 
 export type NoteFolderFailureOutcome = Exclude<
   NoteFolderOutcome<unknown>,

@@ -24,12 +24,7 @@ const card = (overrides: Partial<NoteListItem> = {}): NoteListItem =>
 const renderCard = (item: NoteListItem, phone = false) => {
   render(
     <MemoryRouter>
-      <TodoNoteCard
-        item={item}
-        label={null}
-        to={`/notes/todo/all/${item.id}`}
-        phone={phone}
-      />
+      <TodoNoteCard item={item} label={null} to={`/notes/todo/all/${item.id}`} phone={phone} />
     </MemoryRouter>,
   );
 };
@@ -40,10 +35,7 @@ describe("TodoNoteCard", () => {
   it("links the title to the note and shows the checklist progress", () => {
     renderCard(card());
 
-    expect(screen.getByTestId("todo-note-title")).toHaveAttribute(
-      "href",
-      "/notes/todo/all/note-1",
-    );
+    expect(screen.getByTestId("todo-note-title")).toHaveAttribute("href", "/notes/todo/all/note-1");
     expect(screen.getByTestId("todo-note-progress")).toHaveTextContent("1 of 5 items done");
   });
 
