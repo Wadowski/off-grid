@@ -162,7 +162,7 @@ Feature: Global search dialog
     When I search for "dentist"
     And I move focus to the type tabs
     And I press the right arrow key twice
-    Then the "Files" tab is selected
+    Then the "Notes" tab is selected
 
   Scenario: Anna opens the highlighted result with Enter
     Given I am signed in as "Anna Kowalska", a regular member
