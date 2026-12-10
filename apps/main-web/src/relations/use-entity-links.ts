@@ -2,19 +2,30 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { webRelationsClient } from "../../api/web-api-client.js";
-import type { AsyncStatus } from "../../async-resource/types.js";
-import { subscribeNotesChanged } from "../subscribe-notes-changed.js";
-import type { Drive } from "../../files/types.js";
-import type { NoteLinkRecord, NoteLinksState } from "./types.js";
+import { webRelationsClient } from "../api/web-api-client.js";
+import type { AsyncStatus } from "../async-resource/types.js";
+import type {
+  EntityLinkRecord,
+  EntityLinkType,
+  EntityLinksState,
+  EntityLinksSubscribe,
+} from "./types.js";
 
-export const useNoteLinks = (noteId: string, familyId: Drive["familyId"]): NoteLinksState => {
-  const [links, setLinks] = useState<readonly NoteLinkRecord[]>([]);
+export const useEntityLinks = (
+  entityType: EntityLinkType,
+  entityId: string | undefined,
+  familyId: string | undefined,
+  subscribe: EntityLinksSubscribe,
+): EntityLinksState => {
+  const [links, setLinks] = useState<readonly EntityLinkRecord[]>([]);
   const [status, setStatus] = useState<AsyncStatus>("loading");
   const [attempt, setAttempt] = useState(0);
   const silentRequest = useRef(false);
 
   useEffect(() => {
+    if (entityId === undefined) {
+      return undefined;
+    }
     let current = true;
     if (silentRequest.current) {
       silentRequest.current = false;
@@ -22,7 +33,7 @@ export const useNoteLinks = (noteId: string, familyId: Drive["familyId"]): NoteL
       setStatus("loading");
     }
     webRelationsClient
-      .listCrossEntityLinks("note", noteId, familyId ?? undefined)
+      .listCrossEntityLinks(entityType, entityId, familyId)
       .then((rows) => {
         if (current) {
           setLinks(rows);
@@ -31,13 +42,14 @@ export const useNoteLinks = (noteId: string, familyId: Drive["familyId"]): NoteL
       })
       .catch(() => {
         if (current) {
+          setLinks([]);
           setStatus("failed");
         }
       });
     return () => {
       current = false;
     };
-  }, [noteId, familyId, attempt]);
+  }, [entityType, entityId, familyId, attempt]);
 
   const retry = useCallback(() => setAttempt((count) => count + 1), []);
 
@@ -46,7 +58,10 @@ export const useNoteLinks = (noteId: string, familyId: Drive["familyId"]): NoteL
     setAttempt((count) => count + 1);
   }, []);
 
-  useEffect(() => subscribeNotesChanged(reload), [reload]);
+  useEffect(() => subscribe(reload), [subscribe, reload]);
 
+  if (entityId === undefined) {
+    return { status: "loading", links: [], retry, reload };
+  }
   return { status, links, retry, reload };
 };

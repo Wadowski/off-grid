@@ -2,30 +2,28 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { EntityLinkItem } from "@offgrid/ui";
-import type { NoteLinkActions, NoteLinkRecord } from "./types.js";
+import { toRemoveHandler } from "./to-remove-handler.js";
+import type { EntityLinkActions, EntityLinkRecord } from "./types.js";
 
-export const toNoteLinkItems = (
-  links: readonly NoteLinkRecord[],
-  actions: NoteLinkActions,
+export const toEntityLinkItems = (
+  links: readonly EntityLinkRecord[],
+  actions: EntityLinkActions,
 ): EntityLinkItem[] =>
   links.flatMap((link): EntityLinkItem[] => {
     const end = link.end;
     if (end === undefined || end.type === "note") {
       return [];
     }
-    const requestRemove = actions.requestRemove;
-    const onRemove =
-      requestRemove !== undefined && link.canRemove
-        ? () => requestRemove({ id: link.id, title: end.title })
-        : undefined;
+    const onRemove = toRemoveHandler(link, end.title, actions.requestRemove);
     if (end.type === "file") {
+      const openFile = actions.openFile;
       return [
         {
           id: link.id,
           entityType: "file",
           isFolder: end.isFolder,
           title: end.title,
-          onActivate: () => actions.openFile(end.driveId, end.id),
+          ...(openFile === undefined ? {} : { onActivate: () => openFile(end.driveId, end.id) }),
           onRemove,
         },
       ];

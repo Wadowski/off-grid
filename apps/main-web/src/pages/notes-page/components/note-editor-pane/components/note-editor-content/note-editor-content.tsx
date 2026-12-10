@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { familyIdSchema } from "@offgrid/contracts";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { PERSONAL_OWNER } from "../../../../../../notes/constants.js";
@@ -9,6 +8,7 @@ import { useNoteEditor } from "../../../../../../notes/editor/use-note-editor.js
 import { toCopyTitle } from "../../../../../../notes/editor/to-copy-title.js";
 import { toBreadcrumb } from "../../../../../../notes/editor/to-breadcrumb.js";
 import { openKeptCopy } from "../../../../../../notes/editor/open-kept-copy.js";
+import { toNoteFamilyId } from "../../../../../../notes/links/to-note-family-id.js";
 import { toOwnerLabel } from "../../../../../../notes/to-owner-label.js";
 import type { NotesOutletContext } from "../../../../../../notes/types.js";
 import { EditorError } from "../editor-error/editor-error.js";
@@ -44,7 +44,7 @@ export const NoteEditorContent = ({ noteId, owner, folder }: NoteEditorContentPr
     <NoteEditorBody
       note={note}
       noteId={noteId}
-      familyId={owner === PERSONAL_OWNER ? null : familyIdSchema.parse(owner)}
+      familyId={toNoteFamilyId(owner)}
       draft={editor.draft}
       readOnly={editor.readOnly}
       saveStatus={editor.saveStatus}

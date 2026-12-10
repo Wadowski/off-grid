@@ -37,9 +37,12 @@ export const NoteLinksSection = ({
   >
     <div style={noteLinksHeadingStyle}>
       <MaterialIcon name="link" size="18px" color={cssVar("color-primary")} />
-      <span id={NOTE_LINKS_HEADING_ID} tabIndex={-1}>
-        <Text variant="action" textId="notes.links.heading" />
-      </span>
+      <Text
+        id={NOTE_LINKS_HEADING_ID}
+        tabIndex={-1}
+        variant="action"
+        textId="notes.links.heading"
+      />
       {status === "ready" && items.length > 0 && <CountPill count={items.length} />}
     </div>
     <CrossFade isLoading={status === "loading"} skeleton={<NoteLinksSkeleton variant={variant} />}>
@@ -52,9 +55,7 @@ export const NoteLinksSection = ({
         </div>
       )}
       {status === "ready" && items.length === 0 && (
-        <div data-testid="note-links-empty">
-          <Text variant="body" textId="notes.links.empty" />
-        </div>
+        <Text variant="body" textId="notes.links.empty" data-testid="note-links-empty" />
       )}
       {status === "ready" && items.length > 0 && <EntityLinkList items={items} variant={variant} />}
       {removeTarget !== null && (

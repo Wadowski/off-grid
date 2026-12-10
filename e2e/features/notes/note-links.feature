@@ -65,7 +65,7 @@ Feature: Links from notes to files and events
     When Anna removes the link between the note "Trip plan" and the file "Flight.pdf"
     Then Anna sees no links in the links of the note "Trip plan"
 
-  @ui @screen:notes-desktop-editor-links
+  @ui @a11y @screen:notes-desktop-editor-links
   Scenario: A person opens the linked items from the backlinks chip
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
