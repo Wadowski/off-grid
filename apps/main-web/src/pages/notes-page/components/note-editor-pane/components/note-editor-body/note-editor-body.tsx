@@ -13,6 +13,7 @@ import { FormattingToolbar } from "../formatting-toolbar/formatting-toolbar.js";
 import { MarkdownPreview } from "../markdown-preview/markdown-preview.js";
 import { MobileEditorHeader } from "../mobile-editor-header/mobile-editor-header.js";
 import { NoteMetaLine } from "../note-meta-line/note-meta-line.js";
+import { NoteEditorActions } from "../note-editor-actions/note-editor-actions.js";
 import { NoteTitleField } from "../note-title-field/note-title-field.js";
 import { RawEditor } from "../raw-editor/raw-editor.js";
 import { SaveIndicator } from "../save-indicator/save-indicator.js";
@@ -28,6 +29,7 @@ import type { NoteEditorBodyProps } from "./types.js";
 
 export const NoteEditorBody = ({
   note,
+  owner,
   draft,
   readOnly,
   saveStatus,
@@ -43,6 +45,7 @@ export const NoteEditorBody = ({
   onToggleTodo,
   onReload,
   onKeepCopy,
+  onTrashed,
 }: NoteEditorBodyProps) => {
   const formatting = useNoteFormatting(draft.content, onSetContent);
   const toolbarVisible = readOnly === false;
@@ -77,6 +80,18 @@ export const NoteEditorBody = ({
           onModeChange={formatting.setMode}
           saveStatus={visibleSaveStatus}
           onRetrySave={onFlush}
+          trailing={
+            readOnly ? null : (
+              <NoteEditorActions
+                note={note}
+                owner={owner}
+                folder={folder}
+                onFlush={onFlush}
+                onDone={onReload}
+                onTrashed={onTrashed}
+              />
+            )
+          }
         />
       )}
       {saveStatus === "conflict" ? (

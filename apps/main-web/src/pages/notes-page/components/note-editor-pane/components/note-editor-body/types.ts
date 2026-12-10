@@ -5,12 +5,14 @@ import type {
   BreadcrumbLabel,
   MobileBackTarget,
   NoteDraft,
+  NoteOwner,
   NoteRecord,
   NoteSaveStatus,
 } from "../../../../../../notes/types.js";
 
 export type NoteEditorBodyProps = {
   readonly note: NoteRecord;
+  readonly owner: NoteOwner;
   readonly draft: NoteDraft;
   readonly readOnly: boolean;
   readonly saveStatus: NoteSaveStatus;
@@ -26,4 +28,5 @@ export type NoteEditorBodyProps = {
   readonly onToggleTodo: (todoIndex: number, checked: boolean) => void;
   readonly onReload: () => void;
   readonly onKeepCopy: () => void;
+  readonly onTrashed: () => void;
 };

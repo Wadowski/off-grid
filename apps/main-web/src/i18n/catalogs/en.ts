@@ -1122,6 +1122,12 @@ export const en = {
       loadMoreFailed: "Could not load more notes",
       loadMore: "Load more",
     },
+    delete: {
+      confirmTitle: "Move this note to the trash?",
+      confirmBody: "You can restore it from the trash for 30 days.",
+      cancel: "Cancel",
+      confirm: "Move to trash",
+    },
     actions: {
       failed: "Could not do that. Try again.",
       pinned: "Note pinned",

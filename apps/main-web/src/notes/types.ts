@@ -493,3 +493,13 @@ export type MoveTargetSection = {
 };
 
 export type MoveConfirmKind = "same-owner" | "cross-owner";
+
+export type NoteMenuHandlers = Partial<Record<NoteMenuActionId, () => void>>;
+
+export type UseNoteMenuHandlersInput = {
+  readonly noteId: string;
+  readonly owner: NoteOwner;
+  readonly pinned: boolean;
+  readonly archived: boolean;
+  readonly onDone: () => void;
+};

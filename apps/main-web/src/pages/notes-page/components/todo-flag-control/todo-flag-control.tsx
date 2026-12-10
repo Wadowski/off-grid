@@ -18,6 +18,7 @@ export const TodoFlagControl = ({
   todoDueOn,
   disabled,
   placement,
+  openRequest,
   onChanged,
 }: TodoFlagControlProps) => {
   const { t, i18n } = useTranslation();
@@ -36,6 +37,15 @@ export const TodoFlagControl = ({
         ?.focus();
     }
   }, [dialog]);
+
+  const handledRequest = useRef(openRequest);
+
+  useEffect(() => {
+    if (openRequest !== handledRequest.current) {
+      handledRequest.current = openRequest;
+      setDialog(todo ? "edit" : "mark");
+    }
+  }, [openRequest, todo]);
 
   const closeDialog = () => {
     returnFocus.current = true;
