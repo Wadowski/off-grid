@@ -10,6 +10,7 @@ import type { CreateNoteFolderState, NoteOwner } from "./types.js";
 
 export const useCreateNoteFolder = (
   owner: NoteOwner,
+  parentId: string | null,
   onCreated: () => void,
 ): CreateNoteFolderState => {
   const [status, setStatus] = useState<CreateFolderStatus>("idle");
@@ -20,7 +21,7 @@ export const useCreateNoteFolder = (
       setStatus("submitting");
       setErrorTextId(null);
       try {
-        await createNoteFolder(toOwnerScope(owner), name);
+        await createNoteFolder(toOwnerScope(owner), name, parentId);
         setStatus("idle");
         notifyNotesChanged();
         onCreated();
@@ -31,7 +32,7 @@ export const useCreateNoteFolder = (
         return false;
       }
     },
-    [owner, onCreated],
+    [owner, parentId, onCreated],
   );
 
   return { status, errorTextId, create };

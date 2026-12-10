@@ -1176,6 +1176,18 @@ export const en = {
       created: "Folder created",
       renamed: "Folder renamed",
       trashed: "Folder moved to the trash",
+      inFolder: "In: {{name}}",
+      inRoot: "In: Top level",
+      menu: {
+        label: "Folder actions",
+        newSubfolder: "New subfolder",
+        rename: "Rename",
+        trash: "Move to trash",
+      },
+      trashConfirmTitle: "Move this folder to the trash?",
+      trashConfirmBody:
+        "The notes inside are hidden with it. Restoring the folder shows them again.",
+      trashConfirm: "Move to trash",
     },
     todo: {
       heading: "To-do",

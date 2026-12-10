@@ -519,3 +519,9 @@ export type TrashNotesState = {
   readonly loadMore: () => Promise<void>;
   readonly refresh: () => Promise<void>;
 };
+
+export type RenameNoteFolderState = {
+  readonly status: CreateFolderStatus;
+  readonly errorTextId: FilesErrorTextId | null;
+  readonly rename: (folderId: string, name: string) => Promise<boolean>;
+};

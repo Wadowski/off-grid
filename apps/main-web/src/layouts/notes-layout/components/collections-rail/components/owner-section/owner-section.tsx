@@ -63,6 +63,7 @@ export const OwnerSection = ({
             <Text variant="caption" textId="notes.rail.folderEmpty" />
           ) : (
             <OwnerFolderTree
+              owner={owner}
               label={treeLabel}
               folders={collections.folders}
               selectedFolderId={isSelectedOwner ? selection.folder : null}
