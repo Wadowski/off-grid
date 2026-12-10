@@ -214,4 +214,26 @@ describe("useNoteEditor", () => {
       undefined,
     );
   });
+  it("keeps typing during an in-flight save and sends the newest text once the save returns", async () => {
+    let resolveFirst: (value: unknown) => void = () => undefined;
+    vi.mocked(webNotesClient.updateNote)
+      .mockImplementationOnce(() => new Promise((resolve) => (resolveFirst = resolve)) as never)
+      .mockResolvedValueOnce(noteOf({ version: 5 }) as never);
+    const { result } = await openEditor();
+    act(() => result.current.setContent("first"));
+    await settle(AUTOSAVE_WAIT);
+    act(() => result.current.setContent("second"));
+    act(() => result.current.setContent("third"));
+    await act(async () => {
+      resolveFirst(noteOf({ version: 4, content: "first" }));
+    });
+    await settle();
+    expect(webNotesClient.updateNote).toHaveBeenCalledTimes(2);
+    expect(webNotesClient.updateNote).toHaveBeenLastCalledWith(
+      "note-1",
+      { expectedVersion: 4, content: "third" },
+      undefined,
+    );
+    expect(result.current.saveStatus).toBe("saved");
+  });
 });

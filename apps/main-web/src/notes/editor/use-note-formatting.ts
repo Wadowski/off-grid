@@ -2,53 +2,47 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useEffect, useRef, useState } from "react";
-import type { NoteEditorMode, NoteFormat, TextEdit, TextSelection } from "../types.js";
+import type {
+  MutableSelection,
+  NoteEditorMode,
+  NoteFormat,
+  TextChange,
+  TextSelection,
+} from "../types.js";
 import { applyFormat } from "./apply-format.js";
+import { applyPendingSelection } from "./apply-pending-selection.js";
+import { applyTextChange } from "./apply-text-change.js";
 import { insertLinkTemplate } from "./insert-link-template.js";
+import { readElementSelection } from "./read-element-selection.js";
+import { resolveSelection } from "./resolve-selection.js";
 
 export const useNoteFormatting = (content: string, setContent: (content: string) => void) => {
   const [mode, setMode] = useState<NoteEditorMode>("preview");
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const rememberedRef = useRef<TextSelection | null>(null);
-  const pendingRef = useRef<TextSelection | null>(null);
-
-  const currentSelection = (): TextSelection => {
-    const element = textareaRef.current;
-    if (element !== null) {
-      return { start: element.selectionStart, end: element.selectionEnd };
-    }
-    return rememberedRef.current ?? { start: content.length, end: content.length };
-  };
-
-  const rememberSelection = (): void => {
-    const element = textareaRef.current;
-    if (element !== null) {
-      rememberedRef.current = { start: element.selectionStart, end: element.selectionEnd };
-    }
-  };
-
-  const transform = (change: (edit: TextEdit) => TextEdit): void => {
-    const selection = currentSelection();
-    const next = change({
-      text: content,
-      selectionStart: selection.start,
-      selectionEnd: selection.end,
-    });
-    pendingRef.current = { start: next.selectionStart, end: next.selectionEnd };
-    rememberedRef.current = pendingRef.current;
-    setContent(next.text);
-    setMode("raw");
-  };
+  const pendingRef = useRef<MutableSelection>({ current: null });
 
   useEffect(() => {
-    const element = textareaRef.current;
-    const pending = pendingRef.current;
-    if (mode === "raw" && element !== null && pending !== null) {
-      element.focus();
-      element.setSelectionRange(pending.start, pending.end);
-      pendingRef.current = null;
+    if (mode === "raw") {
+      applyPendingSelection(textareaRef.current, pendingRef.current);
     }
   }, [mode, content]);
+
+  const rememberSelection = (): void => {
+    const selection = readElementSelection(textareaRef.current);
+    if (selection !== null) {
+      rememberedRef.current = selection;
+    }
+  };
+
+  const transform = (change: TextChange): void => {
+    const selection = resolveSelection(textareaRef.current, rememberedRef.current, content.length);
+    const result = applyTextChange(content, selection, change);
+    pendingRef.current.current = result.selection;
+    rememberedRef.current = result.selection;
+    setContent(result.content);
+    setMode("raw");
+  };
 
   return {
     mode,
