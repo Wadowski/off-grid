@@ -6,6 +6,7 @@ import { useState } from "react";
 import { handleRawBlur } from "../../../../../../notes/editor/handle-raw-blur.js";
 import { handleRawKeyDown } from "../../../../../../notes/editor/handle-raw-key-down.js";
 import { useNoteFormatting } from "../../../../../../notes/editor/use-note-formatting.js";
+import { canShareNote } from "../../../../../../notes/shares/can-share-note.js";
 import { useNoteShares } from "../../../../../../notes/shares/use-note-shares.js";
 import { ConflictNotice } from "../conflict-notice/conflict-notice.js";
 import { EditorFooter } from "../editor-footer/editor-footer.js";
@@ -40,7 +41,7 @@ export const NoteEditorBody = ({
 }: NoteEditorBodyProps) => {
   const formatting = useNoteFormatting(draft.content, onSetContent);
   const toolbarVisible = readOnly === false;
-  const canManage = note.access === "manage" && note.deletedAt === null;
+  const canManage = canShareNote(note.access, isFamily) && note.deletedAt === null;
   const [shareOpen, setShareOpen] = useState(false);
   const sharing = useNoteShares(note.id, familyId, canManage, () => setShareOpen(false));
   return (

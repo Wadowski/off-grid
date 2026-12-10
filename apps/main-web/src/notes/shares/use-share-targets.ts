@@ -36,6 +36,8 @@ export const useShareTargets = (
   useEffect(() => {
     let active = true;
     setStatus("loading");
+    setNextCursor(null);
+    setLoadMoreFailed(false);
     fetchPage(undefined)
       .then((page) => {
         if (active) {

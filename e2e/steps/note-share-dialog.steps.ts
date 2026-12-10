@@ -56,6 +56,7 @@ const loadEveryTarget = async (page: Page): Promise<void> => {
     if (!(await loadMore.isVisible())) {
       return;
     }
+    await expect(loadMore).toBeEnabled();
     await loadMore.click();
   }
   throw new Error("The search lists more people than this scenario can check.");

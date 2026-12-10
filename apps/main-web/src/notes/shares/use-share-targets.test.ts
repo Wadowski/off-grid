@@ -62,6 +62,47 @@ describe("useShareTargets", () => {
     expect(result.current.targets.map((t) => t.userId)).toEqual(["dana"]);
   });
 
+  it("clears loading for the current query when a load-more started before a query change settles", async () => {
+    const stale = deferred<ShareTargetPage>();
+    vi.mocked(webNotesClient.listNoteShareTargets)
+      .mockResolvedValueOnce(page(["ben"], "next") as never)
+      .mockReturnValueOnce(stale.promise as never)
+      .mockResolvedValueOnce(page(["dana"], "after-dana") as never)
+      .mockResolvedValueOnce(page(["erin"]) as never);
+    const { result } = renderHook(() => useShareTargets(undefined, []));
+    await waitFor(() => expect(result.current.nextCursor).toBe("next"));
+    act(() => result.current.loadMore());
+    expect(result.current.loadingMore).toBe(true);
+    act(() => result.current.setQuery("dana"));
+    await waitFor(() => expect(result.current.nextCursor).toBe("after-dana"));
+    expect(result.current.loadingMore).toBe(false);
+    act(() => result.current.loadMore());
+    await waitFor(() =>
+      expect(result.current.targets.map((t) => t.userId)).toEqual(["dana", "erin"]),
+    );
+    expect(result.current.loadingMore).toBe(false);
+    expect(result.current.nextCursor).toBeNull();
+    await act(async () => stale.resolve(page(["stale"], "stale-next") as never));
+    expect(result.current.loadingMore).toBe(false);
+    expect(result.current.nextCursor).toBeNull();
+    expect(result.current.targets.map((t) => t.userId)).toEqual(["dana", "erin"]);
+  });
+
+  it("never loads more with the cursor of a previous query", async () => {
+    const late = deferred<ShareTargetPage>();
+    vi.mocked(webNotesClient.listNoteShareTargets)
+      .mockResolvedValueOnce(page(["ben"], "next") as never)
+      .mockReturnValueOnce(late.promise as never);
+    const { result } = renderHook(() => useShareTargets(undefined, []));
+    await waitFor(() => expect(result.current.nextCursor).toBe("next"));
+    act(() => result.current.setQuery("dana"));
+    await waitFor(() => expect(webNotesClient.listNoteShareTargets).toHaveBeenCalledTimes(2));
+    expect(result.current.nextCursor).toBeNull();
+    act(() => result.current.loadMore());
+    expect(webNotesClient.listNoteShareTargets).toHaveBeenCalledTimes(2);
+    expect(result.current.loadingMore).toBe(false);
+  });
+
   it("keeps the loaded targets and flags a failed load-more for retry", async () => {
     vi.mocked(webNotesClient.listNoteShareTargets)
       .mockResolvedValueOnce(page(["ben"], "next") as never)

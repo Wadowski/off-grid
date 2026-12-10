@@ -45,3 +45,5 @@ export type ShareTargetPage = {
   readonly users: readonly NoteShareTarget[];
   readonly nextCursor: string | null;
 };
+
+export type ShareNoteAccess = "view" | "edit" | "manage";
