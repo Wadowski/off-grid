@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { ProgressBar, Tag, Text } from "@offgrid/ui";
+import { Button, ProgressBar, Tag, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ChecklistProgressPill } from "../../../mobile-folder-list/components/checklist-progress-pill/checklist-progress-pill.js";
@@ -21,7 +21,7 @@ import {
 } from "./styles.js";
 import type { TodoNoteCardProps } from "./types.js";
 
-export const TodoNoteCard = ({ item, label, to, phone }: TodoNoteCardProps) => {
+export const TodoNoteCard = ({ item, label, to, phone, onMarkDone }: TodoNoteCardProps) => {
   const { t, i18n } = useTranslation();
   const values = toNoteCardValues(item);
   const progress = toTodoProgress(item.openTodoCount, item.totalTodoCount);
@@ -97,6 +97,9 @@ export const TodoNoteCard = ({ item, label, to, phone }: TodoNoteCardProps) => {
             </Tag>
           ) : null}
         </div>
+        <Button type="button" variant="secondary" onClick={onMarkDone} data-testid="todo-note-done">
+          <Text variant="action" textId="notes.todo.done" />
+        </Button>
       </article>
     </li>
   );

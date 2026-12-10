@@ -1100,6 +1100,8 @@ export const en = {
       emptyTitle: "Nothing to do",
       emptyBody: "Mark a note as to-do and it shows up here.",
       loadFailed: "The to-do list could not be loaded.",
+      saveFailed: "The to-do could not be saved. Try again.",
+      done: "Mark done",
       due: {
         overdue: "Overdue, {{date}}",
         today: "Due today",

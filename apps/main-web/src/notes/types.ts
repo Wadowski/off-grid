@@ -87,6 +87,19 @@ export type TodoDueLabel = {
   readonly date: string | null;
 };
 
+export type NoteTodoStatus = "idle" | "saving" | "failed";
+
+export type NoteTodoState = {
+  readonly status: NoteTodoStatus;
+  readonly errorTextId: "notes.todo.saveFailed" | null;
+  readonly set: (
+    noteId: string,
+    familyId: string | undefined,
+    dueOn: string | null,
+  ) => Promise<boolean>;
+  readonly clear: (noteId: string, familyId: string | undefined) => Promise<boolean>;
+};
+
 export type TodoSourceState = {
   readonly owner: NoteOwner;
   readonly items: readonly NoteListItem[];

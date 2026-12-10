@@ -3,7 +3,7 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NoteListItem } from "../../../../../../notes/types.js";
 import { TodoNoteCard } from "./todo-note-card.js";
 
@@ -22,12 +22,19 @@ const card = (overrides: Partial<NoteListItem> = {}): NoteListItem =>
     ...overrides,
   }) as unknown as NoteListItem;
 
-const renderCard = (item: NoteListItem, phone = false) => {
+const renderCard = (item: NoteListItem, phone = false, onMarkDone = vi.fn()) => {
   render(
     <MemoryRouter>
-      <TodoNoteCard item={item} label={null} to={`/notes/todo/all/${item.id}`} phone={phone} />
+      <TodoNoteCard
+        item={item}
+        label={null}
+        to={`/notes/todo/all/${item.id}`}
+        phone={phone}
+        onMarkDone={onMarkDone}
+      />
     </MemoryRouter>,
   );
+  return { onMarkDone };
 };
 
 describe("TodoNoteCard", () => {
@@ -56,6 +63,14 @@ describe("TodoNoteCard", () => {
     renderCard(card({ todoDueOn: "2999-12-31" }));
 
     expect(screen.getByTestId("todo-note-due")).toHaveTextContent(/Due (31 Dec|Dec 31)/);
+  });
+
+  it("marks the to-do done with one click on Mark done", () => {
+    const { onMarkDone } = renderCard(card());
+
+    screen.getByTestId("todo-note-done").click();
+
+    expect(onMarkDone).toHaveBeenCalledTimes(1);
   });
 
   it("shows no checklist items and no tick control", () => {

@@ -8,4 +8,5 @@ export type TodoNoteCardProps = {
   readonly label: string | null;
   readonly to: string;
   readonly phone: boolean;
+  readonly onMarkDone: () => void;
 };

@@ -14,6 +14,7 @@ import {
 import { toNoteCardLabel } from "../../../../notes/to-note-card-label.js";
 import { toNotesPath } from "../../../../notes/to-notes-path.js";
 import { useNotesChanged } from "../../../../notes/use-notes-changed.js";
+import { useSetNoteTodo } from "../../../../notes/use-set-note-todo.js";
 import { useTodoNotes } from "../../../../notes/use-todo-notes.js";
 import type { NoteListItem, NotesOutletContext } from "../../../../notes/types.js";
 import { FolderListHeader } from "../mobile-folder-list/components/folder-list-header/folder-list-header.js";
@@ -37,6 +38,7 @@ export const TodoNotesList = ({ phone }: TodoNotesListProps) => {
     [families],
   );
   const todo = useTodoNotes(owners);
+  const todoFlag = useSetNoteTodo();
 
   useNotesChanged(() => {
     for (const owner of owners) {
@@ -98,6 +100,7 @@ export const TodoNotesList = ({ phone }: TodoNotesListProps) => {
               label={labelFor(item)}
               to={toNotesPath({ owner: TODO_OWNER, folder: SMART_VIEW_ALL, noteId: item.id })}
               phone={phone}
+              onMarkDone={() => void todoFlag.clear(item.id, item.ownerFamilyId ?? undefined)}
             />
           ))}
         </ul>
