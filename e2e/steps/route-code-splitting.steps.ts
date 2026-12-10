@@ -13,6 +13,12 @@ const DESKTOP_HEIGHT = 800;
 const ROUTE_TIMEOUT_MS = 10_000;
 const CALENDAR_CHUNK = /\/assets\/calendar-pages-[^/]+\.js$/;
 const FILES_CHUNK = /\/assets\/files-pages-[^/]+\.js$/;
+const NOTES_CHUNK = /\/assets\/notes-pages-[^/]+\.js$/;
+
+const AREA_LINKS: Record<string, { linkName: string; chunk: RegExp }> = {
+  files: { linkName: "Files", chunk: FILES_CHUNK },
+  notes: { linkName: "Notes", chunk: NOTES_CHUNK },
+};
 
 const createRouteCodeReleaseGate = (): RouteCodeReleaseGate => {
   let open: () => void = () => undefined;
@@ -23,20 +29,31 @@ const createRouteCodeReleaseGate = (): RouteCodeReleaseGate => {
 };
 
 const heldCalendarChunks = new WeakMap<Page, RouteCodeReleaseGate>();
-const requestedFilesChunks = new WeakMap<Page, string[]>();
+const requestedAreaChunks = new WeakMap<Page, Map<string, string[]>>();
 
 const mainNavigationOf = (page: Page) => page.getByRole("navigation", { name: "Main navigation" });
 
 const mainHeadingOf = (page: Page) => page.locator("main h1").first();
 
-const filesLinkOf = (page: Page) =>
-  mainNavigationOf(page).getByRole("link", { name: "Files", exact: true });
+const areaOf = (area: string): { linkName: string; chunk: RegExp } => {
+  const entry = AREA_LINKS[area];
+  if (entry === undefined) {
+    throw new Error(`Unknown route area "${area}".`);
+  }
+  return entry;
+};
 
-const recordFilesChunkRequests = (page: Page): void => {
+const areaLinkOf = (page: Page, area: string) =>
+  mainNavigationOf(page).getByRole("link", { name: areaOf(area).linkName, exact: true });
+
+const recordAreaChunkRequests = (page: Page, area: string): void => {
   const requests: string[] = [];
-  requestedFilesChunks.set(page, requests);
+  const { chunk } = areaOf(area);
+  const byArea = requestedAreaChunks.get(page) ?? new Map<string, string[]>();
+  byArea.set(area, requests);
+  requestedAreaChunks.set(page, byArea);
   page.on("request", (request) => {
-    if (FILES_CHUNK.test(new URL(request.url()).pathname)) {
+    if (chunk.test(new URL(request.url()).pathname)) {
       requests.push(request.url());
     }
   });
@@ -66,18 +83,21 @@ Given("the next code load of the calendar area fails", async ({ page }) => {
   });
 });
 
-When("Anna hovers the link to the files area on a desktop screen", async ({ page }) => {
-  await useDesktopScreen(page);
-  recordFilesChunkRequests(page);
-  await filesLinkOf(page).hover();
-});
+When(
+  /^Anna hovers the link to the (files|notes) area on a desktop screen$/,
+  async ({ page }, area: string) => {
+    await useDesktopScreen(page);
+    recordAreaChunkRequests(page, area);
+    await areaLinkOf(page, area).hover();
+  },
+);
 
 When(
-  "Anna moves keyboard focus to the link to the files area on a desktop screen",
-  async ({ page }) => {
+  /^Anna moves keyboard focus to the link to the (files|notes) area on a desktop screen$/,
+  async ({ page }, area: string) => {
     await useDesktopScreen(page);
-    recordFilesChunkRequests(page);
-    await filesLinkOf(page).focus();
+    recordAreaChunkRequests(page, area);
+    await areaLinkOf(page, area).focus();
   },
 );
 
@@ -107,9 +127,11 @@ Then("the calendar agenda heading is shown", async ({ page }) => {
   await expect(mainHeadingOf(page)).toBeVisible({ timeout: ROUTE_TIMEOUT_MS });
 });
 
-Then("the code of the files area has been requested", async ({ page }) => {
+Then(/^the code of the (files|notes) area has been requested$/, async ({ page }, area: string) => {
   await expect
-    .poll(() => requestedFilesChunks.get(page)?.length ?? 0, { timeout: ROUTE_TIMEOUT_MS })
+    .poll(() => requestedAreaChunks.get(page)?.get(area)?.length ?? 0, {
+      timeout: ROUTE_TIMEOUT_MS,
+    })
     .toBeGreaterThan(0);
 });
 
