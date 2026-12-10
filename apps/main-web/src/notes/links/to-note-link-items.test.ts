@@ -53,8 +53,8 @@ describe("toNoteLinkItems", () => {
       actions({ openFile, openEvent }),
     );
 
-    file?.onActivate();
-    event?.onActivate();
+    file?.onActivate?.();
+    event?.onActivate?.();
 
     expect(file).toMatchObject({ entityType: "file", isFolder: false, title: "Plan.pdf" });
     expect(openFile).toHaveBeenCalledWith(DRIVE_ID, FILE_ID);
