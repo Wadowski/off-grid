@@ -17,6 +17,7 @@ vi.mock("../../../../api/web-api-client.js", () => ({
     listNoteShares: vi.fn(),
     toggleNoteTodo: vi.fn(),
   },
+  webRelationsClient: { listCrossEntityLinks: vi.fn(async () => []) },
 }));
 
 vi.mock("react-router-dom", async (importOriginal) => {

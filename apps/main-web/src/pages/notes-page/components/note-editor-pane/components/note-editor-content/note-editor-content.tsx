@@ -9,8 +9,8 @@ import { toCopyTitle } from "../../../../../../notes/editor/to-copy-title.js";
 import { toBreadcrumb } from "../../../../../../notes/editor/to-breadcrumb.js";
 import { toMobileBackTarget } from "../../../../../../notes/editor/to-mobile-back-target.js";
 import { openKeptCopy } from "../../../../../../notes/editor/open-kept-copy.js";
+import { toNoteFamilyId } from "../../../../../../notes/links/to-note-family-id.js";
 import { toOwnerLabel } from "../../../../../../notes/to-owner-label.js";
-import { toOwnerScope } from "../../../../../../notes/to-owner-scope.js";
 import type { NotesOutletContext } from "../../../../../../notes/types.js";
 import { EditorError } from "../editor-error/editor-error.js";
 import { EditorNotFound } from "../editor-not-found/editor-not-found.js";
@@ -65,13 +65,14 @@ export const NoteEditorContent = ({ noteId, owner, folder, phone }: NoteEditorCo
   return (
     <NoteEditorBody
       note={note}
+      noteId={noteId}
+      familyId={toNoteFamilyId(owner)}
       draft={editor.draft}
       readOnly={editor.readOnly}
       saveStatus={editor.saveStatus}
       breadcrumb={toBreadcrumb(folder, folders)}
       ownerLabel={toOwnerLabel(owner, families)}
       isFamily={owner !== PERSONAL_OWNER}
-      familyId={toOwnerScope(owner).familyId}
       phone={phone}
       backTarget={backTarget}
       onSetTitle={editor.setTitle}

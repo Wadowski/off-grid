@@ -3,12 +3,16 @@
 
 import { Text } from "@offgrid/ui";
 import { useState } from "react";
+import { useIsNarrow } from "../../../../../../media/use-is-narrow.js";
 import { handleRawBlur } from "../../../../../../notes/editor/handle-raw-blur.js";
 import { handleRawKeyDown } from "../../../../../../notes/editor/handle-raw-key-down.js";
 import { useKeyboardInset } from "../../../../../../notes/editor/use-keyboard-inset.js";
 import { useNoteFormatting } from "../../../../../../notes/editor/use-note-formatting.js";
+import { revealLinkedItems } from "../../../../../../notes/links/reveal-linked-items.js";
+import { useNoteLinkItems } from "../../../../../../notes/links/use-note-link-items.js";
 import { canShareNote } from "../../../../../../notes/shares/can-share-note.js";
 import { useNoteShares } from "../../../../../../notes/shares/use-note-shares.js";
+import { BacklinksChip } from "../backlinks-chip/backlinks-chip.js";
 import { ConflictNotice } from "../conflict-notice/conflict-notice.js";
 import { EditorFooter } from "../editor-footer/editor-footer.js";
 import { EditorHeader } from "../editor-header/editor-header.js";
@@ -16,6 +20,7 @@ import { FormattingToolbar } from "../formatting-toolbar/formatting-toolbar.js";
 import { MarkdownPreview } from "../markdown-preview/markdown-preview.js";
 import { MobileEditorHeader } from "../mobile-editor-header/mobile-editor-header.js";
 import { NoteMetaLine } from "../note-meta-line/note-meta-line.js";
+import { NoteLinksSection } from "../note-links-section/note-links-section.js";
 import { NoteShareDialog } from "../note-share-dialog/note-share-dialog.js";
 import { NoteTitleField } from "../note-title-field/note-title-field.js";
 import { RawEditor } from "../raw-editor/raw-editor.js";
@@ -34,13 +39,14 @@ import type { NoteEditorBodyProps } from "./types.js";
 
 export const NoteEditorBody = ({
   note,
+  noteId,
+  familyId,
   draft,
   readOnly,
   saveStatus,
   breadcrumb,
   ownerLabel,
   isFamily,
-  familyId,
   phone,
   backTarget,
   onSetTitle,
@@ -55,8 +61,12 @@ export const NoteEditorBody = ({
   const toolbarVisible = readOnly === false;
   const canManage = canShareNote(note.access, isFamily) && note.deletedAt === null;
   const [shareOpen, setShareOpen] = useState(false);
-  const sharing = useNoteShares(note.id, familyId, canManage, () => setShareOpen(false));
+  const shareFamilyId = familyId ?? undefined;
+  const sharing = useNoteShares(note.id, shareFamilyId, canManage, () => setShareOpen(false));
   const shareButton = canManage ? <ShareButton onClick={() => setShareOpen(true)} /> : null;
+  const links = useNoteLinkItems(noteId, familyId, readOnly === false);
+  const isNarrow = useIsNarrow();
+  const linkCount = links.status === "ready" ? links.items.length : 0;
   const keyboardInset = useKeyboardInset(phone && toolbarVisible);
   const visibleSaveStatus = readOnly ? null : saveStatus;
   const dockedBottom = `calc(${TOOLBAR_DOCKED_CLEARANCE} + ${keyboardInset}px)`;
@@ -89,7 +99,12 @@ export const NoteEditorBody = ({
           onModeChange={formatting.setMode}
           saveStatus={visibleSaveStatus}
           onRetrySave={onFlush}
-          trailing={shareButton}
+          trailing={
+            <>
+              {shareButton}
+              <BacklinksChip count={linkCount} onActivate={revealLinkedItems} />
+            </>
+          }
         />
       )}
       {saveStatus === "conflict" ? (
@@ -145,12 +160,25 @@ export const NoteEditorBody = ({
           keyboardInset={keyboardInset}
         />
       ) : null}
+      <NoteLinksSection
+        status={links.status}
+        items={links.items}
+        variant={isNarrow ? "compact" : "full"}
+        retry={links.retry}
+        removeTarget={links.removeTarget}
+        familyId={familyId}
+        cancelRemove={links.cancelRemove}
+        onRemoved={() => {
+          links.cancelRemove();
+          links.reload();
+        }}
+      />
       <EditorFooter tags={note.tags} createdAt={note.createdAt} />
       {shareOpen ? (
         <NoteShareDialog
           isFamily={isFamily}
           ownerLabel={ownerLabel}
-          familyId={familyId}
+          familyId={shareFamilyId}
           sharing={sharing}
           onClose={() => setShareOpen(false)}
         />
