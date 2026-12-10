@@ -6,4 +6,5 @@ import type { NoteEditorMode } from "../../../../../../notes/types.js";
 export type ModeToggleProps = {
   readonly mode: NoteEditorMode;
   readonly onChange: (mode: NoteEditorMode) => void;
+  readonly size?: "compact" | "touch";
 };

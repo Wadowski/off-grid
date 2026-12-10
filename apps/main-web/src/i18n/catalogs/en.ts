@@ -1172,6 +1172,7 @@ export const en = {
       label: "Note editor",
       empty: "Select a note to read it",
       breadcrumbRoot: "Collections",
+      back: "Back to {{folder}}",
       modeLabel: "Note view",
       modePreview: "Preview",
       modeRaw: "Raw",

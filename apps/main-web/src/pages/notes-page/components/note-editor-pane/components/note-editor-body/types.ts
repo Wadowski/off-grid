@@ -4,6 +4,7 @@
 import type { Drive } from "../../../../../../files/types.js";
 import type {
   BreadcrumbLabel,
+  MobileBackTarget,
   NoteDraft,
   NoteRecord,
   NoteSaveStatus,
@@ -19,6 +20,8 @@ export type NoteEditorBodyProps = {
   readonly breadcrumb: BreadcrumbLabel | null;
   readonly ownerLabel: string | null;
   readonly isFamily: boolean;
+  readonly phone: boolean;
+  readonly backTarget: MobileBackTarget;
   readonly onSetTitle: (title: string) => void;
   readonly onSetContent: (content: string) => void;
   readonly onFlush: () => void;

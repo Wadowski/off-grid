@@ -7,6 +7,7 @@ import { revealLinkedItems } from "../../../../../../notes/links/reveal-linked-i
 import { useNoteLinkItems } from "../../../../../../notes/links/use-note-link-items.js";
 import { handleRawBlur } from "../../../../../../notes/editor/handle-raw-blur.js";
 import { handleRawKeyDown } from "../../../../../../notes/editor/handle-raw-key-down.js";
+import { useKeyboardInset } from "../../../../../../notes/editor/use-keyboard-inset.js";
 import { useNoteFormatting } from "../../../../../../notes/editor/use-note-formatting.js";
 import { BacklinksChip } from "../backlinks-chip/backlinks-chip.js";
 import { ConflictNotice } from "../conflict-notice/conflict-notice.js";
@@ -14,11 +15,20 @@ import { EditorFooter } from "../editor-footer/editor-footer.js";
 import { EditorHeader } from "../editor-header/editor-header.js";
 import { FormattingToolbar } from "../formatting-toolbar/formatting-toolbar.js";
 import { MarkdownPreview } from "../markdown-preview/markdown-preview.js";
+import { MobileEditorHeader } from "../mobile-editor-header/mobile-editor-header.js";
 import { NoteMetaLine } from "../note-meta-line/note-meta-line.js";
 import { NoteLinksSection } from "../note-links-section/note-links-section.js";
 import { NoteTitleField } from "../note-title-field/note-title-field.js";
 import { RawEditor } from "../raw-editor/raw-editor.js";
-import { noteEditorBodyStyle, noteEditorStackStyle } from "./styles.js";
+import { SaveIndicator } from "../save-indicator/save-indicator.js";
+import {
+  mobileNoteEditorBodyStyle,
+  mobileSaveRowStyle,
+  mobileTopBarStyle,
+  noteEditorBodyStyle,
+  noteEditorStackStyle,
+} from "./styles.js";
+import { TOOLBAR_DOCKED_CLEARANCE } from "./constants.js";
 import type { NoteEditorBodyProps } from "./types.js";
 
 export const NoteEditorBody = ({
@@ -31,6 +41,8 @@ export const NoteEditorBody = ({
   breadcrumb,
   ownerLabel,
   isFamily,
+  phone,
+  backTarget,
   onSetTitle,
   onSetContent,
   onFlush,
@@ -44,16 +56,40 @@ export const NoteEditorBody = ({
   const links = useNoteLinkItems(noteId, familyId, readOnly === false);
   const isNarrow = useIsNarrow();
   const linkCount = links.status === "ready" ? links.items.length : 0;
+  const keyboardInset = useKeyboardInset(phone && toolbarVisible);
+  const visibleSaveStatus = readOnly ? null : saveStatus;
+  const dockedBottom = `calc(${TOOLBAR_DOCKED_CLEARANCE} + ${keyboardInset}px)`;
   return (
-    <div style={noteEditorBodyStyle} data-testid="note-editor-body">
-      <EditorHeader
-        breadcrumb={breadcrumb}
-        mode={formatting.mode}
-        onModeChange={formatting.setMode}
-        saveStatus={readOnly ? null : saveStatus}
-        onRetrySave={onFlush}
-        trailing={<BacklinksChip count={linkCount} onActivate={revealLinkedItems} />}
-      />
+    <div
+      style={
+        phone ? mobileNoteEditorBodyStyle(toolbarVisible ? dockedBottom : "0") : noteEditorBodyStyle
+      }
+      data-testid="note-editor-body"
+    >
+      {phone ? (
+        <div style={mobileTopBarStyle}>
+          <MobileEditorHeader
+            backTo={backTarget.to}
+            backLabel={backTarget.label}
+            mode={formatting.mode}
+            onModeChange={formatting.setMode}
+          />
+          {visibleSaveStatus === null ? null : (
+            <div style={mobileSaveRowStyle}>
+              <SaveIndicator status={visibleSaveStatus} onRetry={onFlush} />
+            </div>
+          )}
+        </div>
+      ) : (
+        <EditorHeader
+          breadcrumb={breadcrumb}
+          mode={formatting.mode}
+          onModeChange={formatting.setMode}
+          saveStatus={visibleSaveStatus}
+          onRetrySave={onFlush}
+          trailing={<BacklinksChip count={linkCount} onActivate={revealLinkedItems} />}
+        />
+      )}
       {saveStatus === "conflict" ? (
         <ConflictNotice onReload={onReload} onKeepCopy={onKeepCopy} />
       ) : null}
@@ -84,13 +120,21 @@ export const NoteEditorBody = ({
             }
           />
         )}
-        {toolbarVisible ? (
+        {toolbarVisible && !phone ? (
           <FormattingToolbar
             onFormat={formatting.applyToolbarFormat}
             onLink={formatting.insertLink}
           />
         ) : null}
       </div>
+      {toolbarVisible && phone ? (
+        <FormattingToolbar
+          onFormat={formatting.applyToolbarFormat}
+          onLink={formatting.insertLink}
+          docked
+          keyboardInset={keyboardInset}
+        />
+      ) : null}
       <NoteLinksSection
         status={links.status}
         items={links.items}

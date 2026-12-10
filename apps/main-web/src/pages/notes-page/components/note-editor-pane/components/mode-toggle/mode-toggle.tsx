@@ -5,10 +5,10 @@ import { MaterialIcon, SegmentedControl } from "@offgrid/ui";
 import type { NoteEditorMode } from "../../../../../../notes/types.js";
 import type { ModeToggleProps } from "./types.js";
 
-export const ModeToggle = ({ mode, onChange }: ModeToggleProps) => (
+export const ModeToggle = ({ mode, onChange, size = "compact" }: ModeToggleProps) => (
   <SegmentedControl<NoteEditorMode>
     labelTextId="notes.editor.modeLabel"
-    size="compact"
+    size={size}
     value={mode}
     onChange={onChange}
     options={[
