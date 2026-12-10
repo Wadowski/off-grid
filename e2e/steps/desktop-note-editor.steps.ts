@@ -362,6 +362,7 @@ When(
 );
 
 When(/^Anna renames the note to "([^"]*)" and pauses$/, async ({ page }, title: string) => {
+  await ensureRawMode(page);
   await page.getByTestId("note-title-input").fill(title);
 });
 
@@ -419,6 +420,7 @@ When("Anna selects Reload in the conflict notice with the keyboard", async ({ pa
 });
 
 Then(/^Anna sees the title "([^"]*)"$/, async ({ page }, title: string) => {
+  await ensureRawMode(page);
   await expect(page.getByTestId("note-title-input")).toHaveValue(title);
 });
 

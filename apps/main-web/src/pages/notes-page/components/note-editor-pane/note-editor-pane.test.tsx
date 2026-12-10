@@ -142,7 +142,8 @@ describe("NoteEditorPane", () => {
   it("has no axe violations in preview and raw modes", async () => {
     vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf() as never);
     const { container } = renderPane();
-    await screen.findByTestId("note-title-input");
+    await screen.findByTestId("note-title");
+    expect(screen.queryByTestId("note-title-input")).toBeNull();
     const preview = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
     expect(preview.violations.map((v) => v.id)).toEqual([]);
     await openRaw();
@@ -154,7 +155,7 @@ describe("NoteEditorPane", () => {
     document.documentElement.dataset.theme = "dark";
     vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf() as never);
     const { container } = renderPane();
-    await screen.findByTestId("note-title-input");
+    await screen.findByTestId("note-title");
     const results = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
     expect(results.violations).toEqual([]);
     delete document.documentElement.dataset.theme;

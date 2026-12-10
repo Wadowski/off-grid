@@ -49,7 +49,7 @@ export const NoteEditorBody = ({
         <NoteMetaLine isFamily={isFamily} ownerLabel={ownerLabel} />
         <NoteTitleField
           title={draft.title}
-          readOnly={readOnly}
+          readOnly={readOnly || formatting.mode === "preview"}
           onChange={onSetTitle}
           onBlur={onFlush}
         />
