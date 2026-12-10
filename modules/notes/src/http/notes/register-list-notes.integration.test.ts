@@ -131,6 +131,14 @@ describe("GET /notes", { timeout: 60_000 }, () => {
     expect(response.json()).toMatchObject({ code: "UNAUTHENTICATED" });
   });
 
+  it("answers each card with its open to-do items and their toggle index", async () => {
+    await createPackingNote();
+
+    const page = noteListSchema.parse((await list("/notes?hasOpenTodos=true")).json());
+
+    expect(page.items[0]?.openTodoItems).toEqual([{ index: 0, text: "Passport" }]);
+  });
+
   it("answers a shared note with open to-do items only for the person it is shared with", async () => {
     const benId = randomUUID();
     const eveId = randomUUID();

@@ -97,9 +97,15 @@ export interface NoteRecord extends NoteOwner, TodoCounts {
   readonly updatedAt: Date;
 }
 
+export interface NoteTodoItem {
+  readonly index: number;
+  readonly text: string;
+}
+
 export interface NoteListItemRecord extends Omit<NoteRecord, "content"> {
   readonly excerpt: string;
   readonly shared: boolean;
+  readonly openTodoItems: readonly NoteTodoItem[];
 }
 
 export type NotesOutcome<Value> =

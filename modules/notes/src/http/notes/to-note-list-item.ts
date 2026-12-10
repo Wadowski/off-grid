@@ -22,4 +22,5 @@ export const toNoteListItem = (note: NoteListItemRecord) => ({
   updatedAt: note.updatedAt.toISOString(),
   excerpt: note.excerpt,
   shared: note.shared,
+  openTodoItems: note.openTodoItems.map((item) => ({ index: item.index, text: item.text })),
 });

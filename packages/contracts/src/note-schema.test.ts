@@ -34,6 +34,7 @@ const listItemPayload = {
   ...cardPayload,
   excerpt: "Plan milk",
   shared: false,
+  openTodoItems: [{ index: 0, text: "Milk" }],
 };
 
 describe("noteSchema", () => {
@@ -75,6 +76,43 @@ describe("noteListItemSchema", () => {
   it("rejects an excerpt longer than 200 characters", () => {
     expect(
       noteListItemSchema.safeParse({ ...listItemPayload, excerpt: "a".repeat(201) }).success,
+    ).toBe(false);
+  });
+
+  it("parses a card without open to-do items", () => {
+    expect(noteListItemSchema.safeParse({ ...listItemPayload, openTodoItems: [] }).success).toBe(
+      true,
+    );
+  });
+
+  it("rejects more than three open to-do items", () => {
+    const items = [0, 1, 2, 3].map((index) => ({ index, text: "Milk" }));
+    expect(noteListItemSchema.safeParse({ ...listItemPayload, openTodoItems: items }).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects an open to-do item text longer than 200 characters", () => {
+    expect(
+      noteListItemSchema.safeParse({
+        ...listItemPayload,
+        openTodoItems: [{ index: 0, text: "a".repeat(201) }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects a negative to-do index", () => {
+    expect(
+      noteListItemSchema.safeParse({
+        ...listItemPayload,
+        openTodoItems: [{ index: -1, text: "Milk" }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects a card without the open to-do items", () => {
+    expect(
+      noteListItemSchema.safeParse({ ...listItemPayload, openTodoItems: undefined }).success,
     ).toBe(false);
   });
 });

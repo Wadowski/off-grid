@@ -1608,6 +1608,10 @@ export interface components {
                 updatedAt: string;
                 excerpt: string;
                 shared: boolean;
+                openTodoItems: {
+                    index: number;
+                    text: string;
+                }[];
             }[];
             nextCursor: string | null;
             total: number;
