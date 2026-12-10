@@ -51,4 +51,10 @@ describe("MobileEditorHeader", () => {
     renderHeader();
     expect(screen.getByTestId("mobile-editor-header").children).toHaveLength(2);
   });
+
+  it("hides the mode toggle when no mode is given", () => {
+    renderHeader({ mode: undefined, onModeChange: undefined });
+    expect(screen.queryByRole("button", { name: "Preview" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to Recipes" })).toBeInTheDocument();
+  });
 });

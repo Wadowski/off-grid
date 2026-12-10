@@ -7,7 +7,7 @@ import type { BreadcrumbLabel, NoteEditorMode } from "../../../../../../notes/ty
 export type MobileEditorHeaderProps = {
   readonly backTo: string;
   readonly backLabel: BreadcrumbLabel | null;
-  readonly mode: NoteEditorMode;
-  readonly onModeChange: (mode: NoteEditorMode) => void;
+  readonly mode?: NoteEditorMode;
+  readonly onModeChange?: (mode: NoteEditorMode) => void;
   readonly trailing?: ReactNode;
 };

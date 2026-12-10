@@ -43,7 +43,9 @@ export const MobileEditorHeader = ({
         )}
       </RouteMotionLink>
       <div style={mobileEditorActionsStyle}>
-        <ModeToggle mode={mode} onChange={onModeChange} size="touch" />
+        {mode === undefined || onModeChange === undefined ? null : (
+          <ModeToggle mode={mode} onChange={onModeChange} size="touch" />
+        )}
         {trailing}
       </div>
     </header>
