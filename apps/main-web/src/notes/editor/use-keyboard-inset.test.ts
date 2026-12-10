@@ -5,15 +5,13 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useKeyboardInset } from "./use-keyboard-inset.js";
 
-type FakeViewport = EventTarget & { height: number; offsetTop: number };
-
 const LAYOUT_HEIGHT = 800;
 
-const installViewport = (viewport: FakeViewport | undefined): void => {
+const installViewport = (viewport: EventTarget | undefined): void => {
   Object.defineProperty(window, "visualViewport", { value: viewport, configurable: true });
 };
 
-const createFakeViewport = (height: number): FakeViewport =>
+const createFakeViewport = (height: number) =>
   Object.assign(new EventTarget(), { height, offsetTop: 0 });
 
 describe("useKeyboardInset", () => {
