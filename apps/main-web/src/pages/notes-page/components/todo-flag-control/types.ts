@@ -9,6 +9,7 @@ export type TodoFlagControlProps = {
   readonly disabled: boolean;
   readonly placement: "center" | "sheet";
   readonly openRequest: number;
+  readonly dialogOnly: boolean;
   readonly onChanged: () => void;
 };
 

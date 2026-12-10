@@ -13,6 +13,7 @@ import type {
 export type NoteEditorBodyProps = {
   readonly note: NoteRecord;
   readonly owner: NoteOwner;
+  readonly folder: string;
   readonly draft: NoteDraft;
   readonly readOnly: boolean;
   readonly saveStatus: NoteSaveStatus;
@@ -28,5 +29,4 @@ export type NoteEditorBodyProps = {
   readonly onToggleTodo: (todoIndex: number, checked: boolean) => void;
   readonly onReload: () => void;
   readonly onKeepCopy: () => void;
-  readonly onTrashed: () => void;
 };

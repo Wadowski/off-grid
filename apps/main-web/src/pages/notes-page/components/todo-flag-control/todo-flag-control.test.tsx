@@ -33,6 +33,7 @@ const renderControl = (overrides: Partial<TodoFlagControlProps> = {}) => {
       disabled={false}
       placement="center"
       openRequest={0}
+      dialogOnly={false}
       onChanged={onChanged}
       {...overrides}
     />,

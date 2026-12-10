@@ -9,7 +9,6 @@ import { toCopyTitle } from "../../../../../../notes/editor/to-copy-title.js";
 import { toBreadcrumb } from "../../../../../../notes/editor/to-breadcrumb.js";
 import { toMobileBackTarget } from "../../../../../../notes/editor/to-mobile-back-target.js";
 import { openKeptCopy } from "../../../../../../notes/editor/open-kept-copy.js";
-import { toNotesPath } from "../../../../../../notes/to-notes-path.js";
 import { toOwnerLabel } from "../../../../../../notes/to-owner-label.js";
 import type { NotesOutletContext } from "../../../../../../notes/types.js";
 import { EditorError } from "../editor-error/editor-error.js";
@@ -66,6 +65,7 @@ export const NoteEditorContent = ({ noteId, owner, folder, phone }: NoteEditorCo
     <NoteEditorBody
       note={note}
       owner={owner}
+      folder={folder}
       draft={editor.draft}
       readOnly={editor.readOnly}
       saveStatus={editor.saveStatus}
@@ -83,7 +83,6 @@ export const NoteEditorContent = ({ noteId, owner, folder, phone }: NoteEditorCo
       onKeepCopy={() =>
         void openKeptCopy(editor.keepMineAsCopy, copyTitle, { owner, folder }, navigate)
       }
-      onTrashed={() => navigate(toNotesPath({ owner, folder }))}
     />
   );
 };

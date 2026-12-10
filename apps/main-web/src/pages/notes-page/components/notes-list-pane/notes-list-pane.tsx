@@ -86,6 +86,8 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
                 noteId: item.id,
                 tags: selection.tags,
               })}
+              owner={selection.owner}
+              folder={selection.folder}
               selected={item.id === selection.noteId}
             />
           ))}

@@ -72,3 +72,13 @@ export const noteCardProgressStyle: CSSProperties = {
   gap: tokens.space[1],
   minWidth: 0,
 };
+
+export const noteCardItemStyle: CSSProperties = {
+  position: "relative",
+};
+
+export const noteCardActionsStyle: CSSProperties = {
+  position: "absolute",
+  top: tokens.space[1],
+  right: tokens.space[1],
+};

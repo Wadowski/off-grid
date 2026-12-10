@@ -30,6 +30,7 @@ import type { NoteEditorBodyProps } from "./types.js";
 export const NoteEditorBody = ({
   note,
   owner,
+  folder,
   draft,
   readOnly,
   saveStatus,
@@ -45,7 +46,6 @@ export const NoteEditorBody = ({
   onToggleTodo,
   onReload,
   onKeepCopy,
-  onTrashed,
 }: NoteEditorBodyProps) => {
   const formatting = useNoteFormatting(draft.content, onSetContent);
   const toolbarVisible = readOnly === false;

@@ -7,4 +7,5 @@ export type NoteActionsMenuProps = {
   readonly actionIds: readonly NoteMenuActionId[];
   readonly handlers: NoteMenuHandlers;
   readonly triggerTestId: string;
+  readonly narrow: boolean;
 };
