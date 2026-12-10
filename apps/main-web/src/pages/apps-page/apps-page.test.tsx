@@ -24,9 +24,10 @@ describe("AppsPage", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/",
       "/calendar",
+      "/notes",
       "/files",
       "/settings",
     ]);
-    expect(container.querySelectorAll('[aria-disabled="true"]')).toHaveLength(3);
+    expect(container.querySelectorAll('[aria-disabled="true"]')).toHaveLength(2);
   });
 });

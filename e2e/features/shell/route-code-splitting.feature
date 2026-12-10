@@ -24,10 +24,22 @@ Feature: Route code loading
     When Anna hovers the link to the files area on a desktop screen
     Then the code of the files area has been requested
 
+  @wip
+  Scenario: Hovering the Notes link loads the code of the notes area before the click
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna hovers the link to the notes area on a desktop screen
+    Then the code of the notes area has been requested
+
   Scenario: Focusing a link with the keyboard loads the code of its area
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna moves keyboard focus to the link to the files area on a desktop screen
     Then the code of the files area has been requested
+
+  @wip
+  Scenario: Focusing the Notes link with the keyboard loads the code of the notes area
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna moves keyboard focus to the link to the notes area on a desktop screen
+    Then the code of the notes area has been requested
 
   Scenario: An area whose code fails to load can be retried
     Given I am signed in as "Anna Kowalska", a regular member
