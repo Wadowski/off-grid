@@ -30,8 +30,8 @@ Feature: Personal notes
     Then the note "Gift ideas" has the content "Wooden spoon and a scarf"
 
   Scenario: Typing in a note saves it without a button
-    Given Anna is signed in
-    And Anna has a personal note "Gift ideas" with the content "Wooden spoon"
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the content "Wooden spoon"
     When Anna types more text into the note "Gift ideas" and pauses
     Then the note "Gift ideas" is saved with the new content
     And Anna sees that the note is saved

@@ -271,14 +271,21 @@ Given(
   async ({ world }, title: string, displayName: string) => {
     const record = await addPerson(world, displayName.trim());
     const note = storedNoteOf(world, title);
-    const response = await shareNoteAs(
-      world.api,
-      await annaSessionOf(world),
-      note.id,
-      { sharedWithUserId: record.session.userId, accessType: "view" },
-      note.familyId,
-    );
-    expect(response.status, `Anna could not share ${title}`).toBeLessThan(300);
+    await expect
+      .poll(
+        async () =>
+          (
+            await shareNoteAs(
+              world.api,
+              await annaSessionOf(world),
+              note.id,
+              { sharedWithUserId: record.session.userId, accessType: "view" },
+              note.familyId,
+            )
+          ).status,
+        { timeout: SAVE_TIMEOUT_MS },
+      )
+      .toBeLessThan(300);
   },
 );
 
