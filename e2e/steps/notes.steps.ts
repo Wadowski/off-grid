@@ -267,7 +267,7 @@ Given(/^(\w+) has left the family "([^"]*)"$/, async ({ world }, who: string, fa
   );
   for (const note of familyNotes) {
     await eventually(async () => {
-      const response = await getNoteAs(world.api, session, note.id, familyId);
+      const response = await getNoteAs(world.api, session, note.id, null);
       expect(response.status).toBe(404);
     });
   }
