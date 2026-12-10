@@ -39,3 +39,8 @@ export type ShareTargetsState = {
   readonly loadMore: () => void;
   readonly retry: () => void;
 };
+
+export type ShareTargetPage = {
+  readonly users: readonly NoteShareTarget[];
+  readonly nextCursor: string | null;
+};

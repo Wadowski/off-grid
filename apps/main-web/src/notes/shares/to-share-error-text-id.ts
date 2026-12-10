@@ -9,7 +9,10 @@ import {
 } from "./constants.js";
 import type { ShareErrorTextId } from "./types.js";
 
-export const toShareErrorTextId = (error: unknown, fallback: ShareErrorTextId): ShareErrorTextId => {
+export const toShareErrorTextId = (
+  error: unknown,
+  fallback: ShareErrorTextId,
+): ShareErrorTextId => {
   if (!(error instanceof ApiError)) {
     return fallback;
   }

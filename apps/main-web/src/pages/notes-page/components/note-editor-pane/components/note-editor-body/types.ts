@@ -16,6 +16,7 @@ export type NoteEditorBodyProps = {
   readonly breadcrumb: BreadcrumbLabel | null;
   readonly ownerLabel: string | null;
   readonly isFamily: boolean;
+  readonly familyId: string | undefined;
   readonly onSetTitle: (title: string) => void;
   readonly onSetContent: (content: string) => void;
   readonly onFlush: () => void;

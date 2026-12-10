@@ -62,7 +62,9 @@ describe("useNoteShares", () => {
   });
 
   it("maps a refused share to the refusal message", async () => {
-    vi.mocked(webNotesClient.shareNote).mockRejectedValue(new ApiError(400, "VALIDATION_FAILED", "x"));
+    vi.mocked(webNotesClient.shareNote).mockRejectedValue(
+      new ApiError(400, "VALIDATION_FAILED", "x"),
+    );
     const { result } = render();
     await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
     await act(async () => {
@@ -72,7 +74,9 @@ describe("useNoteShares", () => {
   });
 
   it("reloads the list when a change is forbidden", async () => {
-    vi.mocked(webNotesClient.updateNoteShare).mockRejectedValue(new ApiError(403, "FORBIDDEN", "x"));
+    vi.mocked(webNotesClient.updateNoteShare).mockRejectedValue(
+      new ApiError(403, "FORBIDDEN", "x"),
+    );
     const { result } = render();
     await waitFor(() => expect(result.current.loadStatus).toBe("ready"));
     await act(async () => {
@@ -83,7 +87,9 @@ describe("useNoteShares", () => {
   });
 
   it("closes through onNotFound when the note is gone", async () => {
-    vi.mocked(webNotesClient.removeNoteShare).mockRejectedValue(new ApiError(404, "NOT_FOUND", "x"));
+    vi.mocked(webNotesClient.removeNoteShare).mockRejectedValue(
+      new ApiError(404, "NOT_FOUND", "x"),
+    );
     const onNotFound = vi.fn();
     const { result } = render(onNotFound);
     await waitFor(() => expect(result.current.loadStatus).toBe("ready"));

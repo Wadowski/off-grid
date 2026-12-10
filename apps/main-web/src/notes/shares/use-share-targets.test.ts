@@ -21,7 +21,9 @@ describe("useShareTargets", () => {
   });
 
   it("loads the first page and hides people already shared with", async () => {
-    vi.mocked(webNotesClient.listNoteShareTargets).mockResolvedValue(page(["ben", "cara"]) as never);
+    vi.mocked(webNotesClient.listNoteShareTargets).mockResolvedValue(
+      page(["ben", "cara"]) as never,
+    );
     const { result } = renderHook(() => useShareTargets("family-1", ["ben"]));
     await waitFor(() => expect(result.current.status).toBe("ready"));
     expect(result.current.targets.map((target) => target.userId)).toEqual(["cara"]);

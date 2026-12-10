@@ -8,12 +8,7 @@ import { useDebouncedValue } from "../../files/use-debounced-value.js";
 import { NOTES_SEARCH_DEBOUNCE_MS } from "../constants.js";
 import { NOTE_SHARE_TARGET_PAGE_SIZE } from "./constants.js";
 import { toTargetQuery } from "./to-target-query.js";
-import type { NoteShareTarget, ShareTargetsState } from "./types.js";
-
-type TargetPage = {
-  readonly users: readonly NoteShareTarget[];
-  readonly nextCursor: string | null;
-};
+import type { NoteShareTarget, ShareTargetPage, ShareTargetsState } from "./types.js";
 
 export const useShareTargets = (
   familyId: string | undefined,
@@ -28,7 +23,7 @@ export const useShareTargets = (
   const debouncedQuery = useDebouncedValue(query, NOTES_SEARCH_DEBOUNCE_MS);
 
   const fetchPage = useCallback(
-    (cursor: string | undefined): Promise<TargetPage> =>
+    (cursor: string | undefined): Promise<ShareTargetPage> =>
       webNotesClient.listNoteShareTargets(
         { query: toTargetQuery(debouncedQuery), cursor, limit: NOTE_SHARE_TARGET_PAGE_SIZE },
         familyId,
