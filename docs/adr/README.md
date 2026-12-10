@@ -76,3 +76,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0059](0059-notes-full-text-search.md)                              | Notes full-text search: simple config, prefix match per word, one raw SQL exception              | Accepted                  |
 | [0060](0060-generic-linkable-entity-kinds.md)                       | Generic linkable entity kinds: a kind is a plug-in in contracts, relations and projections       | Accepted                  |
 | [0061](0061-ephemeral-live-signals-on-the-notifications-stream.md)  | Ephemeral live signals on the notifications stream                                               | Accepted                  |
+| [0062](0062-notes-todo-flag.md)                                     | Notes to-do flag: a to-do is a flag on any note with an optional end date (extends 0053)         | Accepted                  |
