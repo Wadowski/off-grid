@@ -250,8 +250,8 @@ Feature: Global search dialog
 
   Scenario: Anna does not see a file inside a folder in the trash
     Given I am signed in as "Anna Kowalska", a regular member
-    And I have a folder named "Tax 2026" in the trash
     And I have a file named "tax-return.pdf" inside "Tax 2026"
+    And I have a folder named "Tax 2026" in the trash
     When I search for "tax"
     Then I see no result "tax-return.pdf"
 

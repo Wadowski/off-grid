@@ -77,8 +77,6 @@ const createEventAt = async (
     isAllDay: false,
     startsAt: startsAt.toISOString(),
     endsAt: new Date(startsAt.getTime() + HOUR_MS).toISOString(),
-    location: null,
-    description: null,
   });
   if (response.status !== 201) {
     throw new Error(`The event ${title} could not be created (${response.status}).`);
