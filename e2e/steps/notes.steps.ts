@@ -262,7 +262,6 @@ Given(/^(\w+) has left the family "([^"]*)"$/, async ({ world }, who: string, fa
   const familyId = familyIdNamed(world, family);
   const session = await sessionOf(world, who);
   await leaveFamily(world.api, session, familyId);
-  // Note access follows the notes projection, which catches up after the leave event.
   const familyNotes = Object.values(notesOf(world).notes).filter(
     (note) => note.familyId === familyId,
   );
