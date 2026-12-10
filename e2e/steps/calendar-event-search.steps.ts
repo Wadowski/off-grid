@@ -30,17 +30,15 @@ const searchEvents = async (
     failOnStatusCode: false,
   });
   expect(response.status(), "the events could not be searched").toBe(200);
-  const diagnosticBody = (await response.json()) as {
-    events: { title: string; startsAt?: string; endsAt?: string }[];
-  };
-  console.log(`DIAG ${who} ${parameters.toString()} ${JSON.stringify(diagnosticBody.events)}`);
-  return diagnosticBody.events.map((event) => event.title);
+  return ((await response.json()) as { events: { title: string }[] }).events.map(
+    (event) => event.title,
+  );
 };
 
 When(
   /^(\w+) searches (?:her|his) events for "([^"]*)" starting on (\d{4}-\d{2}-\d{2})( in search order)?$/,
   async ({ world }, who: string, query: string, from: string, searchOrder: string | undefined) => {
-    searchTitles.set(world, await searchEvents(world, who, query, from, searchOrder !== undefined));
+    searchTitles.set(world, await searchEvents(world, who, query, from, Boolean(searchOrder)));
   },
 );
 
