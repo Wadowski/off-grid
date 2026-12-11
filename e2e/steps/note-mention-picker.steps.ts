@@ -70,7 +70,10 @@ Given(
             return `status ${response.status()}`;
           }
           const body = (await response.json()) as { users: { displayName: string }[] };
-          return body.users.some((user) => user.displayName === name);
+          if (body.users.some((user) => user.displayName === name)) {
+            return true;
+          }
+          return `${name} not listed; the list has: ${body.users.map((user) => user.displayName).join(", ") || "nobody"}`;
         },
         { timeout: 30_000, intervals: [500] },
       )
