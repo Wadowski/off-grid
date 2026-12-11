@@ -259,6 +259,24 @@ export type LinkableNoteRow = {
   readonly linked: boolean;
 };
 
+export type EditableSharedNoteRow = {
+  readonly id: string;
+  readonly title: string;
+  readonly linked: boolean;
+};
+
+export type EditableSharedNoteGroupRows = {
+  readonly sharedByUserId: SharedNotesGroup["sharedByUserId"];
+  readonly sharedByDisplayName: SharedNotesGroup["sharedByDisplayName"];
+  readonly rows: readonly EditableSharedNoteRow[];
+};
+
+export type EditableSharedNotesState = {
+  readonly status: AsyncStatus;
+  readonly groups: readonly SharedNotesGroup[];
+  readonly retry: () => Promise<void>;
+};
+
 export type NotesListSnapshot = {
   readonly items: readonly NoteListItem[];
   readonly total: number;

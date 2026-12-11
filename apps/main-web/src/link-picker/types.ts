@@ -41,7 +41,8 @@ export type LinkPickerMessageTextId =
   | "linkPicker.drives.none"
   | "linkPicker.loadFailed.calendar-event"
   | "linkPicker.loadFailed.file"
-  | "linkPicker.loadFailed.note";
+  | "linkPicker.loadFailed.note"
+  | "linkPicker.loadFailed.sharedNote";
 
 export type LinkPickerStatusProps =
   | { readonly kind: "loading" }

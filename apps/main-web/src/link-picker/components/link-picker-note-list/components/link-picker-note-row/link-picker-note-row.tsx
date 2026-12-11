@@ -11,7 +11,12 @@ import {
 } from "./styles.js";
 import type { LinkPickerNoteRowProps } from "./types.js";
 
-export const LinkPickerNoteRow = ({ row, disabled, onChoose }: LinkPickerNoteRowProps) => {
+export const LinkPickerNoteRow = ({
+  row,
+  captionTextId,
+  disabled,
+  onChoose,
+}: LinkPickerNoteRowProps) => {
   const unavailable = row.linked || disabled;
 
   return (
@@ -46,12 +51,7 @@ export const LinkPickerNoteRow = ({ row, disabled, onChoose }: LinkPickerNoteRow
           ) : (
             <Text variant="body" value={row.title} />
           )}
-          <Text
-            variant="caption"
-            textId={
-              row.ownerKind === "personal" ? "linkPicker.owner.personal" : "linkPicker.owner.family"
-            }
-          />
+          <Text variant="caption" textId={captionTextId} />
         </span>
         {row.linked ? (
           <span style={linkPickerNoteRowTrailingStyle}>

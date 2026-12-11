@@ -715,8 +715,15 @@ export const en = {
       "calendar-event": "Events could not be loaded",
       file: "Files could not be loaded",
       note: "Notes could not be loaded",
+      sharedNote: "Shared notes could not be loaded",
     },
     linking: "Linking",
+    section: {
+      mine: "My notes",
+      shared: "Shared with me",
+    },
+    sharedBy: "Shared by {{name}}",
+    canEdit: "Can edit",
     linked: {
       "calendar-event": "Event linked",
       file: "File linked",

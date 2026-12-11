@@ -19,6 +19,7 @@ const page = (items: NoteListItem[], nextCursor: string | null = null): NotesLis
   ({ items, nextCursor }) as unknown as NotesListPage;
 
 beforeEach(() => {
+  vi.spyOn(webNotesClient, "listSharedWithMe").mockResolvedValue({ groups: [] } as never);
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
     this.setAttribute("open", "");
   };
@@ -99,6 +100,68 @@ describe("LinkPicker with a note target", () => {
     renderPicker();
 
     expect(await screen.findByTestId("link-picker-empty")).toBeInTheDocument();
+  });
+
+  it("lists the notes shared with edit access under the sharer and leaves out view access", async () => {
+    vi.spyOn(webNotesClient, "listNotes").mockResolvedValue(page([]));
+    vi.spyOn(webNotesClient, "listSharedWithMe").mockResolvedValue({
+      groups: [
+        {
+          sharedByUserId: "user-anna",
+          sharedByDisplayName: "Anna",
+          notes: [
+            { id: "shared-1", title: "Packing list", accessType: "edit" },
+            { id: "shared-2", title: "Diary", accessType: "view" },
+          ],
+        },
+      ],
+    } as never);
+    renderPicker();
+
+    expect(await screen.findByTestId("link-picker-row-shared-1")).toHaveTextContent("Packing list");
+    expect(screen.getByText("Shared by Anna")).toBeInTheDocument();
+    expect(screen.queryByTestId("link-picker-row-shared-2")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("link-picker-empty")).not.toBeInTheDocument();
+  });
+
+  it("links a shared note under the family of the file", async () => {
+    vi.spyOn(webNotesClient, "listNotes").mockResolvedValue(page([]));
+    vi.spyOn(webNotesClient, "listSharedWithMe").mockResolvedValue({
+      groups: [
+        {
+          sharedByUserId: "user-anna",
+          sharedByDisplayName: "Anna",
+          notes: [{ id: "shared-1", title: "Packing list", accessType: "edit" }],
+        },
+      ],
+    } as never);
+    const create = vi
+      .spyOn(webRelationsClient, "createCrossEntityLink")
+      .mockResolvedValue({} as never);
+    const { onLinked } = renderPicker();
+
+    fireEvent.click(await screen.findByTestId("link-picker-row-shared-1"));
+
+    await waitFor(() => expect(onLinked).toHaveBeenCalledTimes(1));
+    expect(create).toHaveBeenCalledWith(
+      { sourceType: "file", sourceId: FILE_ID, targetType: "note", targetId: "shared-1" },
+      FAMILY_ID,
+    );
+  });
+
+  it("shows an alert with a retry when the shared notes cannot be loaded", async () => {
+    vi.spyOn(webNotesClient, "listNotes").mockResolvedValue(page([note("note-1", "Trip plan")]));
+    const shared = vi
+      .spyOn(webNotesClient, "listSharedWithMe")
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce({ groups: [] } as never);
+    renderPicker();
+
+    expect(await screen.findByText("Shared notes could not be loaded")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("link-picker-retry"));
+
+    await waitFor(() => expect(shared).toHaveBeenCalledTimes(2));
+    expect(screen.queryByText("Shared notes could not be loaded")).not.toBeInTheDocument();
   });
 
   it("shows an alert with a retry when the notes cannot be loaded", async () => {
