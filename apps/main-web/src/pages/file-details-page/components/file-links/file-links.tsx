@@ -9,7 +9,7 @@ import type { RemoveLinkTarget } from "../../../../files/types.js";
 import { toEntityLinkItems } from "../../../../relations/to-entity-link-items.js";
 import { toLinkedIds } from "../../../../relations/to-linked-ids.js";
 import { FileLinksEmpty } from "../file-links-empty/file-links-empty.js";
-import { LinkItemAction } from "./components/link-item-action/link-item-action.js";
+import { LinkAction } from "../../../../link-picker/components/link-action/link-action.js";
 import { FileLinksFailed } from "./components/file-links-failed/file-links-failed.js";
 import { FileLinksSkeleton } from "./components/file-links-skeleton/file-links-skeleton.js";
 import { fileLinksStyle } from "./styles.js";
@@ -50,10 +50,12 @@ export const FileLinks = ({
     );
   const addAction =
     familyId === undefined ? null : (
-      <LinkItemAction
-        fileId={fileId}
+      <LinkAction
+        testId="file-links-add-event"
+        subject={{ type: "file", id: fileId }}
+        targetType="calendar-event"
         familyId={familyId}
-        linkedEventIds={toLinkedIds(links.links, "calendar-event")}
+        linkedIds={toLinkedIds(links.links, "calendar-event")}
         onLinked={() => void links.refreshQuietly()}
       />
     );

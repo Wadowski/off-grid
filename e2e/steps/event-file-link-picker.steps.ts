@@ -23,7 +23,7 @@ import { captureScreen } from "../support/screenshots.js";
 const { When, Then } = createBdd(test);
 
 const FEATURE = "calendar-event-links-ui";
-const FIXED_NOT_FOUND_TEXT = "This file can no longer be linked.";
+const FIXED_NOT_FOUND_TEXT = "That item can no longer be found.";
 const LINKS_ROUTE = "**/api/links";
 
 const openPicker = async (page: Page): Promise<void> => {
@@ -32,7 +32,7 @@ const openPicker = async (page: Page): Promise<void> => {
 };
 
 const searchPicker = async (page: Page, text: string): Promise<void> => {
-  await page.getByTestId("link-file-picker-search").fill(text);
+  await page.getByTestId("link-picker-search").fill(text);
 };
 
 const chooseFile = async (page: Page, name: string): Promise<void> => {
@@ -155,7 +155,7 @@ Then(/^Anna sees no file "([^"]*)" in the link item picker$/, async ({ page }, n
 Then(
   "Anna sees the fixed message that the file can no longer be linked without the file name",
   async ({ page }) => {
-    const alert = linkItemPicker(page).getByTestId("link-file-picker-error");
+    const alert = linkItemPicker(page).getByTestId("link-picker-error");
     await expect(alert).toHaveText(FIXED_NOT_FOUND_TEXT, { timeout: LOAD_TIMEOUT_MS });
   },
 );

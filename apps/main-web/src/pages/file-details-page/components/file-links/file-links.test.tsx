@@ -144,7 +144,7 @@ describe("FileLinks", () => {
     );
 
     expect(screen.getByTestId("file-links-empty")).toContainElement(
-      screen.getByRole("button", { name: "Link item" }),
+      screen.getByRole("button", { name: "Link an event" }),
     );
   });
 
@@ -163,7 +163,7 @@ describe("FileLinks", () => {
     );
 
     expect(screen.getByTestId("file-links")).toContainElement(
-      screen.getByRole("button", { name: "Link item" }),
+      screen.getByRole("button", { name: "Link an event" }),
     );
   });
 
@@ -181,7 +181,7 @@ describe("FileLinks", () => {
       ),
     );
 
-    expect(screen.queryByRole("button", { name: "Link item" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Link an event" })).toBeNull();
   });
 
   it("opens the event picker from the button and refreshes the links after a link", async () => {
@@ -224,7 +224,7 @@ describe("FileLinks", () => {
       ),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Link item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Link an event" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Dentist/ }));
 
     await waitFor(() => expect(refreshQuietly).toHaveBeenCalledTimes(1));
@@ -232,7 +232,7 @@ describe("FileLinks", () => {
       { sourceType: "file", sourceId: FILE_ID, targetType: "calendar-event", targetId: "e1" },
       undefined,
     );
-    expect(screen.queryByTestId("link-event-picker")).toBeNull();
+    expect(screen.queryByTestId("link-picker")).toBeNull();
   });
 
   describe("removing a link", () => {
