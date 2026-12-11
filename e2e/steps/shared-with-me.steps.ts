@@ -235,6 +235,17 @@ When(/^Ben opens the notes page on a phone$/, async ({ page }) => {
 When(
   /^Ben opens the shared note "([^"]*)" on a desktop screen$/,
   async ({ page }, title: string) => {
+    page.on("response", (response) => {
+      if (!response.url().includes("/links?")) {
+        return;
+      }
+      void response
+        .text()
+        .then((body) =>
+          console.log(`LINKS-DIAG status=${response.status()} body=${body.slice(0, 400)}`),
+        )
+        .catch(() => console.log(`LINKS-DIAG status=${response.status()} body=unreadable`));
+    });
     await openSharedNoteFromRail(page, title);
   },
 );
