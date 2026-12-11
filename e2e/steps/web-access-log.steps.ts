@@ -60,7 +60,7 @@ const expectLogEntryFor = async (path: string): Promise<void> => {
   });
 };
 
-Then(/^the web access log has no entry containing "([^"]*)"$/, async ({}, text: string) => {
+Then(/^the web access log has no entry containing "([^"]*)"$/, async (_fixtures, text: string) => {
   await eventually(async () => {
     const lines = await readWebContainerLog();
     expect(lines.length, "the web access log is empty").toBeGreaterThan(0);
