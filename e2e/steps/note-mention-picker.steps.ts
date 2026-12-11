@@ -3,9 +3,11 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { headersFor } from "../support/factories/notes.js";
+import { ownSessionOf } from "../support/own-session.js";
 import { test } from "../support/fixtures.js";
 
-const { Then, When } = createBdd(test);
+const { Given, Then, When } = createBdd(test);
 
 const RAW_EDITOR_TEST_ID = "note-raw-editor";
 const PICKER_TEST_ID = "mention-picker";
@@ -48,3 +50,30 @@ Then(/^the editor text reads "([^"]*)"$/, async ({ page }, text: string) => {
 Then(/^Anna sees the name chip "([^"]*)" in the preview$/, async ({ page }, text: string) => {
   await expect(page.getByTestId(PREVIEW_TEST_ID).getByTestId(CHIP_TEST_ID)).toHaveText(text);
 });
+
+Given(
+  /^the people who can see the family note "([^"]*)" include "([^"]*)"$/,
+  async ({ world }, title: string, name: string) => {
+    const note = world.notes?.notes[title];
+    if (note === undefined) {
+      throw new Error(`The note ${title} was not set up in this scenario.`);
+    }
+    const session = await ownSessionOf(world);
+    await expect
+      .poll(
+        async () => {
+          const response = await world.api.get(`/api/notes/${note.id}/mentionables`, {
+            headers: headersFor(session, note.familyId),
+            failOnStatusCode: false,
+          });
+          if (response.status() !== 200) {
+            return `status ${response.status()}`;
+          }
+          const body = (await response.json()) as { users: { displayName: string }[] };
+          return body.users.some((user) => user.displayName === name);
+        },
+        { timeout: 30_000, intervals: [500] },
+      )
+      .toBe(true);
+  },
+);

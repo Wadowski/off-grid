@@ -17,6 +17,7 @@ Feature: Mention picker in the note editor
     And Anna and Ben are both members of the family "Home"
     And Cara belongs to a family of her own
     And Anna writes a family note "Weekly menu" in the family "Home" with the content "Pasta "
+    And the people who can see the family note "Weekly menu" include "Ben"
     When Anna opens the note "Weekly menu" in Raw
     And Anna types "@" at the end of the note
     Then Anna sees the people picker listing "Ben"
@@ -27,6 +28,7 @@ Feature: Mention picker in the note editor
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
     And Anna writes a family note "Weekly menu" in the family "Home" with the content "Pasta"
+    And the people who can see the family note "Weekly menu" include "Ben"
     When Anna opens the note "Weekly menu" in Raw
     And Anna types " @be" at the end of the note
     Then Anna sees the people picker listing "Ben"
@@ -37,6 +39,7 @@ Feature: Mention picker in the note editor
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
     And Anna writes a family note "Weekly menu" in the family "Home" with the content "Pasta"
+    And the people who can see the family note "Weekly menu" include "Ben"
     When Anna opens the note "Weekly menu" in Raw
     And Anna types " @be" at the end of the note
     And Anna presses Enter in the people picker
@@ -47,6 +50,7 @@ Feature: Mention picker in the note editor
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
     And Anna writes a family note "Weekly menu" in the family "Home" with the content "Pasta"
+    And the people who can see the family note "Weekly menu" include "Ben"
     When Anna opens the note "Weekly menu" in Raw
     And Anna types " @be" at the end of the note
     And Anna closes the people picker with Escape
@@ -58,6 +62,7 @@ Feature: Mention picker in the note editor
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
     And Anna writes a family note "Weekly menu" in the family "Home" with the content "Pasta"
+    And the people who can see the family note "Weekly menu" include "Ben"
     When Anna opens the note "Weekly menu" in the editor on a phone
     And Anna switches the note to Raw
     And Anna types " @be" at the end of the note
@@ -68,5 +73,6 @@ Feature: Mention picker in the note editor
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
     And Anna writes a family note "Weekly menu" in the family "Home" with the content "@Ben please buy the pasta"
+    And the people who can see the family note "Weekly menu" include "Ben"
     When Anna opens the note "Weekly menu" in the editor
     Then Anna sees the name chip "@Ben" in the preview
