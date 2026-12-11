@@ -256,6 +256,12 @@ jobs:
             tail -n 200 e2e/artifacts/service-logs.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Print service logs to the job log
+        if: failure()
+        run: |
+          echo "::group::Service logs (last 600 lines)"
+          tail -n 600 e2e/artifacts/service-logs.txt || true
+          echo "::endgroup::"
       - name: Upload traces and service logs
         if: failure()
         uses: actions/upload-artifact@v4
