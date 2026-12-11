@@ -92,25 +92,7 @@ const captureMobile = async (
   try {
     await page.emulateMedia({ colorScheme: theme });
     await page.setViewportSize(MOBILE_VIEWPORT);
-    await page
-      .waitForFunction("document.documentElement.scrollWidth <= window.innerWidth", undefined, {
-        timeout: 10_000,
-      })
-      .catch(async (error: unknown) => {
-        // TEMPORARY DIAGNOSTIC (OG-253): log what overflows the phone viewport.
-        const wide = await page.evaluate(() =>
-          Array.from(document.querySelectorAll("body *"))
-            .map((el) => ({ el, right: el.getBoundingClientRect().right }))
-            .filter(({ right }) => right > window.innerWidth + 1)
-            .slice(0, 15)
-            .map(
-              ({ el, right }) =>
-                `${Math.round(right)} ${el.tagName.toLowerCase()} testid=${el.getAttribute("data-testid") ?? "-"} class=${(el.getAttribute("class") ?? "").slice(0, 60)} text=${(el.textContent ?? "").slice(0, 40)}`,
-            ),
-        );
-        console.log(`OVERFLOW[${name}] innerWidth=${window.innerWidth} scrollWidth=`, wide);
-        throw error;
-      });
+    await page.waitForFunction("document.documentElement.scrollWidth <= window.innerWidth");
     await prepare?.();
     await page.screenshot({
       path: screenPath(feature, shotName(name, theme, true)),
