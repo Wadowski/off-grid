@@ -347,6 +347,20 @@ Then(/^the note reader shows the label "([^"]*)"$/, async ({ page }, label: stri
 });
 
 Then(/^the note reader has no editable controls$/, async ({ page }) => {
+  console.log(
+    "READER-DIAG buttons=" +
+      JSON.stringify(
+        await readerOf(page)
+          .getByRole("button")
+          .evaluateAll((els) =>
+            els.map((e) => ({
+              testid: e.getAttribute("data-testid"),
+              text: e.textContent,
+              aria: e.getAttribute("aria-label"),
+            })),
+          ),
+      ),
+  );
   await expect(readerOf(page).getByRole("textbox")).toHaveCount(0);
   await expect(
     readerOf(page)

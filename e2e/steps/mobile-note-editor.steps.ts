@@ -194,6 +194,18 @@ Then("Ben sees no save indicator on a phone", async ({ page, world }) => {
 });
 
 Then("the top bar controls are at least 44 pixels in size", async ({ page }) => {
+  console.log(
+    "TOPBAR-DIAG " +
+      JSON.stringify({
+        url: page.url(),
+        back: await backLinkOf(page).count(),
+        preview: await page.getByTestId("segmented-option-preview").count(),
+        raw: await page.getByTestId("segmented-option-raw").count(),
+        testids: await page
+          .locator("[data-testid]")
+          .evaluateAll((els) => els.slice(0, 120).map((e) => e.getAttribute("data-testid"))),
+      }),
+  );
   const controls = [
     backLinkOf(page),
     page.getByTestId("segmented-option-preview"),
