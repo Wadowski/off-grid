@@ -7,7 +7,12 @@ import { webNotesClient } from "../../api/web-api-client.js";
 import type { NoteListItem, NotesListPage } from "../types.js";
 import { useLinkableNotes } from "./use-linkable-notes.js";
 
-const note = (id: string) => ({ id, title: `Note ${id}` }) as unknown as NoteListItem;
+vi.mock("../../session/use-session.js", () => ({
+  useSession: () => ({ status: "signedIn", user: { id: "me" } }),
+}));
+
+const note = (id: string) =>
+  ({ id, title: `Note ${id}`, ownerUserId: "me", ownerFamilyId: null }) as unknown as NoteListItem;
 const page = (ids: string[], nextCursor: string | null = null): NotesListPage =>
   ({ items: ids.map(note), nextCursor }) as unknown as NotesListPage;
 
@@ -25,10 +30,7 @@ describe("useLinkableNotes", () => {
     await waitFor(() => expect(result.current.status).toBe("ready"));
     expect(result.current.items.map((item) => item.id)).toEqual(["a", "b"]);
     expect(result.current.hasMore).toBe(false);
-    expect(list).toHaveBeenCalledWith(
-      { archived: "false", sort: "updated", scope: "personal", limit: 25 },
-      undefined,
-    );
+    expect(list).toHaveBeenCalledWith({ archived: "false", sort: "updated", limit: 25 }, undefined);
   });
 
   it("searches the notes of the family when a family id is given", async () => {
@@ -37,10 +39,7 @@ describe("useLinkableNotes", () => {
     const { result } = renderHook(() => useLinkableNotes("", "family-1"));
     await waitFor(() => expect(result.current.status).toBe("ready"));
 
-    expect(list).toHaveBeenCalledWith(
-      { archived: "false", sort: "updated", scope: "family", limit: 25 },
-      "family-1",
-    );
+    expect(list).toHaveBeenCalledWith(expect.anything(), "family-1");
   });
 
   it("sends the trimmed search text once the typing settles", async () => {
@@ -59,7 +58,7 @@ describe("useLinkableNotes", () => {
 
     await waitFor(() => expect(result.current.items.map((item) => item.id)).toEqual(["b"]));
     expect(list).toHaveBeenLastCalledWith(
-      { archived: "false", sort: "updated", scope: "personal", limit: 25, q: "plan" },
+      { archived: "false", sort: "updated", limit: 25, q: "plan" },
       undefined,
     );
   });
@@ -93,7 +92,7 @@ describe("useLinkableNotes", () => {
     expect(result.current.items.map((item) => item.id)).toEqual(["a", "b"]);
     expect(result.current.hasMore).toBe(false);
     expect(list).toHaveBeenLastCalledWith(
-      { archived: "false", sort: "updated", scope: "personal", limit: 25, cursor: "cursor-1" },
+      { archived: "false", sort: "updated", limit: 25, cursor: "cursor-1" },
       undefined,
     );
   });

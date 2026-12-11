@@ -12,8 +12,12 @@ import { LinkPicker } from "./link-picker.js";
 const FILE_ID = "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d" as LinkableEvent["id"];
 const FAMILY_ID = "9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b" as NonNullable<Drive["familyId"]>;
 
+vi.mock("../session/use-session.js", () => ({
+  useSession: () => ({ status: "signedIn", user: { id: "me" } }),
+}));
+
 const note = (id: string, title: string) =>
-  ({ id, title, ownerFamilyId: null }) as unknown as NoteListItem;
+  ({ id, title, ownerUserId: "me", ownerFamilyId: null }) as unknown as NoteListItem;
 
 const page = (items: NoteListItem[], nextCursor: string | null = null): NotesListPage =>
   ({ items, nextCursor }) as unknown as NotesListPage;

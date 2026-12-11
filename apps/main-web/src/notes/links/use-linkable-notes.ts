@@ -1,13 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
+import { useSession } from "../../session/use-session.js";
 import { usePagedItems } from "../../files/use-paged-items.js";
 import { useDebouncedValue } from "../use-debounced-value.js";
 import { LINKABLE_NOTES_SEARCH_DEBOUNCE_MS } from "../constants.js";
 import { listLinkableNotesPage } from "../list-linkable-notes-page.js";
 import type { NoteListItem, NotesListPage } from "../types.js";
 import type { PagedItemsState } from "../../files/types.js";
+import { toMyLinkableNotes } from "./to-my-linkable-notes.js";
 
 export const useLinkableNotes = (
   searchText: string,
@@ -21,5 +23,12 @@ export const useLinkableNotes = (
     },
     [query, familyId],
   );
-  return usePagedItems(`linkable-notes:${familyId ?? "personal"}:${query}`, load);
+  const session = useSession();
+  const userId = session.status === "signedIn" ? session.user.id : null;
+  const paged = usePagedItems(`linkable-notes:${familyId ?? "personal"}:${query}`, load);
+  const items = useMemo(
+    () => (userId === null ? [] : toMyLinkableNotes(paged.items, userId, familyId)),
+    [paged.items, userId, familyId],
+  );
+  return { ...paged, items };
 };

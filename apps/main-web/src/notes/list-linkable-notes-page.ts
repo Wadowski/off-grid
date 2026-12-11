@@ -14,7 +14,6 @@ export const listLinkableNotesPage = (
     {
       archived: "false",
       sort: "updated",
-      scope: familyId === undefined ? "personal" : "family",
       limit: LINKABLE_NOTES_PAGE_SIZE,
       ...(query === "" ? {} : { q: query }),
       ...(cursor === null ? {} : { cursor }),
