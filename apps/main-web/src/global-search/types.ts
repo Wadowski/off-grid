@@ -4,12 +4,13 @@
 import type { FileKind } from "@offgrid/ui";
 import type { searchFiles, searchLinkableEvents } from "../files/files-api.js";
 import type { Drive } from "../files/types.js";
+import type { searchNoteHits } from "../notes/search-note-hits.js";
 
-export type SearchSourceId = "events" | "files";
+export type SearchSourceId = "events" | "files" | "notes";
 
 export type SearchTab = "all" | SearchSourceId;
 
-export type SearchIconKind = "event" | FileKind;
+export type SearchIconKind = "event" | "note" | FileKind;
 
 export type SearchSubtitle =
   | { readonly kind: "text"; readonly value: string }
@@ -18,7 +19,15 @@ export type SearchSubtitle =
 export type SearchTarget =
   | { readonly kind: "event"; readonly eventId: string }
   | { readonly kind: "file"; readonly driveId: string; readonly fileId: string }
-  | { readonly kind: "folder"; readonly driveId: string; readonly folderId: string };
+  | { readonly kind: "folder"; readonly driveId: string; readonly folderId: string }
+  | {
+      readonly kind: "note";
+      readonly noteId: string;
+      readonly owner: string;
+      readonly folder: string;
+    };
+
+export type NoteSearchTarget = Extract<SearchTarget, { readonly kind: "note" }>;
 
 export type SearchResultItem = {
   readonly sourceId: SearchSourceId;
@@ -29,7 +38,8 @@ export type SearchResultItem = {
   readonly target: SearchTarget;
 };
 
-export type SearchGroupLabelTextId = "shell.search.groups.events" | "shell.search.groups.files";
+export type SearchGroupLabelTextId =
+  "shell.search.groups.events" | "shell.search.groups.files" | "shell.search.groups.notes";
 
 export type SearchSourceHits<Raw> = {
   readonly items: readonly Raw[];
@@ -78,6 +88,13 @@ export type SearchGroup = SearchSourceState & {
 
 export type CalendarEventHit = Awaited<ReturnType<typeof searchLinkableEvents>>["events"][number];
 
+export type NoteSearchItem = Awaited<ReturnType<typeof searchNoteHits>>["items"][number];
+
+export type NoteSearchHit = {
+  readonly note: NoteSearchItem;
+  readonly viewerUserId: string | null;
+};
+
 export type FileSearchItem = Awaited<ReturnType<typeof searchFiles>>["items"][number];
 
 export type FileSearchRow = {
@@ -97,7 +114,10 @@ export type SearchCountLabel = {
 export type LiveAnnouncement =
   | { readonly textId: "shell.search.resultsFound"; readonly count: number }
   | { readonly textId: "shell.search.noResults" }
-  | { readonly textId: "shell.search.failed.events" | "shell.search.failed.files" };
+  | {
+      readonly textId:
+        "shell.search.failed.events" | "shell.search.failed.files" | "shell.search.failed.notes";
+    };
 
 export type GlobalSearchState = {
   readonly states: SearchSourceStates;

@@ -105,13 +105,18 @@ Feature: Global search dialog
     And I choose the event result "Dentist visit"
     Then the details of "Dentist visit" open over the calendar
 
-  @wip
   Scenario: Choosing a note result opens that note
     Given I am signed in as "Anna Kowalska", a regular member
     And I have a note titled "Dentist questions"
     When I search for "dentist"
     And I choose the note result "Dentist questions"
     Then the note "Dentist questions" opens
+
+  Scenario: A note matching the query is a result
+    Given I am signed in as "Anna Kowalska", a regular member
+    And I have a note titled "Dentist questions"
+    When I search for "dentist"
+    Then I see a group "Notes" with "Dentist questions"
 
   Scenario: A query with no matches shows an empty state
     Given I am signed in as "Anna Kowalska", a regular member
@@ -157,7 +162,7 @@ Feature: Global search dialog
     When I search for "dentist"
     And I move focus to the type tabs
     And I press the right arrow key twice
-    Then the "Files" tab is selected
+    Then the "Notes" tab is selected
 
   Scenario: Anna opens the highlighted result with Enter
     Given I am signed in as "Anna Kowalska", a regular member
@@ -223,7 +228,6 @@ Feature: Global search dialog
     When I search for "dentist"
     Then I see a group "Events" with "Dentist visit"
 
-  @wip
   Scenario: Anna does not see a note she has no access to
     Given I am signed in as "Anna Kowalska", a regular member
     And "Piotr Nowak" has a private note titled "Dentist questions"
@@ -256,7 +260,6 @@ Feature: Global search dialog
     When I search for "tax"
     Then I see no result "tax-return.pdf"
 
-  @wip
   Scenario: Anna does not see an archived note
     Given I am signed in as "Anna Kowalska", a regular member
     And I have an archived note titled "Dentist questions"

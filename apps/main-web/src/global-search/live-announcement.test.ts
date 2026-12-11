@@ -5,13 +5,20 @@ import { describe, expect, it } from "vitest";
 import { liveAnnouncement } from "./live-announcement.js";
 import type { SearchGroup } from "./types.js";
 
+const labelOf = (sourceId: "events" | "notes" | "files"): SearchGroup["labelTextId"] => {
+  if (sourceId === "events") {
+    return "shell.search.groups.events";
+  }
+  return sourceId === "notes" ? "shell.search.groups.notes" : "shell.search.groups.files";
+};
+
 const groupOf = (
-  sourceId: "events" | "files",
+  sourceId: "events" | "notes" | "files",
   status: SearchGroup["status"],
   count: number,
 ): SearchGroup => ({
   sourceId,
-  labelTextId: sourceId === "events" ? "shell.search.groups.events" : "shell.search.groups.files",
+  labelTextId: labelOf(sourceId),
   status,
   hasMore: false,
   items: Array.from({ length: count }, (_item, index) => ({
@@ -40,6 +47,12 @@ describe("liveAnnouncement", () => {
     expect(
       liveAnnouncement([groupOf("events", "ready", 0), groupOf("files", "error", 0)], false, true),
     ).toEqual({ textId: "shell.search.failed.files" });
+  });
+
+  it("announces a failed notes source by name", () => {
+    expect(
+      liveAnnouncement([groupOf("events", "ready", 0), groupOf("notes", "error", 0)], false, true),
+    ).toEqual({ textId: "shell.search.failed.notes" });
   });
 
   it("announces no results once every source has answered", () => {

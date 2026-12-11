@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { countsByTab } from "./counts-by-tab.js";
 import type { SearchGroup, SearchResultItem } from "./types.js";
 
-const itemsOf = (sourceId: "events" | "files", count: number): SearchResultItem[] =>
+const itemsOf = (sourceId: "events" | "notes" | "files", count: number): SearchResultItem[] =>
   Array.from({ length: count }, (_item, index) => ({
     sourceId,
     key: `${sourceId}:${index}`,
@@ -15,9 +15,20 @@ const itemsOf = (sourceId: "events" | "files", count: number): SearchResultItem[
     target: { kind: "event" as const, eventId: `${index}` },
   }));
 
-const groupOf = (sourceId: "events" | "files", count: number, hasMore = false): SearchGroup => ({
+const labelOf = (sourceId: "events" | "notes" | "files"): SearchGroup["labelTextId"] => {
+  if (sourceId === "events") {
+    return "shell.search.groups.events";
+  }
+  return sourceId === "notes" ? "shell.search.groups.notes" : "shell.search.groups.files";
+};
+
+const groupOf = (
+  sourceId: "events" | "notes" | "files",
+  count: number,
+  hasMore = false,
+): SearchGroup => ({
   sourceId,
-  labelTextId: sourceId === "events" ? "shell.search.groups.events" : "shell.search.groups.files",
+  labelTextId: labelOf(sourceId),
   status: "ready",
   items: itemsOf(sourceId, count),
   hasMore,
@@ -25,8 +36,9 @@ const groupOf = (sourceId: "events" | "files", count: number, hasMore = false): 
 
 describe("countsByTab", () => {
   it("keys each group's count label by its source tab", () => {
-    expect(countsByTab([groupOf("events", 2), groupOf("files", 6)])).toEqual({
+    expect(countsByTab([groupOf("events", 2), groupOf("notes", 1), groupOf("files", 6)])).toEqual({
       events: { atLeast: false, count: 2 },
+      notes: { atLeast: false, count: 1 },
       files: { atLeast: true, count: 5 },
     });
   });

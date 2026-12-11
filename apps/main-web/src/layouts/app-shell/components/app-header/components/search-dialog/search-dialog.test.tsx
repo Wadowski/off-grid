@@ -10,12 +10,17 @@ import {
   searchFiles,
   searchLinkableEvents,
 } from "../../../../../../files/files-api.js";
+import { searchNoteHits } from "../../../../../../notes/search-note-hits.js";
 import { SearchDialog } from "./search-dialog.js";
 
 vi.mock("../../../../../../files/files-api.js", () => ({
   listDrives: vi.fn(),
   searchFiles: vi.fn(),
   searchLinkableEvents: vi.fn(),
+}));
+
+vi.mock("../../../../../../notes/search-note-hits.js", () => ({
+  searchNoteHits: vi.fn(),
 }));
 
 const originalShowModal = HTMLDialogElement.prototype.showModal;
@@ -59,6 +64,23 @@ const FILE_HIT = {
   updatedAt: "2026-12-01T10:00:00.000Z",
 };
 
+const NOTE_HIT = {
+  id: "note-1",
+  ownerUserId: "user-1",
+  ownerFamilyId: null,
+  folderId: null,
+  title: "Dentist questions",
+  excerpt: "Ask about the crown",
+  archived: false,
+  deletedAt: null,
+  access: "manage",
+  shared: false,
+};
+
+const mockNoNotes = (): void => {
+  vi.mocked(searchNoteHits).mockResolvedValue({ items: [], nextCursor: null, total: 0 } as never);
+};
+
 const mockResults = (): void => {
   vi.mocked(listDrives).mockResolvedValue([DRIVE] as never);
   vi.mocked(searchLinkableEvents).mockResolvedValue({
@@ -66,6 +88,7 @@ const mockResults = (): void => {
     nextCursor: null,
   } as never);
   vi.mocked(searchFiles).mockResolvedValue({ items: [FILE_HIT], nextCursor: null } as never);
+  mockNoNotes();
 };
 
 describe("SearchDialog", () => {
@@ -130,6 +153,7 @@ describe("SearchDialog", () => {
     vi.mocked(listDrives).mockResolvedValue([DRIVE] as never);
     vi.mocked(searchLinkableEvents).mockResolvedValue({ events: [], nextCursor: null } as never);
     vi.mocked(searchFiles).mockResolvedValue({ items: [], nextCursor: null } as never);
+    mockNoNotes();
     renderSearchDialog();
 
     fireEvent.change(searchFieldOf(), { target: { value: "nothing" } });
@@ -150,6 +174,35 @@ describe("SearchDialog", () => {
     );
   });
 
+  it("lists matching notes in a Notes group with the excerpt as subtitle", async () => {
+    mockResults();
+    vi.mocked(searchNoteHits).mockResolvedValue({
+      items: [NOTE_HIT],
+      nextCursor: null,
+      total: 1,
+    } as never);
+    renderSearchDialog();
+
+    fireEvent.change(searchFieldOf(), { target: { value: "dentist" } });
+
+    expect(await screen.findByText("Dentist questions")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Notes" })).toBeInTheDocument();
+    expect(screen.getByText("Ask about the crown")).toBeInTheDocument();
+  });
+
+  it("shows a Notes error when the notes search fails and keeps the other groups", async () => {
+    mockResults();
+    vi.mocked(searchNoteHits).mockRejectedValue(new Error("unavailable"));
+    renderSearchDialog();
+
+    fireEvent.change(searchFieldOf(), { target: { value: "dentist" } });
+
+    expect(await screen.findByTestId("search-group-error")).toHaveTextContent(
+      "Could not search notes",
+    );
+    expect(screen.getByText("Dentist visit")).toBeInTheDocument();
+  });
+
   it("has no axe violations with results", async () => {
     mockResults();
     const { container } = renderSearchDialog();
@@ -166,6 +219,7 @@ describe("SearchDialog", () => {
     vi.mocked(listDrives).mockResolvedValue([DRIVE] as never);
     vi.mocked(searchLinkableEvents).mockResolvedValue({ events: [], nextCursor: null } as never);
     vi.mocked(searchFiles).mockResolvedValue({ items: [], nextCursor: null } as never);
+    mockNoNotes();
     const { container } = renderSearchDialog();
     fireEvent.change(searchFieldOf(), { target: { value: "nothing" } });
     await screen.findByTestId("search-empty-state");

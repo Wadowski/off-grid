@@ -84,13 +84,14 @@ export const createNotesClient = (client: ApiClient) => ({
       ),
     ),
 
-  listNotes: async (options: NoteListOptions = {}, familyId?: string) =>
+  listNotes: async (options: NoteListOptions = {}, familyId?: string, signal?: AbortSignal) =>
     noteListSchema.parse(
       await client.request(
         "GET",
         withNoteListQuery(notesRoutes.notes, options),
         undefined,
         familyHeaders(familyId),
+        signal,
       ),
     ),
 

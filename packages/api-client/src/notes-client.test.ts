@@ -178,6 +178,15 @@ describe("createNotesClient", () => {
     expect(new URL(url).searchParams.get("q")).toBe("zażółć gęślą");
   });
 
+  it("passes the abort signal on the list request", async () => {
+    const { notes, transport } = notesWith({ items: [], nextCursor: null, total: 0 });
+    const controller = new AbortController();
+
+    await notes.listNotes({ q: "dentist" }, undefined, controller.signal);
+
+    expect(requestOf(transport).init.signal).toBe(controller.signal);
+  });
+
   it("toggles a checklist item with a PUT to its todo path and returns the parsed note", async () => {
     const { notes, transport } = notesWith({ ...NOTE, version: 2 });
 
