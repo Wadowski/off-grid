@@ -719,11 +719,14 @@ export const en = {
       "calendar-event_other": "Events",
       file_one: "File",
       file_other: "Files",
+      note_one: "Note",
+      note_other: "Notes",
     },
     type: {
       "calendar-event": "Event",
       file: "File",
       folder: "Folder",
+      note: "Note",
     },
     rowLabel: "{{title}}, {{type}}",
     remove: {

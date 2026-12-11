@@ -161,16 +161,19 @@ export const ENTITY_LINK_TONE_COLORS: Readonly<
   event: { background: tintOf("color-secondary", 10), color: cssVar("color-secondary") },
   folder: { background: tintOf("color-primary", 10), color: cssVar("color-primary") },
   file: { background: tintOf("color-primary", 10), color: cssVar("color-primary") },
+  note: { background: tintOf("app-notes-to", 10), color: cssVar("app-notes-to") },
 };
 
 export const ENTITY_LINK_GROUP_COLORS: Readonly<Record<EntityLinkType, string>> = {
   "calendar-event": cssVar("color-secondary"),
   file: cssVar("color-primary"),
+  note: cssVar("app-notes-to"),
 };
 
 export const ENTITY_LINK_GROUP_ICONS: Readonly<Record<EntityLinkType, string>> = {
   "calendar-event": "event",
   file: "description",
+  note: "sticky_note_2",
 };
 
 export const ENTITY_LINK_TRAILING_ICON = "arrow_outward";
@@ -181,17 +184,24 @@ export const ENTITY_LINK_TONE_ICONS: Readonly<Record<EntityLinkTone, string>> = 
   event: "event",
   folder: "folder",
   file: "description",
+  note: "sticky_note_2",
 };
 
 export const ENTITY_LINK_TYPE_TEXT_IDS: Readonly<Record<EntityLinkTone, EntityLinkTypeTextId>> = {
   event: "entityLinks.type.calendar-event",
   folder: "entityLinks.type.folder",
   file: "entityLinks.type.file",
+  note: "entityLinks.type.note",
 };
 
 export const ENTITY_LINK_GROUP_TEXT_IDS: Readonly<Record<EntityLinkType, EntityLinkGroupTextId>> = {
   "calendar-event": "entityLinks.group.calendar-event",
   file: "entityLinks.group.file",
+  note: "entityLinks.group.note",
 };
 
-export const ENTITY_LINK_GROUP_ORDER: readonly EntityLinkType[] = ["calendar-event", "file"];
+export const ENTITY_LINK_GROUP_ORDER: readonly EntityLinkType[] = [
+  "calendar-event",
+  "file",
+  "note",
+];

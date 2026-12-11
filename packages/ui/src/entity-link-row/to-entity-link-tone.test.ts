@@ -13,6 +13,11 @@ describe("toEntityLinkTone", () => {
     expect(toEntityLinkTone("file", true)).toBe("folder");
   });
 
+  it("maps a note to the note tone", () => {
+    expect(toEntityLinkTone("note", undefined)).toBe("note");
+    expect(toEntityLinkTone("note", true)).toBe("note");
+  });
+
   it("maps a file, or a file of unknown kind, to the file tone", () => {
     expect(toEntityLinkTone("file", false)).toBe("file");
     expect(toEntityLinkTone("file", undefined)).toBe("file");
