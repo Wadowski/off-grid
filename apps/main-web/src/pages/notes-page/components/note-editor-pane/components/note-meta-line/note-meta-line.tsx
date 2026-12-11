@@ -5,7 +5,7 @@ import { cssVar, MaterialIcon, Text } from "@offgrid/ui";
 import { noteMetaLineStyle, noteMetaDotStyle } from "./styles.js";
 import type { NoteMetaLineProps } from "./types.js";
 
-export const NoteMetaLine = ({ isFamily, ownerLabel }: NoteMetaLineProps) => (
+export const NoteMetaLine = ({ isFamily, ownerLabel, trailing }: NoteMetaLineProps) => (
   <div style={noteMetaLineStyle} data-testid="note-meta-line">
     <MaterialIcon
       name={isFamily ? "family_restroom" : "person"}
@@ -22,5 +22,6 @@ export const NoteMetaLine = ({ isFamily, ownerLabel }: NoteMetaLineProps) => (
       <Text variant="caption" textId="notes.editor.ownerPersonal" />
     )}
     <span aria-hidden="true" style={noteMetaDotStyle} />
+    {trailing}
   </div>
 );

@@ -10,7 +10,7 @@ import type { FolderNotesRequest } from "./types.js";
 
 export const listFolderNotes = (request: FolderNotesRequest, cursor: string | null) => {
   if (request.folder === SMART_VIEW_TRASH) {
-    return listTrashNotes(cursor);
+    return listTrashNotes(cursor, toOwnerScope(request.owner).familyId);
   }
   return webNotesClient.listNotes(
     toFolderNoteOptions(request, cursor),

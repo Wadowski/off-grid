@@ -5,6 +5,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import { listFolderNotes } from "../../../../notes/list-folder-notes.js";
+import { ToastProvider } from "../../../../toasts/toast-provider.js";
 import type { NoteListItem, NotesOutletContext } from "../../../../notes/types.js";
 import { MobileFolderList } from "./mobile-folder-list.js";
 
@@ -53,18 +54,20 @@ const context: NotesOutletContext = {
 const renderList = () =>
   render(
     <MemoryRouter initialEntries={["/notes/personal/all"]}>
-      <Routes>
-        <Route path="/notes" element={<Outlet context={context} />}>
-          <Route
-            path="personal/all"
-            element={
-              <MobileFolderList
-                selection={{ owner: "personal", folder: "all", noteId: null, tags: [] }}
-              />
-            }
-          />
-        </Route>
-      </Routes>
+      <ToastProvider placement="bottom-start">
+        <Routes>
+          <Route path="/notes" element={<Outlet context={context} />}>
+            <Route
+              path="personal/all"
+              element={
+                <MobileFolderList
+                  selection={{ owner: "personal", folder: "all", noteId: null, tags: [] }}
+                />
+              }
+            />
+          </Route>
+        </Routes>
+      </ToastProvider>
     </MemoryRouter>,
   );
 

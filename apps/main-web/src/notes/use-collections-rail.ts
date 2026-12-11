@@ -6,6 +6,7 @@ import { EMPTY_OWNER_COLLECTIONS, EMPTY_OWNER_TAGS, PERSONAL_OWNER } from "./con
 import { loadOwnerCollections } from "./load-owner-collections.js";
 import { loadOwnerTags } from "./load-owner-tags.js";
 import { toOwnerScope } from "./to-owner-scope.js";
+import { useNotesChanged } from "./use-notes-changed.js";
 import type { CollectionsRail, NoteOwner, OwnerCollections, OwnerTags } from "./types.js";
 
 export const useCollectionsRail = (
@@ -71,6 +72,12 @@ export const useCollectionsRail = (
   useEffect(() => {
     void refreshTags(selectedOwner);
   }, [selectedOwner, refreshTags]);
+
+  useNotesChanged(() => {
+    for (const owner of ownerIdsKey.split(",")) {
+      void refreshOwner(owner);
+    }
+  });
 
   return useMemo(
     () => ({ owners, tags, refreshOwner, refreshTags }),

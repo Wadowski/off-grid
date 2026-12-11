@@ -17,7 +17,10 @@ export const editorHeaderStyle: CSSProperties = {
 
 export const editorHeaderActionsStyle: CSSProperties = {
   display: "flex",
+  flexWrap: "wrap",
   alignItems: "center",
+  justifyContent: "flex-end",
   gap: tokens.space[2],
+  minWidth: 0,
   marginLeft: "auto",
 };

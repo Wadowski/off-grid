@@ -7,6 +7,7 @@ import axe from "axe-core";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { webNotesClient } from "../../../../api/web-api-client.js";
+import { ToastProvider } from "../../../../toasts/toast-provider.js";
 import { NoteEditorPane } from "./note-editor-pane.js";
 
 vi.mock("../../../../api/web-api-client.js", () => ({
@@ -14,8 +15,10 @@ vi.mock("../../../../api/web-api-client.js", () => ({
     getNote: vi.fn(),
     updateNote: vi.fn(),
     createNote: vi.fn(),
+    listNoteShares: vi.fn(),
     toggleNoteTodo: vi.fn(),
   },
+  webRelationsClient: { listCrossEntityLinks: vi.fn(async () => []) },
 }));
 
 vi.mock("react-router-dom", async (importOriginal) => {
@@ -55,9 +58,11 @@ const noteOf = (overrides: Record<string, unknown> = {}) => ({
 const renderPane = () =>
   render(
     <MemoryRouter>
-      <NoteEditorPane
-        selection={{ owner: "personal", folder: "all", noteId: "note-1", tags: [] }}
-      />
+      <ToastProvider placement="bottom-start">
+        <NoteEditorPane
+          selection={{ owner: "personal", folder: "all", noteId: "note-1", tags: [] }}
+        />
+      </ToastProvider>
     </MemoryRouter>,
   );
 
@@ -72,6 +77,8 @@ describe("NoteEditorPane", () => {
     vi.mocked(webNotesClient.getNote).mockReset();
     vi.mocked(webNotesClient.updateNote).mockReset();
     vi.mocked(webNotesClient.createNote).mockReset();
+    vi.mocked(webNotesClient.listNoteShares).mockReset();
+    vi.mocked(webNotesClient.listNoteShares).mockResolvedValue({ shares: [] } as never);
     vi.mocked(webNotesClient.toggleNoteTodo).mockReset();
   });
 
@@ -100,6 +107,24 @@ describe("NoteEditorPane", () => {
     );
     await waitFor(() => expect(screen.getByRole("checkbox", { name: "Passport" })).toBeChecked());
     expect(webNotesClient.updateNote).not.toHaveBeenCalled();
+  });
+
+  it("opens the note actions menu with pin and move for an editable note", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf() as never);
+    renderPane();
+
+    fireEvent.click(await screen.findByTestId("note-editor-actions-trigger"));
+
+    expect(await screen.findByTestId("note-action-pin")).toBeInTheDocument();
+    expect(screen.getByTestId("note-action-trash")).toBeInTheDocument();
+  });
+
+  it("hides the note actions menu for a note shared for viewing", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf({ access: "view" }) as never);
+    renderPane();
+
+    await screen.findByTestId("note-editor-body");
+    expect(screen.queryByTestId("note-editor-actions-trigger")).toBeNull();
   });
 
   it("disables the checkboxes of a note shared for viewing", async () => {
@@ -208,6 +233,45 @@ describe("NoteEditorPane", () => {
     await openRaw();
     const raw = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
     expect(raw.violations).toEqual([]);
+  });
+
+  it("shows the share button to a person who manages the note", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf({ access: "manage" }) as never);
+    renderPane();
+    expect(await screen.findByTestId("note-share-button")).toBeInTheDocument();
+  });
+
+  it.each([["view"], ["edit"]])(
+    "hides the share button and chip from a person with %s access",
+    async (access) => {
+      vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf({ access }) as never);
+      vi.mocked(webNotesClient.listNoteShares).mockResolvedValue({
+        shares: [{ sharedWithUserId: "user-2" }],
+      } as never);
+      renderPane();
+      await screen.findByTestId("note-title");
+      expect(screen.queryByTestId("note-share-button")).toBeNull();
+      expect(screen.queryByTestId("note-shared-chip")).toBeNull();
+      expect(webNotesClient.listNoteShares).not.toHaveBeenCalled();
+    },
+  );
+
+  it("hides the share button for a trashed note", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(
+      noteOf({ access: "manage", deletedAt: "2026-11-03T10:00:00.000Z" }) as never,
+    );
+    renderPane();
+    await screen.findByTestId("note-title");
+    expect(screen.queryByTestId("note-share-button")).toBeNull();
+  });
+
+  it("shows the shared chip when the note has at least one share", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf({ access: "manage" }) as never);
+    vi.mocked(webNotesClient.listNoteShares).mockResolvedValue({
+      shares: [{ sharedWithUserId: "user-2" }],
+    } as never);
+    renderPane();
+    expect(await screen.findByTestId("note-shared-chip")).toBeInTheDocument();
   });
 
   it("has no axe violations in the dark theme", async () => {

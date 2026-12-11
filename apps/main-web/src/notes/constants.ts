@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { ParseKeys } from "i18next";
 import type {
   NoteEditorData,
+  NoteMenuActionId,
   NoteViewOption,
   NotesListSnapshot,
   NotesListSortValue,
@@ -130,3 +132,16 @@ export const CHECKLIST_MARKER_PATTERN = /^(\s*[-*+]\s+\[)( |x|X)(?=\])/;
 export const MENTION_QUERY_MAX_LENGTH = 50;
 
 export const MENTIONABLES_STALE_MS = 60_000;
+
+export const NOTE_MENU_ACTION_META: Record<
+  NoteMenuActionId,
+  { readonly textId: ParseKeys; readonly icon: string; readonly tone: "default" | "danger" }
+> = {
+  pin: { textId: "notes.actions.menu.pin", icon: "push_pin", tone: "default" },
+  unpin: { textId: "notes.actions.menu.unpin", icon: "push_pin", tone: "default" },
+  archive: { textId: "notes.actions.menu.archive", icon: "archive", tone: "default" },
+  unarchive: { textId: "notes.actions.menu.unarchive", icon: "unarchive", tone: "default" },
+  move: { textId: "notes.actions.menu.move", icon: "drive_file_move", tone: "default" },
+  todo: { textId: "notes.actions.menu.todo", icon: "flag", tone: "default" },
+  trash: { textId: "notes.actions.menu.trash", icon: "delete", tone: "danger" },
+};

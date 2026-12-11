@@ -14,6 +14,7 @@ export const NewFolderDialog = ({
   onClose,
   testId,
   headingId,
+  description,
 }: NewFolderDialogProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -35,6 +36,7 @@ export const NewFolderDialog = ({
     >
       <div style={newFolderDialogContentStyle}>
         <Text variant="subheading" textId="files.newFolder.heading" id={headingId} />
+        {description}
         <FolderForm
           status={status}
           errorTextId={errorTextId}

@@ -17,6 +17,7 @@ export const MobileEditorHeader = ({
   backLabel,
   mode,
   onModeChange,
+  trailing,
 }: MobileEditorHeaderProps) => {
   const { t } = useTranslation();
   const folderName =
@@ -51,6 +52,7 @@ export const MobileEditorHeader = ({
         {mode === undefined || onModeChange === undefined ? null : (
           <ModeToggle mode={mode} onChange={onModeChange} size="touch" />
         )}
+        {trailing ?? null}
       </div>
     </header>
   );

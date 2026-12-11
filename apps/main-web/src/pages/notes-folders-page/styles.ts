@@ -11,3 +11,14 @@ export const notesFoldersPageStyle: CSSProperties = {
   minWidth: 0,
   padding: tokens.space[4],
 };
+
+export const folderRowFrameStyle: CSSProperties = {
+  position: "relative",
+};
+
+export const folderRowActionsStyle: CSSProperties = {
+  position: "absolute",
+  top: "50%",
+  right: "2.25rem",
+  transform: "translateY(-50%)",
+};

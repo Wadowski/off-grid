@@ -12,7 +12,7 @@ export type PageColumnMeasurement = {
 
 export type HeldRequests = { releases: Array<() => void>; released: boolean };
 
-export type LinkEndpointKind = "calendar-event" | "file";
+export type LinkEndpointKind = "calendar-event" | "file" | "note";
 
 export type LinkEndpointRef = {
   readonly entityType: LinkEndpointKind;

@@ -72,6 +72,10 @@ export const endpointNamed = async (
   world: ScenarioWorld,
   title: string,
 ): Promise<LinkEndpointRef> => {
+  const noteId = world.notes?.notes[title]?.id;
+  if (noteId !== undefined) {
+    return { entityType: "note", entityId: noteId };
+  }
   const eventId = eventIdNamed(world, title);
   if (eventId !== undefined) {
     return { entityType: "calendar-event", entityId: eventId };
@@ -99,6 +103,16 @@ export const familyHeader = (
     : {};
 };
 
+const noteTargetFamily = (
+  world: ScenarioWorld,
+  who: string,
+  source: LinkEndpointRef,
+  target: LinkEndpointRef,
+): string | undefined =>
+  source.entityType === "note"
+    ? (linkScenario(world).familyOfEntity.get(target.entityId) ?? firstFamilyOf(world, who))
+    : undefined;
+
 const familyForNewLink = (
   world: ScenarioWorld,
   who: string,
@@ -108,7 +122,9 @@ const familyForNewLink = (
   const scenario = linkScenario(world);
   const involvesFile = source.entityType === "file" || target.entityType === "file";
   if (!involvesFile) {
-    return scenario.familyOfEntity.get(source.entityId);
+    return (
+      scenario.familyOfEntity.get(source.entityId) ?? noteTargetFamily(world, who, source, target)
+    );
   }
   return (
     scenario.familyOfEntity.get(source.entityId) ??

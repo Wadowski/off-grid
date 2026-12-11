@@ -15,6 +15,15 @@ describe("MaterialIcon", () => {
     expect(icon).toBeEmptyDOMElement();
   });
 
+  it("is a fixed box that clips its glyph name when the icon font is not loaded", () => {
+    const { container } = render(<MaterialIcon name="visibility" size="18px" color="red" />);
+
+    const icon = container.firstElementChild as HTMLElement;
+    expect(icon.style.width).toBe("1em");
+    expect(icon.style.height).toBe("1em");
+    expect(icon.style.overflow).toBe("hidden");
+  });
+
   it("uses the filled variation only when asked", () => {
     const { container } = render(<MaterialIcon name="folder" size="1rem" color="red" filled />);
 

@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { RemoveLinkConfirmation } from "../../../../files/components/remove-link-confirmation/remove-link-confirmation.js";
 import type { RemoveLinkTarget } from "../../../../files/types.js";
 import { toLinkedEventIds } from "../../../../files/to-linked-event-ids.js";
-import { toEntityLinkItems } from "../../../../files/to-entity-link-items.js";
+import { toEntityLinkItems } from "../../../../relations/to-entity-link-items.js";
 import { FileLinksEmpty } from "../file-links-empty/file-links-empty.js";
 import { LinkItemAction } from "./components/link-item-action/link-item-action.js";
 import { FileLinksFailed } from "./components/file-links-failed/file-links-failed.js";
@@ -24,11 +24,10 @@ export const FileLinks = ({ links, variant, fileId, familyId, onOpenEvent }: Fil
   if (links.status === "failed") {
     return <FileLinksFailed onRetry={links.refresh} />;
   }
-  const items = toEntityLinkItems(
-    links.links,
-    onOpenEvent,
-    familyId === undefined ? undefined : setRemoveTarget,
-  );
+  const items = toEntityLinkItems(links.links, {
+    openEvent: onOpenEvent,
+    requestRemove: familyId === undefined ? undefined : setRemoveTarget,
+  });
   const removeConfirmation =
     removeTarget === null || familyId === undefined ? null : (
       <RemoveLinkConfirmation

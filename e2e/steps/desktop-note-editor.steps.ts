@@ -179,10 +179,15 @@ const readStoredNote = async (world: ScenarioWorld, title: string) => {
   return response.body as { title: string; content: string; version: number };
 };
 
-const openIn = async (target: Page, world: ScenarioWorld, title: string): Promise<void> => {
+export const openIn = async (
+  target: Page,
+  world: ScenarioWorld,
+  title: string,
+  viewport: { width: number; height: number } = DESKTOP_VIEWPORT,
+): Promise<void> => {
   const note = storedNoteOf(world, title);
   const owner = note.familyId ?? PERSONAL_OWNER;
-  await target.setViewportSize(DESKTOP_VIEWPORT);
+  await target.setViewportSize(viewport);
   await target.goto(`${webBaseUrl()}/notes/${owner}/${PERSONAL_FOLDER}/${note.id}`);
   await expect(target.getByTestId("note-editor-pane")).toBeVisible();
   await expect(

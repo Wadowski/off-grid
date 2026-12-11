@@ -6,22 +6,39 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { webNotesClient } from "../../../../../../api/web-api-client.js";
 import { NoteEditorBody } from "./note-editor-body.js";
+import { ToastProvider } from "../../../../../../toasts/toast-provider.js";
 import type { NoteEditorBodyProps } from "./types.js";
 
 vi.mock("../../../../../../api/web-api-client.js", () => ({
   webNotesClient: { listNoteMentionables: vi.fn() },
+  webRelationsClient: { listCrossEntityLinks: vi.fn().mockResolvedValue([]) },
 }));
+
+vi.mock("react-router-dom", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react-router-dom")>();
+  return {
+    ...actual,
+    useOutletContext: () => ({
+      rail: { owners: {} },
+      families: [],
+      openNewFolder: () => undefined,
+    }),
+  };
+});
 
 const renderBody = (overrides: Partial<NoteEditorBodyProps> = {}) => {
   const props: NoteEditorBodyProps = {
     note: { tags: [], createdAt: "2026-11-02T10:00:00.000Z" } as never,
+    owner: "personal",
+    folder: "folder-1",
+    noteId: "note-1",
+    familyId: null,
     draft: { title: "Gift ideas", content: "Wooden spoon" },
     readOnly: false,
     saveStatus: "saved",
     breadcrumb: { kind: "folder", name: "Recipes" },
     ownerLabel: "Personal",
     isFamily: false,
-    familyId: undefined,
     phone: false,
     backTarget: { to: "/notes/personal/folder-1", label: { kind: "folder", name: "Recipes" } },
     onSetTitle: vi.fn(),
@@ -35,7 +52,9 @@ const renderBody = (overrides: Partial<NoteEditorBodyProps> = {}) => {
   };
   render(
     <MemoryRouter>
-      <NoteEditorBody {...props} />
+      <ToastProvider placement="bottom-start">
+        <NoteEditorBody {...props} />
+      </ToastProvider>
     </MemoryRouter>,
   );
 };
@@ -72,26 +91,31 @@ const BEN = { userId: "ben", displayName: "Ben" };
 
 const bodyOf = (props: NoteEditorBodyProps) => (
   <MemoryRouter>
-    <NoteEditorBody {...props} />
+    <ToastProvider placement="bottom-start">
+      <NoteEditorBody {...props} />
+    </ToastProvider>
   </MemoryRouter>
 );
 
 const rawPropsOf = (overrides: Partial<NoteEditorBodyProps> = {}): NoteEditorBodyProps => ({
   ...propsOf(),
-  familyId: "family-1",
+  familyId: "family-1" as NoteEditorBodyProps["familyId"],
   draft: { title: "Weekly menu", content: "Pasta " },
   ...overrides,
 });
 
 const propsOf = (overrides: Partial<NoteEditorBodyProps> = {}): NoteEditorBodyProps => ({
   note: { id: "note-1", tags: [], createdAt: "2026-11-02T10:00:00.000Z" } as never,
+  owner: "personal",
+  folder: "folder-1",
+  noteId: "note-1",
+  familyId: null,
   draft: { title: "Gift ideas", content: "Wooden spoon" },
   readOnly: false,
   saveStatus: "saved",
   breadcrumb: { kind: "folder", name: "Recipes" },
   ownerLabel: "Personal",
   isFamily: false,
-  familyId: undefined,
   phone: false,
   backTarget: { to: "/notes/personal/folder-1", label: { kind: "folder", name: "Recipes" } },
   onSetTitle: vi.fn(),
