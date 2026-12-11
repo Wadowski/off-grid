@@ -35,6 +35,7 @@ export type ScenarioWorld = {
   notes?: NotesWorld;
   files?: FilesWorld;
   accessibilityViolations?: string[];
+  lastWebRequestPath?: string;
   userId?: string;
   lastError?: ApiError;
   registration?: RegistrationResult;

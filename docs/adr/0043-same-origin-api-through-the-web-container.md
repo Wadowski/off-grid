@@ -18,6 +18,10 @@ The `server` service no longer publishes a host port. The only published port is
 
 `OFFGRID_CORS_ORIGINS` still limits cross-origin requests to the server. Requests from the web app are same-origin, so the default needs no change for a browser on the page's own address.
 
+## Addendum: access log without query strings
+
+The web container's access log uses its own format that logs the request path and drops the query string. The format covers the whole server block, so the `/api/` routes and the app routes behave the same. Free search text travels in the query string (`q` on the files search and the notes search page, `query` on the calendar events search), and a path-only log keeps it, and any parameter added later, out of the log without a list of parameter names. Method, path, status and size stay in the log for operations. The nginx error log is unchanged. On an upstream failure it can print the request line with its query string, and [the privacy statement](../privacy.md) says so.
+
 ## Consequences
 
 - A host reverse proxy, or the browser's address bar, only needs to reach the web port. The API is `http://<host>:<web port>/api`.
