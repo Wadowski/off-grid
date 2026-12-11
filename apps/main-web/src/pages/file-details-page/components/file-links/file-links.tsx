@@ -6,8 +6,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RemoveLinkConfirmation } from "../../../../files/components/remove-link-confirmation/remove-link-confirmation.js";
 import type { RemoveLinkTarget } from "../../../../files/types.js";
-import { toLinkedEventIds } from "../../../../files/to-linked-event-ids.js";
+import { useOpenNoteRoute } from "../../../../notes/use-open-note-route.js";
 import { toEntityLinkItems } from "../../../../relations/to-entity-link-items.js";
+import { toLinkedIds } from "../../../../relations/to-linked-ids.js";
 import { FileLinksEmpty } from "../file-links-empty/file-links-empty.js";
 import { LinkItemAction } from "./components/link-item-action/link-item-action.js";
 import { FileLinksFailed } from "./components/file-links-failed/file-links-failed.js";
@@ -18,6 +19,7 @@ import type { FileLinksProps } from "./types.js";
 export const FileLinks = ({ links, variant, fileId, familyId, onOpenEvent }: FileLinksProps) => {
   const { t } = useTranslation();
   const [removeTarget, setRemoveTarget] = useState<RemoveLinkTarget | null>(null);
+  const openNote = useOpenNoteRoute();
   if (links.status === "loading") {
     return <FileLinksSkeleton />;
   }
@@ -26,6 +28,7 @@ export const FileLinks = ({ links, variant, fileId, familyId, onOpenEvent }: Fil
   }
   const items = toEntityLinkItems(links.links, {
     openEvent: onOpenEvent,
+    openNote,
     requestRemove: familyId === undefined ? undefined : setRemoveTarget,
   });
   const removeConfirmation =
@@ -45,7 +48,7 @@ export const FileLinks = ({ links, variant, fileId, familyId, onOpenEvent }: Fil
       <LinkItemAction
         fileId={fileId}
         familyId={familyId}
-        linkedEventIds={toLinkedEventIds(links.links)}
+        linkedEventIds={toLinkedIds(links.links, "calendar-event")}
         onLinked={() => void links.refreshQuietly()}
       />
     );

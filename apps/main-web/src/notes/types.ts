@@ -26,6 +26,8 @@ export type NoteOwnerScope = {
 
 export type NotesSmartView = "all" | "pinned" | "archived" | "trash";
 
+export type OpenNote = (noteId: string) => void;
+
 export type NoteSelection = {
   readonly owner: NoteOwner;
   readonly folder: string;

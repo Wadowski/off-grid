@@ -24,6 +24,7 @@ export type EntityLinksState = {
 
 export type EntityLinkActions = {
   readonly openEvent: (eventId: string) => void;
+  readonly openNote: (noteId: string) => void;
   readonly openFile?: (driveId: string, fileId: string) => void;
   readonly requestRemove?: (target: RemoveLinkTarget) => void;
 };
