@@ -20,6 +20,7 @@ import { FormattingToolbar } from "../formatting-toolbar/formatting-toolbar.js";
 import { MarkdownPreview } from "../markdown-preview/markdown-preview.js";
 import { MobileEditorHeader } from "../mobile-editor-header/mobile-editor-header.js";
 import { NoteMetaLine } from "../note-meta-line/note-meta-line.js";
+import { NoteEditorActions } from "../note-editor-actions/note-editor-actions.js";
 import { NoteLinksSection } from "../note-links-section/note-links-section.js";
 import { NoteShareDialog } from "../note-share-dialog/note-share-dialog.js";
 import { NoteTitleField } from "../note-title-field/note-title-field.js";
@@ -39,6 +40,8 @@ import type { NoteEditorBodyProps } from "./types.js";
 
 export const NoteEditorBody = ({
   note,
+  owner,
+  folder,
   noteId,
   familyId,
   draft,
@@ -84,7 +87,20 @@ export const NoteEditorBody = ({
             backLabel={backTarget.label}
             mode={formatting.mode}
             onModeChange={formatting.setMode}
-            trailing={shareButton}
+            trailing={
+              <>
+                {shareButton}
+                {readOnly ? null : (
+                  <NoteEditorActions
+                    note={note}
+                    owner={owner}
+                    folder={folder}
+                    onFlush={onFlush}
+                    onDone={onReload}
+                  />
+                )}
+              </>
+            }
           />
           {visibleSaveStatus === null ? null : (
             <div style={mobileSaveRowStyle}>
@@ -103,6 +119,15 @@ export const NoteEditorBody = ({
             <>
               {shareButton}
               <BacklinksChip count={linkCount} onActivate={revealLinkedItems} />
+              {readOnly ? null : (
+                <NoteEditorActions
+                  note={note}
+                  owner={owner}
+                  folder={folder}
+                  onFlush={onFlush}
+                  onDone={onReload}
+                />
+              )}
             </>
           }
         />

@@ -18,6 +18,8 @@ export const TodoFlagControl = ({
   todoDueOn,
   disabled,
   placement,
+  openRequest,
+  dialogOnly,
   onChanged,
 }: TodoFlagControlProps) => {
   const { t, i18n } = useTranslation();
@@ -36,6 +38,15 @@ export const TodoFlagControl = ({
         ?.focus();
     }
   }, [dialog]);
+
+  const handledRequest = useRef(openRequest);
+
+  useEffect(() => {
+    if (openRequest !== handledRequest.current) {
+      handledRequest.current = openRequest;
+      setDialog(todo ? "edit" : "mark");
+    }
+  }, [openRequest, todo]);
 
   const closeDialog = () => {
     returnFocus.current = true;
@@ -66,45 +77,51 @@ export const TodoFlagControl = ({
 
   return (
     <div ref={containerRef} style={todoFlagControlStyle} data-testid="todo-flag-control">
-      {todo ? (
+      {dialogOnly ? null : (
         <>
-          <Button
-            type="button"
-            variant="secondary"
-            aria-pressed="true"
-            aria-label={t("notes.todo.flag.remove")}
-            disabled={disabled || saving}
-            onClick={() => void remove()}
-            data-testid="todo-flag-button"
-          >
-            <Text variant="action" textId="notes.todo.flag.marked" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={disabled || saving}
-            onClick={() => setDialog("edit")}
-            data-testid="todo-due-chip"
-          >
-            <Text
-              variant="caption"
-              textId={todoDueOn === null ? "notes.todo.flag.addDate" : "notes.todo.flag.dueChip"}
-              values={{
-                date: todoDueOn === null ? "" : formatTodoDueDate(todoDueOn, i18n.language),
-              }}
-            />
-          </Button>
+          {todo ? (
+            <>
+              <Button
+                type="button"
+                variant="secondary"
+                aria-pressed="true"
+                aria-label={t("notes.todo.flag.remove")}
+                disabled={disabled || saving}
+                onClick={() => void remove()}
+                data-testid="todo-flag-button"
+              >
+                <Text variant="action" textId="notes.todo.flag.marked" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={disabled || saving}
+                onClick={() => setDialog("edit")}
+                data-testid="todo-due-chip"
+              >
+                <Text
+                  variant="caption"
+                  textId={
+                    todoDueOn === null ? "notes.todo.flag.addDate" : "notes.todo.flag.dueChip"
+                  }
+                  values={{
+                    date: todoDueOn === null ? "" : formatTodoDueDate(todoDueOn, i18n.language),
+                  }}
+                />
+              </Button>
+            </>
+          ) : (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={disabled || saving}
+              onClick={() => setDialog("mark")}
+              data-testid="todo-flag-button"
+            >
+              <Text variant="action" textId="notes.todo.flag.mark" />
+            </Button>
+          )}
         </>
-      ) : (
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={disabled || saving}
-          onClick={() => setDialog("mark")}
-          data-testid="todo-flag-button"
-        >
-          <Text variant="action" textId="notes.todo.flag.mark" />
-        </Button>
       )}
       {dialog === null ? null : (
         <TodoDueDialog

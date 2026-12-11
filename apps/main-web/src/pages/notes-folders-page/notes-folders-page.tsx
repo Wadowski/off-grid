@@ -23,7 +23,8 @@ import { FoldersHeader } from "./components/folders-header/folders-header.js";
 import { FoldersSearch } from "./components/folders-search/folders-search.js";
 import { FoldersSkeleton } from "./components/folders-skeleton/folders-skeleton.js";
 import { SharedSharersSection } from "./components/shared-sharers-section/shared-sharers-section.js";
-import { notesFoldersPageStyle } from "./styles.js";
+import { FolderActionsMenu } from "../../layouts/notes-layout/components/folder-actions-menu/folder-actions-menu.js";
+import { folderRowActionsStyle, folderRowFrameStyle, notesFoldersPageStyle } from "./styles.js";
 
 export const NotesFoldersPage = () => {
   const { rail, families, shared, openNewFolder } = useOutletContext<NotesOutletContext>();
@@ -36,14 +37,18 @@ export const NotesFoldersPage = () => {
 
   const folderRows = (owner: string, folders: ReturnType<typeof toTopLevelFolders>) =>
     folders.map((folder) => (
-      <FolderRow
-        key={folder.id}
-        to={toNotesPath({ owner, folder: folder.id })}
-        icon="folder"
-        label={<Text variant="action" value={folder.name} />}
-        count={folder.noteCount}
-        testId={`folder-row-${folder.id}`}
-      />
+      <div key={folder.id} style={folderRowFrameStyle}>
+        <FolderRow
+          to={toNotesPath({ owner, folder: folder.id })}
+          icon="folder"
+          label={<Text variant="action" value={folder.name} />}
+          count={folder.noteCount}
+          testId={`folder-row-${folder.id}`}
+        />
+        <div style={folderRowActionsStyle}>
+          <FolderActionsMenu folder={folder} owner={owner} />
+        </div>
+      </div>
     ));
 
   const renderOwners = () => (

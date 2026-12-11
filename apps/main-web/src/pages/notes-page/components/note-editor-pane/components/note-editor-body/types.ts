@@ -6,12 +6,15 @@ import type {
   BreadcrumbLabel,
   MobileBackTarget,
   NoteDraft,
+  NoteOwner,
   NoteRecord,
   NoteSaveStatus,
 } from "../../../../../../notes/types.js";
 
 export type NoteEditorBodyProps = {
   readonly note: NoteRecord;
+  readonly owner: NoteOwner;
+  readonly folder: string;
   readonly noteId: string;
   readonly familyId: Drive["familyId"];
   readonly draft: NoteDraft;

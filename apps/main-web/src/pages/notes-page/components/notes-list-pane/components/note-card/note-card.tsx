@@ -4,11 +4,14 @@
 import { cssVar, MaterialIcon, ProgressBar, Tag, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { NoteItemActions } from "../../../note-item-actions/note-item-actions.js";
 import { formatNoteTimestamp } from "../../../../../../notes/format-note-timestamp.js";
 import { toNoteCardValues } from "../../../../../../notes/to-note-card-values.js";
 import {
   noteCardAccentStyle,
+  noteCardActionsStyle,
   noteCardExcerptStyle,
+  noteCardItemStyle,
   noteCardLabelStyle,
   noteCardMetaStyle,
   noteCardProgressStyle,
@@ -18,7 +21,7 @@ import {
 } from "./styles.js";
 import type { NoteCardProps } from "./types.js";
 
-export const NoteCard = ({ item, label, to, selected }: NoteCardProps) => {
+export const NoteCard = ({ item, label, to, owner, folder, selected }: NoteCardProps) => {
   const { t, i18n } = useTranslation();
   const values = toNoteCardValues(item);
   const progressLabel =
@@ -33,7 +36,7 @@ export const NoteCard = ({ item, label, to, selected }: NoteCardProps) => {
   );
 
   return (
-    <li>
+    <li style={noteCardItemStyle}>
       <Link
         to={to}
         style={noteCardStyle(selected)}
@@ -97,6 +100,16 @@ export const NoteCard = ({ item, label, to, selected }: NoteCardProps) => {
           ) : null}
         </div>
       </Link>
+      <div style={noteCardActionsStyle}>
+        <NoteItemActions
+          note={item}
+          owner={owner}
+          folder={folder}
+          isOpen={selected}
+          includeTodo={false}
+          triggerTestId="note-card-actions-trigger"
+        />
+      </div>
     </li>
   );
 };

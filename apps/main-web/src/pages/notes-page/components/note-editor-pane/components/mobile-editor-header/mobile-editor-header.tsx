@@ -52,7 +52,7 @@ export const MobileEditorHeader = ({
         {mode === undefined || onModeChange === undefined ? null : (
           <ModeToggle mode={mode} onChange={onModeChange} size="touch" />
         )}
-        {trailing}
+        {trailing ?? null}
       </div>
     </header>
   );

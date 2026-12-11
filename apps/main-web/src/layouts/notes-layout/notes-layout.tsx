@@ -8,6 +8,7 @@ import { useMediaQuery } from "../../media/use-media-query.js";
 import { NOTES_DEFAULT_PATH, PERSONAL_OWNER } from "../../notes/constants.js";
 import { isKnownNotesOwner } from "../../notes/is-known-notes-owner.js";
 import { useCollectionsRail } from "../../notes/use-collections-rail.js";
+import { toNewFolderParent } from "../../notes/to-new-folder-parent.js";
 import { toNotesSelection } from "../../notes/to-notes-selection.js";
 import { toRailOwner } from "../../notes/to-rail-owner.js";
 import { useSharedWithMe } from "../../notes/use-shared-with-me.js";
@@ -35,6 +36,8 @@ export const NotesLayout = () => {
     return <Navigate to={NOTES_DEFAULT_PATH} replace />;
   }
 
+  const newFolderParent = toNewFolderParent(selection, rail.owners[railOwner]?.folders ?? []);
+
   const outletContext: NotesOutletContext = {
     rail,
     families,
@@ -59,6 +62,8 @@ export const NotesLayout = () => {
       {newFolder.isOpen ? (
         <NewFolderDialog
           owner={railOwner}
+          parentId={newFolderParent?.id ?? null}
+          parentName={newFolderParent?.name ?? null}
           onCreated={() => void rail.refreshOwner(railOwner)}
           onClose={newFolder.close}
         />

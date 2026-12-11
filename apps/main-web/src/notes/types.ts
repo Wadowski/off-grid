@@ -10,6 +10,7 @@ import type {
 } from "@offgrid/contracts";
 import type { AsyncStatus } from "../async-resource/types.js";
 import type { webNotesClient } from "../api/web-api-client.js";
+import type { TreeNode } from "@offgrid/ui";
 import type { CreateFolderStatus, FilesErrorTextId } from "../files/types.js";
 
 export type NoteFolder = ReturnType<typeof noteFolderSchema.parse>;
@@ -425,6 +426,98 @@ export type RawKeyDownOptions = {
 
 export type Fence = { readonly char: string; readonly length: number };
 
+export type NoteActionStatus = "idle" | "saving" | "failed";
+
+export type RunNoteActionInput<T> = {
+  readonly action: () => Promise<T>;
+  readonly successTextId?: NoteActionSuccessTextId;
+};
+
+export type NoteActionSuccessTextId =
+  | "notes.actions.pinned"
+  | "notes.actions.unpinned"
+  | "notes.actions.archived"
+  | "notes.actions.unarchived"
+  | "notes.actions.moved"
+  | "notes.actions.movedToOwner"
+  | "notes.actions.trashed"
+  | "notes.actions.restored"
+  | "notes.actions.purged"
+  | "notes.folder.created"
+  | "notes.folder.renamed"
+  | "notes.folder.trashed";
+
+export type NoteActionState = {
+  readonly status: NoteActionStatus;
+  readonly run: <T>(input: RunNoteActionInput<T>) => Promise<T | null>;
+};
+
+export type NoteMenuActionId =
+  "pin" | "unpin" | "archive" | "unarchive" | "move" | "todo" | "trash";
+
+export type NoteMenuNote = Pick<
+  NoteListItem,
+  "pinned" | "archived" | "todo" | "deletedAt" | "access"
+>;
+
+export type NoteMenuInput = {
+  readonly note: NoteMenuNote;
+  readonly owner: NoteOwner;
+  readonly readOnly: boolean;
+  readonly includeTodo: boolean;
+};
+
+export type MoveTarget = {
+  readonly owner: NoteOwner;
+  readonly folderId: string | null;
+};
+
+export type MoveTargetFamily = {
+  readonly family: NotesFamily;
+  readonly folders: readonly NoteFolder[];
+};
+
+export type MoveTargetSection = {
+  readonly owner: NoteOwner;
+  readonly familyName: string | null;
+  readonly isCurrentOwner: boolean;
+  readonly noFolderDisabled: boolean;
+  readonly nodes: readonly TreeNode[];
+};
+
+export type MoveConfirmKind = "same-owner" | "cross-owner";
+
+export type NoteMenuHandlers = Partial<Record<NoteMenuActionId, () => void>>;
+
+export type UseNoteMenuHandlersInput = {
+  readonly noteId: string;
+  readonly owner: NoteOwner;
+  readonly pinned: boolean;
+  readonly archived: boolean;
+  readonly onDone: () => void;
+};
+
+export type TrashNotesSnapshot = {
+  readonly status: NotesListStatus;
+  readonly items: readonly NoteListItem[];
+  readonly nextCursor: string | null;
+  readonly isLoadingMore: boolean;
+};
+
+export type TrashNotesState = {
+  readonly status: NotesListStatus;
+  readonly items: readonly NoteListItem[];
+  readonly hasMore: boolean;
+  readonly isLoadingMore: boolean;
+  readonly loadMore: () => Promise<void>;
+  readonly refresh: () => Promise<void>;
+};
+
+export type RenameNoteFolderState = {
+  readonly status: CreateFolderStatus;
+  readonly errorTextId: FilesErrorTextId | null;
+  readonly rename: (folderId: string, name: string) => Promise<boolean>;
+};
 export type MobileBackTarget = {
   readonly to: string;
   readonly label: BreadcrumbLabel | null;

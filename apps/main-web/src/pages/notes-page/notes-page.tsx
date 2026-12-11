@@ -1,14 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { useLocation, useParams } from "react-router-dom";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import { useHidePhoneChrome } from "../../layouts/app-shell/phone-chrome/use-hide-phone-chrome.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
-import { SHARED_OWNER, TODO_OWNER } from "../../notes/constants.js";
+import {
+  NOTES_ROUTE_ROOT,
+  SHARED_OWNER,
+  SMART_VIEW_TRASH,
+  TODO_OWNER,
+} from "../../notes/constants.js";
 import { toNotesSelection } from "../../notes/to-notes-selection.js";
+import { FolderListHeader } from "./components/mobile-folder-list/components/folder-list-header/folder-list-header.js";
 import { MobileFolderList } from "./components/mobile-folder-list/mobile-folder-list.js";
+import { NotesTrashList } from "./components/notes-trash-list/notes-trash-list.js";
 import { SharedNotesList } from "./components/shared-notes-list/shared-notes-list.js";
 import { TodoNotesList } from "./components/todo-notes-list/todo-notes-list.js";
 import { NoteEditorPane } from "./components/note-editor-pane/note-editor-pane.js";
@@ -34,6 +42,18 @@ export const NotesPage = () => {
     if (selection.owner === TODO_OWNER) {
       return <TodoNotesList phone />;
     }
+    if (selection.folder === SMART_VIEW_TRASH) {
+      return (
+        <section style={notesPaneStyle} data-testid="notes-trash-screen">
+          <FolderListHeader
+            backTo={NOTES_ROUTE_ROOT}
+            title={<Text variant="heading" textId="notes.rail.trash" />}
+            subtitle={null}
+          />
+          <NotesTrashList owner={selection.owner} />
+        </section>
+      );
+    }
     return (
       <MobileFolderList key={`${selection.owner}/${selection.folder}`} selection={selection} />
     );
@@ -51,6 +71,18 @@ export const NotesPage = () => {
       return (
         <div role="region" style={notesPaneStyle} aria-label={t("notes.todo.heading")}>
           <TodoNotesList phone={false} />
+        </div>
+      );
+    }
+    if (selection.folder === SMART_VIEW_TRASH) {
+      return (
+        <div
+          role="region"
+          style={notesPaneStyle}
+          aria-label={t("notes.list.label")}
+          data-testid="notes-trash-list"
+        >
+          <NotesTrashList owner={selection.owner} />
         </div>
       );
     }

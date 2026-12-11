@@ -65,6 +65,8 @@ export const NoteEditorContent = ({ noteId, owner, folder, phone }: NoteEditorCo
   return (
     <NoteEditorBody
       note={note}
+      owner={owner}
+      folder={folder}
       noteId={noteId}
       familyId={toNoteFamilyId(owner)}
       draft={editor.draft}

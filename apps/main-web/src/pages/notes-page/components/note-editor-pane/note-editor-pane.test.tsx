@@ -7,6 +7,7 @@ import axe from "axe-core";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { webNotesClient } from "../../../../api/web-api-client.js";
+import { ToastProvider } from "../../../../toasts/toast-provider.js";
 import { NoteEditorPane } from "./note-editor-pane.js";
 
 vi.mock("../../../../api/web-api-client.js", () => ({
@@ -57,9 +58,11 @@ const noteOf = (overrides: Record<string, unknown> = {}) => ({
 const renderPane = () =>
   render(
     <MemoryRouter>
-      <NoteEditorPane
-        selection={{ owner: "personal", folder: "all", noteId: "note-1", tags: [] }}
-      />
+      <ToastProvider placement="bottom-start">
+        <NoteEditorPane
+          selection={{ owner: "personal", folder: "all", noteId: "note-1", tags: [] }}
+        />
+      </ToastProvider>
     </MemoryRouter>,
   );
 
@@ -104,6 +107,24 @@ describe("NoteEditorPane", () => {
     );
     await waitFor(() => expect(screen.getByRole("checkbox", { name: "Passport" })).toBeChecked());
     expect(webNotesClient.updateNote).not.toHaveBeenCalled();
+  });
+
+  it("opens the note actions menu with pin and move for an editable note", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf() as never);
+    renderPane();
+
+    fireEvent.click(await screen.findByTestId("note-editor-actions-trigger"));
+
+    expect(await screen.findByTestId("note-action-pin")).toBeInTheDocument();
+    expect(screen.getByTestId("note-action-trash")).toBeInTheDocument();
+  });
+
+  it("hides the note actions menu for a note shared for viewing", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf({ access: "view" }) as never);
+    renderPane();
+
+    await screen.findByTestId("note-editor-body");
+    expect(screen.queryByTestId("note-editor-actions-trigger")).toBeNull();
   });
 
   it("disables the checkboxes of a note shared for viewing", async () => {
