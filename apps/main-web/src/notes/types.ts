@@ -252,6 +252,13 @@ export type NotesOutletContext = {
 
 export type ComposeStatus = "idle" | "saving" | "failed";
 
+export type LinkableNoteRow = {
+  readonly id: NoteListItem["id"];
+  readonly title: string;
+  readonly ownerKind: "personal" | "family";
+  readonly linked: boolean;
+};
+
 export type NotesListSnapshot = {
   readonly items: readonly NoteListItem[];
   readonly total: number;

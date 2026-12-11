@@ -33,6 +33,7 @@ const LINK_ACTION: EventLinkAction = {
   eventId: "3c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f" as EventLinkAction["eventId"],
   eventFamilyId: null,
   linkedFileIds: new Set(),
+  linkedNoteIds: new Set(),
   onLinked: vi.fn(),
 };
 
@@ -139,6 +140,12 @@ describe("EventLinksSection", () => {
     renderSection({ items: [FILE_ITEM], linkAction: LINK_ACTION });
 
     expect(screen.getByTestId("event-links-add-file")).toBeInTheDocument();
+  });
+
+  it("offers a Link note control beside the Link item control when linking is allowed", () => {
+    renderSection({ items: [FILE_ITEM], linkAction: LINK_ACTION });
+
+    expect(screen.getByTestId("event-links-add-note")).toBeInTheDocument();
   });
 
   it("hides the Link item control when linking is not allowed", () => {

@@ -184,6 +184,41 @@ describe("FileLinks", () => {
     expect(screen.queryByRole("button", { name: "Link an event" })).toBeNull();
   });
 
+  it("offers to link a note next to the event control when the file has a drive", () => {
+    render(
+      withToasts(
+        <FileLinks
+          links={linksState({})}
+          variant="compact"
+          fileId={FILE_ID}
+          familyId={null}
+          onOpenEvent={vi.fn()}
+          onOpenNote={vi.fn()}
+        />,
+      ),
+    );
+
+    expect(screen.getByTestId("file-links-add-note")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Link a note" })).toBeInTheDocument();
+  });
+
+  it("does not offer to link a note while the drive of the file is unknown", () => {
+    render(
+      withToasts(
+        <FileLinks
+          links={linksState({})}
+          variant="compact"
+          fileId={FILE_ID}
+          familyId={undefined}
+          onOpenEvent={vi.fn()}
+          onOpenNote={vi.fn()}
+        />,
+      ),
+    );
+
+    expect(screen.queryByTestId("file-links-add-note")).toBeNull();
+  });
+
   it("opens the event picker from the button and refreshes the links after a link", async () => {
     vi.spyOn(webCalendarClient, "getTimeZone").mockResolvedValue({ timeZone: "UTC", isSet: true });
     vi.spyOn(filesApi, "searchLinkableEvents").mockResolvedValue({

@@ -18,6 +18,7 @@ export type EventLinkAction = {
   readonly eventId: LinkableEvent["id"];
   readonly eventFamilyId: Drive["familyId"];
   readonly linkedFileIds: ReadonlySet<string>;
+  readonly linkedNoteIds: ReadonlySet<string>;
   readonly onLinked: () => void;
 };
 

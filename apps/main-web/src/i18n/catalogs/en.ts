@@ -727,6 +727,11 @@ export const en = {
     retry: "Try again",
     cancel: "Cancel",
     allDay: "All day",
+    untitled: "Untitled note",
+    owner: {
+      personal: "Personal",
+      family: "Family",
+    },
     back: "Back",
     drives: {
       choose: "Choose a drive",

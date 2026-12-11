@@ -18,6 +18,7 @@ export const LINK_PICKER_TITLE_TEXT_IDS: Readonly<
 > = {
   "calendar-event": "linkPicker.title.calendar-event",
   file: "linkPicker.title.file",
+  note: "linkPicker.title.note",
 };
 
 export const LINK_PICKER_SEARCH_LABEL_TEXT_IDS: Readonly<
@@ -25,4 +26,5 @@ export const LINK_PICKER_SEARCH_LABEL_TEXT_IDS: Readonly<
 > = {
   "calendar-event": "linkPicker.searchLabel.calendar-event",
   file: "linkPicker.searchLabel.file",
+  note: "linkPicker.searchLabel.note",
 };

@@ -57,14 +57,24 @@ export const EventLinksSection = ({
       )}
       {status === "ready" && items.length > 0 && <EntityLinkList items={items} variant={variant} />}
       {status === "ready" && linkAction !== null && (
-        <LinkAction
-          testId="event-links-add-file"
-          subject={{ type: "calendar-event", id: linkAction.eventId }}
-          targetType="file"
-          familyId={linkAction.eventFamilyId}
-          linkedIds={linkAction.linkedFileIds}
-          onLinked={linkAction.onLinked}
-        />
+        <>
+          <LinkAction
+            testId="event-links-add-file"
+            subject={{ type: "calendar-event", id: linkAction.eventId }}
+            targetType="file"
+            familyId={linkAction.eventFamilyId}
+            linkedIds={linkAction.linkedFileIds}
+            onLinked={linkAction.onLinked}
+          />
+          <LinkAction
+            testId="event-links-add-note"
+            subject={{ type: "calendar-event", id: linkAction.eventId }}
+            targetType="note"
+            familyId={linkAction.eventFamilyId}
+            linkedIds={linkAction.linkedNoteIds}
+            onLinked={linkAction.onLinked}
+          />
+        </>
       )}
       {removeAction !== null && <RemoveLinkConfirmation {...removeAction} />}
     </CrossFade>

@@ -50,14 +50,24 @@ export const FileLinks = ({
     );
   const addAction =
     familyId === undefined ? null : (
-      <LinkAction
-        testId="file-links-add-event"
-        subject={{ type: "file", id: fileId }}
-        targetType="calendar-event"
-        familyId={familyId}
-        linkedIds={toLinkedIds(links.links, "calendar-event")}
-        onLinked={() => void links.refreshQuietly()}
-      />
+      <>
+        <LinkAction
+          testId="file-links-add-event"
+          subject={{ type: "file", id: fileId }}
+          targetType="calendar-event"
+          familyId={familyId}
+          linkedIds={toLinkedIds(links.links, "calendar-event")}
+          onLinked={() => void links.refreshQuietly()}
+        />
+        <LinkAction
+          testId="file-links-add-note"
+          subject={{ type: "file", id: fileId }}
+          targetType="note"
+          familyId={familyId}
+          linkedIds={toLinkedIds(links.links, "note")}
+          onLinked={() => void links.refreshQuietly()}
+        />
+      </>
     );
   if (items.length === 0) {
     return (

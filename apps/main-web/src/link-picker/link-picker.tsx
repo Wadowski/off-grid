@@ -6,8 +6,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useIsNarrow } from "../media/use-is-narrow.js";
 import { useLinkEntity } from "../relations/use-link-entity.js";
-import { LinkPickerEventList } from "./components/link-picker-event-list/link-picker-event-list.js";
-import { LinkPickerFileList } from "./components/link-picker-file-list/link-picker-file-list.js";
+import { LinkPickerSource } from "./components/link-picker-source/link-picker-source.js";
 import {
   LINK_PICKER_HEADING_ID,
   LINK_PICKER_SEARCH_LABEL_TEXT_IDS,
@@ -82,11 +81,7 @@ export const LinkPicker = ({
           </div>
         ) : null}
         <div style={linkPickerListStyle} data-testid="link-picker-list">
-          {targetType === "calendar-event" ? (
-            <LinkPickerEventList {...sourceProps} />
-          ) : (
-            <LinkPickerFileList {...sourceProps} />
-          )}
+          <LinkPickerSource targetType={targetType} {...sourceProps} />
         </div>
         <div style={linkPickerFooterStyle}>
           <Button

@@ -111,6 +111,7 @@ export const EventDetailsBody = ({
                 eventId: event.id,
                 eventFamilyId: familyId,
                 linkedFileIds: links.linkedFileIds,
+                linkedNoteIds: links.linkedNoteIds,
                 onLinked: links.reload,
               }
         }

@@ -4,12 +4,15 @@
 import type { Drive } from "../files/types.js";
 import type { LinkSubject } from "../relations/types.js";
 
-export type LinkPickerTargetType = "calendar-event" | "file";
+export type LinkPickerTargetType = "calendar-event" | "file" | "note";
 
-export type LinkPickerTitleTextId = "linkPicker.title.calendar-event" | "linkPicker.title.file";
+export type LinkPickerTitleTextId =
+  "linkPicker.title.calendar-event" | "linkPicker.title.file" | "linkPicker.title.note";
 
 export type LinkPickerSearchLabelTextId =
-  "linkPicker.searchLabel.calendar-event" | "linkPicker.searchLabel.file";
+  | "linkPicker.searchLabel.calendar-event"
+  | "linkPicker.searchLabel.file"
+  | "linkPicker.searchLabel.note";
 
 export type LinkPickerProps = {
   readonly subject: LinkSubject;
@@ -33,9 +36,12 @@ export type LinkPickerMessageTextId =
   | "linkPicker.empty.file"
   | "linkPicker.emptySearch.calendar-event"
   | "linkPicker.emptySearch.file"
+  | "linkPicker.emptySearch.note"
+  | "linkPicker.empty.note"
   | "linkPicker.drives.none"
   | "linkPicker.loadFailed.calendar-event"
-  | "linkPicker.loadFailed.file";
+  | "linkPicker.loadFailed.file"
+  | "linkPicker.loadFailed.note";
 
 export type LinkPickerStatusProps =
   | { readonly kind: "loading" }
