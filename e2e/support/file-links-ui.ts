@@ -20,8 +20,9 @@ export const openFileDetailsPage = async (
   world: ScenarioWorld,
   fileName: string,
   viewport: { width: number; height: number },
+  who = "Anna",
 ): Promise<void> => {
-  await signInThroughUi(page, accountOf(world, "Anna"));
+  await signInThroughUi(page, accountOf(world, who));
   const driveId = await driveIdOf(world, fileName);
   const { entityId } = await endpointNamed(world, fileName);
   await page.setViewportSize(viewport);
