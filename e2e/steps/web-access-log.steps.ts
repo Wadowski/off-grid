@@ -17,6 +17,7 @@ const getThroughWebAddress = async (
   signedIn: boolean,
 ): Promise<void> => {
   const headers = signedIn ? bearer(await ownSessionOf(world)) : {};
+  world.lastWebRequestPath = pathAndQuery.split("?")[0];
   const response = await world.api.get(`${webBaseUrl()}${pathAndQuery}`, {
     headers,
     failOnStatusCode: false,
@@ -60,7 +61,8 @@ const expectLogEntryFor = async (path: string): Promise<void> => {
   });
 };
 
-Then(/^the web access log has no entry containing "([^"]*)"$/, async (_fixtures, text: string) => {
+Then(/^the web access log has no entry containing "([^"]*)"$/, async ({ world }, text: string) => {
+  expect(world.lastWebRequestPath, "no web request was made in this scenario").toBeDefined();
   await eventually(async () => {
     const lines = await readWebContainerLog();
     expect(lines.length, "the web access log is empty").toBeGreaterThan(0);
