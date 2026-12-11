@@ -1254,6 +1254,7 @@ export const en = {
       empty: "Nothing is linked to this note yet.",
       loadFailed: "Could not load the links.",
       retry: "Try again",
+      add: "Add link",
     },
     editor: {
       label: "Note editor",

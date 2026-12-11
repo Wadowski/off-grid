@@ -197,6 +197,17 @@ export const NoteEditorBody = ({
           links.cancelRemove();
           links.reload();
         }}
+        linkAction={
+          readOnly === false
+            ? {
+                noteId,
+                familyId,
+                linkedFileIds: links.linkedFileIds,
+                linkedEventIds: links.linkedEventIds,
+                onLinked: links.reload,
+              }
+            : null
+        }
       />
       <EditorFooter tags={note.tags} createdAt={note.createdAt} />
       {shareOpen ? (
