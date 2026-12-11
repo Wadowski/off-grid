@@ -73,7 +73,15 @@ Given(
           if (body.users.some((user) => user.displayName === name)) {
             return true;
           }
-          return `${name} not listed; the list has: ${body.users.map((user) => user.displayName).join(", ") || "nobody"}`;
+          const directory = await world.api.get(
+            `/api/notes/share-targets?query=${encodeURIComponent(name)}`,
+            { headers: headersFor(session), failOnStatusCode: false },
+          );
+          const directoryBody = (await directory.json().catch(() => ({}))) as {
+            users?: { displayName: string }[];
+          };
+          const directoryNames = (directoryBody.users ?? []).map((user) => user.displayName);
+          return `${name} not listed; the list has: ${body.users.map((user) => user.displayName).join(", ") || "nobody"}; the share directory for "${name}" returned ${directory.status()}: ${directoryNames.join(", ") || "nobody"}`;
         },
         { timeout: 30_000, intervals: [500] },
       )
