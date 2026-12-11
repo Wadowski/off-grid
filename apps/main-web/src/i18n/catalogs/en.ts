@@ -237,11 +237,6 @@ export const en = {
           retry: "Try again",
           cancel: "Cancel",
           linking: "Linking",
-          linked: "File linked",
-          errors: {
-            notFound: "This file can no longer be linked.",
-            failed: "We could not link this file. Try again.",
-          },
         },
       },
       reminders: {
@@ -713,6 +708,18 @@ export const en = {
     failed: "Something went wrong. Try again.",
     retry: "Try again",
   },
+  linkPicker: {
+    linked: {
+      "calendar-event": "Event linked",
+      file: "File linked",
+      note: "Note linked",
+    },
+    errors: {
+      notFound: "That item can no longer be found.",
+      forbidden: "You cannot change the links of this note.",
+      failed: "Could not link. Try again.",
+    },
+  },
   entityLinks: {
     group: {
       "calendar-event_one": "Event",
@@ -1018,11 +1025,6 @@ export const en = {
         retry: "Try again",
         cancel: "Cancel",
         linking: "Linking",
-        linked: "Event linked",
-        errors: {
-          notFound: "This event can no longer be linked.",
-          failed: "We could not link this event. Try again.",
-        },
       },
     },
     versions: {

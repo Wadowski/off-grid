@@ -3,6 +3,7 @@
 
 import type { EntityLinkVariant } from "@offgrid/ui";
 import type { Drive, FileEntry, FileLinksState } from "../../../../files/types.js";
+import type { OpenNote } from "../../../../notes/types.js";
 
 export type FileLinksProps = {
   readonly links: FileLinksState;
@@ -10,6 +11,7 @@ export type FileLinksProps = {
   readonly fileId: FileEntry["id"];
   readonly familyId: Drive["familyId"] | undefined;
   readonly onOpenEvent: (eventId: string) => void;
+  readonly onOpenNote: OpenNote;
 };
 
 export type FileLinksFailedProps = {

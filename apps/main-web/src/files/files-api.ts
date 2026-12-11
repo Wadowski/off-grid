@@ -18,7 +18,6 @@ import type {
   FileLink,
   FileListPage,
   FileVersion,
-  LinkableEvent,
   MoveFileResult,
   TrashListOptions,
 } from "./types.js";
@@ -45,28 +44,8 @@ export const listFileVersions = (fileId: FileEntry["id"]): Promise<readonly File
 export const listFileLinks = (fileId: FileEntry["id"]): Promise<readonly FileLink[]> =>
   webRelationsClient.listCrossEntityLinks("file", fileId);
 
-export const createFileLink = (
-  fileId: FileEntry["id"],
-  eventId: LinkableEvent["id"],
-  familyId: Drive["familyId"],
-) =>
-  webRelationsClient.createCrossEntityLink(
-    { sourceType: "file", sourceId: fileId, targetType: "calendar-event", targetId: eventId },
-    familyId ?? undefined,
-  );
-
 export const removeLink = (linkId: FileLink["id"], familyId: Drive["familyId"]): Promise<void> =>
   webRelationsClient.removeCrossEntityLink(linkId, familyId ?? undefined);
-
-export const createEventFileLink = (
-  eventId: LinkableEvent["id"],
-  fileId: FileEntry["id"],
-  familyId: Drive["familyId"],
-) =>
-  webRelationsClient.createCrossEntityLink(
-    { sourceType: "calendar-event", sourceId: eventId, targetType: "file", targetId: fileId },
-    familyId ?? undefined,
-  );
 
 export const searchLinkableEvents = (options: CalendarEventSearchOptions, signal?: AbortSignal) =>
   webCalendarClient.searchCalendarEvents(options, signal);

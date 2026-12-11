@@ -5,7 +5,7 @@ import type { LinkableEntityType } from "@offgrid/contracts";
 import type { EntityLinkItem } from "@offgrid/ui";
 import type { webRelationsClient } from "../api/web-api-client.js";
 import type { AsyncStatus } from "../async-resource/types.js";
-import type { RemoveLinkTarget } from "../files/types.js";
+import type { Drive, RemoveLinkTarget } from "../files/types.js";
 
 export type EntityLinkRecord = Awaited<
   ReturnType<typeof webRelationsClient.listCrossEntityLinks>
@@ -27,6 +27,29 @@ export type EntityLinkActions = {
   readonly openNote: (noteId: string) => void;
   readonly openFile?: (driveId: string, fileId: string) => void;
   readonly requestRemove?: (target: RemoveLinkTarget) => void;
+};
+
+export type LinkSubject = {
+  readonly type: EntityLinkType;
+  readonly id: string;
+};
+
+export type LinkEntityStatus = "idle" | "linking" | "failed";
+
+export type LinkEntityErrorTextId =
+  "linkPicker.errors.notFound" | "linkPicker.errors.forbidden" | "linkPicker.errors.failed";
+
+export type LinkedTextId =
+  "linkPicker.linked.calendar-event" | "linkPicker.linked.file" | "linkPicker.linked.note";
+
+export type LinkEntityState = {
+  readonly status: LinkEntityStatus;
+  readonly errorTextId: LinkEntityErrorTextId | null;
+  readonly link: (
+    targetType: EntityLinkType,
+    targetId: string,
+    familyId: Drive["familyId"],
+  ) => Promise<boolean>;
 };
 
 export type EntityLinkItemsState = EntityLinksState & {

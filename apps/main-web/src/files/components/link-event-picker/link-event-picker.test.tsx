@@ -4,7 +4,7 @@
 import { ApiError } from "@offgrid/api-client";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { webCalendarClient } from "../../../api/web-api-client.js";
+import { webCalendarClient, webRelationsClient } from "../../../api/web-api-client.js";
 import { ToastContext } from "../../../toasts/toast-context.js";
 import * as filesApi from "../../files-api.js";
 import type { Drive, FileEntry, LinkableEvent } from "../../types.js";
@@ -111,23 +111,30 @@ describe("LinkEventPicker", () => {
 
   it("links the chosen event with the family of the drive, then closes and reports it", async () => {
     listEvents([DENTIST]);
-    const create = vi.spyOn(filesApi, "createFileLink").mockResolvedValue({} as never);
+    const create = vi
+      .spyOn(webRelationsClient, "createCrossEntityLink")
+      .mockResolvedValue({} as never);
     const { showToast, onLinked, onClose } = renderPicker();
 
     fireEvent.click(await screen.findByRole("button", { name: new RegExp(DENTIST_TITLE) }));
 
     await waitFor(() => expect(onLinked).toHaveBeenCalledTimes(1));
-    expect(create).toHaveBeenCalledWith(FILE_ID, "e1", FAMILY_ID);
+    expect(create).toHaveBeenCalledWith(
+      { sourceType: "file", sourceId: FILE_ID, targetType: "calendar-event", targetId: "e1" },
+      FAMILY_ID,
+    );
     expect(showToast).toHaveBeenCalledWith({
       tone: "success",
-      textId: "files.links.picker.linked",
+      textId: "linkPicker.linked.calendar-event",
     });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("marks an already linked event as linked and does not link it again", async () => {
     listEvents([DENTIST]);
-    const create = vi.spyOn(filesApi, "createFileLink").mockResolvedValue({} as never);
+    const create = vi
+      .spyOn(webRelationsClient, "createCrossEntityLink")
+      .mockResolvedValue({} as never);
     renderPicker(new Set(["e1"]));
 
     const row = await screen.findByRole("button", { name: new RegExp(DENTIST_TITLE) });
@@ -220,7 +227,7 @@ describe("LinkEventPicker", () => {
     "keeps the dialog open with a fixed message for a %s answer and never shows the title in it",
     async (status) => {
       listEvents([DENTIST]);
-      vi.spyOn(filesApi, "createFileLink").mockRejectedValue(
+      vi.spyOn(webRelationsClient, "createCrossEntityLink").mockRejectedValue(
         new ApiError(status, "CODE", DENTIST_TITLE),
       );
       const { onLinked, onClose } = renderPicker();
@@ -228,7 +235,7 @@ describe("LinkEventPicker", () => {
       fireEvent.click(await screen.findByRole("button", { name: new RegExp(DENTIST_TITLE) }));
 
       const alert = await screen.findByTestId("link-event-picker-error");
-      expect(alert).toHaveTextContent("This event can no longer be linked.");
+      expect(alert).toHaveTextContent("That item can no longer be found.");
       expect(alert).not.toHaveTextContent(DENTIST_TITLE);
       expect(onLinked).not.toHaveBeenCalled();
       expect(onClose).not.toHaveBeenCalled();
@@ -238,14 +245,14 @@ describe("LinkEventPicker", () => {
   it("shows the generic message for another failure and lets the person pick again", async () => {
     listEvents([DENTIST]);
     const create = vi
-      .spyOn(filesApi, "createFileLink")
+      .spyOn(webRelationsClient, "createCrossEntityLink")
       .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValueOnce({} as never);
     const { onLinked } = renderPicker();
 
     fireEvent.click(await screen.findByRole("button", { name: new RegExp(DENTIST_TITLE) }));
     expect(await screen.findByTestId("link-event-picker-error")).toHaveTextContent(
-      "We could not link this event. Try again.",
+      "Could not link. Try again.",
     );
     fireEvent.click(screen.getByRole("button", { name: new RegExp(DENTIST_TITLE) }));
 
@@ -255,7 +262,9 @@ describe("LinkEventPicker", () => {
 
   it("closes without linking when cancelled", async () => {
     listEvents([DENTIST]);
-    const create = vi.spyOn(filesApi, "createFileLink").mockResolvedValue({} as never);
+    const create = vi
+      .spyOn(webRelationsClient, "createCrossEntityLink")
+      .mockResolvedValue({} as never);
     const { onClose } = renderPicker();
     await screen.findByTestId("link-event-picker-row-e1");
 

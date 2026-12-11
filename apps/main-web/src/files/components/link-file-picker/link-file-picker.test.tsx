@@ -4,6 +4,7 @@
 import { ApiError } from "@offgrid/api-client";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { webRelationsClient } from "../../../api/web-api-client.js";
 import { ToastContext } from "../../../toasts/toast-context.js";
 import * as filesApi from "../../files-api.js";
 import type { Drive, FileListItem, FileSearchHit, LinkableEvent } from "../../types.js";
@@ -104,14 +105,19 @@ describe("LinkFilePicker", () => {
       items: [file("file-1", "Plan.pdf")],
       nextCursor: null,
     } as never);
-    const create = vi.spyOn(filesApi, "createEventFileLink").mockResolvedValue({} as never);
+    const create = vi
+      .spyOn(webRelationsClient, "createCrossEntityLink")
+      .mockResolvedValue({} as never);
     const { showToast, onLinked } = renderPicker();
     await openFamilyDrive();
 
     fireEvent.click(await screen.findByTestId("link-file-picker-row-file-1"));
 
     await waitFor(() => expect(onLinked).toHaveBeenCalledTimes(1));
-    expect(create).toHaveBeenCalledWith(EVENT_ID, "file-1", FAMILY_ID);
+    expect(create).toHaveBeenCalledWith(
+      { sourceType: "calendar-event", sourceId: EVENT_ID, targetType: "file", targetId: "file-1" },
+      FAMILY_ID,
+    );
     expect(showToast).toHaveBeenCalledTimes(1);
   });
 
@@ -120,7 +126,9 @@ describe("LinkFilePicker", () => {
       items: [file("file-1", "Plan.pdf")],
       nextCursor: null,
     } as never);
-    const create = vi.spyOn(filesApi, "createEventFileLink").mockResolvedValue({} as never);
+    const create = vi
+      .spyOn(webRelationsClient, "createCrossEntityLink")
+      .mockResolvedValue({} as never);
     renderPicker(new Set(["file-1"]));
     await openFamilyDrive();
 
@@ -215,7 +223,7 @@ describe("LinkFilePicker", () => {
       items: [file("file-1", "Plan.pdf")],
       nextCursor: null,
     } as never);
-    vi.spyOn(filesApi, "createEventFileLink").mockRejectedValue(
+    vi.spyOn(webRelationsClient, "createCrossEntityLink").mockRejectedValue(
       new ApiError(404, "NOT_FOUND", "x"),
     );
     const { onLinked } = renderPicker();
@@ -224,7 +232,7 @@ describe("LinkFilePicker", () => {
     fireEvent.click(await screen.findByTestId("link-file-picker-row-file-1"));
 
     const alert = await screen.findByTestId("link-file-picker-error");
-    expect(alert).toHaveTextContent("This file can no longer be linked.");
+    expect(alert).toHaveTextContent("That item can no longer be found.");
     expect(alert).not.toHaveTextContent("Plan.pdf");
     expect(onLinked).not.toHaveBeenCalled();
   });

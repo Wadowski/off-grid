@@ -6,9 +6,9 @@ import { useTranslation } from "react-i18next";
 import { useRef, useState } from "react";
 import { useCalendarTimeZone } from "../../../calendar-views/use-calendar-time-zone.js";
 import { useIsNarrow } from "../../../media/use-is-narrow.js";
+import { useLinkEntity } from "../../../relations/use-link-entity.js";
 import { toLinkableEventDays } from "../../to-linkable-event-days.js";
 import { useLinkableEvents } from "../../use-linkable-events.js";
-import { useLinkFileToEvent } from "../../use-link-file-to-event.js";
 import { toPickerStatusKind } from "./to-picker-status-kind.js";
 import { LinkEventPickerDay } from "./components/link-event-picker-day/link-event-picker-day.js";
 import { LinkEventPickerStatus } from "./components/link-event-picker-status/link-event-picker-status.js";
@@ -35,7 +35,7 @@ export const LinkEventPicker = ({
   const [searchText, setSearchText] = useState("");
   const events = useLinkableEvents(searchText);
   const { timeZone, status: timeZoneStatus } = useCalendarTimeZone(true);
-  const linker = useLinkFileToEvent(fileId, familyId, () => {
+  const linker = useLinkEntity({ type: "file", id: fileId }, () => {
     onLinked();
     dialogRef.current?.close();
   });
@@ -86,7 +86,7 @@ export const LinkEventPicker = ({
                 day={day}
                 timeZone={timeZone}
                 disabled={linking}
-                onChoose={(eventId) => void linker.link(eventId)}
+                onChoose={(eventId) => void linker.link("calendar-event", eventId, familyId)}
               />
             ))
           ) : (

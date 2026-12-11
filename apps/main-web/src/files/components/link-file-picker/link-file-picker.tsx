@@ -5,9 +5,9 @@ import { Button, cssVar, Dialog, MaterialIcon, Text, TextField } from "@offgrid/
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useIsNarrow } from "../../../media/use-is-narrow.js";
+import { useLinkEntity } from "../../../relations/use-link-entity.js";
 import { toFileDriveFamilyId } from "../../to-file-drive-family-id.js";
 import { toFilePickerStatusKind } from "../../to-file-picker-status-kind.js";
-import { useLinkEventToFile } from "../../use-link-event-to-file.js";
 import { useLinkFilePicker } from "../../use-link-file-picker.js";
 import type { LinkFilePickerRow } from "../../types.js";
 import { LinkFilePickerLocation } from "./components/link-file-picker-location/link-file-picker-location.js";
@@ -35,7 +35,7 @@ export const LinkFilePicker = ({
   const narrow = useIsNarrow();
   const [searchText, setSearchText] = useState("");
   const picker = useLinkFilePicker(eventFamilyId, searchText);
-  const linker = useLinkEventToFile(eventId, () => {
+  const linker = useLinkEntity({ type: "calendar-event", id: eventId }, () => {
     onLinked();
     dialogRef.current?.close();
   });
@@ -58,7 +58,7 @@ export const LinkFilePicker = ({
       return;
     }
     const familyId = eventFamilyId ?? toFileDriveFamilyId(picker.drives, row.driveId) ?? null;
-    void linker.link(row.id, familyId);
+    void linker.link("file", row.id, familyId);
   };
 
   return (

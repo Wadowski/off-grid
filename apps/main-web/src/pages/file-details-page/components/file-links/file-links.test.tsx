@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FileLink, FileLinksState } from "../../../../files/types.js";
-import { webCalendarClient } from "../../../../api/web-api-client.js";
+import { webCalendarClient, webRelationsClient } from "../../../../api/web-api-client.js";
 import * as filesApi from "../../../../files/files-api.js";
 import { ToastContext } from "../../../../toasts/toast-context.js";
 import type { FileEntry } from "../../../../files/types.js";
@@ -48,6 +48,7 @@ describe("FileLinks", () => {
         fileId={FILE_ID}
         familyId={null}
         onOpenEvent={vi.fn()}
+        onOpenNote={vi.fn()}
       />,
     );
 
@@ -62,6 +63,7 @@ describe("FileLinks", () => {
         fileId={FILE_ID}
         familyId={null}
         onOpenEvent={vi.fn()}
+        onOpenNote={vi.fn()}
       />,
     );
 
@@ -78,6 +80,7 @@ describe("FileLinks", () => {
         fileId={FILE_ID}
         familyId={null}
         onOpenEvent={vi.fn()}
+        onOpenNote={vi.fn()}
       />,
     );
 
@@ -96,6 +99,7 @@ describe("FileLinks", () => {
         fileId={FILE_ID}
         familyId={null}
         onOpenEvent={vi.fn()}
+        onOpenNote={vi.fn()}
       />,
     );
 
@@ -115,6 +119,7 @@ describe("FileLinks", () => {
         fileId={FILE_ID}
         familyId={null}
         onOpenEvent={openEvent}
+        onOpenNote={vi.fn()}
       />,
     );
 
@@ -133,6 +138,7 @@ describe("FileLinks", () => {
           fileId={FILE_ID}
           familyId={null}
           onOpenEvent={vi.fn()}
+          onOpenNote={vi.fn()}
         />,
       ),
     );
@@ -151,6 +157,7 @@ describe("FileLinks", () => {
           fileId={FILE_ID}
           familyId={null}
           onOpenEvent={vi.fn()}
+          onOpenNote={vi.fn()}
         />,
       ),
     );
@@ -169,6 +176,7 @@ describe("FileLinks", () => {
           fileId={FILE_ID}
           familyId={undefined}
           onOpenEvent={vi.fn()}
+          onOpenNote={vi.fn()}
         />,
       ),
     );
@@ -192,7 +200,9 @@ describe("FileLinks", () => {
       ] as never,
       nextCursor: null,
     });
-    const create = vi.spyOn(filesApi, "createFileLink").mockResolvedValue({} as never);
+    const create = vi
+      .spyOn(webRelationsClient, "createCrossEntityLink")
+      .mockResolvedValue({} as never);
     const refreshQuietly = vi.fn(() => Promise.resolve());
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
       this.setAttribute("open", "");
@@ -209,6 +219,7 @@ describe("FileLinks", () => {
           fileId={FILE_ID}
           familyId={null}
           onOpenEvent={vi.fn()}
+          onOpenNote={vi.fn()}
         />,
       ),
     );
@@ -217,7 +228,10 @@ describe("FileLinks", () => {
     fireEvent.click(await screen.findByRole("button", { name: /^Dentist/ }));
 
     await waitFor(() => expect(refreshQuietly).toHaveBeenCalledTimes(1));
-    expect(create).toHaveBeenCalledWith(FILE_ID, "e1", null);
+    expect(create).toHaveBeenCalledWith(
+      { sourceType: "file", sourceId: FILE_ID, targetType: "calendar-event", targetId: "e1" },
+      undefined,
+    );
     expect(screen.queryByTestId("link-event-picker")).toBeNull();
   });
 
@@ -235,6 +249,7 @@ describe("FileLinks", () => {
             fileId={FILE_ID}
             familyId={FAMILY_ID as never}
             onOpenEvent={vi.fn()}
+            onOpenNote={vi.fn()}
           />,
         ),
       );
@@ -295,6 +310,7 @@ describe("FileLinks", () => {
             fileId={FILE_ID}
             familyId={undefined}
             onOpenEvent={vi.fn()}
+            onOpenNote={vi.fn()}
           />,
         ),
       );
