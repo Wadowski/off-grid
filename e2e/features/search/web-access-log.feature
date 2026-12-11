@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@wip @module:shell
+@module:shell
 Feature: Search text stays out of the web access log
 
   The web container records each request in its access log. The log keeps the
