@@ -37,6 +37,10 @@ export const EMPTY_OWNER_TAGS: OwnerTags = { status: "loading", tags: [] };
 
 export const NOTES_LIST_PAGE_SIZE = 50;
 
+export const LINKABLE_NOTES_PAGE_SIZE = 25;
+
+export const LINKABLE_NOTES_SEARCH_DEBOUNCE_MS = 250;
+
 export const TODO_LIST_PAGE_SIZE = 50;
 
 export const NOTES_LIST_FILTER_DEBOUNCE_MS = 250;

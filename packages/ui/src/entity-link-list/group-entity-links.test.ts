@@ -22,6 +22,14 @@ describe("groupEntityLinks", () => {
     expect(groups[1]?.items.map((item) => item.id)).toEqual(["a", "c"]);
   });
 
+  it("puts notes in their own group after files", () => {
+    const note = (id: string): EntityLinkItem => ({ id, entityType: "note", title: id });
+    const groups = groupEntityLinks([note("n"), file("a"), event("b")]);
+
+    expect(groups.map((group) => group.entityType)).toEqual(["calendar-event", "file", "note"]);
+    expect(groups[2]?.items.map((item) => item.id)).toEqual(["n"]);
+  });
+
   it("puts a folder in the files group", () => {
     const groups = groupEntityLinks([file("folder", true), file("document")]);
 

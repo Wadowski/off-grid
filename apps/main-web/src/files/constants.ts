@@ -62,8 +62,6 @@ export const PREVIEW_KIND_BY_MEDIA_TYPE: Readonly<Record<string, PreviewKind>> =
   "application/pdf": "pdf",
 };
 
-export const LINK_UNAVAILABLE_STATUSES: readonly number[] = [404, 409];
-
 export const LINKABLE_EVENTS_PAGE_SIZE = 25;
 
 export const LINKABLE_EVENTS_SEARCH_DEBOUNCE_MS = 250;

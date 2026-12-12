@@ -6,16 +6,23 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RemoveLinkConfirmation } from "../../../../files/components/remove-link-confirmation/remove-link-confirmation.js";
 import type { RemoveLinkTarget } from "../../../../files/types.js";
-import { toLinkedEventIds } from "../../../../files/to-linked-event-ids.js";
 import { toEntityLinkItems } from "../../../../relations/to-entity-link-items.js";
+import { toLinkedIds } from "../../../../relations/to-linked-ids.js";
 import { FileLinksEmpty } from "../file-links-empty/file-links-empty.js";
-import { LinkItemAction } from "./components/link-item-action/link-item-action.js";
+import { LinkAction } from "../../../../link-picker/components/link-action/link-action.js";
 import { FileLinksFailed } from "./components/file-links-failed/file-links-failed.js";
 import { FileLinksSkeleton } from "./components/file-links-skeleton/file-links-skeleton.js";
 import { fileLinksStyle } from "./styles.js";
 import type { FileLinksProps } from "./types.js";
 
-export const FileLinks = ({ links, variant, fileId, familyId, onOpenEvent }: FileLinksProps) => {
+export const FileLinks = ({
+  links,
+  variant,
+  fileId,
+  familyId,
+  onOpenEvent,
+  onOpenNote,
+}: FileLinksProps) => {
   const { t } = useTranslation();
   const [removeTarget, setRemoveTarget] = useState<RemoveLinkTarget | null>(null);
   if (links.status === "loading") {
@@ -26,6 +33,7 @@ export const FileLinks = ({ links, variant, fileId, familyId, onOpenEvent }: Fil
   }
   const items = toEntityLinkItems(links.links, {
     openEvent: onOpenEvent,
+    openNote: onOpenNote,
     requestRemove: familyId === undefined ? undefined : setRemoveTarget,
   });
   const removeConfirmation =
@@ -42,12 +50,24 @@ export const FileLinks = ({ links, variant, fileId, familyId, onOpenEvent }: Fil
     );
   const addAction =
     familyId === undefined ? null : (
-      <LinkItemAction
-        fileId={fileId}
-        familyId={familyId}
-        linkedEventIds={toLinkedEventIds(links.links)}
-        onLinked={() => void links.refreshQuietly()}
-      />
+      <>
+        <LinkAction
+          testId="file-links-add-event"
+          subject={{ type: "file", id: fileId }}
+          targetType="calendar-event"
+          familyId={familyId}
+          linkedIds={toLinkedIds(links.links, "calendar-event")}
+          onLinked={() => void links.refreshQuietly()}
+        />
+        <LinkAction
+          testId="file-links-add-note"
+          subject={{ type: "file", id: fileId }}
+          targetType="note"
+          familyId={familyId}
+          linkedIds={toLinkedIds(links.links, "note")}
+          onLinked={() => void links.refreshQuietly()}
+        />
+      </>
     );
   if (items.length === 0) {
     return (

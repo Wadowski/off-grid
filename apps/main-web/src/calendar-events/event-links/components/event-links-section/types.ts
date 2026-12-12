@@ -3,16 +3,23 @@
 
 import type { EntityLinkItem, EntityLinkVariant } from "@offgrid/ui";
 import type { AsyncStatus } from "../../../../async-resource/types.js";
-import type { Drive, RemoveLinkTarget } from "../../../../files/types.js";
-import type { LinkFileActionProps } from "../link-file-action/types.js";
+import type { Drive, LinkableEvent, RemoveLinkTarget } from "../../../../files/types.js";
 
 export type EventLinksSectionProps = {
   readonly status: AsyncStatus;
   readonly items: readonly EntityLinkItem[];
   readonly variant: EntityLinkVariant;
   readonly retry: () => void;
-  readonly linkAction: LinkFileActionProps | null;
+  readonly linkAction: EventLinkAction | null;
   readonly removeAction: EventLinkRemoveAction | null;
+};
+
+export type EventLinkAction = {
+  readonly eventId: LinkableEvent["id"];
+  readonly eventFamilyId: Drive["familyId"];
+  readonly linkedFileIds: ReadonlySet<string>;
+  readonly linkedNoteIds: ReadonlySet<string>;
+  readonly onLinked: () => void;
 };
 
 export type EventLinkRemoveAction = {

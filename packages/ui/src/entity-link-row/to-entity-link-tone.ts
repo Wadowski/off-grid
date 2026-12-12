@@ -10,5 +10,8 @@ export const toEntityLinkTone = (
   if (entityType === "calendar-event") {
     return "event";
   }
+  if (entityType === "note") {
+    return "note";
+  }
   return isFolder === true ? "folder" : "file";
 };

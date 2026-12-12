@@ -168,7 +168,7 @@ describe("FileDetailsReady", () => {
 
     fireEvent.click(screen.getByTestId("segmented-option-links"));
 
-    expect(await screen.findByRole("button", { name: "Link item" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Link an event" })).toBeInTheDocument();
   });
 
   it("does not offer to link an item while the drive of the file is not loaded", async () => {
@@ -188,7 +188,7 @@ describe("FileDetailsReady", () => {
     fireEvent.click(screen.getByTestId("segmented-option-links"));
 
     await screen.findByTestId("file-links-empty");
-    expect(screen.queryByRole("button", { name: "Link item" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Link an event" })).not.toBeInTheDocument();
   });
 
   it("lists the linked events on the Links tab and counts them on the tab", async () => {

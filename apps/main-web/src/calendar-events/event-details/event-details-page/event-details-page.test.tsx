@@ -95,7 +95,7 @@ describe("EventDetailsPage linked items", () => {
     stubFetch([]);
     renderPage();
 
-    expect(await screen.findByTestId("event-links-add")).toBeInTheDocument();
+    expect(await screen.findByTestId("event-links-add-file")).toBeInTheDocument();
   });
 
   it("hides the Link item control from a guest of the event", async () => {
@@ -103,6 +103,6 @@ describe("EventDetailsPage linked items", () => {
     renderPage({ ...EVENT, readOnly: true });
 
     expect(await screen.findByTestId("event-links-empty")).toBeInTheDocument();
-    expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("event-links-add-file")).not.toBeInTheDocument();
   });
 });

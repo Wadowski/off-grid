@@ -194,6 +194,7 @@ Then("Ben sees no save indicator on a phone", async ({ page, world }) => {
 });
 
 Then("the top bar controls are at least 44 pixels in size", async ({ page }) => {
+  await expectEditorLoaded(page);
   const controls = [
     backLinkOf(page),
     page.getByTestId("segmented-option-preview"),

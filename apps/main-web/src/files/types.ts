@@ -257,9 +257,6 @@ export type LinkableEventsState = {
   readonly retry: () => Promise<void>;
 };
 
-export type LinkErrorTextId =
-  "files.links.picker.errors.notFound" | "files.links.picker.errors.failed";
-
 export type RemoveLinkErrorTextId = "entityLinks.remove.errors.failed";
 
 export type RemoveLinkStatus = "idle" | "pending" | "failed";
@@ -273,24 +270,6 @@ export type RemoveLinkState = {
 export type RemoveLinkTarget = {
   readonly id: FileLink["id"];
   readonly title: string;
-};
-
-export type LinkFileToEventStatus = "idle" | "linking" | "failed";
-
-export type LinkFileToEventState = {
-  readonly status: LinkFileToEventStatus;
-  readonly errorTextId: LinkErrorTextId | null;
-  readonly link: (eventId: LinkableEvent["id"]) => Promise<boolean>;
-};
-
-export type LinkFileErrorTextId =
-  | "calendar.eventDetails.links.filePicker.errors.notFound"
-  | "calendar.eventDetails.links.filePicker.errors.failed";
-
-export type LinkEventToFileState = {
-  readonly status: LinkFileToEventStatus;
-  readonly errorTextId: LinkFileErrorTextId | null;
-  readonly link: (fileId: FileEntry["id"], familyId: Drive["familyId"]) => Promise<boolean>;
 };
 
 export type FileSearchHit = Extract<

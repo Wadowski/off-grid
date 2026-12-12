@@ -48,6 +48,7 @@ const hiddenLink = (): EntityLinkRecord =>
 
 const actions = (overrides: Partial<EntityLinkActions> = {}): EntityLinkActions => ({
   openEvent: vi.fn(),
+  openNote: vi.fn(),
   openFile: vi.fn(),
   requestRemove: vi.fn(),
   ...overrides,
@@ -93,10 +94,28 @@ describe("toEntityLinkItems", () => {
     expect(openEvent).toHaveBeenCalledWith(EVENT_ID);
   });
 
-  it("drops a link that has no other end and a note to note link", () => {
-    const items = toEntityLinkItems([hiddenLink(), noteLink(), eventLink()], actions());
+  it("maps a note end with its title and opens it by its id", () => {
+    const openNote = vi.fn();
+    const [item] = toEntityLinkItems([noteLink()], actions({ openNote }));
+
+    expect(item).toMatchObject({ id: "link-note", entityType: "note", title: "Packing" });
+    item?.onActivate?.();
+    expect(openNote).toHaveBeenCalledWith(NOTE_ID);
+  });
+
+  it("drops a link that has no other end", () => {
+    const items = toEntityLinkItems([hiddenLink(), eventLink()], actions());
 
     expect(items.map((item) => item.id)).toEqual(["link-event"]);
+  });
+
+  it("sets onRemove on a note link the caller can remove", () => {
+    const requestRemove = vi.fn();
+    const [item] = toEntityLinkItems([noteLink()], actions({ requestRemove }));
+
+    item?.onRemove?.();
+
+    expect(requestRemove).toHaveBeenCalledWith({ id: "link-note", title: "Packing" });
   });
 
   it("sets onRemove only on links the caller can remove", () => {

@@ -15,6 +15,7 @@ import {
   NOTE_LINKS_SECTION_ID,
 } from "../../../../../../notes/links/constants.js";
 import { RemoveLinkConfirmation } from "../../../../../../files/components/remove-link-confirmation/remove-link-confirmation.js";
+import { NoteLinkAdd } from "./components/note-link-add/note-link-add.js";
 import { NoteLinksSkeleton } from "./components/note-links-skeleton/note-links-skeleton.js";
 import { noteLinksErrorStyle, noteLinksHeadingStyle, noteLinksSectionStyle } from "./styles.js";
 import type { NoteLinksSectionProps } from "./types.js";
@@ -28,6 +29,7 @@ export const NoteLinksSection = ({
   familyId,
   cancelRemove,
   onRemoved,
+  linkAction,
 }: NoteLinksSectionProps) => (
   <section
     id={NOTE_LINKS_SECTION_ID}
@@ -58,6 +60,7 @@ export const NoteLinksSection = ({
         <Text variant="body" textId="notes.links.empty" data-testid="note-links-empty" />
       )}
       {status === "ready" && items.length > 0 && <EntityLinkList items={items} variant={variant} />}
+      {status === "ready" && linkAction !== null && <NoteLinkAdd {...linkAction} />}
       {removeTarget !== null && (
         <RemoveLinkConfirmation
           target={removeTarget}

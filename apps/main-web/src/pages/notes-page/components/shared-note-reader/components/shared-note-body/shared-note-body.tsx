@@ -43,6 +43,7 @@ export const SharedNoteBody = ({ note, sharerName }: SharedNoteBodyProps) => {
         familyId={null}
         cancelRemove={links.cancelRemove}
         onRemoved={links.reload}
+        linkAction={null}
       />
     </article>
   );

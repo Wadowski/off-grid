@@ -14,4 +14,13 @@ export type NoteLinksSectionProps = {
   readonly familyId: Drive["familyId"];
   readonly cancelRemove: () => void;
   readonly onRemoved: () => void;
+  readonly linkAction: NoteLinkAction | null;
+};
+
+export type NoteLinkAction = {
+  readonly noteId: string;
+  readonly familyId: Drive["familyId"];
+  readonly linkedFileIds: ReadonlySet<string>;
+  readonly linkedEventIds: ReadonlySet<string>;
+  readonly onLinked: () => void;
 };

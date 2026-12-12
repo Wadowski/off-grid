@@ -17,7 +17,6 @@ Feature: Links from notes to files and events
   event, and sees those links on the note, together with the count of links
   to it. A link never reveals an item that the person cannot see.
 
-  @wip
   Scenario: I link a note to a file
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -26,7 +25,6 @@ Feature: Links from notes to files and events
     When Anna links the note "Trip plan" to the file "Flight.pdf"
     Then Anna sees the file "Flight.pdf" in the links of the note "Trip plan"
 
-  @wip
   Scenario: I link a note to a calendar event
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -35,7 +33,6 @@ Feature: Links from notes to files and events
     When Anna links the note "Trip plan" to the event "Flight"
     Then Anna sees the event "Flight" in the links of the note "Trip plan"
 
-  @wip
   Scenario: A linked note shows in the links of the file
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -64,6 +61,53 @@ Feature: Links from notes to files and events
     And Anna has linked the note "Trip plan" to the file "Flight.pdf"
     When Anna removes the link between the note "Trip plan" and the file "Flight.pdf"
     Then Anna sees no links in the links of the note "Trip plan"
+
+  @ui @a11y @screen:notes-desktop-link-picker
+  Scenario: The link picker of a note lists the files I can see
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a personal note "Trip plan"
+    And Anna has a file "Flight.pdf" in the family drive of "Home"
+    When Anna opens the link picker of the note "Trip plan" for files
+    Then the link picker lists the file "Flight.pdf"
+
+  @ui @screen:notes-mobile-link-picker
+  Scenario: The link picker of a note opens on the phone
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a personal note "Trip plan"
+    And Anna has a file "Flight.pdf" in the family drive of "Home"
+    When Anna opens the link picker of the note "Trip plan" for files on her phone
+    Then the link picker lists the file "Flight.pdf"
+
+  @ui
+  Scenario: A note is offered in the link picker of an event
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a personal note "Trip plan"
+    And Anna has an event "Flight" in a family calendar of "Home"
+    When Anna opens the link picker of the event "Flight" for notes
+    Then the link picker lists the note "Trip plan"
+
+  @ui
+  Scenario: A note shared with edit access is offered in the link picker of a file
+    Given Anna is signed in
+    And Anna and Cara are both members of the family "Home"
+    And Anna has a personal note "Trip plan"
+    And Anna has a file "Flight.pdf" in the family drive of "Home"
+    And Anna has shared the note "Trip plan" with Cara for editing
+    When Cara opens the link picker of the file "Flight.pdf" for notes
+    Then the link picker lists the note "Trip plan" under Shared with me
+
+  @ui
+  Scenario: A note shared with view access is not offered in the link picker of a file
+    Given Anna is signed in
+    And Anna and Cara are both members of the family "Home"
+    And Anna has a personal note "Trip plan"
+    And Anna has a file "Flight.pdf" in the family drive of "Home"
+    And Anna has shared the note "Trip plan" with Cara for viewing
+    When Cara opens the link picker of the file "Flight.pdf" for notes
+    Then the link picker does not list the note "Trip plan"
 
   @ui @a11y @screen:notes-desktop-editor-links
   Scenario: A person opens the linked items from the backlinks chip

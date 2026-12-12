@@ -26,6 +26,8 @@ export type NoteOwnerScope = {
 
 export type NotesSmartView = "all" | "pinned" | "archived" | "trash";
 
+export type OpenNote = (noteId: string) => void;
+
 export type NoteSelection = {
   readonly owner: NoteOwner;
   readonly folder: string;
@@ -249,6 +251,31 @@ export type NotesOutletContext = {
 };
 
 export type ComposeStatus = "idle" | "saving" | "failed";
+
+export type LinkableNoteRow = {
+  readonly id: NoteListItem["id"];
+  readonly title: string;
+  readonly ownerKind: "personal" | "family";
+  readonly linked: boolean;
+};
+
+export type EditableSharedNoteRow = {
+  readonly id: string;
+  readonly title: string;
+  readonly linked: boolean;
+};
+
+export type EditableSharedNoteGroupRows = {
+  readonly sharedByUserId: SharedNotesGroup["sharedByUserId"];
+  readonly sharedByDisplayName: SharedNotesGroup["sharedByDisplayName"];
+  readonly rows: readonly EditableSharedNoteRow[];
+};
+
+export type EditableSharedNotesState = {
+  readonly status: AsyncStatus;
+  readonly groups: readonly SharedNotesGroup[];
+  readonly retry: () => Promise<void>;
+};
 
 export type NotesListSnapshot = {
   readonly items: readonly NoteListItem[];

@@ -3,6 +3,7 @@
 
 import { useMemo } from "react";
 import { toLinkedFileIds } from "../../files/to-linked-file-ids.js";
+import { toLinkedIds } from "../../relations/to-linked-ids.js";
 import { useEntityLinkItems } from "../../relations/use-entity-link-items.js";
 import { subscribeEventsChanged } from "../subscribe-events-changed.js";
 import type { EventLinkItemsState } from "./types.js";
@@ -20,5 +21,6 @@ export const useEventLinkItems = (
     subscribeEventsChanged,
   );
   const linkedFileIds = useMemo(() => toLinkedFileIds(state.links), [state.links]);
-  return { ...state, linkedFileIds };
+  const linkedNoteIds = useMemo(() => toLinkedIds(state.links, "note"), [state.links]);
+  return { ...state, linkedFileIds, linkedNoteIds };
 };

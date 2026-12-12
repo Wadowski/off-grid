@@ -99,12 +99,12 @@ export const driveIdOf = async (world: ScenarioWorld, name: string): Promise<str
   return ((await response.json()) as { file: { driveId: string } }).file.driveId;
 };
 
-export const linkItemControl = (page: Page): Locator => page.getByTestId("event-links-add");
+export const linkItemControl = (page: Page): Locator => page.getByTestId("event-links-add-file");
 
-export const linkItemPicker = (page: Page): Locator => page.getByTestId("link-file-picker");
+export const linkItemPicker = (page: Page): Locator => page.getByTestId("link-picker");
 
 export const linkItemRowNamed = (page: Page, name: string): Locator =>
   linkItemPicker(page).getByRole("button", { name: new RegExp(`^${escapeRegExp(name)}`) });
 
 export const linkItemRowOfDrive = (page: Page, driveId: string): Locator =>
-  page.getByTestId(`link-file-picker-row-${driveId}`);
+  page.getByTestId(`link-picker-row-${driveId}`);

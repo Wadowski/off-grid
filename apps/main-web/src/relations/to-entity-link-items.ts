@@ -11,7 +11,7 @@ export const toEntityLinkItems = (
 ): EntityLinkItem[] =>
   links.flatMap((link): EntityLinkItem[] => {
     const end = link.end;
-    if (end === undefined || end.type === "note") {
+    if (end === undefined) {
       return [];
     }
     const onRemove = toRemoveHandler(link, end.title, actions.requestRemove);
@@ -24,6 +24,17 @@ export const toEntityLinkItems = (
           isFolder: end.isFolder,
           title: end.title,
           ...(openFile === undefined ? {} : { onActivate: () => openFile(end.driveId, end.id) }),
+          onRemove,
+        },
+      ];
+    }
+    if (end.type === "note") {
+      return [
+        {
+          id: link.id,
+          entityType: "note",
+          title: end.title,
+          onActivate: () => actions.openNote(end.id),
           onRemove,
         },
       ];

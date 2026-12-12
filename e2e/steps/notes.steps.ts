@@ -270,6 +270,14 @@ Given(/^(\w+) has left the family "([^"]*)"$/, async ({ world }, who: string, fa
       const response = await getNoteAs(world.api, session, note.id, null);
       expect(response.status).toBe(404);
     });
+    // TEMPORARY DIAGNOSTIC (OG-253): does the note come back after the 404?
+    for (let i = 0; i < 6; i += 1) {
+      const again = await getNoteAs(world.api, session, note.id, null);
+      console.log(
+        `FORMER-MEMBER-DIAG after-404 read=${i} status=${again.status} body=${JSON.stringify(again.body).slice(0, 240)}`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
   }
 });
 
@@ -397,7 +405,12 @@ When(
 );
 
 When(/^(\w+) tries to open the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {
-  recordResponse(world, await readNoteAs(world, who, storedNoteOf(world, title), null));
+  const response = await readNoteAs(world, who, storedNoteOf(world, title), null);
+  // TEMPORARY DIAGNOSTIC (OG-253): what the former member got back.
+  console.log(
+    `FORMER-MEMBER-DIAG tries-to-open who=${who} status=${response.status} body=${JSON.stringify(response.body).slice(0, 400)}`,
+  );
+  recordResponse(world, response);
 });
 
 When(/^(\w+) tries to edit the note "([^"]*)"$/, async ({ world }, who: string, title: string) => {

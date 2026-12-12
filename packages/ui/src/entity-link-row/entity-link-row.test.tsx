@@ -38,6 +38,9 @@ describe("EntityLinkRow", () => {
 
     rerender(<EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" />);
     expect(screen.getByTestId("entity-link-row")).toHaveAttribute("data-tone", "file");
+
+    rerender(<EntityLinkRow entityType="note" title="Packing list" variant="full" />);
+    expect(screen.getByTestId("entity-link-row")).toHaveAttribute("data-tone", "note");
   });
 
   it("ends every row with an arrow_outward icon in a muted trailing slot, on both variants", () => {

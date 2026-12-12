@@ -11,6 +11,7 @@ import { useFileVersions } from "../../../../files/use-file-versions.js";
 import { toFileDriveFamilyId } from "../../../../files/to-file-drive-family-id.js";
 import { toFileLinksCount } from "../../../../files/to-file-links-count.js";
 import { useOpenEventRoute } from "../../../../calendar-events/use-open-event-route.js";
+import { useOpenNoteRoute } from "../../../../notes/use-open-note-route.js";
 import { useRefreshOnFilesChanged } from "../../../../files/use-refresh-on-files-changed.js";
 import { FileDetailsTabs } from "../../../file-details-page/components/file-details-tabs/file-details-tabs.js";
 import type { FileDetailsTab } from "../../../file-details-page/components/file-details-tabs/types.js";
@@ -43,6 +44,7 @@ export const FileDetailsPanel = ({
   const links = useFileLinks(fileId, view.kind === "ready");
   useRefreshOnFilesChanged(changeCount, links.refreshQuietly);
   const openEvent = useOpenEventRoute();
+  const openNote = useOpenNoteRoute();
   const shownKind = view.kind;
   const values = view.kind === "ready" ? toFileDetailsValues(view.file) : null;
   const summary = values === null ? null : { name: values.name, kind: values.kind };
@@ -93,6 +95,7 @@ export const FileDetailsPanel = ({
               fileId={view.file.id}
               familyId={toFileDriveFamilyId(drives, view.file.driveId)}
               onOpenEvent={openEvent}
+              onOpenNote={openNote}
             />
           ) : null}
           {tab === "activity" ? (

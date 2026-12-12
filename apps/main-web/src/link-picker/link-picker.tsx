@@ -1,0 +1,99 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { Button, cssVar, Dialog, MaterialIcon, Text, TextField } from "@offgrid/ui";
+import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useIsNarrow } from "../media/use-is-narrow.js";
+import { useLinkEntity } from "../relations/use-link-entity.js";
+import { LinkPickerSource } from "./components/link-picker-source/link-picker-source.js";
+import {
+  LINK_PICKER_HEADING_ID,
+  LINK_PICKER_SEARCH_LABEL_TEXT_IDS,
+  LINK_PICKER_TITLE_TEXT_IDS,
+} from "./constants.js";
+import {
+  linkPickerDialogStyle,
+  linkPickerFooterStyle,
+  linkPickerListStyle,
+  linkPickerShellStyle,
+} from "./styles.js";
+import type { LinkPickerProps, LinkPickerSourceProps } from "./types.js";
+
+export const LinkPicker = ({
+  subject,
+  targetType,
+  familyId,
+  linkedIds,
+  onLinked,
+  onClose,
+}: LinkPickerProps) => {
+  const { t } = useTranslation();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const narrow = useIsNarrow();
+  const [searchText, setSearchText] = useState("");
+  const linker = useLinkEntity(subject, () => {
+    onLinked();
+    dialogRef.current?.close();
+  });
+  const linking = linker.status === "linking";
+  const sourceProps: LinkPickerSourceProps = {
+    searchText,
+    familyId,
+    linkedIds,
+    linking,
+    onChoose: (targetId, targetFamilyId) => void linker.link(targetType, targetId, targetFamilyId),
+  };
+
+  return (
+    <Dialog
+      dialogRef={dialogRef}
+      labelledBy={LINK_PICKER_HEADING_ID}
+      placement="sheet"
+      dismissOnBackdropClick={!linking}
+      style={linkPickerDialogStyle(narrow)}
+      onClose={onClose}
+      testId="link-picker"
+    >
+      <div style={linkPickerShellStyle}>
+        <h2 id={LINK_PICKER_HEADING_ID}>
+          <Text variant="subheading" textId={LINK_PICKER_TITLE_TEXT_IDS[targetType]} />
+        </h2>
+        <TextField
+          type="search"
+          name="link-picker-search"
+          value={searchText}
+          autoComplete="off"
+          placeholder={t("linkPicker.searchPlaceholder")}
+          leading={<MaterialIcon name="search" size="20px" color={cssVar("color-muted")} />}
+          data-testid="link-picker-search"
+          label={<Text variant="label" textId={LINK_PICKER_SEARCH_LABEL_TEXT_IDS[targetType]} />}
+          onChange={(event) => setSearchText(event.target.value)}
+        />
+        {linker.errorTextId === null ? null : (
+          <div role="alert" data-testid="link-picker-error">
+            <Text variant="error" textId={linker.errorTextId} />
+          </div>
+        )}
+        {linking ? (
+          <div role="status">
+            <Text variant="status" textId="linkPicker.linking" />
+          </div>
+        ) : null}
+        <div style={linkPickerListStyle} data-testid="link-picker-list">
+          <LinkPickerSource targetType={targetType} {...sourceProps} />
+        </div>
+        <div style={linkPickerFooterStyle}>
+          <Button
+            type="button"
+            variant="ghost"
+            data-testid="link-picker-cancel"
+            onClick={() => dialogRef.current?.close()}
+          >
+            <Text variant="action" textId="linkPicker.cancel" />
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+};

@@ -18,15 +18,15 @@ import { signInThroughUi } from "../support/web-session.js";
 
 const { When, Then } = createBdd(test);
 
-const pickerOf = (page: Page): Locator => page.getByTestId("link-event-picker");
+const pickerOf = (page: Page): Locator => page.getByTestId("link-picker");
 
 const eventRowOf = (page: Page, title: string): Locator =>
   pickerOf(page).getByRole("button", { name: new RegExp(`^${title}`) });
 
 const openPicker = async (page: Page): Promise<void> => {
-  await page.getByTestId("file-links-add").click();
+  await page.getByTestId("file-links-add-event").click();
   await expect(pickerOf(page)).toBeVisible();
-  await expect(page.getByTestId("link-event-picker-skeleton")).toHaveCount(0, {
+  await expect(page.getByTestId("link-picker-skeleton")).toHaveCount(0, {
     timeout: LOAD_TIMEOUT_MS,
   });
 };
@@ -74,7 +74,7 @@ When(/^Anna chooses the event "([^"]*)" in the link picker$/, async ({ page }, t
 });
 
 When(/^Anna searches the link picker for "([^"]*)"$/, async ({ page }, text: string) => {
-  await page.getByTestId("link-event-picker-search").fill(text);
+  await page.getByTestId("link-picker-search").fill(text);
 });
 
 Then(/^the link picker lists the event "([^"]*)"$/, async ({ page }, title: string) => {
