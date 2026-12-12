@@ -36,6 +36,7 @@ export const NoteEditorActions = ({
         folder={folder}
         isOpen
         includeTodo
+        includeSetTime
         triggerTestId="note-editor-actions-trigger"
         onFlush={onFlush}
         onDone={onDone}

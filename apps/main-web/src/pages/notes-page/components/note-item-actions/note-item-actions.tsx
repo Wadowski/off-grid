@@ -18,6 +18,7 @@ import { DeleteNoteDialog } from "../delete-note-dialog/delete-note-dialog.js";
 import { NoteActionsMenu } from "../note-actions-menu/note-actions-menu.js";
 import { NoteMoveDialog } from "../note-move-dialog/note-move-dialog.js";
 import type { MoveSelection } from "../note-move-dialog/types.js";
+import { NoteSetTimeDialog } from "../note-set-time-dialog/note-set-time-dialog.js";
 import { TodoFlagControl } from "../todo-flag-control/todo-flag-control.js";
 import type { NoteItemActionsProps } from "./types.js";
 
@@ -29,6 +30,7 @@ export const NoteItemActions = ({
   folder,
   isOpen,
   includeTodo,
+  includeSetTime = false,
   triggerTestId,
   onFlush = noop,
   onDone = noop,
@@ -40,6 +42,7 @@ export const NoteItemActions = ({
   const [moveOpen, setMoveOpen] = useState(false);
   const [trashOpen, setTrashOpen] = useState(false);
   const [todoRequest, setTodoRequest] = useState(0);
+  const [setTimeOpen, setSetTimeOpen] = useState(false);
   const familyId = toOwnerScope(owner).familyId;
   const stateHandlers = useNoteMenuHandlers({
     noteId: note.id,
@@ -53,6 +56,7 @@ export const NoteItemActions = ({
     owner,
     readOnly: note.access === "view",
     includeTodo,
+    includeSetTime,
   });
   const handlers: NoteMenuHandlers = {
     ...stateHandlers,
@@ -65,6 +69,14 @@ export const NoteItemActions = ({
       setTrashOpen(true);
     },
     ...(includeTodo ? { todo: () => setTodoRequest((request) => request + 1) } : {}),
+    ...(includeSetTime
+      ? {
+          "set-time": () => {
+            onFlush();
+            setSetTimeOpen(true);
+          },
+        }
+      : {}),
   };
   const moveSections = toMoveTargets(
     { owner, folderId: note.folderId },
@@ -116,6 +128,15 @@ export const NoteItemActions = ({
           openRequest={todoRequest}
           dialogOnly
           onChanged={onDone}
+        />
+      ) : null}
+      {setTimeOpen ? (
+        <NoteSetTimeDialog
+          noteId={note.id}
+          noteTitle={note.title}
+          owner={owner}
+          onClose={() => setSetTimeOpen(false)}
+          onDone={onDone}
         />
       ) : null}
       {moveOpen ? (
