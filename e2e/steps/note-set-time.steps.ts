@@ -203,10 +203,7 @@ When(
     storedNoteOf(world, noteTitle);
     await openSharedNoteEditor(page, world, noteTitle);
     await expect(page.getByTestId("editor-header")).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
-    const trigger = page.getByTestId("note-editor-actions-trigger");
-    if ((await trigger.count()) > 0) {
-      await trigger.click();
-    }
+    await page.getByTestId("note-editor-actions-trigger").click();
   },
 );
 
@@ -223,6 +220,7 @@ Then(
   async ({ page, world }, label: string, noteTitle: string) => {
     storedNoteOf(world, noteTitle);
     await expect(page.getByTestId("note-editor-pane")).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
+    await expect(page.getByRole("menuitem").first()).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
     await expect(menuItemNamed(page, label)).toHaveCount(0);
   },
 );
