@@ -81,7 +81,16 @@ Given(
             users?: { displayName: string }[];
           };
           const directoryNames = (directoryBody.users ?? []).map((user) => user.displayName);
-          return `${name} not listed; the list has: ${body.users.map((user) => user.displayName).join(", ") || "nobody"}; the share directory for "${name}" returned ${directory.status()}: ${directoryNames.join(", ") || "nobody"}`;
+          const noteResponse = await world.api.get(`/api/notes/${note.id}`, {
+            headers: headersFor(session, note.familyId),
+            failOnStatusCode: false,
+          });
+          const noteBody = (await noteResponse.json().catch(() => ({}))) as Record<string, unknown>;
+          const familyFields = Object.entries(noteBody)
+            .filter(([key]) => key.toLowerCase().includes("family") || key === "scope")
+            .map(([key, value]) => `${key}=${String(value)}`)
+            .join(" ");
+          return `${name} not listed; the list has: ${body.users.map((user) => user.displayName).join(", ") || "nobody"}; the share directory for "${name}" returned ${directory.status()}: ${directoryNames.join(", ") || "nobody"}; the note ${noteResponse.status()} expected family ${note.familyId}: ${familyFields || "no family fields"}`;
         },
         { timeout: 30_000, intervals: [500] },
       )
