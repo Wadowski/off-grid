@@ -206,6 +206,7 @@ Then("the top bar controls are at least 44 pixels in size", async ({ page }) => 
           .evaluateAll((els) => els.slice(0, 120).map((e) => e.getAttribute("data-testid"))),
       }),
   );
+  await expectEditorLoaded(page);
   const controls = [
     backLinkOf(page),
     page.getByTestId("segmented-option-preview"),
