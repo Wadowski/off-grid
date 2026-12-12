@@ -1197,6 +1197,10 @@ export const en = {
         trash: "Move to trash",
       },
     },
+    setTime: {
+      linkFailed: "The event was saved, but it could not be linked to this note.",
+      retryLink: "Try linking again",
+    },
     folder: {
       created: "Folder created",
       renamed: "Folder renamed",

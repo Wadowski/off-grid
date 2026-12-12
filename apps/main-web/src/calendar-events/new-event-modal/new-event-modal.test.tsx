@@ -443,3 +443,86 @@ describe("NewEventModal", () => {
     });
   });
 });
+
+describe("NewEventModal after-create link step", () => {
+  const LINK_FAILED = "The event was saved, but it could not be linked to this note.";
+
+  beforeEach(() => {
+    vi.mocked(createCalendarEvent).mockReset();
+    vi.mocked(syncEventGuests).mockResolvedValue({ toInvite: [], toRemove: [] });
+    vi.mocked(useGuestCandidates).mockReturnValue({
+      status: "ready",
+      candidates: [],
+      retry: vi.fn(),
+    });
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    };
+  });
+
+  afterEach(() => {
+    cleanup();
+    HTMLDialogElement.prototype.showModal = originalShowModal;
+    HTMLDialogElement.prototype.close = originalClose;
+  });
+
+  const renderWithLinkStep = (run: (eventId: string) => Promise<void>, onSaved = vi.fn()) =>
+    render(
+      <NewEventModal
+        calendars={[STUDIO, FAMILY_CALENDAR]}
+        timeZone="Europe/Warsaw"
+        onClose={vi.fn()}
+        onSaved={onSaved}
+        initialTitle="Trip plan"
+        initialCalendarId={FAMILY_CALENDAR.id}
+        afterCreate={{
+          run,
+          failedTextId: "notes.setTime.linkFailed",
+          retryTextId: "notes.setTime.retryLink",
+        }}
+      />,
+    );
+
+  it("prefills the title and the calendar it is given", () => {
+    renderWithLinkStep(vi.fn(async () => undefined));
+
+    expect(screen.getByLabelText("Title")).toHaveValue("Trip plan");
+    expect(screen.getByLabelText("Calendar")).toHaveValue(FAMILY_CALENDAR.id);
+  });
+
+  it("reports saved only after the event is created and linked", async () => {
+    const onSaved = vi.fn();
+    const run = vi.fn(async () => undefined);
+    vi.mocked(createCalendarEvent).mockResolvedValue(CREATED_EVENT);
+    renderWithLinkStep(run, onSaved);
+
+    fireEvent.click(screen.getByRole("button", { name: "Create Event" }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(run).toHaveBeenCalledWith(CREATED_EVENT.id);
+  });
+
+  it("keeps the modal open with a retry when the link fails, and retries only the link", async () => {
+    const onSaved = vi.fn();
+    const run = vi.fn().mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce(undefined);
+    vi.mocked(createCalendarEvent).mockResolvedValue(CREATED_EVENT);
+    renderWithLinkStep(run, onSaved);
+
+    fireEvent.click(screen.getByRole("button", { name: "Create Event" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(LINK_FAILED);
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Create Event" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("new-event-retry-link"));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(run).toHaveBeenLastCalledWith(CREATED_EVENT.id);
+    expect(createCalendarEvent).toHaveBeenCalledTimes(1);
+  });
+});
