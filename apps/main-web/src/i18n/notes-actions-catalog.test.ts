@@ -7,7 +7,7 @@ import { en } from "./catalogs/en.js";
 describe("notes action message catalog", () => {
   it("has a non-empty label for every note menu action", () => {
     const labels = Object.values(en.notes.actions.menu);
-    expect(labels.length).toBe(8);
+    expect(labels.length).toBe(9);
     for (const label of labels) {
       expect(label.length).toBeGreaterThan(0);
     }

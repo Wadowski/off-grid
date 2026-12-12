@@ -1193,8 +1193,13 @@ export const en = {
         unarchive: "Unarchive note",
         move: "Move to folder...",
         todo: "To-do",
+        setTime: "Set a time",
         trash: "Move to trash",
       },
+    },
+    setTime: {
+      linkFailed: "The event was saved, but it could not be linked to this note.",
+      retryLink: "Try linking again",
     },
     folder: {
       created: "Folder created",

@@ -50,4 +50,33 @@ describe("toNoteMenuActions", () => {
       [],
     );
   });
+
+  it("offers set a time after to-do for an owned note in the editor", () => {
+    const input = { ...baseInput, includeSetTime: true };
+    expect(toNoteMenuActions(input)).toEqual([
+      "pin",
+      "archive",
+      "move",
+      "todo",
+      "set-time",
+      "trash",
+    ]);
+  });
+
+  it("leaves set a time off the list-row menus by default", () => {
+    expect(toNoteMenuActions(baseInput)).not.toContain("set-time");
+  });
+
+  it("offers set a time for a note shared with edit access", () => {
+    const input = { ...baseInput, owner: SHARED_OWNER, includeSetTime: true };
+    expect(toNoteMenuActions(input)).toEqual(["todo", "set-time"]);
+  });
+
+  it("never offers set a time for a view-only or trashed note", () => {
+    const withSetTime = { ...baseInput, includeSetTime: true };
+    expect(toNoteMenuActions({ ...withSetTime, readOnly: true })).toEqual([]);
+    expect(toNoteMenuActions({ ...withSetTime, owner: SHARED_OWNER, readOnly: true })).toEqual([]);
+    const trashed = { ...withSetTime, note: { ...activeNote, deletedAt: new Date(0) as never } };
+    expect(toNoteMenuActions(trashed)).toEqual([]);
+  });
 });

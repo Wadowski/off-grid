@@ -167,6 +167,37 @@ Feature: Links from notes to files and events
     Then Anna sees the event "Book flights" in the links of the note "Trip plan"
     And Anna sees the event "Book flights" once in her calendar
 
+  @ui @wip
+  Scenario: Setting a time for a note on my phone creates a linked event
+    Given Anna is signed in
+    And Anna has a personal note "Trip plan"
+    When Anna sets a time for the note "Trip plan" on her phone with the event title "Book flights"
+    Then Anna sees the event "Book flights" in the links of the note "Trip plan" on her phone
+
+  @ui @wip
+  Scenario: A note I can edit offers Set a time in its more menu
+    Given Anna is signed in
+    And Anna has a personal note "Trip plan"
+    When Anna opens the more menu of the note "Trip plan"
+    Then Anna sees the action "Set a time" in the more menu of the note "Trip plan"
+
+  @ui @wip
+  Scenario: A note I may only view is not offered Set a time
+    Given Anna is signed in
+    And Anna and Cara are both members of the family "Home"
+    And Anna has a personal note "Trip plan"
+    And Anna has shared the note "Trip plan" with Cara for viewing
+    When Cara opens the more menu of the shared note "Trip plan"
+    Then Cara sees no "Set a time" action in the more menu of the note "Trip plan"
+
+  @ui @wip
+  Scenario: A family note's event goes to the family calendar
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a note "Trip plan" in the family "Home"
+    When Anna sets a time for the note "Trip plan" with the event title "Book flights"
+    Then Anna sees the event "Book flights" in the family calendar of "Home"
+
   @wip
   Scenario: A family member links a family note
     Given Anna is signed in

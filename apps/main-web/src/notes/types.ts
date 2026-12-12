@@ -480,7 +480,7 @@ export type NoteActionState = {
 };
 
 export type NoteMenuActionId =
-  "pin" | "unpin" | "archive" | "unarchive" | "move" | "todo" | "trash";
+  "pin" | "unpin" | "archive" | "unarchive" | "move" | "todo" | "set-time" | "trash";
 
 export type NoteMenuNote = Pick<
   NoteListItem,
@@ -492,6 +492,7 @@ export type NoteMenuInput = {
   readonly owner: NoteOwner;
   readonly readOnly: boolean;
   readonly includeTodo: boolean;
+  readonly includeSetTime?: boolean;
 };
 
 export type MoveTarget = {

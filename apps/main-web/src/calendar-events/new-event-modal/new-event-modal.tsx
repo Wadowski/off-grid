@@ -53,20 +53,29 @@ export const NewEventModal = ({
   onClose,
   onSaved,
   editing,
+  initialTitle,
+  initialCalendarId,
+  afterCreate,
 }: NewEventModalProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const narrow = useIsNarrow();
   const session = useSession();
-  const defaultCalendarId = calendars[0]?.id ?? "";
+  const defaultCalendarId = initialCalendarId ?? calendars[0]?.id ?? "";
   const [values, setValues] = useState<EventFormValues>(
     () =>
       editing?.initialValues ??
-      defaultEventForm({ now: new Date(), calendarId: defaultCalendarId, timeZone }),
+      withField(
+        defaultEventForm({ now: new Date(), calendarId: defaultCalendarId, timeZone }),
+        "title",
+        initialTitle ?? "",
+      ),
   );
   const [errors, setErrors] = useState<EventFormErrors>({});
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [savedEventId, setSavedEventId] = useState<string | undefined>(undefined);
+  const [linkFailed, setLinkFailed] = useState(false);
+  const linksCreatedEvent = editing === undefined && afterCreate !== undefined;
   const [pendingGuests, setPendingGuests] = useState<GuestChanges | undefined>(undefined);
   const [guestsFailed, setGuestsFailed] = useState(false);
   const [guestsSeeded, setGuestsSeeded] = useState(false);
@@ -119,13 +128,44 @@ export const NewEventModal = ({
 
   const dismiss = () => dialogRef.current?.close();
 
+  const finishSave = async (eventId: string) => {
+    if (!linksCreatedEvent) {
+      setSaving(false);
+      onSaved();
+      return;
+    }
+    await linkSavedEvent(eventId);
+  };
+
+  const linkSavedEvent = async (eventId: string) => {
+    if (afterCreate === undefined) {
+      return;
+    }
+    setSaving(true);
+    setLinkFailed(false);
+    try {
+      await afterCreate.run(eventId);
+    } catch {
+      setSaving(false);
+      setLinkFailed(true);
+      return;
+    }
+    setSaving(false);
+    onSaved();
+  };
+
+  const retryLink = async () => {
+    if (savedEventId !== undefined) {
+      await linkSavedEvent(savedEventId);
+    }
+  };
+
   const applyGuestChanges = async (eventId: string, changes: GuestChanges) => {
     const failed = await syncEventGuests(eventId, changes);
     if (failed.toInvite.length === 0 && failed.toRemove.length === 0) {
       setPendingGuests(undefined);
-      setSaving(false);
       notifyEventsChanged();
-      onSaved();
+      await finishSave(eventId);
       return;
     }
     setPendingGuests(failed);
@@ -142,6 +182,10 @@ export const NewEventModal = ({
       setSaving(true);
       setGuestsFailed(false);
       await applyGuestChanges(savedEventId, pendingGuests);
+      return;
+    }
+    if (linkFailed) {
+      await retryLink();
       return;
     }
     const current = withField(values, "calendarId", calendarId);
@@ -233,6 +277,21 @@ export const NewEventModal = ({
     </Button>
   );
 
+  const primaryButton =
+    linkFailed && afterCreate !== undefined ? (
+      <Button
+        type="button"
+        variant="ghost"
+        data-testid="new-event-retry-link"
+        state={saving ? "loading" : "idle"}
+        onClick={() => void retryLink()}
+      >
+        <Text variant="action" textId={afterCreate.retryTextId} />
+      </Button>
+    ) : (
+      createButton
+    );
+
   const cancelButton = (
     <Button type="button" variant="ghost" onClick={dismiss}>
       <Text variant="action" textId="calendar.actions.cancel" />
@@ -313,7 +372,7 @@ export const NewEventModal = ({
           narrow={narrow}
           heading={heading}
           cancelButton={cancelButton}
-          createButton={createButton}
+          createButton={primaryButton}
           calendarPicker={calendarPicker}
           closeButton={closeButton}
         />
@@ -342,9 +401,14 @@ export const NewEventModal = ({
               <Text variant="error" textId={alertTextId} />
             </div>
           )}
+          {linkFailed && afterCreate !== undefined && (
+            <div role="alert" style={newEventErrorStyle}>
+              <Text variant="error" textId={afterCreate.failedTextId} />
+            </div>
+          )}
         </form>
 
-        {!narrow && <NewEventFooter cancelButton={cancelButton} createButton={createButton} />}
+        {!narrow && <NewEventFooter cancelButton={cancelButton} createButton={primaryButton} />}
       </div>
     </Dialog>
   );

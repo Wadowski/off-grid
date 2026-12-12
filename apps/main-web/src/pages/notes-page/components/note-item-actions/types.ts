@@ -22,6 +22,7 @@ export type NoteItemActionsProps = {
   readonly folder: string;
   readonly isOpen: boolean;
   readonly includeTodo: boolean;
+  readonly includeSetTime?: boolean;
   readonly triggerTestId: string;
   readonly onFlush?: () => void;
   readonly onDone?: () => void;

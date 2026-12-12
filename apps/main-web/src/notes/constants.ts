@@ -143,5 +143,6 @@ export const NOTE_MENU_ACTION_META: Record<
   unarchive: { textId: "notes.actions.menu.unarchive", icon: "unarchive", tone: "default" },
   move: { textId: "notes.actions.menu.move", icon: "drive_file_move", tone: "default" },
   todo: { textId: "notes.actions.menu.todo", icon: "flag", tone: "default" },
+  "set-time": { textId: "notes.actions.menu.setTime", icon: "event", tone: "default" },
   trash: { textId: "notes.actions.menu.trash", icon: "delete", tone: "danger" },
 };
