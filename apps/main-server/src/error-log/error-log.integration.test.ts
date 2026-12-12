@@ -90,6 +90,15 @@ describe("error records", { timeout: 60_000 }, () => {
       ]);
     });
 
+    it("logs the stored error so a halted subscriber shows in the service log", async () => {
+      const error = vi.spyOn(logger, "error");
+      await persistErrorRecord(db, logger, recordAt(NOW));
+      expect(error).toHaveBeenCalledWith(
+        "error recorded",
+        expect.objectContaining({ action: "error-record.recorded" }),
+      );
+    });
+
     it("logs and does not throw when the write fails", async () => {
       const unreachable = createModuleDb(
         new Pool({
