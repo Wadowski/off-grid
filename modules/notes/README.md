@@ -4,7 +4,7 @@ Purpose: notes and their sharing. A note has a title, markdown content and a col
 Public API: only what `src/index.ts` exports; never import from `src/` internals.
 Owner: module team (notes)
 
-The module holds the schema, the migrations, row-level security (RLS), the module descriptor, the two projections and the notes API: create, get, version-checked update, list with filter, sort and cursor, pin and archive, the trash (trash, restore, the trash list and permanent delete, with a daily purge of expired trashed notes), and the note folders (create, list with counts, rename, trash, restore, move) and moving a note between folders or to the other scope, and the tag list with counts per owner and folder, and the sharing API: add, change and remove a share, the shares of a note, the shared-with-me list and the share picker. Folder purge, mentions and the web UI come with later issues (OG-230 and OG-232 to OG-242).
+The module holds the schema, the migrations, row-level security (RLS), the module descriptor, the two projections and the notes API: create, get, version-checked update, list with filter, sort and cursor, pin and archive, the trash (trash, restore, the trash list and permanent delete, with a daily purge of expired trashed notes), and the note folders (create, list with counts, rename, trash, restore, move) and moving a note between folders or to the other scope, and the tag list with counts per owner and folder, and the sharing API: add, change and remove a share, the shares of a note, the shared-with-me list and the share picker. Folder purge and the web UI come with later issues (OG-230 and OG-232 to OG-242). The web mention picker in the note editor is OG-247 (see Mentions).
 
 ## Layout
 
@@ -93,6 +93,8 @@ Migration `20261217000000_notes_mentions` adds policies only; no table changes (
 - `family_membership_mention_audience_read` and `note_share_mention_audience_read` let the sync read the members of the owning family and the sharees of a note. Both apply only when the transaction setting `app.notes_mentions` is `on`, which `withNotesMentionsContext` (in `@offgrid/db`) sets only after the use case has confirmed that the caller can see the note. They do not grant access to a note.
 
 The sync (`application/notes/sync-note-mentions.ts`) runs in the same transaction as a create, or an update with `content`. It reads the audience (owner, family members and sharees, minus the author), parses the text with `domain/notes/find-mention-candidates.ts` (plain `@Display Name`, case-insensitive, longest name first, ambiguous names ignored, code skipped), deletes the rows that left the text, inserts the new ones, and publishes `note-mention-added-v1` once for each new person. At most `MAX_NOTE_MENTIONS` (50) mentions are stored per note. A mention of a person outside the audience is ignored without a row, an event or a notice. A trash, restore or move does not run the sync.
+
+The web mention picker (OG-247) is client-only. It reads `GET /api/notes/:id/mentionables`, inserts plain `@Display Name` text through the normal note save, and sends no new request or field. The web may not import `modules/`, so its matching rules are a copy in `apps/main-web/src/notes/editor/` (`find-mention-query.ts`, `split-mentions.ts`); a change to the rules above must change both.
 
 ## User directory
 

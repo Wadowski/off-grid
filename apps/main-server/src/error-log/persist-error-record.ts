@@ -21,6 +21,12 @@ export const persistErrorRecord = async (
         context: JSON.parse(JSON.stringify(record.context ?? {})),
       },
     });
+    logger.error("error recorded", {
+      action: "error-record.recorded",
+      error_name: record.name,
+      error_code: record.code ?? null,
+      context: JSON.stringify(record.context ?? {}),
+    });
   } catch (error) {
     logger.warn("error record not stored", {
       action: "error-record.not-stored",

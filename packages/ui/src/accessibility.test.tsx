@@ -20,6 +20,7 @@ import {
   FileTypeIcon,
   FloatingPanel,
   MultiSelect,
+  OptionList,
   ProgressBar,
   Radio,
   SegmentedControl,
@@ -49,6 +50,14 @@ describe("accessibility", () => {
             <Button>Create family</Button>
             <Button variant="secondary">Cancel</Button>
             <VisuallyHidden>Opens in a new tab</VisuallyHidden>
+            <span id="accessibility-people-label">People who can see this note</span>
+            <OptionList
+              id="accessibility-people"
+              labelledBy="accessibility-people-label"
+              items={[{ key: "ben", label: "Ben" }]}
+              highlightedIndex={0}
+              onSelect={() => undefined}
+            />
           </Card>
         </main>,
       );

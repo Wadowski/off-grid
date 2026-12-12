@@ -44,3 +44,8 @@ export const noteEditorStackStyle: CSSProperties = {
   minWidth: 0,
   position: "relative",
 };
+
+export const rawEditorFrameStyle: CSSProperties = {
+  position: "relative",
+  minWidth: 0,
+};

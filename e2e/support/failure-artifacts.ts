@@ -27,17 +27,34 @@ function isFailure(result: TestResult): boolean {
 
 async function writeServiceLogs(): Promise<void> {
   const project = process.env.E2E_COMPOSE_PROJECT;
+  await mkdir(ARTIFACTS_DIR, { recursive: true });
   if (!project) {
+    await writeFile(
+      `${ARTIFACTS_DIR}/service-logs.txt`,
+      "E2E_COMPOSE_PROJECT is not set, so no service logs were collected.\n",
+    );
     return;
   }
-  const logs = await compose(project, [
-    "logs",
-    "--no-color",
-    "--timestamps",
-    ...LOG_SERVICES,
-  ]).catch((error: unknown) => `could not collect service logs: ${messageOf(error)}\n`);
-  await mkdir(ARTIFACTS_DIR, { recursive: true });
-  await writeFile(`${ARTIFACTS_DIR}/service-logs.txt`, logs);
+  const status = await compose(project, ["ps", "--all"]).catch(
+    (error: unknown) => `could not read the stack status: ${messageOf(error)}\n`,
+  );
+  const sections = await Promise.all(
+    LOG_SERVICES.map(async (service) => {
+      const logs = await compose(project, [
+        "logs",
+        "--no-color",
+        "--timestamps",
+        "--tail",
+        "2000",
+        service,
+      ]).catch((error: unknown) => `could not collect logs: ${messageOf(error)}\n`);
+      return `## ${service}: ${logs.length} bytes\n${logs || "(no output)\n"}`;
+    }),
+  );
+  await writeFile(
+    `${ARTIFACTS_DIR}/service-logs.txt`,
+    [`## stack status (project ${project})`, status, ...sections].join("\n"),
+  );
 }
 
 function messageOf(error: unknown): string {
