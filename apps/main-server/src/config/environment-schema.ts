@@ -38,6 +38,8 @@ export const environmentSchema = z.object({
     .transform(parseCommaSeparated)
     .pipe(z.array(z.string().refine(isHttpOrigin, "must be an http or https origin with no path"))),
   OFFGRID_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(300),
+  OFFGRID_SIGN_IN_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(10),
+  OFFGRID_SIGN_UP_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(5),
   OFFGRID_OUTBOX_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(7),
   OFFGRID_FILES_DIRECTORY: z
     .string()

@@ -26,6 +26,7 @@ export interface ServerConfig {
   readonly trustedProxies: readonly string[];
   readonly corsOrigins: readonly string[];
   readonly rateLimitPerMinute: number;
+  readonly authRateLimits: { readonly signInPerMinute: number; readonly signUpPerMinute: number };
   readonly outbox: { readonly retentionDays: number };
   readonly files: {
     readonly directory: string;

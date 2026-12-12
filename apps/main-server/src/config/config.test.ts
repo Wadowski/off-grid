@@ -26,6 +26,19 @@ const secretFiles =
     path === MAIL_KEY_PATH ? `${mailKey}\n` : `${contents}\n`;
 
 describe("loadConfig", () => {
+  it("reads the per-route sign-in and sign-up limits from the environment", () => {
+    const config = loadConfig(
+      {
+        ...requiredEnv,
+        OFFGRID_SIGN_IN_RATE_LIMIT_PER_MINUTE: "6000",
+        OFFGRID_SIGN_UP_RATE_LIMIT_PER_MINUTE: "600",
+      },
+      secretFiles("s3cret"),
+    );
+
+    expect(config.authRateLimits).toEqual({ signInPerMinute: 6000, signUpPerMinute: 600 });
+  });
+
   it("applies non-secret defaults and reads the database password from its secret file", () => {
     const config = loadConfig(requiredEnv, secretFiles("s3cret"));
 
@@ -43,6 +56,7 @@ describe("loadConfig", () => {
       trustedProxies: [],
       corsOrigins: [],
       rateLimitPerMinute: 300,
+      authRateLimits: { signInPerMinute: 10, signUpPerMinute: 5 },
       outbox: { retentionDays: 7 },
       files: {
         directory: "/data/files",

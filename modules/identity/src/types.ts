@@ -203,15 +203,22 @@ export interface IdentityRouteContext {
   readonly logger: Logger;
   readonly mailEncryptionKey: Buffer;
   readonly emailDependencies: EmailChannelDependencies;
+  readonly authRateLimits: AuthRateLimits;
+}
+
+export interface AuthRateLimits {
+  readonly signInPerMinute: number;
+  readonly signUpPerMinute: number;
 }
 
 export interface IdentityModuleOptions {
   readonly mailEncryptionKey: Buffer;
+  readonly authRateLimits?: AuthRateLimits;
 }
 
 export type IdentityRouteInput = Omit<
   IdentityRouteContext,
-  "mailEncryptionKey" | "emailDependencies"
+  "mailEncryptionKey" | "emailDependencies" | "authRateLimits"
 >;
 
 export type MailSettingsRequest = z.infer<typeof mailSettingsRequestSchema>;

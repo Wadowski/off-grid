@@ -13,6 +13,8 @@ services:
       OFFGRID_FILES_MAX_UPLOAD_BYTES: "${OFFGRID_FILES_MAX_UPLOAD_BYTES:-67108864}"
       # The shards share one server and one IP, so the production default (300 a minute) is exceeded.
       OFFGRID_RATE_LIMIT_PER_MINUTE: "${OFFGRID_RATE_LIMIT_PER_MINUTE:-6000}"
+      OFFGRID_SIGN_IN_RATE_LIMIT_PER_MINUTE: "${OFFGRID_SIGN_IN_RATE_LIMIT_PER_MINUTE:-6000}"
+      OFFGRID_SIGN_UP_RATE_LIMIT_PER_MINUTE: "${OFFGRID_SIGN_UP_RATE_LIMIT_PER_MINUTE:-6000}"
     volumes:
       - ../../data/files-e2e:/data/files
 
