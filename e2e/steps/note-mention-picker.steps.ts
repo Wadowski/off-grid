@@ -5,6 +5,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { headersFor } from "../support/factories/notes.js";
 import { ownSessionOf } from "../support/own-session.js";
+import { membershipDiagnosis } from "../support/membership-diagnosis.js";
 import { test } from "../support/fixtures.js";
 
 const { Given, Then, When } = createBdd(test);
@@ -62,44 +63,58 @@ Given(
     // short. Extend this scenario's limit so the wait can run to its own limit.
     test.info().setTimeout(180_000);
     const session = await ownSessionOf(world);
-    await expect
-      .poll(
-        async () => {
-          const response = await world.api.get(`/api/notes/${note.id}/mentionables`, {
-            headers: headersFor(session, note.familyId),
-            failOnStatusCode: false,
-          });
-          if (response.status() !== 200) {
-            return `status ${response.status()}`;
-          }
-          const body = (await response.json()) as { users: { displayName: string }[] };
-          if (body.users.some((user) => user.displayName === name)) {
-            return true;
-          }
-          const directory = await world.api.get(
-            `/api/notes/share-targets?query=${encodeURIComponent(name)}`,
-            { headers: headersFor(session), failOnStatusCode: false },
-          );
-          const directoryBody = (await directory.json().catch(() => ({}))) as {
-            users?: { displayName: string }[];
-          };
-          const directoryNames = (directoryBody.users ?? []).map((user) => user.displayName);
-          const noteResponse = await world.api.get(`/api/notes/${note.id}`, {
-            headers: headersFor(session, note.familyId),
-            failOnStatusCode: false,
-          });
-          const noteBody = (await noteResponse.json().catch(() => ({}))) as Record<string, unknown>;
-          const familyFields = Object.entries(noteBody)
-            .filter(([key]) => key.toLowerCase().includes("family") || key === "scope")
-            .map(([key, value]) => `${key}=${String(value)}`)
-            .join(" ");
-          return `${name} not listed; the list has: ${body.users.map((user) => user.displayName).join(", ") || "nobody"}; the share directory for "${name}" returned ${directory.status()}: ${directoryNames.join(", ") || "nobody"}; the note ${noteResponse.status()} expected family ${note.familyId}: ${familyFields || "no family fields"}`;
-        },
-        // The mention list reads the family-membership projection, which the event bus fills
-        // after the join. On the shared CI stack that catch-up took longer than 30 seconds in
-        // the picker scenarios, so the wait allows up to two minutes. The assertion is unchanged.
-        { timeout: 120_000, intervals: [500] },
-      )
-      .toBe(true);
+    try {
+      await expect
+        .poll(
+          async () => {
+            const response = await world.api.get(`/api/notes/${note.id}/mentionables`, {
+              headers: headersFor(session, note.familyId),
+              failOnStatusCode: false,
+            });
+            if (response.status() !== 200) {
+              return `status ${response.status()}`;
+            }
+            const body = (await response.json()) as { users: { displayName: string }[] };
+            if (body.users.some((user) => user.displayName === name)) {
+              return true;
+            }
+            const directory = await world.api.get(
+              `/api/notes/share-targets?query=${encodeURIComponent(name)}`,
+              { headers: headersFor(session), failOnStatusCode: false },
+            );
+            const directoryBody = (await directory.json().catch(() => ({}))) as {
+              users?: { displayName: string }[];
+            };
+            const directoryNames = (directoryBody.users ?? []).map((user) => user.displayName);
+            const noteResponse = await world.api.get(`/api/notes/${note.id}`, {
+              headers: headersFor(session, note.familyId),
+              failOnStatusCode: false,
+            });
+            const noteBody = (await noteResponse.json().catch(() => ({}))) as Record<
+              string,
+              unknown
+            >;
+            const familyFields = Object.entries(noteBody)
+              .filter(([key]) => key.toLowerCase().includes("family") || key === "scope")
+              .map(([key, value]) => `${key}=${String(value)}`)
+              .join(" ");
+            return `${name} not listed; the list has: ${body.users.map((user) => user.displayName).join(", ") || "nobody"}; the share directory for "${name}" returned ${directory.status()}: ${directoryNames.join(", ") || "nobody"}; the note ${noteResponse.status()} expected family ${note.familyId}: ${familyFields || "no family fields"}`;
+          },
+          // The mention list reads the family-membership projection, which the event bus fills
+          // after the join. On the shared CI stack that catch-up took longer than 30 seconds in
+          // the picker scenarios, so the wait allows up to two minutes. The assertion is unchanged.
+          { timeout: 120_000, intervals: [500] },
+        )
+        .toBe(true);
+    } catch (error) {
+      // Keep the readiness failure and add what the database holds for this family, so the
+      // log shows whether the membership event reached the notes projection.
+      const diagnosis = await membershipDiagnosis(note.familyId ?? "").catch(
+        (diagnosisError: unknown) => `membership diagnosis failed: ${String(diagnosisError)}`,
+      );
+      throw new Error(`${error instanceof Error ? error.message : String(error)}\n${diagnosis}`, {
+        cause: error,
+      });
+    }
   },
 );
