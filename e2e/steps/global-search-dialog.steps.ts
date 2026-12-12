@@ -5,6 +5,7 @@ import { expect, type APIRequestContext, type Locator, type Page } from "@playwr
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import type { Session } from "../support/factories/instance-admin.js";
+import { eventually } from "../support/eventually.js";
 import { ownSessionOf } from "../support/own-session.js";
 import {
   createFamilyAs,
@@ -20,6 +21,7 @@ import { accountSessionOf } from "../support/family-sessions.js";
 import { blockingViolationDescriptions } from "../support/accessibility.js";
 import { webBaseUrl } from "../support/stack.js";
 import { createWebAccount, signInThroughUi } from "../support/web-session.js";
+import { MEMBER_READY_INTERVAL_MS, MEMBER_READY_TIMEOUT_MS } from "../support/timing.js";
 import { worldFamilyNamed } from "../support/world-family-named.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -103,21 +105,41 @@ const postEventAt = async (
   }
 };
 
+const firstCalendarIdListedFor = (world: ScenarioWorld, session: Session): Promise<string> =>
+  eventually(
+    async () => {
+      const calendars = await world.api.get("/api/calendars", {
+        headers: { authorization: `Bearer ${session.accessToken}` },
+      });
+      const listed = ((await calendars.json()) as { calendars: { id: string }[] }).calendars;
+      const calendarId = listed[0]?.id;
+      if (calendarId === undefined) {
+        throw new Error("No calendar is listed for the signed-in person.");
+      }
+      return calendarId;
+    },
+    { timeout: MEMBER_READY_TIMEOUT_MS, interval: MEMBER_READY_INTERVAL_MS },
+  );
+
 const createEventAt = async (
   world: ScenarioWorld,
   title: string,
   startsAt: Date,
 ): Promise<void> => {
   const session = await sessionOf(world);
-  const calendars = await world.api.get("/api/calendars", {
-    headers: { authorization: `Bearer ${session.accessToken}` },
-  });
-  const calendarId = ((await calendars.json()) as { calendars: { id: string }[] }).calendars[0]?.id;
-  if (calendarId === undefined) {
-    throw new Error("No calendar is listed for the signed-in person.");
-  }
+  const calendarId = await firstCalendarIdListedFor(world, session);
   await postEventAt(world.api, session, calendarId, title, startsAt);
 };
+
+const createFamilyCalendarWhenReady = (
+  world: ScenarioWorld,
+  session: Session,
+  family: { id: string; name: string },
+): Promise<{ id: string }> =>
+  eventually(
+    () => createCalendarNamed(world.api, session, { name: family.name, familyId: family.id }),
+    { timeout: MEMBER_READY_TIMEOUT_MS, interval: MEMBER_READY_INTERVAL_MS },
+  );
 
 const uploadFileNamed = async (world: ScenarioWorld, name: string): Promise<void> => {
   const session = await sessionOf(world);
@@ -202,6 +224,7 @@ const sheetHeightDifferenceOf = async (page: Page): Promise<number> => {
 
 Given("I am signed in as {string} on a phone", async ({ page, world }, name: string) => {
   const account = await createWebAccount(world.api, name);
+  world.ownAccount = account;
   await signInThroughUi(page, account);
   await page.setViewportSize(PHONE_VIEWPORT);
 });
@@ -603,10 +626,11 @@ Given(
   /^my family "([^"]*)" has an event "([^"]*)" next week$/,
   async ({ world }, family: string, title: string) => {
     const session = await sessionOf(world);
-    const calendar = await createCalendarNamed(world.api, session, {
-      name: family,
-      familyId: worldFamilyNamed(world, family).id,
-    });
+    const calendar = await createFamilyCalendarWhenReady(
+      world,
+      session,
+      worldFamilyNamed(world, family),
+    );
     await postEventAt(
       world.api,
       session,
@@ -622,10 +646,7 @@ Given(
   async ({ world }, person: string, title: string) => {
     const { session } = await accountSessionOf(world.api, person);
     const family = await createFamilyAs(world.api, session, `${person} family`);
-    const calendar = await createCalendarNamed(world.api, session, {
-      name: family.name,
-      familyId: family.id,
-    });
+    const calendar = await createFamilyCalendarWhenReady(world, session, family);
     await postEventAt(
       world.api,
       session,
