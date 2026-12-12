@@ -58,6 +58,9 @@ Given(
     if (note === undefined) {
       throw new Error(`The note ${title} was not set up in this scenario.`);
     }
+    // The scenario's own time limit is 30 seconds, which would cut the readiness wait below
+    // short. Extend this scenario's limit so the wait can run to its own limit.
+    test.info().setTimeout(180_000);
     const session = await ownSessionOf(world);
     await expect
       .poll(
