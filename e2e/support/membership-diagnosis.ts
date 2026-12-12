@@ -20,8 +20,8 @@ export async function membershipDiagnosis(familyId: string): Promise<string> {
   const sql = [
     `SELECT 'member', user_id::text || ' is_member=' || is_member::text || ' source_version=' || source_version::text`,
     `FROM notes.family_membership WHERE family_id = '${familyId}'`,
-    `UNION ALL SELECT 'event', sequence::text || ' ' || type || ' user=' || COALESCE(user_id::text, '-')`,
-    `|| ' source_version=' || source_version::text FROM outbox.event WHERE family_id = '${familyId}'`,
+    `UNION ALL SELECT 'event', sequence::text || ' ' || type || ' family=' || COALESCE(family_id::text, '-') || ' payload=' || payload::text`,
+    `FROM (SELECT * FROM outbox.event WHERE type IN ('family-created-v1', 'family-member-added-v1') ORDER BY sequence DESC LIMIT 40) recent`,
     `UNION ALL SELECT 'head', COALESCE(MAX(sequence)::text, '0') FROM outbox.event`,
     `UNION ALL SELECT 'cursor', subscriber || ' last_sequence=' || last_sequence::text`,
     `FROM outbox.subscriber_cursor WHERE subscriber IN (${subscriberList})`,
