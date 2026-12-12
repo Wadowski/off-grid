@@ -133,6 +133,10 @@ export const CHECKLIST_ITEM_PATTERN = /^\s*[-*+]\s+\[( |x|X)\](\s|$)/;
 
 export const CHECKLIST_MARKER_PATTERN = /^(\s*[-*+]\s+\[)( |x|X)(?=\])/;
 
+export const MENTION_QUERY_MAX_LENGTH = 50;
+
+export const MENTIONABLES_STALE_MS = 60_000;
+
 export const NOTE_MENU_ACTION_META: Record<
   NoteMenuActionId,
   { readonly textId: ParseKeys; readonly icon: string; readonly tone: "default" | "danger" }

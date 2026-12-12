@@ -5,6 +5,7 @@ import type { Components } from "react-markdown";
 import { BlockedImage } from "./components/blocked-image/blocked-image.js";
 import { SafeLink } from "./components/safe-link/safe-link.js";
 import { MarkdownListItem } from "./components/markdown-list-item/markdown-list-item.js";
+import { MentionText } from "./components/mention-text/mention-text.js";
 import {
   markdownCodeBlockStyle,
   markdownHeadingStyle,
@@ -15,11 +16,31 @@ import {
 } from "./styles.js";
 
 export const markdownComponents: Components = {
-  h1: ({ children }) => <h1 style={markdownHeadingStyle}>{children}</h1>,
-  h2: ({ children }) => <h2 style={markdownHeadingStyle}>{children}</h2>,
-  h3: ({ children }) => <h3 style={markdownHeadingStyle}>{children}</h3>,
-  p: ({ children }) => <p style={markdownParagraphStyle}>{children}</p>,
-  blockquote: ({ children }) => <blockquote style={markdownQuoteStyle}>{children}</blockquote>,
+  h1: ({ children }) => (
+    <h1 style={markdownHeadingStyle}>
+      <MentionText>{children}</MentionText>
+    </h1>
+  ),
+  h2: ({ children }) => (
+    <h2 style={markdownHeadingStyle}>
+      <MentionText>{children}</MentionText>
+    </h2>
+  ),
+  h3: ({ children }) => (
+    <h3 style={markdownHeadingStyle}>
+      <MentionText>{children}</MentionText>
+    </h3>
+  ),
+  p: ({ children }) => (
+    <p style={markdownParagraphStyle}>
+      <MentionText>{children}</MentionText>
+    </p>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote style={markdownQuoteStyle}>
+      <MentionText>{children}</MentionText>
+    </blockquote>
+  ),
   ul: ({ children }) => <ul style={markdownListStyle}>{children}</ul>,
   ol: ({ children }) => <ol style={markdownListStyle}>{children}</ol>,
   li: ({ children, node }) => (

@@ -9,6 +9,7 @@ export const RawEditor = ({
   content,
   readOnly,
   textareaRef,
+  combobox,
   onChange,
   onBlur,
   onSelect,
@@ -29,6 +30,11 @@ export const RawEditor = ({
       readOnly={readOnly}
       maxLength={NOTE_CONTENT_MAX_LENGTH}
       spellCheck={false}
+      role={combobox.expanded ? "combobox" : undefined}
+      aria-autocomplete={combobox.expanded ? "list" : undefined}
+      aria-expanded={combobox.expanded ? true : undefined}
+      aria-controls={combobox.expanded ? combobox.listId : undefined}
+      aria-activedescendant={combobox.activeOptionId}
       onChange={(event) => onChange(event.target.value)}
       onBlur={onBlur}
       onSelect={onSelect}

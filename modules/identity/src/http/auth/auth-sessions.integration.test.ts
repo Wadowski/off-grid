@@ -17,6 +17,7 @@ import {
   SIGN_IN_LOCKOUT_MS,
 } from "../../constants.js";
 import { registerIdentityRoutes } from "../register-identity-routes.js";
+import { SIGN_IN_RATE_LIMIT_PER_MINUTE, SIGN_UP_RATE_LIMIT_PER_MINUTE } from "../../constants.js";
 
 const PASSWORD = "correct horse battery staple";
 const ANNA = { displayName: "Anna", email: "anna@example.com", password: PASSWORD };
@@ -54,6 +55,10 @@ describe("sign-in, refresh and sign-out routes", { timeout: 60_000 }, () => {
           db: db.db,
           currentUserId: anonymousUserId,
           currentSessionId: anonymousSessionId,
+          authRateLimits: {
+            signInPerMinute: SIGN_IN_RATE_LIMIT_PER_MINUTE,
+            signUpPerMinute: SIGN_UP_RATE_LIMIT_PER_MINUTE,
+          },
         }),
       { prefix: "/api" },
     );

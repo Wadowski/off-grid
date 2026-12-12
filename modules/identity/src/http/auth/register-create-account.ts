@@ -5,7 +5,7 @@ import { authRoutes, createAccountRequestSchema } from "@offgrid/contracts";
 import { sendValidationFailed } from "@offgrid/http";
 import type { FastifyInstance } from "fastify";
 import { registerAccount } from "../../application/registration/register-account.js";
-import { SIGN_UP_RATE_LIMIT_PER_MINUTE, SIGN_UP_RATE_WINDOW_MS } from "../../constants.js";
+import { SIGN_UP_RATE_WINDOW_MS } from "../../constants.js";
 import type { IdentityRouteContext } from "../../types.js";
 import { refreshCookieHeader } from "../cookies/refresh-cookie-header.js";
 import { deviceLabelOf } from "./device-label-of.js";
@@ -19,7 +19,10 @@ export const registerCreateAccount = (
     authRoutes.register,
     {
       config: {
-        rateLimit: { max: SIGN_UP_RATE_LIMIT_PER_MINUTE, timeWindow: SIGN_UP_RATE_WINDOW_MS },
+        rateLimit: {
+          max: context.authRateLimits.signUpPerMinute,
+          timeWindow: SIGN_UP_RATE_WINDOW_MS,
+        },
       },
     },
     async (request, reply) => {

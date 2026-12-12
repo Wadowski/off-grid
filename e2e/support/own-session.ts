@@ -11,7 +11,9 @@ export const ownSessionOf = async (world: ScenarioWorld): Promise<Session> => {
   const account = world.ownAccount;
   const signedIn = await signInWith(world.api, account.email, account.password);
   if (signedIn.session === undefined) {
-    throw new Error(`${account.displayName} cannot sign in through the API.`);
+    throw new Error(
+      `${account.displayName} cannot sign in through the API (status ${signedIn.status}).`,
+    );
   }
   return signedIn.session;
 };

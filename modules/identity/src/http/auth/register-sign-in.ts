@@ -5,7 +5,7 @@ import { authRoutes, signInRequestSchema } from "@offgrid/contracts";
 import { sendValidationFailed } from "@offgrid/http";
 import type { FastifyInstance } from "fastify";
 import { signIn } from "../../application/sessions/sign-in.js";
-import { RATE_WINDOW_MS, SIGN_IN_RATE_LIMIT_PER_MINUTE } from "../../constants.js";
+import { RATE_WINDOW_MS } from "../../constants.js";
 import type { IdentityRouteContext } from "../../types.js";
 import { refreshCookieHeader } from "../cookies/refresh-cookie-header.js";
 import { deviceLabelOf } from "./device-label-of.js";
@@ -16,7 +16,7 @@ export const registerSignIn = (api: FastifyInstance, context: IdentityRouteConte
     authRoutes.signIn,
     {
       config: {
-        rateLimit: { max: SIGN_IN_RATE_LIMIT_PER_MINUTE, timeWindow: RATE_WINDOW_MS },
+        rateLimit: { max: context.authRateLimits.signInPerMinute, timeWindow: RATE_WINDOW_MS },
       },
     },
     async (request, reply) => {

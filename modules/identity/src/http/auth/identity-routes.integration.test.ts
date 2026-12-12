@@ -8,6 +8,7 @@ import {
   type IdentityTestDatabase,
 } from "../../../test/start-identity-test-database.js";
 import { registerIdentityRoutes } from "../register-identity-routes.js";
+import { SIGN_IN_RATE_LIMIT_PER_MINUTE, SIGN_UP_RATE_LIMIT_PER_MINUTE } from "../../constants.js";
 
 const STRONG_PASSWORD = "correct horse battery staple";
 
@@ -36,6 +37,10 @@ describe("identity registration routes", { timeout: 60_000 }, () => {
           db: db.db,
           currentUserId: anonymousUserId,
           currentSessionId: anonymousSessionId,
+          authRateLimits: {
+            signInPerMinute: SIGN_IN_RATE_LIMIT_PER_MINUTE,
+            signUpPerMinute: SIGN_UP_RATE_LIMIT_PER_MINUTE,
+          },
         }),
       { prefix: "/api" },
     );

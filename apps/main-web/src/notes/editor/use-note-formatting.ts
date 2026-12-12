@@ -7,6 +7,7 @@ import type {
   NoteEditorMode,
   NoteFormat,
   TextChange,
+  TextChangeResult,
   TextSelection,
 } from "../types.js";
 import { applyFormat } from "./apply-format.js";
@@ -44,11 +45,18 @@ export const useNoteFormatting = (content: string, setContent: (content: string)
     setMode("raw");
   };
 
+  const commitTextResult = (result: TextChangeResult): void => {
+    pendingRef.current.current = result.selection;
+    rememberedRef.current = result.selection;
+    setContent(result.content);
+  };
+
   return {
     mode,
     setMode,
     textareaRef,
     rememberSelection,
+    commitTextResult,
     applyToolbarFormat: (format: NoteFormat) => transform((edit) => applyFormat(edit, format)),
     insertLink: () => transform(insertLinkTemplate),
   };

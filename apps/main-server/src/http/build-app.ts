@@ -7,6 +7,7 @@ import rateLimit from "@fastify/rate-limit";
 import type { AppOptions } from "../types.js";
 import type { FastifyInstance } from "fastify";
 import { loadExpectedMigrations } from "../migrations/load-expected-migrations.js";
+import { rateLimitKeyOf } from "./rate-limit-key-of.js";
 import { registerRequestHooks } from "./register-request-hooks.js";
 import {
   CORS_ALLOWED_HEADERS,
@@ -36,6 +37,7 @@ export const buildApp = async ({
     global: true,
     max: config.rateLimitPerMinute,
     timeWindow: RATE_WINDOW_MS,
+    keyGenerator: rateLimitKeyOf,
   });
   await app.register(cors, {
     origin: [...config.corsOrigins],

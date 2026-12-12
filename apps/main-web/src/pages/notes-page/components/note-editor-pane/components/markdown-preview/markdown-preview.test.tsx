@@ -154,4 +154,54 @@ describe("MarkdownPreview", () => {
 
     expect(screen.getByRole("checkbox", { name: "Quoted" })).toBeDisabled();
   });
+
+  it("shows a mention of a person who can see the note as a name chip", () => {
+    render(<MarkdownPreview content="@Ben please buy the pasta" mentionNames={["Ben"]} />);
+
+    expect(screen.getByTestId("mention-chip")).toHaveTextContent("@Ben");
+  });
+
+  it("leaves a name that is not in the audience as plain text", () => {
+    render(<MarkdownPreview content="@Cara please buy the pasta" mentionNames={["Ben"]} />);
+
+    expect(screen.queryByTestId("mention-chip")).not.toBeInTheDocument();
+    expect(screen.getByTestId("markdown-preview")).toHaveTextContent("@Cara please buy the pasta");
+  });
+
+  it("leaves an ambiguous name as plain text", () => {
+    render(<MarkdownPreview content="@Ben please" mentionNames={["Ben", "ben"]} />);
+
+    expect(screen.queryByTestId("mention-chip")).not.toBeInTheDocument();
+  });
+
+  it("does not make a chip inside inline code or a code block", () => {
+    const { container } = render(
+      <MarkdownPreview content={"`@Ben` and\n\n```\n@Ben\n```"} mentionNames={["Ben"]} />,
+    );
+
+    expect(screen.queryByTestId("mention-chip")).not.toBeInTheDocument();
+    expect(container.querySelector("code")).toHaveTextContent("@Ben");
+  });
+
+  it("never builds markup from a display name", () => {
+    const hostile = '<img src=x onerror="window.hacked = true">';
+    const { container } = render(
+      <MarkdownPreview content="@Ben please" mentionNames={[hostile]} />,
+    );
+
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.queryByTestId("mention-chip")).not.toBeInTheDocument();
+  });
+
+  it("shows a name with an ampersand as a chip with its text", () => {
+    render(<MarkdownPreview content="@Tom & Jerry" mentionNames={["Tom & Jerry"]} />);
+
+    expect(screen.getByTestId("mention-chip")).toHaveTextContent("@Tom & Jerry");
+  });
+
+  it("does not make a chip when no names are given", () => {
+    render(<MarkdownPreview content="@Ben please buy the pasta" />);
+
+    expect(screen.queryByTestId("mention-chip")).not.toBeInTheDocument();
+  });
 });

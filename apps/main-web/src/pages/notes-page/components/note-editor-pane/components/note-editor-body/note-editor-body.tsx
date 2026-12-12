@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Text } from "@offgrid/ui";
-import { useState } from "react";
+import { type KeyboardEvent, useState } from "react";
 import { useIsNarrow } from "../../../../../../media/use-is-narrow.js";
 import { handleRawBlur } from "../../../../../../notes/editor/handle-raw-blur.js";
 import { handleRawKeyDown } from "../../../../../../notes/editor/handle-raw-key-down.js";
+import { handleMentionKeyDown } from "../../../../../../notes/editor/handle-mention-key-down.js";
 import { useKeyboardInset } from "../../../../../../notes/editor/use-keyboard-inset.js";
+import { useMentionPicker } from "../../../../../../notes/editor/use-mention-picker.js";
 import { useNoteFormatting } from "../../../../../../notes/editor/use-note-formatting.js";
+import { useNoteMentionables } from "../../../../../../notes/editor/use-note-mentionables.js";
 import { revealLinkedItems } from "../../../../../../notes/links/reveal-linked-items.js";
 import { useNoteLinkItems } from "../../../../../../notes/links/use-note-link-items.js";
 import { canShareNote } from "../../../../../../notes/shares/can-share-note.js";
@@ -18,6 +21,7 @@ import { EditorFooter } from "../editor-footer/editor-footer.js";
 import { EditorHeader } from "../editor-header/editor-header.js";
 import { FormattingToolbar } from "../formatting-toolbar/formatting-toolbar.js";
 import { MarkdownPreview } from "../markdown-preview/markdown-preview.js";
+import { MentionPicker } from "../mention-picker/mention-picker.js";
 import { MobileEditorHeader } from "../mobile-editor-header/mobile-editor-header.js";
 import { NoteMetaLine } from "../note-meta-line/note-meta-line.js";
 import { NoteEditorActions } from "../note-editor-actions/note-editor-actions.js";
@@ -34,6 +38,7 @@ import {
   mobileTopBarStyle,
   noteEditorBodyStyle,
   noteEditorStackStyle,
+  rawEditorFrameStyle,
 } from "./styles.js";
 import { TOOLBAR_DOCKED_CLEARANCE } from "./constants.js";
 import type { NoteEditorBodyProps } from "./types.js";
@@ -73,6 +78,32 @@ export const NoteEditorBody = ({
   const keyboardInset = useKeyboardInset(phone && toolbarVisible);
   const visibleSaveStatus = readOnly ? null : saveStatus;
   const dockedBottom = `calc(${TOOLBAR_DOCKED_CLEARANCE} + ${keyboardInset}px)`;
+  const mentionables = useNoteMentionables(note.id, shareFamilyId);
+  const mentionNames = mentionables.people.map((person) => person.displayName);
+  const mention = useMentionPicker({
+    enabled: readOnly === false && formatting.mode === "raw",
+    content: draft.content,
+    mentionables,
+    textareaRef: formatting.textareaRef,
+    commitTextResult: formatting.commitTextResult,
+  });
+  const handleRawEditorChange = (content: string) => {
+    onSetContent(content);
+    mention.syncWithText(content);
+  };
+  const handleRawEditorBlur = () => {
+    mention.close();
+    handleRawBlur(formatting.rememberSelection, onFlush);
+  };
+  const handleRawEditorSelect = () => {
+    formatting.rememberSelection();
+    mention.syncWithText(formatting.textareaRef.current?.value ?? draft.content);
+  };
+  const handleRawEditorKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (!handleMentionKeyDown(event, mention.controls)) {
+      handleRawKeyDown(event, { readOnly, insertLink: formatting.insertLink });
+    }
+  };
   return (
     <div
       style={
@@ -156,19 +187,30 @@ export const NoteEditorBody = ({
           <MarkdownPreview
             content={draft.content}
             todo={{ enabled: canToggleTodo, onToggle: onToggleTodo }}
+            mentionNames={mentionNames}
           />
         ) : (
-          <RawEditor
-            content={draft.content}
-            readOnly={readOnly}
-            textareaRef={formatting.textareaRef}
-            onChange={onSetContent}
-            onBlur={() => handleRawBlur(formatting.rememberSelection, onFlush)}
-            onSelect={formatting.rememberSelection}
-            onKeyDown={(event) =>
-              handleRawKeyDown(event, { readOnly, insertLink: formatting.insertLink })
-            }
-          />
+          <div style={rawEditorFrameStyle}>
+            <RawEditor
+              content={draft.content}
+              readOnly={readOnly}
+              textareaRef={formatting.textareaRef}
+              combobox={mention.combobox}
+              onChange={handleRawEditorChange}
+              onBlur={handleRawEditorBlur}
+              onSelect={handleRawEditorSelect}
+              onKeyDown={handleRawEditorKeyDown}
+            />
+            <MentionPicker
+              view={mention.view}
+              listId={mention.combobox.listId}
+              labelId={mention.labelId}
+              activeIndex={mention.activeIndex}
+              placement={phone ? "phone" : "desktop"}
+              bottomOffset={dockedBottom}
+              onPick={mention.pick}
+            />
+          </div>
         )}
         {toolbarVisible && !phone ? (
           <FormattingToolbar

@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { KeyboardEvent, Ref } from "react";
+import type { MentionCombobox } from "../../../../../../notes/types.js";
 
 export type RawEditorProps = {
   readonly content: string;
   readonly readOnly: boolean;
   readonly textareaRef: Ref<HTMLTextAreaElement>;
+  readonly combobox: MentionCombobox;
   readonly onChange: (content: string) => void;
   readonly onBlur: () => void;
   readonly onSelect: () => void;

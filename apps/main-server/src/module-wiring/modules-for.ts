@@ -14,7 +14,10 @@ import type { ModuleDescriptor, ServerConfig } from "../types.js";
 export const modulesFor = (config: ServerConfig): readonly ModuleDescriptor[] => [
   familyModule,
   calendarModule,
-  createIdentityModule({ mailEncryptionKey: config.mail.encryptionKey }),
+  createIdentityModule({
+    mailEncryptionKey: config.mail.encryptionKey,
+    authRateLimits: config.authRateLimits,
+  }),
   createNotesModule({ trashRetentionDays: config.notes.trashRetentionDays }),
   createNotificationsModule(),
   relationsModule,
