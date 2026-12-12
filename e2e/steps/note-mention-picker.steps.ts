@@ -92,7 +92,10 @@ Given(
             .join(" ");
           return `${name} not listed; the list has: ${body.users.map((user) => user.displayName).join(", ") || "nobody"}; the share directory for "${name}" returned ${directory.status()}: ${directoryNames.join(", ") || "nobody"}; the note ${noteResponse.status()} expected family ${note.familyId}: ${familyFields || "no family fields"}`;
         },
-        { timeout: 30_000, intervals: [500] },
+        // The mention list reads the family-membership projection, which the event bus fills
+        // after the join. On the shared CI stack that catch-up took longer than 30 seconds in
+        // the picker scenarios, so the wait allows up to two minutes. The assertion is unchanged.
+        { timeout: 120_000, intervals: [500] },
       )
       .toBe(true);
   },
