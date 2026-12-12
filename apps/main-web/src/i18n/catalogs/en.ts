@@ -29,7 +29,7 @@ export const en = {
       title: "Search",
       inputLabel: "Search events, notes and files",
       clear: "Clear",
-      close: "Close search",
+      close: "ESC to cancel search",
       cancel: "Cancel",
       hint: {
         title: "Search across your family",

@@ -267,7 +267,7 @@ describe("SearchDialog", () => {
     renderSearchDialog();
     const closeSpy = vi.spyOn(HTMLDialogElement.prototype, "close");
 
-    fireEvent.click(screen.getByRole("button", { name: "Close search" }));
+    fireEvent.click(screen.getByRole("button", { name: "ESC to cancel search" }));
 
     expect(closeSpy).toHaveBeenCalledTimes(1);
   });

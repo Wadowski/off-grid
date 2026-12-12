@@ -219,11 +219,9 @@ Feature: Global search dialog
     When I press Escape
     Then the header search field has focus
 
-  @wip
   Scenario: Search covers every family Anna belongs to
     Given I am signed in as "Anna Kowalska", a regular member
     And I am a member of the family "Kowalski" and the family "Nowak"
-    And the active family is "Kowalski"
     And my family "Nowak" has an event "Dentist visit" next week
     When I search for "dentist"
     Then I see a group "Events" with "Dentist visit"
@@ -234,12 +232,46 @@ Feature: Global search dialog
     When I search for "dentist"
     Then I see no result "Dentist questions"
 
-  @wip
   Scenario: Anna does not see a file she has no access to
     Given I am signed in as "Anna Kowalska", a regular member
     And "Piotr Nowak" has a file named "dentist-invoice.pdf" in a drive Anna cannot use
     When I search for "dentist"
     Then I see no result "dentist-invoice.pdf"
+
+  Scenario: Anna does not see an event from a family she does not belong to
+    Given I am signed in as "Anna Kowalska", a regular member
+    And "Cara Lis" has an event "Dentist visit" next week in a family Anna does not belong to
+    And I have a file named "dentist-invoice.pdf"
+    When I search for "dentist"
+    Then I see a group "Files" with "dentist-invoice.pdf"
+    And I see no result "Dentist visit"
+
+  Scenario: Anna does not see a folder she has no access to
+    Given I am signed in as "Anna Kowalska", a regular member
+    And "Piotr Nowak" has a folder named "Tax 2026" in a drive Anna cannot use
+    And I have a folder named "Tax Returns" in "Documents"
+    When I search for "tax"
+    Then I see a folder result "Tax Returns" with the path "Documents"
+    And I see no result "Tax 2026"
+
+  @a11y
+  Scenario: Anna sees no accessibility violations in the open search dialog
+    Given I am signed in as "Anna Kowalska", a regular member
+    And my family has an event "Dentist visit" next week
+    And I have a file named "dentist-invoice.pdf"
+    When I search for "dentist"
+    Then I see a group "Events" with "Dentist visit"
+    And the open search dialog has no accessibility violations
+
+  @a11y
+  Scenario: Anna sees no accessibility violations on the phone search sheet
+    Given I am signed in as "Anna Kowalska" on a phone
+    And my family has an event "Dentist visit" next week
+    And I have a file named "dentist-invoice.pdf"
+    And I have opened the search sheet
+    When I search for "dentist"
+    Then I see a group "Events" with "Dentist visit"
+    And the open search dialog has no accessibility violations
 
   Scenario: Anna does not see a file in the trash
     Given I am signed in as "Anna Kowalska", a regular member

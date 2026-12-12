@@ -5,18 +5,24 @@ import { expect, type APIRequestContext, type Locator, type Page } from "@playwr
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import type { Session } from "../support/factories/instance-admin.js";
+import { eventually } from "../support/eventually.js";
 import { ownSessionOf } from "../support/own-session.js";
 import {
+  createFamilyAs,
   createFolderAs,
   findFolderFrom,
   personalDriveIdAs,
   postAs,
   uploadFileAs,
 } from "../support/factories/files.js";
+import { createCalendarNamed, createTimedEvent } from "../support/factories/calendar-events.js";
 import { createNoteAs, setNoteFlagAs } from "../support/factories/notes.js";
 import { accountSessionOf } from "../support/family-sessions.js";
+import { blockingViolationDescriptions } from "../support/accessibility.js";
 import { webBaseUrl } from "../support/stack.js";
 import { createWebAccount, signInThroughUi } from "../support/web-session.js";
+import { MEMBER_READY_INTERVAL_MS, MEMBER_READY_TIMEOUT_MS } from "../support/timing.js";
+import { worldFamilyNamed } from "../support/world-family-named.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -82,29 +88,58 @@ const eventStartingIn = (days: number, hour: number): Date => {
   return start;
 };
 
+const postEventAt = async (
+  api: APIRequestContext,
+  session: Session,
+  calendarId: string,
+  title: string,
+  startsAt: Date,
+): Promise<void> => {
+  const response = await createTimedEvent(api, session, calendarId, {
+    title,
+    startsAt: startsAt.toISOString(),
+    endsAt: new Date(startsAt.getTime() + HOUR_MS).toISOString(),
+  });
+  if (response.status() !== 201) {
+    throw new Error(`The event ${title} could not be created (${response.status()}).`);
+  }
+};
+
+const firstCalendarIdListedFor = (world: ScenarioWorld, session: Session): Promise<string> =>
+  eventually(
+    async () => {
+      const calendars = await world.api.get("/api/calendars", {
+        headers: { authorization: `Bearer ${session.accessToken}` },
+      });
+      const listed = ((await calendars.json()) as { calendars: { id: string }[] }).calendars;
+      const calendarId = listed[0]?.id;
+      if (calendarId === undefined) {
+        throw new Error("No calendar is listed for the signed-in person.");
+      }
+      return calendarId;
+    },
+    { timeout: MEMBER_READY_TIMEOUT_MS, interval: MEMBER_READY_INTERVAL_MS },
+  );
+
 const createEventAt = async (
   world: ScenarioWorld,
   title: string,
   startsAt: Date,
 ): Promise<void> => {
   const session = await sessionOf(world);
-  const calendars = await world.api.get("/api/calendars", {
-    headers: { authorization: `Bearer ${session.accessToken}` },
-  });
-  const calendarId = ((await calendars.json()) as { calendars: { id: string }[] }).calendars[0]?.id;
-  if (calendarId === undefined) {
-    throw new Error("No calendar is listed for the signed-in person.");
-  }
-  const response = await postAs(world.api, session, `/api/calendars/${calendarId}/events`, {
-    title,
-    isAllDay: false,
-    startsAt: startsAt.toISOString(),
-    endsAt: new Date(startsAt.getTime() + HOUR_MS).toISOString(),
-  });
-  if (response.status !== 201) {
-    throw new Error(`The event ${title} could not be created (${response.status}).`);
-  }
+  const calendarId = await firstCalendarIdListedFor(world, session);
+  await postEventAt(world.api, session, calendarId, title, startsAt);
 };
+
+const createFamilyCalendarWhenReady = (
+  world: ScenarioWorld,
+  session: Session,
+  family: { id: string; name: string },
+): Promise<{ id: string }> =>
+  eventually(
+    () => createCalendarNamed(world.api, session, { name: family.name, familyId: family.id }),
+    { timeout: MEMBER_READY_TIMEOUT_MS, interval: MEMBER_READY_INTERVAL_MS },
+  );
 
 const uploadFileNamed = async (world: ScenarioWorld, name: string): Promise<void> => {
   const session = await sessionOf(world);
@@ -189,6 +224,7 @@ const sheetHeightDifferenceOf = async (page: Page): Promise<number> => {
 
 Given("I am signed in as {string} on a phone", async ({ page, world }, name: string) => {
   const account = await createWebAccount(world.api, name);
+  world.ownAccount = account;
   await signInThroughUi(page, account);
   await page.setViewportSize(PHONE_VIEWPORT);
 });
@@ -574,4 +610,76 @@ Then("the search field is announced as a combobox", async ({ page }) => {
 
 Then("the results are announced as a listbox", async ({ page }) => {
   await expect(searchDialogOf(page).getByRole("listbox").first()).toBeVisible();
+});
+
+Given(
+  /^I am a member of the family "([^"]*)" and the family "([^"]*)"$/,
+  async ({ world }, first: string, second: string) => {
+    const session = await sessionOf(world);
+    for (const name of [first, second]) {
+      world.families.push(await createFamilyAs(world.api, session, name));
+    }
+  },
+);
+
+Given(
+  /^my family "([^"]*)" has an event "([^"]*)" next week$/,
+  async ({ world }, family: string, title: string) => {
+    const session = await sessionOf(world);
+    const calendar = await createFamilyCalendarWhenReady(
+      world,
+      session,
+      worldFamilyNamed(world, family),
+    );
+    await postEventAt(
+      world.api,
+      session,
+      calendar.id,
+      title,
+      eventStartingIn(NEXT_WEEK_DAYS, EVENT_START_HOUR_UTC),
+    );
+  },
+);
+
+Given(
+  /^"([^"]*)" has an event "([^"]*)" next week in a family Anna does not belong to$/,
+  async ({ world }, person: string, title: string) => {
+    const { session } = await accountSessionOf(world.api, person);
+    const family = await createFamilyAs(world.api, session, `${person} family`);
+    const calendar = await createFamilyCalendarWhenReady(world, session, family);
+    await postEventAt(
+      world.api,
+      session,
+      calendar.id,
+      title,
+      eventStartingIn(NEXT_WEEK_DAYS, EVENT_START_HOUR_UTC),
+    );
+  },
+);
+
+Given(
+  /^"([^"]*)" has a file named "([^"]*)" in a drive Anna cannot use$/,
+  async ({ world }, person: string, name: string) => {
+    const { session } = await accountSessionOf(world.api, person);
+    const driveId = await personalDriveIdAs(world.api, session);
+    const response = await uploadFileAs(world.api, session, driveId, {
+      name,
+      parentId: null,
+      body: `Contents of ${name}`,
+    });
+    expect(response.status, `${name} is uploaded`).toBe(201);
+  },
+);
+
+Given(
+  /^"([^"]*)" has a folder named "([^"]*)" in a drive Anna cannot use$/,
+  async ({ world }, person: string, name: string) => {
+    const { session } = await accountSessionOf(world.api, person);
+    const driveId = await personalDriveIdAs(world.api, session);
+    await createFolderAs(world.api, session, driveId, null, name);
+  },
+);
+
+Then("the open search dialog has no accessibility violations", async ({ page }) => {
+  expect(await blockingViolationDescriptions(page)).toEqual([]);
 });
