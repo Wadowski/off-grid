@@ -7,10 +7,40 @@ import { headersFor } from "../support/factories/notes.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { membershipDiagnosis } from "../support/membership-diagnosis.js";
 import { test } from "../support/fixtures.js";
+import { registerAccount, STRONG_PASSWORD, uniqueEmail } from "../support/factories/identity.js";
+import { signInWith, type Session } from "../support/factories/instance-admin.js";
+import { bearer, joinFamilyWithInvitation } from "../support/family-sessions.js";
 
 const { Given, Then, When } = createBdd(test);
 
 const RAW_EDITOR_TEST_ID = "note-raw-editor";
+
+// Joins Ben to the family Anna herself belongs to. The shared "both members" step can create a
+// second family with the same name, because the account setup's own "Home" is not registered in
+// the scenario, so the note and the join could land in different families.
+Given(
+  /^Anna and Ben are both members of Anna's family "([^"]*)"$/,
+  async ({ world }, family: string) => {
+    const anna: Session = await ownSessionOf(world);
+    const families = await world.api.get("/api/families", {
+      headers: bearer(anna),
+      failOnStatusCode: false,
+    });
+    const body = (await families.json()) as { families?: { id: string; name: string }[] };
+    const familyId = (body.families ?? []).find((candidate) => candidate.name === family)?.id;
+    if (familyId === undefined) {
+      throw new Error(`Anna is not a member of the family "${family}".`);
+    }
+    const email = uniqueEmail("ben");
+    const registration = await registerAccount(world.api, { email, displayName: "Ben" });
+    expect(registration.status, "Ben's account could not be created").toBe(201);
+    const signedIn = await signInWith(world.api, email, STRONG_PASSWORD);
+    if (signedIn.session === undefined) {
+      throw new Error("Ben cannot sign in.");
+    }
+    await joinFamilyWithInvitation(world.api, anna, signedIn.session, familyId);
+  },
+);
 const PICKER_TEST_ID = "mention-picker";
 const PREVIEW_TEST_ID = "markdown-preview";
 const CHIP_TEST_ID = "mention-chip";

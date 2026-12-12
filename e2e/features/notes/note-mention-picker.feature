@@ -14,7 +14,7 @@ Feature: Mention picker in the note editor
   @screen:notes-desktop-editor-mention-picker
   Scenario: Typing @ lists the people who can see the family note but not the author
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna and Ben are both members of the family "Home"
+    And Anna and Ben are both members of Anna's family "Home"
     And Cara belongs to a family of her own
     And Anna writes a family note "Weekly menu" in the family "Home" with the content "Pasta "
     And the people who can see the family note "Weekly menu" include "Ben"
@@ -26,7 +26,7 @@ Feature: Mention picker in the note editor
 
   Scenario: Typing letters after @ narrows the list, and text that matches nobody closes it
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna and Ben are both members of the family "Home"
+    And Anna and Ben are both members of Anna's family "Home"
     And Anna writes a family note "Weekly menu" in the family "Home" with the content "Pasta"
     And the people who can see the family note "Weekly menu" include "Ben"
     When Anna opens the note "Weekly menu" in Raw
@@ -37,7 +37,7 @@ Feature: Mention picker in the note editor
 
   Scenario: Picking a person with the keyboard writes their name and saves the note
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna and Ben are both members of the family "Home"
+    And Anna and Ben are both members of Anna's family "Home"
     And Anna writes a family note "Weekly menu" in the family "Home" with the content "Pasta"
     And the people who can see the family note "Weekly menu" include "Ben"
     When Anna opens the note "Weekly menu" in Raw
@@ -48,7 +48,7 @@ Feature: Mention picker in the note editor
 
   Scenario: Escape closes the people picker and keeps the text as typed
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna and Ben are both members of the family "Home"
+    And Anna and Ben are both members of Anna's family "Home"
     And Anna writes a family note "Weekly menu" in the family "Home" with the content "Pasta"
     And the people who can see the family note "Weekly menu" include "Ben"
     When Anna opens the note "Weekly menu" in Raw
@@ -60,7 +60,7 @@ Feature: Mention picker in the note editor
   @screen:notes-mobile-editor-mention-picker
   Scenario: Tapping a person on a phone writes their name
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna and Ben are both members of the family "Home"
+    And Anna and Ben are both members of Anna's family "Home"
     And Anna writes a family note "Weekly menu" in the family "Home" with the content "Pasta"
     And the people who can see the family note "Weekly menu" include "Ben"
     When Anna opens the note "Weekly menu" in the editor on a phone
@@ -71,7 +71,7 @@ Feature: Mention picker in the note editor
 
   Scenario: Preview shows a mention of a family member as a name chip
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna and Ben are both members of the family "Home"
+    And Anna and Ben are both members of Anna's family "Home"
     And Anna writes a family note "Weekly menu" in the family "Home" with the content "@Ben please buy the pasta"
     And the people who can see the family note "Weekly menu" include "Ben"
     When Anna opens the note "Weekly menu" in the editor
