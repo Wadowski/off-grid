@@ -9,19 +9,22 @@ export const toNoteMenuActions = ({
   owner,
   readOnly,
   includeTodo,
+  includeSetTime = false,
 }: NoteMenuInput): NoteMenuActionId[] => {
   if (readOnly || note.deletedAt !== null) {
     return [];
   }
   const todoActions: NoteMenuActionId[] = includeTodo ? ["todo"] : [];
+  const setTimeActions: NoteMenuActionId[] = includeSetTime ? ["set-time"] : [];
   if (owner === SHARED_OWNER) {
-    return todoActions;
+    return [...todoActions, ...setTimeActions];
   }
   return [
     note.pinned ? "unpin" : "pin",
     note.archived ? "unarchive" : "archive",
     "move",
     ...todoActions,
+    ...setTimeActions,
     "trash",
   ];
 };

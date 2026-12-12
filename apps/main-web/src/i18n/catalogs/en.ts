@@ -1193,6 +1193,7 @@ export const en = {
         unarchive: "Unarchive note",
         move: "Move to folder...",
         todo: "To-do",
+        setTime: "Set a time",
         trash: "Move to trash",
       },
     },
