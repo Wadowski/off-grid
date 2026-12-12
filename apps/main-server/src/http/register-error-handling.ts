@@ -13,7 +13,12 @@ export const registerErrorHandling = (app: FastifyInstance, runtime: ServerRunti
     const status = statusOf(error);
     if (status >= 500) {
       runtime.errorSink.record(error, { route: routeOf(request) });
-      runtime.logger.error("request failed", { route: routeOf(request) });
+      runtime.logger.error("request failed", {
+        route: routeOf(request),
+        error_name: error instanceof Error ? error.name : "NonError",
+        stack:
+          error instanceof Error ? (error.stack ?? "").split("\n").slice(0, 6).join(" | ") : "",
+      });
     }
     reply.code(status).send(errorBodyFor(error, status));
   });
