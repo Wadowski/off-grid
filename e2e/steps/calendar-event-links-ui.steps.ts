@@ -3,6 +3,7 @@
 
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { fillEventTimes } from "../support/event-times.js";
 import { test } from "../support/fixtures.js";
 import {
   DESKTOP_VIEWPORT,
@@ -156,6 +157,7 @@ When("Anna saves the event in the edit form", async ({ page }) => {
 When("Anna creates the event {string} in the new event modal", async ({ page }, title: string) => {
   const modal = newEventModalOf(page);
   await modal.getByLabel("Title", { exact: true }).fill(title);
+  await fillEventTimes(page, { startTime: "09:00", endTime: "10:00" });
   await modal.getByRole("button", { name: "Create Event", exact: true }).click();
   await expect(modal).toHaveCount(0, { timeout: LOAD_TIMEOUT_MS });
 });

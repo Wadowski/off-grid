@@ -3,6 +3,7 @@
 
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { fillEventTimes } from "../support/event-times.js";
 import { test } from "../support/fixtures.js";
 import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -21,29 +22,12 @@ const pathOf = (page: Page): string => new URL(page.url()).pathname;
 
 const modal = (page: Page) => page.getByTestId("new-event-modal");
 
-const localTodayIso = (): string => {
-  const now = new Date();
-  const pad = (value: number): string => String(value).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-};
-
 const openFromSidebar = async (page: Page): Promise<void> => {
   await page.setViewportSize(DESKTOP_VIEWPORT);
   await page.goto(`${webBaseUrl()}${CALENDAR_PATH}`);
   await page.getByRole("button", { name: "New event", exact: true }).click();
   await expect.poll(() => pathOf(page)).toBe(EVENT_PATH);
   await expect(modal(page)).toBeVisible();
-};
-
-const fillTimes = async (
-  page: Page,
-  times: { startTime: string; endTime: string },
-): Promise<void> => {
-  const today = localTodayIso();
-  await page.getByLabel("Start date", { exact: true }).fill(today);
-  await page.getByLabel("Start time", { exact: true }).fill(times.startTime);
-  await page.getByLabel("End date", { exact: true }).fill(today);
-  await page.getByLabel("End time", { exact: true }).fill(times.endTime);
 };
 
 When("I open the new event modal from the calendar sidebar on a desktop", async ({ page }) => {
@@ -111,7 +95,7 @@ When(
     await openFromSidebar(page);
     await page.getByLabel("Title", { exact: true }).fill(title);
     await modal(page).locator("select").selectOption({ label: calendarName });
-    await fillTimes(page, { startTime: "09:00", endTime: "10:00" });
+    await fillEventTimes(page, { startTime: "09:00", endTime: "10:00" });
     await page.evaluate((key) => {
       Object.assign(globalThis, { [key]: "kept" });
     }, MARKER);
@@ -158,7 +142,7 @@ When(
   async ({ page }, title: string) => {
     await openFromSidebar(page);
     await page.getByLabel("Title", { exact: true }).fill(title);
-    await fillTimes(page, { startTime: "12:00", endTime: "10:00" });
+    await fillEventTimes(page, { startTime: "12:00", endTime: "10:00" });
     await page.getByRole("button", { name: "Create Event", exact: true }).click();
   },
 );
