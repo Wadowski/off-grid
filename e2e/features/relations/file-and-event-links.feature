@@ -17,12 +17,12 @@ Feature: Links between files, folders and calendar events
     When Anna links the file "Plan.pdf" to the event "Dentist" from the Links tab of the file details
     Then Anna sees the file "Plan.pdf" in the links of "Dentist"
 
-  Scenario: I link a file from the event's details and see the event in the file's Links list
+  Scenario: I link a file from the event's edit form and see the event in the file's Links list
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     And Anna has a file "Plan.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
-    When Anna links the file "Plan.pdf" to the event "Dentist" from the linked items of the event details
+    When Anna links the file "Plan.pdf" to the event "Dentist" from the edit form of the event
     Then Anna sees the event "Dentist" in the links of "Plan.pdf"
 
   @ui @screen:file-links-after-removal

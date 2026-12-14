@@ -91,14 +91,16 @@ describe("EventDetailsPage linked items", () => {
     expect(await screen.findByTestId("event-links-empty")).toHaveTextContent("No linked items yet");
   });
 
-  it("offers the Link item control to the owner of the event", async () => {
+  it("shows no Link item control to the owner in the details, only in the edit form", async () => {
     stubFetch([]);
     renderPage();
 
-    expect(await screen.findByTestId("event-links-add-file")).toBeInTheDocument();
+    expect(await screen.findByTestId("event-links-empty")).toBeInTheDocument();
+    expect(screen.queryByTestId("event-links-add-file")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("event-links-add-note")).not.toBeInTheDocument();
   });
 
-  it("hides the Link item control from a guest of the event", async () => {
+  it("shows no Link item control to a guest of the event", async () => {
     stubFetch([]);
     renderPage({ ...EVENT, readOnly: true });
 

@@ -88,6 +88,21 @@ export const openDetails = async (
   await settleLinks(page);
 };
 
+export const openEditForm = async (
+  page: Page,
+  world: ScenarioWorld,
+  who: string,
+  title: string,
+  viewport: { width: number; height: number },
+): Promise<void> => {
+  await openDetails(page, world, who, title, viewport);
+  await detailsOf(page).getByRole("button", { name: "Edit Event", exact: true }).click();
+  await expect(newEventModalOf(page)).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
+  await settleLinks(page);
+};
+
+export const newEventModalOf = (page: Page): Locator => page.getByTestId("new-event-modal");
+
 export const driveIdOf = async (world: ScenarioWorld, name: string): Promise<string> => {
   const session = await sessionOf(world, "Anna");
   const { entityId } = await endpointNamed(world, name);

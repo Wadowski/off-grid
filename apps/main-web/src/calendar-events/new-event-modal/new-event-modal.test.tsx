@@ -1,7 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render as renderWithoutRouter,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import type { ReactElement } from "react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calendarEventSchema, calendarSchema } from "@offgrid/contracts";
 import { webCalendarClient } from "../../api/web-api-client.js";
@@ -10,6 +18,8 @@ import { defaultEventForm } from "../event-form.js";
 import { syncEventGuests } from "../guests/sync-event-guests.js";
 import { useGuestCandidates } from "../guests/use-guest-candidates.js";
 import { NewEventModal } from "./new-event-modal.js";
+
+const render = (ui: ReactElement) => renderWithoutRouter(<MemoryRouter>{ui}</MemoryRouter>);
 
 vi.mock("../create-calendar-event.js", () => ({
   createCalendarEvent: vi.fn(),
@@ -45,6 +55,10 @@ const CREATED_EVENT = calendarEventSchema.parse({
 
 vi.mock("../../api/web-api-client.js", () => ({
   webCalendarClient: { updateCalendarEvent: vi.fn() },
+  webRelationsClient: {
+    listCrossEntityLinks: vi.fn(async () => []),
+    createCrossEntityLink: vi.fn(async () => undefined),
+  },
 }));
 
 const EVENT_ID = "3b8a6f2e-1c4d-4e7a-9b5f-0a1b2c3d4e5f";

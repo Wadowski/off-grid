@@ -44,7 +44,7 @@ export const EventDetailsBody = ({
   const links = useEventLinkItems(
     displayedCalendarsStatus === "loading" ? undefined : event.id,
     familyId ?? undefined,
-    !event.readOnly,
+    false,
   );
   const dateLine = event.isAllDay
     ? formatDayHeading(event.startDate ?? "")
@@ -104,30 +104,8 @@ export const EventDetailsBody = ({
         items={links.items}
         variant={linksVariant}
         retry={links.retry}
-        linkAction={
-          event.readOnly
-            ? null
-            : {
-                eventId: event.id,
-                eventFamilyId: familyId,
-                linkedFileIds: links.linkedFileIds,
-                linkedNoteIds: links.linkedNoteIds,
-                onLinked: links.reload,
-              }
-        }
-        removeAction={
-          links.removeTarget === null
-            ? null
-            : {
-                target: links.removeTarget,
-                familyId,
-                onCancel: links.cancelRemove,
-                onRemoved: () => {
-                  links.cancelRemove();
-                  links.reload();
-                },
-              }
-        }
+        linkAction={null}
+        removeAction={null}
       />
       {event.readOnly && (
         <div role="note" style={detailsCardStyle}>

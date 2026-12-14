@@ -55,7 +55,7 @@ export const LinkPickerEventList = ({
           day={day}
           timeZone={timeZone}
           disabled={linking}
-          onChoose={(eventId) => onChoose(eventId, familyId)}
+          onChoose={(eventId, title) => onChoose(eventId, familyId, title)}
         />
       ))}
       <LinkPickerLoadMore

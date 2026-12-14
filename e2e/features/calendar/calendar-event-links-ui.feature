@@ -89,23 +89,50 @@ Feature: Linked items in the event details
     When Ben opens the event "Dentist" in the details on a desktop
     Then Ben sees the linked items section listing the file "Shared.pdf"
 
-  Scenario: I link a file from the event details on the desktop and see it in the linked items
+  Scenario: I link a file while editing an event on the desktop and see it in the linked items
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     And Anna has a file "Plan.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
-    When Anna opens the event "Dentist" in the details on a desktop
+    When Anna opens the edit form of the event "Dentist" on a desktop
     And Anna links the file "Plan.pdf" to the event "Dentist" with the link item control
+    And Anna saves the event in the edit form
+    And Anna opens the event "Dentist" in the details on a desktop
     Then Anna sees the linked items section listing the file "Plan.pdf"
 
-  Scenario: I link a file from the event details on a phone and see it in the linked items
+  Scenario: I link a file while editing an event on a phone and see it in the linked items
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     And Anna has a file "Plan.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
-    When Anna opens the event "Dentist" in the details on a phone
+    When Anna opens the edit form of the event "Dentist" on a phone
     And Anna links the file "Plan.pdf" to the event "Dentist" with the link item control
+    And Anna saves the event in the edit form
+    And Anna opens the event "Dentist" in the details on a phone
     Then Anna sees the linked items section listing the file "Plan.pdf"
+
+  Scenario: I link a file while creating an event and see it in the linked items after saving
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has the family calendar of "Home"
+    When I open the new event modal from the calendar sidebar on a desktop
+    And I choose the calendar "Home calendar" in the new event modal
+    And Anna links the file "Plan.pdf" in the new event modal
+    And Anna creates the event "Dentist" in the new event modal
+    And Anna opens the event "Dentist" from the agenda on a desktop
+    Then Anna sees the linked items section listing the file "Plan.pdf"
+
+  Scenario: The event details show linked items without any add or remove control
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna opens the event "Dentist" in the details on a desktop
+    Then Anna sees the linked items section listing the file "Plan.pdf"
+    And Anna sees no link item control in the linked items section
+    And Anna sees no remove control in the linked items section
 
   Scenario: A file that is already linked to the event shows as linked and cannot be chosen again
     Given Anna is signed in
@@ -113,7 +140,7 @@ Feature: Linked items in the event details
     And Anna has a file "Plan.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
     And Anna has linked the file "Plan.pdf" to the event "Dentist"
-    When Anna opens the link item picker from the event "Dentist" in the details on a desktop
+    When Anna opens the link item picker from the event "Dentist" in the edit form on a desktop
     And Anna searches the link item picker for "Plan"
     Then Anna sees the file "Plan.pdf" marked as linked in the picker
     And Anna cannot choose the file "Plan.pdf" in the picker
@@ -125,7 +152,7 @@ Feature: Linked items in the event details
     And Anna has a file "Old.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
     And Anna has moved the file "Old.pdf" to the trash
-    When Anna opens the link item picker from the event "Dentist" in the details on a desktop
+    When Anna opens the link item picker from the event "Dentist" in the edit form on a desktop
     And Anna searches the link item picker for ".pdf"
     Then Anna sees the file "Plan.pdf" in the link item picker
     And Anna sees no file "Old.pdf" in the link item picker
@@ -135,7 +162,7 @@ Feature: Linked items in the event details
     And Anna and Ben are both members of the family "Home"
     And Anna has a folder "Trips" with a file "Flight.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
-    When Anna opens the link item picker from the event "Dentist" in the details on a desktop
+    When Anna opens the link item picker from the event "Dentist" in the edit form on a desktop
     And Anna opens the drive that holds "Trips" in the link item picker
     And Anna opens the folder "Trips" in the link item picker
     And Anna chooses the file "Flight.pdf" in the link item picker
@@ -147,7 +174,7 @@ Feature: Linked items in the event details
     And Anna has a file "Plan.pdf" in the family drive of "Home"
     And Anna has a folder "Trips" with a file "Flight.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
-    When Anna opens the link item picker from the event "Dentist" in the details on a desktop
+    When Anna opens the link item picker from the event "Dentist" in the edit form on a desktop
     And Anna searches the link item picker for "Flight"
     Then Anna sees the file "Flight.pdf" in the link item picker
     And Anna sees no file "Plan.pdf" in the link item picker
@@ -157,7 +184,7 @@ Feature: Linked items in the event details
     And Anna and Ben are both members of the family "Home"
     And Anna has a file "Plan.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
-    When Anna opens the link item picker from the event "Dentist" in the details on a desktop
+    When Anna opens the link item picker from the event "Dentist" in the edit form on a desktop
     And Anna searches the link item picker for "Plan"
     And the file "Plan.pdf" can no longer be linked when Anna chooses it
     And Anna chooses the file "Plan.pdf" in the link item picker
@@ -180,5 +207,5 @@ Feature: Linked items in the event details
     And Anna has a file "Plan.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
     And Anna has linked the file "Plan.pdf" to the event "Dentist"
-    When Anna opens the link item picker from the event "Dentist" in the details on a desktop
+    When Anna opens the link item picker from the event "Dentist" in the edit form on a desktop
     Then the screenshots of the linked items section and the link item picker are captured on desktop and phone

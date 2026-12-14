@@ -13,7 +13,8 @@ import {
   linkItemPicker,
   linkItemRowNamed,
   linkItemRowOfDrive,
-  openDetails,
+  linksOf,
+  openEditForm,
   settleLinks,
   settleMotion,
 } from "../support/event-links-ui.js";
@@ -67,9 +68,9 @@ const rememberFamilyOfLinkedFile = async (
 };
 
 When(
-  /^Anna opens the link item picker from the event "([^"]*)" in the details on a desktop$/,
+  /^Anna opens the link item picker from the event "([^"]*)" in the edit form on a desktop$/,
   async ({ page, world }, title: string) => {
-    await openDetails(page, world, "Anna", title, DESKTOP_VIEWPORT);
+    await openEditForm(page, world, "Anna", title, DESKTOP_VIEWPORT);
     await openPicker(page);
   },
 );
@@ -82,12 +83,32 @@ When(
 );
 
 When(
-  /^Anna links the file "([^"]*)" to the event "([^"]*)" from the linked items of the event details$/,
+  /^Anna links the file "([^"]*)" to the event "([^"]*)" from the edit form of the event$/,
   async ({ page, world }, fileName: string, title: string) => {
-    await openDetails(page, world, "Anna", title, DESKTOP_VIEWPORT);
+    await openEditForm(page, world, "Anna", title, DESKTOP_VIEWPORT);
     await linkFileToEvent(page, world, fileName, title);
   },
 );
+
+When(
+  /^Anna links the file "([^"]*)" in the new event modal$/,
+  async ({ page }, fileName: string) => {
+    await openPicker(page);
+    await searchPicker(page, fileName);
+    await chooseFile(page, fileName);
+    await expect(linkItemPicker(page)).toHaveCount(0, { timeout: LOAD_TIMEOUT_MS });
+  },
+);
+
+Then("Anna sees no link item control in the linked items section", async ({ page }) => {
+  await settleLinks(page);
+  await expect(linkItemControl(page)).toHaveCount(0);
+});
+
+Then("Anna sees no remove control in the linked items section", async ({ page }) => {
+  await settleLinks(page);
+  await expect(linksOf(page).getByTestId("entity-link-menu-trigger")).toHaveCount(0);
+});
 
 When(
   /^Anna opens the drive that holds "([^"]*)" in the link item picker$/,

@@ -54,7 +54,7 @@ export const LinkPickerNoteList = ({
             row.ownerKind === "personal" ? "linkPicker.owner.personal" : "linkPicker.owner.family"
           }
           disabled={linking}
-          onChoose={() => onChoose(row.id, familyId)}
+          onChoose={() => onChoose(row.id, familyId, row.title)}
         />
       ))}
       <LinkPickerLoadMore
@@ -68,7 +68,7 @@ export const LinkPickerNoteList = ({
         <LinkPickerSharedNotes
           groups={sharedGroups}
           disabled={linking}
-          onChoose={(noteId) => onChoose(noteId, familyId)}
+          onChoose={(noteId, title) => onChoose(noteId, familyId, title)}
         />
       )}
       {shared.status === "failed" && (

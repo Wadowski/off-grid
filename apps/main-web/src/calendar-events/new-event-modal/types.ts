@@ -31,4 +31,5 @@ export type FormAlertTextId =
   | "calendar.eventModal.incomplete"
   | "calendar.eventModal.invalid"
   | "calendar.eventModal.saveFailed"
+  | "calendar.eventModal.linksFailed"
   | "calendar.guests.partialFailure";

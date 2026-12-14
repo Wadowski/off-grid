@@ -14,7 +14,10 @@ import type {
   LinkSubject,
 } from "./types.js";
 
-export const useLinkEntity = (subject: LinkSubject, onLinked: () => void): LinkEntityState => {
+export const useLinkEntity = (
+  subject: LinkSubject | null,
+  onLinked: () => void,
+): LinkEntityState => {
   const { showToast } = useToast();
   const [status, setStatus] = useState<LinkEntityStatus>("idle");
   const [errorTextId, setErrorTextId] = useState<LinkEntityErrorTextId | null>(null);
@@ -25,7 +28,7 @@ export const useLinkEntity = (subject: LinkSubject, onLinked: () => void): LinkE
     targetId: string,
     familyId: Drive["familyId"],
   ): Promise<boolean> => {
-    if (linkInFlight.current) {
+    if (subject === null || linkInFlight.current) {
       return false;
     }
     linkInFlight.current = true;

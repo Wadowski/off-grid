@@ -13,6 +13,7 @@ import {
 import { RemoveLinkConfirmation } from "../../../../files/components/remove-link-confirmation/remove-link-confirmation.js";
 import { EventLinksSkeleton } from "../event-links-skeleton/event-links-skeleton.js";
 import { LinkAction } from "../../../../link-picker/components/link-action/link-action.js";
+import { toEventLinkSubject } from "../../to-event-link-subject.js";
 import { eventLinksErrorStyle, eventLinksHeadingStyle, eventLinksSectionStyle } from "./styles.js";
 import type { EventLinksSectionProps } from "./types.js";
 
@@ -60,19 +61,21 @@ export const EventLinksSection = ({
         <>
           <LinkAction
             testId="event-links-add-file"
-            subject={{ type: "calendar-event", id: linkAction.eventId }}
+            subject={toEventLinkSubject(linkAction.eventId)}
             targetType="file"
             familyId={linkAction.eventFamilyId}
             linkedIds={linkAction.linkedFileIds}
             onLinked={linkAction.onLinked}
+            onPick={linkAction.onPick}
           />
           <LinkAction
             testId="event-links-add-note"
-            subject={{ type: "calendar-event", id: linkAction.eventId }}
+            subject={toEventLinkSubject(linkAction.eventId)}
             targetType="note"
             familyId={linkAction.eventFamilyId}
             linkedIds={linkAction.linkedNoteIds}
             onLinked={linkAction.onLinked}
+            onPick={linkAction.onPick}
           />
         </>
       )}

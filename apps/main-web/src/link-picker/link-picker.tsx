@@ -5,6 +5,7 @@ import { Button, cssVar, Dialog, MaterialIcon, Text, TextField } from "@offgrid/
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useIsNarrow } from "../media/use-is-narrow.js";
+import type { Drive } from "../files/types.js";
 import { useLinkEntity } from "../relations/use-link-entity.js";
 import { LinkPickerSource } from "./components/link-picker-source/link-picker-source.js";
 import {
@@ -26,6 +27,7 @@ export const LinkPicker = ({
   familyId,
   linkedIds,
   onLinked,
+  onPick,
   onClose,
 }: LinkPickerProps) => {
   const { t } = useTranslation();
@@ -37,12 +39,20 @@ export const LinkPicker = ({
     dialogRef.current?.close();
   });
   const linking = linker.status === "linking";
+  const choose = (targetId: string, targetFamilyId: Drive["familyId"], label: string) => {
+    if (subject === null) {
+      onPick?.({ targetType, targetId, familyId: targetFamilyId, label });
+      dialogRef.current?.close();
+      return;
+    }
+    void linker.link(targetType, targetId, targetFamilyId);
+  };
   const sourceProps: LinkPickerSourceProps = {
     searchText,
     familyId,
     linkedIds,
     linking,
-    onChoose: (targetId, targetFamilyId) => void linker.link(targetType, targetId, targetFamilyId),
+    onChoose: choose,
   };
 
   return (

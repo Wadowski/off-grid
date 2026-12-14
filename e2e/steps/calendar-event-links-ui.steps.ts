@@ -8,18 +8,23 @@ import {
   DESKTOP_VIEWPORT,
   LOAD_TIMEOUT_MS,
   PHONE_VIEWPORT,
+  detailsOf,
   linksOf,
+  newEventModalOf,
   openDetails,
+  openEditForm,
+  settleLinks,
   settledLinkListForCapture,
   settledLinksForCapture,
 } from "../support/event-links-ui.js";
-import { endpointNamed } from "../support/link-scenario.js";
+import { endpointNamed, familyCalendarOf } from "../support/link-scenario.js";
 import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
 
-const { When, Then } = createBdd(test);
+const { Given, When, Then } = createBdd(test);
 
 const FEATURE = "calendar-event-links-ui";
+const AGENDA_PATH = "/calendar/agenda";
 
 When(
   /^(Anna|Ben) opens the event "([^"]*)" in the details on a desktop$/,
@@ -110,3 +115,44 @@ Then(/^Anna sees the file details of "([^"]*)"$/, async ({ page, world }, name: 
     .poll(() => new URL(page.url()).pathname)
     .toMatch(new RegExp(`/files/[^/]+/file/${entityId}$`));
 });
+
+Given(/^Anna has the family calendar of "([^"]*)"$/, async ({ world }, family: string) => {
+  await familyCalendarOf(world, family);
+});
+
+When(
+  /^Anna opens the edit form of the event "([^"]*)" on a (desktop|phone)$/,
+  async ({ page, world }, title: string, device: string) => {
+    await openEditForm(
+      page,
+      world,
+      "Anna",
+      title,
+      device === "phone" ? PHONE_VIEWPORT : DESKTOP_VIEWPORT,
+    );
+  },
+);
+
+When("Anna saves the event in the edit form", async ({ page }) => {
+  const modal = newEventModalOf(page);
+  await modal.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(modal).toHaveCount(0, { timeout: LOAD_TIMEOUT_MS });
+});
+
+When("Anna creates the event {string} in the new event modal", async ({ page }, title: string) => {
+  const modal = newEventModalOf(page);
+  await modal.getByLabel("Title", { exact: true }).fill(title);
+  await modal.getByRole("button", { name: "Create Event", exact: true }).click();
+  await expect(modal).toHaveCount(0, { timeout: LOAD_TIMEOUT_MS });
+});
+
+When(
+  /^Anna opens the event "([^"]*)" from the agenda on a desktop$/,
+  async ({ page }, title: string) => {
+    await page.setViewportSize(DESKTOP_VIEWPORT);
+    await page.goto(`${webBaseUrl()}${AGENDA_PATH}`);
+    await page.getByText(title, { exact: true }).first().click();
+    await expect(detailsOf(page)).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
+    await settleLinks(page);
+  },
+);

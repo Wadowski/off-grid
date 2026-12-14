@@ -2,17 +2,32 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { calendarSchema } from "@offgrid/contracts";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render as renderWithoutRouter,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import type { ReactElement } from "react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { webCalendarClient } from "../../api/web-api-client.js";
 import { notifyEventsChanged } from "../notify-events-changed.js";
 import { useGuestCandidates } from "../guests/use-guest-candidates.js";
 import { NewEventModal } from "./new-event-modal.js";
 
+const render = (ui: ReactElement) => renderWithoutRouter(<MemoryRouter>{ui}</MemoryRouter>);
+
 vi.mock("../../api/web-api-client.js", () => ({
   webCalendarClient: {
     listEventGuests: vi.fn(),
     updateCalendarEvent: vi.fn(),
+  },
+  webRelationsClient: {
+    listCrossEntityLinks: vi.fn(async () => []),
+    createCrossEntityLink: vi.fn(async () => undefined),
   },
 }));
 

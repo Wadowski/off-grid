@@ -33,6 +33,7 @@ export const NewEventFields = ({
   narrow,
   calendarPicker,
   guestField,
+  linksField,
   saving,
   reminderSubmitAttempt,
   update,
@@ -140,6 +141,7 @@ export const NewEventFields = ({
       </div>
 
       {guestField}
+      {linksField}
 
       <div style={newEventGroupStyle}>
         <TextField
