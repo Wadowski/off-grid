@@ -11,6 +11,7 @@ import { toNoteListQuery } from "../../../../notes/to-note-list-query.js";
 import { toNoteCardLabel } from "../../../../notes/to-note-card-label.js";
 import { toNotesPath } from "../../../../notes/to-notes-path.js";
 import { useNotesChanged } from "../../../../notes/use-notes-changed.js";
+import { useComposeNote } from "../../../../notes/use-compose-note.js";
 import { useNotesList } from "../../../../notes/use-notes-list.js";
 import { writeNotesListSortPreference } from "../../../../notes/write-notes-list-sort-preference.js";
 import type {
@@ -18,6 +19,7 @@ import type {
   NotesListSortValue,
   NoteListItem,
 } from "../../../../notes/types.js";
+import { NewNoteButton } from "./components/new-note-button/new-note-button.js";
 import { NoteCard } from "./components/note-card/note-card.js";
 import { NotesListEmpty } from "./components/notes-list-empty/notes-list-empty.js";
 import { NotesListEnd } from "./components/notes-list-end/notes-list-end.js";
@@ -39,6 +41,7 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
     [selection, filterText, sort],
   );
   const list = useNotesList(request);
+  const compose = useComposeNote(selection.owner, selection.folder);
 
   useNotesChanged(() => {
     void list.refreshQuietly();
@@ -109,6 +112,10 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
       aria-label={t("notes.list.label")}
       data-testid="notes-list-pane"
     >
+      <NewNoteButton
+        composing={compose.status === "saving"}
+        onCompose={() => void compose.compose()}
+      />
       <NotesListHeader
         filterValue={filterInput}
         onFilterChange={setFilterInput}

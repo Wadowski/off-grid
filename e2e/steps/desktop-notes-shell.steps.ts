@@ -269,6 +269,10 @@ When("Anna reloads the notes page", async ({ page }) => {
   await page.reload();
 });
 
+When("Anna selects New note in the notes list", async ({ page }) => {
+  await page.getByTestId("notes-list-new-note").click();
+});
+
 When("Anna selects Retry in the collections rail", async ({ page }) => {
   await railOf(page).getByTestId("rail-retry").click();
 });
