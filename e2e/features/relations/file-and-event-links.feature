@@ -42,7 +42,7 @@ Feature: Links between files, folders and calendar events
     And Anna has a file "Plan.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
     And Anna has linked the file "Plan.pdf" to the event "Dentist"
-    When Anna removes the link between "Dentist" and "Plan.pdf" from the details of the event
+    When Anna removes the link between "Dentist" and "Plan.pdf" from the edit form of the event
     Then Anna sees no links in the links of "Plan.pdf"
     And Anna sees that the event "Dentist" still exists
 
@@ -64,7 +64,7 @@ Feature: Links between files, folders and calendar events
     And Anna has a file "Plan.pdf" in the family drive of "Home"
     And Anna has an event "Dentist" in a family calendar of "Home"
     And Anna has linked the file "Plan.pdf" to the event "Dentist"
-    When Anna asks to remove the link between "Dentist" and "Plan.pdf" from the details of the event
+    When Anna asks to remove the link between "Dentist" and "Plan.pdf" from the edit form of the event
     Then Anna is asked to confirm removing the link to "Plan.pdf"
     And Anna sees the event "Dentist" in the links of "Plan.pdf"
 

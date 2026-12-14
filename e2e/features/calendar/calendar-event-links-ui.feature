@@ -97,7 +97,7 @@ Feature: Linked items in the event details
     When Anna opens the edit form of the event "Dentist" on a desktop
     And Anna links the file "Plan.pdf" to the event "Dentist" with the link item control
     And Anna saves the event in the edit form
-    And Anna opens the event "Dentist" in the details on a desktop
+    And Anna opens the event "Dentist" in the details again on a desktop
     Then Anna sees the linked items section listing the file "Plan.pdf"
 
   Scenario: I link a file while editing an event on a phone and see it in the linked items
@@ -108,7 +108,7 @@ Feature: Linked items in the event details
     When Anna opens the edit form of the event "Dentist" on a phone
     And Anna links the file "Plan.pdf" to the event "Dentist" with the link item control
     And Anna saves the event in the edit form
-    And Anna opens the event "Dentist" in the details on a phone
+    And Anna opens the event "Dentist" in the details again on a phone
     Then Anna sees the linked items section listing the file "Plan.pdf"
 
   Scenario: I link a file while creating an event and see it in the linked items after saving
@@ -116,6 +116,7 @@ Feature: Linked items in the event details
     And Anna and Ben are both members of the family "Home"
     And Anna has a file "Plan.pdf" in the family drive of "Home"
     And Anna has the family calendar of "Home"
+    And Anna signs in the browser
     When I open the new event modal from the calendar sidebar on a desktop
     And I choose the calendar "Home calendar" in the new event modal
     And Anna links the file "Plan.pdf" in the new event modal

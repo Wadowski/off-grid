@@ -8,7 +8,9 @@ import {
   DESKTOP_VIEWPORT,
   LOAD_TIMEOUT_MS,
   PHONE_VIEWPORT,
+  accountOf,
   detailsOf,
+  goToDetails,
   linksOf,
   newEventModalOf,
   openDetails,
@@ -20,6 +22,7 @@ import {
 import { endpointNamed, familyCalendarOf } from "../support/link-scenario.js";
 import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
+import { signInThroughUi } from "../support/web-session.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -45,6 +48,17 @@ When(
     );
   },
 );
+
+When(
+  /^Anna opens the event "([^"]*)" in the details again on a (desktop|phone)$/,
+  async ({ page, world }, title: string, device: string) => {
+    await goToDetails(page, world, title, device === "phone" ? PHONE_VIEWPORT : DESKTOP_VIEWPORT);
+  },
+);
+
+When("Anna signs in the browser", async ({ page, world }) => {
+  await signInThroughUi(page, accountOf(world, "Anna"));
+});
 
 Then(
   /^(Anna|Ben) sees the linked items section listing the file "([^"]*)"$/,

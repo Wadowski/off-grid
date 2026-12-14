@@ -73,6 +73,19 @@ export const settledLinkListForCapture = async (page: Page): Promise<void> => {
   await settleMotion(page);
 };
 
+export const goToDetails = async (
+  page: Page,
+  world: ScenarioWorld,
+  title: string,
+  viewport: { width: number; height: number },
+): Promise<void> => {
+  const { entityId } = await endpointNamed(world, title);
+  await page.setViewportSize(viewport);
+  await page.goto(`${webBaseUrl()}${EVENT_PREFIX}${entityId}`);
+  await expect(detailsOf(page)).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
+  await settleLinks(page);
+};
+
 export const openDetails = async (
   page: Page,
   world: ScenarioWorld,
@@ -81,11 +94,7 @@ export const openDetails = async (
   viewport: { width: number; height: number },
 ): Promise<void> => {
   await signInThroughUi(page, accountOf(world, who));
-  const { entityId } = await endpointNamed(world, title);
-  await page.setViewportSize(viewport);
-  await page.goto(`${webBaseUrl()}${EVENT_PREFIX}${entityId}`);
-  await expect(detailsOf(page)).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
-  await settleLinks(page);
+  await goToDetails(page, world, title, viewport);
 };
 
 export const openEditForm = async (

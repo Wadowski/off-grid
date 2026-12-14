@@ -7,7 +7,7 @@ import {
   DESKTOP_VIEWPORT,
   LOAD_TIMEOUT_MS,
   linksOf,
-  openDetails,
+  openEditForm,
   settleMotion,
 } from "../support/event-links-ui.js";
 import { openFileDetailsPage } from "../support/file-links-ui.js";
@@ -45,7 +45,7 @@ const openFileLinks = async (page: Page, world: ScenarioWorld, fileName: string)
 };
 
 const openEventLinks = async (page: Page, world: ScenarioWorld, eventTitle: string) => {
-  await openDetails(page, world, "Anna", eventTitle, DESKTOP_VIEWPORT);
+  await openEditForm(page, world, "Anna", eventTitle, DESKTOP_VIEWPORT);
 };
 
 const expectStillExists = async (world: ScenarioWorld, title: string): Promise<void> => {
@@ -69,7 +69,7 @@ When(
 );
 
 When(
-  /^Anna removes the link between "([^"]*)" and "([^"]*)" from the details of the event$/,
+  /^Anna removes the link between "([^"]*)" and "([^"]*)" from the edit form of the event$/,
   async ({ page, world }, eventTitle: string, otherEnd: string) => {
     await openEventLinks(page, world, eventTitle);
     await askToRemove(linksOf(page), page, otherEnd);
@@ -87,7 +87,7 @@ When(
 );
 
 When(
-  /^Anna asks to remove the link between "([^"]*)" and "([^"]*)" from the details of the event$/,
+  /^Anna asks to remove the link between "([^"]*)" and "([^"]*)" from the edit form of the event$/,
   async ({ page, world }, eventTitle: string, otherEnd: string) => {
     await openEventLinks(page, world, eventTitle);
     await askToRemove(linksOf(page), page, otherEnd);
