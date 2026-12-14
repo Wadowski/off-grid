@@ -1145,6 +1145,7 @@ export const en = {
       loadingMore: "Loading more notes",
       loadMoreFailed: "Could not load more notes",
       loadMore: "Load more",
+      newNote: "New note",
     },
     move: {
       title: 'Move "{{title}}"',

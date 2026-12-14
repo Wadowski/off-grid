@@ -213,3 +213,13 @@ Feature: The desktop notes list pane with cards, filter, sort and states
     When Anna opens the notes page on a desktop screen
     Then Anna can open the card "Lasagne" with the keyboard
     And the notes page has no accessibility violations in light and dark themes
+
+  @wip
+  Scenario: New note in the list creates a note in the open folder and opens it
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes"
+    When Anna opens the notes page on a desktop screen
+    And Anna opens the folder "Recipes" in the collections rail
+    And Anna selects New note in the notes list
+    Then the new note opens in the folder "Recipes"
+    And the new note is saved in the folder "Recipes"
