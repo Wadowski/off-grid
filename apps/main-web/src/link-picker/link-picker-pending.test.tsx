@@ -52,9 +52,9 @@ const renderPendingPicker = (onPick: () => void) => {
     <ToastContext.Provider value={{ showToast: vi.fn(() => "toast-1"), dismissToast: vi.fn() }}>
       <LinkPicker
         subject={null}
-        targetType="calendar-event"
+        targetTypes={["calendar-event"]}
         familyId={FAMILY_ID}
-        linkedIds={new Set()}
+        linkedIdsByType={{ "calendar-event": new Set(), file: new Set(), note: new Set() }}
         onLinked={vi.fn()}
         onPick={onPick}
         onClose={vi.fn()}

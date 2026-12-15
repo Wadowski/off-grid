@@ -61,9 +61,9 @@ const openNoteForLinks = async (
 
 const chooseTargetOfNote = async (page: Page, target: "file" | "event"): Promise<void> => {
   await page.getByTestId("note-links-add").click();
-  await page
-    .getByTestId(target === "file" ? "note-link-choose-file" : "note-link-choose-event")
-    .click();
+  if (target === "file") {
+    await pickerOf(page).getByTestId("segmented-option-file").click();
+  }
   await settlePicker(page);
 };
 
@@ -87,6 +87,15 @@ When(
 );
 
 When(
+  /^Anna opens the link picker of the note "([^"]*)"$/,
+  async ({ page, world }, noteTitle: string) => {
+    await openNoteForLinks(page, world, "Anna", noteTitle, DESKTOP_VIEWPORT);
+    await page.getByTestId("note-links-add").click();
+    await settlePicker(page);
+  },
+);
+
+When(
   /^Anna opens the link picker of the note "([^"]*)" for files$/,
   async ({ page, world }, noteTitle: string) => {
     await openNoteForLinks(page, world, "Anna", noteTitle, DESKTOP_VIEWPORT);
@@ -106,7 +115,8 @@ When(
   /^Anna opens the link picker of the event "([^"]*)" for notes$/,
   async ({ page, world }, eventTitle: string) => {
     await openEditForm(page, world, "Anna", eventTitle, DESKTOP_VIEWPORT);
-    await page.getByTestId("event-links-add-note").click();
+    await page.getByTestId("event-links-add").click();
+    await pickerOf(page).getByTestId("segmented-option-note").click();
     await settlePicker(page);
   },
 );
@@ -115,7 +125,8 @@ When(
   /^(Anna|Cara) opens the link picker of the file "([^"]*)" for notes$/,
   async ({ page, world }, who: string, fileName: string) => {
     await openFileDetailsPage(page, world, fileName, DESKTOP_VIEWPORT, who);
-    await page.getByTestId("file-links-add-note").click();
+    await page.getByTestId("file-links-add").click();
+    await pickerOf(page).getByTestId("segmented-option-note").click();
     await settlePicker(page);
   },
 );

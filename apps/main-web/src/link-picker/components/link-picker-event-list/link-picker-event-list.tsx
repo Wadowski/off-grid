@@ -14,12 +14,14 @@ export const LinkPickerEventList = ({
   searchText,
   familyId,
   linkedIds,
+  excludedId,
   linking,
   onChoose,
 }: LinkPickerSourceProps) => {
   const events = useLinkableEvents(searchText);
   const { timeZone, status: timeZoneStatus } = useCalendarTimeZone(true);
-  const days = toLinkableEventDays(events.events, linkedIds, timeZone);
+  const offeredEvents = events.events.filter((event) => event.id !== excludedId);
+  const days = toLinkableEventDays(offeredEvents, linkedIds, timeZone);
   const statusKind = toPickerStatusKind(events.status, timeZoneStatus, days.length, searchText);
 
   if (statusKind === "loading") {

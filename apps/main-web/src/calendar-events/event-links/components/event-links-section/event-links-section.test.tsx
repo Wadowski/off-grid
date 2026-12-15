@@ -32,6 +32,7 @@ const EVENT_ITEM: EntityLinkItem = {
 const LINK_ACTION: EventLinkAction = {
   eventId: "3c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f" as EventLinkAction["eventId"],
   eventFamilyId: null,
+  linkedEventIds: new Set(),
   linkedFileIds: new Set(),
   linkedNoteIds: new Set(),
   onLinked: vi.fn(),
@@ -129,41 +130,43 @@ describe("EventLinksSection", () => {
     expect(screen.getByTestId("entity-link-list")).toBeInTheDocument();
   });
 
-  it("offers the Link item control in the empty state when linking is allowed", () => {
+  it("offers the Link an entity control in the empty state when linking is allowed", () => {
     renderSection({ linkAction: LINK_ACTION });
 
     expect(screen.getByTestId("event-links-empty")).toBeInTheDocument();
-    expect(screen.getByTestId("event-links-add-file")).toBeInTheDocument();
+    expect(screen.getByTestId("event-links-add")).toBeInTheDocument();
   });
 
-  it("offers the Link item control below the links when linking is allowed", () => {
+  it("offers the Link an entity control below the links when linking is allowed", () => {
     renderSection({ items: [FILE_ITEM], linkAction: LINK_ACTION });
 
-    expect(screen.getByTestId("event-links-add-file")).toBeInTheDocument();
+    expect(screen.getByTestId("event-links-add")).toBeInTheDocument();
   });
 
-  it("offers a Link note control beside the Link item control when linking is allowed", () => {
+  it("offers one Link an entity control and no per-type control when linking is allowed", () => {
     renderSection({ items: [FILE_ITEM], linkAction: LINK_ACTION });
 
-    expect(screen.getByTestId("event-links-add-note")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Link an entity" })).toHaveLength(1);
+    expect(screen.queryByTestId("event-links-add-note")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("event-links-add-file")).not.toBeInTheDocument();
   });
 
-  it("hides the Link item control when linking is not allowed", () => {
+  it("hides the Link an entity control when linking is not allowed", () => {
     renderSection({ items: [FILE_ITEM], linkAction: null });
 
-    expect(screen.queryByTestId("event-links-add-file")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
   });
 
-  it("hides the Link item control while the links are loading", () => {
+  it("hides the Link an entity control while the links are loading", () => {
     renderSection({ status: "loading", linkAction: LINK_ACTION });
 
-    expect(screen.queryByTestId("event-links-add-file")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
   });
 
-  it("hides the Link item control when the links cannot be loaded", () => {
+  it("hides the Link an entity control when the links cannot be loaded", () => {
     renderSection({ status: "failed", linkAction: LINK_ACTION });
 
-    expect(screen.queryByTestId("event-links-add-file")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
   });
 
   describe("removing a link", () => {

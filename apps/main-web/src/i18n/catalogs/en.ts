@@ -703,10 +703,12 @@ export const en = {
     retry: "Try again",
   },
   linkPicker: {
-    title: {
-      "calendar-event": "Link an event",
-      file: "Link a file",
-      note: "Link a note",
+    action: "Link an entity",
+    typeSwitcherLabel: "Type of item to link",
+    type: {
+      "calendar-event": "Event",
+      note: "Note",
+      file: "File",
     },
     searchLabel: {
       "calendar-event": "Search events",
@@ -1273,7 +1275,6 @@ export const en = {
       empty: "Nothing is linked to this note yet.",
       loadFailed: "Could not load the links.",
       retry: "Try again",
-      add: "Add link",
     },
     editor: {
       label: "Note editor",

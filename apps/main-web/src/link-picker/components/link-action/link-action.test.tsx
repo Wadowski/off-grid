@@ -36,30 +36,29 @@ const renderAction = (onLinked = vi.fn()) =>
   render(
     <ToastContext.Provider value={{ showToast: vi.fn(() => "toast-1"), dismissToast: vi.fn() }}>
       <LinkAction
-        testId="event-links-add-file"
+        testId="event-links-add"
         subject={{ type: "calendar-event", id: EVENT_ID }}
-        targetType="file"
+        targetTypes={["calendar-event", "note", "file"]}
         familyId={null}
-        linkedIds={new Set()}
+        linkedIdsByType={{ "calendar-event": new Set(), file: new Set(), note: new Set() }}
         onLinked={onLinked}
       />
     </ToastContext.Provider>,
   );
 
 describe("LinkAction", () => {
-  it("opens the picker for the target type from its titled control", () => {
+  it("shows one Link an entity control that opens the picker", () => {
     renderAction();
 
     expect(screen.queryByTestId("link-picker")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId("event-links-add-file"));
+    fireEvent.click(screen.getByRole("button", { name: "Link an entity" }));
 
-    expect(screen.getByRole("button", { name: "Link a file" })).toBeInTheDocument();
     expect(screen.getByTestId("link-picker")).toBeInTheDocument();
   });
 
   it("closes the picker and returns focus to the control", async () => {
     renderAction();
-    const control = screen.getByTestId("event-links-add-file");
+    const control = screen.getByTestId("event-links-add");
     fireEvent.click(control);
 
     fireEvent.click(await screen.findByTestId("link-picker-cancel"));

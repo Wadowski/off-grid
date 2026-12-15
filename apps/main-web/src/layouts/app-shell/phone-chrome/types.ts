@@ -2,6 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 export type PhoneChromeContextValue = {
-  readonly hidden: boolean;
-  readonly setHidden: (hidden: boolean) => void;
+  readonly tabBarHidden: boolean;
+  readonly setTabBarHidden: (hidden: boolean) => void;
 };

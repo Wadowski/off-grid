@@ -140,13 +140,24 @@ When(
   },
 );
 
-Then(
-  "Anna sees the note editor full screen without the app header or the tab bar",
-  async ({ page }) => {
-    await expect(page.locator(".og-header")).toBeHidden();
-    await expect(page.locator(".og-tab-bar")).toBeHidden();
-  },
-);
+Then("Anna sees the note editor with the app header and the tab bar", async ({ page }) => {
+  await expect(page.locator(".og-header")).toBeVisible();
+  await expect(page.locator(".og-tab-bar")).toBeVisible();
+});
+
+Then("Anna sees the editor top bar below the app header", async ({ page }) => {
+  const header = await requireBox(page.locator(".og-header"), "The app header");
+  const topBar = await requireBox(page.getByTestId("mobile-editor-header"), "The editor top bar");
+  expect(topBar.y).toBeGreaterThanOrEqual(header.y + header.height - 0.5);
+});
+
+Then("Anna does not see the tab bar while the keyboard is open", async ({ page }) => {
+  await expect(page.locator(".og-tab-bar")).toBeHidden();
+});
+
+Then("Ben sees the tab bar on a phone", async ({ page, world }) => {
+  await expect((await personPage(page, world, "Ben")).locator(".og-tab-bar")).toBeVisible();
+});
 
 Then(
   /^Anna sees the back control labelled with the folder "([^"]*)"$/,
@@ -161,9 +172,10 @@ Then("Anna sees the Preview and Raw toggle in the top bar", async ({ page }) => 
   await expect(header.getByTestId("segmented-option-raw")).toBeVisible();
 });
 
-Then("Anna sees the formatting toolbar docked at the bottom of the screen", async ({ page }) => {
-  const box = await requireBox(toolbarOf(page), "The formatting toolbar");
-  expect(box.y + box.height).toBeGreaterThanOrEqual(PHONE_VIEWPORT.height - 1);
+Then("Anna sees the formatting toolbar directly above the tab bar", async ({ page }) => {
+  const toolbar = await requireBox(toolbarOf(page), "The formatting toolbar");
+  const tabBar = await requireBox(page.locator(".og-tab-bar"), "The tab bar");
+  expect(toolbar.y + toolbar.height).toBeLessThanOrEqual(tabBar.y + 0.5);
 });
 
 Then("the formatting toolbar sits above the on-screen keyboard", async ({ page }) => {

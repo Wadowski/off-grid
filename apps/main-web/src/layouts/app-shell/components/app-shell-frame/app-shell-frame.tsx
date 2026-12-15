@@ -13,12 +13,12 @@ import { UploadQueuePanel } from "../upload-queue-panel/upload-queue-panel.js";
 import type { AppShellFrameProps } from "./types.js";
 
 export const AppShellFrame = ({ user, families, children }: AppShellFrameProps) => {
-  const [hidden, setHidden] = useState(false);
+  const [tabBarHidden, setTabBarHidden] = useState(false);
   return (
     <NotificationsInboxProvider idle={user === undefined}>
       <UploadQueueProvider>
-        <PhoneChromeContext.Provider value={{ hidden, setHidden }}>
-          <div style={appShellStyle} data-chrome={hidden ? "hidden" : undefined}>
+        <PhoneChromeContext.Provider value={{ tabBarHidden, setTabBarHidden }}>
+          <div style={appShellStyle} data-tab-bar={tabBarHidden ? "hidden" : undefined}>
             <style>{appShellCss}</style>
             <AppSidebar user={user} families={families} />
             <AppHeader />

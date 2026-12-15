@@ -3,16 +3,15 @@
 
 import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { useRef, useState } from "react";
-import { LINK_PICKER_TITLE_TEXT_IDS } from "../../constants.js";
 import { LinkPicker } from "../../link-picker.js";
 import type { LinkActionProps } from "./types.js";
 
 export const LinkAction = ({
   testId,
   subject,
-  targetType,
+  targetTypes,
   familyId,
-  linkedIds,
+  linkedIdsByType,
   onLinked,
   onPick,
 }: LinkActionProps) => {
@@ -35,14 +34,14 @@ export const LinkAction = ({
         onClick={() => setOpen(true)}
       >
         <MaterialIcon name="add" size="20px" color="currentColor" />
-        <Text variant="action" textId={LINK_PICKER_TITLE_TEXT_IDS[targetType]} />
+        <Text variant="action" textId="linkPicker.action" />
       </Button>
       {open ? (
         <LinkPicker
           subject={subject}
-          targetType={targetType}
+          targetTypes={targetTypes}
           familyId={familyId}
-          linkedIds={linkedIds}
+          linkedIdsByType={linkedIdsByType}
           onLinked={onLinked}
           onPick={onPick}
           onClose={close}

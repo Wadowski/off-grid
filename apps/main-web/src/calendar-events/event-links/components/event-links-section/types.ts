@@ -18,6 +18,7 @@ export type EventLinksSectionProps = {
 export type EventLinkAction = {
   readonly eventId: string | null;
   readonly eventFamilyId: Drive["familyId"];
+  readonly linkedEventIds: ReadonlySet<string>;
   readonly linkedFileIds: ReadonlySet<string>;
   readonly linkedNoteIds: ReadonlySet<string>;
   readonly onLinked: () => void;

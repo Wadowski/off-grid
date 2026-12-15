@@ -5,6 +5,6 @@ import { createContext } from "react";
 import type { PhoneChromeContextValue } from "./types.js";
 
 export const PhoneChromeContext = createContext<PhoneChromeContextValue>({
-  hidden: false,
-  setHidden: () => undefined,
+  tabBarHidden: false,
+  setTabBarHidden: () => undefined,
 });

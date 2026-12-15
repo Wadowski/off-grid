@@ -10,24 +10,22 @@ import { useIsNarrow } from "../media/use-is-narrow.js";
 import type { Drive } from "../files/types.js";
 import { useLinkEntity } from "../relations/use-link-entity.js";
 import { LinkPickerSource } from "./components/link-picker-source/link-picker-source.js";
-import {
-  LINK_PICKER_HEADING_ID,
-  LINK_PICKER_SEARCH_LABEL_TEXT_IDS,
-  LINK_PICKER_TITLE_TEXT_IDS,
-} from "./constants.js";
+import { LinkPickerTypeSwitcher } from "./components/link-picker-type-switcher/link-picker-type-switcher.js";
+import { LINK_PICKER_HEADING_ID, LINK_PICKER_SEARCH_LABEL_TEXT_IDS } from "./constants.js";
 import {
   linkPickerDialogStyle,
   linkPickerFooterStyle,
   linkPickerListStyle,
   linkPickerShellStyle,
 } from "./styles.js";
-import type { LinkPickerProps, LinkPickerSourceProps } from "./types.js";
+import type { LinkPickerProps, LinkPickerSourceProps, LinkPickerTargetType } from "./types.js";
+import { toExcludedLinkId } from "./to-excluded-link-id.js";
 
 export const LinkPicker = ({
   subject,
-  targetType,
+  targetTypes,
   familyId,
-  linkedIds,
+  linkedIdsByType,
   onLinked,
   onPick,
   onClose,
@@ -35,6 +33,9 @@ export const LinkPicker = ({
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const narrow = useIsNarrow();
+  const [activeType, setActiveType] = useState<LinkPickerTargetType>(
+    targetTypes[0] ?? "calendar-event",
+  );
   const [searchText, setSearchText] = useState("");
   const { confirmOpen, requestClose, keepEditing, discard } = useDiscardGuard({
     dirty: searchText !== "",
@@ -47,16 +48,22 @@ export const LinkPicker = ({
   const linking = linker.status === "linking";
   const choose = (targetId: string, targetFamilyId: Drive["familyId"], label: string) => {
     if (subject === null) {
-      onPick?.({ targetType, targetId, familyId: targetFamilyId, label });
+      onPick?.({ targetType: activeType, targetId, familyId: targetFamilyId, label });
       dialogRef.current?.close();
       return;
     }
-    void linker.link(targetType, targetId, targetFamilyId);
+    void linker.link(activeType, targetId, targetFamilyId);
+  };
+  const changeType = (targetType: LinkPickerTargetType) => {
+    setActiveType(targetType);
+    setSearchText("");
+    linker.clearError();
   };
   const sourceProps: LinkPickerSourceProps = {
     searchText,
     familyId,
-    linkedIds,
+    linkedIds: linkedIdsByType[activeType],
+    excludedId: toExcludedLinkId(subject, activeType),
     linking,
     onChoose: choose,
   };
@@ -75,8 +82,13 @@ export const LinkPicker = ({
       >
         <div style={linkPickerShellStyle}>
           <h2 id={LINK_PICKER_HEADING_ID}>
-            <Text variant="subheading" textId={LINK_PICKER_TITLE_TEXT_IDS[targetType]} />
+            <Text variant="subheading" textId="linkPicker.action" />
           </h2>
+          <LinkPickerTypeSwitcher
+            targetTypes={targetTypes}
+            activeType={activeType}
+            onChange={changeType}
+          />
           <TextField
             type="search"
             name="link-picker-search"
@@ -85,7 +97,7 @@ export const LinkPicker = ({
             placeholder={t("linkPicker.searchPlaceholder")}
             leading={<MaterialIcon name="search" size="20px" color={cssVar("color-muted")} />}
             data-testid="link-picker-search"
-            label={<Text variant="label" textId={LINK_PICKER_SEARCH_LABEL_TEXT_IDS[targetType]} />}
+            label={<Text variant="label" textId={LINK_PICKER_SEARCH_LABEL_TEXT_IDS[activeType]} />}
             onChange={(event) => setSearchText(event.target.value)}
           />
           {linker.errorTextId === null ? null : (
@@ -99,7 +111,7 @@ export const LinkPicker = ({
             </div>
           ) : null}
           <div style={linkPickerListStyle} data-testid="link-picker-list">
-            <LinkPickerSource targetType={targetType} {...sourceProps} />
+            <LinkPickerSource targetType={activeType} {...sourceProps} />
           </div>
           <div style={linkPickerFooterStyle}>
             <Button

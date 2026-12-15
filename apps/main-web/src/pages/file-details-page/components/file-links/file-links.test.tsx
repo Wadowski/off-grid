@@ -144,7 +144,7 @@ describe("FileLinks", () => {
     );
 
     expect(screen.getByTestId("file-links-empty")).toContainElement(
-      screen.getByRole("button", { name: "Link an event" }),
+      screen.getByRole("button", { name: "Link an entity" }),
     );
   });
 
@@ -163,7 +163,7 @@ describe("FileLinks", () => {
     );
 
     expect(screen.getByTestId("file-links")).toContainElement(
-      screen.getByRole("button", { name: "Link an event" }),
+      screen.getByRole("button", { name: "Link an entity" }),
     );
   });
 
@@ -181,10 +181,10 @@ describe("FileLinks", () => {
       ),
     );
 
-    expect(screen.queryByRole("button", { name: "Link an event" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Link an entity" })).toBeNull();
   });
 
-  it("offers to link a note next to the event control when the file has a drive", () => {
+  it("offers one Link an entity control when the file has a drive", () => {
     render(
       withToasts(
         <FileLinks
@@ -198,11 +198,12 @@ describe("FileLinks", () => {
       ),
     );
 
-    expect(screen.getByTestId("file-links-add-note")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Link a note" })).toBeInTheDocument();
+    expect(screen.getByTestId("file-links-add")).toBeInTheDocument();
+    expect(screen.queryByTestId("file-links-add-event")).toBeNull();
+    expect(screen.queryByTestId("file-links-add-note")).toBeNull();
   });
 
-  it("does not offer to link a note while the drive of the file is unknown", () => {
+  it("does not offer to link an entity while the drive of the file is unknown", () => {
     render(
       withToasts(
         <FileLinks
@@ -216,7 +217,7 @@ describe("FileLinks", () => {
       ),
     );
 
-    expect(screen.queryByTestId("file-links-add-note")).toBeNull();
+    expect(screen.queryByTestId("file-links-add")).toBeNull();
   });
 
   it("opens the event picker from the button and refreshes the links after a link", async () => {
@@ -259,7 +260,7 @@ describe("FileLinks", () => {
       ),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Link an event" }));
+    fireEvent.click(screen.getByRole("button", { name: "Link an entity" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Dentist/ }));
 
     await waitFor(() => expect(refreshQuietly).toHaveBeenCalledTimes(1));

@@ -3,6 +3,7 @@
 
 import { Text } from "@offgrid/ui";
 import { type KeyboardEvent, useState } from "react";
+import { useHidePhoneTabBar } from "../../../../../../layouts/app-shell/phone-chrome/use-hide-phone-tab-bar.js";
 import { useIsNarrow } from "../../../../../../media/use-is-narrow.js";
 import { handleRawBlur } from "../../../../../../notes/editor/handle-raw-blur.js";
 import { handleRawKeyDown } from "../../../../../../notes/editor/handle-raw-key-down.js";
@@ -40,7 +41,7 @@ import {
   noteEditorStackStyle,
   rawEditorFrameStyle,
 } from "./styles.js";
-import { TOOLBAR_DOCKED_CLEARANCE } from "./constants.js";
+import { TAB_BAR_DOCKED_CLEARANCE, TOOLBAR_HEIGHT } from "./constants.js";
 import type { NoteEditorBodyProps } from "./types.js";
 
 export const NoteEditorBody = ({
@@ -76,8 +77,11 @@ export const NoteEditorBody = ({
   const isNarrow = useIsNarrow();
   const linkCount = links.status === "ready" ? links.items.length : 0;
   const keyboardInset = useKeyboardInset(phone && toolbarVisible);
+  const keyboardOpen = keyboardInset > 0;
+  useHidePhoneTabBar(keyboardOpen);
   const visibleSaveStatus = readOnly ? null : saveStatus;
-  const dockedBottom = `calc(${TOOLBAR_DOCKED_CLEARANCE} + ${keyboardInset}px)`;
+  const dockedBottom = keyboardOpen ? `${keyboardInset}px` : TAB_BAR_DOCKED_CLEARANCE;
+  const editorBottomClearance = `calc(${TOOLBAR_HEIGHT} + ${dockedBottom})`;
   const mentionables = useNoteMentionables(note.id, shareFamilyId);
   const mentionNames = mentionables.people.map((person) => person.displayName);
   const mention = useMentionPicker({
@@ -107,7 +111,9 @@ export const NoteEditorBody = ({
   return (
     <div
       style={
-        phone ? mobileNoteEditorBodyStyle(toolbarVisible ? dockedBottom : "0") : noteEditorBodyStyle
+        phone
+          ? mobileNoteEditorBodyStyle(toolbarVisible ? editorBottomClearance : "0")
+          : noteEditorBodyStyle
       }
       data-testid="note-editor-body"
     >
@@ -207,7 +213,7 @@ export const NoteEditorBody = ({
               labelId={mention.labelId}
               activeIndex={mention.activeIndex}
               placement={phone ? "phone" : "desktop"}
-              bottomOffset={dockedBottom}
+              bottomOffset={editorBottomClearance}
               onPick={mention.pick}
             />
           </div>
@@ -224,7 +230,7 @@ export const NoteEditorBody = ({
           onFormat={formatting.applyToolbarFormat}
           onLink={formatting.insertLink}
           docked
-          keyboardInset={keyboardInset}
+          dockedBottom={dockedBottom}
         />
       ) : null}
       <NoteLinksSection
