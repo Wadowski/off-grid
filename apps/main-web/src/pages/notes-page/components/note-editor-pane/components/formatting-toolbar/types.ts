@@ -7,5 +7,5 @@ export type FormattingToolbarProps = {
   readonly onFormat: (format: NoteFormat) => void;
   readonly onLink: () => void;
   readonly docked?: boolean;
-  readonly keyboardInset?: number;
+  readonly dockedBottom?: string;
 };
