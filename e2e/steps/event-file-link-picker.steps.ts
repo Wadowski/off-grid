@@ -42,7 +42,6 @@ const searchPicker = async (page: Page, text: string): Promise<void> => {
 };
 
 const chooseFile = async (page: Page, name: string): Promise<void> => {
-  await selectFileType(page);
   await linkItemRowNamed(page, name).click();
 };
 
