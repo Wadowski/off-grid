@@ -21,6 +21,13 @@ const NOTE_PICK: LinkPickerPick = {
   label: "Menu",
 };
 
+const EVENT_PICK: LinkPickerPick = {
+  targetType: "calendar-event",
+  targetId: "e1",
+  familyId: "family-1" as LinkPickerPick["familyId"],
+  label: "Dentist",
+};
+
 const linkedTo = (targetType: string, targetId: string) => ({
   sourceType: "calendar-event",
   sourceId: EVENT_ID,
@@ -50,6 +57,18 @@ describe("linkPendingItems", () => {
     expect(createLink).toHaveBeenNthCalledWith(2, linkedTo("note", "n1"), undefined);
   });
 
+  it("links a picked calendar event under its family to the saved event", async () => {
+    const createLink = vi
+      .spyOn(webRelationsClient, "createCrossEntityLink")
+      .mockResolvedValue(undefined as never);
+
+    const failed = await linkPendingItems(EVENT_ID, [EVENT_PICK]);
+
+    expect(failed).toEqual([]);
+    expect(createLink).toHaveBeenCalledTimes(1);
+    expect(createLink).toHaveBeenCalledWith(linkedTo("calendar-event", "e1"), "family-1");
+  });
+
   it("retries a link the server has not accepted yet and then links it", async () => {
     const createLink = vi
       .spyOn(webRelationsClient, "createCrossEntityLink")
@@ -62,6 +81,24 @@ describe("linkPendingItems", () => {
     expect(await pending).toEqual([]);
     expect(createLink).toHaveBeenCalledTimes(2);
     expect(createLink).toHaveBeenLastCalledWith(linkedTo("file", "f1"), undefined);
+  });
+
+  it("returns a calendar event that could not be linked and still links the others", async () => {
+    const createLink = vi
+      .spyOn(webRelationsClient, "createCrossEntityLink")
+      .mockImplementation(async (input) => {
+        if (input.targetType === "calendar-event") {
+          throw new Error("not found");
+        }
+        return undefined as never;
+      });
+
+    const pending = linkPendingItems(EVENT_ID, [EVENT_PICK, FILE_PICK]);
+    await vi.runAllTimersAsync();
+
+    expect(await pending).toEqual([EVENT_PICK]);
+    expect(createLink).toHaveBeenCalledWith(linkedTo("file", "f1"), undefined);
+    expect(createLink).toHaveBeenCalledTimes(1 + LINK_CREATE_RETRY_DELAYS_MS.length + 1);
   });
 
   it("returns the items that could not be linked after the retries and still links the others", async () => {
