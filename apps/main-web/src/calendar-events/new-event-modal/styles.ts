@@ -23,6 +23,12 @@ export const newEventBodyStyle: CSSProperties = {
   minHeight: 0,
 };
 
+export const newEventNarrowBodyStyle: CSSProperties = {
+  ...newEventBodyStyle,
+  padding: `${tokens.space[4]} ${tokens.space[5]} ${tokens.space[6]}`,
+  overscrollBehavior: "contain",
+};
+
 export const newEventErrorStyle: CSSProperties = {
   margin: 0,
 };
