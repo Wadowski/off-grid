@@ -64,6 +64,27 @@ Feature: Desktop calendar month view
     When I open the month view for 2026-11-18 at a desktop width of 1280 pixels
     Then the page does not scroll horizontally
 
+  @wip
+  Scenario: Today's day cell has the same box as the other days of the month
+    Given I am a user with a family named "The Smiths"
+    When I open the month view for today at a desktop width of 1280 pixels
+    Then the today marker on today is inside its day cell
+    And the day cell of today is as wide as the day cell of the next day
+
+  @wip
+  Scenario: Event chips and the event dot stay inside their day cell, for short and long titles
+    Given I am a user with a family named "The Smiths"
+    And I have a personal calendar named "Work" with the color "blue"
+    And the event "Yytt" is in "Work" on the day before today
+    And the event "Quarterly planning with every partner team" is in "Work" today
+    When I open the month view for today at a desktop width of 1280 pixels
+    Then the event "Yytt" is inside its day cell on the day before today
+    And the event "Quarterly planning with every partner team" is inside its day cell on today
+    And the event dot on today is inside its day cell and level with the day number
+    When I open the month view for today at a width of 768 pixels
+    Then the event "Yytt" is inside its day cell on the day before today
+    And the event "Quarterly planning with every partner team" is inside its day cell on today
+
   @a11y
   Scenario: The desktop month view has no serious accessibility violations in the light and dark theme
     Given I am a user with a family named "The Smiths"
