@@ -161,6 +161,12 @@ Feature: The phone notes screens with the folders and the folder list
     When Anna selects Retry on the folder list
     Then the folder list shows the note "Soup"
 
+  Scenario: A note row date does not overlap its actions button
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the note "Soup"
+    When Anna opens the folder "Recipes" on a phone
+    Then the date of the note "Soup" does not overlap its actions button
+
   @a11y
   Scenario: The Folders screen has no accessibility violations in light and dark themes
     Given I am signed in as "Anna Kowalska", a regular member

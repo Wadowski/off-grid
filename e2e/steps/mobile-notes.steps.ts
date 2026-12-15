@@ -147,6 +147,22 @@ const verticalEdgesOf = async (
   return { top, bottom: top + (box?.height ?? 0) };
 };
 
+const boxEdgesOf = async (
+  locator: Locator,
+  description: string,
+): Promise<{ top: number; bottom: number; left: number; right: number }> => {
+  const box = await locator.boundingBox();
+  expect(box, `${description} is not rendered`).not.toBeNull();
+  const left = box?.x ?? 0;
+  const top = box?.y ?? 0;
+  return {
+    top,
+    bottom: top + (box?.height ?? 0),
+    left,
+    right: left + (box?.width ?? 0),
+  };
+};
+
 const expectAboveTabBar = async (page: Page, bar: Locator, description: string): Promise<void> => {
   const barEdges = await verticalEdgesOf(bar, description);
   const tabBarEdges = await verticalEdgesOf(
@@ -303,8 +319,6 @@ When("Anna switches the notes to the grid view", async ({ page }) => {
 });
 
 When("Anna scrolls the Folders screen to the end", async ({ page }) => {
-  // Wait for the folder rows to load before scrolling: a wheel event sent while the
-  // skeleton is still on screen has nothing to scroll.
   await expect(page.getByTestId(LAST_FOLDERS_ROW_TEST_ID)).toBeVisible();
   await page.mouse.move(PHONE_VIEWPORT.width / 2, PHONE_VIEWPORT.height / 2);
   await page.mouse.wheel(0, 10_000);
@@ -387,6 +401,29 @@ Then(/^the folder list shows only the note "([^"]*)"$/, async ({ page, $tags }, 
 Then(/^the folder list shows the note "([^"]*)"$/, async ({ page }, title: string) => {
   await expect(noteRowsOf(page).filter({ hasText: title })).toHaveCount(1);
 });
+
+Then(
+  /^the date of the note "([^"]*)" does not overlap its actions button$/,
+  async ({ page }, title: string) => {
+    const row = noteRowsOf(page).filter({ hasText: title });
+    await expect(row).toHaveCount(1);
+    const rowFrame = row.locator("xpath=..");
+    const date = await boxEdgesOf(
+      row.locator('[data-testid^="note-date-"]'),
+      `the date of the note "${title}"`,
+    );
+    const actionsButton = await boxEdgesOf(
+      rowFrame.getByTestId(/^note-item-actions-/),
+      `the actions button of the note "${title}"`,
+    );
+    const datesOverlapActions =
+      date.left < actionsButton.right &&
+      actionsButton.left < date.right &&
+      date.top < actionsButton.bottom &&
+      actionsButton.top < date.bottom;
+    expect(datesOverlapActions, `the date of "${title}" overlaps its actions button`).toBe(false);
+  },
+);
 
 Then(/^the folder list shows the line "([^"]*)"$/, async ({ page, $tags }, line: string) => {
   await expect(page.getByTestId("folder-list-empty")).toContainText(line);
