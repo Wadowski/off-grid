@@ -316,7 +316,11 @@ When("Anna scrolls the Folders screen to the end", async ({ page }) => {
     const bar = document.querySelector('[data-testid="folders-accessory-bar"]');
     const tab = document.querySelector(".og-tab-bar");
     const scrollers = [...document.querySelectorAll("*")]
-      .filter((el) => el.scrollHeight > el.clientHeight + 1 && ["auto", "scroll"].includes(getComputedStyle(el).overflowY))
+      .filter(
+        (el) =>
+          el.scrollHeight > el.clientHeight + 1 &&
+          ["auto", "scroll"].includes(getComputedStyle(el).overflowY),
+      )
       .map((el) => ({
         tag: el.tagName,
         cls: String(el.className).slice(0, 60),
