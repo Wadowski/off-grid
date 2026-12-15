@@ -16,7 +16,6 @@ export const NoteLinkChooser = ({ onChoose, onCancel }: NoteLinkChooserProps) =>
       dialogRef={dialogRef}
       labelledBy={NOTE_LINK_CHOOSER_HEADING_ID}
       placement="sheet"
-      dismissOnBackdropClick
       style={noteLinkChooserDialogStyle}
       onClose={onCancel}
       testId="note-link-chooser"

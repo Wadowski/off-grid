@@ -452,7 +452,6 @@ export const NewEventModal = ({
       className="og-dialog-sheet-column"
       labelledBy="new-event-heading"
       onClose={onClose}
-      dismissOnBackdropClick
       testId="new-event-modal"
     >
       <div style={newEventShellStyleFor(narrow)}>

@@ -26,7 +26,6 @@ export const RenameFolderDialog = ({ folder, owner, onClose }: RenameFolderDialo
   return (
     <Dialog
       labelledBy="rename-folder-heading"
-      dismissOnBackdropClick
       onClose={onClose}
       testId="rename-folder-dialog"
     >

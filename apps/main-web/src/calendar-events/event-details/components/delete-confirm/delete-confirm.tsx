@@ -26,6 +26,7 @@ export const DeleteConfirm = ({
       placement="sheet"
       labelledBy="delete-event-heading"
       onClose={onCancel}
+      dismissOnBackdropClick={!deleting}
       testId="delete-event-confirm"
     >
       <div style={eventDialogShellStyle}>

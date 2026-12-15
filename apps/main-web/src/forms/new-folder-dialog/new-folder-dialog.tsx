@@ -29,7 +29,6 @@ export const NewFolderDialog = ({
     <Dialog
       dialogRef={dialogRef}
       labelledBy={headingId}
-      dismissOnBackdropClick
       style={newFolderDialogStyle}
       onClose={onClose}
       testId={testId}

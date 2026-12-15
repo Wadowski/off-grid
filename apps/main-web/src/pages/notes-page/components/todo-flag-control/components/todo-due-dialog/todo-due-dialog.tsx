@@ -32,6 +32,7 @@ export const TodoDueDialog = ({
       placement={placement}
       labelledBy="todo-due-heading"
       onClose={onCancel}
+      dismissOnBackdropClick={!saving}
       testId="todo-due-dialog"
     >
       <form style={todoDueDialogFormStyle} onSubmit={submit} aria-busy={saving}>

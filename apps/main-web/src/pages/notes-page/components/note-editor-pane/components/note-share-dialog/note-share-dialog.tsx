@@ -34,7 +34,6 @@ export const NoteShareDialog = ({
       dialogRef={dialogRef}
       labelledBy={HEADING_ID}
       placement={narrow ? "sheet" : "center"}
-      dismissOnBackdropClick
       style={noteShareDialogStyle(narrow)}
       onClose={onClose}
       testId="note-share-dialog"

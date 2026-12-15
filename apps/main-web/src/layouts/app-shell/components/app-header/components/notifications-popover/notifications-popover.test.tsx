@@ -152,6 +152,7 @@ describe("NotificationsPopover", () => {
     const onClose = vi.fn();
     renderPopover(inboxWith(), onClose);
 
+    fireEvent.pointerDown(dialogOf());
     fireEvent.click(dialogOf());
 
     expect(onClose).toHaveBeenCalledTimes(1);

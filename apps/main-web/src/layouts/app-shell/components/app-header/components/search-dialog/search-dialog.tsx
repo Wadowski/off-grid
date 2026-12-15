@@ -87,7 +87,6 @@ export const SearchDialog = ({ onClose }: SearchDialogProps) => {
       dialogRef={dialogRef}
       placement="sheet"
       fullHeight
-      dismissOnBackdropClick
       className={searchDialogClassName}
       testId="search-dialog"
     >
