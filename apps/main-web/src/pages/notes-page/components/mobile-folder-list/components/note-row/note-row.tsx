@@ -37,6 +37,7 @@ export const NoteRow = ({ owner, folder, note }: NoteRowProps) => {
               variant="caption"
               value={toShortDate(note.updatedAt, i18n.language)}
               style={noteRowDateStyle}
+              data-testid={`note-date-${note.id}`}
             />
           </div>
           <NoteExcerpt excerpt={note.excerpt} />
