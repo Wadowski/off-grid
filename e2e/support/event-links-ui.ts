@@ -123,7 +123,7 @@ export const driveIdOf = async (world: ScenarioWorld, name: string): Promise<str
   return ((await response.json()) as { file: { driveId: string } }).file.driveId;
 };
 
-export const linkItemControl = (page: Page): Locator => page.getByTestId("event-links-add-file");
+export const linkItemControl = (page: Page): Locator => page.getByTestId("event-links-add");
 
 export const linkItemPicker = (page: Page): Locator => page.getByTestId("link-picker");
 

@@ -24,7 +24,7 @@ const eventRowOf = (page: Page, title: string): Locator =>
   pickerOf(page).getByRole("button", { name: new RegExp(`^${title}`) });
 
 const openPicker = async (page: Page): Promise<void> => {
-  await page.getByTestId("file-links-add-event").click();
+  await page.getByTestId("file-links-add").click();
   await expect(pickerOf(page)).toBeVisible();
   await expect(page.getByTestId("link-picker-skeleton")).toHaveCount(0, {
     timeout: LOAD_TIMEOUT_MS,

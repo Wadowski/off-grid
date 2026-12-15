@@ -32,11 +32,17 @@ const openPicker = async (page: Page): Promise<void> => {
   await expect(linkItemPicker(page)).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
 };
 
+const selectFileType = async (page: Page): Promise<void> => {
+  await linkItemPicker(page).getByTestId("segmented-option-file").click();
+};
+
 const searchPicker = async (page: Page, text: string): Promise<void> => {
+  await selectFileType(page);
   await page.getByTestId("link-picker-search").fill(text);
 };
 
 const chooseFile = async (page: Page, name: string): Promise<void> => {
+  await selectFileType(page);
   await linkItemRowNamed(page, name).click();
 };
 
@@ -114,6 +120,7 @@ When(
   /^Anna opens the drive that holds "([^"]*)" in the link item picker$/,
   async ({ page, world }, name: string) => {
     const driveId = await driveIdOf(world, name);
+    await selectFileType(page);
     await linkItemRowOfDrive(page, driveId).click();
   },
 );
@@ -214,3 +221,57 @@ Then(
     );
   },
 );
+
+Then(
+  "Anna sees the link picker types {string}, {string} and {string}",
+  async ({ page }, first: string, second: string, third: string) => {
+    const group = linkItemPicker(page).getByRole("group", { name: "Type of item to link" });
+    for (const name of [first, second, third]) {
+      await expect(group.getByRole("button", { name, exact: true })).toBeVisible();
+    }
+  },
+);
+
+Then(
+  "Anna sees only the link picker types {string} and {string}",
+  async ({ page }, first: string, second: string) => {
+    const group = linkItemPicker(page).getByRole("group", { name: "Type of item to link" });
+    await expect(group.getByRole("button")).toHaveCount(2);
+    for (const name of [first, second]) {
+      await expect(group.getByRole("button", { name, exact: true })).toBeVisible();
+    }
+  },
+);
+
+When("Anna chooses the type {string} in the link picker", async ({ page }, name: string) => {
+  await linkItemPicker(page)
+    .getByRole("group", { name: "Type of item to link" })
+    .getByRole("button", { name, exact: true })
+    .click();
+});
+
+When("Anna chooses the note {string} in the link picker", async ({ page }, title: string) => {
+  await linkItemRowNamed(page, title).click();
+  await expect(linkItemPicker(page)).toHaveCount(0, { timeout: LOAD_TIMEOUT_MS });
+});
+
+Then("Anna sees the event {string} in the link item picker", async ({ page }, title: string) => {
+  await expect(linkItemRowNamed(page, title)).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
+});
+
+Then("Anna sees no event {string} in the link item picker", async ({ page }, title: string) => {
+  await expect(linkItemRowNamed(page, title)).toHaveCount(0);
+});
+
+When(
+  "Anna opens the link item picker from the event {string} in the edit form on a phone",
+  async ({ page, world }, title: string) => {
+    await openEditForm(page, world, "Anna", title, PHONE_VIEWPORT);
+    await openPicker(page);
+  },
+);
+
+Then("Anna sees the link picker as a sheet within the phone width", async ({ page }) => {
+  const box = await linkItemPicker(page).boundingBox();
+  expect(box?.width ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(PHONE_VIEWPORT.width);
+});
