@@ -12,6 +12,14 @@ export const en = {
     regionLabel: "Notifications",
     dismiss: "Dismiss",
   },
+  common: {
+    discard: {
+      heading: "Discard changes?",
+      body: "Your changes will be lost.",
+      keepEditing: "Keep editing",
+      confirm: "Discard",
+    },
+  },
   nav: {
     apps: "Apps",
     family: "Family",
