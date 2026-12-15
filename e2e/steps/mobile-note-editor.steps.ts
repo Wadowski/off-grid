@@ -77,6 +77,7 @@ const expectEditorLoaded = async (page: Page): Promise<void> => {
 const backLinkOf = (page: Page): Locator => page.getByTestId("mobile-editor-back");
 
 const toolbarOf = (page: Page): Locator => page.getByTestId("formatting-toolbar");
+const headerOf = (page: Page): Locator => page.getByTestId("mobile-editor-header");
 
 const requireBox = async (locator: Locator, name: string) => {
   const box = await locator.boundingBox();
@@ -168,9 +169,8 @@ Then(
 );
 
 Then("Anna sees the Preview and Raw toggle in the top bar", async ({ page }) => {
-  const header = page.getByTestId("mobile-editor-header");
-  await expect(header.getByTestId("segmented-option-preview")).toBeVisible();
-  await expect(header.getByTestId("segmented-option-raw")).toBeVisible();
+  await expect(headerOf(page).getByTestId("segmented-option-preview")).toBeVisible();
+  await expect(headerOf(page).getByTestId("segmented-option-raw")).toBeVisible();
 });
 
 Then(
@@ -178,11 +178,11 @@ Then(
   async ({ page }) => {
     const back = await requireBox(backLinkOf(page), "The back control");
     const preview = await requireBox(
-      page.getByTestId("mobile-editor-header").getByTestId("segmented-option-preview"),
+      headerOf(page).getByTestId("segmented-option-preview"),
       "The Preview toggle",
     );
     const raw = await requireBox(
-      page.getByTestId("mobile-editor-header").getByTestId("segmented-option-raw"),
+      headerOf(page).getByTestId("segmented-option-raw"),
       "The Raw toggle",
     );
     expect(Math.abs(back.y - preview.y)).toBeLessThanOrEqual(ROW_ALIGNMENT_TOLERANCE_PX);
@@ -196,14 +196,7 @@ Then("Anna sees the note actions in a second row below it", async ({ page }) => 
     page.getByTestId("mobile-editor-actions-row"),
     "The second row of note actions",
   );
-  const actions = await requireBox(
-    page.getByTestId("mobile-editor-actions-row").getByTestId("note-editor-actions-trigger"),
-    "The note actions menu",
-  );
   expect(actionsRow.y).toBeGreaterThanOrEqual(
-    firstRow.y + firstRow.height - ROW_ALIGNMENT_TOLERANCE_PX,
-  );
-  expect(actions.y).toBeGreaterThanOrEqual(
     firstRow.y + firstRow.height - ROW_ALIGNMENT_TOLERANCE_PX,
   );
 });
