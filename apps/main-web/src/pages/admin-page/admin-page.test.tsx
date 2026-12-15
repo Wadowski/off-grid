@@ -48,8 +48,6 @@ const UPDATE_STATUS = {
 };
 
 const pending = () => new Promise<never>(() => undefined);
-const later = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 300));
-
 const renderAdmin = () =>
   render(
     <MemoryRouter>
@@ -107,12 +105,24 @@ describe("AdminPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Admin settings could not be loaded. Try again.",
     );
-    vi.mocked(webAdminClient.users).mockReturnValueOnce(later({ users: [ANNA] }) as never);
-    vi.mocked(webAdminClient.instanceSettings).mockReturnValueOnce(later(SETTINGS) as never);
+    let settleUsers!: (value: unknown) => void;
+    let settleSettings!: (value: unknown) => void;
+    vi.mocked(webAdminClient.users).mockReturnValueOnce(
+      new Promise((resolve) => {
+        settleUsers = resolve;
+      }) as never,
+    );
+    vi.mocked(webAdminClient.instanceSettings).mockReturnValueOnce(
+      new Promise((resolve) => {
+        settleSettings = resolve;
+      }) as never,
+    );
 
     fireEvent.click(screen.getByTestId("async-resource-retry"));
 
     expect(await screen.findByTestId("admin-skeleton")).toBeInTheDocument();
+    settleUsers({ users: [ANNA] });
+    settleSettings(SETTINGS);
     expect(await screen.findByText("Anna Kowalska")).toBeInTheDocument();
     await waitFor(() => expect(webAdminClient.users).toHaveBeenCalledTimes(2));
   });
