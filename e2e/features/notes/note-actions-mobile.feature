@@ -13,46 +13,46 @@ Feature: Acting on a note from the phone notes screens
 
   Scenario: I pin a note from its sheet on the phone
     Given Anna is signed in on a phone
+    And Anna prefers the list view
     And Anna has a personal note "Gift ideas"
     And Anna opens the personal folder list on the phone
-    And Anna prefers the list view
     When Anna opens the actions sheet for the note "Gift ideas"
     And Anna pins the note from the actions sheet
     Then the note "Gift ideas" is pinned
 
   Scenario: I archive a note from its sheet on the phone
     Given Anna is signed in on a phone
+    And Anna prefers the list view
     And Anna has a personal note "Old recipes"
     And Anna opens the personal folder list on the phone
-    And Anna prefers the list view
     When Anna opens the actions sheet for the note "Old recipes"
     And Anna archives the note from the actions sheet
     Then Anna sees no note "Old recipes" in her personal notes
 
   Scenario: I move a note to a folder from its sheet on the phone
     Given Anna is signed in on a phone
+    And Anna prefers the list view
     And Anna has a personal note folder "Recipes"
     And Anna has a personal note "Pancakes"
     And Anna opens the personal folder list on the phone
-    And Anna prefers the list view
     When Anna opens the actions sheet for the note "Pancakes"
     And Anna moves the note "Pancakes" to the folder "Recipes" from the actions sheet
     Then Anna sees the note "Pancakes" in the folder "Recipes"
 
   Scenario: I mark a note as a to-do from its sheet on the phone
     Given Anna is signed in on a phone
+    And Anna prefers the list view
     And Anna has a personal note "Call the plumber"
     And Anna opens the personal folder list on the phone
-    And Anna prefers the list view
     When Anna opens the actions sheet for the note "Call the plumber"
     And Anna marks the note as a to-do from the actions sheet
     Then the note "Call the plumber" is marked as a to-do
 
   Scenario: Moving a note to the trash from its sheet asks for confirmation
     Given Anna is signed in on a phone
+    And Anna prefers the list view
     And Anna has a personal note "Gift ideas"
     And Anna opens the personal folder list on the phone
-    And Anna prefers the list view
     When Anna opens the actions sheet for the note "Gift ideas"
     And Anna moves the note to the trash from the actions sheet
     Then Anna is asked to confirm moving the note to the trash
@@ -94,9 +94,9 @@ Feature: Acting on a note from the phone notes screens
   @a11y
   Scenario: The note actions sheet has no accessibility problems in light and dark mode
     Given Anna is signed in on a phone
+    And Anna prefers the list view
     And Anna has a personal note "Gift ideas"
     And Anna opens the personal folder list on the phone
-    And Anna prefers the list view
     When Anna opens the actions sheet for the note "Gift ideas"
     Then the note actions sheet has no accessibility problems in light mode
     And the note actions sheet has no accessibility problems in dark mode
