@@ -52,5 +52,7 @@ export const useLinkEntity = (
     }
   };
 
-  return { status, errorTextId, link };
+  const clearError = () => setErrorTextId(null);
+
+  return { status, errorTextId, clearError, link };
 };

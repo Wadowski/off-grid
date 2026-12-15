@@ -70,54 +70,41 @@ afterEach(() => {
 });
 
 describe("NoteLinksSection", () => {
-  it("offers Add link when the note can be edited", () => {
+  it("offers one Link an entity control when the note can be edited", () => {
     renderSection({ linkAction: LINK_ACTION });
 
-    expect(screen.getByTestId("note-links-add")).toHaveAccessibleName("Add link");
+    expect(screen.getByTestId("note-links-add")).toHaveAccessibleName("Link an entity");
   });
 
-  it("hides Add link when the note is read only", () => {
+  it("hides Link an entity when the note is read only", () => {
     renderSection({ linkAction: null });
 
     expect(screen.queryByTestId("note-links-add")).not.toBeInTheDocument();
   });
 
-  it("hides Add link while the links are loading", () => {
+  it("hides Link an entity while the links are loading", () => {
     renderSection({ status: "loading", linkAction: LINK_ACTION });
 
     expect(screen.queryByTestId("note-links-add")).not.toBeInTheDocument();
   });
 
-  it("asks whether to link a file or an event before the picker opens", () => {
+  it("opens the picker on the event and file types only, with the event type first", () => {
     renderSection({ linkAction: LINK_ACTION });
 
     fireEvent.click(screen.getByTestId("note-links-add"));
 
-    expect(screen.getByTestId("note-link-chooser")).toBeInTheDocument();
-    expect(screen.getByTestId("note-link-choose-file")).toHaveTextContent("Link a file");
-    expect(screen.getByTestId("note-link-choose-event")).toHaveTextContent("Link an event");
-    expect(screen.queryByTestId("link-picker")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Link an entity" })).toBeInTheDocument();
+    expect(screen.getByTestId("segmented-option-calendar-event")).toBeInTheDocument();
+    expect(screen.getByTestId("segmented-option-file")).toBeInTheDocument();
+    expect(screen.queryByTestId("segmented-option-note")).not.toBeInTheDocument();
   });
 
-  it("opens the file picker for the note when a file is chosen", async () => {
-    vi.spyOn(filesApi, "listDrives").mockResolvedValue([]);
+  it("closes the picker when cancelled", () => {
     renderSection({ linkAction: LINK_ACTION });
 
     fireEvent.click(screen.getByTestId("note-links-add"));
-    fireEvent.click(screen.getByTestId("note-link-choose-file"));
+    fireEvent.click(screen.getByTestId("link-picker-cancel"));
 
-    expect(await screen.findByTestId("link-picker")).toBeInTheDocument();
-    expect(screen.getByRole("dialog", { name: "Link a file" })).toBeInTheDocument();
-    expect(screen.queryByTestId("note-link-chooser")).not.toBeInTheDocument();
-  });
-
-  it("closes the chooser without opening a picker when cancelled", () => {
-    renderSection({ linkAction: LINK_ACTION });
-
-    fireEvent.click(screen.getByTestId("note-links-add"));
-    fireEvent.click(screen.getByTestId("note-link-chooser-cancel"));
-
-    expect(screen.queryByTestId("note-link-chooser")).not.toBeInTheDocument();
     expect(screen.queryByTestId("link-picker")).not.toBeInTheDocument();
   });
 

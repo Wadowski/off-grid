@@ -20,7 +20,8 @@ export const useEventLinkItems = (
     removable,
     subscribeEventsChanged,
   );
+  const linkedEventIds = useMemo(() => toLinkedIds(state.links, "calendar-event"), [state.links]);
   const linkedFileIds = useMemo(() => toLinkedFileIds(state.links), [state.links]);
   const linkedNoteIds = useMemo(() => toLinkedIds(state.links, "note"), [state.links]);
-  return { ...state, linkedFileIds, linkedNoteIds };
+  return { ...state, linkedEventIds, linkedFileIds, linkedNoteIds };
 };

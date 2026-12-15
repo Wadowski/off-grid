@@ -10,6 +10,7 @@ import { toEntityLinkItems } from "../../../../relations/to-entity-link-items.js
 import { toLinkedIds } from "../../../../relations/to-linked-ids.js";
 import { FileLinksEmpty } from "../file-links-empty/file-links-empty.js";
 import { LinkAction } from "../../../../link-picker/components/link-action/link-action.js";
+import { toLinkTargetTypes } from "../../../../link-picker/to-link-target-types.js";
 import { FileLinksFailed } from "./components/file-links-failed/file-links-failed.js";
 import { FileLinksSkeleton } from "./components/file-links-skeleton/file-links-skeleton.js";
 import { fileLinksStyle } from "./styles.js";
@@ -50,24 +51,18 @@ export const FileLinks = ({
     );
   const addAction =
     familyId === undefined ? null : (
-      <>
-        <LinkAction
-          testId="file-links-add-event"
-          subject={{ type: "file", id: fileId }}
-          targetType="calendar-event"
-          familyId={familyId}
-          linkedIds={toLinkedIds(links.links, "calendar-event")}
-          onLinked={() => void links.refreshQuietly()}
-        />
-        <LinkAction
-          testId="file-links-add-note"
-          subject={{ type: "file", id: fileId }}
-          targetType="note"
-          familyId={familyId}
-          linkedIds={toLinkedIds(links.links, "note")}
-          onLinked={() => void links.refreshQuietly()}
-        />
-      </>
+      <LinkAction
+        testId="file-links-add"
+        subject={{ type: "file", id: fileId }}
+        targetTypes={toLinkTargetTypes("file")}
+        familyId={familyId}
+        linkedIdsByType={{
+          "calendar-event": toLinkedIds(links.links, "calendar-event"),
+          file: toLinkedIds(links.links, "file"),
+          note: toLinkedIds(links.links, "note"),
+        }}
+        onLinked={() => void links.refreshQuietly()}
+      />
     );
   if (items.length === 0) {
     return (

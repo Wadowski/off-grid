@@ -9,6 +9,7 @@ import { ToastContext } from "../toasts/toast-context.js";
 import * as filesApi from "../files/files-api.js";
 import type { Drive, FileEntry, LinkableEvent } from "../files/types.js";
 import { LinkPicker } from "./link-picker.js";
+import type { LinkPickerProps } from "./types.js";
 
 const FILE_ID = "7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a" as FileEntry["id"];
 const FAMILY_ID = "9e0f1a2b-3c4d-4e5f-8a6b-7c8d9e0f1a2b" as NonNullable<Drive["familyId"]>;
@@ -65,9 +66,9 @@ const renderPicker = (linkedEventIds: ReadonlySet<string> = new Set()) => {
     <ToastContext.Provider value={{ showToast, dismissToast: vi.fn() }}>
       <LinkPicker
         subject={{ type: "file", id: FILE_ID }}
-        targetType="calendar-event"
+        targetTypes={["calendar-event"]}
         familyId={FAMILY_ID}
-        linkedIds={linkedEventIds}
+        linkedIdsByType={{ "calendar-event": linkedEventIds, file: new Set(), note: new Set() }}
         onLinked={onLinked}
         onClose={onClose}
       />
@@ -84,7 +85,7 @@ describe("LinkPicker with an event target", () => {
     listEvents([DENTIST]);
     renderPicker();
 
-    expect(screen.getByRole("dialog", { name: "Link an event" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Link an entity" })).toBeInTheDocument();
     expect(screen.getByLabelText("Search events")).toBeInTheDocument();
     await screen.findByTestId("link-picker-row-e1");
   });
@@ -271,5 +272,71 @@ describe("LinkPicker with an event target", () => {
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe("LinkPicker with several target types", () => {
+  const renderWithTypes = (
+    targetTypes: LinkPickerProps["targetTypes"],
+    subject: LinkPickerProps["subject"] = { type: "file", id: FILE_ID },
+  ) => {
+    const onLinked = vi.fn();
+    render(
+      <ToastContext.Provider value={{ showToast: vi.fn(() => "toast-1"), dismissToast: vi.fn() }}>
+        <LinkPicker
+          subject={subject}
+          targetTypes={targetTypes}
+          familyId={FAMILY_ID}
+          linkedIdsByType={{
+            "calendar-event": new Set(),
+            file: new Set(),
+            note: new Set(),
+          }}
+          onLinked={onLinked}
+          onClose={vi.fn()}
+        />
+      </ToastContext.Provider>,
+    );
+    return { onLinked };
+  };
+
+  it("offers a type switch with exactly the given types", () => {
+    listEvents([DENTIST]);
+    renderWithTypes(["calendar-event", "file"]);
+
+    expect(screen.getByTestId("segmented-option-calendar-event")).toBeInTheDocument();
+    expect(screen.getByTestId("segmented-option-file")).toBeInTheDocument();
+    expect(screen.queryByTestId("segmented-option-note")).not.toBeInTheDocument();
+  });
+
+  it("offers no type switch when only one type is given", async () => {
+    listEvents([DENTIST]);
+    renderWithTypes(["calendar-event"]);
+
+    await screen.findByTestId("link-picker-row-e1");
+    expect(screen.queryByRole("group", { name: "Type of item to link" })).not.toBeInTheDocument();
+  });
+
+  it("does not offer the subject itself in the list of its own type", async () => {
+    listEvents([DENTIST, LUNCH]);
+    renderWithTypes(["calendar-event", "file"], { type: "calendar-event", id: "e1" });
+
+    await screen.findByTestId("link-picker-row-e2");
+    expect(screen.queryByTestId("link-picker-row-e1")).not.toBeInTheDocument();
+  });
+
+  it("shows the list of the chosen type and clears the search text", async () => {
+    listEvents([DENTIST]);
+    vi.spyOn(filesApi, "listDrives").mockResolvedValue([]);
+    renderWithTypes(["calendar-event", "file"]);
+    fireEvent.change(await screen.findByTestId("link-picker-search"), {
+      target: { value: "Den" },
+    });
+
+    fireEvent.click(screen.getByTestId("segmented-option-file"));
+
+    expect(screen.getByTestId("segmented-option-file")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("link-picker-search")).toHaveValue("");
+    expect(screen.queryByTestId("link-picker-row-e1")).not.toBeInTheDocument();
   });
 });

@@ -16,13 +16,15 @@ export const LinkPickerFileList = ({
   searchText,
   familyId,
   linkedIds,
+  excludedId,
   linking,
   onChoose,
 }: LinkPickerSourceProps) => {
   const picker = useLinkFilePicker(familyId, searchText);
+  const offeredRows = picker.rows.filter((row) => row.kind !== "file" || row.id !== excludedId);
   const statusKind = toFilePickerStatusKind(
     picker.status,
-    picker.rows.length,
+    offeredRows.length,
     picker.searching,
     picker.location.drive === null,
   );
@@ -47,7 +49,7 @@ export const LinkPickerFileList = ({
         <LinkPickerFileLocation location={picker.location} onBack={picker.goBack} />
       )}
       {statusProps === null ? (
-        picker.rows.map((row) => (
+        offeredRows.map((row) => (
           <LinkPickerFileRow
             key={row.kind === "drive" ? row.drive.id : row.id}
             row={row}

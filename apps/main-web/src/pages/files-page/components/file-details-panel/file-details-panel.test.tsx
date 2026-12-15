@@ -284,7 +284,7 @@ describe("FileDetailsPanel", () => {
     render(panelFor(FILE_ID, vi.fn(), [personalDrive]));
     fireEvent.click(await screen.findByTestId("segmented-option-links"));
 
-    expect(await screen.findByRole("button", { name: "Link an event" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Link an entity" })).toBeInTheDocument();
   });
 
   it("does not offer to link an item while the drive of the file is not known", async () => {
@@ -294,7 +294,7 @@ describe("FileDetailsPanel", () => {
     fireEvent.click(await screen.findByTestId("segmented-option-links"));
 
     await screen.findByTestId("file-links-empty");
-    expect(screen.queryByRole("button", { name: "Link an event" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Link an entity" })).not.toBeInTheDocument();
   });
 
   it("lists the versions newest first on the Activity tab with the count beside it", async () => {

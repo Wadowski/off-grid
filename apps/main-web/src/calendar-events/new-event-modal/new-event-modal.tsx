@@ -407,6 +407,9 @@ export const NewEventModal = ({
       linkAction={{
         eventId: editing?.eventId ?? null,
         eventFamilyId: linkFamilyId,
+        linkedEventIds: isEditing
+          ? savedLinks.linkedEventIds
+          : pendingLinkedIds(pendingLinks, "calendar-event"),
         linkedFileIds: isEditing
           ? savedLinks.linkedFileIds
           : pendingLinkedIds(pendingLinks, "file"),

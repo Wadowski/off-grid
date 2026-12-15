@@ -13,6 +13,7 @@ import {
 import { RemoveLinkConfirmation } from "../../../../files/components/remove-link-confirmation/remove-link-confirmation.js";
 import { EventLinksSkeleton } from "../event-links-skeleton/event-links-skeleton.js";
 import { LinkAction } from "../../../../link-picker/components/link-action/link-action.js";
+import { toLinkTargetTypes } from "../../../../link-picker/to-link-target-types.js";
 import { toEventLinkSubject } from "../../to-event-link-subject.js";
 import { eventLinksErrorStyle, eventLinksHeadingStyle, eventLinksSectionStyle } from "./styles.js";
 import type { EventLinksSectionProps } from "./types.js";
@@ -58,26 +59,19 @@ export const EventLinksSection = ({
       )}
       {status === "ready" && items.length > 0 && <EntityLinkList items={items} variant={variant} />}
       {status === "ready" && linkAction !== null && (
-        <>
-          <LinkAction
-            testId="event-links-add-file"
-            subject={toEventLinkSubject(linkAction.eventId)}
-            targetType="file"
-            familyId={linkAction.eventFamilyId}
-            linkedIds={linkAction.linkedFileIds}
-            onLinked={linkAction.onLinked}
-            onPick={linkAction.onPick}
-          />
-          <LinkAction
-            testId="event-links-add-note"
-            subject={toEventLinkSubject(linkAction.eventId)}
-            targetType="note"
-            familyId={linkAction.eventFamilyId}
-            linkedIds={linkAction.linkedNoteIds}
-            onLinked={linkAction.onLinked}
-            onPick={linkAction.onPick}
-          />
-        </>
+        <LinkAction
+          testId="event-links-add"
+          subject={toEventLinkSubject(linkAction.eventId)}
+          targetTypes={toLinkTargetTypes("calendar-event")}
+          familyId={linkAction.eventFamilyId}
+          linkedIdsByType={{
+            "calendar-event": linkAction.linkedEventIds,
+            file: linkAction.linkedFileIds,
+            note: linkAction.linkedNoteIds,
+          }}
+          onLinked={linkAction.onLinked}
+          onPick={linkAction.onPick}
+        />
       )}
       {removeAction !== null && <RemoveLinkConfirmation {...removeAction} />}
     </CrossFade>
