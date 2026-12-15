@@ -158,6 +158,7 @@ describe("NotificationsModal", () => {
     const onClose = vi.fn();
     renderModal(inboxWith(), onClose);
 
+    fireEvent.pointerDown(dialogOf());
     fireEvent.click(dialogOf());
 
     expect(onClose).toHaveBeenCalledTimes(1);

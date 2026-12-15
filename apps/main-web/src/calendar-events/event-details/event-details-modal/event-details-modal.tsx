@@ -40,7 +40,6 @@ export const EventDetailsModal = ({
       style={eventDialogStyle(false)}
       labelledBy="event-details-heading"
       onClose={onClose}
-      dismissOnBackdropClick
       testId="event-details-modal"
     >
       <div style={eventDialogShellStyle}>

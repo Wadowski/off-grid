@@ -29,7 +29,6 @@ export const NotificationsPopover = ({ onClose }: NotificationsPopoverProps) => 
       dialogRef={dialogRef}
       labelledBy={NOTIFICATIONS_POPOVER_TITLE_ID}
       onClose={onClose}
-      dismissOnBackdropClick
       testId="notifications-popover"
       style={notificationsPopoverDialogStyle}
     >

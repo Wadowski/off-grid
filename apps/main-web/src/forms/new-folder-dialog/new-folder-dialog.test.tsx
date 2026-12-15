@@ -64,4 +64,39 @@ describe("NewFolderDialog", () => {
 
     await waitFor(() => expect(screen.getByTestId(DIALOG_TEST_ID)).not.toHaveAttribute("open"));
   });
+
+  it("closes on a backdrop click when the name is still empty", async () => {
+    const { onClose } = renderDialog(vi.fn().mockResolvedValue(true));
+
+    fireEvent.pointerDown(screen.getByTestId(DIALOG_TEST_ID));
+    fireEvent.click(screen.getByTestId(DIALOG_TEST_ID));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+
+  it("asks before discarding a typed name on a backdrop click, and keeps it on Keep editing", () => {
+    renderDialog(vi.fn().mockResolvedValue(true));
+    fireEvent.change(screen.getByTestId("new-folder-name"), { target: { value: "Holiday" } });
+
+    fireEvent.pointerDown(screen.getByTestId(DIALOG_TEST_ID));
+    fireEvent.click(screen.getByTestId(DIALOG_TEST_ID));
+    expect(screen.getByTestId("discard-changes-dialog")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("discard-changes-keep-editing"));
+
+    expect(screen.queryByTestId("discard-changes-dialog")).not.toBeInTheDocument();
+    expect(screen.getByTestId(DIALOG_TEST_ID)).toHaveAttribute("open");
+    expect(screen.getByTestId("new-folder-name")).toHaveValue("Holiday");
+  });
+
+  it("closes when the typed name is discarded", async () => {
+    const { onClose } = renderDialog(vi.fn().mockResolvedValue(true));
+    fireEvent.change(screen.getByTestId("new-folder-name"), { target: { value: "Holiday" } });
+    fireEvent.pointerDown(screen.getByTestId(DIALOG_TEST_ID));
+    fireEvent.click(screen.getByTestId(DIALOG_TEST_ID));
+
+    fireEvent.click(screen.getByTestId("discard-changes-confirm"));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
 });

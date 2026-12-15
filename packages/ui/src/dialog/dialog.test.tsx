@@ -283,25 +283,125 @@ describe("Dialog", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("closes on a backdrop click only when asked to, and not on a click inside", () => {
-    const { rerender } = render(
+  it("closes on a press and release on the backdrop, and not on a click inside", () => {
+    render(
       <Dialog labelledBy="title" onClose={vi.fn()} testId="dialog">
         <h2 id="title">Invite</h2>
       </Dialog>,
     );
+
+    fireEvent.pointerDown(screen.getByRole("heading", { name: "Invite" }));
     fireEvent.click(screen.getByTestId("dialog"));
     expect(screen.getByTestId("dialog")).toHaveAttribute("open");
 
-    rerender(
-      <Dialog labelledBy="title" onClose={vi.fn()} dismissOnBackdropClick testId="dialog">
+    fireEvent.pointerDown(screen.getByTestId("dialog"));
+    fireEvent.click(screen.getByTestId("dialog"));
+    expect(screen.getByTestId("dialog")).not.toHaveAttribute("open");
+  });
+
+  it("does not close on a backdrop click when dismissOnBackdropClick is false", () => {
+    render(
+      <Dialog labelledBy="title" onClose={vi.fn()} dismissOnBackdropClick={false} testId="dialog">
         <h2 id="title">Invite</h2>
       </Dialog>,
     );
-    fireEvent.click(screen.getByRole("heading", { name: "Invite" }));
-    expect(screen.getByTestId("dialog")).toHaveAttribute("open");
 
+    fireEvent.pointerDown(screen.getByTestId("dialog"));
     fireEvent.click(screen.getByTestId("dialog"));
-    expect(screen.getByTestId("dialog")).not.toHaveAttribute("open");
+
+    expect(screen.getByTestId("dialog")).toHaveAttribute("open");
+  });
+
+  it("does not close when a press that started inside ends on the backdrop", () => {
+    render(
+      <Dialog labelledBy="title" onClose={vi.fn()} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    fireEvent.pointerDown(screen.getByRole("heading", { name: "Invite" }));
+    fireEvent.click(screen.getByTestId("dialog"));
+
+    expect(screen.getByTestId("dialog")).toHaveAttribute("open");
+  });
+
+  it("keeps the dialog open when a cancel listener prevents the close on a backdrop click", () => {
+    render(
+      <Dialog labelledBy="title" onClose={vi.fn()} testId="dialog">
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+    dialogElementOf().addEventListener("cancel", (event) => event.preventDefault());
+
+    fireEvent.pointerDown(screen.getByTestId("dialog"));
+    fireEvent.click(screen.getByTestId("dialog"));
+
+    expect(screen.getByTestId("dialog")).toHaveAttribute("open");
+  });
+
+  it("calls onDismissRequest instead of closing on a backdrop click", () => {
+    const onDismissRequest = vi.fn();
+    render(
+      <Dialog
+        labelledBy="title"
+        onClose={vi.fn()}
+        onDismissRequest={onDismissRequest}
+        testId="dialog"
+      >
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    fireEvent.pointerDown(screen.getByTestId("dialog"));
+    fireEvent.click(screen.getByTestId("dialog"));
+
+    expect(onDismissRequest).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("dialog")).toHaveAttribute("open");
+  });
+
+  it("calls onDismissRequest and keeps the dialog open on a cancel event", () => {
+    const onDismissRequest = vi.fn();
+    render(
+      <Dialog
+        labelledBy="title"
+        onClose={vi.fn()}
+        onDismissRequest={onDismissRequest}
+        testId="dialog"
+      >
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+
+    const notPrevented = dialogElementOf().dispatchEvent(new Event("cancel", { cancelable: true }));
+
+    expect(notPrevented).toBe(false);
+    expect(onDismissRequest).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("dialog")).toHaveAttribute("open");
+  });
+
+  it("calls onDismissRequest instead of closing when a sheet is dragged away", () => {
+    const onDismissRequest = vi.fn();
+    const onClose = vi.fn();
+    stubViewport(true);
+    stubPointerEvent();
+    render(
+      <Dialog
+        labelledBy="title"
+        onClose={onClose}
+        onDismissRequest={onDismissRequest}
+        placement="sheet"
+        testId="dialog"
+      >
+        <h2 id="title">Invite</h2>
+      </Dialog>,
+    );
+    sheetHeightOf(dialogElementOf(), 400);
+
+    dragDown(0, 300);
+
+    expect(onDismissRequest).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByTestId("dialog")).toHaveAttribute("open");
   });
 
   it("adds the sheet class and a drag handle only for a sheet placement", () => {

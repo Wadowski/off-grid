@@ -43,6 +43,8 @@ The duration rule reads the line that holds `transition` or `animation`; a durat
 
 Every `Dialog` fades and scales in and out with the `slow` token: the panel scales from 0.96 to 1 and the backdrop fades (and its blur grows), using `enter` on open and `exit` on close. The rules live in `tokensStylesheet`, behind `@supports (transition-behavior: allow-discrete)`, so browsers without it open and close instantly.
 
+A click on the backdrop closes a `Dialog` like its close control. A dialog with unsaved input shows a discard confirmation first, and the backdrop, Escape and sheet drag-close all go through the same request.
+
 Closing is deferred in JavaScript, not in CSS. The native dialog closes at once, so focus returns and the page is released immediately. `Dialog` calls `onClose` after the exit has played, or after the `slow` duration plus a margin if `transitionend` never fires, and calls it once. Reduced motion and browsers without the exit transition call `onClose` at once. Decision and trade-offs: [ADR 0047](adr/0047-deferred-dialog-close-for-exit-motion.md).
 
 ## Sheets

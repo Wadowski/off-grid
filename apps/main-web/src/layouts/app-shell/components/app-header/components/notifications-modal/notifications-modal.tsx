@@ -24,7 +24,6 @@ export const NotificationsModal = ({ onClose }: NotificationsModalProps) => {
       dialogRef={dialogRef}
       labelledBy={NOTIFICATIONS_MODAL_TITLE_ID}
       onClose={onClose}
-      dismissOnBackdropClick
       placement="sheet"
       testId="notifications-modal"
     >

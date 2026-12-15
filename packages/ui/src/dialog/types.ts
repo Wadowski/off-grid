@@ -12,6 +12,7 @@ export type DialogProps = {
   readonly className?: string;
   readonly style?: CSSProperties;
   readonly dismissOnBackdropClick?: boolean;
+  readonly onDismissRequest?: () => void;
   readonly placement?: DialogPlacement;
   readonly fullHeight?: boolean;
   readonly testId?: string;

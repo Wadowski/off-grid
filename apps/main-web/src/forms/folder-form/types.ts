@@ -29,6 +29,7 @@ export type FolderFormProps = {
   readonly errorTextId: FilesErrorTextId | null;
   readonly onSubmit: (name: string) => Promise<void>;
   readonly onCancel: () => void;
+  readonly onDirtyChange?: (dirty: boolean) => void;
   readonly copy?: FolderFormCopy;
   readonly initialName?: string;
   readonly initialSelectionEnd?: number;
