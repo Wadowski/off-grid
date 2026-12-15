@@ -7,4 +7,5 @@ export type FolderListHeaderProps = {
   readonly backTo: string;
   readonly title: ReactNode;
   readonly subtitle: ReactNode;
+  readonly actions?: ReactNode;
 };

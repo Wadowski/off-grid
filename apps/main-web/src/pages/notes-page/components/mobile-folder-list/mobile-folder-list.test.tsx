@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
+import { NOTES_VIEW_PREFERENCE_KEY } from "../../../../notes/constants.js";
 import { listFolderNotes } from "../../../../notes/list-folder-notes.js";
 import { ToastProvider } from "../../../../toasts/toast-provider.js";
 import type { NoteListItem, NotesOutletContext } from "../../../../notes/types.js";
@@ -51,17 +52,17 @@ const context: NotesOutletContext = {
   openNewFolder: vi.fn(),
 };
 
-const renderList = () =>
+const renderList = (folder = "all") =>
   render(
-    <MemoryRouter initialEntries={["/notes/personal/all"]}>
+    <MemoryRouter initialEntries={[`/notes/personal/${folder}`]}>
       <ToastProvider placement="bottom-start">
         <Routes>
           <Route path="/notes" element={<Outlet context={context} />}>
             <Route
-              path="personal/all"
+              path={`personal/${folder}`}
               element={
                 <MobileFolderList
-                  selection={{ owner: "personal", folder: "all", noteId: null, tags: [] }}
+                  selection={{ owner: "personal", folder, noteId: null, tags: [] }}
                 />
               }
             />
@@ -74,6 +75,7 @@ const renderList = () =>
 describe("MobileFolderList", () => {
   beforeEach(() => {
     vi.mocked(listFolderNotes).mockReset();
+    window.localStorage.clear();
   });
 
   afterEach(() => {
@@ -93,6 +95,7 @@ describe("MobileFolderList", () => {
   });
 
   it("shows the pinned section and recent notes with a progress pill for to-dos", async () => {
+    window.localStorage.setItem(NOTES_VIEW_PREFERENCE_KEY, JSON.stringify("list"));
     vi.mocked(listFolderNotes).mockResolvedValue({
       items: [note({ id: "n-1", pinned: true }), note({ id: "n-2", title: "" })],
       nextCursor: null,
@@ -111,5 +114,51 @@ describe("MobileFolderList", () => {
     renderList();
     expect(await screen.findByTestId("folder-list-error")).toBeTruthy();
     expect(screen.getByTestId("folder-list-retry")).toBeTruthy();
+  });
+
+  it("renders the view toggle inside the folder list header", async () => {
+    vi.mocked(listFolderNotes).mockResolvedValue({
+      items: [note({ id: "n-1" })],
+      nextCursor: null,
+      total: 1,
+    } as never);
+    renderList();
+    const header = await screen.findByTestId("folder-list-header");
+    expect(within(header).getByRole("group", { name: "View" })).toBeTruthy();
+    expect(screen.getAllByRole("group", { name: "View" })).toHaveLength(1);
+  });
+
+  it("shows the recent notes as grid cards by default", async () => {
+    vi.mocked(listFolderNotes).mockResolvedValue({
+      items: [note({ id: "n-1" })],
+      nextCursor: null,
+      total: 1,
+    } as never);
+    renderList();
+    expect(await screen.findByTestId("note-grid-card-n-1")).toBeTruthy();
+    expect(screen.queryByTestId("note-row-n-1")).toBeNull();
+  });
+
+  it("switches the recent notes to rows when the list view is chosen", async () => {
+    vi.mocked(listFolderNotes).mockResolvedValue({
+      items: [note({ id: "n-1" })],
+      nextCursor: null,
+      total: 1,
+    } as never);
+    renderList();
+    fireEvent.click(await screen.findByRole("button", { name: "List view" }));
+    expect(await screen.findByTestId("note-row-n-1")).toBeTruthy();
+    expect(screen.queryByTestId("note-grid-card-n-1")).toBeNull();
+  });
+
+  it("hides the view toggle in the trash", async () => {
+    vi.mocked(listFolderNotes).mockResolvedValue({
+      items: [note({ id: "n-1" })],
+      nextCursor: null,
+      total: 1,
+    } as never);
+    renderList("trash");
+    await screen.findByTestId("folder-list-header");
+    expect(screen.queryByRole("group", { name: "View" })).toBeNull();
   });
 });
