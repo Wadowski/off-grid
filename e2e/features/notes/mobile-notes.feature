@@ -82,6 +82,7 @@ Feature: The phone notes screens with the folders and the folder list
 
   Scenario: Searching in a folder shows only the matching notes
     Given I am signed in as "Anna Kowalska", a regular member
+    And Anna prefers the list view
     And Anna has a personal folder "Recipes" with the notes "Lasagne" and "Soup"
     When Anna opens the folder "Recipes" on a phone
     And Anna searches the folder for "Lasagne"
@@ -96,6 +97,7 @@ Feature: The phone notes screens with the folders and the folder list
 
   Scenario: Sorting by oldest created puts the first created note first
     Given I am signed in as "Anna Kowalska", a regular member
+    And Anna prefers the list view
     And Anna has a personal folder "Recipes" with the notes "Lasagne" and "Soup" in that order
     When Anna opens the folder "Recipes" on a phone
     And Anna sorts the notes by oldest created
@@ -103,6 +105,7 @@ Feature: The phone notes screens with the folders and the folder list
 
   Scenario: Selecting a tag pill filters the list to that tag and keeps the filter after a reload
     Given I am signed in as "Anna Kowalska", a regular member
+    And Anna prefers the list view
     And Anna has a personal note "Lasagne" tagged "#recipes"
     And Anna has a personal note "Soup" without a tag
     When Anna opens the folder "All Notes" on a phone
@@ -113,6 +116,7 @@ Feature: The phone notes screens with the folders and the folder list
 
   Scenario: Deselecting a tag pill shows all notes again
     Given I am signed in as "Anna Kowalska", a regular member
+    And Anna prefers the list view
     And Anna has a personal note "Lasagne" tagged "#recipes"
     And Anna has a personal note "Soup" without a tag
     When Anna opens the folder "All Notes" on a phone
@@ -120,12 +124,22 @@ Feature: The phone notes screens with the folders and the folder list
     And Anna deselects the tag pill "#recipes"
     Then the folder list shows the notes "Lasagne" and "Soup"
 
-  Scenario: The grid toggle switches the recent notes between a list and a grid
+  @wip
+  Scenario: The view toggle in the folder list header switches the recent notes from the grid to a list
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes" with the note "Soup"
     When Anna opens the folder "Recipes" on a phone
-    And Anna switches the notes to the grid view
     Then the recent notes are shown as cards
+    When Anna switches the notes to the list view
+    Then the recent notes are shown as rows
+
+  @wip
+  Scenario: The notes view toggle sits in the folder list header, not next to the sort control
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the note "Soup"
+    When Anna opens the folder "Recipes" on a phone
+    Then the view toggle is in the folder list header
+    And the sort control row has no view toggle
 
   Scenario: Compose creates a note in the folder and opens it
     Given I am signed in as "Anna Kowalska", a regular member
@@ -145,6 +159,7 @@ Feature: The phone notes screens with the folders and the folder list
   @screen:notes-mobile-loading
   Scenario: The folder list shows a loading skeleton while its notes load
     Given I am signed in as "Anna Kowalska", a regular member
+    And Anna prefers the list view
     And Anna has a personal folder "Recipes" with the note "Soup"
     And the folder notes load slowly
     When Anna opens the folder "Recipes" on a phone
@@ -154,6 +169,7 @@ Feature: The phone notes screens with the folders and the folder list
 
   Scenario: A failed folder list load shows an error and Retry loads the notes
     Given I am signed in as "Anna Kowalska", a regular member
+    And Anna prefers the list view
     And Anna has a personal folder "Recipes" with the note "Soup"
     And the next folder notes request fails
     When Anna opens the folder "Recipes" on a phone
@@ -163,6 +179,7 @@ Feature: The phone notes screens with the folders and the folder list
 
   Scenario: A note row date does not overlap its actions button
     Given I am signed in as "Anna Kowalska", a regular member
+    And Anna prefers the list view
     And Anna has a personal folder "Recipes" with the note "Soup"
     When Anna opens the folder "Recipes" on a phone
     Then the date of the note "Soup" does not overlap its actions button
