@@ -34,7 +34,7 @@ export const LinkPickerEventRow = ({
       data-linked={linked}
       onClick={() => {
         if (!unavailable) {
-          onChoose(event.id);
+          onChoose(event.id, event.title);
         }
       }}
     >

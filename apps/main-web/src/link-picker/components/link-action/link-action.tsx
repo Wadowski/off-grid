@@ -14,6 +14,7 @@ export const LinkAction = ({
   familyId,
   linkedIds,
   onLinked,
+  onPick,
 }: LinkActionProps) => {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -43,6 +44,7 @@ export const LinkAction = ({
           familyId={familyId}
           linkedIds={linkedIds}
           onLinked={onLinked}
+          onPick={onPick}
           onClose={close}
         />
       ) : null}

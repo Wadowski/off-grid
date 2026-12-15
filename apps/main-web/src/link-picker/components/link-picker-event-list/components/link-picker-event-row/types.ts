@@ -8,5 +8,5 @@ export type LinkPickerEventRowProps = {
   readonly linked: boolean;
   readonly timeZone: string;
   readonly disabled: boolean;
-  readonly onChoose: (eventId: LinkableEvent["id"]) => void;
+  readonly onChoose: (eventId: LinkableEvent["id"], title: string) => void;
 };

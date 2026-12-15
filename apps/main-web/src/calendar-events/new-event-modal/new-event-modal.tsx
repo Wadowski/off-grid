@@ -14,6 +14,12 @@ import { eventDialogShellStyle, newEventDialogStyle } from "../dialog-styles.js"
 import { notifyEventsChanged } from "../notify-events-changed.js";
 import { defaultEventForm, toCreateEventRequest, withField } from "../event-form.js";
 import { toUpdateEventRequest } from "../to-update-event-request.js";
+import { EventLinksSection } from "../event-links/components/event-links-section/event-links-section.js";
+import { linkPendingItems } from "../event-links/link-pending-items.js";
+import { useEventLinkItems } from "../event-links/use-event-link-items.js";
+import { pendingLinkedIds } from "../event-links/pending-linked-ids.js";
+import { toPendingLinkItems } from "../event-links/to-pending-link-items.js";
+import type { LinkPickerPick } from "../../link-picker/types.js";
 import type { EventFormErrors, EventFormValues, GuestChanges } from "../types.js";
 import { guestChanges } from "../guests/guest-changes.js";
 import { GuestField } from "../guests/guest-field/guest-field.js";
@@ -31,12 +37,16 @@ const alertTextIdFor = (
   errors: EventFormErrors,
   saveFailed: boolean,
   guestsFailed: boolean,
+  linksFailed: boolean,
 ): FormAlertTextId | undefined => {
   if (saveFailed) {
     return "calendar.eventModal.saveFailed";
   }
   if (guestsFailed) {
     return "calendar.guests.partialFailure";
+  }
+  if (linksFailed) {
+    return "calendar.eventModal.linksFailed";
   }
   if (errors.form === "incomplete") {
     return "calendar.eventModal.incomplete";
@@ -79,6 +89,8 @@ export const NewEventModal = ({
   const [pendingGuests, setPendingGuests] = useState<GuestChanges | undefined>(undefined);
   const [guestsFailed, setGuestsFailed] = useState(false);
   const [guestsSeeded, setGuestsSeeded] = useState(false);
+  const [pendingLinks, setPendingLinks] = useState<readonly LinkPickerPick[]>([]);
+  const [linksFailed, setLinksFailed] = useState(false);
   const [baselineGuestIds, setBaselineGuestIds] = useState<readonly string[]>([]);
   const existingGuests = useEventGuests(editing?.eventId);
   const selfUserId = session.status === "signedIn" ? session.user.id : "";
@@ -90,6 +102,12 @@ export const NewEventModal = ({
   const selectedCalendar = calendars.find((calendar) => calendar.id === calendarId);
   const guestsAllowed = selectedCalendar?.familyId === null;
   const guestsLoaded = editing === undefined || existingGuests.status === "ready";
+  const isEditing = editing !== undefined;
+  const eventCalendar = isEditing
+    ? calendars.find((calendar) => calendar.id === editing.initialValues.calendarId)
+    : selectedCalendar;
+  const linkFamilyId = eventCalendar?.familyId ?? null;
+  const savedLinks = useEventLinkItems(editing?.eventId, linkFamilyId ?? undefined, true);
 
   useEffect(() => {
     if (editing === undefined || guestsSeeded || existingGuests.status !== "ready") {
@@ -128,7 +146,31 @@ export const NewEventModal = ({
 
   const dismiss = () => dialogRef.current?.close();
 
+  const addPendingLink = (pick: LinkPickerPick) =>
+    setPendingLinks((current) =>
+      current.some((item) => item.targetType === pick.targetType && item.targetId === pick.targetId)
+        ? current
+        : [...current, pick],
+    );
+
+  const removePendingLink = (pick: LinkPickerPick) =>
+    setPendingLinks((current) =>
+      current.filter(
+        (item) => item.targetType !== pick.targetType || item.targetId !== pick.targetId,
+      ),
+    );
+
   const finishSave = async (eventId: string) => {
+    if (pendingLinks.length > 0) {
+      const failed = await linkPendingItems(eventId, pendingLinks);
+      if (failed.length > 0) {
+        setPendingLinks(failed);
+        setSaving(false);
+        setLinksFailed(true);
+        return;
+      }
+      setPendingLinks([]);
+    }
     if (!linksCreatedEvent) {
       setSaving(false);
       onSaved();
@@ -182,6 +224,12 @@ export const NewEventModal = ({
       setSaving(true);
       setGuestsFailed(false);
       await applyGuestChanges(savedEventId, pendingGuests);
+      return;
+    }
+    if (savedEventId !== undefined && linksFailed) {
+      setSaving(true);
+      setLinksFailed(false);
+      await finishSave(savedEventId);
       return;
     }
     if (linkFailed) {
@@ -343,7 +391,41 @@ export const NewEventModal = ({
     </div>
   );
 
-  const alertTextId = alertTextIdFor(errors, saveFailed, guestsFailed);
+  const alertTextId = alertTextIdFor(errors, saveFailed, guestsFailed, linksFailed);
+
+  const linksSection = (
+    <EventLinksSection
+      status={isEditing ? savedLinks.status : "ready"}
+      items={isEditing ? savedLinks.items : toPendingLinkItems(pendingLinks, removePendingLink)}
+      variant="full"
+      retry={savedLinks.retry}
+      linkAction={{
+        eventId: editing?.eventId ?? null,
+        eventFamilyId: linkFamilyId,
+        linkedFileIds: isEditing
+          ? savedLinks.linkedFileIds
+          : pendingLinkedIds(pendingLinks, "file"),
+        linkedNoteIds: isEditing
+          ? savedLinks.linkedNoteIds
+          : pendingLinkedIds(pendingLinks, "note"),
+        onLinked: savedLinks.reload,
+        onPick: isEditing ? undefined : addPendingLink,
+      }}
+      removeAction={
+        !isEditing || savedLinks.removeTarget === null
+          ? null
+          : {
+              target: savedLinks.removeTarget,
+              familyId: linkFamilyId,
+              onCancel: savedLinks.cancelRemove,
+              onRemoved: () => {
+                savedLinks.cancelRemove();
+                savedLinks.reload();
+              },
+            }
+      }
+    />
+  );
 
   const guestField = (
     <GuestField
@@ -390,6 +472,7 @@ export const NewEventModal = ({
             narrow={narrow}
             calendarPicker={calendarPicker}
             guestField={guestField}
+            linksField={linksSection}
             saving={saving}
             reminderSubmitAttempt={reminderSubmitAttempt}
             update={update}

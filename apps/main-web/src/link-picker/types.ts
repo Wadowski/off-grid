@@ -14,12 +14,20 @@ export type LinkPickerSearchLabelTextId =
   | "linkPicker.searchLabel.file"
   | "linkPicker.searchLabel.note";
 
+export type LinkPickerPick = {
+  readonly targetType: LinkPickerTargetType;
+  readonly targetId: string;
+  readonly familyId: Drive["familyId"];
+  readonly label: string;
+};
+
 export type LinkPickerProps = {
-  readonly subject: LinkSubject;
+  readonly subject: LinkSubject | null;
   readonly targetType: LinkPickerTargetType;
   readonly familyId: Drive["familyId"];
   readonly linkedIds: ReadonlySet<string>;
   readonly onLinked: () => void;
+  readonly onPick?: (pick: LinkPickerPick) => void;
   readonly onClose: () => void;
 };
 
@@ -28,7 +36,7 @@ export type LinkPickerSourceProps = {
   readonly familyId: Drive["familyId"];
   readonly linkedIds: ReadonlySet<string>;
   readonly linking: boolean;
-  readonly onChoose: (targetId: string, targetFamilyId: Drive["familyId"]) => void;
+  readonly onChoose: (targetId: string, targetFamilyId: Drive["familyId"], label: string) => void;
 };
 
 export type LinkPickerMessageTextId =

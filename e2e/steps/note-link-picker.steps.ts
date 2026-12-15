@@ -7,7 +7,7 @@ import {
   accountOf,
   DESKTOP_VIEWPORT,
   LOAD_TIMEOUT_MS,
-  openDetails,
+  openEditForm,
   PHONE_VIEWPORT,
 } from "../support/event-links-ui.js";
 import { openFileDetailsPage } from "../support/file-links-ui.js";
@@ -105,7 +105,7 @@ When(
 When(
   /^Anna opens the link picker of the event "([^"]*)" for notes$/,
   async ({ page, world }, eventTitle: string) => {
-    await openDetails(page, world, "Anna", eventTitle, DESKTOP_VIEWPORT);
+    await openEditForm(page, world, "Anna", eventTitle, DESKTOP_VIEWPORT);
     await page.getByTestId("event-links-add-note").click();
     await settlePicker(page);
   },

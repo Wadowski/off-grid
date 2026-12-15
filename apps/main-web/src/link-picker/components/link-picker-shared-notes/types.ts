@@ -6,5 +6,5 @@ import type { EditableSharedNoteGroupRows } from "../../../notes/types.js";
 export type LinkPickerSharedNotesProps = {
   readonly groups: readonly EditableSharedNoteGroupRows[];
   readonly disabled: boolean;
-  readonly onChoose: (noteId: string) => void;
+  readonly onChoose: (noteId: string, title: string) => void;
 };

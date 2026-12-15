@@ -11,6 +11,7 @@ export type NewEventFieldsProps = {
   readonly narrow: boolean;
   readonly calendarPicker: ReactNode;
   readonly guestField: ReactNode;
+  readonly linksField: ReactNode;
   readonly saving: boolean;
   readonly reminderSubmitAttempt: number;
   readonly onRemindersChange: (offsets: readonly number[], valid: boolean) => void;

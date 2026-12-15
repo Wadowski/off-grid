@@ -36,7 +36,7 @@ export const LinkPickerFileList = ({
       picker.openFolder({ id: row.id, name: row.name });
       return;
     }
-    onChoose(row.id, familyId ?? toFileDriveFamilyId(picker.drives, row.driveId) ?? null);
+    onChoose(row.id, familyId ?? toFileDriveFamilyId(picker.drives, row.driveId) ?? null, row.name);
   };
 
   const statusProps = toStatusProps(statusKind, picker.retry);

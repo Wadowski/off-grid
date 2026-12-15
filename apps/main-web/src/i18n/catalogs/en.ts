@@ -172,6 +172,7 @@ export const en = {
       incomplete: "Enter a start and end date and time.",
       invalid: "Check the event details and try again.",
       saveFailed: "We could not save this event. Try again.",
+      linksFailed: "Event saved, but some linked items could not be added. Try again.",
       endsBeforeStart: "The event must not end before it starts",
       reminders: {
         heading: "Reminders",

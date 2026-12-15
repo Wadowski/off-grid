@@ -26,7 +26,7 @@ export const LinkPickerSharedNotes = ({
             row={row}
             captionTextId="linkPicker.canEdit"
             disabled={disabled}
-            onChoose={() => onChoose(row.id)}
+            onChoose={() => onChoose(row.id, row.title)}
           />
         ))}
       </div>
