@@ -46,6 +46,8 @@ Feature: Note trash
   @a11y @wip
   Scenario: The trash on a phone has no accessibility problems in light and dark themes
     Given Anna is signed in
+    And Anna has a personal note "Gift ideas"
+    And Anna has deleted the note "Gift ideas"
     When Anna opens the trash screen on the phone
     Then the page has no serious accessibility violations in the light theme
     And the page has no serious accessibility violations in the dark theme
