@@ -14,9 +14,4 @@ describe("notesLayoutStyle", () => {
       "minmax(11rem, min(15rem, 22%)) minmax(14rem, min(20rem, 30%)) minmax(0, 1fr)",
     );
   });
-
-  it("lets the editor column shrink below its content width", () => {
-    const columns = notesLayoutStyle(false).gridTemplateColumns;
-    expect(columns?.endsWith("minmax(0, 1fr)")).toBe(true);
-  });
 });
