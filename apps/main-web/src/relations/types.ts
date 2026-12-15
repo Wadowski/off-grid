@@ -45,6 +45,7 @@ export type LinkedTextId =
 export type LinkEntityState = {
   readonly status: LinkEntityStatus;
   readonly errorTextId: LinkEntityErrorTextId | null;
+  readonly clearError: () => void;
   readonly link: (
     targetType: EntityLinkType,
     targetId: string,

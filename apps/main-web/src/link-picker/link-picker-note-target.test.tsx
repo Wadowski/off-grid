@@ -49,9 +49,9 @@ const renderPicker = (
     <ToastContext.Provider value={{ showToast, dismissToast: vi.fn() }}>
       <LinkPicker
         subject={{ type: "file", id: FILE_ID }}
-        targetType="note"
+        targetTypes={["note"]}
         familyId={familyId}
-        linkedIds={linkedIds}
+        linkedIdsByType={{ "calendar-event": new Set(), file: new Set(), note: linkedIds }}
         onLinked={onLinked}
         onClose={onClose}
       />

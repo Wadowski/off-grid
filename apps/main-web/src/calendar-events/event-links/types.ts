@@ -4,6 +4,7 @@
 import type { EntityLinkItemsState } from "../../relations/types.js";
 
 export type EventLinkItemsState = EntityLinkItemsState & {
+  readonly linkedEventIds: ReadonlySet<string>;
   readonly linkedFileIds: ReadonlySet<string>;
   readonly linkedNoteIds: ReadonlySet<string>;
 };

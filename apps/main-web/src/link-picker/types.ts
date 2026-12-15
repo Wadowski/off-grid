@@ -6,8 +6,8 @@ import type { LinkSubject } from "../relations/types.js";
 
 export type LinkPickerTargetType = "calendar-event" | "file" | "note";
 
-export type LinkPickerTitleTextId =
-  "linkPicker.title.calendar-event" | "linkPicker.title.file" | "linkPicker.title.note";
+export type LinkPickerTypeTextId =
+  "linkPicker.type.calendar-event" | "linkPicker.type.file" | "linkPicker.type.note";
 
 export type LinkPickerSearchLabelTextId =
   | "linkPicker.searchLabel.calendar-event"
@@ -21,11 +21,13 @@ export type LinkPickerPick = {
   readonly label: string;
 };
 
+export type LinkedIdsByType = Readonly<Record<LinkPickerTargetType, ReadonlySet<string>>>;
+
 export type LinkPickerProps = {
   readonly subject: LinkSubject | null;
-  readonly targetType: LinkPickerTargetType;
+  readonly targetTypes: readonly LinkPickerTargetType[];
   readonly familyId: Drive["familyId"];
-  readonly linkedIds: ReadonlySet<string>;
+  readonly linkedIdsByType: LinkedIdsByType;
   readonly onLinked: () => void;
   readonly onPick?: (pick: LinkPickerPick) => void;
   readonly onClose: () => void;
@@ -35,6 +37,7 @@ export type LinkPickerSourceProps = {
   readonly searchText: string;
   readonly familyId: Drive["familyId"];
   readonly linkedIds: ReadonlySet<string>;
+  readonly excludedId: string | null;
   readonly linking: boolean;
   readonly onChoose: (targetId: string, targetFamilyId: Drive["familyId"], label: string) => void;
 };
