@@ -3,6 +3,7 @@
 
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { expectInsideBox } from "../support/expect-inside-box.js";
 import { fillEventTimes } from "../support/event-times.js";
 import { test } from "../support/fixtures.js";
 import { captureScreen } from "../support/screenshots.js";
@@ -70,33 +71,19 @@ When("I scroll the new event modal to its end", async ({ page }) => {
 Then(
   "the last field of the new event modal is fully visible inside the modal",
   async ({ page }) => {
-    const lastField = modal(page)
+    const lastControl = modal(page)
       .locator("form")
-      .locator("input:visible, select:visible, textarea:visible")
+      .locator("input:visible, select:visible, textarea:visible, button:visible")
       .last();
-    await expect(lastField).toBeVisible();
-    const fieldBox = await lastField.boundingBox();
-    const modalBox = await modal(page).boundingBox();
-    expect(fieldBox).not.toBeNull();
-    expect(modalBox).not.toBeNull();
-    expect((fieldBox?.y ?? 0) + (fieldBox?.height ?? 0)).toBeLessThanOrEqual(
-      (modalBox?.y ?? 0) + (modalBox?.height ?? 0),
-    );
-    expect(fieldBox?.y ?? -1).toBeGreaterThanOrEqual(modalBox?.y ?? 0);
+    await expect(lastControl).toBeVisible();
+    await expectInsideBox(lastControl, modal(page));
   },
 );
 
 Then("the save action of the new event modal is visible inside the modal", async ({ page }) => {
   const saveButton = modal(page).getByRole("button", { name: "Add", exact: true });
   await expect(saveButton).toBeVisible();
-  const saveBox = await saveButton.boundingBox();
-  const modalBox = await modal(page).boundingBox();
-  expect(saveBox).not.toBeNull();
-  expect(modalBox).not.toBeNull();
-  expect((saveBox?.y ?? 0) + (saveBox?.height ?? 0)).toBeLessThanOrEqual(
-    (modalBox?.y ?? 0) + (modalBox?.height ?? 0),
-  );
-  expect(saveBox?.y ?? -1).toBeGreaterThanOrEqual(modalBox?.y ?? 0);
+  await expectInsideBox(saveButton, modal(page));
 });
 
 Then("I see the new event modal at phone width", async ({ page }) => {

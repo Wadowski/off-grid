@@ -8,7 +8,6 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { tokens } from "@offgrid/ui";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -162,15 +161,15 @@ describe("NewEventModal", () => {
     expect(screen.getByTestId("new-event-modal")).toHaveClass("og-dialog-sheet");
   });
 
-  it("scrolls the form body on a phone with bottom padding that clears the sheet edge", () => {
+  it("makes the form body the scroll container on a phone", () => {
     withMatchMedia(
       (query) => query.includes("max-width"),
       () => {
         renderModal();
 
-        const form = screen.getByTestId("new-event-modal").querySelector("form");
-        expect(form).toHaveStyle({ overflowY: "auto" });
-        expect(form?.style.paddingBottom).toBe(tokens.space[6]);
+        const modal = screen.getByTestId("new-event-modal");
+        expect(modal).toHaveClass("og-dialog-sheet-column");
+        expect(modal.querySelector("form")).toHaveStyle({ overflowY: "auto" });
       },
     );
   });

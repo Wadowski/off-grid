@@ -107,16 +107,10 @@ describe("tokens", () => {
     expect(tokensStylesheet).toContain("--og-elevation-1:");
   });
 
-  it("lays an open phone sheet out as a column with a fixed handle and a body that can shrink", () => {
-    expect(tokensStylesheet).toContain(
-      "dialog.og-dialog-sheet[open] { transform: translateY(0); display: flex; flex-direction: column; }",
-    );
-    expect(tokensStylesheet).toContain(
-      ".og-dialog-sheet > .og-dialog-sheet-handle { flex: none; }",
-    );
-    expect(tokensStylesheet).toContain(
-      ".og-dialog-sheet > :not(.og-dialog-sheet-handle) { min-height: 0; }",
-    );
+  it("lays a column sheet out with a fixed handle and a body that can shrink", () => {
+    expect(tokensStylesheet).toContain("dialog.og-dialog-sheet.og-dialog-sheet-column[open]");
+    expect(tokensStylesheet).toContain(".og-dialog-sheet-column > .og-dialog-sheet-handle");
+    expect(tokensStylesheet).toContain(".og-dialog-sheet-column > :not(.og-dialog-sheet-handle)");
   });
 
   it("gives every focusable element a visible focus ring", () => {

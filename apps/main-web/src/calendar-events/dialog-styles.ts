@@ -31,11 +31,6 @@ export const eventDialogShellStyle: CSSProperties = {
   maxHeight: "inherit",
 };
 
-export const newEventShellStyle = (narrow: boolean): CSSProperties =>
-  narrow
-    ? { ...eventDialogShellStyle, flex: "1 1 auto", maxHeight: "none" }
-    : eventDialogShellStyle;
-
 export const eventDialogFooterStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
