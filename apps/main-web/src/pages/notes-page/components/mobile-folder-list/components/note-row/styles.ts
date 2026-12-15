@@ -24,6 +24,7 @@ export const noteRowMetaStyle: CSSProperties = {
   justifyContent: "space-between",
   gap: tokens.space[2],
   minWidth: 0,
+  paddingRight: `calc(2.75rem + ${tokens.space[1]} - ${tokens.space[3]})`,
 };
 
 export const noteRowDateStyle: CSSProperties = {

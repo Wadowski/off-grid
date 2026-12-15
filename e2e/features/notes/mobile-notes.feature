@@ -161,7 +161,6 @@ Feature: The phone notes screens with the folders and the folder list
     When Anna selects Retry on the folder list
     Then the folder list shows the note "Soup"
 
-  @wip
   Scenario: A note row date does not overlap its actions button
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes" with the note "Soup"
