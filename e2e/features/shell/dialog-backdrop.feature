@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@wip @module:shell @ui
+@module:shell @ui
 Feature: Closing a dialog by clicking the backdrop
 
   A click on the dimmed area outside a dialog closes it, the same as its close
@@ -12,7 +12,8 @@ Feature: Closing a dialog by clicking the backdrop
   Scenario: Clicking the backdrop closes the note actions sheet on a phone
     Given I am signed in as "Anna Kowalska", a regular member
     And a 390 px wide screen
-    When Anna opens a note's actions sheet on a phone
+    And Anna has a personal note "Groceries" without a tag
+    When Anna opens the actions sheet for the note "Groceries" on a phone
     And Anna clicks the backdrop outside the sheet
     Then the note actions sheet is closed
 
