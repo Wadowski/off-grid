@@ -5,7 +5,11 @@ import { useEventOpenProps } from "../../../../../../calendar-events/use-event-o
 import { useTranslation } from "react-i18next";
 import { calendarAccentColor } from "../../../../../../calendars/calendar-accents.js";
 import { formatClockTime } from "../../../../../../calendar-views/time-format.js";
-import { monthEventChipButtonStyle, monthEventChipStyle } from "./styles.js";
+import {
+  monthEventChipButtonStyle,
+  monthEventChipStyle,
+  monthEventChipWrapperStyle,
+} from "./styles.js";
 import type { MonthEventChipProps } from "./types.js";
 
 export const MonthEventChip = ({ event, timeZone }: MonthEventChipProps) => {
@@ -23,7 +27,11 @@ export const MonthEventChip = ({ event, timeZone }: MonthEventChipProps) => {
     </span>
   );
   if (open.onClick === undefined) {
-    return <span data-testid={`month-event-chip-${event.id}`}>{chip}</span>;
+    return (
+      <span data-testid={`month-event-chip-${event.id}`} style={monthEventChipWrapperStyle}>
+        {chip}
+      </span>
+    );
   }
   return (
     <button
