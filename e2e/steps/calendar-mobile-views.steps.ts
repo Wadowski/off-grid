@@ -187,6 +187,24 @@ Then(
   },
 );
 
+const weekStripHeightOn = async (page: Page, path: string): Promise<number> => {
+  await openAt(page, path);
+  const strip = page.locator(`.${WEEK_STRIP_WRAPPER_CLASS}`);
+  await expect(strip).toBeVisible();
+  const box = await strip.boundingBox();
+  expect(box, "the week strip has no box").not.toBeNull();
+  return box?.height ?? Number.NaN;
+};
+
+Then(
+  "the week strip has the same height for today and for {word} at a phone width of 375 pixels",
+  async ({ page }, date: string) => {
+    const heightToday = await weekStripHeightOn(page, "/calendar");
+    const heightOtherWeek = await weekStripHeightOn(page, `/calendar?date=${date}`);
+    expect(heightOtherWeek).toBeCloseTo(heightToday, 0);
+  },
+);
+
 Then("I see the text {string}", async ({ page }, text: string) => {
   await expect(page.getByText(text, { exact: true })).toBeVisible();
 });

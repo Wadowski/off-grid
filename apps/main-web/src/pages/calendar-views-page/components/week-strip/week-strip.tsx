@@ -37,7 +37,11 @@ export const WeekStrip = ({ dates, selectedDate, todayDate, onSelect }: WeekStri
             <span style={weekStripDayContentStyle(selected)}>
               <span style={weekStripWeekdayStyle}>{weekday}</span>{" "}
               <span style={weekStripNumberStyle}>{day}</span>
-              {date === todayDate ? <span style={weekStripTodayDotStyle(selected)} /> : null}
+              <span
+                aria-hidden="true"
+                data-testid={`week-strip-today-dot-${date}`}
+                style={weekStripTodayDotStyle(date === todayDate, selected)}
+              />
             </span>
           </Button>
         );
