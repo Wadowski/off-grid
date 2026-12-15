@@ -4,6 +4,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { webRelationsClient } from "../api/web-api-client.js";
 import type { AsyncStatus } from "../async-resource/types.js";
+import { isNotFoundError } from "../notes/is-not-found-error.js";
+import {
+  LINK_NOT_YET_VISIBLE_RETRY_DELAY_MS,
+  LINK_NOT_YET_VISIBLE_RETRY_LIMIT,
+} from "./constants.js";
 import type {
   EntityLinkRecord,
   EntityLinkType,
@@ -21,12 +26,14 @@ export const useEntityLinks = (
   const [status, setStatus] = useState<AsyncStatus>("loading");
   const [attempt, setAttempt] = useState(0);
   const silentRequest = useRef(false);
+  const notYetVisibleRetries = useRef(0);
 
   useEffect(() => {
     if (entityId === undefined) {
       return undefined;
     }
     let current = true;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     if (silentRequest.current) {
       silentRequest.current = false;
     } else {
@@ -36,22 +43,39 @@ export const useEntityLinks = (
       .listCrossEntityLinks(entityType, entityId, familyId)
       .then((rows) => {
         if (current) {
+          notYetVisibleRetries.current = 0;
           setLinks(rows);
           setStatus("ready");
         }
       })
-      .catch(() => {
-        if (current) {
-          setLinks([]);
-          setStatus("failed");
+      .catch((error: unknown) => {
+        if (!current) {
+          return;
         }
+        if (
+          isNotFoundError(error) &&
+          notYetVisibleRetries.current < LINK_NOT_YET_VISIBLE_RETRY_LIMIT
+        ) {
+          notYetVisibleRetries.current += 1;
+          retryTimer = setTimeout(
+            () => setAttempt((count) => count + 1),
+            LINK_NOT_YET_VISIBLE_RETRY_DELAY_MS,
+          );
+          return;
+        }
+        setLinks([]);
+        setStatus("failed");
       });
     return () => {
       current = false;
+      clearTimeout(retryTimer);
     };
   }, [entityType, entityId, familyId, attempt]);
 
-  const retry = useCallback(() => setAttempt((count) => count + 1), []);
+  const retry = useCallback(() => {
+    notYetVisibleRetries.current = 0;
+    setAttempt((count) => count + 1);
+  }, []);
 
   const reload = useCallback(() => {
     silentRequest.current = true;

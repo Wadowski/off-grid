@@ -88,6 +88,31 @@ describe("useEntityLinks", () => {
     expect(result.current.links).toEqual([LINK]);
   });
 
+  it("loads the links once a just-shared note becomes visible to the links list", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ status: 404, body: { error: "not found" } }))
+      .mockResolvedValueOnce(linksResponse([LINK]));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { result } = renderHook(() => useEntityLinks("note", NOTE_ID, undefined, subscribe));
+
+    await waitFor(() => expect(result.current.status).toBe("ready"), { timeout: 3000 });
+    expect(result.current.links).toEqual([LINK]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports failed when the links stay not found after the retries", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse({ status: 404, body: { error: "not found" } })),
+    );
+
+    const { result } = renderHook(() => useEntityLinks("note", NOTE_ID, undefined, subscribe));
+
+    await waitFor(() => expect(result.current.status).toBe("failed"), { timeout: 3000 });
+  });
+
   it("clears the links when a silent reload fails", async () => {
     const fetchMock = vi
       .fn()
