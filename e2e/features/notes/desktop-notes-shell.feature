@@ -112,6 +112,20 @@ Feature: The desktop notes shell with the collections rail
     When Anna opens the notes page on a desktop screen in the dark theme
     Then the notes page has no accessibility violations
 
+  @wip
+  Scenario Outline: The notes page fits the available width on a desktop screen
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal note "Weeknight plan"
+    When Anna opens the note "Weeknight plan" on a desktop screen of <width> pixels
+    Then the notes page does not scroll sideways
+    And the note editor pane, its toolbar and its header actions are inside the screen
+
+    Examples:
+      | width |
+      | 1024  |
+      | 1280  |
+      | 1440  |
+
   Scenario: On a phone the notes page shows the folders screen
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the notes page on a phone
