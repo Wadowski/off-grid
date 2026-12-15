@@ -107,6 +107,12 @@ describe("tokens", () => {
     expect(tokensStylesheet).toContain("--og-elevation-1:");
   });
 
+  it("lays a column sheet out with a fixed handle and a body that can shrink", () => {
+    expect(tokensStylesheet).toContain("dialog.og-dialog-sheet.og-dialog-sheet-column[open]");
+    expect(tokensStylesheet).toContain(".og-dialog-sheet-column > .og-dialog-sheet-handle");
+    expect(tokensStylesheet).toContain(".og-dialog-sheet-column > :not(.og-dialog-sheet-handle)");
+  });
+
   it("gives every focusable element a visible focus ring", () => {
     expect(tokensStylesheet).toContain(".og-focusable:focus-visible");
     expect(tokensStylesheet).toContain(

@@ -10,7 +10,7 @@ import { webCalendarClient } from "../../api/web-api-client.js";
 import { useSession } from "../../session/use-session.js";
 import { createCalendarEvent } from "../create-calendar-event.js";
 import { FORM_ID } from "../constants.js";
-import { eventDialogShellStyle, newEventDialogStyle } from "../dialog-styles.js";
+import { newEventDialogStyle } from "../dialog-styles.js";
 import { notifyEventsChanged } from "../notify-events-changed.js";
 import { defaultEventForm, toCreateEventRequest, withField } from "../event-form.js";
 import { toUpdateEventRequest } from "../to-update-event-request.js";
@@ -30,7 +30,12 @@ import { useGuestCandidates } from "../guests/use-guest-candidates.js";
 import { NewEventFields } from "./components/new-event-fields/new-event-fields.js";
 import { NewEventFooter } from "./components/new-event-footer/new-event-footer.js";
 import { NewEventHeader } from "./components/new-event-header/new-event-header.js";
-import { newEventBodyStyle, newEventErrorStyle, newEventHeadingStyle } from "./styles.js";
+import {
+  newEventBodyStyleFor,
+  newEventErrorStyle,
+  newEventHeadingStyle,
+  newEventShellStyleFor,
+} from "./styles.js";
 import type { EditingEvent, FormAlertTextId, NewEventModalProps } from "./types.js";
 
 const alertTextIdFor = (
@@ -444,12 +449,13 @@ export const NewEventModal = ({
       dialogRef={dialogRef}
       style={newEventDialogStyle(narrow)}
       placement="sheet"
+      className="og-dialog-sheet-column"
       labelledBy="new-event-heading"
       onClose={onClose}
       dismissOnBackdropClick
       testId="new-event-modal"
     >
-      <div style={eventDialogShellStyle}>
+      <div style={newEventShellStyleFor(narrow)}>
         <NewEventHeader
           narrow={narrow}
           heading={heading}
@@ -461,7 +467,7 @@ export const NewEventModal = ({
 
         <form
           id={FORM_ID}
-          style={newEventBodyStyle}
+          style={newEventBodyStyleFor(narrow)}
           onSubmit={(event) => void submit(event)}
           noValidate
         >

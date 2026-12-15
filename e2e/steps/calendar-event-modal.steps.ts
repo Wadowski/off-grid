@@ -3,6 +3,7 @@
 
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { expectInsideBox } from "../support/expect-inside-box.js";
 import { fillEventTimes } from "../support/event-times.js";
 import { test } from "../support/fixtures.js";
 import { captureScreen } from "../support/screenshots.js";
@@ -15,6 +16,7 @@ const CALENDAR_PATH = "/calendar";
 const EVENT_PATH = "/calendar/event/new";
 const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
 const PHONE_VIEWPORT = { width: 375, height: 812 };
+const SHORT_PHONE_VIEWPORT = { width: 390, height: 700 };
 const PHONE_WIDTH_PX = PHONE_VIEWPORT.width;
 const MARKER = "__ogPageMarker";
 
@@ -40,11 +42,48 @@ Then("I see the new event modal over the calendar", async ({ page }) => {
   await captureScreen(page, "new event", FEATURE);
 });
 
-When("I open the new event modal from the calendar footer on a phone", async ({ page }) => {
-  await page.setViewportSize(PHONE_VIEWPORT);
+const openFromFooterOnPhone = async (
+  page: Page,
+  viewport: { width: number; height: number },
+): Promise<void> => {
+  await page.setViewportSize(viewport);
   await page.goto(`${webBaseUrl()}${CALENDAR_PATH}`);
   await page.getByRole("button", { name: "New Event", exact: true }).click();
   await expect.poll(() => pathOf(page)).toBe(EVENT_PATH);
+};
+
+When("I open the new event modal from the calendar footer on a phone", async ({ page }) => {
+  await openFromFooterOnPhone(page, PHONE_VIEWPORT);
+});
+
+When("I open the new event modal from the calendar footer on a short phone", async ({ page }) => {
+  await openFromFooterOnPhone(page, SHORT_PHONE_VIEWPORT);
+});
+
+When("I scroll the new event modal to its end", async ({ page }) => {
+  await modal(page)
+    .locator("form")
+    .evaluate((form) => {
+      form.scrollTop = form.scrollHeight;
+    });
+});
+
+Then(
+  "the last field of the new event modal is fully visible inside the modal",
+  async ({ page }) => {
+    const lastControl = modal(page)
+      .locator("form")
+      .locator("input:visible, select:visible, textarea:visible, button:visible")
+      .last();
+    await expect(lastControl).toBeVisible();
+    await expectInsideBox(lastControl, modal(page));
+  },
+);
+
+Then("the save action of the new event modal is visible inside the modal", async ({ page }) => {
+  const saveButton = modal(page).getByRole("button", { name: "Add", exact: true });
+  await expect(saveButton).toBeVisible();
+  await expectInsideBox(saveButton, modal(page));
 });
 
 Then("I see the new event modal at phone width", async ({ page }) => {

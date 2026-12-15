@@ -3,6 +3,7 @@
 
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
+import { eventDialogShellStyle } from "../dialog-styles.js";
 
 export const newEventIconTileBackground = `color-mix(in srgb, ${cssVar("color-primary")} 12%, transparent)`;
 
@@ -22,6 +23,24 @@ export const newEventBodyStyle: CSSProperties = {
   overflowY: "auto",
   minHeight: 0,
 };
+
+const newEventNarrowBodyStyle: CSSProperties = {
+  ...newEventBodyStyle,
+  padding: `${tokens.space[4]} ${tokens.space[5]} ${tokens.space[6]}`,
+  overscrollBehavior: "contain",
+};
+
+export const newEventBodyStyleFor = (narrow: boolean): CSSProperties =>
+  narrow ? newEventNarrowBodyStyle : newEventBodyStyle;
+
+const newEventNarrowShellStyle: CSSProperties = {
+  ...eventDialogShellStyle,
+  flex: "1 1 auto",
+  maxHeight: "none",
+};
+
+export const newEventShellStyleFor = (narrow: boolean): CSSProperties =>
+  narrow ? newEventNarrowShellStyle : eventDialogShellStyle;
 
 export const newEventErrorStyle: CSSProperties = {
   margin: 0,

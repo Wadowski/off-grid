@@ -161,6 +161,19 @@ describe("NewEventModal", () => {
     expect(screen.getByTestId("new-event-modal")).toHaveClass("og-dialog-sheet");
   });
 
+  it("makes the form body the scroll container on a phone", () => {
+    withMatchMedia(
+      (query) => query.includes("max-width"),
+      () => {
+        renderModal();
+
+        const modal = screen.getByTestId("new-event-modal");
+        expect(modal).toHaveClass("og-dialog-sheet-column");
+        expect(modal.querySelector("form")).toHaveStyle({ overflowY: "auto" });
+      },
+    );
+  });
+
   it("shows the new event form with the calendar picked and the save action", () => {
     renderModal();
 

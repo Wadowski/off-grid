@@ -21,6 +21,14 @@ Feature: New event modal
     When I open the new event modal from the calendar footer on a phone
     Then I see the new event modal at phone width
 
+  Scenario: I can scroll the new event modal to its end on a phone
+    Given I am a user with a family named "The Smiths"
+    And I have a personal calendar named "Studio" with the color "teal"
+    When I open the new event modal from the calendar footer on a short phone
+    And I scroll the new event modal to its end
+    Then the last field of the new event modal is fully visible inside the modal
+    And the save action of the new event modal is visible inside the modal
+
   Scenario: The calendar picker shows the chosen calendar on a phone
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Studio" with the color "teal"
