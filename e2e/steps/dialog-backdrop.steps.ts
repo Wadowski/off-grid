@@ -107,7 +107,7 @@ When(
   /^Anna opens the actions sheet for the note "([^"]*)" on a phone$/,
   async ({ page, world }, title: string) => {
     const note = noteOf(world, title);
-    await page.getByTestId("mobile-tab-bar").getByRole("link", { name: "Notes" }).click();
+    await page.goto(`${webBaseUrl()}/notes/personal/all`);
     await page.getByTestId(`note-item-actions-${note.id}`).first().click();
     await expect(noteActionsSheetOf(page)).toBeVisible({ timeout: DIALOG_TIMEOUT_MS });
   },
