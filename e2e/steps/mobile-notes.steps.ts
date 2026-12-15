@@ -305,6 +305,36 @@ When("Anna switches the notes to the grid view", async ({ page }) => {
 When("Anna scrolls the Folders screen to the end", async ({ page }) => {
   await page.mouse.move(PHONE_VIEWPORT.width / 2, PHONE_VIEWPORT.height / 2);
   await page.mouse.wheel(0, 10_000);
+  // DIAGNOSTIC (temporary): log the layout state so the CI log shows why the last row is off screen.
+  const diagnostic = await page.evaluate((testId) => {
+    const rect = (el: Element | null) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { top: Math.round(r.top), bottom: Math.round(r.bottom), height: Math.round(r.height) };
+    };
+    const row = document.querySelector(`[data-testid="${testId}"]`);
+    const bar = document.querySelector('[data-testid="folders-accessory-bar"]');
+    const tab = document.querySelector(".og-tab-bar");
+    const scrollers = [...document.querySelectorAll("*")]
+      .filter((el) => el.scrollHeight > el.clientHeight + 1 && ["auto", "scroll"].includes(getComputedStyle(el).overflowY))
+      .map((el) => ({
+        tag: el.tagName,
+        cls: String(el.className).slice(0, 60),
+        scrollTop: Math.round(el.scrollTop),
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+      }));
+    return {
+      windowScrollY: Math.round(window.scrollY),
+      docScrollHeight: document.documentElement.scrollHeight,
+      innerHeight: window.innerHeight,
+      row: rect(row),
+      bar: rect(bar),
+      tabBar: rect(tab),
+      scrollers,
+    };
+  }, LAST_FOLDERS_ROW_TEST_ID);
+  console.log("DIAG_FOLDERS_SCROLL_END", JSON.stringify(diagnostic));
   await expect(page.getByTestId(LAST_FOLDERS_ROW_TEST_ID)).toBeInViewport();
 });
 
