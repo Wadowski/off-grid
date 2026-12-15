@@ -523,3 +523,87 @@ describe("WeekGrid desktop scroll layout", () => {
   });
 });
 
+describe("WeekGrid 24-hour grid", () => {
+  it("renders a row for every hour from 00:00 to 23:00 whatever the events are", () => {
+    render(
+      <WeekGrid
+        days={weekWith({ "2025-10-23": [event("a")] })}
+        selectedDate="2025-10-23"
+        todayDate="2025-10-23"
+        timeZone="UTC"
+        now={NOON_WED}
+      />,
+    );
+
+    const labels = screen.getAllByText(/^\d{2}:00$/);
+    expect(labels).toHaveLength(24);
+    expect(labels[0]).toHaveTextContent("00:00");
+    expect(labels[23]).toHaveTextContent("23:00");
+  });
+
+  it("places the 10:00 event 600 phone pixels below midnight", () => {
+    render(
+      <WeekGrid
+        days={weekWith({ "2025-10-23": [event("a")] })}
+        selectedDate="2025-10-23"
+        todayDate="2025-10-20"
+        timeZone="UTC"
+        now={NOON_WED}
+      />,
+    );
+
+    expect(screen.getByTestId("week-event-a")).toHaveStyle({ top: "600px" });
+  });
+
+  it("draws the now line from midnight at its clock time", () => {
+    render(
+      <WeekGrid
+        days={weekWith({})}
+        selectedDate="2025-10-23"
+        todayDate="2025-10-23"
+        timeZone="UTC"
+        now={NOON_WED}
+        size={DESKTOP_WEEK_SIZE}
+      />,
+    );
+
+    expect(screen.getByTestId("week-now")).toHaveStyle({ top: "816px" });
+  });
+
+  it("opens the desktop body scrolled to 08:00 minus the margin when no event is earlier", () => {
+    render(
+      <WeekGrid
+        days={weekWith({ "2025-10-23": [event("a")] })}
+        selectedDate="2025-10-23"
+        todayDate="2025-10-20"
+        timeZone="UTC"
+        now={NOON_WED}
+        size={DESKTOP_WEEK_SIZE}
+      />,
+    );
+
+    expect(screen.getByTestId("week-grid-body").scrollTop).toBeCloseTo(516.8);
+  });
+
+  it("opens the desktop body at an event that starts before 08:00", () => {
+    render(
+      <WeekGrid
+        days={weekWith({
+          "2025-10-23": [
+            event("early", {
+              startsAt: "2025-10-23T05:30:00Z",
+              endsAt: "2025-10-23T06:00:00Z",
+            }),
+          ],
+        })}
+        selectedDate="2025-10-23"
+        todayDate="2025-10-20"
+        timeZone="UTC"
+        now={NOON_WED}
+        size={DESKTOP_WEEK_SIZE}
+      />,
+    );
+
+    expect(screen.getByTestId("week-grid-body").scrollTop).toBeCloseTo(346.8);
+  });
+});
