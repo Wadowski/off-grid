@@ -3,12 +3,12 @@
 
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
+import { PHONE_TAB_BAR_HEIGHT } from "../../constants.js";
 
 const SHELL_SIDEBAR_WIDTH = "16rem";
 const SHELL_PHONE_GUTTER = tokens.space[4];
 const PAGE_GUTTER = tokens.space[2];
 const NEW_EVENT_BAR_HEIGHT = "4rem";
-const TAB_BAR_HEIGHT = "4.5rem";
 const APP_HEADER_HEIGHT = "3.5rem";
 const APP_SHELL_TOP_PADDING = `calc(${APP_HEADER_HEIGHT} + ${tokens.space[4]})`;
 const APP_SHELL_BOTTOM_PADDING = tokens.space[6];
@@ -103,7 +103,7 @@ export const calendarViewsFooterStyle = (phone: boolean): CSSProperties => ({
   right: 0,
   left: phone ? 0 : SHELL_SIDEBAR_WIDTH,
   bottom: phone
-    ? `calc(${TAB_BAR_HEIGHT} + env(safe-area-inset-bottom))`
+    ? `calc(${PHONE_TAB_BAR_HEIGHT} + env(safe-area-inset-bottom))`
     : "env(safe-area-inset-bottom)",
   zIndex: 40,
   display: "flex",
