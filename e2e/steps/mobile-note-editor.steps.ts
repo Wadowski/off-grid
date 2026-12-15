@@ -19,6 +19,7 @@ const ANNA_DISPLAY_NAME = "Anna Kowalska";
 const EDITOR_TIMEOUT_MS = 15_000;
 const KEYBOARD_HEIGHT_PX = 300;
 const MIN_TOUCH_TARGET_PX = 44;
+const ROW_ALIGNMENT_TOLERANCE_PX = 0.5;
 const NOTE_ROW_SELECTOR = '[data-testid^="note-row-"]';
 
 const notesOf = (world: ScenarioWorld): NotesWorld => {
@@ -170,6 +171,41 @@ Then("Anna sees the Preview and Raw toggle in the top bar", async ({ page }) => 
   const header = page.getByTestId("mobile-editor-header");
   await expect(header.getByTestId("segmented-option-preview")).toBeVisible();
   await expect(header.getByTestId("segmented-option-raw")).toBeVisible();
+});
+
+Then(
+  "Anna sees the back control and the Preview and Raw toggle in the first row",
+  async ({ page }) => {
+    const back = await requireBox(backLinkOf(page), "The back control");
+    const preview = await requireBox(
+      page.getByTestId("mobile-editor-header").getByTestId("segmented-option-preview"),
+      "The Preview toggle",
+    );
+    const raw = await requireBox(
+      page.getByTestId("mobile-editor-header").getByTestId("segmented-option-raw"),
+      "The Raw toggle",
+    );
+    expect(Math.abs(back.y - preview.y)).toBeLessThanOrEqual(ROW_ALIGNMENT_TOLERANCE_PX);
+    expect(Math.abs(back.y - raw.y)).toBeLessThanOrEqual(ROW_ALIGNMENT_TOLERANCE_PX);
+  },
+);
+
+Then("Anna sees the note actions in a second row below it", async ({ page }) => {
+  const firstRow = await requireBox(backLinkOf(page), "The back control");
+  const actionsRow = await requireBox(
+    page.getByTestId("mobile-editor-actions-row"),
+    "The second row of note actions",
+  );
+  const actions = await requireBox(
+    page.getByTestId("mobile-editor-actions-row").getByTestId("note-editor-actions-trigger"),
+    "The note actions menu",
+  );
+  expect(actionsRow.y).toBeGreaterThanOrEqual(
+    firstRow.y + firstRow.height - ROW_ALIGNMENT_TOLERANCE_PX,
+  );
+  expect(actions.y).toBeGreaterThanOrEqual(
+    firstRow.y + firstRow.height - ROW_ALIGNMENT_TOLERANCE_PX,
+  );
 });
 
 Then("Anna sees the formatting toolbar directly above the tab bar", async ({ page }) => {
