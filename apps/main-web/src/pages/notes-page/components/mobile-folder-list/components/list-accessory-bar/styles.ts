@@ -3,10 +3,11 @@
 
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
+import { PHONE_TAB_BAR_HEIGHT } from "../../../../../../constants.js";
 
 export const listAccessoryBarStyle: CSSProperties = {
   position: "sticky",
-  bottom: 0,
+  bottom: `calc(${PHONE_TAB_BAR_HEIGHT} + env(safe-area-inset-bottom))`,
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",

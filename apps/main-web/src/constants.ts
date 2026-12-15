@@ -11,6 +11,8 @@ export const NARROW_MEDIA_QUERY = "(max-width: 639px)";
 
 export const PHONE_CHROME_MEDIA_QUERY = "(max-width: 767px)";
 
+export const PHONE_TAB_BAR_HEIGHT = "4.5rem";
+
 export const API_PATH = "/api";
 
 export const FAMILY_HEADER = "x-offgrid-family-id";

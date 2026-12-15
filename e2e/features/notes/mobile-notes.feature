@@ -34,6 +34,25 @@ Feature: The phone notes screens with the folders and the folder list
     When Anna opens the notes page on a phone
     Then the Folders screen shows the Trash row
 
+  Scenario: The Folders screen action bar sits above the bottom navigation bar
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has enough personal folders to scroll the Folders screen
+    When Anna opens the notes page on a phone
+    Then the Folders screen action bar is above the bottom navigation bar
+
+  Scenario: The Folders screen action bar stays above the bottom navigation bar after scrolling to the end
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has enough personal folders to scroll the Folders screen
+    When Anna opens the notes page on a phone
+    And Anna scrolls the Folders screen to the end
+    Then the Folders screen action bar is above the bottom navigation bar
+
+  Scenario: The folder list action bar sits above the bottom navigation bar
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with two notes
+    When Anna opens the folder "Recipes" on a phone
+    Then the folder list action bar is above the bottom navigation bar
+
   Scenario: Opening a folder shows its folder list with the title, count and owner
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes" with two notes
