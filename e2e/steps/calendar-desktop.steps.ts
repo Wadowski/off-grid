@@ -229,3 +229,28 @@ Then(
     await expect(page.getByTestId("week-day-headers")).toBeInViewport();
   },
 );
+
+Then(
+  "I see the week hour labels {string} and {string}",
+  async ({ page }, first: string, last: string) => {
+    const grid = page.getByTestId("week-grid");
+    await expect(grid.getByText(first, { exact: true })).toBeAttached();
+    await expect(grid.getByText(last, { exact: true })).toBeAttached();
+  },
+);
+
+Then(
+  "the week grid is scrolled past midnight with the {string} label in view",
+  async ({ page }, label: string) => {
+    await expect
+      .poll(() => page.getByTestId("week-grid-body").evaluate((element) => element.scrollTop))
+      .toBeGreaterThan(0);
+    await expect(
+      page.getByTestId("week-grid-body").getByText(label, { exact: true }),
+    ).toBeInViewport();
+  },
+);
+
+Then("the event {string} is in view in the week grid", async ({ page }, title: string) => {
+  await expect(page.getByTestId("week-grid").getByText(title, { exact: true })).toBeInViewport();
+});
