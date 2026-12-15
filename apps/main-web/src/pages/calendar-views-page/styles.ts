@@ -3,7 +3,7 @@
 
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
-import { PHONE_TAB_BAR_HEIGHT } from "../../layouts/app-shell/constants.js";
+import { PHONE_TAB_BAR_HEIGHT } from "../../constants.js";
 
 const SHELL_SIDEBAR_WIDTH = "16rem";
 const SHELL_PHONE_GUTTER = tokens.space[4];

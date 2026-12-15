@@ -4,4 +4,3 @@
 import { tokens } from "@offgrid/ui";
 
 export const HEADER_HEIGHT = tokens.size.header;
-export const PHONE_TAB_BAR_HEIGHT = "4.5rem";

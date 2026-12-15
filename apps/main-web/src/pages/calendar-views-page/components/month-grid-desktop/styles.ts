@@ -81,17 +81,23 @@ export const desktopMonthCellStyle = (
 
 export const desktopMonthDayHeaderStyle: CSSProperties = {
   display: "flex",
-  alignItems: "flex-start",
+  alignItems: "center",
   justifyContent: "space-between",
   gap: tokens.space[1],
   minWidth: 0,
 };
 
+export const desktopMonthDayControlSlotStyle: CSSProperties = {
+  flex: "0 1 auto",
+  minWidth: 0,
+  maxWidth: "100%",
+};
+
 export const desktopMonthDotStyle: CSSProperties = {
   flexShrink: 0,
+  alignSelf: "center",
   width: "6px",
   height: "6px",
-  marginTop: "0.25rem",
   borderRadius: cssVar("radius-full"),
   background: cssVar("color-primary"),
 };
@@ -101,8 +107,10 @@ export const desktopMonthDayNumberStyle = (selected: boolean, today: boolean): C
   alignItems: "center",
   justifyContent: "center",
   gap: tokens.space[1],
-  alignSelf: "flex-start",
-  minWidth: today ? "auto" : "1.75rem",
+  alignSelf: "center",
+  maxWidth: "100%",
+  minWidth: today ? 0 : "1.75rem",
+  whiteSpace: "nowrap",
   height: today ? "1.5rem" : "1.75rem",
   padding: today ? `0 ${tokens.space[2]}` : `0 ${tokens.space[1]}`,
   borderRadius: cssVar("radius-full"),

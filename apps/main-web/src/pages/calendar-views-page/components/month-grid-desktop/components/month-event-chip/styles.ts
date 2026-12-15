@@ -5,9 +5,16 @@ import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 import { calendarTintBackground } from "../../../../../../calendars/calendar-accents.js";
 
+export const monthEventChipWrapperStyle: CSSProperties = {
+  display: "block",
+  width: "100%",
+  minWidth: 0,
+};
+
 export const monthEventChipStyle = (color: string): CSSProperties => ({
   display: "block",
   maxWidth: "100%",
+  minWidth: 0,
   padding: `2px ${tokens.space[2]}`,
   borderLeft: `4px solid ${color}`,
   borderRadius: cssVar("radius-md"),
@@ -25,7 +32,9 @@ export const monthEventChipStyle = (color: string): CSSProperties => ({
 
 export const monthEventChipButtonStyle: CSSProperties = {
   display: "block",
+  width: "100%",
   maxWidth: "100%",
+  minWidth: 0,
   padding: 0,
   border: 0,
   background: "none",
