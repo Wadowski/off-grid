@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
 
 export const notesPaneStyle: CSSProperties = {
   display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
   alignContent: "start",
   gap: tokens.space[3],
   boxSizing: "border-box",

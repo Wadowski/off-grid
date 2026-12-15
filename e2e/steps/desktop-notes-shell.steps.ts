@@ -24,6 +24,14 @@ const SCREEN_TAG = "@screen:";
 const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
 const PHONE_VIEWPORT = { width: 375, height: 812 };
 const PERSONAL_OWNER = "personal";
+const ALL_NOTES_FOLDER = "all";
+const EDITOR_FIT_TEST_IDS = [
+  "note-editor-pane",
+  "formatting-toolbar",
+  "todo-flag-button",
+  "backlinks-chip",
+  "note-editor-actions-trigger",
+];
 const ANNA = "Anna";
 const NOTES_RAIL_ROUTE = /\/api\/(notes(\/tags|\/trash)?|note-folders)(\?.*)?$/;
 const NOTE_FOLDERS_ROUTE = /\/api\/note-folders(\?.*)?$/;
@@ -269,6 +277,20 @@ When("Anna reloads the notes page", async ({ page }) => {
   await page.reload();
 });
 
+When(
+  /^Anna opens the note "([^"]*)" on a desktop screen of (\d+) pixels$/,
+  async ({ page, world }, title: string, width: string) => {
+    await page.setViewportSize({ width: Number(width), height: DESKTOP_VIEWPORT.height });
+    await page.goto(
+      `${webBaseUrl()}/notes/${PERSONAL_OWNER}/${ALL_NOTES_FOLDER}/${noteOf(world, title).id}`,
+    );
+    await expect(page.getByTestId("note-editor-pane")).toBeVisible();
+    await expect(
+      page.getByTestId("note-title-input").or(page.getByTestId("note-title")),
+    ).toBeVisible();
+  },
+);
+
 When("Anna selects New note in the notes list", async ({ page }) => {
   await page.getByTestId("notes-list-new-note").click();
 });
@@ -437,6 +459,32 @@ Then("the notes list pane is not shown", async ({ page }) => {
 Then("the note editor pane is not shown", async ({ page }) => {
   await expect(page.getByTestId("note-editor-pane")).toHaveCount(0);
 });
+
+Then("the notes page does not scroll sideways", async ({ page }) => {
+  const scrollsSideways = await page.evaluate<boolean>(
+    "document.documentElement.scrollWidth > window.innerWidth",
+  );
+  expect(scrollsSideways, "the notes page scrolls sideways on a desktop screen").toBe(false);
+});
+
+Then(
+  "the note editor pane, its toolbar and its header actions are inside the screen",
+  async ({ page }) => {
+    const outside = await page.evaluate(
+      (ids: string[]) =>
+        ids.filter((id) => {
+          const element = document.querySelector(`[data-testid="${id}"]`);
+          if (element === null) {
+            return true;
+          }
+          const box = element.getBoundingClientRect();
+          return box.left < 0 || box.right > window.innerWidth;
+        }),
+      EDITOR_FIT_TEST_IDS,
+    );
+    expect(outside, "editor elements outside the screen").toEqual([]);
+  },
+);
 
 Then("the notes page has no accessibility violations", async ({ page }) => {
   expect(await blockingViolationDescriptions(page)).toEqual([]);
