@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { FormattingToolbar } from "./formatting-toolbar.js";
 
-const renderToolbar = (props: { docked?: boolean; keyboardInset?: number } = {}) => {
+const renderToolbar = (props: { docked?: boolean; dockedBottom?: string } = {}) => {
   const onFormat = vi.fn();
   render(<FormattingToolbar onFormat={onFormat} onLink={vi.fn()} {...props} />);
   return { onFormat };
@@ -18,8 +18,8 @@ describe("FormattingToolbar", () => {
     expect(onFormat).toHaveBeenCalledWith("bold");
   });
 
-  it("docks to the bottom edge above the keyboard inset", () => {
-    renderToolbar({ docked: true, keyboardInset: 300 });
+  it("docks at the bottom offset it is given, above the keyboard or the tab bar", () => {
+    renderToolbar({ docked: true, dockedBottom: "300px" });
     expect(screen.getByTestId("formatting-toolbar")).toHaveStyle({
       position: "fixed",
       bottom: "300px",
@@ -34,8 +34,8 @@ describe("FormattingToolbar", () => {
     });
   });
 
-  it("sits at the bottom edge when the keyboard is closed", () => {
-    renderToolbar({ docked: true, keyboardInset: 0 });
+  it("sits at the screen bottom when no offset is given", () => {
+    renderToolbar({ docked: true });
     expect(screen.getByTestId("formatting-toolbar")).toHaveStyle({ bottom: "0px" });
   });
 });

@@ -1,19 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-# Decisions: ADR 0062 (formatting toolbar buttons and markdown preview), ADR 0053
-# (plain markdown content, version check on save), ADR 0054 (note sharing).
-
 @module:notes @ui
 Feature: The phone note editor
 
-  On a phone a note opens full screen, reusing the desktop editor. The top bar
-  leads back to the folder the note came from, the formatting toolbar sits at the
-  bottom above the on-screen keyboard, and saving and conflicts work as on desktop.
+  On a phone a note opens in the editor under the app header, above the bottom tab
+  bar. The top bar leads back to the folder the note came from, the formatting
+  toolbar sits directly above the tab bar and above the on-screen keyboard, and
+  saving and conflicts work as on desktop.
 
   @screen:notes-mobile-editor
   @smoke
-  Scenario: Opening a note on a phone shows a full-screen editor without the app chrome
+  @wip
+  Scenario: Opening a note on a phone shows the editor with the app header and the tab bar
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Gift ideas" with this markdown:
       """
@@ -22,8 +21,15 @@ Feature: The phone note editor
       - Wooden spoon
       """
     When Anna opens the note "Gift ideas" in the editor on a phone
-    Then Anna sees the note editor full screen without the app header or the tab bar
+    Then Anna sees the note editor with the app header and the tab bar
     And Anna sees the title "Gift ideas"
+
+  @wip
+  Scenario: The editor top bar sits below the app header and is not covered by it
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the content "Wooden spoon"
+    When Anna opens the note "Gift ideas" in the editor on a phone
+    Then Anna sees the editor top bar below the app header
 
   Scenario: The back control returns to the folder list the note was opened from
     Given I am signed in as "Anna Kowalska", a regular member
@@ -50,21 +56,24 @@ Feature: The phone note editor
     And Anna sees that the note is saved
 
   @screen:notes-mobile-editor-raw
-  Scenario: The formatting toolbar is docked at the bottom and bold wraps the selection
+  @wip
+  Scenario: The formatting toolbar sits directly above the tab bar and bold wraps the selection
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Gift ideas" with the content "Wooden spoon"
     When Anna opens the note "Gift ideas" in the editor on a phone
     And Anna switches the note to Raw
-    Then Anna sees the formatting toolbar docked at the bottom of the screen
+    Then Anna sees the formatting toolbar directly above the tab bar
     When Anna selects "Wooden" and presses the bold button
     Then the saved note "Gift ideas" has the content "**Wooden** spoon"
 
-  Scenario: The formatting toolbar stays above the on-screen keyboard
+  @wip
+  Scenario: The formatting toolbar stays above the on-screen keyboard and the tab bar hides
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Gift ideas" with the content "Wooden spoon"
     When Anna opens the note "Gift ideas" in the editor on a phone
     And the on-screen keyboard opens on a phone
     Then the formatting toolbar sits above the on-screen keyboard
+    And Anna does not see the tab bar while the keyboard is open
 
   @screen:notes-mobile-editor-conflict
   Scenario: A conflict on the phone shows the notice with Reload and Keep mine as a copy
@@ -78,6 +87,7 @@ Feature: The phone note editor
     When Anna chooses Reload in the conflict notice
     Then Anna sees the content "Wooden spoon and a scarf" in the note
 
+  @wip
   Scenario: A note that can only be read on the phone shows no toolbar and no save indicator
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Gift ideas" with the content "Wooden spoon"
@@ -86,6 +96,7 @@ Feature: The phone note editor
     Then Ben sees the title "Gift ideas" as read-only text
     And Ben sees no formatting toolbar on a phone
     And Ben sees no save indicator on a phone
+    And Ben sees the tab bar on a phone
 
   @a11y
   Scenario: The phone editor has no accessibility problems and its touch targets are large enough

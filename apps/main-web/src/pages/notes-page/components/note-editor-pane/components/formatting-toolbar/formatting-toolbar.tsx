@@ -14,14 +14,14 @@ export const FormattingToolbar = ({
   onFormat,
   onLink,
   docked = false,
-  keyboardInset = 0,
+  dockedBottom = "0",
 }: FormattingToolbarProps) => {
   const { t } = useTranslation();
   return (
     <div
       role="toolbar"
       aria-label={t("notes.editor.toolbarLabel")}
-      style={docked ? formattingToolbarDockedStyle(keyboardInset) : formattingToolbarStyle}
+      style={docked ? formattingToolbarDockedStyle(dockedBottom) : formattingToolbarStyle}
       data-testid="formatting-toolbar"
     >
       <Button

@@ -2,12 +2,20 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { type ReactNode, useState } from "react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { webNotesClient } from "../../../../../../api/web-api-client.js";
+import { PhoneChromeContext } from "../../../../../../layouts/app-shell/phone-chrome/phone-chrome-context.js";
 import { NoteEditorBody } from "./note-editor-body.js";
 import { ToastProvider } from "../../../../../../toasts/toast-provider.js";
 import type { NoteEditorBodyProps } from "./types.js";
+
+const keyboard = vi.hoisted(() => ({ insetPx: 0 }));
+
+vi.mock("../../../../../../notes/editor/use-keyboard-inset.js", () => ({
+  useKeyboardInset: () => keyboard.insetPx,
+}));
 
 vi.mock("../../../../../../api/web-api-client.js", () => ({
   webNotesClient: { listNoteMentionables: vi.fn() },
@@ -84,6 +92,42 @@ describe("NoteEditorBody", () => {
     renderBody({ phone: true, readOnly: true });
     expect(screen.queryByTestId("formatting-toolbar")).not.toBeInTheDocument();
     expect(screen.queryByTestId("note-save-indicator")).not.toBeInTheDocument();
+  });
+});
+
+const TabBarHarness = ({ children }: { children: ReactNode }) => {
+  const [tabBarHidden, setTabBarHidden] = useState(false);
+  return (
+    <PhoneChromeContext.Provider value={{ tabBarHidden, setTabBarHidden }}>
+      <span data-testid="tab-bar-flag">{String(tabBarHidden)}</span>
+      {children}
+    </PhoneChromeContext.Provider>
+  );
+};
+
+const renderPhoneEditor = () =>
+  render(<TabBarHarness>{bodyOf(propsOf({ phone: true }))}</TabBarHarness>);
+
+describe("NoteEditorBody phone tab bar", () => {
+  beforeEach(() => {
+    keyboard.insetPx = 0;
+  });
+
+  afterEach(() => {
+    keyboard.insetPx = 0;
+  });
+
+  it("keeps the tab bar and docks the toolbar directly above it while the keyboard is closed", () => {
+    renderPhoneEditor();
+    expect(screen.getByTestId("tab-bar-flag")).toHaveTextContent("false");
+    expect(screen.getByTestId("formatting-toolbar").style.bottom).toContain("4.5rem");
+  });
+
+  it("hides the tab bar and docks the toolbar on the keyboard while the keyboard is open", () => {
+    keyboard.insetPx = 300;
+    renderPhoneEditor();
+    expect(screen.getByTestId("tab-bar-flag")).toHaveTextContent("true");
+    expect(screen.getByTestId("formatting-toolbar")).toHaveStyle({ bottom: "300px" });
   });
 });
 

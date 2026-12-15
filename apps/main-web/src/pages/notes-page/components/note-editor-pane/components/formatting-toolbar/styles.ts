@@ -23,10 +23,10 @@ export const formattingToolbarStyle: CSSProperties = {
   boxShadow: cssVar("elevation-2"),
 };
 
-export const formattingToolbarDockedStyle = (keyboardInset: number): CSSProperties => ({
+export const formattingToolbarDockedStyle = (dockedBottom: string): CSSProperties => ({
   position: "fixed",
   right: 0,
-  bottom: `${keyboardInset}px`,
+  bottom: dockedBottom,
   left: 0,
   zIndex: 30,
   display: "flex",
@@ -35,7 +35,7 @@ export const formattingToolbarDockedStyle = (keyboardInset: number): CSSProperti
   gap: tokens.space[1],
   boxSizing: "border-box",
   width: "100%",
-  padding: `${tokens.space[1]} ${tokens.space[2]} calc(${tokens.space[1]} + env(safe-area-inset-bottom))`,
+  padding: `${tokens.space[1]} ${tokens.space[2]}`,
   borderTop: `1px solid ${cssVar("color-line")}`,
   background: cssVar("color-surface-high"),
 });

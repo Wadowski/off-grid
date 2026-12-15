@@ -3,6 +3,7 @@
 
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
+import { HEADER_HEIGHT } from "../../../../../../layouts/app-shell/constants.js";
 
 export const noteEditorBodyStyle: CSSProperties = {
   display: "grid",
@@ -24,7 +25,7 @@ export const mobileNoteEditorBodyStyle = (bottomInset: string): CSSProperties =>
 
 export const mobileTopBarStyle: CSSProperties = {
   position: "sticky",
-  top: 0,
+  top: HEADER_HEIGHT,
   zIndex: 20,
   display: "grid",
   gap: tokens.space[1],

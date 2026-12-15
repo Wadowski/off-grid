@@ -22,6 +22,22 @@ const transitionPropertiesOf = (body: string): string[] => {
     .filter((property) => property !== "");
 };
 
+describe("app shell phone chrome styles", () => {
+  it("hides the tab bar only while the tab bar hidden flag is set", () => {
+    expect(ruleBodyOf('[data-tab-bar="hidden"] .og-tab-bar')).toContain("display: none");
+  });
+
+  it("never hides the app header", () => {
+    const headerHidingRules = [...appShellCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
+      ([, selector = "", body = ""]) =>
+        selector.split(",").some((part) => part.trim() === ".og-header") &&
+        /display:\s*none/.test(body),
+    );
+    expect(headerHidingRules).toEqual([]);
+    expect(appShellCss).not.toContain('data-chrome="hidden"');
+  });
+});
+
 describe("app shell motion styles", () => {
   it("never writes a literal duration in a transition or animation", () => {
     const declarations = appShellCss

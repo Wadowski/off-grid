@@ -4,14 +4,14 @@
 import { useContext, useEffect } from "react";
 import { PhoneChromeContext } from "./phone-chrome-context.js";
 
-export const useHidePhoneChrome = (enabled: boolean): void => {
-  const { setHidden } = useContext(PhoneChromeContext);
+export const useHidePhoneTabBar = (enabled: boolean): void => {
+  const { setTabBarHidden } = useContext(PhoneChromeContext);
 
   useEffect(() => {
     if (!enabled) {
       return undefined;
     }
-    setHidden(true);
-    return () => setHidden(false);
-  }, [enabled, setHidden]);
+    setTabBarHidden(true);
+    return () => setTabBarHidden(false);
+  }, [enabled, setTabBarHidden]);
 };
