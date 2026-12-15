@@ -314,6 +314,32 @@ When("Anna sorts the notes by oldest created", async ({ page }) => {
   await page.getByTestId("sort-option-created-asc").click();
 });
 
+When("Anna opens the sort options from the sort label", async ({ page }) => {
+  await page.getByTestId("notes-sort-trigger").click();
+});
+
+Then(/^the sort options show "([^"]*)" as the marked option$/, async ({ page }, label: string) => {
+  const markedOption = page
+    .getByTestId("notes-sort-menu")
+    .getByRole("menuitem")
+    .filter({ has: page.locator('[data-icon="radio_button_checked"]') });
+  await expect(markedOption).toContainText(label);
+});
+
+Then(/^the sort label shows "([^"]*)"$/, async ({ page }, label: string) => {
+  await expect(page.getByTestId("notes-sort-trigger")).toContainText(label);
+});
+
+Then(
+  /^the notes header has one sort control labelled "([^"]*)" with no more options icon$/,
+  async ({ page }, label: string) => {
+    const sortControl = page.getByTestId("notes-sort-trigger");
+    await expect(sortControl).toHaveCount(1);
+    await expect(sortControl).toContainText(label);
+    await expect(sortControl.locator('[data-icon="more_vert"]')).toHaveCount(0);
+  },
+);
+
 When("Anna switches the notes to the grid view", async ({ page }) => {
   await page.getByLabel("Grid view").click();
 });
