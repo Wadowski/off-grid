@@ -181,6 +181,14 @@ Feature: Links from notes to files and events
     When Anna opens the more menu of the note "Trip plan"
     Then Anna sees the action "Set a time" in the more menu of the note "Trip plan"
 
+  @ui @a11y @wip
+  Scenario: The set a time dialog has no accessibility problems in light and dark themes
+    Given Anna is signed in
+    And Anna has a personal note "Trip plan"
+    When Anna opens the set a time dialog for the note "Trip plan"
+    Then the open overlay has no serious accessibility violations in the light theme
+    And the open overlay has no serious accessibility violations in the dark theme
+
   @ui @wip
   Scenario: A note I may only view is not offered Set a time
     Given Anna is signed in

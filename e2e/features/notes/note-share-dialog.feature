@@ -108,6 +108,27 @@ Feature: Sharing a note from the share dialog
     And Anna clicks the button "Share" in the share dialog
     Then the share dialog lists "Ben" with the access "Can view"
 
+  @a11y @wip
+  Scenario: The share dialog has no accessibility problems on a desktop screen in light and dark themes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Ben belongs to a family of his own
+    And Anna has a personal note "Gift ideas"
+    When Anna opens the note "Gift ideas" on a desktop screen
+    And Anna opens the share dialog from the note editor
+    Then the open overlay has no serious accessibility violations in the light theme
+    And the open overlay has no serious accessibility violations in the dark theme
+
+  @a11y @wip
+  Scenario: The share bottom sheet has no accessibility problems on a phone in light and dark themes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Ben belongs to a family of his own
+    And Anna has a personal note "Gift ideas"
+    When Anna opens the note "Gift ideas" on a phone screen
+    And Anna opens the share dialog from the note editor
+    Then the share dialog is shown as a bottom sheet
+    And the open overlay has no serious accessibility violations in the light theme
+    And the open overlay has no serious accessibility violations in the dark theme
+
   Scenario: A person who can only edit a shared note sees no share button
     Given I am signed in as "Ben Nowak", a regular member
     And Anna is signed in

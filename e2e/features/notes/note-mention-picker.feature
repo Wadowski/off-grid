@@ -24,6 +24,18 @@ Feature: Mention picker in the note editor
     And Anna sees the people picker without "Anna"
     And Anna sees the people picker without "Cara"
 
+  @a11y @wip
+  Scenario: The people picker has no accessibility problems in light and dark themes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of Anna's family "Home"
+    And Anna writes a family note "Weekly menu" in the family "Home" with the content "Pasta "
+    And the people who can see the family note "Weekly menu" include "Ben"
+    When Anna opens the note "Weekly menu" in Raw
+    And Anna types "@" at the end of the note
+    Then Anna sees the people picker listing "Ben"
+    And the open overlay has no serious accessibility violations in the light theme
+    And the open overlay has no serious accessibility violations in the dark theme
+
   Scenario: Typing letters after @ narrows the list, and text that matches nobody closes it
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of Anna's family "Home"

@@ -95,6 +95,32 @@ Feature: Marking a note as to-do and the to-do view on desktop and phone
     And Anna clicks the button "Save" in the dialog
     Then the note details show the due chip "Due Dec 31"
 
+  @a11y @wip
+  Scenario: The to-do dialog has no accessibility problems in light and dark themes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal note "Tax return"
+    When Anna opens the note "Tax return" on a desktop screen
+    And Anna clicks the button "Mark as to-do"
+    Then the dialog "Mark as to-do" is open with the field "End date (optional)"
+    And the open overlay has no serious accessibility violations in the light theme
+    And the open overlay has no serious accessibility violations in the dark theme
+
+  @a11y @wip
+  Scenario: The to-do view on a desktop screen has no accessibility problems in light and dark themes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal note "Tax return" that is a to-do with the end date "2026-12-20"
+    When Anna opens the to-do view on a desktop screen
+    Then the page has no serious accessibility violations in the light theme
+    And the page has no serious accessibility violations in the dark theme
+
+  @a11y @wip
+  Scenario: The to-do view on a phone has no accessibility problems in light and dark themes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal note "Tax return" that is a to-do with the end date "2026-12-20"
+    When Anna opens the to-do view on a phone screen
+    Then the page has no serious accessibility violations in the light theme
+    And the page has no serious accessibility violations in the dark theme
+
   @screen:notes-todo-desktop
   Scenario: The rail shows the to-do count
     Given I am signed in as "Anna Kowalska", a regular member

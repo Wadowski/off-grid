@@ -11,6 +11,14 @@ Feature: Acting on a note from the desktop notes screen
   can take on a note: pin, archive, move to a folder, mark as a to-do and
   move to the trash. The list, the counts and the editor update at once.
 
+  @a11y @wip
+  Scenario: The desktop note actions menu has no accessibility problems in light and dark themes
+    Given Anna is signed in
+    And Anna has a personal note "Gift ideas"
+    When Anna opens the more menu of the note "Gift ideas"
+    Then the open overlay has no serious accessibility violations in the light theme
+    And the open overlay has no serious accessibility violations in the dark theme
+
   Scenario: I pin a note from the editor menu
     Given Anna is signed in
     And Anna has a personal note "Gift ideas"

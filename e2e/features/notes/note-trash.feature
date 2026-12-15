@@ -26,6 +26,30 @@ Feature: Note trash
     Then Anna sees the note "Gift ideas" in her personal notes
     And the note "Gift ideas" has the content "Wooden spoon"
 
+  @ui @screen:notes-trash-desktop @wip
+  Scenario: The trash on a desktop screen lists a deleted note
+    Given Anna is signed in
+    And Anna has a personal note "Gift ideas"
+    And Anna has deleted the note "Gift ideas"
+    When Anna opens the note trash on the desktop
+    Then Anna sees the note "Gift ideas" in the trash list on the desktop
+
+  @a11y @wip
+  Scenario: The trash has no accessibility problems on a desktop screen in light and dark themes
+    Given Anna is signed in
+    And Anna has a personal note "Gift ideas"
+    And Anna has deleted the note "Gift ideas"
+    When Anna opens the note trash on the desktop
+    Then the page has no serious accessibility violations in the light theme
+    And the page has no serious accessibility violations in the dark theme
+
+  @a11y @wip
+  Scenario: The trash on a phone has no accessibility problems in light and dark themes
+    Given Anna is signed in
+    When Anna opens the trash screen on the phone
+    Then the page has no serious accessibility violations in the light theme
+    And the page has no serious accessibility violations in the dark theme
+
   @wip
   Scenario: A restored note returns to its folder
     Given Anna is signed in

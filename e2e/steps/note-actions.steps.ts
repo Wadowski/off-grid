@@ -645,6 +645,13 @@ When(
   },
 );
 
+Then(
+  /^Anna sees the note "([^"]*)" in the trash list on the desktop$/,
+  async ({ page }, title: string) => {
+    await expect(trashRowOf(page, title)).toBeVisible({ timeout: EXPECT_TIMEOUT_MS });
+  },
+);
+
 Then(/^Anna sees no note "([^"]*)" on the trash screen$/, async ({ page }, title: string) => {
   await page.reload();
   await expect(trashRowOf(page, title)).toHaveCount(0, { timeout: EXPECT_TIMEOUT_MS });

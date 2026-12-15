@@ -178,6 +178,17 @@ When(
 );
 
 When(
+  /^Anna opens the set a time dialog for the note "([^"]*)"$/,
+  async ({ page, world }, noteTitle: string) => {
+    await signInThroughUi(page, accountOf(world, "Anna"));
+    await page.setViewportSize(DESKTOP_VIEWPORT);
+    await openNoteEditor(page, storedNoteOf(world, noteTitle));
+    await chooseSetTimeOnDesktop(page);
+    await expect(modalOf(page)).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
+  },
+);
+
+When(
   /^Anna retries the link step for the event "([^"]*)"$/,
   async ({ page }, eventTitle: string) => {
     const modal = modalOf(page);

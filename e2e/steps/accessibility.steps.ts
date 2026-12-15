@@ -46,3 +46,11 @@ When("I open the {string} screen", async ({ page, world }, screen: string) => {
 Then("the page has no serious accessibility violations", async ({ page }) => {
   expect(await blockingViolationDescriptions(page)).toEqual([]);
 });
+
+Then(
+  /^the open overlay has no serious accessibility violations in the (light|dark) theme$/,
+  async ({ page }, theme: string) => {
+    await page.emulateMedia({ colorScheme: theme === "light" ? "light" : "dark" });
+    expect(await blockingViolationDescriptions(page), `${theme} theme`).toEqual([]);
+  },
+);
