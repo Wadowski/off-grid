@@ -26,6 +26,14 @@ describe("FormattingToolbar", () => {
     });
   });
 
+  it("stays inside its pane and scrolls sideways instead of widening the page", () => {
+    renderToolbar();
+    expect(screen.getByTestId("formatting-toolbar")).toHaveStyle({
+      maxWidth: "100%",
+      overflowX: "auto",
+    });
+  });
+
   it("sits at the bottom edge when the keyboard is closed", () => {
     renderToolbar({ docked: true, keyboardInset: 0 });
     expect(screen.getByTestId("formatting-toolbar")).toHaveStyle({ bottom: "0px" });

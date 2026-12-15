@@ -10,6 +10,7 @@ export const editorHeaderStyle: CSSProperties = {
   alignItems: "center",
   justifyContent: "space-between",
   gap: tokens.space[2],
+  minWidth: 0,
   minHeight: "3.25rem",
   paddingBottom: tokens.space[2],
   borderBottom: `1px solid ${cssVar("color-line")}`,

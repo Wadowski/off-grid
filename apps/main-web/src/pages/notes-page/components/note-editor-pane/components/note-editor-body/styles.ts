@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
 
 export const noteEditorBodyStyle: CSSProperties = {
   display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
   gap: tokens.space[3],
   minWidth: 0,
   maxWidth: "56rem",
@@ -40,6 +41,7 @@ export const mobileSaveRowStyle: CSSProperties = {
 
 export const noteEditorStackStyle: CSSProperties = {
   display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
   gap: tokens.space[3],
   minWidth: 0,
   position: "relative",
