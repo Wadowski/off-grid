@@ -8,6 +8,7 @@ import { MonthEventChip } from "../month-event-chip/month-event-chip.js";
 import {
   desktopMonthCellStyle,
   desktopMonthChipListStyle,
+  desktopMonthDayControlSlotStyle,
   desktopMonthDayHeaderStyle,
   desktopMonthDayNumberStyle,
   desktopMonthDotStyle,
@@ -39,24 +40,26 @@ export const MonthDayCellDesktop = ({
     >
       <div style={desktopMonthDayHeaderStyle}>
         {inMonth ? (
-          <Button
-            variant="ghost"
-            size="small"
-            align="start"
-            aria-current={today ? "date" : undefined}
-            data-selected={selected}
-            data-testid={`month-desktop-day-${date}`}
-            onClick={() => onOpenDay(date)}
-          >
-            <span style={desktopMonthDayNumberStyle(selected, today)}>
-              {today && (
-                <span aria-hidden="true" style={desktopMonthTodayLabelStyle}>
-                  <Text variant="caption" textId="calendar.views.today" />
-                </span>
-              )}
-              {weekDayNumber(date)}
-            </span>
-          </Button>
+          <div style={desktopMonthDayControlSlotStyle}>
+            <Button
+              variant="ghost"
+              size="small"
+              align="start"
+              aria-current={today ? "date" : undefined}
+              data-selected={selected}
+              data-testid={`month-desktop-day-${date}`}
+              onClick={() => onOpenDay(date)}
+            >
+              <span style={desktopMonthDayNumberStyle(selected, today)}>
+                {today && (
+                  <span aria-hidden="true" style={desktopMonthTodayLabelStyle}>
+                    <Text variant="caption" textId="calendar.views.today" />
+                  </span>
+                )}
+                {weekDayNumber(date)}
+              </span>
+            </Button>
+          </div>
         ) : (
           <span style={desktopMonthDayNumberStyle(false, false)}>{weekDayNumber(date)}</span>
         )}
