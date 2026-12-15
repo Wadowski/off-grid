@@ -7,12 +7,17 @@ import {
   render as renderWithoutRouter,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calendarEventSchema, calendarSchema } from "@offgrid/contracts";
-import { webCalendarClient } from "../../api/web-api-client.js";
+import { webCalendarClient, webNotesClient, webRelationsClient } from "../../api/web-api-client.js";
+import * as filesApi from "../../files/files-api.js";
+import type { LinkableEvent } from "../../files/types.js";
+import type { NoteListItem } from "../../notes/types.js";
+import { ToastContext } from "../../toasts/toast-context.js";
 import { createCalendarEvent } from "../create-calendar-event.js";
 import { defaultEventForm } from "../event-form.js";
 import { syncEventGuests } from "../guests/sync-event-guests.js";
@@ -31,6 +36,14 @@ vi.mock("../guests/sync-event-guests.js", () => ({
 
 vi.mock("../guests/use-guest-candidates.js", () => ({
   useGuestCandidates: vi.fn(() => ({ status: "ready", candidates: [], retry: vi.fn() })),
+}));
+
+vi.mock("../../session/use-session.js", () => ({
+  useSession: () => ({ status: "signedIn", user: { id: "me" } }),
+}));
+
+vi.mock("../event-links/wait.js", () => ({
+  wait: vi.fn(async () => undefined),
 }));
 
 vi.mock("../guests/use-event-guests.js", () => ({
@@ -54,7 +67,8 @@ const CREATED_EVENT = calendarEventSchema.parse({
 });
 
 vi.mock("../../api/web-api-client.js", () => ({
-  webCalendarClient: { updateCalendarEvent: vi.fn() },
+  webCalendarClient: { updateCalendarEvent: vi.fn(), getTimeZone: vi.fn() },
+  webNotesClient: { listNotes: vi.fn(), listSharedWithMe: vi.fn() },
   webRelationsClient: {
     listCrossEntityLinks: vi.fn(async () => []),
     createCrossEntityLink: vi.fn(async () => undefined),
@@ -551,5 +565,193 @@ describe("NewEventModal after-create link step", () => {
     expect(run).toHaveBeenCalledTimes(2);
     expect(run).toHaveBeenLastCalledWith(CREATED_EVENT.id);
     expect(createCalendarEvent).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("NewEventModal link picks in create mode", () => {
+  const CHECKUP = {
+    id: "e1",
+    title: "Checkup",
+    startsAt: "2026-07-02T09:00:00.000Z",
+    isAllDay: false,
+    startDate: null,
+    calendarName: "Family",
+    calendarColor: "amber",
+  } as unknown as LinkableEvent;
+  const TRIP_NOTE = {
+    id: "n1",
+    title: "Trip plan",
+    ownerUserId: "me",
+    ownerFamilyId: null,
+  } as unknown as NoteListItem;
+  const FAMILY_ID = FAMILY_CALENDAR.familyId;
+  const linkFrom = (targetType: string, targetId: string) =>
+    expect.objectContaining({
+      sourceType: "calendar-event",
+      sourceId: EVENT_ID,
+      targetType,
+      targetId,
+    });
+
+  let searchSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    vi.mocked(createCalendarEvent).mockReset();
+    vi.mocked(createCalendarEvent).mockResolvedValue(CREATED_EVENT);
+    vi.mocked(syncEventGuests).mockResolvedValue({ toInvite: [], toRemove: [] });
+    vi.mocked(useGuestCandidates).mockReturnValue({
+      status: "ready",
+      candidates: [],
+      retry: vi.fn(),
+    });
+    vi.mocked(webRelationsClient.createCrossEntityLink).mockReset();
+    vi.mocked(webRelationsClient.createCrossEntityLink).mockResolvedValue(undefined as never);
+    vi.mocked(webCalendarClient.getTimeZone).mockResolvedValue({ timeZone: "UTC", isSet: true });
+    vi.mocked(webNotesClient.listSharedWithMe).mockResolvedValue({ groups: [] } as never);
+    vi.mocked(webNotesClient.listNotes).mockResolvedValue({
+      items: [TRIP_NOTE],
+      nextCursor: null,
+    } as never);
+    searchSpy = vi
+      .spyOn(filesApi, "searchLinkableEvents")
+      .mockResolvedValue({ events: [CHECKUP], nextCursor: null });
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    };
+  });
+
+  afterEach(() => {
+    cleanup();
+    searchSpy.mockRestore();
+    HTMLDialogElement.prototype.showModal = originalShowModal;
+    HTMLDialogElement.prototype.close = originalClose;
+  });
+
+  const renderCreateWithLinks = (onSaved: () => void = vi.fn()) =>
+    render(
+      <ToastContext.Provider value={{ showToast: vi.fn(() => "toast-1"), dismissToast: vi.fn() }}>
+        <NewEventModal
+          calendars={[STUDIO, FAMILY_CALENDAR]}
+          timeZone="Europe/Warsaw"
+          onClose={vi.fn()}
+          onSaved={onSaved}
+          initialTitle="Dentist"
+          initialCalendarId={FAMILY_CALENDAR.id}
+        />
+      </ToastContext.Provider>,
+    );
+
+  const pickInLinkPicker = async (typeName: string, rowId: string) => {
+    fireEvent.click(screen.getByTestId("event-links-add"));
+    const types = await screen.findByRole("group", { name: "Type of item to link" });
+    fireEvent.click(within(types).getByRole("button", { name: typeName }));
+    fireEvent.click(await screen.findByTestId(`link-picker-row-${rowId}`));
+    await waitFor(() => expect(screen.queryByTestId("link-picker")).not.toBeInTheDocument());
+  };
+
+  const linkedItems = () => within(screen.getByTestId("event-links-section"));
+
+  const removeFromLinks = (title: string) => {
+    fireEvent.click(linkedItems().getByRole("button", { name: `Link actions for ${title}` }));
+    fireEvent.click(
+      within(screen.getByRole("menu", { name: `Link actions for ${title}` })).getByTestId(
+        "entity-link-remove-action",
+      ),
+    );
+  };
+
+  it("offers one Link an entity control and lists no linked items before a pick", () => {
+    renderCreateWithLinks();
+
+    expect(screen.getByTestId("event-links-add")).toBeInTheDocument();
+    expect(screen.getByTestId("event-links-empty")).toBeInTheDocument();
+  });
+
+  it("lists a picked event and a picked note as linked, and removes the note before saving", async () => {
+    renderCreateWithLinks();
+
+    await pickInLinkPicker("Event", "e1");
+    await pickInLinkPicker("Note", "n1");
+
+    expect(linkedItems().getByText("Checkup", { exact: true })).toBeInTheDocument();
+    expect(linkedItems().getByText("Trip plan", { exact: true })).toBeInTheDocument();
+
+    removeFromLinks("Trip plan");
+
+    expect(linkedItems().queryByText("Trip plan", { exact: true })).not.toBeInTheDocument();
+    expect(linkedItems().getByText("Checkup", { exact: true })).toBeInTheDocument();
+  });
+
+  it("shows an event already picked as linked and does not offer it again", async () => {
+    renderCreateWithLinks();
+
+    await pickInLinkPicker("Event", "e1");
+    fireEvent.click(screen.getByTestId("event-links-add"));
+    fireEvent.click(
+      within(await screen.findByRole("group", { name: "Type of item to link" })).getByRole(
+        "button",
+        { name: "Event" },
+      ),
+    );
+
+    const row = await screen.findByTestId("link-picker-row-e1");
+    expect(row).toHaveAttribute("data-linked", "true");
+    expect(row).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("links only the picks left after a removal once the event is saved", async () => {
+    const onSaved = vi.fn();
+    renderCreateWithLinks(onSaved);
+
+    await pickInLinkPicker("Event", "e1");
+    await pickInLinkPicker("Note", "n1");
+    removeFromLinks("Trip plan");
+
+    fireEvent.click(screen.getByRole("button", { name: "Create Event" }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(createCalendarEvent).toHaveBeenCalledTimes(1);
+    expect(webRelationsClient.createCrossEntityLink).toHaveBeenCalledTimes(1);
+    expect(webRelationsClient.createCrossEntityLink).toHaveBeenCalledWith(
+      linkFrom("calendar-event", "e1"),
+      FAMILY_ID,
+    );
+  });
+
+  it("keeps the event saved when a link fails, and saving again retries only the failed link", async () => {
+    const onSaved = vi.fn();
+    vi.mocked(webRelationsClient.createCrossEntityLink).mockImplementation(async (input) => {
+      if (input.targetType === "note") {
+        throw new Error("down");
+      }
+      return undefined as never;
+    });
+    renderCreateWithLinks(onSaved);
+
+    await pickInLinkPicker("Event", "e1");
+    await pickInLinkPicker("Note", "n1");
+    fireEvent.click(screen.getByRole("button", { name: "Create Event" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Event saved, but some linked items could not be added. Try again.",
+    );
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(createCalendarEvent).toHaveBeenCalledTimes(1);
+
+    vi.mocked(webRelationsClient.createCrossEntityLink).mockClear();
+    vi.mocked(webRelationsClient.createCrossEntityLink).mockResolvedValue(undefined as never);
+    fireEvent.click(screen.getByRole("button", { name: "Create Event" }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(createCalendarEvent).toHaveBeenCalledTimes(1);
+    expect(webRelationsClient.createCrossEntityLink).toHaveBeenCalledTimes(1);
+    expect(webRelationsClient.createCrossEntityLink).toHaveBeenCalledWith(
+      linkFrom("note", "n1"),
+      FAMILY_ID,
+    );
   });
 });

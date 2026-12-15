@@ -124,6 +124,49 @@ Feature: Linked items in the event details
     And Anna opens the event "Dentist" from the agenda on a desktop
     Then Anna sees the linked items section listing the file "Plan.pdf"
 
+  @wip
+  Scenario: I link another event while creating an event and see it in the linked items after saving
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has an event "Checkup" in a family calendar of "Home"
+    And Anna has the family calendar of "Home"
+    And Anna signs in the browser
+    When I open the new event modal from the calendar sidebar on a desktop
+    And I choose the calendar "Home calendar" in the new event modal
+    And Anna links the event "Checkup" in the new event modal
+    And Anna creates the event "Dentist" in the new event modal
+    And Anna opens the event "Dentist" from the agenda on a desktop
+    Then Anna sees "Checkup" in the linked items section
+
+  @wip
+  Scenario: I link a note while creating an event and see it in the linked items after saving
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a personal note "Trip plan"
+    And Anna has the family calendar of "Home"
+    And Anna signs in the browser
+    When I open the new event modal from the calendar sidebar on a desktop
+    And I choose the calendar "Home calendar" in the new event modal
+    And Anna links the note "Trip plan" in the new event modal
+    And Anna creates the event "Dentist" in the new event modal
+    And Anna opens the event "Dentist" from the agenda on a desktop
+    Then Anna sees "Trip plan" in the linked items section
+
+  @wip
+  Scenario: I remove a picked event before saving and it is not linked
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has an event "Checkup" in a family calendar of "Home"
+    And Anna has the family calendar of "Home"
+    And Anna signs in the browser
+    When I open the new event modal from the calendar sidebar on a desktop
+    And I choose the calendar "Home calendar" in the new event modal
+    And Anna links the event "Checkup" in the new event modal
+    And Anna removes the linked item "Checkup" in the new event modal
+    And Anna creates the event "Dentist" in the new event modal
+    And Anna opens the event "Dentist" from the agenda on a desktop
+    Then Anna sees "No linked items yet" in the linked items section
+
   Scenario: The event details show linked items without any add or remove control
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"

@@ -242,12 +242,42 @@ Then(
   },
 );
 
-When("Anna chooses the type {string} in the link picker", async ({ page }, name: string) => {
+const chooseLinkType = async (page: Page, name: string): Promise<void> => {
   await linkItemPicker(page)
     .getByRole("group", { name: "Type of item to link" })
     .getByRole("button", { name, exact: true })
     .click();
+};
+
+const pickInNewEventModal = async (page: Page, typeName: string, title: string): Promise<void> => {
+  await openPicker(page);
+  await chooseLinkType(page, typeName);
+  await page.getByTestId("link-picker-search").fill(title);
+  await linkItemRowNamed(page, title).click();
+  await expect(linkItemPicker(page)).toHaveCount(0, { timeout: LOAD_TIMEOUT_MS });
+};
+
+When("Anna chooses the type {string} in the link picker", async ({ page }, name: string) => {
+  await chooseLinkType(page, name);
 });
+
+When("Anna links the event {string} in the new event modal", async ({ page }, title: string) => {
+  await pickInNewEventModal(page, "Event", title);
+});
+
+When("Anna links the note {string} in the new event modal", async ({ page }, title: string) => {
+  await pickInNewEventModal(page, "Note", title);
+});
+
+When(
+  "Anna removes the linked item {string} in the new event modal",
+  async ({ page }, title: string) => {
+    await linksOf(page)
+      .getByRole("button", { name: `Link actions for ${title}`, exact: true })
+      .click();
+    await page.getByTestId("entity-link-remove-action").click();
+  },
+);
 
 When("Anna chooses the note {string} in the link picker", async ({ page }, title: string) => {
   await linkItemRowNamed(page, title).click();
