@@ -4,6 +4,9 @@
 import { Button, Dialog, MaterialIcon, Select, Text, VisuallyHidden } from "@offgrid/ui";
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
+import { DiscardChangesDialog } from "../../forms/discard-changes-dialog/discard-changes-dialog.js";
+import { useDiscardGuard } from "../../forms/discard-changes-dialog/use-discard-guard.js";
+import { hasUnsavedEventChanges } from "./has-unsaved-event-changes.js";
 import { calendarAccentColor, calendarTintBackground } from "../../calendars/calendar-accents.js";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { webCalendarClient } from "../../api/web-api-client.js";
@@ -76,7 +79,7 @@ export const NewEventModal = ({
   const narrow = useIsNarrow();
   const session = useSession();
   const defaultCalendarId = initialCalendarId ?? calendars[0]?.id ?? "";
-  const [values, setValues] = useState<EventFormValues>(
+  const [initialValues] = useState<EventFormValues>(
     () =>
       editing?.initialValues ??
       withField(
@@ -85,6 +88,7 @@ export const NewEventModal = ({
         initialTitle ?? "",
       ),
   );
+  const [values, setValues] = useState<EventFormValues>(initialValues);
   const [errors, setErrors] = useState<EventFormErrors>({});
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -150,6 +154,10 @@ export const NewEventModal = ({
   };
 
   const dismiss = () => dialogRef.current?.close();
+  const { confirmOpen, requestClose, keepEditing, discard } = useDiscardGuard({
+    dirty: hasUnsavedEventChanges(values, initialValues, baselineGuestIds, pendingLinks.length),
+    close: dismiss,
+  });
 
   const addPendingLink = (pick: LinkPickerPick) =>
     setPendingLinks((current) =>
@@ -445,59 +453,63 @@ export const NewEventModal = ({
   );
 
   return (
-    <Dialog
-      dialogRef={dialogRef}
-      style={newEventDialogStyle(narrow)}
-      placement="sheet"
-      className="og-dialog-sheet-column"
-      labelledBy="new-event-heading"
-      onClose={onClose}
-      testId="new-event-modal"
-    >
-      <div style={newEventShellStyleFor(narrow)}>
-        <NewEventHeader
-          narrow={narrow}
-          heading={heading}
-          cancelButton={cancelButton}
-          createButton={primaryButton}
-          calendarPicker={calendarPicker}
-          closeButton={closeButton}
-        />
-
-        <form
-          id={FORM_ID}
-          style={newEventBodyStyleFor(narrow)}
-          onSubmit={(event) => void submit(event)}
-          noValidate
-        >
-          <NewEventFields
-            values={values}
-            errors={errors}
-            timeZone={timeZone}
+    <>
+      <Dialog
+        dialogRef={dialogRef}
+        style={newEventDialogStyle(narrow)}
+        placement="sheet"
+        className="og-dialog-sheet-column"
+        labelledBy="new-event-heading"
+        onClose={onClose}
+        onDismissRequest={requestClose}
+        testId="new-event-modal"
+      >
+        <div style={newEventShellStyleFor(narrow)}>
+          <NewEventHeader
             narrow={narrow}
+            heading={heading}
+            cancelButton={cancelButton}
+            createButton={primaryButton}
             calendarPicker={calendarPicker}
-            guestField={guestField}
-            linksField={linksSection}
-            saving={saving}
-            reminderSubmitAttempt={reminderSubmitAttempt}
-            update={update}
-            onRemindersChange={changeReminders}
+            closeButton={closeButton}
           />
 
-          {alertTextId !== undefined && (
-            <div role="alert" style={newEventErrorStyle}>
-              <Text variant="error" textId={alertTextId} />
-            </div>
-          )}
-          {linkFailed && afterCreate !== undefined && (
-            <div role="alert" style={newEventErrorStyle}>
-              <Text variant="error" textId={afterCreate.failedTextId} />
-            </div>
-          )}
-        </form>
+          <form
+            id={FORM_ID}
+            style={newEventBodyStyleFor(narrow)}
+            onSubmit={(event) => void submit(event)}
+            noValidate
+          >
+            <NewEventFields
+              values={values}
+              errors={errors}
+              timeZone={timeZone}
+              narrow={narrow}
+              calendarPicker={calendarPicker}
+              guestField={guestField}
+              linksField={linksSection}
+              saving={saving}
+              reminderSubmitAttempt={reminderSubmitAttempt}
+              update={update}
+              onRemindersChange={changeReminders}
+            />
 
-        {!narrow && <NewEventFooter cancelButton={cancelButton} createButton={primaryButton} />}
-      </div>
-    </Dialog>
+            {alertTextId !== undefined && (
+              <div role="alert" style={newEventErrorStyle}>
+                <Text variant="error" textId={alertTextId} />
+              </div>
+            )}
+            {linkFailed && afterCreate !== undefined && (
+              <div role="alert" style={newEventErrorStyle}>
+                <Text variant="error" textId={afterCreate.failedTextId} />
+              </div>
+            )}
+          </form>
+
+          {!narrow && <NewEventFooter cancelButton={cancelButton} createButton={primaryButton} />}
+        </div>
+      </Dialog>
+      {confirmOpen && <DiscardChangesDialog onKeepEditing={keepEditing} onDiscard={discard} />}
+    </>
   );
 };

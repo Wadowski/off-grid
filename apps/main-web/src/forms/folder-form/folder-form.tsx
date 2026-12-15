@@ -15,6 +15,7 @@ export const FolderForm = ({
   errorTextId,
   onSubmit,
   onCancel,
+  onDirtyChange,
   copy = NEW_FOLDER_FORM_COPY,
   initialName = "",
   initialSelectionEnd,
@@ -24,6 +25,11 @@ export const FolderForm = ({
     undefined,
   );
   const isSubmitting = status === "submitting";
+
+  const changeName = (value: string) => {
+    setName(value);
+    onDirtyChange?.(value !== initialName);
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,7 +53,7 @@ export const FolderForm = ({
         value={name}
         errorTextId={nameErrorTextId}
         selectionEnd={initialSelectionEnd}
-        onChange={setName}
+        onChange={changeName}
       />
       {errorTextId === null ? null : (
         <div role="alert">
