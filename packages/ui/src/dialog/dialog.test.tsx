@@ -342,7 +342,12 @@ describe("Dialog", () => {
   it("calls onDismissRequest instead of closing on a backdrop click", () => {
     const onDismissRequest = vi.fn();
     render(
-      <Dialog labelledBy="title" onClose={vi.fn()} onDismissRequest={onDismissRequest} testId="dialog">
+      <Dialog
+        labelledBy="title"
+        onClose={vi.fn()}
+        onDismissRequest={onDismissRequest}
+        testId="dialog"
+      >
         <h2 id="title">Invite</h2>
       </Dialog>,
     );
@@ -357,7 +362,12 @@ describe("Dialog", () => {
   it("calls onDismissRequest and keeps the dialog open on a cancel event", () => {
     const onDismissRequest = vi.fn();
     render(
-      <Dialog labelledBy="title" onClose={vi.fn()} onDismissRequest={onDismissRequest} testId="dialog">
+      <Dialog
+        labelledBy="title"
+        onClose={vi.fn()}
+        onDismissRequest={onDismissRequest}
+        testId="dialog"
+      >
         <h2 id="title">Invite</h2>
       </Dialog>,
     );
