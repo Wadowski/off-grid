@@ -446,14 +446,12 @@ export const appShellCss = `
     padding: calc(${HEADER_HEIGHT} + ${tokens.space[4]}) ${tokens.space[4]} ${PHONE_TAB_BAR_RESERVE};
   }
 
-  [data-chrome="hidden"] .og-header,
-  [data-chrome="hidden"] .og-tab-bar {
+  [data-tab-bar="hidden"] .og-tab-bar {
     display: none;
   }
 
-  [data-chrome="hidden"] .og-shell-main {
-    min-height: 100dvh;
-    padding: 0 ${tokens.space[4]};
+  [data-tab-bar="hidden"] .og-shell-main {
+    padding: calc(${HEADER_HEIGHT} + ${tokens.space[4]}) ${tokens.space[4]} 0;
   }
 }
 `;

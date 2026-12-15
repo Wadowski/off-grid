@@ -6,11 +6,11 @@ import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { appShellCss } from "../../styles.js";
-import { useHidePhoneChrome } from "../../phone-chrome/use-hide-phone-chrome.js";
+import { useHidePhoneTabBar } from "../../phone-chrome/use-hide-phone-tab-bar.js";
 import { AppShellFrame } from "./app-shell-frame.js";
 
-const HidesChrome = () => {
-  useHidePhoneChrome(true);
+const HidesTabBar = () => {
+  useHidePhoneTabBar(true);
   return null;
 };
 
@@ -26,14 +26,16 @@ const renderFrame = (children: ReactNode = null) =>
 describe("AppShellFrame", () => {
   afterEach(() => cleanup());
 
-  it("leaves data-chrome unset while the phone chrome is shown", () => {
+  it("leaves data-tab-bar unset while the tab bar is shown", () => {
     const { container } = renderFrame();
-    expect(container.querySelector("[data-chrome]")).toBeNull();
+    expect(container.querySelector("[data-tab-bar]")).toBeNull();
+    expect(container.querySelector(".og-header")).not.toBeNull();
   });
 
-  it("sets data-chrome to hidden while the phone chrome is hidden", () => {
-    const { container } = renderFrame(<HidesChrome />);
-    expect(container.querySelector('[data-chrome="hidden"]')).not.toBeNull();
-    expect(appShellCss).toContain('[data-chrome="hidden"] .og-tab-bar');
+  it("sets data-tab-bar to hidden while the tab bar is hidden and keeps the header", () => {
+    const { container } = renderFrame(<HidesTabBar />);
+    expect(container.querySelector('[data-tab-bar="hidden"]')).not.toBeNull();
+    expect(container.querySelector(".og-header")).not.toBeNull();
+    expect(appShellCss).toContain('[data-tab-bar="hidden"] .og-tab-bar');
   });
 });
