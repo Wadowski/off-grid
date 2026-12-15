@@ -127,6 +127,11 @@ Feature: Mobile calendar views: agenda, day, week and month
     And I scroll the page down
     Then the days row stays right below the app header
 
+  @wip
+  Scenario: The week strip keeps its height whether or not the visible week contains today
+    Given I am a user with a family named "The Smiths"
+    Then the week strip has the same height for today and for 2026-11-18 at a phone width of 375 pixels
+
   Scenario: Anna sees no date heading above the timeline on the phone
     Given I am a user with a family named "The Smiths"
     When I open the day view for 2026-11-18 at a phone width of 375 pixels

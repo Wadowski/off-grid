@@ -38,9 +38,10 @@ export const weekStripNumberStyle: CSSProperties = {
   fontWeight: cssVar("font-weight-semibold"),
 };
 
-export const weekStripTodayDotStyle = (selected: boolean): CSSProperties => ({
+export const weekStripTodayDotStyle = (today: boolean, selected: boolean): CSSProperties => ({
   width: "6px",
   height: "6px",
   borderRadius: cssVar("radius-full"),
   background: selected ? cssVar("color-accent-fg") : cssVar("color-good"),
+  visibility: today ? "visible" : "hidden",
 });

@@ -60,6 +60,45 @@ describe("WeekStrip", () => {
     expect(screen.getByTestId("week-strip-2025-10-22")).not.toHaveAttribute("aria-current");
   });
 
+  it("reserves the today dot slot on every day and shows the dot only on today", () => {
+    render(
+      <WeekStrip
+        dates={DATES}
+        selectedDate="2025-10-23"
+        todayDate="2025-10-23"
+        onSelect={vi.fn()}
+      />,
+    );
+
+    for (const date of DATES) {
+      expect(screen.getByTestId(`week-strip-today-dot-${date}`)).toBeInTheDocument();
+    }
+    expect(screen.getByTestId("week-strip-today-dot-2025-10-23")).toHaveStyle({
+      visibility: "visible",
+    });
+    expect(screen.getByTestId("week-strip-today-dot-2025-10-22")).toHaveStyle({
+      visibility: "hidden",
+    });
+  });
+
+  it("hides the today dot from assistive technology on every day", () => {
+    render(
+      <WeekStrip
+        dates={DATES}
+        selectedDate="2025-10-23"
+        todayDate="2025-10-23"
+        onSelect={vi.fn()}
+      />,
+    );
+
+    for (const date of DATES) {
+      expect(screen.getByTestId(`week-strip-today-dot-${date}`)).toHaveAttribute(
+        "aria-hidden",
+        "true",
+      );
+    }
+  });
+
   it("reports the day that is picked", () => {
     const onSelect = vi.fn();
     render(
