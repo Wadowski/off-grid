@@ -5,6 +5,12 @@ import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
 export const mobileEditorHeaderStyle: CSSProperties = {
+  display: "grid",
+  gap: tokens.space[1],
+  minWidth: 0,
+};
+
+export const mobileEditorTopRowStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
@@ -24,9 +30,12 @@ export const mobileEditorBackStyle: CSSProperties = {
   textDecoration: "none",
 };
 
-export const mobileEditorActionsStyle: CSSProperties = {
+export const mobileEditorActionsRowStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
+  justifyContent: "flex-end",
+  flexWrap: "wrap",
   gap: tokens.space[2],
-  flexShrink: 0,
+  minWidth: 0,
+  minHeight: "2.75rem",
 };
