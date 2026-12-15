@@ -7,7 +7,6 @@ import type { CalendarViewEvent } from "../../../../../../calendar-views/use-cal
 export type WeekDayColumnProps = {
   readonly date: string;
   readonly events: readonly CalendarViewEvent[];
-  readonly startHour: number;
   readonly timeZone: string;
   readonly now: Date;
   readonly hourPx: number;

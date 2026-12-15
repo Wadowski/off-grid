@@ -14,7 +14,6 @@ import type { WeekDayColumnProps } from "./types.js";
 export const WeekDayColumn = ({
   date,
   events,
-  startHour,
   timeZone,
   now,
   hourPx,
@@ -22,7 +21,6 @@ export const WeekDayColumn = ({
   today,
 }: WeekDayColumnProps) => {
   const pxPerMinute = hourPx / MINUTES_PER_HOUR;
-  // The desktop week draws one now-line across all columns (see WeekNowLine).
   const nowMinute = card === "compact" ? nowMinutesOnDate(now, date, timeZone) : null;
   const blocks = layoutTimedEvents(splitAllDay(events).timed, date, timeZone);
 
@@ -32,17 +30,13 @@ export const WeekDayColumn = ({
         <WeekEventBlock
           key={block.item.id}
           block={block}
-          startHour={startHour}
           pxPerMinute={pxPerMinute}
           timeZone={timeZone}
           card={card}
         />
       ))}
       {nowMinute !== null && (
-        <div
-          data-testid="week-now"
-          style={weekNowStyle((nowMinute - startHour * MINUTES_PER_HOUR) * pxPerMinute)}
-        >
+        <div data-testid="week-now" style={weekNowStyle(nowMinute * pxPerMinute)}>
           <span style={weekNowDotStyle} />
           <span style={weekNowLineStyle} />
         </div>

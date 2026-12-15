@@ -76,7 +76,7 @@ describe("WeekGrid", () => {
     );
 
     const block = screen.getByTestId("week-event-a");
-    expect(block).toHaveStyle({ top: "120px" });
+    expect(block).toHaveStyle({ top: "600px" });
     expect(block).toHaveTextContent("Studio session");
     expect(
       within(screen.getAllByTestId("week-day-column")[3] ?? document.body).getByTestId(
@@ -239,7 +239,7 @@ describe("WeekGrid", () => {
       />,
     );
 
-    expect(screen.getByTestId("week-event-a")).toHaveStyle({ top: "136px", height: "68px" });
+    expect(screen.getByTestId("week-event-a")).toHaveStyle({ top: "680px", height: "68px" });
   });
   it("shows the bold title, the time range and the location chip on a desktop event card", () => {
     render(
@@ -522,3 +522,4 @@ describe("WeekGrid desktop scroll layout", () => {
     expect(grid).not.toHaveAttribute("tabindex");
   });
 });
+

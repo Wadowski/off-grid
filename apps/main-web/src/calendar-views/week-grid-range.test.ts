@@ -2,37 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { describe, expect, it } from "vitest";
-import { columnSpanInWeek, weekGridRange } from "./week-grid-range.js";
-
-describe("weekGridRange", () => {
-  it("shows 08:00 to 21:00 when no event falls outside it", () => {
-    expect(weekGridRange([], "UTC")).toEqual({ startHour: 8, endHour: 21 });
-    expect(
-      weekGridRange([{ startsAt: "2025-10-23T10:00:00Z", endsAt: "2025-10-23T11:00:00Z" }], "UTC"),
-    ).toEqual({ startHour: 8, endHour: 21 });
-  });
-
-  it("widens to the earliest start and the latest end", () => {
-    expect(
-      weekGridRange(
-        [
-          { startsAt: "2025-10-23T06:15:00Z", endsAt: "2025-10-23T07:00:00Z" },
-          { startsAt: "2025-10-23T22:00:00Z", endsAt: "2025-10-23T22:40:00Z" },
-        ],
-        "UTC",
-      ),
-    ).toEqual({ startHour: 6, endHour: 23 });
-  });
-
-  it("reads the hours in the caller's zone", () => {
-    expect(
-      weekGridRange(
-        [{ startsAt: "2025-10-23T06:30:00Z", endsAt: "2025-10-23T07:00:00Z" }],
-        "Europe/Warsaw",
-      ),
-    ).toEqual({ startHour: 8, endHour: 21 });
-  });
-});
+import { columnSpanInWeek } from "./week-grid-range.js";
 
 describe("columnSpanInWeek", () => {
   const week = [

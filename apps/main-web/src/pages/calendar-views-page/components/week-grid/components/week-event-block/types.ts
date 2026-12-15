@@ -10,7 +10,6 @@ export type WeekAccent = ReturnType<typeof calendarAccentColor>;
 
 export type WeekEventBlockProps = {
   readonly block: PositionedBlock<CalendarViewEvent>;
-  readonly startHour: number;
   readonly pxPerMinute: number;
   readonly timeZone: string;
   readonly card: WeekCardStyle;

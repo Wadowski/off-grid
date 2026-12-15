@@ -5,14 +5,19 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { splitAllDay } from "../../../../calendar-views/events-by-calendar.js";
 import { zonedMomentOf } from "../../../../calendar-views/time-format.js";
-import { weekGridRange } from "../../../../calendar-views/week-grid-range.js";
 import { nowMinutesOnDate } from "../../../../calendar-views/timeline-layout.js";
 import { weekdayLetters, weekdayShortLabels } from "../../../../calendar-views/weekday-letters.js";
 import { calendarViewsFillSectionStyle } from "../../styles.js";
 import { WeekDayColumn } from "./components/week-day-column/week-day-column.js";
 import { WeekHeaderRows } from "./components/week-header-rows/week-header-rows.js";
 import { WeekNowLine } from "./components/week-now-line/week-now-line.js";
-import { MINUTES_PER_HOUR, PHONE_WEEK_SIZE } from "./constants.js";
+import { HOURS_PER_DAY } from "../day-timeline/constants.js";
+import {
+  MINUTES_PER_HOUR,
+  PHONE_WEEK_SIZE,
+  WEEK_SCROLL_DEFAULT_HOUR,
+  WEEK_SCROLL_MARGIN_MINUTES,
+} from "./constants.js";
 import { useScrollbarWidth } from "./use-scrollbar-width.js";
 import {
   weekBodyStyle,
@@ -24,8 +29,6 @@ import {
   weekPhoneScrollStyle,
 } from "./styles.js";
 import type { WeekGridProps } from "./types.js";
-
-const SCROLL_MARGIN_MINUTES = 24;
 
 const hourLabel = (hour: number): string => `${String(hour).padStart(2, "0")}:00`;
 
@@ -43,18 +46,15 @@ export const WeekGrid = ({
   const dates = days.map((day) => day.date);
   const allTimed = days.flatMap((day) => splitAllDay(day.events).timed);
   const allDay = dedupeById(days.flatMap((day) => splitAllDay(day.events).allDay));
-  const { startHour, endHour } = weekGridRange(allTimed, timeZone);
-  const hourCount = endHour - startHour;
-  const bodyHeight = hourCount * size.hourPx;
+  const bodyHeight = HOURS_PER_DAY * size.hourPx;
   const desktop = size.card === "detailed";
-  const rangeStartMinute = startHour * MINUTES_PER_HOUR;
   const earliestMinute = allTimed.reduce(
     (earliest, event) => Math.min(earliest, zonedMomentOf(event.startsAt, timeZone).minutesOfDay),
-    rangeStartMinute,
+    WEEK_SCROLL_DEFAULT_HOUR * MINUTES_PER_HOUR,
   );
   const scrollTargetPx = Math.max(
     0,
-    ((earliestMinute - rangeStartMinute - SCROLL_MARGIN_MINUTES) * size.hourPx) / MINUTES_PER_HOUR,
+    ((earliestMinute - WEEK_SCROLL_MARGIN_MINUTES) * size.hourPx) / MINUTES_PER_HOUR,
   );
   const firstDate = dates[0] ?? selectedDate;
   const dayLetters = desktop ? weekdayShortLabels(t) : weekdayLetters(t);
@@ -83,14 +83,14 @@ export const WeekGrid = ({
   const hourGrid = (
     <div style={weekBodyStyle(bodyHeight, size.gutter)}>
       <div style={{ position: "relative" }}>
-        {Array.from({ length: hourCount }, (_, index) => (
+        {Array.from({ length: HOURS_PER_DAY }, (_, index) => (
           <span key={index} style={weekHourLabelStyle(index, size.hourPx, desktop)}>
-            {hourLabel(startHour + index)}
+            {hourLabel(index)}
           </span>
         ))}
       </div>
       {!desktop &&
-        Array.from({ length: hourCount }, (_, index) => (
+        Array.from({ length: HOURS_PER_DAY }, (_, index) => (
           <span key={`line-${index}`} style={weekHourLineStyle(index, size)} />
         ))}
       {days.map((day) => (
@@ -98,7 +98,6 @@ export const WeekGrid = ({
           key={day.date}
           date={day.date}
           events={day.events}
-          startHour={startHour}
           timeZone={timeZone}
           now={now}
           hourPx={size.hourPx}
@@ -108,7 +107,7 @@ export const WeekGrid = ({
       ))}
       {todayMinute !== null && (
         <WeekNowLine
-          topPx={(todayMinute - startHour * MINUTES_PER_HOUR) * (size.hourPx / MINUTES_PER_HOUR)}
+          topPx={todayMinute * (size.hourPx / MINUTES_PER_HOUR)}
           gutter={size.gutter}
           now={now}
           timeZone={timeZone}

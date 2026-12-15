@@ -5,6 +5,8 @@ import type { WeekGridSize } from "./types.js";
 
 export const WEEK_HOUR_PX = 60;
 export const MINUTES_PER_HOUR = 60;
+export const WEEK_SCROLL_DEFAULT_HOUR = 8;
+export const WEEK_SCROLL_MARGIN_MINUTES = 24;
 export const WEEK_GUTTER = "2.25rem";
 export const WEEK_MIN_BLOCK_PX = 22;
 export const WEEK_DETAILED_STACKED_MIN_BLOCK_PX = 56;
