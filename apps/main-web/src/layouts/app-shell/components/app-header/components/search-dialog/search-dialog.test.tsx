@@ -138,6 +138,7 @@ describe("SearchDialog", () => {
     renderSearchDialog();
     fireEvent.change(searchFieldOf(), { target: { value: "dentist" } });
     const firstRow = await screen.findByText("Dentist visit");
+    await screen.findByText(FILE_HIT.name);
     const optionIds = screen.getAllByRole("option").map((option) => option.id);
 
     expect(searchFieldOf()).toHaveAttribute("aria-activedescendant", optionIds[0]);
