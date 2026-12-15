@@ -34,6 +34,20 @@ describe("MonthEventChip", () => {
     expect(chip).not.toHaveAttribute("tabindex");
   });
 
+  it("fills its day column and can shrink below its content width", () => {
+    render(<MonthEventChip event={event()} timeZone="UTC" />);
+
+    expect(screen.getByTestId("month-event-chip-standup")).toHaveStyle({
+      display: "block",
+      width: "100%",
+      minWidth: "0px",
+    });
+    expect(screen.getByRole("img", { name: "Standup, 09:30 AM" })).toHaveStyle({
+      minWidth: "0px",
+      textOverflow: "ellipsis",
+    });
+  });
+
   it("names an all-day event by its title and the all-day label", () => {
     render(
       <MonthEventChip
