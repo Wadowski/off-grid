@@ -210,3 +210,42 @@ Feature: Linked items in the event details
     And Anna has linked the file "Plan.pdf" to the event "Dentist"
     When Anna opens the link item picker from the event "Dentist" in the edit form on a desktop
     Then the screenshots of the linked items section and the link item picker are captured on desktop and phone
+
+  @wip
+  Scenario: The link picker of an event offers the event, note and file types under one control
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the link item picker from the event "Dentist" in the edit form on a desktop
+    Then Anna sees the link picker types "Event", "Note" and "File"
+
+  @wip
+  Scenario: I link a note to an event with the one link control
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a personal note "Trip plan"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the link item picker from the event "Dentist" in the edit form on a desktop
+    And Anna chooses the type "Note" in the link picker
+    And Anna chooses the note "Trip plan" in the link picker
+    And Anna opens the event "Dentist" in the details again on a desktop
+    Then Anna sees "Trip plan" in the linked items section
+
+  @wip
+  Scenario: The link picker of an event does not offer the event itself
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    And Anna has an event "Checkup" in a family calendar of "Home"
+    When Anna opens the link item picker from the event "Dentist" in the edit form on a desktop
+    And Anna chooses the type "Event" in the link picker
+    Then Anna sees the event "Checkup" in the link item picker
+    And Anna sees no event "Dentist" in the link item picker
+
+  @wip
+  Scenario: The link picker of an event opens as a sheet on the phone
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    When Anna opens the link item picker from the event "Dentist" in the edit form on a phone
+    Then Anna sees the link picker as a sheet within the phone width
