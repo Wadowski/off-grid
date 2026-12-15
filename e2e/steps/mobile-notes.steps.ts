@@ -131,6 +131,33 @@ const openFolderOnPhone = async (
 
 const listOf = (page: Page): Locator => page.getByTestId("mobile-folder-list");
 
+const FOLDER_COUNT_TO_SCROLL = 20;
+const TAB_BAR_TEST_ID = "mobile-tab-bar";
+const FOLDERS_ACTION_BAR_TEST_ID = "folders-accessory-bar";
+const LIST_ACTION_BAR_TEST_ID = "list-accessory-bar";
+const LAST_FOLDERS_ROW_TEST_ID = "folders-row-trash";
+
+const verticalEdgesOf = async (
+  locator: Locator,
+  description: string,
+): Promise<{ top: number; bottom: number }> => {
+  const box = await locator.boundingBox();
+  expect(box, `${description} is not rendered`).not.toBeNull();
+  const top = box?.y ?? 0;
+  return { top, bottom: top + (box?.height ?? 0) };
+};
+
+const expectAboveTabBar = async (page: Page, bar: Locator, description: string): Promise<void> => {
+  const barEdges = await verticalEdgesOf(bar, description);
+  const tabBarEdges = await verticalEdgesOf(
+    page.getByTestId(TAB_BAR_TEST_ID),
+    "the bottom navigation bar",
+  );
+  expect(barEdges.bottom, `${description} overlaps the bottom navigation bar`).toBeLessThanOrEqual(
+    tabBarEdges.top,
+  );
+};
+
 const noteRowsOf = (page: Page): Locator => listOf(page).locator(NOTE_ROW_SELECTOR);
 
 const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise<void> => {
@@ -199,6 +226,14 @@ Given(/^Anna has a personal note "([^"]*)" without a tag$/, async ({ world }, ti
   await createAnnaNote(world, title, "");
 });
 
+Given("Anna has enough personal folders to scroll the Folders screen", async ({ world }) => {
+  const names = Array.from(
+    { length: FOLDER_COUNT_TO_SCROLL },
+    (_unused, index) => `Folder ${index + 1}`,
+  );
+  await Promise.all(names.map((name) => createAnnaFolder(world, name)));
+});
+
 Given("the folder notes load slowly", async ({ page }) => {
   await holdResponseUntilReleased(page, {
     key: "folder-notes",
@@ -265,6 +300,12 @@ When("Anna sorts the notes by oldest created", async ({ page }) => {
 
 When("Anna switches the notes to the grid view", async ({ page }) => {
   await page.getByLabel("Grid view").click();
+});
+
+When("Anna scrolls the Folders screen to the end", async ({ page }) => {
+  await page.mouse.move(PHONE_VIEWPORT.width / 2, PHONE_VIEWPORT.height / 2);
+  await page.mouse.wheel(0, 10_000);
+  await expect(page.getByTestId(LAST_FOLDERS_ROW_TEST_ID)).toBeInViewport();
 });
 
 When("Anna selects New note", async ({ page }) => {
@@ -396,6 +437,22 @@ Then("the folder list shows a loading skeleton", async ({ page, $tags }) => {
 
 Then(/^the folder list shows the error "([^"]*)"$/, async ({ page }, message: string) => {
   await expect(page.getByTestId("folder-list-error")).toContainText(message);
+});
+
+Then("the Folders screen action bar is above the bottom navigation bar", async ({ page }) => {
+  await expectAboveTabBar(
+    page,
+    page.getByTestId(FOLDERS_ACTION_BAR_TEST_ID),
+    "the Folders screen action bar",
+  );
+});
+
+Then("the folder list action bar is above the bottom navigation bar", async ({ page }) => {
+  await expectAboveTabBar(
+    page,
+    page.getByTestId(LIST_ACTION_BAR_TEST_ID),
+    "the folder list action bar",
+  );
 });
 
 Then("the Folders screen has no accessibility violations", async ({ page }) => {
