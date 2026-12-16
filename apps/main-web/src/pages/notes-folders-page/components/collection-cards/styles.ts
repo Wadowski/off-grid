@@ -4,11 +4,13 @@
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
+import { NOTES_CARD_GRID_TEMPLATE } from "../../../../constants.js";
+
 export const collectionCardTileSize = "2rem";
 
 export const collectionCardsStyle: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(10rem, 1fr))",
+  gridTemplateColumns: NOTES_CARD_GRID_TEMPLATE,
   gap: tokens.space[3],
 };
 
