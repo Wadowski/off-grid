@@ -356,6 +356,33 @@ When(/^Anna switches the note to (Raw|Preview)$/, async ({ page }, mode: string)
   await switchMode(page, mode.toLowerCase() === "raw" ? "raw" : "preview");
 });
 
+Then("Anna sees the new note in Raw with an editable source", async ({ page }) => {
+  await expect(page.getByTestId("note-raw-editor")).toBeEditable();
+});
+
+Then("Anna sees the note in Preview", async ({ page }) => {
+  await expect(previewOf(page)).toBeVisible();
+  await expect(page.getByTestId("note-raw-editor")).toHaveCount(0);
+});
+
+Then("the note editor is not focused", async ({ page }) => {
+  await expect(page.locator("textarea:focus")).toHaveCount(0);
+});
+
+Then("the raw editor of the note has an accessible name and is focused", async ({ page }) => {
+  const raw = page.getByTestId("note-raw-editor");
+  await expect(raw).toBeFocused();
+  await expect(raw).toHaveAccessibleName(/\S/);
+});
+
+When("Anna presses Tab", async ({ page }) => {
+  await page.keyboard.press("Tab");
+});
+
+Then("the raw editor of the note is no longer focused", async ({ page }) => {
+  await expect(page.getByTestId("note-raw-editor")).not.toBeFocused();
+});
+
 When(/^Anna types "([^"]*)" at the end of the note$/, async ({ page }, text: string) => {
   await typeAtEnd(page, text);
 });

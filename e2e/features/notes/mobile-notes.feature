@@ -172,6 +172,16 @@ Feature: The phone notes screens with the folders and the folder list
     Then the new note opens in the folder "Recipes"
     And the new note is saved in the folder "Recipes"
 
+  @wip
+  Scenario: A new note on the phone opens in Raw
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes"
+    When Anna opens the folder "Recipes" on a phone
+    And Anna selects New note
+    Then the new note opens in the folder "Recipes"
+    And Anna sees the new note in Raw with an editable source
+    And Anna sees the formatting toolbar directly above the tab bar
+
   @screen:notes-mobile-empty
   Scenario: A folder with no notes shows its empty line
     Given I am signed in as "Anna Kowalska", a regular member
