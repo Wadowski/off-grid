@@ -16,13 +16,15 @@ describe("EntityLinkListSkeleton", () => {
     expect(card.querySelectorAll(":scope > div > div")).toHaveLength(2);
   });
 
-  it("mirrors the card and row shape of the entity link list", () => {
+  it("mirrors the flat group and row shape of the entity link list", () => {
     const { container } = renderWithI18n(<EntityLinkListSkeleton rows={3} variant="compact" />);
 
-    const card = container.querySelector('[aria-hidden="true"] > div') as HTMLElement;
-    expect(card.style.borderRadius).toBe("var(--og-radius-lg)");
-    expect(card.style.boxShadow).toBe("var(--og-elevation-1)");
-    const rows = card.querySelectorAll(":scope > div > div");
+    const group = container.querySelector('[aria-hidden="true"] > div') as HTMLElement;
+    expect(group.style.padding).toBe("");
+    expect(group.style.background).toBe("");
+    expect(group.style.boxShadow).toBe("");
+    expect(group.style.borderRadius).toBe("");
+    const rows = group.querySelectorAll(":scope > div > div");
     expect(rows).toHaveLength(3);
     expect((rows[0] as HTMLElement).style.borderRadius).toBe("var(--og-radius-md)");
   });
