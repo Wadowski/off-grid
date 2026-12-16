@@ -4,6 +4,8 @@
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
+import { NOTES_CARD_GRID_TEMPLATE } from "../../../../../../constants.js";
+
 export const recentNotesSectionStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[3],
@@ -25,6 +27,6 @@ export const recentNotesSeparatorStyle: CSSProperties = {
 
 export const recentNotesGridStyle: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+  gridTemplateColumns: NOTES_CARD_GRID_TEMPLATE,
   gap: tokens.space[3],
 };

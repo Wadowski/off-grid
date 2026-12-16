@@ -53,6 +53,33 @@ Feature: The phone notes screens with the folders and the folder list
     When Anna opens the folder "Recipes" on a phone
     Then the folder list action bar is above the bottom navigation bar
 
+  Scenario: The Folders screen action bar rests at the bottom of the screen when there are few folders
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna opens the notes page on a phone
+    Then the Folders screen action bar rests at the bottom of the visible area
+
+  Scenario: The folder list action bar rests at the bottom of the screen when the folder has few notes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with two notes
+    When Anna opens the folder "Recipes" on a phone
+    Then the folder list action bar rests at the bottom of the visible area
+
+  Scenario: On a tablet the Folders screen action bar rests at the bottom of the screen
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna opens the notes page on a tablet
+    Then the Folders screen action bar rests at the bottom of the visible area
+
+  Scenario: On a tablet the folder list action bar rests at the bottom of the screen
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with two notes
+    When Anna opens the folder "Recipes" on a tablet
+    Then the folder list action bar rests at the bottom of the visible area
+
+  Scenario: On a tablet the Folders screen cards use the full width in more than two columns
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna opens the notes page on a tablet
+    Then the Folders screen collection cards are laid out in more than two columns
+
   Scenario: Opening a folder shows its folder list with the title, count and owner
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes" with two notes

@@ -3,12 +3,14 @@
 
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
+import { SHELL_PHONE_CONTENT_HEIGHT } from "../../../../layouts/app-shell/styles.js";
 
 export const mobileFolderListStyle: CSSProperties = {
-  display: "grid",
-  alignContent: "start",
+  display: "flex",
+  flexDirection: "column",
   gap: tokens.space[5],
   minWidth: 0,
+  minHeight: SHELL_PHONE_CONTENT_HEIGHT,
   padding: tokens.space[4],
 };
 

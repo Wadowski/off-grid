@@ -15,4 +15,8 @@ describe("listAccessoryBarStyle", () => {
       `calc(${PHONE_TAB_BAR_HEIGHT} + env(safe-area-inset-bottom))`,
     );
   });
+
+  it("pushes the bar to the bottom of the section when the content is short", () => {
+    expect(listAccessoryBarStyle.marginTop).toBe("auto");
+  });
 });

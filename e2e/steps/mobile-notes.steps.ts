@@ -19,6 +19,9 @@ const { Given, When, Then } = createBdd(test);
 const FEATURE = "The phone notes screens with the folders and the folder list";
 const SCREEN_TAG = "@screen:";
 const PHONE_VIEWPORT = { width: 375, height: 812 };
+const TABLET_VIEWPORT = { width: 760, height: 1180 };
+const RESTING_BAR_MAX_GAP_PX = 48;
+const COLLECTION_CARD_SELECTOR = '[data-testid^="collection-card-"]';
 const PERSONAL_OWNER = "personal";
 const ANNA = "Anna";
 const ALL_NOTES_NAME = "All Notes";
@@ -108,29 +111,44 @@ const pinAnnaNote = async (world: ScenarioWorld, title: string): Promise<void> =
 const checklistContent = (items: readonly { text: string; done: boolean }[]): string =>
   items.map((item) => `- [${item.done ? "x" : " "}] ${item.text}`).join("\n");
 
-const openNotesPhone = async (page: Page, theme?: string): Promise<void> => {
-  if (theme !== undefined) {
-    await page.emulateMedia({ colorScheme: theme === "dark" ? "dark" : "light" });
-  }
-  await page.setViewportSize(PHONE_VIEWPORT);
-  await page.goto(`${webBaseUrl()}/notes`);
-};
-
-const segmentOf = (world: ScenarioWorld, name: string): string =>
-  name === ALL_NOTES_NAME ? ALL_NOTES_SEGMENT : folderIdOf(world, name);
-
-const openFolderOnPhone = async (
+const openNotesOnViewport = async (
   page: Page,
-  world: ScenarioWorld,
-  name: string,
+  viewport: { width: number; height: number },
   theme?: string,
 ): Promise<void> => {
   if (theme !== undefined) {
     await page.emulateMedia({ colorScheme: theme === "dark" ? "dark" : "light" });
   }
-  await page.setViewportSize(PHONE_VIEWPORT);
+  await page.setViewportSize(viewport);
+  await page.goto(`${webBaseUrl()}/notes`);
+};
+
+const openNotesPhone = (page: Page, theme?: string): Promise<void> =>
+  openNotesOnViewport(page, PHONE_VIEWPORT, theme);
+
+const segmentOf = (world: ScenarioWorld, name: string): string =>
+  name === ALL_NOTES_NAME ? ALL_NOTES_SEGMENT : folderIdOf(world, name);
+
+const openFolderOnViewport = async (
+  page: Page,
+  world: ScenarioWorld,
+  name: string,
+  viewport: { width: number; height: number },
+  theme?: string,
+): Promise<void> => {
+  if (theme !== undefined) {
+    await page.emulateMedia({ colorScheme: theme === "dark" ? "dark" : "light" });
+  }
+  await page.setViewportSize(viewport);
   await page.goto(`${webBaseUrl()}/notes/${PERSONAL_OWNER}/${segmentOf(world, name)}`);
 };
+
+const openFolderOnPhone = (
+  page: Page,
+  world: ScenarioWorld,
+  name: string,
+  theme?: string,
+): Promise<void> => openFolderOnViewport(page, world, name, PHONE_VIEWPORT, theme);
 
 const listOf = (page: Page): Locator => page.getByTestId("mobile-folder-list");
 
@@ -181,6 +199,23 @@ const expectAboveTabBar = async (page: Page, bar: Locator, description: string):
 };
 
 const noteRowsOf = (page: Page): Locator => listOf(page).locator(NOTE_ROW_SELECTOR);
+
+const expectRestingAboveTabBar = async (
+  page: Page,
+  bar: Locator,
+  description: string,
+): Promise<void> => {
+  await expectAboveTabBar(page, bar, description);
+  const barEdges = await verticalEdgesOf(bar, description);
+  const tabBarEdges = await verticalEdgesOf(
+    page.getByTestId(TAB_BAR_TEST_ID),
+    "the bottom navigation bar",
+  );
+  expect(
+    tabBarEdges.top - barEdges.bottom,
+    `${description} does not rest at the bottom of the visible area`,
+  ).toBeLessThanOrEqual(RESTING_BAR_MAX_GAP_PX);
+};
 
 const captureTaggedScreen = async (page: Page, tags: readonly string[]): Promise<void> => {
   const screenTag = tags.find((tag) => tag.startsWith(SCREEN_TAG));
@@ -299,6 +334,14 @@ When(
     await openFolderOnPhone(page, world, name, theme);
   },
 );
+
+When("Anna opens the notes page on a tablet", async ({ page }) => {
+  await openNotesOnViewport(page, TABLET_VIEWPORT);
+});
+
+When(/^Anna opens the folder "([^"]*)" on a tablet$/, async ({ page, world }, name: string) => {
+  await openFolderOnViewport(page, world, name, TABLET_VIEWPORT);
+});
 
 When("Anna goes back to the Folders screen", async ({ page }) => {
   await page.getByTestId("folder-list-back").click();
@@ -589,6 +632,37 @@ Then("the folder list action bar is above the bottom navigation bar", async ({ p
     "the folder list action bar",
   );
 });
+
+Then("the Folders screen action bar rests at the bottom of the visible area", async ({ page }) => {
+  await expectRestingAboveTabBar(
+    page,
+    page.getByTestId(FOLDERS_ACTION_BAR_TEST_ID),
+    "the Folders screen action bar",
+  );
+});
+
+Then("the folder list action bar rests at the bottom of the visible area", async ({ page }) => {
+  await expectRestingAboveTabBar(
+    page,
+    page.getByTestId(LIST_ACTION_BAR_TEST_ID),
+    "the folder list action bar",
+  );
+});
+
+Then(
+  "the Folders screen collection cards are laid out in more than two columns",
+  async ({ page }) => {
+    await expect(page.getByTestId(CARD_TEST_IDS["All Notes"] ?? "")).toBeVisible();
+    const cards = await page.locator(COLLECTION_CARD_SELECTOR).all();
+    const cardLefts = await Promise.all(
+      cards.map(async (card) => (await boxEdgesOf(card, "a Folders screen collection card")).left),
+    );
+    const columnLefts = new Set(cardLefts.map((left) => Math.round(left)));
+    expect(columnLefts.size, "the collection cards do not spread over the width").toBeGreaterThan(
+      2,
+    );
+  },
+);
 
 Then("the Folders screen has no accessibility violations", async ({ page }) => {
   expect(await blockingViolationDescriptions(page)).toEqual([]);
