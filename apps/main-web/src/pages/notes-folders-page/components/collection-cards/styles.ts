@@ -8,7 +8,7 @@ export const collectionCardTileSize = "2rem";
 
 export const collectionCardsStyle: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+  gridTemplateColumns: "repeat(auto-fit, minmax(10rem, 1fr))",
   gap: tokens.space[3],
 };
 
