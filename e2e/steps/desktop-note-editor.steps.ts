@@ -220,8 +220,6 @@ const ensureRawMode = async (page: Page): Promise<Locator> => {
 
 const typeAtEnd = async (page: Page, text: string): Promise<void> => {
   const raw = await ensureRawMode(page);
-  // Focus rather than click: with the people picker open, its popup can sit over the editor and
-  // take a click, and focusing the editor is enough to type into it.
   await raw.focus();
   await page.keyboard.press("Control+End");
   await page.keyboard.type(text);

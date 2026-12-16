@@ -52,7 +52,6 @@ Feature: Desktop note editor
     And Anna sees the code "whisk"
     And Anna sees the link "Guide"
 
-  @wip
   Scenario: An existing note still opens in Preview
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Gift ideas" with the content "Wooden spoon"

@@ -16,7 +16,6 @@ Feature: Creating a note from the desktop notes list
     Then the new note opens in the folder "Recipes"
     And the new note is saved in the folder "Recipes"
 
-  @wip
   Scenario: A new note opens in Raw so Anna can type at once
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes"
@@ -26,7 +25,6 @@ Feature: Creating a note from the desktop notes list
     Then the new note opens in the folder "Recipes"
     And Anna sees the new note in Raw with an editable source
 
-  @wip
   Scenario: The mode toggle still switches a new note to Preview and back to Raw
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes"
@@ -39,7 +37,6 @@ Feature: Creating a note from the desktop notes list
     Then Anna sees the new note in Raw with an editable source
 
   @a11y
-  @wip
   Scenario: The raw editor of a new note has an accessible name, takes focus and lets Tab leave it
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes"
