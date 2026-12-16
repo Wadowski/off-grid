@@ -210,21 +210,21 @@ Feature: Desktop calendar sidebar and agenda
     And I scroll the week grid to the end
     Then I still see the all-day bar "Cabin trip" and the day headers
 
-  @ui @wip
+  @ui
   Scenario: The desktop week grid shows every hour of the day, from 00:00 to 23:00
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"
     When I open the week view for 2026-11-18 at a desktop width of 1280 pixels
     Then I see the week hour labels "00:00" and "23:00"
 
-  @ui @wip
+  @ui
   Scenario: The desktop week grid opens scrolled to 08:00, not to midnight
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"
     When I open the week view for 2026-11-18 at a desktop width of 1280 pixels
     Then the week grid is scrolled past midnight with the "08:00" label in view
 
-  @ui @wip
+  @ui
   Scenario: The desktop week grid opens at an event that starts before 08:00
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"
