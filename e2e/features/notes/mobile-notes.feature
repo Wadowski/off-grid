@@ -143,7 +143,7 @@ Feature: The phone notes screens with the folders and the folder list
   Scenario: The filter button is not shown in the trash
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Soup" in the trash
-    When Anna opens the trash on a phone
+    When Anna opens the trash screen on the phone
     Then the folder list shows no filter button
 
   Scenario: Selecting a tag pill filters the list to that tag and keeps the filter after a reload

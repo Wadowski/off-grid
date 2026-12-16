@@ -147,7 +147,6 @@ const LAST_FOLDERS_ROW_TEST_ID = "folders-row-trash";
 const FILTER_BUTTON_TEST_ID = "list-filters";
 const FILTERS_SHEET_TEST_ID = "notes-filters-sheet";
 const SORT_TRIGGER_TEST_ID = "notes-sort-trigger";
-const TRASH_SEGMENT = "trash";
 
 const verticalEdgesOf = async (
   locator: Locator,
@@ -357,11 +356,6 @@ Then(
     await expect(sortControl.locator('[data-icon="more_vert"]')).toHaveCount(0);
   },
 );
-
-When("Anna opens the trash on a phone", async ({ page }) => {
-  await page.setViewportSize(PHONE_VIEWPORT);
-  await page.goto(`${webBaseUrl()}/notes/${PERSONAL_OWNER}/${TRASH_SEGMENT}`);
-});
 
 When("Anna opens the filters from the filter button", async ({ page }) => {
   await page.getByTestId(FILTER_BUTTON_TEST_ID).click();
