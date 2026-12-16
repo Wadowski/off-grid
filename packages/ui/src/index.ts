@@ -56,7 +56,7 @@ export { EntityLinkList } from "./entity-link-list/entity-link-list.js";
 export { EntityLinkListSkeleton } from "./entity-link-list-skeleton/entity-link-list-skeleton.js";
 export { CountPill } from "./count-pill/count-pill.js";
 export type { EntityLinkItem } from "./entity-link-list/types.js";
-export type { EntityLinkVariant } from "./entity-link-row/types.js";
+export type { EntityLinkMode, EntityLinkVariant } from "./entity-link-row/types.js";
 export { FileTable } from "./file-table/file-table.js";
 export { FileTableRow } from "./file-table-row/file-table-row.js";
 export { formatFileSize } from "./files/format-file-size.js";

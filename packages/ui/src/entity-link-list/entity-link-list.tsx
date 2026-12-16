@@ -6,7 +6,7 @@ import { groupEntityLinks } from "./group-entity-links.js";
 import { entityLinkListStyle } from "./styles.js";
 import type { EntityLinkListProps } from "./types.js";
 
-export const EntityLinkList = ({ items, variant }: EntityLinkListProps) => {
+export const EntityLinkList = ({ items, variant, mode }: EntityLinkListProps) => {
   const groups = groupEntityLinks(items);
   if (groups.length === 0) {
     return null;
@@ -19,6 +19,7 @@ export const EntityLinkList = ({ items, variant }: EntityLinkListProps) => {
           entityType={group.entityType}
           items={group.items}
           variant={variant}
+          mode={mode}
         />
       ))}
     </div>
