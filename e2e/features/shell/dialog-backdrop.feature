@@ -11,6 +11,7 @@ Feature: Closing a dialog by clicking the backdrop
 
   Scenario: Clicking the backdrop closes the note actions sheet on a phone
     Given I am signed in as "Anna Kowalska", a regular member
+    And Anna prefers the list view
     And a 390 px wide screen
     And Anna has a personal note "Groceries" without a tag
     When Anna opens the actions sheet for the note "Groceries" on a phone
