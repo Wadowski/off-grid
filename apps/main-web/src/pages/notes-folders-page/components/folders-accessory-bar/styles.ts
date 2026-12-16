@@ -8,6 +8,7 @@ import { PHONE_TAB_BAR_HEIGHT } from "../../../../constants.js";
 export const foldersAccessoryBarStyle: CSSProperties = {
   position: "sticky",
   bottom: `calc(${PHONE_TAB_BAR_HEIGHT} + env(safe-area-inset-bottom) + ${tokens.space[3]})`,
+  marginTop: "auto",
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",

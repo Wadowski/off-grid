@@ -14,4 +14,8 @@ describe("foldersAccessoryBarStyle", () => {
     expect(foldersAccessoryBarStyle.bottom).toContain(PHONE_TAB_BAR_HEIGHT);
     expect(foldersAccessoryBarStyle.bottom).toContain("env(safe-area-inset-bottom)");
   });
+
+  it("pushes the bar to the bottom of the section when the content is short", () => {
+    expect(foldersAccessoryBarStyle.marginTop).toBe("auto");
+  });
 });
