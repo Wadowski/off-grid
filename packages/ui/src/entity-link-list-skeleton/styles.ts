@@ -11,10 +11,6 @@ export const entityLinkListSkeletonCardStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   gap: cssVar("space-2"),
-  padding: tokens.space[7],
-  borderRadius: cssVar("radius-lg"),
-  background: `color-mix(in srgb, ${cssVar("color-surface-low")} 60%, transparent)`,
-  boxShadow: cssVar("elevation-1"),
 };
 
 export const entityLinkListSkeletonRowsStyle: CSSProperties = {
