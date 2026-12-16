@@ -158,9 +158,9 @@ Then(
   /^Anna sees a remove control on the links of the note "([^"]*)"$/,
   async ({ page, world }, noteTitle: string) => {
     storedNoteOf(world, noteTitle);
-    await expect(
-      linksSectionOf(page).getByTestId("entity-link-menu-trigger").first(),
-    ).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
+    await expect(linksSectionOf(page).getByTestId("entity-link-menu-trigger").first()).toBeVisible({
+      timeout: LOAD_TIMEOUT_MS,
+    });
   },
 );
 

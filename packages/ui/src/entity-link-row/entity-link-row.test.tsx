@@ -8,21 +8,31 @@ import { EntityLinkRow } from "./entity-link-row.js";
 
 describe("EntityLinkRow", () => {
   it("shows the title", () => {
-    renderWithI18n(<EntityLinkRow entityType="calendar-event" title="Dentist" variant="full" mode="view" />);
+    renderWithI18n(
+      <EntityLinkRow entityType="calendar-event" title="Dentist" variant="full" mode="view" />,
+    );
 
     expect(screen.getByTestId("entity-link-title")).toHaveTextContent("Dentist");
   });
 
   it("shows a subtitle only when one is passed", () => {
     renderWithI18n(
-      <EntityLinkRow entityType="file" title="Invoice.pdf" subtitle="2 MB" variant="full" mode="view" />,
+      <EntityLinkRow
+        entityType="file"
+        title="Invoice.pdf"
+        subtitle="2 MB"
+        variant="full"
+        mode="view"
+      />,
     );
 
     expect(screen.getByTestId("entity-link-subtitle")).toHaveTextContent("2 MB");
   });
 
   it("renders no subtitle element without a subtitle", () => {
-    renderWithI18n(<EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" mode="view" />);
+    renderWithI18n(
+      <EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" mode="view" />,
+    );
 
     expect(screen.queryByTestId("entity-link-subtitle")).not.toBeInTheDocument();
   });
@@ -33,7 +43,9 @@ describe("EntityLinkRow", () => {
     );
     expect(screen.getByTestId("entity-link-row")).toHaveAttribute("data-tone", "event");
 
-    rerender(<EntityLinkRow entityType="file" isFolder title="Receipts" variant="full" mode="view" />);
+    rerender(
+      <EntityLinkRow entityType="file" isFolder title="Receipts" variant="full" mode="view" />,
+    );
     expect(screen.getByTestId("entity-link-row")).toHaveAttribute("data-tone", "folder");
 
     rerender(<EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" mode="view" />);
@@ -74,7 +86,9 @@ describe("EntityLinkRow", () => {
   });
 
   it("marks the title and row with classes that drive the hover colour and opacity", () => {
-    renderWithI18n(<EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" mode="view" />);
+    renderWithI18n(
+      <EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" mode="view" />,
+    );
 
     const row = screen.getByTestId("entity-link-row");
     expect(row).toHaveClass("og-entity-link-row");
@@ -85,7 +99,9 @@ describe("EntityLinkRow", () => {
 
   it("keeps a long title on one line and readable in full through its title attribute", () => {
     const title = "a-very-long-linked-title-".repeat(8);
-    renderWithI18n(<EntityLinkRow entityType="calendar-event" title={title} variant="full" mode="view" />);
+    renderWithI18n(
+      <EntityLinkRow entityType="calendar-event" title={title} variant="full" mode="view" />,
+    );
 
     const label = screen.getByTestId("entity-link-title");
     expect(label).toHaveAttribute("title", title);
@@ -110,7 +126,8 @@ describe("EntityLinkRow", () => {
       <EntityLinkRow
         entityType="calendar-event"
         title="Dentist"
-        variant="full" mode="view"
+        variant="full"
+        mode="view"
         onActivate={vi.fn()}
       />,
     );
@@ -124,7 +141,8 @@ describe("EntityLinkRow", () => {
         entityType="file"
         isFolder
         title="Receipts"
-        variant="full" mode="view"
+        variant="full"
+        mode="view"
         onActivate={vi.fn()}
       />,
     );
@@ -138,7 +156,8 @@ describe("EntityLinkRow", () => {
       <EntityLinkRow
         entityType="file"
         title="Invoice.pdf"
-        variant="full" mode="view"
+        variant="full"
+        mode="view"
         onActivate={onActivate}
       />,
     );
@@ -157,7 +176,8 @@ describe("EntityLinkRow", () => {
       <EntityLinkRow
         entityType="file"
         title="Invoice.pdf"
-        variant="full" mode="view"
+        variant="full"
+        mode="view"
         onActivate={onActivate}
       />,
     );
@@ -168,7 +188,9 @@ describe("EntityLinkRow", () => {
   });
 
   it("is not a button and not focusable without an activate handler", () => {
-    renderWithI18n(<EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" mode="view" />);
+    renderWithI18n(
+      <EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" mode="view" />,
+    );
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByTestId("entity-link-row")).not.toHaveAttribute("tabindex");
@@ -176,7 +198,13 @@ describe("EntityLinkRow", () => {
 
   it("shows no menu without a remove handler", () => {
     renderWithI18n(
-      <EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" mode="view" onActivate={vi.fn()} />,
+      <EntityLinkRow
+        entityType="file"
+        title="Invoice.pdf"
+        variant="full"
+        mode="view"
+        onActivate={vi.fn()}
+      />,
     );
 
     expect(screen.queryByTestId("entity-link-menu-trigger")).not.toBeInTheDocument();
@@ -208,7 +236,13 @@ describe("EntityLinkRow", () => {
 
   it("shows a menu trigger named by the title when a remove handler is passed", () => {
     renderWithI18n(
-      <EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" mode="edit" onRemove={vi.fn()} />,
+      <EntityLinkRow
+        entityType="file"
+        title="Invoice.pdf"
+        variant="full"
+        mode="edit"
+        onRemove={vi.fn()}
+      />,
     );
 
     expect(screen.getByRole("button", { name: "Link actions for Invoice.pdf" })).toHaveAttribute(
@@ -224,7 +258,8 @@ describe("EntityLinkRow", () => {
       <EntityLinkRow
         entityType="file"
         title="Invoice.pdf"
-        variant="full" mode="edit"
+        variant="full"
+        mode="edit"
         onActivate={onActivate}
         onRemove={onRemove}
       />,
@@ -242,7 +277,8 @@ describe("EntityLinkRow", () => {
       <EntityLinkRow
         entityType="file"
         title="Invoice.pdf"
-        variant="full" mode="edit"
+        variant="full"
+        mode="edit"
         onActivate={vi.fn()}
         onRemove={vi.fn()}
       />,
@@ -254,7 +290,13 @@ describe("EntityLinkRow", () => {
 
   it("marks the remove item as a danger action", () => {
     renderWithI18n(
-      <EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" mode="edit" onRemove={vi.fn()} />,
+      <EntityLinkRow
+        entityType="file"
+        title="Invoice.pdf"
+        variant="full"
+        mode="edit"
+        onRemove={vi.fn()}
+      />,
     );
 
     fireEvent.click(screen.getByTestId("entity-link-menu-trigger"));
@@ -263,7 +305,9 @@ describe("EntityLinkRow", () => {
   });
 
   it("uses only design tokens for colour", () => {
-    renderWithI18n(<EntityLinkRow entityType="calendar-event" title="Dentist" variant="full" mode="view" />);
+    renderWithI18n(
+      <EntityLinkRow entityType="calendar-event" title="Dentist" variant="full" mode="view" />,
+    );
 
     const style = screen.getByTestId("entity-link-row").getAttribute("style") ?? "";
     expect(style).not.toMatch(/#[0-9a-f]{3,8}/i);

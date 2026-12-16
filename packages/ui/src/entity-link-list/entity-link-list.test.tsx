@@ -19,7 +19,9 @@ const rowTitles = (list: HTMLElement) =>
 
 describe("EntityLinkList", () => {
   it("groups rows by entity type, events first, and shows a count per group", () => {
-    renderWithI18n(<EntityLinkList items={[invoice, dentist, brunch]} variant="full" mode="view" />);
+    renderWithI18n(
+      <EntityLinkList items={[invoice, dentist, brunch]} variant="full" mode="view" />,
+    );
 
     const groups = screen.getAllByRole("list");
     expect(groups).toHaveLength(2);
@@ -60,7 +62,11 @@ describe("EntityLinkList", () => {
 
   it("shows a menu only on the rows that can be removed", () => {
     renderWithI18n(
-      <EntityLinkList items={[{ ...dentist, onRemove: vi.fn() }, invoice]} variant="full" mode="edit" />,
+      <EntityLinkList
+        items={[{ ...dentist, onRemove: vi.fn() }, invoice]}
+        variant="full"
+        mode="edit"
+      />,
     );
 
     expect(screen.getAllByTestId("entity-link-menu-trigger")).toHaveLength(1);
