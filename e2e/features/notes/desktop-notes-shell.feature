@@ -65,7 +65,7 @@ Feature: The desktop notes shell with the collections rail
   Scenario: A person with no folders and no tags sees the empty lines
     Given I am signed in as "Anna Kowalska", a regular member with no notes
     When Anna opens the notes page on a desktop screen
-    Then the personal section shows the line "No folders yet"
+    Then the personal section shows the empty state "No folders yet" with the helper "Folders keep your notes organized. Create one to get started."
     And the tags section shows the line "No tags yet. Write #tag in a note to add one."
 
   @screen:notes-desktop-loading

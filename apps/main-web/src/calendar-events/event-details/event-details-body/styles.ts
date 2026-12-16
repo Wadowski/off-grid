@@ -13,6 +13,14 @@ export const detailsBodyStyle: CSSProperties = {
   minHeight: 0,
 };
 
+export const detailsPageBodyStyle: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  gap: tokens.space[2],
+  overflowY: "auto",
+  minHeight: 0,
+};
+
 export const detailsCardStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",

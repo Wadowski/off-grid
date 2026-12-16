@@ -127,12 +127,14 @@ describe("EntityLinkList", () => {
     expect(screen.getAllByTestId("entity-link-group-count")[0]).toHaveTextContent("2");
   });
 
-  it("draws each group as a rounded card with a shadow", () => {
+  it("draws each group flat, with no padding, background or shadow", () => {
     renderWithI18n(<EntityLinkList items={[dentist]} variant="full" mode="view" />);
 
-    const card = screen.getByRole("list").parentElement as HTMLElement;
-    expect(card.style.borderRadius).toBe("var(--og-radius-lg)");
-    expect(card.style.boxShadow).toBe("var(--og-elevation-1)");
+    const group = screen.getByRole("list").parentElement as HTMLElement;
+    expect(group.style.padding).toBe("");
+    expect(group.style.background).toBe("");
+    expect(group.style.boxShadow).toBe("");
+    expect(group.style.borderRadius).toBe("");
   });
 
   it("names each group heading the list of its rows", () => {

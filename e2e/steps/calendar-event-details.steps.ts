@@ -23,6 +23,8 @@ const FEATURE = "calendar-event-details";
 const VIEWS_FEATURE = "calendar-views";
 const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
 const PHONE_VIEWPORT = { width: 390, height: 844 };
+const PHONE_EDGE_GAP_PX = 16;
+const EDGE_GAP_TOLERANCE_PX = 1;
 const AGENDA_PATH = "/calendar/agenda";
 const DAY_PATH = "/calendar/day";
 const WEEK_PATH = "/calendar/week";
@@ -331,6 +333,17 @@ Then("I see the event details as a dialog over the calendar", async ({ page }) =
       .getByRole("button", { name: "Agenda", exact: true }),
   ).toBeVisible();
   await captureScreen(page, "details dialog", FEATURE);
+});
+
+Then("the event detail cards use the full width of the phone page", async ({ page }) => {
+  const pageBox = await page.getByTestId("event-details-page").boundingBox();
+  const cardBox = await page.getByTestId("event-details-date-card").boundingBox();
+  if (pageBox === null || cardBox === null) {
+    throw new Error("The details page and the date card must both be rendered with a box.");
+  }
+  const edgeGapLimit = PHONE_EDGE_GAP_PX + EDGE_GAP_TOLERANCE_PX;
+  expect(cardBox.x - pageBox.x).toBeLessThanOrEqual(edgeGapLimit);
+  expect(pageBox.x + pageBox.width - (cardBox.x + cardBox.width)).toBeLessThanOrEqual(edgeGapLimit);
 });
 
 Then("I see the event details at phone width without horizontal scroll", async ({ page }) => {

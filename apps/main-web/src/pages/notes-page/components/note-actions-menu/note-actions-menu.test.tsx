@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NoteActionsMenu } from "./note-actions-menu.js";
 
@@ -38,6 +38,17 @@ describe("NoteActionsMenu", () => {
     fireEvent.click(screen.getByTestId("note-action-pin"));
 
     expect(pin).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the phone sheet with a titled heading and tabbable action rows", () => {
+    renderMenu(true);
+
+    fireEvent.click(screen.getByTestId("actions-trigger"));
+    const sheet = screen.getByTestId("note-actions-sheet");
+    const heading = within(sheet).getByRole("heading", { level: 2 });
+
+    expect(sheet).toHaveAttribute("aria-labelledby", heading.id);
+    expect(screen.getByTestId("note-sheet-pin")).toHaveAttribute("tabindex", "0");
   });
 
   it("opens a sheet on the phone and closes it after the chosen action", () => {

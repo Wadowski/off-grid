@@ -7,6 +7,7 @@ import { blockingViolationDescriptions } from "../support/accessibility.js";
 import { familyIdNamed } from "../support/factories/calendar-events.js";
 import { createFamilyAs } from "../support/factories/files.js";
 import { createNoteFolderAs } from "../support/factories/note-folders.js";
+import { expectEmptyState } from "../support/expect-empty-state.js";
 import { createNoteAs, setNoteFlagAs } from "../support/factories/notes.js";
 import type { NotesWorld, StoredFolder, StoredNote } from "../support/factories/types.js";
 import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
@@ -417,9 +418,12 @@ Then(/^the list pane heading reads "([^"]*)"$/, async ({ page }, heading: string
   await expect(page.getByTestId("notes-list-pane")).toContainText(heading);
 });
 
-Then(/^the personal section shows the line "([^"]*)"$/, async ({ page }, line: string) => {
-  await expect(page.getByTestId("rail-personal").getByText(line)).toBeVisible();
-});
+Then(
+  /^the personal section shows the empty state "([^"]*)" with the helper "([^"]*)"$/,
+  async ({ page }, title: string, helper: string) => {
+    await expectEmptyState(page.getByTestId("rail-personal-empty"), title, helper);
+  },
+);
 
 Then(/^the tags section shows the line "([^"]*)"$/, async ({ page }, line: string) => {
   await expect(page.getByTestId("rail-tags").getByText(line)).toBeVisible();

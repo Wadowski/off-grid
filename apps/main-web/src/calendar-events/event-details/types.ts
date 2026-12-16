@@ -7,6 +7,8 @@ export type CalendarEventDetails = ReturnType<typeof calendarEventSchema.parse>;
 
 export type CalendarEventStatus = "loading" | "ready" | "notFound" | "failed";
 
+export type EventDetailsLayout = "page" | "dialog";
+
 export type CalendarEventState = {
   readonly status: CalendarEventStatus;
   readonly event: CalendarEventDetails | undefined;

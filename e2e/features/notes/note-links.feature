@@ -153,6 +153,16 @@ Feature: Links from notes to files and events
     Then Anna sees a link control on the links of the note "Trip plan"
     And Anna sees a remove control on the links of the note "Trip plan"
 
+  @ui @screen:notes-desktop-linked-items
+  Scenario: Linked items sit flat against the left edge of the note links section
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a personal note "Trip plan"
+    And Anna has a file "Flight.pdf" in the family drive of "Home"
+    And Anna has linked the note "Trip plan" to the file "Flight.pdf"
+    When Anna opens the note "Trip plan"
+    Then Anna sees the linked items of the note "Trip plan" flat against the left edge
+
   @ui @screen:notes-mobile-editor-links
   Scenario: The phone editor shows the linked items of a note
     Given Anna is signed in

@@ -7,7 +7,7 @@ import { EventDetailsSkeleton } from "./event-details-skeleton.js";
 
 describe("EventDetailsSkeleton", () => {
   it("renders one status group with the event details test id", () => {
-    render(<EventDetailsSkeleton />);
+    render(<EventDetailsSkeleton layout="page" />);
 
     expect(screen.getByTestId("event-details-skeleton")).toHaveAttribute("role", "status");
     expect(screen.getAllByRole("status")).toHaveLength(1);

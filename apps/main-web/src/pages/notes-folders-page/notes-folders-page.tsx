@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text } from "@offgrid/ui";
+import { EmptyState, Text } from "@offgrid/ui";
 import { useOutletContext } from "react-router-dom";
 import {
   EMPTY_OWNER_COLLECTIONS,
@@ -35,6 +35,33 @@ export const NotesFoldersPage = () => {
     0,
   );
 
+  const personalFoldersEmpty = (
+    <EmptyState
+      testId="folders-empty-personal"
+      titleTextId="notes.empty.folders.title"
+      hintTextId="notes.empty.folders.body"
+      hintVariant="body"
+      iconName="create_new_folder"
+      action={{
+        textId: "notes.empty.folders.action",
+        testId: "folders-empty-personal-action",
+        onClick: openNewFolder,
+      }}
+      role="status"
+    />
+  );
+
+  const familyFoldersEmpty = (familyId: string) => (
+    <EmptyState
+      testId={`folders-empty-${familyId}`}
+      titleTextId="notes.empty.folders.title"
+      hintTextId="notes.empty.folders.body"
+      hintVariant="body"
+      iconName="create_new_folder"
+      role="status"
+    />
+  );
+
   const folderRows = (owner: string, folders: ReturnType<typeof toTopLevelFolders>) =>
     folders.map((folder) => (
       <div key={folder.id} style={folderRowFrameStyle}>
@@ -56,7 +83,7 @@ export const NotesFoldersPage = () => {
       <FolderSection
         heading={<Text variant="label" textId="notes.rail.personal" />}
         rows={folderRows(PERSONAL_OWNER, toTopLevelFolders(personal.folders))}
-        emptyTextId="notes.rail.folderEmpty"
+        empty={personalFoldersEmpty}
         testId="folders-section-personal"
       />
       {families.map((family) => {
@@ -66,7 +93,7 @@ export const NotesFoldersPage = () => {
             key={family.id}
             heading={<Text variant="label" value={family.name} />}
             rows={folderRows(family.id, toTopLevelFolders(collections.folders))}
-            emptyTextId="notes.rail.folderEmpty"
+            empty={familyFoldersEmpty(family.id)}
             testId={`folders-section-${family.id}`}
           />
         );

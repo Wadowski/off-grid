@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { calendarEventSchema } from "@offgrid/contracts";
+import { tokens } from "@offgrid/ui";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -105,5 +106,20 @@ describe("EventDetailsPage linked items", () => {
 
     expect(await screen.findByTestId("event-links-empty")).toBeInTheDocument();
     expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
+  });
+});
+
+describe("EventDetailsPage layout", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("lays the cards out with no body padding and the compact gap", async () => {
+    stubFetch([]);
+    renderPage();
+
+    const body = (await screen.findByTestId("event-details-date-card")).parentElement;
+    expect(body?.style.padding).toBe("");
+    expect(body?.style.gap).toBe(tokens.space[2]);
   });
 });

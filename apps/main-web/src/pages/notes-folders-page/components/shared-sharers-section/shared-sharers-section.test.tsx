@@ -59,11 +59,12 @@ describe("SharedSharersSection", () => {
     expect(within(row).getByText("2")).toBeVisible();
   });
 
-  it("shows one caption line when nothing is shared", () => {
+  it("shows the empty state when nothing is shared", () => {
     renderSection(sharedState({ groups: [] }));
-    expect(screen.getByTestId("folders-section-shared")).toHaveTextContent(
-      "Notes shared with you will appear here.",
-    );
+    const empty = screen.getByTestId("folders-empty-shared");
+    expect(empty).toHaveAttribute("role", "status");
+    expect(empty).toHaveTextContent("Nothing shared with you yet");
+    expect(empty).toHaveTextContent("Notes shared with you will appear here.");
   });
 
   it("shows a skeleton while the shared notes load", () => {
