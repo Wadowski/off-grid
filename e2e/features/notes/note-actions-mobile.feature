@@ -91,7 +91,6 @@ Feature: Acting on a note from the phone notes screens
     When Anna moves the note folder "Recipes" to the trash from its actions sheet
     Then Anna sees no note folder "Recipes" on the Folders screen
 
-  @wip
   Scenario: The note actions sheet lists its actions as menu rows and marks moving to the trash as destructive
     Given Anna is signed in on a phone
     And Anna prefers the list view
