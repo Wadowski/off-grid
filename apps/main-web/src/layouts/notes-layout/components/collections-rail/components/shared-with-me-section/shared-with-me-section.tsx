@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text } from "@offgrid/ui";
+import { EmptyState, Text } from "@offgrid/ui";
 import { toSharedNoteCount } from "../../../../../../notes/to-shared-note-count.js";
 import { RailError } from "../rail-error/rail-error.js";
 import { RailSection } from "../rail-section/rail-section.js";
@@ -35,7 +35,12 @@ export const SharedWithMeSection = ({ shared, selection }: SharedWithMeSectionPr
       />
     ) : null}
     {shared.status === "ready" && shared.groups.length === 0 ? (
-      <Text variant="caption" textId="notes.shared.empty" />
+      <EmptyState
+        variant="compact"
+        titleId="notes.empty.shared.title"
+        bodyId="notes.empty.shared.body"
+        testId="rail-shared-empty"
+      />
     ) : null}
     {shared.status === "ready" && shared.groups.length > 0 ? (
       <div style={sharedSectionGroupsStyle}>

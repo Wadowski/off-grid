@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text } from "@offgrid/ui";
+import { EmptyState, Text } from "@offgrid/ui";
 import { toNotesPath } from "../../../../../../notes/to-notes-path.js";
 import {
   SMART_VIEW_ALL,
@@ -60,7 +60,12 @@ export const OwnerSection = ({
             </RailLink>
           ) : null}
           {collections.folders.length === 0 ? (
-            <Text variant="caption" textId="notes.rail.folderEmpty" />
+            <EmptyState
+              variant="compact"
+              titleId="notes.empty.folders.title"
+              bodyId="notes.empty.folders.body"
+              testId={`${testId}-empty`}
+            />
           ) : (
             <OwnerFolderTree
               owner={owner}
