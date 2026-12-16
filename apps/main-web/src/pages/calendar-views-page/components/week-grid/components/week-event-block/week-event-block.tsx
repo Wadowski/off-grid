@@ -8,14 +8,8 @@ import { WeekDetailedEventCard } from "../week-detailed-event-card/week-detailed
 import { WeekDetailedShortEventCard } from "../week-detailed-short-event-card/week-detailed-short-event-card.js";
 import type { WeekEventBlockProps } from "./types.js";
 
-export const WeekEventBlock = ({
-  block,
-  startHour,
-  pxPerMinute,
-  timeZone,
-  card,
-}: WeekEventBlockProps) => {
-  const top = (block.topMinutes - startHour * 60) * pxPerMinute;
+export const WeekEventBlock = ({ block, pxPerMinute, timeZone, card }: WeekEventBlockProps) => {
+  const top = block.topMinutes * pxPerMinute;
   const height = Math.max(block.heightMinutes * pxPerMinute, WEEK_MIN_BLOCK_PX);
   const cardProps = {
     event: block.item,
