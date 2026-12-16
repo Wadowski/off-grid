@@ -13,6 +13,7 @@ import { holdResponseUntilReleased } from "../support/hold-response-until-releas
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { MEMBER_READY_TIMEOUT_MS } from "../support/timing.js";
 import { webBaseUrl } from "../support/stack.js";
+import { expectEmptyState } from "../support/expect-empty-state.js";
 import { signInThroughUi } from "../support/web-session.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -334,9 +335,12 @@ Then(
   },
 );
 
-Then(/^the "Shared with me" section shows the line "([^"]*)"$/, async ({ page }, line: string) => {
-  await expect(sectionOf(page)).toContainText(line);
-});
+Then(
+  /^the "Shared with me" section shows the empty state "([^"]*)" with the helper "([^"]*)"$/,
+  async ({ page }, title: string, helper: string) => {
+    await expectEmptyState(page.getByTestId("rail-shared-empty"), title, helper);
+  },
+);
 
 Then(/^the "Shared with me" section shows a loading skeleton$/, async ({ page }) => {
   await expect(page.getByTestId("rail-shared-skeleton")).toBeVisible();
@@ -414,9 +418,9 @@ Then(
 );
 
 Then(
-  /^the Folders screen shows the line "([^"]*)" under "Shared with me"$/,
-  async ({ page }, line: string) => {
-    await expect(page.getByTestId("folders-section-shared")).toContainText(line);
+  /^the Folders screen shows the empty state "([^"]*)" with the helper "([^"]*)" under "Shared with me"$/,
+  async ({ page }, title: string, helper: string) => {
+    await expectEmptyState(page.getByTestId("folders-empty-shared"), title, helper);
   },
 );
 

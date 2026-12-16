@@ -17,6 +17,15 @@ Feature: The phone notes screens with the folders and the folder list
     Then the Folders screen lists the personal folder "Recipes" with a count of 2
     And the Folders screen lists the family "Kowalski" with the folder "Groceries"
 
+  @wip @screen:notes-mobile-folders-empty
+  Scenario: A person with no folders sees an empty state with a New folder action
+    Given I am signed in as "Anna Kowalska", a regular member with no notes
+    When Anna opens the notes page on a phone
+    Then the Folders screen shows the empty state "No folders yet" under "Personal"
+    And the empty state under "Personal" offers the action "New folder"
+    When Anna taps New folder in the empty state under "Personal"
+    Then the New folder dialog is open
+
   Scenario: The Folders screen shows the All Notes and Pinned cards with their counts
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Lasagne" that is pinned

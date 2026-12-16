@@ -84,7 +84,7 @@ Feature: Notes shared with me
   Scenario: A person with no shared notes sees the empty line
     Given Ben is signed in to the web app
     When Ben opens the notes page on a desktop screen
-    Then the "Shared with me" section shows the line "Notes shared with you will appear here."
+    Then the "Shared with me" section shows the empty state "Nothing shared with you yet" with the helper "Notes shared with you will appear here."
 
   @screen:notes-desktop-shared-loading
   Scenario: The shared section shows a loading skeleton, then the shared notes
@@ -143,7 +143,7 @@ Feature: Notes shared with me
   Scenario: The Folders screen shows the empty line when nothing is shared
     Given Ben is signed in to the web app
     When Ben opens the notes page on a phone
-    Then the Folders screen shows the line "Notes shared with you will appear here." under "Shared with me"
+    Then the Folders screen shows the empty state "Nothing shared with you yet" with the helper "Notes shared with you will appear here." under "Shared with me"
 
   @a11y
   Scenario: The shared notes have no accessibility violations in light and dark themes

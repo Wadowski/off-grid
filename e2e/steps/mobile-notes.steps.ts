@@ -457,6 +457,28 @@ When("Anna selects Retry on the folder list", async ({ page }) => {
 });
 
 Then(
+  /^the Folders screen shows the empty state "([^"]*)" under "Personal"$/,
+  async ({ page, $tags }, title: string) => {
+    await expect(page.getByTestId("folders-empty-personal")).toContainText(title);
+    await captureTaggedScreen(page, $tags);
+  },
+);
+
+Then(
+  /^the empty state under "Personal" offers the action "([^"]*)"$/,
+  async ({ page }, label: string) => {
+    await expect(page.getByTestId("folders-empty-personal-action")).toHaveText(label);
+  },
+);
+
+When(
+  /^Anna taps New folder in the empty state under "Personal"$/,
+  async ({ page }) => {
+    await page.getByTestId("folders-empty-personal-action").click();
+  },
+);
+
+Then(
   /^the Folders screen lists the personal folder "([^"]*)" with a count of (\d+)$/,
   async ({ page, world }, name: string, count: string) => {
     const row = page.getByTestId(`folder-row-${folderIdOf(world, name)}`);
