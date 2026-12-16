@@ -101,6 +101,7 @@ Feature: Event details
     When I open the event "Studio review" from the agenda on a desktop
     Then I see the event details as a dialog over the calendar
     When I open the event "Studio review" from the agenda on a phone
+    And the event detail cards use the full width of the phone page
     Then I see the event details at phone width without horizontal scroll
 
   Scenario: Anna sees her events in every calendar view
