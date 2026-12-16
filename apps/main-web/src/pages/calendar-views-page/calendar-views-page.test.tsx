@@ -357,3 +357,105 @@ describe("CalendarViewsPage month view", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("/calendar/day?date=2026-11-05");
   });
 });
+
+const AGENDA_EVENT = {
+  id: "1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+  calendarId: STUDIO.id,
+  calendarName: "Studio",
+  calendarColor: "teal",
+  readOnly: false,
+  title: "Standup",
+  location: null,
+  description: null,
+  isAllDay: false,
+  startsAt: "2025-10-23T09:00:00Z",
+  endsAt: "2025-10-23T09:30:00Z",
+  startDate: null,
+  endDate: null,
+};
+
+const agendaBodyWith = (events: unknown[]) => ({
+  view: "agenda",
+  startDate: "2025-10-20",
+  endDate: "2025-10-26",
+  days: [{ date: "2025-10-23", events }],
+});
+
+const stubAgendaBody = (events: unknown[]) => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      url.includes("time-zone")
+        ? jsonResponse({ status: 200, body: { timeZone: "UTC", isSet: false } })
+        : jsonResponse({ status: 200, body: agendaBodyWith(events) }),
+    ),
+  );
+};
+
+const renderAgendaPage = () => renderPage("/calendar/agenda?date=2025-10-23", "agenda");
+
+const withPhoneFilter = (run: () => Promise<void>) => async () => {
+  const original = window.matchMedia;
+  window.matchMedia = (query: string) => ({
+    ...original(query),
+    matches: query.includes("max-width"),
+  });
+  try {
+    await run();
+  } finally {
+    window.matchMedia = original;
+  }
+};
+
+describe("CalendarViewsPage agenda empty state", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    window.localStorage.clear();
+  });
+
+  it("shows the empty state for a day with no events once the view has loaded", async () => {
+    stubAgendaBody([]);
+    renderAgendaPage();
+
+    expect(await screen.findByTestId("agenda-empty")).toHaveTextContent("No events for this day");
+    expect(screen.getByTestId("agenda-empty")).toHaveTextContent("Use New Event to add one.");
+  });
+
+  it("shows no empty state while the view is still loading", () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.includes("time-zone")
+          ? jsonResponse({ status: 200, body: { timeZone: "UTC", isSet: false } })
+          : new Promise<Response>(() => undefined),
+      ),
+    );
+    renderAgendaPage();
+
+    expect(screen.queryByTestId("agenda-empty")).not.toBeInTheDocument();
+  });
+
+  it("shows the list and no empty state for a day with events", async () => {
+    stubAgendaBody([AGENDA_EVENT]);
+    renderAgendaPage();
+
+    expect(await screen.findByTestId(`agenda-event-${AGENDA_EVENT.id}`)).toBeInTheDocument();
+    expect(screen.queryByTestId("agenda-empty")).not.toBeInTheDocument();
+  });
+
+  it(
+    "shows the empty state when the calendar filter hides every event of the day",
+    withPhoneFilter(async () => {
+      stubAgendaBody([AGENDA_EVENT]);
+      renderAgendaPage();
+      await screen.findByTestId(`agenda-event-${AGENDA_EVENT.id}`);
+
+      fireEvent.click(screen.getByRole("button", { name: /^Calendar filter/ }));
+      const filter = screen.getByRole("group", { name: "Calendar filter" });
+      fireEvent.click(within(filter).getByRole("checkbox", { name: "Studio" }));
+
+      expect(screen.getByTestId("agenda-empty")).toHaveTextContent("No events for this day");
+    }),
+  );
+});

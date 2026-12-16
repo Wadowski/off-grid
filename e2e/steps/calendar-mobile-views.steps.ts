@@ -161,6 +161,18 @@ Then("I do not see the event {string} in the agenda", async ({ page }, title: st
   await expect(eventCard(page, title)).toHaveCount(0);
 });
 
+const AGENDA_EMPTY_TESTID = "agenda-empty";
+
+Then("I see the agenda empty state {string}", async ({ page }, title: string) => {
+  const emptyState = page.getByTestId(AGENDA_EMPTY_TESTID);
+  await expect(emptyState).toBeVisible();
+  await expect(emptyState.getByText(title, { exact: true })).toBeVisible();
+});
+
+Then("I do not see the agenda empty state", async ({ page }) => {
+  await expect(page.getByTestId(AGENDA_EMPTY_TESTID)).toHaveCount(0);
+});
+
 Then("the {string} action is fixed at the bottom of the screen", async ({ page }, name: string) => {
   const action = page.getByRole("button", { name, exact: true });
   await expect(action).toBeVisible();
