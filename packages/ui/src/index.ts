@@ -40,6 +40,7 @@ export type { MultiSelectOption, MultiSelectProps } from "./multi-select/types.j
 export { Avatar } from "./avatar/avatar.js";
 export { Text } from "./text/text.js";
 export { IconTile } from "./icon-tile/icon-tile.js";
+export { EmptyState } from "./empty-state/empty-state.js";
 export { VisuallyHidden } from "./visually-hidden/visually-hidden.js";
 export { Skeleton } from "./skeleton/skeleton.js";
 export { SkeletonGroup } from "./skeleton-group/skeleton-group.js";
