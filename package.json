@@ -8,10 +8,10 @@
     "node": ">=24.22.1"
   },
   "scripts": {
-    "build": "turbo run build",
+    "build": "node scripts/turbo-run.mjs build",
     "dev": "docker compose -f infra/compose/docker-compose.yml up --build",
-    "typecheck": "turbo run typecheck",
-    "lint": "turbo run lint && eslint . --max-warnings 0",
+    "typecheck": "node scripts/turbo-run.mjs typecheck",
+    "lint": "node scripts/turbo-run.mjs lint && eslint . --max-warnings 0",
     "format": "prettier --write .",
     "verify": "node scripts/heavy-lock.mjs node scripts/verify.mjs",
     "rules:for": "node scripts/rules-for.mjs",
@@ -20,7 +20,7 @@
     "format:check": "prettier --check .",
     "test": "pnpm --filter @offgrid/test-db build && node packages/test-db/dist/cli.js turbo run test && pnpm test:scripts",
     "test:scripts": "node --test scripts/*.test.mjs",
-    "test:unit": "turbo run test -- --exclude \"**/*.integration.test.ts\" && pnpm test:scripts",
+    "test:unit": "node scripts/turbo-run.mjs test -- --exclude \"**/*.integration.test.ts\" && pnpm test:scripts",
     "audit:deps": "pnpm audit --audit-level high",
     "license:headers": "node scripts/spdx-headers.mjs",
     "license:headers:check": "node scripts/spdx-headers.mjs --check",
