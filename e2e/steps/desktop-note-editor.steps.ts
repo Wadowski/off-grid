@@ -218,11 +218,13 @@ const ensureRawMode = async (page: Page): Promise<Locator> => {
   return raw;
 };
 
+const focusRawEditorBecausePickerCanCoverIt = async (raw: Locator): Promise<void> => {
+  await raw.focus();
+};
+
 const typeAtEnd = async (page: Page, text: string): Promise<void> => {
   const raw = await ensureRawMode(page);
-  // Focus rather than click: with the people picker open, its popup can sit over the editor and
-  // take a click, and focusing the editor is enough to type into it.
-  await raw.focus();
+  await focusRawEditorBecausePickerCanCoverIt(raw);
   await page.keyboard.press("Control+End");
   await page.keyboard.type(text);
 };
@@ -354,6 +356,35 @@ When(
 
 When(/^Anna switches the note to (Raw|Preview)$/, async ({ page }, mode: string) => {
   await switchMode(page, mode.toLowerCase() === "raw" ? "raw" : "preview");
+});
+
+Then("Anna sees the new note in Raw with an editable source", async ({ page }) => {
+  await expect(page.getByTestId("note-raw-editor")).toBeEditable();
+});
+
+Then("Anna sees the note in Preview", async ({ page }) => {
+  await expect(
+    previewOf(page).or(page.getByText("Nothing here yet. Switch to Raw to write.")),
+  ).toBeVisible();
+  await expect(page.getByTestId("note-raw-editor")).toHaveCount(0);
+});
+
+Then("the note editor is not focused", async ({ page }) => {
+  await expect(page.locator("textarea:focus")).toHaveCount(0);
+});
+
+Then("the raw editor of the note has an accessible name and is focused", async ({ page }) => {
+  const raw = page.getByTestId("note-raw-editor");
+  await expect(raw).toBeFocused();
+  await expect(raw).toHaveAccessibleName(/\S/);
+});
+
+When("Anna presses Tab", async ({ page }) => {
+  await page.keyboard.press("Tab");
+});
+
+Then("the raw editor of the note is no longer focused", async ({ page }) => {
+  await expect(page.getByTestId("note-raw-editor")).not.toBeFocused();
 });
 
 When(/^Anna types "([^"]*)" at the end of the note$/, async ({ page }, text: string) => {

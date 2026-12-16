@@ -51,6 +51,7 @@ export const NoteEditorBody = ({
   noteId,
   familyId,
   draft,
+  initialMode,
   readOnly,
   saveStatus,
   breadcrumb,
@@ -66,7 +67,7 @@ export const NoteEditorBody = ({
   onReload,
   onKeepCopy,
 }: NoteEditorBodyProps) => {
-  const formatting = useNoteFormatting(draft.content, onSetContent);
+  const formatting = useNoteFormatting(draft.content, onSetContent, initialMode);
   const toolbarVisible = readOnly === false;
   const canManage = canShareNote(note.access, isFamily) && note.deletedAt === null;
   const [shareOpen, setShareOpen] = useState(false);

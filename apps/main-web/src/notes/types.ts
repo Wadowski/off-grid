@@ -323,6 +323,10 @@ export type NoteSaveOutcome =
 
 export type NoteEditorMode = "preview" | "raw";
 
+export type NoteNavigationState = {
+  readonly openInEditMode: boolean;
+};
+
 export type NoteTodoToggleFn = typeof webNotesClient.toggleNoteTodo;
 
 export type NoteTodoDeps = {

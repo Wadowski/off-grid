@@ -55,9 +55,9 @@ const noteOf = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const renderPane = () =>
+const renderPane = (routerState: unknown = null) =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[{ pathname: "/notes/personal/all/note-1", state: routerState }]}>
       <ToastProvider placement="bottom-start">
         <NoteEditorPane
           selection={{ owner: "personal", folder: "all", noteId: "note-1", tags: [] }}
@@ -84,6 +84,7 @@ describe("NoteEditorPane", () => {
 
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
   });
 
   it("ticks a checklist item in Preview, shows it checked and saves the tick alone", async () => {
@@ -107,6 +108,51 @@ describe("NoteEditorPane", () => {
     );
     await waitFor(() => expect(screen.getByRole("checkbox", { name: "Passport" })).toBeChecked());
     expect(webNotesClient.updateNote).not.toHaveBeenCalled();
+  });
+
+  it("opens a just-created note in Raw with an editable textarea", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf({ content: "" }) as never);
+    renderPane({ openInEditMode: true });
+
+    const raw = (await screen.findByTestId("note-raw-editor")) as HTMLTextAreaElement;
+    expect(raw.readOnly).toBe(false);
+    expect(screen.queryByTestId("markdown-preview")).toBeNull();
+  });
+
+  it("focuses the textarea of a just-created note once, without scrolling", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf({ content: "" }) as never);
+    const focusSpy = vi.spyOn(HTMLTextAreaElement.prototype, "focus");
+    renderPane({ openInEditMode: true });
+
+    const raw = await screen.findByTestId("note-raw-editor");
+    await waitFor(() => expect(raw).toHaveFocus());
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it("does not focus the textarea again when the mode is toggled in a just-created note", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf() as never);
+    const focusSpy = vi.spyOn(HTMLTextAreaElement.prototype, "focus");
+    renderPane({ openInEditMode: true });
+    await screen.findByTestId("note-raw-editor");
+    await waitFor(() => expect(focusSpy).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByTestId("segmented-option-preview"));
+    await screen.findByTestId("markdown-preview");
+    fireEvent.click(screen.getByTestId("segmented-option-raw"));
+    await screen.findByTestId("note-raw-editor");
+
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens an existing note in Preview without focusing anything", async () => {
+    vi.mocked(webNotesClient.getNote).mockResolvedValue(noteOf() as never);
+    const focusSpy = vi.spyOn(HTMLTextAreaElement.prototype, "focus");
+    renderPane();
+
+    expect(await screen.findByTestId("markdown-preview")).toBeInTheDocument();
+    expect(screen.queryByTestId("note-raw-editor")).toBeNull();
+    expect(focusSpy).not.toHaveBeenCalled();
   });
 
   it("opens the note actions menu with pin and move for an editable note", async () => {

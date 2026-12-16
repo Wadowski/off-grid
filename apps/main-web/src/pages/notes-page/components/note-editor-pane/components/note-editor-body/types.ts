@@ -6,6 +6,7 @@ import type {
   BreadcrumbLabel,
   MobileBackTarget,
   NoteDraft,
+  NoteEditorMode,
   NoteOwner,
   NoteRecord,
   NoteSaveStatus,
@@ -18,6 +19,7 @@ export type NoteEditorBodyProps = {
   readonly noteId: string;
   readonly familyId: Drive["familyId"];
   readonly draft: NoteDraft;
+  readonly initialMode: NoteEditorMode;
   readonly readOnly: boolean;
   readonly saveStatus: NoteSaveStatus;
   readonly breadcrumb: BreadcrumbLabel | null;
