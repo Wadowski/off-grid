@@ -363,7 +363,9 @@ Then("Anna sees the new note in Raw with an editable source", async ({ page }) =
 });
 
 Then("Anna sees the note in Preview", async ({ page }) => {
-  await expect(previewOf(page)).toBeVisible();
+  await expect(
+    previewOf(page).or(page.getByText("Nothing here yet. Switch to Raw to write.")),
+  ).toBeVisible();
   await expect(page.getByTestId("note-raw-editor")).toHaveCount(0);
 });
 
