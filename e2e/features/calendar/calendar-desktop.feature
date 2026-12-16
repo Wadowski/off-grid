@@ -232,7 +232,6 @@ Feature: Desktop calendar sidebar and agenda
     When I open the week view for 2026-11-18 at a desktop width of 1280 pixels
     Then the event "Early start" is in view in the week grid
 
-  @wip
   Scenario: Anna sees the empty state on a day with no events at desktop width
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"

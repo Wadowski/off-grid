@@ -67,14 +67,12 @@ Feature: Mobile calendar views: agenda, day, week and month
     When I open the day view for 2026-11-18 at a phone width of 375 pixels
     Then the calendar grid spans the phone width edge to edge
 
-  @wip
   Scenario: Anna sees an empty state on a day with no events
     Given I am a user with a family named "The Smiths"
     When I open the agenda view for 2026-11-18 at a phone width of 375 pixels
     Then I see the agenda empty state "No events for this day"
     And I see the text "Use New Event to add one."
 
-  @wip
   Scenario: Anna hides the only calendar with events and sees the empty state
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"
@@ -84,7 +82,6 @@ Feature: Mobile calendar views: agenda, day, week and month
     Then I do not see the event "Standup" in the agenda
     And I see the agenda empty state "No events for this day"
 
-  @wip
   Scenario: A day with events shows no empty state
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"
