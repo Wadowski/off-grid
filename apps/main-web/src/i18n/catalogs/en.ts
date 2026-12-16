@@ -1340,6 +1340,17 @@ export const en = {
       backToNotes: "Back to my notes",
       loadFailed: "Could not load shared notes",
     },
+    empty: {
+      folders: {
+        title: "No folders yet",
+        body: "Folders keep your notes organized. Create one to get started.",
+        action: "New folder",
+      },
+      shared: {
+        title: "Nothing shared with you yet",
+        body: "Notes shared with you will appear here.",
+      },
+    },
     share: {
       title: "Share this note",
       close: "Close",
