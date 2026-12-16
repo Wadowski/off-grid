@@ -24,6 +24,7 @@ export const useNoteFormatting = (
   initialMode: NoteEditorMode,
 ) => {
   const [mode, setMode] = useState<NoteEditorMode>(initialMode);
+  const [opensInEditMode] = useState(initialMode === "raw");
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const rememberedRef = useRef<TextSelection | null>(null);
   const pendingRef = useRef<MutableSelection>({ current: null });
@@ -35,10 +36,10 @@ export const useNoteFormatting = (
   }, [mode, content]);
 
   useEffect(() => {
-    if (initialMode === "raw") {
+    if (opensInEditMode) {
       focusTextareaOnOpen(textareaRef.current);
     }
-  }, []);
+  }, [opensInEditMode]);
 
   const rememberSelection = (): void => {
     const selection = readElementSelection(textareaRef.current);
