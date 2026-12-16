@@ -700,6 +700,44 @@ Then(
   },
 );
 
+const SHEET_TITLE_TEXT = "Note actions";
+const TRANSPARENT_BACKGROUND = "rgba(0, 0, 0, 0)";
+
+const actionsSheetOf = (page: Page): Locator => page.getByTestId("note-actions-sheet");
+
+const actionRowLabelled = (page: Page, label: string): Locator =>
+  actionsSheetOf(page).getByRole("button").filter({ hasText: label });
+
+const dangerColourOf = (row: Locator): Promise<string> =>
+  row.evaluate((element) => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--og-color-danger)";
+    element.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  });
+
+Then("Anna sees the actions sheet title as a heading", async ({ page }) => {
+  await expect(actionsSheetOf(page).locator("h2")).toHaveText(SHEET_TITLE_TEXT, {
+    timeout: EXPECT_TIMEOUT_MS,
+  });
+});
+
+Then("Anna sees the actions as menu rows without a filled background", async ({ page }) => {
+  const rows = actionsSheetOf(page).getByRole("button");
+  await expect(rows.first()).toBeVisible({ timeout: EXPECT_TIMEOUT_MS });
+  for (const row of await rows.all()) {
+    await expect(row).toHaveCSS("background-color", TRANSPARENT_BACKGROUND);
+  }
+});
+
+Then(/^Anna sees "([^"]*)" marked as destructive$/, async ({ page }, label: string) => {
+  const row = actionRowLabelled(page, label);
+  await expect(row).toBeVisible({ timeout: EXPECT_TIMEOUT_MS });
+  await expect(row).toHaveCSS("color", await dangerColourOf(row));
+});
+
 Then("the note actions sheet has no accessibility problems in light mode", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   expect(await blockingViolationDescriptions(page)).toEqual([]);

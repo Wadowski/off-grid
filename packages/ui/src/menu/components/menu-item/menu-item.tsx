@@ -6,11 +6,19 @@ import { Text } from "../../../text/text.js";
 import { menuItemIconColor, menuItemStyle } from "./styles.js";
 import type { MenuItemProps } from "./types.js";
 
-export const MenuItem = ({ textId, icon, tone, testId, onSelect }: MenuItemProps) => (
+export const MenuItem = ({
+  textId,
+  icon,
+  tone,
+  testId,
+  role = "menuitem",
+  tabIndex = -1,
+  onSelect,
+}: MenuItemProps) => (
   <button
     type="button"
-    role="menuitem"
-    tabIndex={-1}
+    role={role}
+    tabIndex={tabIndex}
     className="og-focusable"
     style={menuItemStyle(tone)}
     data-testid={testId}
