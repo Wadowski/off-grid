@@ -78,11 +78,12 @@ describe("SharedNotesList", () => {
     expect(within(rows[1] as HTMLElement).getByText("Can edit")).toBeVisible();
   });
 
-  it("shows the empty caption when the sharer shares nothing any more", () => {
+  it("shows the empty state when the sharer shares nothing any more", () => {
     renderList(sharedState({ groups: [] }), "user-gone");
-    expect(screen.getByTestId("folder-list-empty")).toHaveTextContent(
-      "Notes shared with you will appear here.",
-    );
+    const empty = screen.getByTestId("shared-notes-empty");
+    expect(empty).toHaveAttribute("role", "status");
+    expect(empty).toHaveTextContent("Nothing shared with you yet");
+    expect(empty).toHaveTextContent("Notes shared with you will appear here.");
   });
 
   it("shows a skeleton while the shared notes load", () => {

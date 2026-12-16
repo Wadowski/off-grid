@@ -63,8 +63,8 @@ describe("CollectionsRail", () => {
     expect(screen.getByTestId("rail-pinned").textContent).toContain("1");
     expect(screen.getByTestId("rail-archived").textContent).toContain("2");
     expect(screen.getByTestId("rail-trash").textContent).toContain("3");
-    expect(screen.getByTestId("rail-shared-with-me").textContent).toContain(
-      "Notes shared with you will appear here.",
+    expect(screen.getByTestId("rail-shared-empty")).toHaveTextContent(
+      "Nothing shared with you yet",
     );
   });
 
@@ -191,11 +191,17 @@ describe("Shared with me section in the collections rail", () => {
     );
   });
 
-  it("shows one caption line when no note is shared", () => {
+  it("shows the compact empty state when no note is shared", () => {
     renderRail({ shared: sharedState({ groups: [] }), selection: personalSelection });
-    expect(screen.getByTestId("rail-shared-with-me")).toHaveTextContent(
-      "Notes shared with you will appear here.",
-    );
+    const empty = screen.getByTestId("rail-shared-empty");
+    expect(empty).toHaveAttribute("role", "status");
+    expect(empty).toHaveTextContent("Notes shared with you will appear here.");
+    expect(within(empty).queryByRole("button")).toBeNull();
+  });
+
+  it("shows the compact empty state in the personal section when there are no folders", () => {
+    renderRail();
+    expect(screen.getByTestId("rail-personal-empty")).toHaveTextContent("No folders yet");
   });
 
   it("shows a skeleton while the shared notes load", () => {

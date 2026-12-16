@@ -1117,7 +1117,6 @@ export const en = {
       allNotes: "All Notes",
       pinned: "Pinned",
       archived: "Archived",
-      folderEmpty: "No folders yet",
       sharedWithMe: "Shared with me",
       todo: "To-do",
       tags: "Tags",
@@ -1331,7 +1330,6 @@ export const en = {
       count_other: "{{count}} notes",
       sharerCount_one: "{{count}} note shared with you",
       sharerCount_other: "{{count}} notes shared with you",
-      empty: "Notes shared with you will appear here.",
       groupLabel: "Shared by {{name}}",
       sharedBy: "Shared by {{name}}",
       viewOnly: "View only",
@@ -1339,6 +1337,17 @@ export const en = {
       notShared: "This note is no longer shared with you.",
       backToNotes: "Back to my notes",
       loadFailed: "Could not load shared notes",
+    },
+    empty: {
+      folders: {
+        title: "No folders yet",
+        body: "Folders keep your notes organized. Create one to get started.",
+        action: "New folder",
+      },
+      shared: {
+        title: "Nothing shared with you yet",
+        body: "Notes shared with you will appear here.",
+      },
     },
     share: {
       title: "Share this note",
