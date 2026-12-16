@@ -41,6 +41,7 @@ export { Avatar } from "./avatar/avatar.js";
 export { Text } from "./text/text.js";
 export { IconTile } from "./icon-tile/icon-tile.js";
 export { EmptyState } from "./empty-state/empty-state.js";
+export type { EmptyStateProps } from "./empty-state/types.js";
 export { VisuallyHidden } from "./visually-hidden/visually-hidden.js";
 export { Skeleton } from "./skeleton/skeleton.js";
 export { SkeletonGroup } from "./skeleton-group/skeleton-group.js";
