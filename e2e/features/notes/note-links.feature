@@ -131,7 +131,7 @@ Feature: Links from notes to files and events
     When Cara opens the links of the shared note "Trip plan"
     Then Cara sees no remove action on the links of the note "Trip plan"
 
-  @ui @wip
+  @ui
   Scenario: A person with view access sees no link control on a shared note
     Given Anna is signed in
     And Anna and Cara are both members of the family "Home"
@@ -142,7 +142,7 @@ Feature: Links from notes to files and events
     When Cara opens the links of the shared note "Trip plan"
     Then Cara sees no link control on the links of the note "Trip plan"
 
-  @ui @wip
+  @ui
   Scenario: A note I can edit shows the link and remove controls
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"

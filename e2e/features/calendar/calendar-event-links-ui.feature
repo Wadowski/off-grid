@@ -178,7 +178,6 @@ Feature: Linked items in the event details
     And Anna sees no link item control in the linked items section
     And Anna sees no remove control in the linked items section
 
-  @wip
   Scenario: The edit form of an event shows the link and remove controls
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"

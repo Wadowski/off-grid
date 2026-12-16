@@ -19,6 +19,7 @@ import type { FileLinksProps } from "./types.js";
 export const FileLinks = ({
   links,
   variant,
+  mode,
   fileId,
   familyId,
   onOpenEvent,
@@ -35,10 +36,10 @@ export const FileLinks = ({
   const items = toEntityLinkItems(links.links, {
     openEvent: onOpenEvent,
     openNote: onOpenNote,
-    requestRemove: familyId === undefined ? undefined : setRemoveTarget,
+    requestRemove: mode === "edit" && familyId !== undefined ? setRemoveTarget : undefined,
   });
   const removeConfirmation =
-    removeTarget === null || familyId === undefined ? null : (
+    mode === "view" || removeTarget === null || familyId === undefined ? null : (
       <RemoveLinkConfirmation
         target={removeTarget}
         familyId={familyId}
@@ -50,7 +51,7 @@ export const FileLinks = ({
       />
     );
   const addAction =
-    familyId === undefined ? null : (
+    mode === "view" || familyId === undefined ? null : (
       <LinkAction
         testId="file-links-add"
         subject={{ type: "file", id: fileId }}
@@ -79,7 +80,7 @@ export const FileLinks = ({
       data-testid="file-links"
     >
       {addAction}
-      <EntityLinkList items={items} variant={variant} />
+      <EntityLinkList items={items} variant={variant} mode={mode} />
       {removeConfirmation}
     </section>
   );

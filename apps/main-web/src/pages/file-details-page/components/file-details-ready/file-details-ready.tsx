@@ -143,6 +143,7 @@ export const FileDetailsReady = ({
         <FileLinks
           links={links}
           variant="full"
+          mode="edit"
           fileId={file.id}
           familyId={screen.drive?.familyId}
           onOpenEvent={openEvent}

@@ -92,6 +92,7 @@ export const FileDetailsPanel = ({
             <FileLinks
               links={links}
               variant="compact"
+              mode="edit"
               fileId={view.file.id}
               familyId={toFileDriveFamilyId(drives, view.file.driveId)}
               onOpenEvent={openEvent}
