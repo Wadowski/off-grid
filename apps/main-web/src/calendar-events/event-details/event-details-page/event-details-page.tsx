@@ -40,11 +40,13 @@ export const EventDetailsPage = ({
             timeZone={timeZone}
             onSaveReminders={onSaveReminders}
             linksVariant="compact"
+            layout="page"
           />
         ) : (
           <EventDetailsState
             status={displayedStatus === "ready" ? "failed" : displayedStatus}
             retry={retry}
+            layout="page"
           />
         )}
       </div>

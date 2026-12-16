@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { calendarEventSchema } from "@offgrid/contracts";
+import { tokens } from "@offgrid/ui";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactElement } from "react";
@@ -89,6 +90,15 @@ describe("EventDetailsModal", () => {
     expect(screen.getByText("Bring the deck")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Edit Event" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete event" })).toBeInTheDocument();
+  });
+
+  it("keeps the dialog padding around its cards", () => {
+    renderModal(<EventDetailsModal event={EVENT} status="ready" timeZone="UTC" {...handlers()} />);
+
+    const body = screen.getByTestId("event-details-date-card").parentElement;
+    expect(body?.style.paddingLeft).toBe(tokens.space[5]);
+    expect(body?.style.paddingRight).toBe(tokens.space[5]);
+    expect(body?.style.paddingBottom).toBe(tokens.space[5]);
   });
 
   it("shows the event read-only to a guest, with no edit or delete control", () => {

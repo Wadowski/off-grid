@@ -76,11 +76,13 @@ export const EventDetailsModal = ({
             timeZone={timeZone}
             onSaveReminders={onSaveReminders}
             linksVariant="full"
+            layout="dialog"
           />
         ) : (
           <EventDetailsState
             status={displayedStatus === "ready" ? "failed" : displayedStatus}
             retry={retry}
+            layout="dialog"
           />
         )}
         {editable && (
