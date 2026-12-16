@@ -370,6 +370,10 @@ When("Anna selects New note", async ({ page }) => {
   await page.getByTestId("list-compose").click();
 });
 
+When("Anna selects New note on the Folders screen", async ({ page }) => {
+  await page.getByTestId("folders-compose").click();
+});
+
 When("Anna selects Retry on the folder list", async ({ page }) => {
   await page.getByTestId("folder-list-retry").click();
 });

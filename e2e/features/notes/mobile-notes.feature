@@ -181,6 +181,13 @@ Feature: The phone notes screens with the folders and the folder list
     And Anna sees the new note in Raw with an editable source
     And Anna sees the formatting toolbar directly above the tab bar
 
+  Scenario: A new note from the Folders screen compose button opens in Raw
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes"
+    When Anna opens the notes page on a phone
+    And Anna selects New note on the Folders screen
+    Then Anna sees the new note in Raw with an editable source
+
   @screen:notes-mobile-empty
   Scenario: A folder with no notes shows its empty line
     Given I am signed in as "Anna Kowalska", a regular member
