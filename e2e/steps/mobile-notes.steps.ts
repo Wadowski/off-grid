@@ -6,12 +6,7 @@ import { createBdd } from "playwright-bdd";
 import { blockingViolationDescriptions } from "../support/accessibility.js";
 import { familyIdNamed } from "../support/factories/calendar-events.js";
 import { createNoteFolderAs } from "../support/factories/note-folders.js";
-import {
-  createNoteAs,
-  listNotesAs,
-  setNoteFlagAs,
-  trashNoteAs,
-} from "../support/factories/notes.js";
+import { createNoteAs, listNotesAs, setNoteFlagAs } from "../support/factories/notes.js";
 import type { NotesWorld, StoredFolder, StoredNote } from "../support/factories/types.js";
 import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
@@ -251,12 +246,6 @@ Given(
 
 Given(/^Anna has a personal note "([^"]*)" without a tag$/, async ({ world }, title: string) => {
   await createAnnaNote(world, title, "");
-});
-
-Given(/^Anna has a personal note "([^"]*)" in the trash$/, async ({ world }, title: string) => {
-  await createAnnaNote(world, title, "");
-  const response = await trashNoteAs(world.api, await ownSessionOf(world), noteOf(world, title).id);
-  expect(response.status, `Anna could not move ${title} to the trash`).toBe(200);
 });
 
 Given("Anna has enough personal folders to scroll the Folders screen", async ({ world }) => {

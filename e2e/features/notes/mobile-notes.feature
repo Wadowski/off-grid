@@ -141,8 +141,9 @@ Feature: The phone notes screens with the folders and the folder list
     Then the filters sheet is shown
 
   Scenario: The filter button is not shown in the trash
-    Given I am signed in as "Anna Kowalska", a regular member
-    And Anna has a personal note "Soup" in the trash
+    Given Anna is signed in on a phone
+    And Anna has a personal note "Soup"
+    And Anna has deleted the note "Soup"
     When Anna opens the trash screen on the phone
     Then the folder list shows no filter button
 
