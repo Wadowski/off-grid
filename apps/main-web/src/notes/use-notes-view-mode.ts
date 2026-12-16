@@ -12,7 +12,7 @@ const noteViewModeSchema = z.enum(["list", "grid"]);
 
 export const useNotesViewMode = (): readonly [NoteViewMode, (mode: NoteViewMode) => void] => {
   const [mode, setMode] = useState<NoteViewMode>(
-    () => readLocalStorageJson(NOTES_VIEW_PREFERENCE_KEY, noteViewModeSchema) ?? "list",
+    () => readLocalStorageJson(NOTES_VIEW_PREFERENCE_KEY, noteViewModeSchema) ?? "grid",
   );
 
   const changeMode = useCallback((next: NoteViewMode) => {

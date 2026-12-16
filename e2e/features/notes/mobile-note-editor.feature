@@ -33,6 +33,7 @@ Feature: The phone note editor
 
   Scenario: The back control returns to the folder list the note was opened from
     Given I am signed in as "Anna Kowalska", a regular member
+    And Anna prefers the list view
     And Anna has a personal folder "Recipes" with the note "Soup"
     And Anna opens the folder "Recipes" on a phone
     And Anna opens the note "Soup" from the folder list on a phone

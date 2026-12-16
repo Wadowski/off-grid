@@ -11,6 +11,20 @@ export const folderListHeaderStyle: CSSProperties = {
   minWidth: 0,
 };
 
+export const folderListBackRowStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: tokens.space[2],
+  width: "100%",
+  minWidth: 0,
+};
+
+export const folderListActionsStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+};
+
 export const folderListBackStyle: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
