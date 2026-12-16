@@ -5,7 +5,7 @@ import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createNoteInFolder } from "./create-note-in-folder.js";
 import { toNotesPath } from "./to-notes-path.js";
-import type { ComposeStatus, NoteOwner } from "./types.js";
+import type { ComposeStatus, NoteNavigationState, NoteOwner } from "./types.js";
 
 export const useComposeNote = (owner: NoteOwner, folder: string) => {
   const navigate = useNavigate();
@@ -16,7 +16,8 @@ export const useComposeNote = (owner: NoteOwner, folder: string) => {
     try {
       const noteId = await createNoteInFolder(owner, folder);
       setStatus("idle");
-      navigate(toNotesPath({ owner, folder, noteId }));
+      const navigationState = { openInEditMode: true } satisfies NoteNavigationState;
+      navigate(toNotesPath({ owner, folder, noteId }), { state: navigationState });
     } catch {
       setStatus("failed");
     }
