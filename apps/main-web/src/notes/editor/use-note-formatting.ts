@@ -13,12 +13,17 @@ import type {
 import { applyFormat } from "./apply-format.js";
 import { applyPendingSelection } from "./apply-pending-selection.js";
 import { applyTextChange } from "./apply-text-change.js";
+import { focusTextareaOnOpen } from "./focus-textarea-on-open.js";
 import { insertLinkTemplate } from "./insert-link-template.js";
 import { readElementSelection } from "./read-element-selection.js";
 import { resolveSelection } from "./resolve-selection.js";
 
-export const useNoteFormatting = (content: string, setContent: (content: string) => void) => {
-  const [mode, setMode] = useState<NoteEditorMode>("preview");
+export const useNoteFormatting = (
+  content: string,
+  setContent: (content: string) => void,
+  initialMode: NoteEditorMode,
+) => {
+  const [mode, setMode] = useState<NoteEditorMode>(initialMode);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const rememberedRef = useRef<TextSelection | null>(null);
   const pendingRef = useRef<MutableSelection>({ current: null });
@@ -28,6 +33,12 @@ export const useNoteFormatting = (content: string, setContent: (content: string)
       applyPendingSelection(textareaRef.current, pendingRef.current);
     }
   }, [mode, content]);
+
+  useEffect(() => {
+    if (initialMode === "raw") {
+      focusTextareaOnOpen(textareaRef.current);
+    }
+  }, []);
 
   const rememberSelection = (): void => {
     const selection = readElementSelection(textareaRef.current);

@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useTranslation } from "react-i18next";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import { PERSONAL_OWNER } from "../../../../../../notes/constants.js";
+import { toInitialEditorMode } from "../../../../../../notes/editor/to-initial-editor-mode.js";
 import { useNoteEditor } from "../../../../../../notes/editor/use-note-editor.js";
 import { toCopyTitle } from "../../../../../../notes/editor/to-copy-title.js";
 import { toBreadcrumb } from "../../../../../../notes/editor/to-breadcrumb.js";
@@ -22,8 +23,10 @@ import type { NoteEditorContentProps } from "./types.js";
 export const NoteEditorContent = ({ noteId, owner, folder, phone }: NoteEditorContentProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const { rail, families } = useOutletContext<NotesOutletContext>();
   const editor = useNoteEditor(noteId, owner);
+  const initialMode = toInitialEditorMode(location.state);
   const note = editor.note;
   const folders = rail.owners[owner]?.folders ?? [];
   const backTarget = toMobileBackTarget(owner, folder, folders);
@@ -70,6 +73,7 @@ export const NoteEditorContent = ({ noteId, owner, folder, phone }: NoteEditorCo
       noteId={noteId}
       familyId={toNoteFamilyId(owner)}
       draft={editor.draft}
+      initialMode={initialMode}
       readOnly={editor.readOnly}
       saveStatus={editor.saveStatus}
       breadcrumb={toBreadcrumb(folder, folders)}
