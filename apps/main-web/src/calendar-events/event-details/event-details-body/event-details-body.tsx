@@ -20,12 +20,8 @@ import { EventLinksSection } from "../../event-links/components/event-links-sect
 import { useEventLinkItems } from "../../event-links/use-event-link-items.js";
 import { GuestReminders } from "../components/guest-reminders/guest-reminders.js";
 import { GuestsSkeleton } from "../../guests/components/guests-skeleton/guests-skeleton.js";
-import {
-  detailsBodyStyle,
-  detailsCardStyle,
-  detailsNotesStyle,
-  detailsRowStyle,
-} from "./styles.js";
+import { bodyStyleOf } from "../body-style-of.js";
+import { detailsCardStyle, detailsNotesStyle, detailsRowStyle } from "./styles.js";
 import type { EventDetailsBodyProps } from "./types.js";
 
 export const EventDetailsBody = ({
@@ -33,6 +29,7 @@ export const EventDetailsBody = ({
   timeZone,
   onSaveReminders,
   linksVariant,
+  layout,
 }: EventDetailsBodyProps) => {
   const { t } = useTranslation();
   const guests = useEventGuests(event.id);
@@ -44,7 +41,7 @@ export const EventDetailsBody = ({
   const links = useEventLinkItems(
     displayedCalendarsStatus === "loading" ? undefined : event.id,
     familyId ?? undefined,
-    false,
+    "view",
   );
   const dateLine = event.isAllDay
     ? formatDayHeading(event.startDate ?? "")
@@ -57,9 +54,9 @@ export const EventDetailsBody = ({
       )}`;
 
   return (
-    <div style={detailsBodyStyle}>
+    <div style={bodyStyleOf(layout)}>
       <Text variant="heading" value={event.title} />
-      <div style={detailsCardStyle}>
+      <div style={detailsCardStyle} data-testid="event-details-date-card">
         <div style={detailsRowStyle}>
           <MaterialIcon name="calendar_month" size="18px" color={cssVar("color-primary")} />
           <Text variant="subheading" value={dateLine} />
@@ -104,8 +101,7 @@ export const EventDetailsBody = ({
         items={links.items}
         variant={linksVariant}
         retry={links.retry}
-        linkAction={null}
-        removeAction={null}
+        mode="view"
       />
       {event.readOnly && (
         <div role="note" style={detailsCardStyle}>

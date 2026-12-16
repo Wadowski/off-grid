@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import {
   accountOf,
@@ -113,6 +113,51 @@ Then(
   },
 );
 
+const expectLeftEdgeAligned = (actualLeft: number, expectedLeft: number): void => {
+  expect(Math.abs(actualLeft - expectedLeft)).toBeLessThanOrEqual(1);
+};
+
+const expectSpansWidthOf = (actualWidth: number, containerWidth: number): void => {
+  expect(Math.abs(actualWidth - containerWidth)).toBeLessThanOrEqual(1);
+};
+
+const requiredBox = async (locator: Locator) => {
+  const box = await locator.boundingBox();
+  if (box === null) {
+    throw new Error("The element has no bounding box.");
+  }
+  return box;
+};
+
+Then(
+  /^Anna sees the linked items of the note "([^"]*)" flat against the left edge$/,
+  async ({ page, world }, noteTitle: string) => {
+    storedNoteOf(world, noteTitle);
+    const section = linksSectionOf(page);
+    await expect(section.getByTestId("entity-link-row").first()).toBeVisible({
+      timeout: LOAD_TIMEOUT_MS,
+    });
+    const sectionHeadingRowBox = await requiredBox(
+      section.locator("#note-links-heading").locator("xpath=.."),
+    );
+    const list = section.getByRole("list").first();
+    const listBox = await requiredBox(list);
+    const labelId = await list.getAttribute("aria-labelledby");
+    const groupHeadingRowBox = await requiredBox(
+      page.locator(`[id="${labelId ?? ""}"]`).locator("xpath=.."),
+    );
+    expectLeftEdgeAligned(groupHeadingRowBox.x, sectionHeadingRowBox.x);
+    expectLeftEdgeAligned(listBox.x, sectionHeadingRowBox.x);
+    const rows = section.getByTestId("entity-link-row");
+    const rowCount = await rows.count();
+    for (let index = 0; index < rowCount; index += 1) {
+      const rowBox = await requiredBox(rows.nth(index));
+      expectLeftEdgeAligned(rowBox.x, listBox.x);
+      expectSpansWidthOf(rowBox.width, listBox.width);
+    }
+  },
+);
+
 Then(
   /^Anna sees the linked items of the note "([^"]*)" with the heading focused$/,
   async ({ page, world }, noteTitle: string) => {
@@ -130,6 +175,37 @@ Then(
       timeout: LOAD_TIMEOUT_MS,
     });
     await expect(linksSectionOf(page).getByTestId("entity-link-menu-trigger")).toHaveCount(0);
+  },
+);
+
+Then(
+  /^Cara sees no link control on the links of the note "([^"]*)"$/,
+  async ({ page, world }, noteTitle: string) => {
+    storedNoteOf(world, noteTitle);
+    await expect(linksSectionOf(page).getByTestId("entity-link-title").first()).toBeVisible({
+      timeout: LOAD_TIMEOUT_MS,
+    });
+    await expect(linksSectionOf(page).getByTestId("note-links-add")).toHaveCount(0);
+  },
+);
+
+Then(
+  /^Anna sees a link control on the links of the note "([^"]*)"$/,
+  async ({ page, world }, noteTitle: string) => {
+    storedNoteOf(world, noteTitle);
+    await expect(linksSectionOf(page).getByTestId("note-links-add")).toBeVisible({
+      timeout: LOAD_TIMEOUT_MS,
+    });
+  },
+);
+
+Then(
+  /^Anna sees a remove control on the links of the note "([^"]*)"$/,
+  async ({ page, world }, noteTitle: string) => {
+    storedNoteOf(world, noteTitle);
+    await expect(linksSectionOf(page).getByTestId("entity-link-menu-trigger").first()).toBeVisible({
+      timeout: LOAD_TIMEOUT_MS,
+    });
   },
 );
 

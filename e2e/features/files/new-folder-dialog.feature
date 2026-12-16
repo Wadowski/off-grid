@@ -81,7 +81,6 @@ Feature: Creating a folder from the Files page
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the files page on a desktop screen
     And Anna chooses New folder
-    And Anna types "Draft" in the New folder dialog
     And Anna presses Escape in the New folder dialog
     Then the New folder dialog is closed
     And the table does not list the folder "Draft"

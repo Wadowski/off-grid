@@ -327,8 +327,8 @@ describe("accessibility", () => {
       ];
       const { container } = renderWithI18n(
         <main>
-          <EntityLinkList items={items} variant="full" />
-          <EntityLinkList items={items} variant="compact" />
+          <EntityLinkList items={items} variant="full" mode="view" />
+          <EntityLinkList items={items} variant="compact" mode="view" />
         </main>,
       );
 
@@ -349,6 +349,7 @@ describe("accessibility", () => {
           { id: "3", entityType: "file", title: "Receipts", onActivate },
         ]}
         variant="full"
+        mode="view"
       />,
     );
 

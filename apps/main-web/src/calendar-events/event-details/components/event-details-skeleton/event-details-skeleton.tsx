@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Skeleton, SkeletonGroup } from "@offgrid/ui";
-import { detailsBodyStyle, detailsCardStyle } from "../../event-details-body/styles.js";
+import { bodyStyleOf } from "../../body-style-of.js";
+import { detailsCardStyle } from "../../event-details-body/styles.js";
 import { eventDetailsSkeletonLinesStyle, eventDetailsSkeletonRowStyle } from "./styles.js";
+import type { EventDetailsSkeletonProps } from "./types.js";
 
-export const EventDetailsSkeleton = () => (
+export const EventDetailsSkeleton = ({ layout }: EventDetailsSkeletonProps) => (
   <SkeletonGroup testId="event-details-skeleton">
-    <div style={detailsBodyStyle}>
+    <div style={bodyStyleOf(layout)}>
       <Skeleton variant="line" width="70%" height="1.5rem" />
       <div style={detailsCardStyle}>
         <div style={eventDetailsSkeletonRowStyle}>

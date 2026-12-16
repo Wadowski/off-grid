@@ -6,9 +6,9 @@ import { EventDetailsSkeleton } from "../components/event-details-skeleton/event
 import { detailsStatusStyle } from "./styles.js";
 import type { EventDetailsStateProps } from "./types.js";
 
-export const EventDetailsState = ({ status, retry }: EventDetailsStateProps) => {
+export const EventDetailsState = ({ status, retry, layout }: EventDetailsStateProps) => {
   if (status === "loading") {
-    return <EventDetailsSkeleton />;
+    return <EventDetailsSkeleton layout={layout} />;
   }
   if (status === "notFound") {
     return (

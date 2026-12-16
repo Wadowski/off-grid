@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text } from "@offgrid/ui";
+import { EmptyState, Text } from "@offgrid/ui";
 import { FolderSection } from "../../../../lists/folder-section/folder-section.js";
 import { SharedSharerRow } from "../shared-sharer-row/shared-sharer-row.js";
 import { SharedSharersError } from "./components/shared-sharers-error/shared-sharers-error.js";
@@ -34,7 +34,16 @@ export const SharedSharersSection = ({ shared }: SharedSharersSectionProps) => {
       rows={shared.groups.map((group) => (
         <SharedSharerRow key={group.sharedByUserId} group={group} />
       ))}
-      emptyTextId="notes.shared.empty"
+      empty={
+        <EmptyState
+          testId="folders-empty-shared"
+          titleTextId="notes.empty.shared.title"
+          hintTextId="notes.empty.shared.body"
+          hintVariant="body"
+          iconName="group"
+          role="status"
+        />
+      }
       testId="folders-section-shared"
     />
   );

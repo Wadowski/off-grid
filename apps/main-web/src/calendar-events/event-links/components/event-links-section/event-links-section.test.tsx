@@ -5,7 +5,11 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as filesApi from "../../../../files/files-api.js";
 import type { EntityLinkItem } from "@offgrid/ui";
-import type { EventLinkAction } from "./types.js";
+import type {
+  EventLinkAction,
+  EventLinksSectionEditProps,
+  EventLinksSectionViewProps,
+} from "./types.js";
 import { EventLinksSection } from "./event-links-section.js";
 
 const FILE_ITEM: EntityLinkItem = {
@@ -38,14 +42,27 @@ const LINK_ACTION: EventLinkAction = {
   onLinked: vi.fn(),
 };
 
-const renderSection = (overrides: Partial<Parameters<typeof EventLinksSection>[0]> = {}) =>
+const renderSection = (overrides: Partial<EventLinksSectionViewProps> = {}) =>
   render(
     <EventLinksSection
+      mode="view"
       status="ready"
       items={[]}
       variant="full"
       retry={vi.fn()}
-      linkAction={null}
+      {...overrides}
+    />,
+  );
+
+const renderEditSection = (overrides: Partial<EventLinksSectionEditProps> = {}) =>
+  render(
+    <EventLinksSection
+      mode="edit"
+      status="ready"
+      items={[]}
+      variant="full"
+      retry={vi.fn()}
+      linkAction={LINK_ACTION}
       removeAction={null}
       {...overrides}
     />,
@@ -131,20 +148,20 @@ describe("EventLinksSection", () => {
   });
 
   it("offers the Link an entity control in the empty state when linking is allowed", () => {
-    renderSection({ linkAction: LINK_ACTION });
+    renderEditSection();
 
     expect(screen.getByTestId("event-links-empty")).toBeInTheDocument();
     expect(screen.getByTestId("event-links-add")).toBeInTheDocument();
   });
 
   it("offers the Link an entity control below the links when linking is allowed", () => {
-    renderSection({ items: [FILE_ITEM], linkAction: LINK_ACTION });
+    renderEditSection({ items: [FILE_ITEM] });
 
     expect(screen.getByTestId("event-links-add")).toBeInTheDocument();
   });
 
   it("offers one Link an entity control and no per-type control when linking is allowed", () => {
-    renderSection({ items: [FILE_ITEM], linkAction: LINK_ACTION });
+    renderEditSection({ items: [FILE_ITEM] });
 
     expect(screen.getAllByRole("button", { name: "Link an entity" })).toHaveLength(1);
     expect(screen.queryByTestId("event-links-add-note")).not.toBeInTheDocument();
@@ -152,19 +169,19 @@ describe("EventLinksSection", () => {
   });
 
   it("hides the Link an entity control when linking is not allowed", () => {
-    renderSection({ items: [FILE_ITEM], linkAction: null });
+    renderSection({ items: [FILE_ITEM] });
 
     expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
   });
 
   it("hides the Link an entity control while the links are loading", () => {
-    renderSection({ status: "loading", linkAction: LINK_ACTION });
+    renderEditSection({ status: "loading" });
 
     expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
   });
 
   it("hides the Link an entity control when the links cannot be loaded", () => {
-    renderSection({ status: "failed", linkAction: LINK_ACTION });
+    renderEditSection({ status: "failed" });
 
     expect(screen.queryByTestId("event-links-add")).not.toBeInTheDocument();
   });
@@ -182,14 +199,21 @@ describe("EventLinksSection", () => {
       };
     });
 
+    it("shows no menu and no confirmation in view mode even when a row can be removed", () => {
+      renderSection({ items: [REMOVABLE_ITEM] });
+
+      expect(screen.queryByTestId("entity-link-menu-trigger")).not.toBeInTheDocument();
+      expect(screen.queryByRole("dialog", { name: "Remove link?" })).not.toBeInTheDocument();
+    });
+
     it("shows a menu on a removable row and none on the others", () => {
-      renderSection({ items: [REMOVABLE_ITEM, EVENT_ITEM] });
+      renderEditSection({ items: [REMOVABLE_ITEM, EVENT_ITEM] });
 
       expect(screen.getAllByTestId("entity-link-menu-trigger")).toHaveLength(1);
     });
 
     it("asks for confirmation naming the link when a removal is requested", () => {
-      renderSection({
+      renderEditSection({
         items: [REMOVABLE_ITEM],
         removeAction: {
           target: { id: "l1" as never, title: "Plan.pdf" },
@@ -205,7 +229,7 @@ describe("EventLinksSection", () => {
     it("removes the link and reports it after the confirmation", async () => {
       const removeLink = vi.spyOn(filesApi, "removeLink").mockResolvedValue(undefined);
       const onRemoved = vi.fn();
-      renderSection({
+      renderEditSection({
         items: [REMOVABLE_ITEM],
         removeAction: {
           target: { id: "l1" as never, title: "Plan.pdf" },
@@ -224,7 +248,7 @@ describe("EventLinksSection", () => {
     it("calls nothing when the confirmation is cancelled", () => {
       const removeLink = vi.spyOn(filesApi, "removeLink").mockResolvedValue(undefined);
       const onCancel = vi.fn();
-      renderSection({
+      renderEditSection({
         items: [REMOVABLE_ITEM],
         removeAction: {
           target: { id: "l1" as never, title: "Plan.pdf" },

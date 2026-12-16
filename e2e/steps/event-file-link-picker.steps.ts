@@ -115,6 +115,16 @@ Then("Anna sees no remove control in the linked items section", async ({ page })
   await expect(linksOf(page).getByTestId("entity-link-menu-trigger")).toHaveCount(0);
 });
 
+Then("Anna sees a link item control in the linked items section", async ({ page }) => {
+  await settleLinks(page);
+  await expect(linkItemControl(page)).toHaveCount(1);
+});
+
+Then("Anna sees a remove control in the linked items section", async ({ page }) => {
+  await settleLinks(page);
+  await expect(linksOf(page).getByTestId("entity-link-menu-trigger").first()).toBeVisible();
+});
+
 When(
   /^Anna opens the drive that holds "([^"]*)" in the link item picker$/,
   async ({ page, world }, name: string) => {

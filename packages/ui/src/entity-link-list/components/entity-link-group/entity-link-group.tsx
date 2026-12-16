@@ -19,7 +19,7 @@ import {
   entityLinkGroupStyle,
 } from "./styles.js";
 
-export const EntityLinkGroup = ({ entityType, items, variant }: EntityLinkGroupProps) => {
+export const EntityLinkGroup = ({ entityType, items, variant, mode }: EntityLinkGroupProps) => {
   const headingId = useId();
   return (
     <div style={entityLinkGroupStyle}>
@@ -53,6 +53,7 @@ export const EntityLinkGroup = ({ entityType, items, variant }: EntityLinkGroupP
               onActivate={item.onActivate}
               onRemove={item.onRemove}
               variant={variant}
+              mode={mode}
             />
           </li>
         ))}

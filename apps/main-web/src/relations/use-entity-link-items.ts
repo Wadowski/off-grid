@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { EntityLinkMode } from "@offgrid/ui";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useOpenEventRoute } from "../calendar-events/use-open-event-route.js";
@@ -15,7 +16,7 @@ export const useEntityLinkItems = (
   entityType: EntityLinkType,
   entityId: string | undefined,
   familyId: string | undefined,
-  removable: boolean,
+  mode: EntityLinkMode,
   subscribe: EntityLinksSubscribe,
 ): EntityLinkItemsState => {
   const state = useEntityLinks(entityType, entityId, familyId, subscribe);
@@ -29,9 +30,9 @@ export const useEntityLinkItems = (
         openEvent,
         openNote,
         openFile: (driveId, fileId) => navigate(toFileDetailsPath(driveId, fileId)),
-        requestRemove: removable ? setRemoveTarget : undefined,
+        requestRemove: mode === "edit" ? setRemoveTarget : undefined,
       }),
-    [state.links, navigate, openEvent, openNote, removable],
+    [state.links, navigate, openEvent, openNote, mode],
   );
   return {
     status: state.status,

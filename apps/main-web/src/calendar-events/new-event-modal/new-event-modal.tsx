@@ -116,7 +116,7 @@ export const NewEventModal = ({
     ? calendars.find((calendar) => calendar.id === editing.initialValues.calendarId)
     : selectedCalendar;
   const linkFamilyId = eventCalendar?.familyId ?? null;
-  const savedLinks = useEventLinkItems(editing?.eventId, linkFamilyId ?? undefined, true);
+  const savedLinks = useEventLinkItems(editing?.eventId, linkFamilyId ?? undefined, "edit");
 
   useEffect(() => {
     if (editing === undefined || guestsSeeded || existingGuests.status !== "ready") {
@@ -412,6 +412,7 @@ export const NewEventModal = ({
       items={isEditing ? savedLinks.items : toPendingLinkItems(pendingLinks, removePendingLink)}
       variant="full"
       retry={savedLinks.retry}
+      mode="edit"
       linkAction={{
         eventId: editing?.eventId ?? null,
         eventFamilyId: linkFamilyId,

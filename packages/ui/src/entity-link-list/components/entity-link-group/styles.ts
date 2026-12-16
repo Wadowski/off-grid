@@ -2,17 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { CSSProperties } from "react";
-import { tokens } from "../../../tokens.js";
 import { cssVar } from "../../../css-var.js";
 
 export const entityLinkGroupStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   gap: cssVar("space-2"),
-  padding: tokens.space[7],
-  borderRadius: cssVar("radius-lg"),
-  background: `color-mix(in srgb, ${cssVar("color-surface-low")} 60%, transparent)`,
-  boxShadow: cssVar("elevation-1"),
   minWidth: 0,
 };
 

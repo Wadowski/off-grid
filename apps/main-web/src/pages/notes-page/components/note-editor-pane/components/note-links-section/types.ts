@@ -5,17 +5,27 @@ import type { EntityLinkItem, EntityLinkVariant } from "@offgrid/ui";
 import type { AsyncStatus } from "../../../../../../async-resource/types.js";
 import type { Drive, RemoveLinkTarget } from "../../../../../../files/types.js";
 
-export type NoteLinksSectionProps = {
+type NoteLinksSectionBaseProps = {
   readonly status: AsyncStatus;
   readonly items: readonly EntityLinkItem[];
   readonly variant: EntityLinkVariant;
   readonly retry: () => void;
+};
+
+export type NoteLinksSectionViewProps = NoteLinksSectionBaseProps & {
+  readonly mode: "view";
+};
+
+export type NoteLinksSectionEditProps = NoteLinksSectionBaseProps & {
+  readonly mode: "edit";
   readonly removeTarget: RemoveLinkTarget | null;
   readonly familyId: Drive["familyId"];
   readonly cancelRemove: () => void;
   readonly onRemoved: () => void;
-  readonly linkAction: NoteLinkAction | null;
+  readonly linkAction: NoteLinkAction;
 };
+
+export type NoteLinksSectionProps = NoteLinksSectionViewProps | NoteLinksSectionEditProps;
 
 export type NoteLinkAction = {
   readonly noteId: string;

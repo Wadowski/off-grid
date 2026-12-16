@@ -5,6 +5,8 @@ export type EntityLinkType = "calendar-event" | "file" | "note";
 
 export type EntityLinkVariant = "compact" | "full";
 
+export type EntityLinkMode = "view" | "edit";
+
 export type EntityLinkTone = "event" | "folder" | "file" | "note";
 
 export type EntityLinkTypeTextId =
@@ -21,6 +23,7 @@ export type EntityLinkRowProps = {
   readonly onActivate?: () => void;
   readonly onRemove?: () => void;
   readonly variant: EntityLinkVariant;
+  readonly mode: EntityLinkMode;
 };
 
 export type EntityLinkTileProps = {

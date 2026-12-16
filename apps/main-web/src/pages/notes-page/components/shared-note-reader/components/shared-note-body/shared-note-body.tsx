@@ -16,7 +16,7 @@ import {
 import type { SharedNoteBodyProps } from "./types.js";
 
 export const SharedNoteBody = ({ note, sharerName }: SharedNoteBodyProps) => {
-  const links = useNoteLinkItems(note.id, null, false);
+  const links = useNoteLinkItems(note.id, null, "view");
   const isNarrow = useIsNarrow();
   const linkCount = links.status === "ready" ? links.items.length : 0;
   return (
@@ -35,15 +35,11 @@ export const SharedNoteBody = ({ note, sharerName }: SharedNoteBodyProps) => {
       )}
       <Text variant="body" value={note.content} style={sharedNoteBodyTextStyle} />
       <NoteLinksSection
+        mode="view"
         status={links.status}
         items={links.items}
         variant={isNarrow ? "compact" : "full"}
         retry={links.retry}
-        removeTarget={null}
-        familyId={null}
-        cancelRemove={links.cancelRemove}
-        onRemoved={links.reload}
-        linkAction={null}
       />
     </article>
   );

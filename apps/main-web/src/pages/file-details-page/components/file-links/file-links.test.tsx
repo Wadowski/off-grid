@@ -43,6 +43,7 @@ describe("FileLinks", () => {
   it("shows the empty message when the file has no links", () => {
     render(
       <FileLinks
+        mode="edit"
         links={linksState({})}
         variant="compact"
         fileId={FILE_ID}
@@ -58,6 +59,7 @@ describe("FileLinks", () => {
   it("shows a skeleton while the links load", () => {
     render(
       <FileLinks
+        mode="edit"
         links={linksState({ status: "loading" })}
         variant="compact"
         fileId={FILE_ID}
@@ -75,6 +77,7 @@ describe("FileLinks", () => {
     const refresh = vi.fn(() => Promise.resolve());
     render(
       <FileLinks
+        mode="edit"
         links={linksState({ status: "failed", refresh })}
         variant="full"
         fileId={FILE_ID}
@@ -92,6 +95,7 @@ describe("FileLinks", () => {
   it("lists the linked events and files in named groups", () => {
     render(
       <FileLinks
+        mode="edit"
         links={linksState({
           links: [eventLink("l1", "e1", "Dentist"), fileLink("l2", "Plan.pdf")],
         })}
@@ -112,6 +116,7 @@ describe("FileLinks", () => {
     const openEvent = vi.fn();
     render(
       <FileLinks
+        mode="edit"
         links={linksState({
           links: [eventLink("l1", "e1", "Dentist"), fileLink("l2", "Plan.pdf")],
         })}
@@ -133,6 +138,7 @@ describe("FileLinks", () => {
     render(
       withToasts(
         <FileLinks
+          mode="edit"
           links={linksState({})}
           variant="compact"
           fileId={FILE_ID}
@@ -152,6 +158,7 @@ describe("FileLinks", () => {
     render(
       withToasts(
         <FileLinks
+          mode="edit"
           links={linksState({ links: [fileLink("l2", "Plan.pdf")] })}
           variant="full"
           fileId={FILE_ID}
@@ -171,6 +178,7 @@ describe("FileLinks", () => {
     render(
       withToasts(
         <FileLinks
+          mode="edit"
           links={linksState({})}
           variant="compact"
           fileId={FILE_ID}
@@ -188,6 +196,7 @@ describe("FileLinks", () => {
     render(
       withToasts(
         <FileLinks
+          mode="edit"
           links={linksState({})}
           variant="compact"
           fileId={FILE_ID}
@@ -207,6 +216,7 @@ describe("FileLinks", () => {
     render(
       withToasts(
         <FileLinks
+          mode="edit"
           links={linksState({})}
           variant="compact"
           fileId={FILE_ID}
@@ -250,6 +260,7 @@ describe("FileLinks", () => {
     render(
       withToasts(
         <FileLinks
+          mode="edit"
           links={linksState({ refreshQuietly })}
           variant="full"
           fileId={FILE_ID}
@@ -280,6 +291,7 @@ describe("FileLinks", () => {
       render(
         withToasts(
           <FileLinks
+            mode="edit"
             links={linksState({ links, refreshQuietly })}
             variant="full"
             fileId={FILE_ID}
@@ -313,6 +325,26 @@ describe("FileLinks", () => {
       expect(screen.getAllByTestId("entity-link-menu-trigger")).toHaveLength(1);
     });
 
+    it("shows no menu, no add control and no confirmation in view mode", () => {
+      render(
+        withToasts(
+          <FileLinks
+            mode="view"
+            links={linksState({ links: [removableLink, lockedLink] })}
+            variant="full"
+            fileId={FILE_ID}
+            familyId={FAMILY_ID as never}
+            onOpenEvent={vi.fn()}
+            onOpenNote={vi.fn()}
+          />,
+        ),
+      );
+
+      expect(screen.queryByTestId("entity-link-menu-trigger")).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Link an entity" })).not.toBeInTheDocument();
+      expect(screen.getByText("Dentist")).toBeInTheDocument();
+    });
+
     it("removes the link with the family of the drive and refreshes the list", async () => {
       const removeLink = vi.spyOn(filesApi, "removeLink").mockResolvedValue(undefined);
       const refreshQuietly = renderLinks([removableLink]);
@@ -341,6 +373,7 @@ describe("FileLinks", () => {
       render(
         withToasts(
           <FileLinks
+            mode="edit"
             links={linksState({ links: [removableLink] })}
             variant="full"
             fileId={FILE_ID}
