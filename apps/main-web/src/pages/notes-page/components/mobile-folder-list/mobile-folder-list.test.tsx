@@ -161,4 +161,30 @@ describe("MobileFolderList", () => {
     await screen.findByTestId("folder-list-header");
     expect(screen.queryByRole("group", { name: "View" })).toBeNull();
   });
+
+  it("shows the filter button in the toolbar right after the sort control, not in the bottom bar", async () => {
+    vi.mocked(listFolderNotes).mockResolvedValue({
+      items: [note({ id: "n-1" })],
+      nextCursor: null,
+      total: 1,
+    } as never);
+    renderList();
+    const filters = await screen.findByTestId("list-filters");
+    const toolbar = filters.parentElement as HTMLElement;
+    expect(within(toolbar).getByTestId("notes-sort-trigger")).toBeTruthy();
+    expect(
+      within(screen.getByTestId("list-accessory-bar")).queryByTestId("list-filters"),
+    ).toBeNull();
+  });
+
+  it("hides the filter button in the trash", async () => {
+    vi.mocked(listFolderNotes).mockResolvedValue({
+      items: [note({ id: "n-1" })],
+      nextCursor: null,
+      total: 1,
+    } as never);
+    renderList("trash");
+    await screen.findByTestId("folder-list-header");
+    expect(screen.queryByTestId("list-filters")).toBeNull();
+  });
 });
