@@ -139,6 +139,9 @@ const TAB_BAR_TEST_ID = "mobile-tab-bar";
 const FOLDERS_ACTION_BAR_TEST_ID = "folders-accessory-bar";
 const LIST_ACTION_BAR_TEST_ID = "list-accessory-bar";
 const LAST_FOLDERS_ROW_TEST_ID = "folders-row-trash";
+const FILTER_BUTTON_TEST_ID = "list-filters";
+const FILTERS_SHEET_TEST_ID = "notes-filters-sheet";
+const SORT_TRIGGER_TEST_ID = "notes-sort-trigger";
 
 const verticalEdgesOf = async (
   locator: Locator,
@@ -342,6 +345,38 @@ Then(
     await expect(sortControl.locator('[data-icon="more_vert"]')).toHaveCount(0);
   },
 );
+
+When("Anna opens the filters from the filter button", async ({ page }) => {
+  await page.getByTestId(FILTER_BUTTON_TEST_ID).click();
+});
+
+Then("the filter button is in the same row as the sort control", async ({ page }) => {
+  const filterEdges = await boxEdgesOf(
+    page.getByTestId(FILTER_BUTTON_TEST_ID),
+    "the filter button",
+  );
+  const sortEdges = await boxEdgesOf(page.getByTestId(SORT_TRIGGER_TEST_ID), "the sort control");
+  const sharesRow = filterEdges.top < sortEdges.bottom && sortEdges.top < filterEdges.bottom;
+  expect(sharesRow, "the filter button is not in the same row as the sort control").toBe(true);
+  expect(
+    filterEdges.left,
+    "the filter button is not placed after the sort control",
+  ).toBeGreaterThanOrEqual(sortEdges.right);
+});
+
+Then("the folder list action bar has no filter button", async ({ page }) => {
+  await expect(
+    page.getByTestId(LIST_ACTION_BAR_TEST_ID).getByTestId(FILTER_BUTTON_TEST_ID),
+  ).toHaveCount(0);
+});
+
+Then("the folder list shows no filter button", async ({ page }) => {
+  await expect(page.getByTestId(FILTER_BUTTON_TEST_ID)).toHaveCount(0);
+});
+
+Then("the filters sheet is shown", async ({ page }) => {
+  await expect(page.getByTestId(FILTERS_SHEET_TEST_ID)).toBeVisible();
+});
 
 When("Anna switches the notes to the grid view", async ({ page }) => {
   await page.getByLabel("Grid view").click();

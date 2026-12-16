@@ -16,13 +16,3 @@ export const listAccessoryBarStyle: CSSProperties = {
   background: cssVar("color-surface"),
   borderTop: `1px solid ${cssVar("color-line")}`,
 };
-
-export const listAccessoryDotStyle: CSSProperties = {
-  position: "absolute",
-  top: 0,
-  right: 0,
-  width: "0.5rem",
-  height: "0.5rem",
-  borderRadius: tokens.radius.full,
-  background: cssVar("color-accent"),
-};

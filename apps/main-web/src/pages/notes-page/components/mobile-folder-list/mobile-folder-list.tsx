@@ -30,6 +30,7 @@ import { FolderSection } from "../../../../lists/folder-section/folder-section.j
 import { FolderListHeader } from "./components/folder-list-header/folder-list-header.js";
 import { ListAccessoryBar } from "./components/list-accessory-bar/list-accessory-bar.js";
 import { ListStatus } from "./components/list-status/list-status.js";
+import { FiltersButton } from "./components/filters-button/filters-button.js";
 import { FiltersSheet } from "./components/filters-sheet/filters-sheet.js";
 import { NoteSearchField } from "./components/note-search-field/note-search-field.js";
 import { PinnedSection } from "./components/pinned-section/pinned-section.js";
@@ -171,6 +172,7 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
       {isTrash ? null : (
         <div style={mobileFolderListToolbarStyle}>
           <SortMenu value={sortOption} onChange={setSortOption} />
+          <FiltersButton active={openTodosOnly} onClick={() => setFiltersOpen(true)} />
           {hasTagPills ? <span style={mobileFolderListDividerStyle} aria-hidden="true" /> : null}
           {hasTagPills ? (
             <TagPills owner={owner} folder={folder} tags={rail.tags.tags} selectedTags={tags} />
@@ -179,11 +181,9 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
       )}
       {renderState()}
       <ListAccessoryBar
-        filtersActive={openTodosOnly}
         count={notes.total}
         composable={!isTrash}
         composing={compose.status === "saving"}
-        onOpenFilters={() => setFiltersOpen(true)}
         onCompose={() => void compose.compose()}
       />
       {filtersOpen ? (
