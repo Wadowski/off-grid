@@ -149,6 +149,7 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
         backTo={NOTES_ROUTE_ROOT}
         title={renderTitle()}
         subtitle={renderSubtitle()}
+        actions={isTrash ? null : <ViewToggle value={viewMode} onChange={changeViewMode} />}
       />
       {subfolders.length === 0 ? null : (
         <FolderSection
@@ -170,7 +171,6 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
       {isTrash ? null : (
         <div style={mobileFolderListToolbarStyle}>
           <SortMenu value={sortOption} onChange={setSortOption} />
-          <ViewToggle value={viewMode} onChange={changeViewMode} />
           {hasTagPills ? <span style={mobileFolderListDividerStyle} aria-hidden="true" /> : null}
           {hasTagPills ? (
             <TagPills owner={owner} folder={folder} tags={rail.tags.tags} selectedTags={tags} />

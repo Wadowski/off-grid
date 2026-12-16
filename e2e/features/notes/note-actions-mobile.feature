@@ -13,6 +13,7 @@ Feature: Acting on a note from the phone notes screens
 
   Scenario: I pin a note from its sheet on the phone
     Given Anna is signed in on a phone
+    And Anna prefers the list view
     And Anna has a personal note "Gift ideas"
     And Anna opens the personal folder list on the phone
     When Anna opens the actions sheet for the note "Gift ideas"
@@ -21,6 +22,7 @@ Feature: Acting on a note from the phone notes screens
 
   Scenario: I archive a note from its sheet on the phone
     Given Anna is signed in on a phone
+    And Anna prefers the list view
     And Anna has a personal note "Old recipes"
     And Anna opens the personal folder list on the phone
     When Anna opens the actions sheet for the note "Old recipes"
@@ -29,6 +31,7 @@ Feature: Acting on a note from the phone notes screens
 
   Scenario: I move a note to a folder from its sheet on the phone
     Given Anna is signed in on a phone
+    And Anna prefers the list view
     And Anna has a personal note folder "Recipes"
     And Anna has a personal note "Pancakes"
     And Anna opens the personal folder list on the phone
@@ -38,6 +41,7 @@ Feature: Acting on a note from the phone notes screens
 
   Scenario: I mark a note as a to-do from its sheet on the phone
     Given Anna is signed in on a phone
+    And Anna prefers the list view
     And Anna has a personal note "Call the plumber"
     And Anna opens the personal folder list on the phone
     When Anna opens the actions sheet for the note "Call the plumber"
@@ -46,6 +50,7 @@ Feature: Acting on a note from the phone notes screens
 
   Scenario: Moving a note to the trash from its sheet asks for confirmation
     Given Anna is signed in on a phone
+    And Anna prefers the list view
     And Anna has a personal note "Gift ideas"
     And Anna opens the personal folder list on the phone
     When Anna opens the actions sheet for the note "Gift ideas"
@@ -89,6 +94,7 @@ Feature: Acting on a note from the phone notes screens
   @a11y
   Scenario: The note actions sheet has no accessibility problems in light and dark mode
     Given Anna is signed in on a phone
+    And Anna prefers the list view
     And Anna has a personal note "Gift ideas"
     And Anna opens the personal folder list on the phone
     When Anna opens the actions sheet for the note "Gift ideas"

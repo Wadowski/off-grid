@@ -34,6 +34,9 @@ const ROW_TEST_IDS: Record<string, string> = {
 const FOLDER_NOTES_ROUTE = /\/api\/notes\?(?:.*&)?folderId=/;
 const NOTE_ROW_SELECTOR = '[data-testid^="note-row-"]';
 const NOTE_GRID_CARD_SELECTOR = '[data-testid^="note-grid-card-"]';
+const NOTES_VIEW_PREFERENCE_KEY = "offgrid.notes.view-mode";
+const FOLDER_LIST_HEADER_TEST_ID = "folder-list-header";
+const VIEW_GROUP_NAME = "View";
 
 const notesOf = (world: ScenarioWorld): NotesWorld => {
   world.notes ??= { notes: {}, viewedVersions: {}, activeFamilies: {} };
@@ -344,6 +347,18 @@ When("Anna switches the notes to the grid view", async ({ page }) => {
   await page.getByLabel("Grid view").click();
 });
 
+Given("Anna prefers the list view", async ({ page }) => {
+  await page.addInitScript((key: string) => {
+    if (window.localStorage.getItem(key) === null) {
+      window.localStorage.setItem(key, JSON.stringify("list"));
+    }
+  }, NOTES_VIEW_PREFERENCE_KEY);
+});
+
+When("Anna switches the notes to the list view", async ({ page }) => {
+  await page.getByLabel("List view").click();
+});
+
 When("Anna scrolls the Folders screen to the end", async ({ page }) => {
   await expect(page.getByTestId(LAST_FOLDERS_ROW_TEST_ID)).toBeVisible();
   await page.mouse.move(PHONE_VIEWPORT.width / 2, PHONE_VIEWPORT.height / 2);
@@ -479,6 +494,25 @@ Then("the recent notes are shown as cards", async ({ page }) => {
   await expect(
     page.getByTestId("recent-notes-section").locator(NOTE_GRID_CARD_SELECTOR).first(),
   ).toBeVisible();
+});
+
+Then("the recent notes are shown as rows", async ({ page }) => {
+  await expect(
+    page.getByTestId("recent-notes-section").locator(NOTE_ROW_SELECTOR).first(),
+  ).toBeVisible();
+});
+
+Then("the view toggle is in the folder list header", async ({ page }) => {
+  await expect(
+    page.getByTestId(FOLDER_LIST_HEADER_TEST_ID).getByRole("group", { name: VIEW_GROUP_NAME }),
+  ).toBeVisible();
+});
+
+Then("the sort control row has no view toggle", async ({ page }) => {
+  await expect(listOf(page).getByRole("group", { name: VIEW_GROUP_NAME })).toHaveCount(1);
+  await expect(
+    page.getByTestId(FOLDER_LIST_HEADER_TEST_ID).getByRole("group", { name: VIEW_GROUP_NAME }),
+  ).toHaveCount(1);
 });
 
 Then(/^the new note opens in the folder "([^"]*)"$/, async ({ page, world }, folder: string) => {

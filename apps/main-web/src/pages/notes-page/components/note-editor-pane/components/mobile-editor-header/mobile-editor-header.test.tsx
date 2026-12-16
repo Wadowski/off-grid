@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { MobileEditorHeader } from "./mobile-editor-header.js";
@@ -46,5 +46,23 @@ describe("MobileEditorHeader", () => {
     renderHeader({ mode: undefined, onModeChange: undefined });
     expect(screen.queryByRole("button", { name: "Preview" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to Recipes" })).toBeInTheDocument();
+  });
+
+  it("renders the trailing actions in a second row, apart from the back link and toggle", () => {
+    renderHeader({ trailing: <span data-testid="extra-action">Share</span> });
+    const actionsRow = screen.getByTestId("mobile-editor-actions-row");
+    expect(within(actionsRow).getByTestId("extra-action")).toBeInTheDocument();
+    expect(within(actionsRow).queryByRole("button", { name: "Preview" })).not.toBeInTheDocument();
+    expect(within(actionsRow).queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("renders no second row when there are no trailing actions", () => {
+    renderHeader();
+    expect(screen.queryByTestId("mobile-editor-actions-row")).not.toBeInTheDocument();
+  });
+
+  it("renders no second row when the trailing actions are null", () => {
+    renderHeader({ trailing: null });
+    expect(screen.queryByTestId("mobile-editor-actions-row")).not.toBeInTheDocument();
   });
 });

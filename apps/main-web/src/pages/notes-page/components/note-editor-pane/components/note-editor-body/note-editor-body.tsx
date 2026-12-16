@@ -108,6 +108,21 @@ export const NoteEditorBody = ({
       handleRawKeyDown(event, { readOnly, insertLink: formatting.insertLink });
     }
   };
+  const phoneTrailing =
+    shareButton === null && readOnly ? null : (
+      <>
+        {shareButton}
+        {readOnly ? null : (
+          <NoteEditorActions
+            note={note}
+            owner={owner}
+            folder={folder}
+            onFlush={onFlush}
+            onDone={onReload}
+          />
+        )}
+      </>
+    );
   return (
     <div
       style={
@@ -124,20 +139,7 @@ export const NoteEditorBody = ({
             backLabel={backTarget.label}
             mode={formatting.mode}
             onModeChange={formatting.setMode}
-            trailing={
-              <>
-                {shareButton}
-                {readOnly ? null : (
-                  <NoteEditorActions
-                    note={note}
-                    owner={owner}
-                    folder={folder}
-                    onFlush={onFlush}
-                    onDone={onReload}
-                  />
-                )}
-              </>
-            }
+            trailing={phoneTrailing}
           />
           {visibleSaveStatus === null ? null : (
             <div style={mobileSaveRowStyle}>

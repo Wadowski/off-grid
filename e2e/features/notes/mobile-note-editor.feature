@@ -33,6 +33,7 @@ Feature: The phone note editor
 
   Scenario: The back control returns to the folder list the note was opened from
     Given I am signed in as "Anna Kowalska", a regular member
+    And Anna prefers the list view
     And Anna has a personal folder "Recipes" with the note "Soup"
     And Anna opens the folder "Recipes" on a phone
     And Anna opens the note "Soup" from the folder list on a phone
@@ -45,6 +46,14 @@ Feature: The phone note editor
     When Anna opens the note "Gift ideas" in the editor on a phone
     Then Anna sees the back control labelled with the folder "All Notes"
     And Anna sees the Preview and Raw toggle in the top bar
+
+  @wip
+  Scenario: The top bar splits into two rows with the back control and the toggle above the other actions
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the content "Wooden spoon"
+    When Anna opens the note "Gift ideas" in the editor on a phone
+    Then Anna sees the back control and the Preview and Raw toggle in the first row
+    And Anna sees the note actions in a second row below it
 
   Scenario: Typing in Raw on a phone saves after a pause and the indicator reads Saved
     Given I am signed in as "Anna Kowalska", a regular member
