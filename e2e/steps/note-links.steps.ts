@@ -137,13 +137,17 @@ Then(
     await expect(section.getByTestId("entity-link-row").first()).toBeVisible({
       timeout: LOAD_TIMEOUT_MS,
     });
-    const contentBox = await requiredBox(section.locator("#note-links-heading"));
+    const sectionHeadingRowBox = await requiredBox(
+      section.locator("#note-links-heading").locator("xpath=.."),
+    );
     const list = section.getByRole("list").first();
     const listBox = await requiredBox(list);
     const labelId = await list.getAttribute("aria-labelledby");
-    const groupLabelBox = await requiredBox(page.locator(`[id="${labelId ?? ""}"]`));
-    expectLeftEdgeAligned(groupLabelBox.x, contentBox.x);
-    expectLeftEdgeAligned(listBox.x, contentBox.x);
+    const groupHeadingRowBox = await requiredBox(
+      page.locator(`[id="${labelId ?? ""}"]`).locator("xpath=.."),
+    );
+    expectLeftEdgeAligned(groupHeadingRowBox.x, sectionHeadingRowBox.x);
+    expectLeftEdgeAligned(listBox.x, sectionHeadingRowBox.x);
     const rows = section.getByTestId("entity-link-row");
     const rowCount = await rows.count();
     for (let index = 0; index < rowCount; index += 1) {
