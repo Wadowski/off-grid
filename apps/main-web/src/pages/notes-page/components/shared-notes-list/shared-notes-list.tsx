@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text } from "@offgrid/ui";
+import { EmptyState, Text } from "@offgrid/ui";
 import { useOutletContext } from "react-router-dom";
 import { NOTES_ROUTE_ROOT } from "../../../../notes/constants.js";
 import { findSharerGroup } from "../../../../notes/find-sharer-group.js";
@@ -34,7 +34,12 @@ export const SharedNotesList = ({ sharerId }: SharedNotesListProps) => {
         <ListStatus kind="failed" onRetry={() => void shared.retry()} />
       ) : null}
       {shared.status === "ready" && (group === null || count === 0) ? (
-        <ListStatus kind="empty" emptyTextId="notes.shared.empty" />
+        <EmptyState
+          icon="group"
+          titleId="notes.empty.shared.title"
+          bodyId="notes.empty.shared.body"
+          testId="shared-notes-empty"
+        />
       ) : null}
       {shared.status === "ready" && group !== null && count > 0 ? (
         <div style={sharedNotesListRowsStyle}>
