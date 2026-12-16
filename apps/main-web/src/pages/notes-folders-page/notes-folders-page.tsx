@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, EmptyState, Text } from "@offgrid/ui";
+import { EmptyState, Text } from "@offgrid/ui";
 import { useOutletContext } from "react-router-dom";
 import {
   EMPTY_OWNER_COLLECTIONS,
@@ -37,28 +37,28 @@ export const NotesFoldersPage = () => {
 
   const personalFoldersEmpty = (
     <EmptyState
-      icon="create_new_folder"
-      titleId="notes.empty.folders.title"
-      bodyId="notes.empty.folders.body"
       testId="folders-empty-personal"
-      action={
-        <Button
-          variant="secondary"
-          onClick={openNewFolder}
-          data-testid="folders-empty-personal-action"
-        >
-          <Text variant="action" textId="notes.empty.folders.action" />
-        </Button>
-      }
+      titleTextId="notes.empty.folders.title"
+      hintTextId="notes.empty.folders.body"
+      hintVariant="body"
+      iconName="create_new_folder"
+      action={{
+        textId: "notes.empty.folders.action",
+        testId: "folders-empty-personal-action",
+        onClick: openNewFolder,
+      }}
+      role="status"
     />
   );
 
   const familyFoldersEmpty = (familyId: string) => (
     <EmptyState
-      icon="create_new_folder"
-      titleId="notes.empty.folders.title"
-      bodyId="notes.empty.folders.body"
       testId={`folders-empty-${familyId}`}
+      titleTextId="notes.empty.folders.title"
+      hintTextId="notes.empty.folders.body"
+      hintVariant="body"
+      iconName="create_new_folder"
+      role="status"
     />
   );
 

@@ -36,10 +36,12 @@ export const SharedSharersSection = ({ shared }: SharedSharersSectionProps) => {
       ))}
       empty={
         <EmptyState
-          icon="group"
-          titleId="notes.empty.shared.title"
-          bodyId="notes.empty.shared.body"
           testId="folders-empty-shared"
+          titleTextId="notes.empty.shared.title"
+          hintTextId="notes.empty.shared.body"
+          hintVariant="body"
+          iconName="group"
+          role="status"
         />
       }
       testId="folders-section-shared"

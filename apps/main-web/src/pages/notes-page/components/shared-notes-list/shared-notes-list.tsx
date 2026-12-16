@@ -35,10 +35,12 @@ export const SharedNotesList = ({ sharerId }: SharedNotesListProps) => {
       ) : null}
       {shared.status === "ready" && (group === null || count === 0) ? (
         <EmptyState
-          icon="group"
-          titleId="notes.empty.shared.title"
-          bodyId="notes.empty.shared.body"
           testId="shared-notes-empty"
+          titleTextId="notes.empty.shared.title"
+          hintTextId="notes.empty.shared.body"
+          hintVariant="body"
+          iconName="group"
+          role="status"
         />
       ) : null}
       {shared.status === "ready" && group !== null && count > 0 ? (
