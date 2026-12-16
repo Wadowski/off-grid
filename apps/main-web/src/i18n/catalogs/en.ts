@@ -270,6 +270,8 @@ export const en = {
       events_other: "{{count}} Events",
       loadFailed: "We could not load this view.",
       retry: "Try again",
+      agendaEmptyTitle: "No events for this day",
+      agendaEmptyHint: "Use New Event to add one.",
       allDay: "All day",
       end: "{{time}} End",
       duration: "{{minutes}}m",

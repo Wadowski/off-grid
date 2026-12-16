@@ -28,11 +28,21 @@ const event = (
 });
 
 describe("AgendaList", () => {
-  it("shows no text for an empty day", () => {
+  it("shows the empty state for an empty day", () => {
     render(<AgendaList events={[]} timeZone="UTC" />);
 
+    const emptyState = screen.getByTestId("agenda-empty");
+    expect(emptyState).toHaveAttribute("role", "status");
+    expect(within(emptyState).getByText("No events for this day")).toBeInTheDocument();
+    expect(within(emptyState).getByText("Use New Event to add one.")).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
-    expect(screen.queryByText("Nothing scheduled for this day.")).not.toBeInTheDocument();
+  });
+
+  it("shows no empty state when the day has events", () => {
+    render(<AgendaList events={[event({ id: "a", title: "Dropoff" })]} timeZone="UTC" />);
+
+    expect(screen.queryByTestId("agenda-empty")).not.toBeInTheDocument();
+    expect(screen.getByRole("list")).toBeInTheDocument();
   });
 
   it("lists all-day events first and then timed events in time order", () => {
@@ -93,6 +103,14 @@ describe("AgendaList", () => {
 
     expect(within(screen.getByTestId("agenda-event-a")).getByText("10:30")).toBeInTheDocument();
   });
+
+  it("has no axe violations for an empty day", async () => {
+    const { container } = render(<AgendaList events={[]} timeZone="UTC" />);
+
+    const results = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+
+    expect(results.violations).toEqual([]);
+  }, 30_000);
 
   it("has no axe violations", async () => {
     const { container } = render(

@@ -49,7 +49,11 @@ describe("accessibility", () => {
           <Card>
             <TextField label="Family name" error="Name is required." />
             <Button>Create family</Button>
-            <EmptyState testId="accessibility-empty" titleTextId="emptyState.title" hintTextId="emptyState.hint" />
+            <EmptyState
+              testId="accessibility-empty"
+              titleTextId="emptyState.title"
+              hintTextId="emptyState.hint"
+            />
             <Button variant="secondary">Cancel</Button>
             <VisuallyHidden>Opens in a new tab</VisuallyHidden>
             <span id="accessibility-people-label">People who can see this note</span>

@@ -20,9 +20,7 @@ describe("NotesListEmpty", () => {
     const onClearFilter = vi.fn();
     render(<NotesListEmpty variant="noMatch" onClearFilter={onClearFilter} />);
 
-    expect(screen.getByTestId("notes-list-empty")).toHaveTextContent(
-      "No notes match your filter",
-    );
+    expect(screen.getByTestId("notes-list-empty")).toHaveTextContent("No notes match your filter");
     fireEvent.click(screen.getByTestId("notes-list-clear-filter"));
 
     expect(onClearFilter).toHaveBeenCalledTimes(1);
