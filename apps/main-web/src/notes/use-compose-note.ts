@@ -16,8 +16,9 @@ export const useComposeNote = (owner: NoteOwner, folder: string) => {
     try {
       const noteId = await createNoteInFolder(owner, folder);
       setStatus("idle");
-      const navigationState = { openInEditMode: true } satisfies NoteNavigationState;
-      navigate(toNotesPath({ owner, folder, noteId }), { state: navigationState });
+      navigate(toNotesPath({ owner, folder, noteId }), {
+        state: { openInEditMode: true } satisfies NoteNavigationState,
+      });
     } catch {
       setStatus("failed");
     }
