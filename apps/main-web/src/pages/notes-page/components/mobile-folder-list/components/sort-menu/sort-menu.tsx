@@ -26,6 +26,13 @@ export const SortMenu = ({ value, onChange }: SortMenuProps) => {
   const current =
     NOTE_SORT_OPTIONS.find((option) => isSelected(value, option)) ?? NOTE_SORT_OPTIONS[0];
 
+  const triggerContent = (
+    <>
+      <Text variant="caption" textId={current.labelTextId} />
+      <MaterialIcon name="expand_more" size="18px" color={cssVar("color-muted")} />
+    </>
+  );
+
   return (
     <div style={sortMenuStyle}>
       <Menu
@@ -33,9 +40,8 @@ export const SortMenu = ({ value, onChange }: SortMenuProps) => {
         items={items}
         triggerTestId="notes-sort-trigger"
         menuTestId="notes-sort-menu"
+        triggerContent={triggerContent}
       />
-      <Text variant="caption" textId={current.labelTextId} />
-      <MaterialIcon name="expand_more" size="18px" color={cssVar("color-muted")} />
     </div>
   );
 };

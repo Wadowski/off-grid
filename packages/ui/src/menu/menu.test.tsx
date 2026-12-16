@@ -187,4 +187,25 @@ describe("Menu", () => {
     expect(within(panel()).getByRole("separator", { hidden: true })).toBeInTheDocument();
     expect(screen.getByTestId("file-action-delete")).toHaveTextContent("Delete");
   });
+
+  it("shows the trigger content in place of the icon and is named by that content", () => {
+    renderWithI18n(
+      <Menu
+        label="Sort notes"
+        items={[openItem()]}
+        triggerTestId="sort-trigger"
+        menuTestId="sort-menu"
+        triggerContent={<span>Recently updated</span>}
+      />,
+    );
+
+    const sortTrigger = screen.getByRole("button", { name: "Recently updated" });
+
+    expect(sortTrigger).toHaveTextContent("Recently updated");
+    expect(sortTrigger.querySelector('[data-icon="more_vert"]')).toBeNull();
+    expect(screen.queryByRole("button", { name: "Sort notes" })).toBeNull();
+    fireEvent.click(sortTrigger);
+    expect(sortTrigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("menu", { hidden: true })).toHaveAttribute("aria-label", "Sort notes");
+  });
 });

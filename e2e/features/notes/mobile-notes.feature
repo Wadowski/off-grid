@@ -103,6 +103,29 @@ Feature: The phone notes screens with the folders and the folder list
     And Anna sorts the notes by oldest created
     Then the folder list shows "Lasagne" before "Soup"
 
+  @wip
+  Scenario: The sort label opens the sort options with the current one marked
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the notes "Lasagne" and "Soup"
+    When Anna opens the folder "Recipes" on a phone
+    And Anna opens the sort options from the sort label
+    Then the sort options show "Recently updated" as the marked option
+
+  @wip
+  Scenario: The sort label shows the sort that was chosen
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the notes "Lasagne" and "Soup"
+    When Anna opens the folder "Recipes" on a phone
+    And Anna sorts the notes by oldest created
+    Then the sort label shows "Oldest created"
+
+  @wip
+  Scenario: The notes header has one sort control and no separate sort icon
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal folder "Recipes" with the notes "Lasagne" and "Soup"
+    When Anna opens the folder "Recipes" on a phone
+    Then the notes header has one sort control labelled "Recently updated" with no more options icon
+
   Scenario: Selecting a tag pill filters the list to that tag and keeps the filter after a reload
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna prefers the list view
