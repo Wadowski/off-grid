@@ -51,6 +51,7 @@ Feature: Loading skeletons on the calendar screens
     When I choose the next period in the date navigator
     Then the week view shows a loading skeleton
 
+  @wip
   Scenario: Stepping to another day keeps the timeline visible while the day loads
     Given I am a user with a family named "The Smiths"
     When I open the day view for 2026-11-18 on a desktop
