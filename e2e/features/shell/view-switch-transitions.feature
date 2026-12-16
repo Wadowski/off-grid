@@ -6,7 +6,7 @@ Feature: View switch transitions for Files and Calendar
 
   Switching between the list and grid of a folder cross-fades only the folder
   contents. Switching calendar views cross-fades only the view body. Moving
-  through calendar dates slides the view body in the direction of travel. The
+  through calendar dates changes the view in place, with no animation. The
   header, breadcrumbs, view controls and view tabs stay still. Browsers without
   view transitions switch at once, and reduced motion turns all of it off.
 
@@ -35,30 +35,30 @@ Feature: View switch transitions for Files and Calendar
     Then the calendar view body cross-fades
     And the calendar header and view tabs do not animate
 
-  Scenario: Next period slides the calendar view body forward
+  Scenario: Next period does not slide the calendar view body
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the calendar week view on a desktop screen
     And Anna moves the calendar to the next period
-    Then the calendar view body slides forward
+    Then the calendar view body does not animate
 
-  Scenario: Previous period slides the calendar view body back
+  Scenario: Previous period does not slide the calendar view body
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the calendar week view on a desktop screen
     And Anna moves the calendar to the previous period
-    Then the calendar view body slides back
+    Then the calendar view body does not animate
 
-  Scenario: Today slides the calendar view body in the direction of today
+  Scenario: Today does not slide the calendar view body
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the calendar week view on a desktop screen
     And Anna moves the calendar to the previous period
     And Anna chooses Today in the calendar
-    Then the calendar view body slides forward
+    Then the calendar view body does not animate
 
-  Scenario: Choosing a day in the week strip slides the view body in the direction of travel
+  Scenario: Choosing a day in the week strip does not slide the view body
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the calendar day view on a phone screen
     And Anna chooses the next day in the week strip
-    Then the calendar view body slides forward
+    Then the calendar view body does not animate
 
   Scenario: Choosing the same day again does not animate
     Given I am signed in as "Anna Kowalska", a regular member

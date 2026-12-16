@@ -65,7 +65,7 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0048](0048-route-transitions-with-view-transitions-api.md)         | Route transitions with the View Transitions API                                                  | Accepted                  |
 | [0049](0049-files-as-linkable-entities.md)                          | Files as linkable entities: narrow projection, trash and visibility rules, folders               | Accepted                  |
 | [0050](0050-mobile-bottom-sheet-dialogs.md)                         | Mobile bottom sheet dialogs                                                                      | Accepted                  |
-| [0051](0051-in-page-view-transitions.md)                            | In-page view transitions for view switches and date steps                                        | Accepted                  |
+| [0051](0051-in-page-view-transitions.md)                            | In-page view transitions for view switches and date steps                                        | Partly superseded by 0064 |
 | [0052](0052-list-item-enter-exit-and-skeleton-cross-fade.md)        | List item enter and exit motion, and the skeleton cross-fade                                     | Accepted                  |
 | [0053](0053-notes-module.md)                                        | Notes module: ownership, content, organizing, trash, concurrent saves, events and moves          | Accepted                  |
 | [0054](0054-note-sharing.md)                                        | Note sharing: recipients, levels, who can share, lifecycle, access model and events              | Accepted                  |
@@ -78,3 +78,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0061](0061-ephemeral-live-signals-on-the-notifications-stream.md)  | Ephemeral live signals on the notifications stream                                               | Accepted                  |
 | [0062](0062-markdown-preview-rendering-and-sanitizing.md)           | Markdown preview: React element rendering, no raw HTML, no images, pinned react-markdown         | Accepted                  |
 | [0063](0063-notes-todo-flag.md)                                     | Notes to-do flag: a to-do is a flag on any note with an optional end date (extends 0053)         | Accepted                  |
+| [0064](0064-date-steps-without-view-transition.md)                  | Date steps change the calendar in place, with no view transition                                 | Accepted                  |

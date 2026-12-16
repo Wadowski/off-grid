@@ -51,6 +51,15 @@ Feature: Loading skeletons on the calendar screens
     When I choose the next period in the date navigator
     Then the week view shows a loading skeleton
 
+  Scenario: Stepping to another day keeps the timeline visible while the day loads
+    Given I am a user with a family named "The Smiths"
+    When I open the day view for 2026-11-18 on a desktop
+    Then the day timeline is shown
+    When the calendar views load slowly
+    And I choose the next period in the date navigator
+    Then the day timeline is shown
+    And the day view shows no loading skeleton
+
   Scenario: The New event action stays usable while the events load
     Given I am a user with a family named "The Smiths"
     And the calendar views load slowly

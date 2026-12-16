@@ -147,3 +147,46 @@ describe("DayTimeline corners", () => {
     expect(screen.getByTestId("day-timeline").style.borderRadius).not.toBe("0px");
   });
 });
+
+describe("DayTimeline scrolling", () => {
+  const scrollRegion = () => screen.getByTestId("day-timeline");
+
+  it("scrolls to the first event on mount", () => {
+    render(
+      <DayTimeline events={[event("a")]} date="2025-10-23" timeZone="UTC" now={NOON_ANOTHER_DAY} />,
+    );
+
+    expect(scrollRegion().scrollTop).toBeGreaterThan(0);
+  });
+
+  it("keeps the scroll position when the date changes and the scroll target stays the same", () => {
+    const { rerender } = render(
+      <DayTimeline events={[event("a")]} date="2025-10-23" timeZone="UTC" now={NOON_ANOTHER_DAY} />,
+    );
+    scrollRegion().scrollTop = 123;
+
+    rerender(
+      <DayTimeline events={[event("a")]} date="2025-10-24" timeZone="UTC" now={NOON_ANOTHER_DAY} />,
+    );
+
+    expect(scrollRegion().scrollTop).toBe(123);
+  });
+
+  it("scrolls again when the earliest event moves the scroll target", () => {
+    const { rerender } = render(
+      <DayTimeline events={[event("a")]} date="2025-10-23" timeZone="UTC" now={NOON_ANOTHER_DAY} />,
+    );
+    const first = scrollRegion().scrollTop;
+
+    rerender(
+      <DayTimeline
+        events={[event("a", { startsAt: "2025-10-24T05:00:00Z", endsAt: "2025-10-24T06:00:00Z" })]}
+        date="2025-10-24"
+        timeZone="UTC"
+        now={NOON_ANOTHER_DAY}
+      />,
+    );
+
+    expect(scrollRegion().scrollTop).not.toBe(first);
+  });
+});

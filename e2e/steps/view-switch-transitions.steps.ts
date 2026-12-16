@@ -44,27 +44,12 @@ const switchFolderView = async (page: Page, view: "grid" | "list") => {
   await filesViewGroupOf(page).getByTestId(`segmented-option-${view}`).click();
 };
 
-const waitForRecordedTransition = (page: Page): Promise<void> =>
-  expect
-    .poll(
-      () =>
-        page.evaluate(
-          () =>
-            typeof document.startViewTransition !== "function" ||
-            ((window as unknown as { __ogRouteTransitionLog?: unknown[] }).__ogRouteTransitionLog
-              ?.length ?? 0) > 0,
-        ),
-      { timeout: ROUTE_TIMEOUT_MS },
-    )
-    .toBe(true);
-
 const stepCalendar = async (page: Page, control: "Next" | "Previous" | "Today") => {
   await page.evaluate(installRouteTransitionRecorder);
   await clearRouteTransitionLog(page);
   const before = dateParamOf(page);
   await page.getByRole("button", { name: control, exact: control !== "Today" }).click();
   await expect.poll(() => dateParamOf(page), { timeout: ROUTE_TIMEOUT_MS }).not.toBe(before);
-  await waitForRecordedTransition(page);
 };
 
 const settledTransitionOf = async (page: Page): Promise<RouteTransitionRecord> => {
@@ -129,7 +114,6 @@ When("Anna chooses the next day in the week strip", async ({ page }) => {
   await clearRouteTransitionLog(page);
   await page.getByTestId(`week-strip-${NEXT_DAY}`).click();
   await expect.poll(() => dateParamOf(page), { timeout: ROUTE_TIMEOUT_MS }).toBe(NEXT_DAY);
-  await waitForRecordedTransition(page);
 });
 
 When("Anna chooses the current day in the week strip", async ({ page }) => {
@@ -164,16 +148,6 @@ Then("the calendar view body cross-fades", async ({ page }) => {
 Then("the calendar header and view tabs do not animate", async ({ page }) => {
   const transition = await settledTransitionOf(page);
   expect(transition.mainAnimationName, "the calendar header should stay still").toBe("none");
-});
-
-Then("the calendar view body slides forward", async ({ page }) => {
-  const transition = await lastTransitionOf(page);
-  expect(transition.motion, "the view body should slide forward").toBe("date-next");
-});
-
-Then("the calendar view body slides back", async ({ page }) => {
-  const transition = await lastTransitionOf(page);
-  expect(transition.motion, "the view body should slide back").toBe("date-previous");
 });
 
 Then("the calendar view body does not animate", async ({ page }) => {

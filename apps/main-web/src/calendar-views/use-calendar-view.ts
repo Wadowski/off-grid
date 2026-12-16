@@ -22,21 +22,30 @@ export const useCalendarView = (view: CalendarViewKind, date: string): CalendarV
   const [status, setStatus] = useState<AsyncStatus>("loading");
   const [attempt, setAttempt] = useState(0);
   const latestRequest = useRef(0);
+  const loadedView = useRef<CalendarViewKind | undefined>(undefined);
 
   useEffect(() => {
     const request = ++latestRequest.current;
     const isLatest = () => request === latestRequest.current;
-    setStatus("loading");
+    if (loadedView.current !== view) {
+      loadedView.current = undefined;
+      setDays([]);
+      setStatus("loading");
+    } else {
+      setStatus((current) => (current === "ready" ? "ready" : "loading"));
+    }
     webCalendarClient
       .getCalendarView(view, requestDateFor(view, date))
       .then((response) => {
         if (isLatest()) {
+          loadedView.current = view;
           setDays(response.days);
           setStatus("ready");
         }
       })
       .catch(() => {
         if (isLatest()) {
+          loadedView.current = undefined;
           setDays([]);
           setStatus("failed");
         }

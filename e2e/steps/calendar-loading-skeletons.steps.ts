@@ -138,6 +138,10 @@ Then("the {word} view shows a loading skeleton", async ({ page, $tags }, view: s
   await captureTaggedScreen(page, $tags);
 });
 
+Then("the day view shows no loading skeleton", async ({ page }) => {
+  await expect(skeletonOf(page, SKELETON_TEST_IDS["day"] ?? "")).toHaveCount(0);
+});
+
 Then("the calendars list shows a loading skeleton", async ({ page, $tags }) => {
   await expect(skeletonOf(page, "calendars-skeleton")).toBeVisible();
   await captureTaggedScreen(page, $tags);
