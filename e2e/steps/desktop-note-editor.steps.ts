@@ -218,9 +218,13 @@ const ensureRawMode = async (page: Page): Promise<Locator> => {
   return raw;
 };
 
+const focusRawEditorBecausePickerCanCoverIt = async (raw: Locator): Promise<void> => {
+  await raw.focus();
+};
+
 const typeAtEnd = async (page: Page, text: string): Promise<void> => {
   const raw = await ensureRawMode(page);
-  await raw.focus();
+  await focusRawEditorBecausePickerCanCoverIt(raw);
   await page.keyboard.press("Control+End");
   await page.keyboard.type(text);
 };
