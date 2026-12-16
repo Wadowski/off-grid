@@ -587,6 +587,7 @@ Then("the folder list action bar rests at the bottom of the visible area", async
 Then(
   "the Folders screen collection cards are laid out in more than two columns",
   async ({ page }) => {
+    await expect(page.getByTestId(CARD_TEST_IDS["All Notes"] ?? "")).toBeVisible();
     const cards = await page.locator(COLLECTION_CARD_SELECTOR).all();
     const cardLefts = await Promise.all(
       cards.map(async (card) => (await boxEdgesOf(card, "a Folders screen collection card")).left),
