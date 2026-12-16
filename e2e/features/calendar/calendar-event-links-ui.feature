@@ -178,6 +178,16 @@ Feature: Linked items in the event details
     And Anna sees no link item control in the linked items section
     And Anna sees no remove control in the linked items section
 
+  Scenario: The edit form of an event shows the link and remove controls
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a file "Plan.pdf" in the family drive of "Home"
+    And Anna has an event "Dentist" in a family calendar of "Home"
+    And Anna has linked the file "Plan.pdf" to the event "Dentist"
+    When Anna opens the edit form of the event "Dentist" on a desktop
+    Then Anna sees a link item control in the linked items section
+    And Anna sees a remove control in the linked items section
+
   Scenario: A file that is already linked to the event shows as linked and cannot be chosen again
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"

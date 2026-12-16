@@ -3,12 +3,17 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { EntityLinkItem } from "@offgrid/ui";
+import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as filesApi from "../../../../../../files/files-api.js";
 import type { RemoveLinkTarget } from "../../../../../../files/types.js";
 import { ToastContext } from "../../../../../../toasts/toast-context.js";
 import { NoteLinksSection } from "./note-links-section.js";
-import type { NoteLinkAction, NoteLinksSectionProps } from "./types.js";
+import type {
+  NoteLinkAction,
+  NoteLinksSectionEditProps,
+  NoteLinksSectionViewProps,
+} from "./types.js";
 
 const FILE_ITEM: EntityLinkItem = {
   id: "item-file",
@@ -31,22 +36,40 @@ const REMOVE_TARGET: RemoveLinkTarget = {
   title: "Plan.pdf",
 };
 
-const renderSection = (overrides: Partial<NoteLinksSectionProps> = {}) =>
+const renderWithToast = (section: ReactElement) =>
   render(
     <ToastContext.Provider value={{ showToast: vi.fn(() => "toast-1"), dismissToast: vi.fn() }}>
-      <NoteLinksSection
-        status="ready"
-        items={[]}
-        variant="full"
-        retry={vi.fn()}
-        removeTarget={null}
-        familyId={null}
-        cancelRemove={vi.fn()}
-        onRemoved={vi.fn()}
-        linkAction={null}
-        {...overrides}
-      />
+      {section}
     </ToastContext.Provider>,
+  );
+
+const renderSection = (overrides: Partial<NoteLinksSectionViewProps> = {}) =>
+  renderWithToast(
+    <NoteLinksSection
+      mode="view"
+      status="ready"
+      items={[]}
+      variant="full"
+      retry={vi.fn()}
+      {...overrides}
+    />,
+  );
+
+const renderEditSection = (overrides: Partial<NoteLinksSectionEditProps> = {}) =>
+  renderWithToast(
+    <NoteLinksSection
+      mode="edit"
+      status="ready"
+      items={[]}
+      variant="full"
+      retry={vi.fn()}
+      removeTarget={null}
+      familyId={null}
+      cancelRemove={vi.fn()}
+      onRemoved={vi.fn()}
+      linkAction={LINK_ACTION}
+      {...overrides}
+    />,
   );
 
 beforeEach(() => {
@@ -71,25 +94,25 @@ afterEach(() => {
 
 describe("NoteLinksSection", () => {
   it("offers one Link an entity control when the note can be edited", () => {
-    renderSection({ linkAction: LINK_ACTION });
+    renderEditSection();
 
     expect(screen.getByTestId("note-links-add")).toHaveAccessibleName("Link an entity");
   });
 
   it("hides Link an entity when the note is read only", () => {
-    renderSection({ linkAction: null });
+    renderSection({ items: [FILE_ITEM] });
 
     expect(screen.queryByTestId("note-links-add")).not.toBeInTheDocument();
   });
 
   it("hides Link an entity while the links are loading", () => {
-    renderSection({ status: "loading", linkAction: LINK_ACTION });
+    renderEditSection({ status: "loading" });
 
     expect(screen.queryByTestId("note-links-add")).not.toBeInTheDocument();
   });
 
   it("opens the picker on the event and file types only, with the event type first", () => {
-    renderSection({ linkAction: LINK_ACTION });
+    renderEditSection();
 
     fireEvent.click(screen.getByTestId("note-links-add"));
 
@@ -100,7 +123,7 @@ describe("NoteLinksSection", () => {
   });
 
   it("closes the picker when cancelled", () => {
-    renderSection({ linkAction: LINK_ACTION });
+    renderEditSection();
 
     fireEvent.click(screen.getByTestId("note-links-add"));
     fireEvent.click(screen.getByTestId("link-picker-cancel"));
@@ -146,8 +169,15 @@ describe("NoteLinksSection", () => {
     expect(screen.getByTestId("count-pill")).toHaveTextContent("1");
   });
 
+  it("shows no menu and no confirmation in view mode even when a row can be removed", () => {
+    renderSection({ items: [{ ...FILE_ITEM, onRemove: vi.fn() }] });
+
+    expect(screen.queryByTestId("entity-link-menu-trigger")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Remove link?" })).not.toBeInTheDocument();
+  });
+
   it("asks for confirmation naming the link when a removal is requested", () => {
-    renderSection({ items: [FILE_ITEM], removeTarget: REMOVE_TARGET });
+    renderEditSection({ items: [FILE_ITEM], removeTarget: REMOVE_TARGET });
 
     expect(screen.getByRole("dialog", { name: "Remove link?" })).toHaveTextContent("Plan.pdf");
   });
@@ -155,7 +185,7 @@ describe("NoteLinksSection", () => {
   it("reports the removal after the confirmation", async () => {
     vi.spyOn(filesApi, "removeLink").mockResolvedValue(undefined);
     const onRemoved = vi.fn();
-    renderSection({ items: [FILE_ITEM], removeTarget: REMOVE_TARGET, onRemoved });
+    renderEditSection({ items: [FILE_ITEM], removeTarget: REMOVE_TARGET, onRemoved });
 
     fireEvent.click(screen.getByTestId("remove-link-confirm"));
 
@@ -165,7 +195,7 @@ describe("NoteLinksSection", () => {
   it("closes the confirmation without removing when cancelled", () => {
     const removeLink = vi.spyOn(filesApi, "removeLink").mockResolvedValue(undefined);
     const cancelRemove = vi.fn();
-    renderSection({ items: [FILE_ITEM], removeTarget: REMOVE_TARGET, cancelRemove });
+    renderEditSection({ items: [FILE_ITEM], removeTarget: REMOVE_TARGET, cancelRemove });
 
     fireEvent.click(screen.getByTestId("remove-link-cancel"));
 

@@ -179,6 +179,37 @@ Then(
 );
 
 Then(
+  /^Cara sees no link control on the links of the note "([^"]*)"$/,
+  async ({ page, world }, noteTitle: string) => {
+    storedNoteOf(world, noteTitle);
+    await expect(linksSectionOf(page).getByTestId("entity-link-title").first()).toBeVisible({
+      timeout: LOAD_TIMEOUT_MS,
+    });
+    await expect(linksSectionOf(page).getByTestId("note-links-add")).toHaveCount(0);
+  },
+);
+
+Then(
+  /^Anna sees a link control on the links of the note "([^"]*)"$/,
+  async ({ page, world }, noteTitle: string) => {
+    storedNoteOf(world, noteTitle);
+    await expect(linksSectionOf(page).getByTestId("note-links-add")).toBeVisible({
+      timeout: LOAD_TIMEOUT_MS,
+    });
+  },
+);
+
+Then(
+  /^Anna sees a remove control on the links of the note "([^"]*)"$/,
+  async ({ page, world }, noteTitle: string) => {
+    storedNoteOf(world, noteTitle);
+    await expect(linksSectionOf(page).getByTestId("entity-link-menu-trigger").first()).toBeVisible({
+      timeout: LOAD_TIMEOUT_MS,
+    });
+  },
+);
+
+Then(
   /^(?:Anna|Cara) sees the (?:file|event) "([^"]*)" in the links of the note "([^"]*)"(?: on her phone)?$/,
   async ({ page, world }, linkTitle: string, noteTitle: string) => {
     storedNoteOf(world, noteTitle);

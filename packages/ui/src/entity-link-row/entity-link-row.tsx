@@ -32,10 +32,12 @@ export const EntityLinkRow = ({
   onActivate,
   onRemove,
   variant,
+  mode,
 }: EntityLinkRowProps) => {
   const { t } = useTranslation();
   const tone = toEntityLinkTone(entityType, isFolder);
   const isActivatable = onActivate !== undefined;
+  const showsRemoveMenu = mode === "edit" && onRemove !== undefined;
   const rowLabel = t("entityLinks.rowLabel", { title, type: t(ENTITY_LINK_TYPE_TEXT_IDS[tone]) });
 
   return (
@@ -78,7 +80,7 @@ export const EntityLinkRow = ({
           />
         </span>
       </div>
-      {onRemove === undefined ? null : <EntityLinkRowMenu title={title} onRemove={onRemove} />}
+      {showsRemoveMenu ? <EntityLinkRowMenu title={title} onRemove={onRemove} /> : null}
     </div>
   );
 };

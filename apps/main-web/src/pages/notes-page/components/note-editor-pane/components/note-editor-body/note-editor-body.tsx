@@ -74,7 +74,8 @@ export const NoteEditorBody = ({
   const shareFamilyId = familyId ?? undefined;
   const sharing = useNoteShares(note.id, shareFamilyId, canManage, () => setShareOpen(false));
   const shareButton = canManage ? <ShareButton onClick={() => setShareOpen(true)} /> : null;
-  const links = useNoteLinkItems(noteId, familyId, readOnly === false);
+  const linksMode = readOnly === false ? "edit" : "view";
+  const links = useNoteLinkItems(noteId, familyId, linksMode);
   const isNarrow = useIsNarrow();
   const linkCount = links.status === "ready" ? links.items.length : 0;
   const keyboardInset = useKeyboardInset(phone && toolbarVisible);
@@ -236,30 +237,37 @@ export const NoteEditorBody = ({
           dockedBottom={dockedBottom}
         />
       ) : null}
-      <NoteLinksSection
-        status={links.status}
-        items={links.items}
-        variant={isNarrow ? "compact" : "full"}
-        retry={links.retry}
-        removeTarget={links.removeTarget}
-        familyId={familyId}
-        cancelRemove={links.cancelRemove}
-        onRemoved={() => {
-          links.cancelRemove();
-          links.reload();
-        }}
-        linkAction={
-          readOnly === false
-            ? {
-                noteId,
-                familyId,
-                linkedFileIds: links.linkedFileIds,
-                linkedEventIds: links.linkedEventIds,
-                onLinked: links.reload,
-              }
-            : null
-        }
-      />
+      {linksMode === "edit" ? (
+        <NoteLinksSection
+          mode="edit"
+          status={links.status}
+          items={links.items}
+          variant={isNarrow ? "compact" : "full"}
+          retry={links.retry}
+          removeTarget={links.removeTarget}
+          familyId={familyId}
+          cancelRemove={links.cancelRemove}
+          onRemoved={() => {
+            links.cancelRemove();
+            links.reload();
+          }}
+          linkAction={{
+            noteId,
+            familyId,
+            linkedFileIds: links.linkedFileIds,
+            linkedEventIds: links.linkedEventIds,
+            onLinked: links.reload,
+          }}
+        />
+      ) : (
+        <NoteLinksSection
+          mode="view"
+          status={links.status}
+          items={links.items}
+          variant={isNarrow ? "compact" : "full"}
+          retry={links.retry}
+        />
+      )}
       <EditorFooter tags={note.tags} createdAt={note.createdAt} />
       {shareOpen ? (
         <NoteShareDialog

@@ -19,7 +19,9 @@ const rowTitles = (list: HTMLElement) =>
 
 describe("EntityLinkList", () => {
   it("groups rows by entity type, events first, and shows a count per group", () => {
-    renderWithI18n(<EntityLinkList items={[invoice, dentist, brunch]} variant="full" />);
+    renderWithI18n(
+      <EntityLinkList items={[invoice, dentist, brunch]} variant="full" mode="view" />,
+    );
 
     const groups = screen.getAllByRole("list");
     expect(groups).toHaveLength(2);
@@ -33,48 +35,82 @@ describe("EntityLinkList", () => {
   });
 
   it("keeps the API order inside a group", () => {
-    renderWithI18n(<EntityLinkList items={[brunch, dentist]} variant="full" />);
+    renderWithI18n(<EntityLinkList items={[brunch, dentist]} variant="full" mode="view" />);
 
     expect(rowTitles(screen.getByRole("list"))).toEqual(["Brunch", "Dentist"]);
   });
 
   it("shows a folder in the files group", () => {
-    renderWithI18n(<EntityLinkList items={[receipts, invoice]} variant="full" />);
+    renderWithI18n(<EntityLinkList items={[receipts, invoice]} variant="full" mode="view" />);
 
     const [files] = screen.getAllByRole("list");
     expect(rowTitles(files as HTMLElement)).toEqual(["Receipts", "Invoice.pdf"]);
   });
 
   it("does not show a group without rows", () => {
-    renderWithI18n(<EntityLinkList items={[dentist]} variant="full" />);
+    renderWithI18n(<EntityLinkList items={[dentist]} variant="full" mode="view" />);
 
     expect(screen.getAllByRole("list")).toHaveLength(1);
     expect(screen.queryByText("File")).not.toBeInTheDocument();
   });
 
   it("renders nothing for an empty list", () => {
-    const { container } = renderWithI18n(<EntityLinkList items={[]} variant="full" />);
+    const { container } = renderWithI18n(<EntityLinkList items={[]} variant="full" mode="view" />);
 
     expect(container).toBeEmptyDOMElement();
   });
 
   it("shows a menu only on the rows that can be removed", () => {
     renderWithI18n(
-      <EntityLinkList items={[{ ...dentist, onRemove: vi.fn() }, invoice]} variant="full" />,
+      <EntityLinkList
+        items={[{ ...dentist, onRemove: vi.fn() }, invoice]}
+        variant="full"
+        mode="edit"
+      />,
     );
 
     expect(screen.getAllByTestId("entity-link-menu-trigger")).toHaveLength(1);
   });
 
+  it("shows no menu on any row in view mode, even when items carry a remove handler", () => {
+    renderWithI18n(
+      <EntityLinkList
+        items={[
+          { ...dentist, onRemove: vi.fn() },
+          { ...invoice, onRemove: vi.fn() },
+        ]}
+        variant="full"
+        mode="view"
+      />,
+    );
+
+    expect(screen.queryByTestId("entity-link-menu-trigger")).not.toBeInTheDocument();
+  });
+
+  it("passes the mode to the rows of every group", () => {
+    renderWithI18n(
+      <EntityLinkList
+        items={[
+          { ...dentist, onRemove: vi.fn() },
+          { ...invoice, onRemove: vi.fn() },
+        ]}
+        variant="full"
+        mode="edit"
+      />,
+    );
+
+    expect(screen.getAllByTestId("entity-link-menu-trigger")).toHaveLength(2);
+  });
+
   it("passes the variant to every row", () => {
-    renderWithI18n(<EntityLinkList items={[dentist, invoice]} variant="compact" />);
+    renderWithI18n(<EntityLinkList items={[dentist, invoice]} variant="compact" mode="view" />);
 
     const arrows = document.querySelectorAll('[data-icon="arrow_outward"]');
     expect(arrows).toHaveLength(2);
   });
 
   it("puts a type icon in each group label row, primary for files and secondary for events", () => {
-    renderWithI18n(<EntityLinkList items={[dentist, invoice]} variant="full" />);
+    renderWithI18n(<EntityLinkList items={[dentist, invoice]} variant="full" mode="view" />);
 
     const [eventIcon] = [...document.querySelectorAll('[data-icon="event"]')] as HTMLElement[];
     const [fileIcon] = [...document.querySelectorAll('[data-icon="description"]')] as HTMLElement[];
@@ -83,7 +119,7 @@ describe("EntityLinkList", () => {
   });
 
   it("shows the group label in uppercase semibold with a count beside it", () => {
-    renderWithI18n(<EntityLinkList items={[dentist, brunch]} variant="full" />);
+    renderWithI18n(<EntityLinkList items={[dentist, brunch]} variant="full" mode="view" />);
 
     const label = screen.getByText("Events");
     expect(label.style.textTransform).toBe("uppercase");
@@ -92,7 +128,7 @@ describe("EntityLinkList", () => {
   });
 
   it("draws each group flat, with no padding, background or shadow", () => {
-    renderWithI18n(<EntityLinkList items={[dentist]} variant="full" />);
+    renderWithI18n(<EntityLinkList items={[dentist]} variant="full" mode="view" />);
 
     const group = screen.getByRole("list").parentElement as HTMLElement;
     expect(group.style.padding).toBe("");
@@ -102,7 +138,7 @@ describe("EntityLinkList", () => {
   });
 
   it("names each group heading the list of its rows", () => {
-    renderWithI18n(<EntityLinkList items={[dentist]} variant="full" />);
+    renderWithI18n(<EntityLinkList items={[dentist]} variant="full" mode="view" />);
 
     const heading = screen.getByText("Event");
     expect(screen.getByRole("list")).toHaveAttribute("aria-labelledby", heading.id);

@@ -6,14 +6,24 @@ import type { AsyncStatus } from "../../../../async-resource/types.js";
 import type { Drive, RemoveLinkTarget } from "../../../../files/types.js";
 import type { LinkPickerPick } from "../../../../link-picker/types.js";
 
-export type EventLinksSectionProps = {
+type EventLinksSectionBaseProps = {
   readonly status: AsyncStatus;
   readonly items: readonly EntityLinkItem[];
   readonly variant: EntityLinkVariant;
   readonly retry: () => void;
-  readonly linkAction: EventLinkAction | null;
+};
+
+export type EventLinksSectionViewProps = EventLinksSectionBaseProps & {
+  readonly mode: "view";
+};
+
+export type EventLinksSectionEditProps = EventLinksSectionBaseProps & {
+  readonly mode: "edit";
+  readonly linkAction: EventLinkAction;
   readonly removeAction: EventLinkRemoveAction | null;
 };
+
+export type EventLinksSectionProps = EventLinksSectionViewProps | EventLinksSectionEditProps;
 
 export type EventLinkAction = {
   readonly eventId: string | null;

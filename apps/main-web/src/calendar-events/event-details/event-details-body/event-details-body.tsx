@@ -41,7 +41,7 @@ export const EventDetailsBody = ({
   const links = useEventLinkItems(
     displayedCalendarsStatus === "loading" ? undefined : event.id,
     familyId ?? undefined,
-    false,
+    "view",
   );
   const dateLine = event.isAllDay
     ? formatDayHeading(event.startDate ?? "")
@@ -101,8 +101,7 @@ export const EventDetailsBody = ({
         items={links.items}
         variant={linksVariant}
         retry={links.retry}
-        linkAction={null}
-        removeAction={null}
+        mode="view"
       />
       {event.readOnly && (
         <div role="note" style={detailsCardStyle}>

@@ -36,7 +36,7 @@ describe("useNoteLinkItems", () => {
       vi.fn(async () => jsonResponse({ status: 200, body: { links: [LINK] } })),
     );
 
-    const { result } = renderHook(() => useNoteLinkItems(NOTE_ID, null, true), { wrapper });
+    const { result } = renderHook(() => useNoteLinkItems(NOTE_ID, null, "edit"), { wrapper });
 
     await waitFor(() => expect(result.current.status).toBe("ready"));
     expect(result.current.items.map((item) => item.title)).toEqual(["Plan.pdf"]);
@@ -48,7 +48,7 @@ describe("useNoteLinkItems", () => {
       vi.fn(async () => jsonResponse({ status: 200, body: { links: [LINK] } })),
     );
 
-    const { result } = renderHook(() => useNoteLinkItems(NOTE_ID, null, false), { wrapper });
+    const { result } = renderHook(() => useNoteLinkItems(NOTE_ID, null, "view"), { wrapper });
 
     await waitFor(() => expect(result.current.status).toBe("ready"));
     expect(result.current.items[0]?.onRemove).toBeUndefined();
@@ -59,7 +59,7 @@ describe("useNoteLinkItems", () => {
       "fetch",
       vi.fn(async () => jsonResponse({ status: 200, body: { links: [LINK] } })),
     );
-    const { result } = renderHook(() => useNoteLinkItems(NOTE_ID, null, true), { wrapper });
+    const { result } = renderHook(() => useNoteLinkItems(NOTE_ID, null, "edit"), { wrapper });
     await waitFor(() => expect(result.current.status).toBe("ready"));
 
     act(() => result.current.items[0]?.onRemove?.());
