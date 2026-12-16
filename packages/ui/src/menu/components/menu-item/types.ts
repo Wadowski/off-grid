@@ -3,4 +3,9 @@
 
 import type { MenuAction } from "../../types.js";
 
-export type MenuItemProps = Omit<MenuAction, "id">;
+export type MenuItemRole = "menuitem" | "button";
+
+export type MenuItemProps = Omit<MenuAction, "id"> & {
+  readonly role?: MenuItemRole;
+  readonly tabIndex?: number;
+};
