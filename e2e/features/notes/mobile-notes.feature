@@ -126,7 +126,6 @@ Feature: The phone notes screens with the folders and the folder list
     When Anna opens the folder "Recipes" on a phone
     Then the notes header has one sort control labelled "Recently updated" with no more options icon
 
-  @wip
   Scenario: The filter button sits in the same row as the sort control
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes" with the notes "Lasagne" and "Soup"
@@ -134,7 +133,6 @@ Feature: The phone notes screens with the folders and the folder list
     Then the filter button is in the same row as the sort control
     And the folder list action bar has no filter button
 
-  @wip
   Scenario: The filter button opens the filters sheet
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes" with the notes "Lasagne" and "Soup"
@@ -142,7 +140,6 @@ Feature: The phone notes screens with the folders and the folder list
     And Anna opens the filters from the filter button
     Then the filters sheet is shown
 
-  @wip
   Scenario: The filter button is not shown in the trash
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Soup" in the trash
