@@ -471,12 +471,9 @@ Then(
   },
 );
 
-When(
-  /^Anna taps New folder in the empty state under "Personal"$/,
-  async ({ page }) => {
-    await page.getByTestId("folders-empty-personal-action").click();
-  },
-);
+When(/^Anna taps New folder in the empty state under "Personal"$/, async ({ page }) => {
+  await page.getByTestId("folders-empty-personal-action").click();
+});
 
 Then(
   /^the Folders screen lists the personal folder "([^"]*)" with a count of (\d+)$/,
