@@ -295,17 +295,33 @@ describe("CalendarViewsPage view motion", () => {
     delete document.documentElement.dataset.routeMotion;
   });
 
-  it("slides the body forward from the next arrow and backward from the previous arrow", () => {
-    stubApi();
+  it("sets no route motion on a date step and keeps the loaded body while the next period loads", async () => {
+    delete document.documentElement.dataset.routeMotion;
+    let viewCalls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url.includes("time-zone")) {
+          return jsonResponse({ status: 200, body: { timeZone: "UTC", isSet: false } });
+        }
+        viewCalls += 1;
+        return viewCalls === 1
+          ? jsonResponse({ status: 200, body: viewBody })
+          : new Promise<Response>(() => undefined);
+      }),
+    );
     renderPage("/calendar/week?date=2025-10-23", "week");
+    expect(await screen.findByTestId("week-grid")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(document.documentElement.dataset.routeMotion).toBe("date-next");
+    expect(screen.getByTestId("location")).toHaveTextContent("/calendar/week?date=2025-10-30");
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
-    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
-    expect(document.documentElement.dataset.routeMotion).toBe("date-previous");
+    expect(document.documentElement.dataset.routeMotion).toBeUndefined();
     expect(screen.getByText("Oct 13 - 19")).toBeInTheDocument();
+    expect(screen.getByTestId("week-grid")).toBeInTheDocument();
+    expect(screen.queryByTestId("calendar-week-skeleton")).not.toBeInTheDocument();
   });
 
   it("marks a view switch as a view-body fade and keeps the date", () => {

@@ -1,6 +1,6 @@
 # 0051. In-page view transitions for view switches and date steps
 
-- **Status:** Accepted
+- **Status:** Partly superseded by 0064
 
 ## Context
 

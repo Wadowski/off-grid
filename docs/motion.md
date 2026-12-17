@@ -102,11 +102,11 @@ Page changes use the View Transitions API through React Router's `viewTransition
 Switches inside a page move only the content that changes. The named element `og-view` is the view body: the Files folder contents (list and grid) and the calendar view body (agenda, day, week and month). The header, breadcrumbs, view tabs, view toggle and date navigator stay still, because `og-main` has `animation: none` during these transitions.
 
 - Switching the Files list and grid, and switching the calendar view, cross-fade `og-view` with `base` and the `standard` easing (`view-fade`). The Files toggle runs the change through `runViewTransition` (`apps/main-web/src/route-transitions/run-view-transition.ts`) because it is local state, not a route. The calendar view switch is a route change with the same kind.
-- Calendar date steps slide `og-view` in the direction of travel with `base`, `exit` for the leaving content and `enter` for the arriving content, over a 2rem travel: `date-next` leaves to the left and enters from the right, and `date-previous` does the opposite. The direction comes from one pure function, `motionKindForDateChange`, which compares the current and next dates. The same date has no transition at all. This applies to Previous and Next, Today and the week strip. Month cell selection on the phone stays instant.
+- Calendar date steps (Previous and Next, Today, the week strip) have no motion: the view changes in place, the previous response stays on screen until the new one arrives, and the day timeline scrolls only when its scroll target changes. Month cell selection on the phone stays instant.
 - Browsers without `document.startViewTransition` change the view or the date at once, with no error.
 - Reduced motion needs no code: the global rule caps the duration of every view transition at `instant`.
 
-Decision: [ADR 0051](adr/0051-in-page-view-transitions.md).
+Decisions: [ADR 0051](adr/0051-in-page-view-transitions.md) for view switches and the Files toggle, and [ADR 0064](adr/0064-date-steps-without-view-transition.md) for date steps.
 
 ## Segmented thumb
 

@@ -34,9 +34,9 @@ describe("runViewTransition", () => {
     setStartViewTransition(undefined);
     const update = vi.fn();
 
-    runViewTransition("date-next", update);
+    runViewTransition("slide-forward", update);
 
-    expect(document.documentElement.dataset.routeMotion).toBe("date-next");
+    expect(document.documentElement.dataset.routeMotion).toBe("slide-forward");
     expect(update).toHaveBeenCalledTimes(1);
   });
 });

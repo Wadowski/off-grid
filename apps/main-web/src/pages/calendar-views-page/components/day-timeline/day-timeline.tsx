@@ -67,7 +67,7 @@ export const DayTimeline = ({ events, date, timeZone, now }: DayTimelineProps) =
     } else {
       region.scrollTop = scrollTargetPx;
     }
-  }, [date, narrow, scrollTargetPx]);
+  }, [narrow, scrollTargetPx]);
 
   const sectionStyle = narrow ? undefined : calendarViewsFillSectionStyle;
   const scrollStyle = narrow

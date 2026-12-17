@@ -4,14 +4,12 @@
 import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { setRouteMotion } from "../../route-transitions/set-route-motion.js";
 import { useRouteMotionNavigate } from "../../route-transitions/use-route-motion-navigate.js";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import { useOpenNewEvent } from "../../calendar-events/use-open-new-event.js";
 import { EventOpenContext } from "../../calendar-events/event-open-context.js";
 import { useOpenEventRoute } from "../../calendar-events/use-open-event-route.js";
 import { filterByCalendar } from "../../calendar-views/events-by-calendar.js";
-import { motionKindForDateChange } from "../../calendar-views/motion-kind-for-date-change.js";
 import { formatDayHeading } from "../../calendar-views/time-format.js";
 import { useCalendarTimeZone } from "../../calendar-views/use-calendar-time-zone.js";
 import { useCalendarView } from "../../calendar-views/use-calendar-view.js";
@@ -77,23 +75,13 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
 
   const selectDate = (nextDate: string) => setSearchParams({ date: nextDate });
 
-  const goToDate = (nextDate: string) => {
-    const kind = motionKindForDateChange(date, nextDate);
-    if (kind === undefined) {
-      selectDate(nextDate);
-      return;
-    }
-    setRouteMotion(kind);
-    setSearchParams({ date: nextDate }, { viewTransition: true });
-  };
-
   const goToDay = (nextDate: string) =>
     navigate({ pathname: "/calendar/day", search: `?date=${nextDate}` });
 
   const navigatorHandlers = {
-    onPrevious: () => goToDate(shiftDate(date, view, -1)),
-    onNext: () => goToDate(shiftDate(date, view, 1)),
-    onToday: () => goToDate(localDateOf(new Date())),
+    onPrevious: () => selectDate(shiftDate(date, view, -1)),
+    onNext: () => selectDate(shiftDate(date, view, 1)),
+    onToday: () => selectDate(localDateOf(new Date())),
   };
 
   const goToView = (nextView: CalendarViewKind) =>
@@ -196,7 +184,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
               dates={weekDates(mondayOf(date))}
               selectedDate={date}
               todayDate={today}
-              onSelect={goToDate}
+              onSelect={selectDate}
             />
           </div>
         )}
