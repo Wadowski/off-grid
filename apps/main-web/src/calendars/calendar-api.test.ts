@@ -14,6 +14,7 @@ const CALENDAR: Calendar = {
   color: "teal",
   familyId: null,
   isDefault: false,
+  managedByModule: null,
 };
 
 afterEach(() => {
