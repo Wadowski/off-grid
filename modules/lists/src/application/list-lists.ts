@@ -1,0 +1,29 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import type { ModuleDatabase } from "@offgrid/db";
+import { encodeListCursor } from "../domain/encode-list-cursor.js";
+import { toListCursor } from "../domain/to-list-cursor.js";
+import { countListRows } from "../infrastructure/lists/count-list-rows.js";
+import { findListRowsPage, toListSortColumn } from "../infrastructure/lists/find-list-rows-page.js";
+import { toListRecord } from "../infrastructure/lists/to-list-record.js";
+import type { ListCursor, ListListQuery, ListPage, ListsActor } from "../types.js";
+import { runAsActor } from "./run-as-actor.js";
+
+export const listLists = (
+  db: ModuleDatabase,
+  actor: ListsActor,
+  query: ListListQuery,
+  cursor: ListCursor | null,
+): Promise<ListPage> =>
+  runAsActor(db, actor, async (tx): Promise<ListPage> => {
+    const rows = await findListRowsPage(tx, query, cursor);
+    const total = await countListRows(tx, query);
+    const items = rows.map(toListRecord);
+    const lastItem = items.at(-1);
+    const nextCursor =
+      items.length === query.limit && lastItem !== undefined
+        ? encodeListCursor(toListCursor(toListSortColumn(query.sort), lastItem))
+        : null;
+    return { items, nextCursor, total };
+  });

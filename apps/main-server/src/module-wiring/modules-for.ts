@@ -8,6 +8,7 @@ import { createSystemModule } from "@offgrid/system";
 import { familyModule } from "@offgrid/family";
 import { createFilesModule } from "@offgrid/files";
 import { createIdentityModule } from "@offgrid/identity";
+import { createListsModule } from "@offgrid/lists";
 import { createNotesModule } from "@offgrid/notes";
 import type { ModuleDescriptor, ServerConfig } from "../types.js";
 
@@ -18,6 +19,7 @@ export const modulesFor = (config: ServerConfig): readonly ModuleDescriptor[] =>
     mailEncryptionKey: config.mail.encryptionKey,
     authRateLimits: config.authRateLimits,
   }),
+  createListsModule(),
   createNotesModule({ trashRetentionDays: config.notes.trashRetentionDays }),
   createNotificationsModule(),
   relationsModule,

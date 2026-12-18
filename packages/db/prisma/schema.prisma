@@ -252,14 +252,14 @@ model ErrorRecord {
 }
 
 model Calendar {
-  calendarId String   @id @map("calendar_id") @db.Uuid
-  familyId   String?  @map("family_id") @db.Uuid
-  userId     String?  @map("user_id") @db.Uuid
-  name       String   @db.VarChar(100)
-  color      String   @db.VarChar(20)
-  isDefault  Boolean  @default(false) @map("is_default")
-  managedByModule String? @map("managed_by_module")
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  calendarId      String   @id @map("calendar_id") @db.Uuid
+  familyId        String?  @map("family_id") @db.Uuid
+  userId          String?  @map("user_id") @db.Uuid
+  name            String   @db.VarChar(100)
+  color           String   @db.VarChar(20)
+  isDefault       Boolean  @default(false) @map("is_default")
+  managedByModule String?  @map("managed_by_module")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@map("calendar")
   @@schema("calendar")
@@ -569,6 +569,34 @@ model FilesContentTicket {
   @@index([expiresAt], map: "content_ticket_expires_at_idx")
   @@map("content_ticket")
   @@schema("files")
+}
+
+model ListsFamilyMembership {
+  familyId      String  @map("family_id") @db.Uuid
+  userId        String  @map("user_id") @db.Uuid
+  sourceVersion Int     @map("source_version")
+  isMember      Boolean @map("is_member")
+
+  @@id([familyId, userId])
+  @@map("family_membership")
+  @@schema("lists")
+}
+
+model ListsList {
+  listId    String    @id @map("list_id") @db.Uuid
+  familyId  String?   @map("family_id") @db.Uuid
+  userId    String?   @map("user_id") @db.Uuid
+  title     String    @default("") @db.Text
+  listType  String    @map("list_type") @db.Text
+  archived  Boolean   @default(false)
+  version   Int       @default(1)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  @@index([deletedAt], map: "list_deleted_at_idx")
+  @@map("list")
+  @@schema("lists")
 }
 
 model NotesFamilyMembership {

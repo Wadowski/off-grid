@@ -24,6 +24,7 @@
     "@offgrid/files": "workspace:*",
     "@offgrid/http": "workspace:*",
     "@offgrid/identity": "workspace:*",
+    "@offgrid/lists": "workspace:*",
     "@offgrid/notes": "workspace:*",
     "@offgrid/notifications": "workspace:*",
     "@offgrid/observability": "workspace:*",
