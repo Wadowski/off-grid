@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text } from "@offgrid/ui";
+import { RailNewFolderButton, RailError, RailHeader, RailSkeleton, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import {
@@ -15,12 +15,8 @@ import {
 import { toNotesPath } from "../../../../notes/to-notes-path.js";
 import { toRailOwner } from "../../../../notes/to-rail-owner.js";
 import { toTodoCount } from "../../../../notes/to-todo-count.js";
-import { NewFolderButton } from "./components/new-folder-button/new-folder-button.js";
 import { OwnerSection } from "./components/owner-section/owner-section.js";
-import { RailError } from "./components/rail-error/rail-error.js";
-import { RailHeader } from "./components/rail-header/rail-header.js";
 import { RailLink } from "./components/rail-link/rail-link.js";
-import { RailSkeleton } from "./components/rail-skeleton/rail-skeleton.js";
 import { SharedWithMeSection } from "./components/shared-with-me-section/shared-with-me-section.js";
 import { TagCloud } from "./components/tag-cloud/tag-cloud.js";
 import { collectionsRailSectionsStyle, collectionsRailStyle } from "./styles.js";
@@ -109,7 +105,12 @@ export const CollectionsRail = ({
 
   return (
     <aside style={collectionsRailStyle} data-testid="collections-rail">
-      <RailHeader onNewFolder={onNewFolder} />
+      <RailHeader
+        onNewFolder={onNewFolder}
+        heading={<Text variant="label" element="span" textId="notes.rail.heading" />}
+        newFolderLabelTextId="notes.rail.newFolderIcon"
+        newFolderTitle="New folder"
+      />
       <nav aria-label={t("notes.rail.navLabel")}>
         {personal.status === "loading" ? <RailSkeleton /> : null}
         {personal.status === "failed" ? (
@@ -120,7 +121,7 @@ export const CollectionsRail = ({
         ) : null}
         {personal.status === "ready" ? renderSections() : null}
       </nav>
-      <NewFolderButton onClick={onNewFolder} />
+      <RailNewFolderButton onClick={onNewFolder} />
     </aside>
   );
 };

@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cssVar, MaterialIcon, Text } from "@offgrid/ui";
+import { cssVar } from "../css-var.js";
+import { MaterialIcon } from "../material-icon/material-icon.js";
+import { Text } from "../text/text.js";
 import { railSectionHeaderStyle, railSectionStyle, railSectionTitleStyle } from "./styles.js";
 import type { RailSectionProps } from "./types.js";
 
