@@ -19,11 +19,13 @@
     "pg": "8.23.1"
   },
   "dependencies": {
+    "@offgrid/background-worker": "workspace:*",
     "@offgrid/contracts": "workspace:*",
     "@offgrid/db": "workspace:*",
     "@offgrid/event-bus": "workspace:*",
     "@offgrid/family-projection": "workspace:*",
     "@offgrid/http": "workspace:*",
+    "@offgrid/observability": "workspace:*",
     "fastify": "5.12.7",
     "zod": "^4.6.7"
   }

@@ -7,7 +7,9 @@ import type {
   listListQuerySchema,
   updateListRequestSchema,
 } from "@offgrid/contracts";
+import type { BackgroundWorker } from "@offgrid/background-worker";
 import type { ModuleDatabase } from "@offgrid/db";
+import type { Logger } from "@offgrid/observability";
 import type { EventBus } from "@offgrid/event-bus";
 import type { FastifyRequest } from "fastify";
 import type { z } from "zod";
@@ -84,4 +86,19 @@ export interface ListsRouteContext {
 export interface ListsSubscriberContext {
   readonly eventBus: EventBus;
   readonly db: ModuleDatabase;
+}
+
+export interface ListsModuleOptions {
+  readonly trashRetentionDays: number;
+}
+
+export interface ListsWorkerContext {
+  readonly db: ModuleDatabase;
+  readonly logger: Logger;
+}
+
+export type ListsWorker = BackgroundWorker;
+
+export interface ListsTrashPurgeCounts {
+  readonly purgedCount: number;
 }
