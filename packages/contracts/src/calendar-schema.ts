@@ -13,4 +13,6 @@ export const calendarSchema = z.object({
   color: calendarColorSchema,
   familyId: familyIdSchema.nullable(),
   isDefault: z.boolean(),
+  // Set only for a system-managed calendar (OG-332): the module that manages it.
+  managedByModule: z.string().min(1).nullish(),
 });

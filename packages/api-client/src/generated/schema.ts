@@ -1054,6 +1054,7 @@ export interface components {
             color: "blue" | "teal" | "green" | "amber" | "rose" | "violet";
             familyId: string | null;
             isDefault: boolean;
+            managedByModule?: string | null;
         };
         CrossEntityLink: {
             id: string;
@@ -1118,6 +1119,7 @@ export interface components {
                 color: "blue" | "teal" | "green" | "amber" | "rose" | "violet";
                 familyId: string | null;
                 isDefault: boolean;
+                managedByModule?: string | null;
             }[];
         };
         CalendarEventSearchResult: {

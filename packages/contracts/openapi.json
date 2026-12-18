@@ -6509,6 +6509,17 @@
           },
           "isDefault": {
             "type": "boolean"
+          },
+          "managedByModule": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -6903,6 +6914,17 @@
                 },
                 "isDefault": {
                   "type": "boolean"
+                },
+                "managedByModule": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
