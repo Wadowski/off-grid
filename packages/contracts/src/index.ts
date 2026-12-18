@@ -39,6 +39,7 @@ export * from "./family-member-updated-v1.js";
 export * from "./family-role-schema.js";
 export * from "./family-id-schema.js";
 export * from "./family-list-schema.js";
+export * from "./food-unit-list-schema.js";
 export * from "./family-name-schema.js";
 export * from "./name-schema.js";
 export * from "./family-params-schema.js";
