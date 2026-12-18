@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cssVar, EmptyState, Text } from "@offgrid/ui";
+import { cssVar, EmptyState, RailError, RailSection, Text } from "@offgrid/ui";
 import { toNotesPath } from "../../../../../../notes/to-notes-path.js";
 import {
   SMART_VIEW_ALL,
@@ -9,9 +9,7 @@ import {
   SMART_VIEW_PINNED,
 } from "../../../../../../notes/constants.js";
 import { OwnerFolderTree } from "../owner-folder-tree/owner-folder-tree.js";
-import { RailError } from "../rail-error/rail-error.js";
 import { RailLink } from "../rail-link/rail-link.js";
-import { RailSection } from "../rail-section/rail-section.js";
 import { ownerSectionListStyle } from "./styles.js";
 import type { OwnerSectionProps } from "./types.js";
 

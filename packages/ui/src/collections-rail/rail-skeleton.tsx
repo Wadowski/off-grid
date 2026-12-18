@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Skeleton, SkeletonGroup } from "@offgrid/ui";
+import { Skeleton } from "../skeleton/skeleton.js";
+import { SkeletonGroup } from "../skeleton-group/skeleton-group.js";
 import { railSkeletonStyle } from "./styles.js";
 
 const SKELETON_FOLDER_ROWS = [0, 1, 2, 3];

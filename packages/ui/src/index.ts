@@ -79,3 +79,17 @@ export type { FileKind } from "./files/types.js";
 export { ToastRegion } from "./toast-region/toast-region.js";
 export type { ToastRegionEntry, ToastRegionPlacement } from "./toast-region/types.js";
 export type { ToastAction, ToastTone } from "./toast/types.js";
+export { RailLink } from "./collections-rail/rail-link.js";
+export { RailSection } from "./collections-rail/rail-section.js";
+export { RailError } from "./collections-rail/rail-error.js";
+export { RailSkeleton } from "./collections-rail/rail-skeleton.js";
+export { RailHeader } from "./collections-rail/rail-header.js";
+export { RailNewFolderButton } from "./collections-rail/new-folder-button.js";
+export type {
+  RailErrorProps,
+  RailHeaderProps,
+  RailLinkProps,
+  RailLinkRenderProps,
+  RailNewFolderButtonProps,
+  RailSectionProps,
+} from "./collections-rail/types.js";

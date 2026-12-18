@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Text } from "@offgrid/ui";
+import { Button } from "../button/button.js";
+import { Text } from "../text/text.js";
 import { railErrorStyle } from "./styles.js";
 import type { RailErrorProps } from "./types.js";
 

@@ -1,13 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, CountPill, Tag, Text } from "@offgrid/ui";
+import { Button, CountPill, RailError, RailSection, Tag, Text } from "@offgrid/ui";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { TAG_CLOUD_LIMIT } from "../../../../../../notes/constants.js";
 import { toNotesPath } from "../../../../../../notes/to-notes-path.js";
-import { RailError } from "../rail-error/rail-error.js";
-import { RailSection } from "../rail-section/rail-section.js";
 import { tagCloudChipsStyle, tagCloudChipLinkStyle } from "./styles.js";
 import type { TagCloudProps } from "./types.js";
 

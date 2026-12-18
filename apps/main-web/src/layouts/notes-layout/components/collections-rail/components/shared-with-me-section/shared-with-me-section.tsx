@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cssVar, EmptyState, Text } from "@offgrid/ui";
+import { cssVar, EmptyState, RailError, RailSection, Text } from "@offgrid/ui";
 import { toSharedNoteCount } from "../../../../../../notes/to-shared-note-count.js";
-import { RailError } from "../rail-error/rail-error.js";
-import { RailSection } from "../rail-section/rail-section.js";
 import { SharerGroup } from "../sharer-group/sharer-group.js";
 import { SharedSectionSkeleton } from "./components/shared-section-skeleton/shared-section-skeleton.js";
 import { sharedSectionGroupsStyle } from "./styles.js";
