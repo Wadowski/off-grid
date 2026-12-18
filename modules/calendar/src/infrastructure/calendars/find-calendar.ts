@@ -19,5 +19,6 @@ export const findCalendar = async (
     familyId: row.familyId,
     userId: row.userId,
     isDefault: row.isDefault,
+    managedByModule: row.managedByModule,
   };
 };

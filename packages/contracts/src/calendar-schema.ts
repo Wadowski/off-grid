@@ -13,4 +13,5 @@ export const calendarSchema = z.object({
   color: calendarColorSchema,
   familyId: familyIdSchema.nullable(),
   isDefault: z.boolean(),
+  managedByModule: z.string().nullable(),
 });

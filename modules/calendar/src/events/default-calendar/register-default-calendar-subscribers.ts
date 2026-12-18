@@ -3,6 +3,7 @@
 
 import { userCreatedV1 } from "@offgrid/contracts";
 import { createDefaultCalendar } from "../../application/calendars/create-default-calendar.js";
+import { createMealPlanCalendar } from "../../application/calendars/create-meal-plan-calendar.js";
 import type { CalendarSubscriberContext } from "../../types.js";
 
 export const registerDefaultCalendarSubscribers = (context: CalendarSubscriberContext): void => {
@@ -12,5 +13,12 @@ export const registerDefaultCalendarSubscribers = (context: CalendarSubscriberCo
     runAs: "calendar",
     handler: (event) =>
       context.db.$transaction((tx) => createDefaultCalendar(tx, event.payload.userId)),
+  });
+  context.eventBus.subscribe({
+    name: "calendar-meal-plan-calendar-from-user-created",
+    event: userCreatedV1,
+    runAs: "calendar",
+    handler: (event) =>
+      context.db.$transaction((tx) => createMealPlanCalendar(tx, event.payload.userId)),
   });
 };

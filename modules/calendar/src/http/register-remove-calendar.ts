@@ -22,6 +22,14 @@ export const registerRemoveCalendar = (
       if (outcome.outcome === "default-calendar") {
         return sendError(reply, 409, "DEFAULT_CALENDAR", "The default calendar cannot be deleted");
       }
+      if (outcome.outcome === "system-calendar") {
+        return sendError(
+          reply,
+          409,
+          "SYSTEM_CALENDAR",
+          "A system-created calendar cannot be deleted",
+        );
+      }
       if (outcome.outcome !== "found") {
         return sendReadOutcome(reply, outcome);
       }

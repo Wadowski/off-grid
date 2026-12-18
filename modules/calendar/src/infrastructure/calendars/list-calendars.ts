@@ -19,5 +19,6 @@ export const listCalendars = async (tx: ModuleTransaction): Promise<CalendarReco
     familyId: row.familyId,
     userId: row.userId,
     isDefault: row.isDefault,
+    managedByModule: row.managedByModule,
   }));
 };

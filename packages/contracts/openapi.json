@@ -6509,6 +6509,12 @@
           },
           "isDefault": {
             "type": "boolean"
+          },
+          "managedByModule": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -6516,7 +6522,8 @@
           "name",
           "color",
           "familyId",
-          "isDefault"
+          "isDefault",
+          "managedByModule"
         ],
         "additionalProperties": false
       },
@@ -6903,6 +6910,12 @@
                 },
                 "isDefault": {
                   "type": "boolean"
+                },
+                "managedByModule": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -6910,7 +6923,8 @@
                 "name",
                 "color",
                 "familyId",
-                "isDefault"
+                "isDefault",
+                "managedByModule"
               ],
               "additionalProperties": false
             }
