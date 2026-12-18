@@ -14,6 +14,7 @@ const STUDIO = calendarSchema.parse({
   color: "teal",
   familyId: null,
   isDefault: false,
+  managedByModule: null,
 });
 
 const renderSidebar = (calendars = [STUDIO], children?: React.ReactNode) =>

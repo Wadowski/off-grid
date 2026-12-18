@@ -37,6 +37,7 @@ const personalCalendar = calendarSchema.parse({
   color: "teal",
   familyId: null,
   isDefault: true,
+  managedByModule: null,
 });
 
 const familyCalendar = calendarSchema.parse({
@@ -45,6 +46,7 @@ const familyCalendar = calendarSchema.parse({
   color: "rose",
   familyId: FAMILY_ID,
   isDefault: true,
+  managedByModule: null,
 });
 
 const readyCalendars = (listStatus: "loading" | "ready" | "failed" = "ready") => ({

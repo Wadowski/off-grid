@@ -71,6 +71,7 @@ describe("CreateCalendarPage", () => {
         color: "teal",
         familyId: null,
         isDefault: false,
+        managedByModule: null,
       }),
     );
     renderPage();
@@ -89,6 +90,7 @@ describe("CreateCalendarPage", () => {
         color: "blue",
         familyId: FAMILY_ID,
         isDefault: false,
+        managedByModule: null,
       }),
     );
     renderPage();
@@ -112,6 +114,7 @@ describe("CreateCalendarPage", () => {
         color: "blue",
         familyId: null,
         isDefault: false,
+        managedByModule: null,
       }),
     );
     renderPage();

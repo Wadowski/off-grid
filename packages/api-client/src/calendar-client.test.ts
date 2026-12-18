@@ -14,6 +14,7 @@ const CALENDAR = {
   color: "teal",
   familyId: null,
   isDefault: false,
+  managedByModule: null,
 };
 
 const jsonResponse = (body: unknown, status = 200): Response =>

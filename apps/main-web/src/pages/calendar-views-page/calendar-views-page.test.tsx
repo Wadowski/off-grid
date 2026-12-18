@@ -18,6 +18,7 @@ const STUDIO: Calendar = calendarSchema.parse({
   color: "teal",
   familyId: null,
   isDefault: true,
+  managedByModule: null,
 });
 
 vi.mock("../../session/use-session.js", () => ({

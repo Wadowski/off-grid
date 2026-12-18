@@ -12,6 +12,7 @@ const STUDIO = calendarSchema.parse({
   color: "teal",
   familyId: null,
   isDefault: false,
+  managedByModule: null,
 });
 
 describe("CalendarSidebarToggleRow", () => {
