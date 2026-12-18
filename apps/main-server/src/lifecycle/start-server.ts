@@ -11,6 +11,7 @@ import { buildApp } from "../http/build-app.js";
 import { disconnectModuleDatabases } from "./disconnect-module-databases.js";
 import { shutDown } from "./shut-down.js";
 import { backfillFileDriveIds } from "./backfill-file-drive-ids.js";
+import { backfillSystemCalendars } from "./backfill-system-calendars.js";
 import { startWorkers } from "../module-wiring/start-workers.js";
 import { baseUrlOf } from "./base-url-of.js";
 import { startErrorRecordPruning } from "../error-log/start-error-record-pruning.js";
@@ -70,6 +71,7 @@ export const startServer = async (
     await startWorkers(workers);
     await app.listen({ host: config.http.host, port: config.http.port });
     backfillFileDriveIds(runtime);
+    backfillSystemCalendars(runtime);
   } catch (error) {
     await close();
     throw error;
