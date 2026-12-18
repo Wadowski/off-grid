@@ -10,6 +10,9 @@ import { driveCreatedV1 } from "./drive-created-v1.js";
 import { fileCreatedV1 } from "./file-created-v1.js";
 import { fileRemovedV1 } from "./file-removed-v1.js";
 import { fileUpdatedV1 } from "./file-updated-v1.js";
+import { listCreatedV1 } from "./list-created-v1.js";
+import { listRemovedV1 } from "./list-removed-v1.js";
+import { listUpdatedV1 } from "./list-updated-v1.js";
 import { noteCreatedV1 } from "./note-created-v1.js";
 import { noteMentionAddedV1 } from "./note-mention-added-v1.js";
 import { noteFolderCreatedV1 } from "./note-folder-created-v1.js";
@@ -31,6 +34,9 @@ import { userNotifiedV1 } from "./user-notified-v1.js";
 import type { AnyEventDefinition } from "./types.js";
 
 export const eventDefinitions: readonly AnyEventDefinition[] = [
+  listCreatedV1,
+  listUpdatedV1,
+  listRemovedV1,
   driveCreatedV1,
   fileCreatedV1,
   fileUpdatedV1,

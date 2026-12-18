@@ -1,0 +1,14 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import type { ListRecord } from "../types.js";
+
+export const toListUpdatedPayload = (list: ListRecord) => ({
+  listId: list.id,
+  ownerUserId: list.ownerUserId,
+  ownerFamilyId: list.ownerFamilyId,
+  listType: list.listType,
+  archived: list.archived,
+  deletedAt: list.deletedAt === null ? null : list.deletedAt.toISOString(),
+  version: list.version,
+});
