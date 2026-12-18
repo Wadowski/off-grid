@@ -3,6 +3,7 @@
 
 import { registerDefaultCalendarSubscribers } from "./events/default-calendar/register-default-calendar-subscribers.js";
 import { registerFamilyCalendarSubscribers } from "./events/default-calendar/register-family-calendar-subscribers.js";
+import { registerSystemCalendarSubscribers } from "./events/system-resources/register-system-calendar-subscribers.js";
 import { registerFamilyMembershipSubscribers } from "./events/family-membership/register-family-membership-subscribers.js";
 import { registerCalendarRoutes } from "./http/register-calendar-routes.js";
 import { createReminderDispatchWorker } from "./workers/reminder-dispatch/create-reminder-dispatch-worker.js";
@@ -17,6 +18,7 @@ export const calendarModule = {
     registerDefaultCalendarSubscribers(context);
     registerFamilyCalendarSubscribers(context);
     registerFamilyMembershipSubscribers(context);
+    registerSystemCalendarSubscribers(context);
   },
   workers: (context: CalendarWorkerContext) => [
     createReminderDispatchWorker({
