@@ -32,6 +32,7 @@ import { createFamilyRequestSchema } from "./create-family-request-schema.js";
 import { errorResponseSchema } from "./error-response-schema.js";
 import { familyIdSchema } from "./family-id-schema.js";
 import { familyListSchema } from "./family-list-schema.js";
+import { foodUnitListSchema } from "./food-unit-list-schema.js";
 import { instanceSettingsSchema } from "./instance-settings-schema.js";
 import { instanceSettingsUpdateSchema } from "./instance-settings-update-schema.js";
 import { mailSettingsRequestSchema } from "./mail-settings-request-schema.js";
@@ -112,6 +113,7 @@ export const openApiComponentSchemas = {
   ActiveFamily: activeFamilySchema,
   SelectActiveFamilyRequest: selectActiveFamilyRequestSchema,
   FamilyList: familyListSchema,
+  FoodUnitList: foodUnitListSchema,
   CreateAccountRequest: createAccountRequestSchema,
   AccountCreated: accountCreatedSchema,
   RegistrationStatus: registrationStatusSchema,

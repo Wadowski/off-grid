@@ -2932,6 +2932,24 @@
         }
       }
     },
+    "/food/units": {
+      "get": {
+        "operationId": "listFoodUnits",
+        "description": "The units stored in the database (g, ml, piece). Display units are converted in code and are not listed here.",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodUnitList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/notifications": {
       "get": {
         "operationId": "listNotifications",
@@ -6166,6 +6184,45 @@
         },
         "required": [
           "families"
+        ],
+        "additionalProperties": false
+      },
+      "FoodUnitList": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "g",
+                    "ml",
+                    "piece"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "mass",
+                    "volume",
+                    "count"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "units"
         ],
         "additionalProperties": false
       },

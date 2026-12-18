@@ -434,6 +434,22 @@ export interface paths {
         patch: operations["appendUploadBytes"];
         trace?: never;
     };
+    "/food/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listFoodUnits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/notifications": {
         parameters: {
             query?: never;
@@ -990,6 +1006,12 @@ export interface components {
                 role: "admin" | "member";
                 accent: "blue" | "sky" | "teal" | "green" | "lime" | "amber" | "orange" | "red" | "pink" | "purple" | "indigo" | "slate";
                 purpose: "household" | "getaway" | "extended";
+            }[];
+        };
+        FoodUnitList: {
+            units: {
+                code: "g" | "ml" | "piece";
+                kind: "mass" | "volume" | "count";
             }[];
         };
         CreateAccountRequest: {
@@ -3608,6 +3630,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listFoodUnits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodUnitList"];
                 };
             };
         };

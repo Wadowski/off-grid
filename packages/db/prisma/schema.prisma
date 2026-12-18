@@ -707,3 +707,11 @@ model FilesFamilyMembership {
   @@map("family_membership")
   @@schema("files")
 }
+
+model FoodUnit {
+  code String @id @db.VarChar(10)
+  kind String @db.VarChar(10)
+
+  @@map("unit")
+  @@schema("food")
+}
