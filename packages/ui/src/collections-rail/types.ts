@@ -17,7 +17,6 @@ export type RailLinkProps = {
   readonly count?: number;
   readonly children: ReactNode;
   readonly testId?: string;
-  /** The app renders the link element (for example a router Link) around the row content. */
   readonly renderLink: (props: RailLinkRenderProps) => ReactNode;
 };
 
