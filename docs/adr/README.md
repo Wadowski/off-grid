@@ -79,3 +79,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0062](0062-markdown-preview-rendering-and-sanitizing.md)           | Markdown preview: React element rendering, no raw HTML, no images, pinned react-markdown         | Accepted                  |
 | [0063](0063-notes-todo-flag.md)                                     | Notes to-do flag: a to-do is a flag on any note with an optional end date (extends 0053)         | Accepted                  |
 | [0064](0064-date-steps-without-view-transition.md)                  | Date steps change the calendar in place, with no view transition                                 | Accepted                  |
+| [0065](0065-food-data-model.md)                                     | Food data model: a shared library with versioned meals and owned day plans                       | Proposed                  |
