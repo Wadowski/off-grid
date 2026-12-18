@@ -70,6 +70,20 @@ module.exports = {
       to: { path: "(^|/)modules/[^/]+/src/(infrastructure|http|events|workers)/" },
     },
     {
+      name: "food-not-import-calendar",
+      severity: "error",
+      comment: `The food module never imports the calendar module, not even its index. Both talk through events and packages/contracts. ${ADR}`,
+      from: { path: "(^|/)modules/food/" },
+      to: { path: "(^|/)modules/calendar/" },
+    },
+    {
+      name: "calendar-not-import-food",
+      severity: "error",
+      comment: `The calendar module never imports the food module, not even its index. Both talk through events and packages/contracts. ${ADR}`,
+      from: { path: "(^|/)modules/calendar/" },
+      to: { path: "(^|/)modules/food/" },
+    },
+    {
       name: "no-circular",
       severity: "error",
       comment: `No circular dependencies. ${ADR}`,

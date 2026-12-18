@@ -23,6 +23,8 @@ const RULES = [
   "updater-allowed-imports",
   "domain-no-io",
   "domain-no-adapter-layers",
+  "food-not-import-calendar",
+  "calendar-not-import-food",
   "no-circular",
 ];
 
