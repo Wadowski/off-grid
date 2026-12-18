@@ -12,6 +12,7 @@ const STUDIO = {
   color: "teal",
   familyId: null,
   isDefault: false,
+  managedByModule: null,
 };
 const KITCHEN = {
   id: "2b7d4e6f-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
@@ -19,6 +20,7 @@ const KITCHEN = {
   color: "amber",
   familyId: "5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f",
   isDefault: false,
+  managedByModule: null,
 };
 
 afterEach(() => {

@@ -29,6 +29,7 @@ const KITCHEN: Calendar = calendarSchema.parse({
   color: "amber",
   familyId: FAMILY_ID,
   isDefault: false,
+  managedByModule: null,
 });
 const HOME: Calendar = calendarSchema.parse({
   id: HOME_ID,
@@ -36,6 +37,7 @@ const HOME: Calendar = calendarSchema.parse({
   color: "blue",
   familyId: null,
   isDefault: true,
+  managedByModule: null,
 });
 
 const refreshCalendars = vi.fn(async () => undefined);

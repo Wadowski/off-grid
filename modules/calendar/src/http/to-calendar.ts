@@ -9,4 +9,5 @@ export const toCalendar = (record: CalendarRecord) => ({
   color: record.color,
   familyId: record.familyId,
   isDefault: record.isDefault,
+  managedByModule: record.managedByModule,
 });

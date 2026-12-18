@@ -3,11 +3,12 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 
-// The default calendar is never deleted.
 export const deleteCalendar = async (
   tx: ModuleTransaction,
   calendarId: string,
 ): Promise<boolean> => {
-  const result = await tx.calendar.deleteMany({ where: { calendarId, isDefault: false } });
+  const result = await tx.calendar.deleteMany({
+    where: { calendarId, isDefault: false, managedByModule: null },
+  });
   return result.count > 0;
 };

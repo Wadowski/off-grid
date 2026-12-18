@@ -45,6 +45,7 @@ const STUDIO = calendarSchema.parse({
   color: "teal",
   familyId: null,
   isDefault: false,
+  managedByModule: null,
 });
 
 const originalShowModal = HTMLDialogElement.prototype.showModal;

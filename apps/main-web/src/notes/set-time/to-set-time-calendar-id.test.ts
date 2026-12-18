@@ -15,6 +15,7 @@ const personalDefault = calendarSchema.parse({
   color: "teal",
   familyId: null,
   isDefault: true,
+  managedByModule: null,
 });
 
 const personalExtra = calendarSchema.parse({
@@ -23,6 +24,7 @@ const personalExtra = calendarSchema.parse({
   color: "amber",
   familyId: null,
   isDefault: false,
+  managedByModule: null,
 });
 
 const familyDefault = calendarSchema.parse({
@@ -31,6 +33,7 @@ const familyDefault = calendarSchema.parse({
   color: "rose",
   familyId: FAMILY_ID,
   isDefault: true,
+  managedByModule: null,
 });
 
 const otherFamilyDefault = calendarSchema.parse({
@@ -39,6 +42,7 @@ const otherFamilyDefault = calendarSchema.parse({
   color: "blue",
   familyId: OTHER_FAMILY_ID,
   isDefault: true,
+  managedByModule: null,
 });
 
 describe("toSetTimeCalendarId", () => {

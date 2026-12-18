@@ -36,6 +36,7 @@ export interface CalendarRecord {
   readonly familyId: string | null;
   readonly userId: string | null;
   readonly isDefault: boolean;
+  readonly managedByModule: string | null;
 }
 
 export type CalendarOutcome<Value> =
@@ -67,10 +68,16 @@ export interface CalendarChangeInput {
   readonly color?: CalendarColor;
 }
 
+export type UpdateCalendarOutcome =
+  | { readonly outcome: "found"; readonly value: CalendarRecord }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "system-calendar" };
+
 export type RemoveCalendarOutcome =
   | { readonly outcome: "found"; readonly value: CalendarRecord }
   | { readonly outcome: "not-found" }
-  | { readonly outcome: "default-calendar" };
+  | { readonly outcome: "default-calendar" }
+  | { readonly outcome: "system-calendar" };
 
 export interface CalendarEventRecord {
   readonly eventId: string;

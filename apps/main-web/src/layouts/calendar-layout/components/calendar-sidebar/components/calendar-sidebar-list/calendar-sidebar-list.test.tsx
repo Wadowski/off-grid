@@ -13,6 +13,7 @@ const STUDIO = calendarSchema.parse({
   color: "teal",
   familyId: null,
   isDefault: false,
+  managedByModule: null,
 });
 
 const KITCHEN = calendarSchema.parse({
@@ -21,6 +22,7 @@ const KITCHEN = calendarSchema.parse({
   color: "amber",
   familyId: "5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f",
   isDefault: false,
+  managedByModule: null,
 });
 
 const renderList = (

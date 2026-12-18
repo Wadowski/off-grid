@@ -83,6 +83,7 @@ const STUDIO = calendarSchema.parse({
   color: "teal",
   familyId: null,
   isDefault: false,
+  managedByModule: null,
 });
 
 const renderModal = (handlers: { onClose?: () => void; onSaved?: () => void } = {}) =>
@@ -132,6 +133,7 @@ const FAMILY_CALENDAR = calendarSchema.parse({
   color: "amber",
   familyId: "5a2b9c8d-7e6f-4a1b-9c2d-3e4f5a6b7c8d",
   isDefault: true,
+  managedByModule: null,
 });
 
 const withMatchMedia = (matches: (query: string) => boolean, run: () => void) => {

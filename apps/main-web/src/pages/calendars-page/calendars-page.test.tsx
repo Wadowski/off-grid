@@ -17,6 +17,7 @@ const STUDIO: Calendar = calendarSchema.parse({
   color: "teal",
   familyId: null,
   isDefault: true,
+  managedByModule: null,
 });
 const KITCHEN: Calendar = calendarSchema.parse({
   id: "2b7d4e6f-1a2b-4c3d-8e9f-0a1b2c3d4e5f",
@@ -24,6 +25,7 @@ const KITCHEN: Calendar = calendarSchema.parse({
   color: "amber",
   familyId: FAMILY_ID,
   isDefault: false,
+  managedByModule: null,
 });
 
 const shellWith = (calendars: CalendarsState): ShellContext => ({

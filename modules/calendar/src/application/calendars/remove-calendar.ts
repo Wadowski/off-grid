@@ -24,6 +24,9 @@ export const removeCalendar = (
     if (calendar.isDefault) {
       return { outcome: "default-calendar" };
     }
+    if (calendar.managedByModule !== null) {
+      return { outcome: "system-calendar" };
+    }
     const events = await listEventsOfCalendar(tx, calendarId);
     await deleteEvents(
       tx,
