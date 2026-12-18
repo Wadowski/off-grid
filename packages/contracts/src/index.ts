@@ -43,6 +43,7 @@ export * from "./family-name-schema.js";
 export * from "./name-schema.js";
 export * from "./family-params-schema.js";
 export * from "./calendar-color-schema.js";
+export * from "./system-resource-spec-schema.js";
 export * from "./calendar-id-schema.js";
 export * from "./calendar-params-schema.js";
 export * from "./calendar-routes.js";

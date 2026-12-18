@@ -8,6 +8,7 @@ import { deleteCalendar } from "../../infrastructure/calendars/delete-calendar.j
 import { findCalendar } from "../../infrastructure/calendars/find-calendar.js";
 import { deleteEvents } from "../../infrastructure/calendar-events/delete-events.js";
 import { listEventsOfCalendar } from "../../infrastructure/calendar-events/list-events-of-calendar.js";
+import { checkSystemResourcePolicy } from "../../domain/system-resources/system-resource-policy.js";
 import type { RemoveCalendarOutcome } from "../../types.js";
 
 export const removeCalendar = (
@@ -23,6 +24,10 @@ export const removeCalendar = (
     }
     if (calendar.isDefault) {
       return { outcome: "default-calendar" };
+    }
+    const refusal = checkSystemResourcePolicy(calendar.policy, "delete");
+    if (refusal !== null) {
+      return { outcome: "system-resource-protected", code: refusal };
     }
     const events = await listEventsOfCalendar(tx, calendarId);
     await deleteEvents(

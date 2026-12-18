@@ -258,6 +258,9 @@ model Calendar {
   name       String   @db.VarChar(100)
   color      String   @db.VarChar(20)
   isDefault  Boolean  @default(false) @map("is_default")
+  systemKey       String? @map("system_key")
+  managedByModule String? @map("managed_by_module")
+  policy          Json?
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@map("calendar")

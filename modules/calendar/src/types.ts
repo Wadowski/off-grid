@@ -3,7 +3,7 @@
 
 import type { ModuleDatabase } from "@offgrid/db";
 import type { CurrentUserId } from "@offgrid/http";
-import type { CALENDAR_COLORS } from "@offgrid/contracts";
+import type { CALENDAR_COLORS, SystemResourcePolicy } from "@offgrid/contracts";
 import type { EventBus } from "@offgrid/event-bus";
 import type { Logger } from "@offgrid/observability";
 
@@ -36,6 +36,9 @@ export interface CalendarRecord {
   readonly familyId: string | null;
   readonly userId: string | null;
   readonly isDefault: boolean;
+  readonly systemKey: string | null;
+  readonly managedByModule: string | null;
+  readonly policy: SystemResourcePolicy | null;
 }
 
 export type CalendarOutcome<Value> =
@@ -70,7 +73,8 @@ export interface CalendarChangeInput {
 export type RemoveCalendarOutcome =
   | { readonly outcome: "found"; readonly value: CalendarRecord }
   | { readonly outcome: "not-found" }
-  | { readonly outcome: "default-calendar" };
+  | { readonly outcome: "default-calendar" }
+  | { readonly outcome: "system-resource-protected"; readonly code: string };
 
 export interface CalendarEventRecord {
   readonly eventId: string;

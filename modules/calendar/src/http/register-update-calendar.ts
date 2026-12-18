@@ -6,7 +6,7 @@ import {
   calendarSchema,
   updateCalendarRequestSchema,
 } from "@offgrid/contracts";
-import { sendNotFound, sendValidationFailed, withUser } from "@offgrid/http";
+import { sendError, sendNotFound, sendValidationFailed, withUser } from "@offgrid/http";
 import type { FastifyInstance } from "fastify";
 import { updateCalendar } from "../application/calendars/update-calendar.js";
 import type { CalendarRouteContext } from "../types.js";
@@ -28,6 +28,14 @@ export const registerUpdateCalendar = (
         return sendValidationFailed(reply, body.error);
       }
       const outcome = await updateCalendar(context.db, userId, params.data.id, body.data);
+      if (outcome.outcome === "system-resource-protected") {
+        return sendError(
+          reply,
+          409,
+          outcome.code,
+          "This calendar is managed by the system and cannot be renamed",
+        );
+      }
       if (outcome.outcome !== "found") {
         return sendNotFound(reply);
       }
