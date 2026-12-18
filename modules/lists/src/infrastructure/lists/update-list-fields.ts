@@ -2,11 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleTransaction } from "@offgrid/db";
-
-export interface ListFieldChanges {
-  readonly title?: string;
-  readonly archived?: boolean;
-}
+import type { ListFieldChanges } from "../../types.js";
 
 export const updateListFields = async (
   tx: ModuleTransaction,

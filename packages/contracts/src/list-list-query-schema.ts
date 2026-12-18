@@ -6,7 +6,7 @@ import { listScopeSchema } from "./list-scope-schema.js";
 import { listTypeSchema } from "./list-type-schema.js";
 import { noteBooleanQuerySchema } from "./note-boolean-query-schema.js";
 
-export const listListSortSchema = z.enum(["updated", "created"]);
+const listListSortSchema = z.enum(["updated", "created"]);
 
 export const listListQuerySchema = z.strictObject({
   cursor: z.string().min(1).max(512).optional(),

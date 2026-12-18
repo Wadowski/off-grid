@@ -8,8 +8,10 @@ import { listIdSchema } from "./list-id-schema.js";
 import { listTypeSchema } from "./list-type-schema.js";
 import { timestampSchema } from "./timestamp-schema.js";
 
-const listEventOwnerRefine = (payload: { ownerUserId: string | null; ownerFamilyId: string | null }) =>
-  hasExactlyOneOwner(payload.ownerUserId, payload.ownerFamilyId);
+const listEventOwnerRefine = (payload: {
+  ownerUserId: string | null;
+  ownerFamilyId: string | null;
+}) => hasExactlyOneOwner(payload.ownerUserId, payload.ownerFamilyId);
 const ownerMessage = "Exactly one of ownerUserId and ownerFamilyId must be set.";
 
 export const listCreatedPayloadSchema = z

@@ -33,7 +33,11 @@ describe("updateList, trashList and restoreList", { timeout: 60_000 }, () => {
   });
 
   const createPersonalList = () =>
-    createList(db.db, actor, owner, { scope: "personal", title: "Groceries", listType: "shopping" });
+    createList(db.db, actor, owner, {
+      scope: "personal",
+      title: "Groceries",
+      listType: "shopping",
+    });
 
   it("changes the title when the expected version matches and bumps the version", async () => {
     const list = await createPersonalList();
@@ -43,7 +47,10 @@ describe("updateList, trashList and restoreList", { timeout: 60_000 }, () => {
       expectedVersion: 1,
     });
 
-    expect(outcome).toMatchObject({ outcome: "found", value: { title: "Weekly groceries", version: 2 } });
+    expect(outcome).toMatchObject({
+      outcome: "found",
+      value: { title: "Weekly groceries", version: 2 },
+    });
   });
 
   it("refuses a stale version with the current version and changes nothing", async () => {
@@ -73,7 +80,10 @@ describe("updateList, trashList and restoreList", { timeout: 60_000 }, () => {
     const list = await createPersonalList();
     await trashList(db.db, actor, list.id);
 
-    const outcome = await updateList(db.db, actor, list.id, { title: "Renamed", expectedVersion: 2 });
+    const outcome = await updateList(db.db, actor, list.id, {
+      title: "Renamed",
+      expectedVersion: 2,
+    });
 
     expect(outcome).toEqual({ outcome: "not-found" });
   });

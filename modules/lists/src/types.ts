@@ -20,6 +20,11 @@ export type UpdateListInput = z.output<typeof updateListRequestSchema>;
 
 export type ListListQuery = z.output<typeof listListQuerySchema>;
 
+export interface ListFieldChanges {
+  readonly title?: string;
+  readonly archived?: boolean;
+}
+
 export type ListSortColumn = "updatedAt" | "createdAt";
 
 export interface ListsActor {
@@ -62,8 +67,7 @@ export interface ListCursor {
 }
 
 export type ListOutcome<Value> =
-  | { readonly outcome: "found"; readonly value: Value }
-  | { readonly outcome: "not-found" };
+  { readonly outcome: "found"; readonly value: Value } | { readonly outcome: "not-found" };
 
 export interface ListPage {
   readonly items: readonly ListRecord[];

@@ -14,7 +14,5 @@ export const getList = (
 ): Promise<ListOutcome<ListRecord>> =>
   runAsActor(db, actor, async (tx): Promise<ListOutcome<ListRecord>> => {
     const row = await findListRow(tx, listId);
-    return row === null
-      ? { outcome: "not-found" }
-      : { outcome: "found", value: toListRecord(row) };
+    return row === null ? { outcome: "not-found" } : { outcome: "found", value: toListRecord(row) };
   });

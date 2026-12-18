@@ -14,6 +14,8 @@ describe("list cursor", () => {
 
   it("refuses a cursor that is not a list cursor", () => {
     expect(decodeListCursor("not-a-cursor")).toBeNull();
-    expect(decodeListCursor(Buffer.from('{"sortValue":"x","id":"y"}').toString("base64url"))).toBeNull();
+    expect(
+      decodeListCursor(Buffer.from('{"sortValue":"x","id":"y"}').toString("base64url")),
+    ).toBeNull();
   });
 });

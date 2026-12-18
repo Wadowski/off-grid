@@ -3,6 +3,6 @@
 
 import { z } from "zod";
 
-export const LIST_TITLE_MAX_LENGTH = 200;
+const LIST_TITLE_MAX_LENGTH = 200;
 
 export const listTitleSchema = z.string().trim().max(LIST_TITLE_MAX_LENGTH);

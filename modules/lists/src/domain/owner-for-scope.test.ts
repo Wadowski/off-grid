@@ -8,11 +8,17 @@ describe("ownerForScope", () => {
   const actor = { userId: "user-1", familyId: "family-1" };
 
   it("owns a personal list by the user", () => {
-    expect(ownerForScope("personal", actor)).toEqual({ ownerUserId: "user-1", ownerFamilyId: null });
+    expect(ownerForScope("personal", actor)).toEqual({
+      ownerUserId: "user-1",
+      ownerFamilyId: null,
+    });
   });
 
   it("owns a family list by the active family", () => {
-    expect(ownerForScope("family", actor)).toEqual({ ownerUserId: null, ownerFamilyId: "family-1" });
+    expect(ownerForScope("family", actor)).toEqual({
+      ownerUserId: null,
+      ownerFamilyId: "family-1",
+    });
   });
 
   it("has no owner for a family list without an active family", () => {

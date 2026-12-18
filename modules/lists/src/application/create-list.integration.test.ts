@@ -65,6 +65,10 @@ describe("createList", { timeout: 60_000 }, () => {
       { scope: "family", title: "Groceries", listType: "shopping" },
     );
 
-    expect(list).toMatchObject({ listType: "shopping", ownerFamilyId: familyId, ownerUserId: null });
+    expect(list).toMatchObject({
+      listType: "shopping",
+      ownerFamilyId: familyId,
+      ownerUserId: null,
+    });
   });
 });

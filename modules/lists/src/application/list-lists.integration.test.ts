@@ -38,7 +38,11 @@ describe("listLists", { timeout: 60_000 }, () => {
     ...overrides,
   });
 
-  const createIn = (scope: "personal" | "family", title: string, listType: "general" | "shopping") =>
+  const createIn = (
+    scope: "personal" | "family",
+    title: string,
+    listType: "general" | "shopping",
+  ) =>
     createList(
       db.db,
       actor,
@@ -53,7 +57,12 @@ describe("listLists", { timeout: 60_000 }, () => {
     await createIn("personal", "Groceries", "shopping");
     await createIn("family", "Chores", "general");
 
-    const page = await listLists(db.db, actor, query({ scope: "personal", listType: "shopping" }), null);
+    const page = await listLists(
+      db.db,
+      actor,
+      query({ scope: "personal", listType: "shopping" }),
+      null,
+    );
 
     expect(page.total).toBe(1);
     expect(page.items.map((list) => list.title)).toEqual(["Groceries"]);
@@ -73,7 +82,12 @@ describe("listLists", { timeout: 60_000 }, () => {
     await createIn("personal", "B", "general");
     await createIn("personal", "C", "general");
 
-    const first = await listLists(db.db, actor, query({ limit: 2, sort: "created", direction: "asc" }), null);
+    const first = await listLists(
+      db.db,
+      actor,
+      query({ limit: 2, sort: "created", direction: "asc" }),
+      null,
+    );
     expect(first.items).toHaveLength(2);
     expect(first.total).toBe(3);
     expect(first.nextCursor).not.toBeNull();
@@ -82,7 +96,9 @@ describe("listLists", { timeout: 60_000 }, () => {
       db.db,
       actor,
       query({ limit: 2, sort: "created", direction: "asc" }),
-      first.nextCursor === null ? null : { sortValue: first.items[1]!.createdAt.toISOString(), id: first.items[1]!.id },
+      first.nextCursor === null
+        ? null
+        : { sortValue: first.items[1]!.createdAt.toISOString(), id: first.items[1]!.id },
     );
     expect(second.items.map((list) => list.title)).toEqual(["C"]);
   });

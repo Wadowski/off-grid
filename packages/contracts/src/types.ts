@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { z } from "zod";
+import type { listTypeSchema } from "./list-type-schema.js";
 import type { notificationCategorySchema } from "./notification-category-schema.js";
 import type { notificationTypeSchema } from "./notification-type-schema.js";
 import type { notificationSchema } from "./notification-schema.js";
@@ -128,3 +129,5 @@ export type SetNoteTodoRequest = z.input<typeof setNoteTodoRequestSchema>;
 export type CreateNoteFolderRequest = z.input<typeof createNoteFolderRequestSchema>;
 export type RenameNoteFolderRequest = z.input<typeof renameNoteFolderRequestSchema>;
 export type MoveNoteFolderRequest = z.input<typeof moveNoteFolderRequestSchema>;
+
+export type ListType = z.infer<typeof listTypeSchema>;

@@ -17,7 +17,11 @@ export const registerTrashList = (api: FastifyInstance, context: ListsRouteConte
       if (!params.success) {
         return sendValidationFailed(reply, params.error);
       }
-      const outcome = await trashList(context.db, toActor(context, request, userId), params.data.id);
+      const outcome = await trashList(
+        context.db,
+        toActor(context, request, userId),
+        params.data.id,
+      );
       if (outcome.outcome === "not-found") {
         return sendNotFound(reply);
       }
