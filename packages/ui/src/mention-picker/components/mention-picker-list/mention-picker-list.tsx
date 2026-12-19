@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { OptionList, Text } from "@offgrid/ui";
+import { OptionList } from "../../../option-list/option-list.js";
+import { Text } from "../../../text/text.js";
 import { toOptionItems } from "./to-option-items.js";
 import type { MentionPickerListProps } from "./types.js";
 
 export const MentionPickerList = ({
+  labels,
+  testId,
   view,
   listId,
   labelId,
@@ -14,10 +17,10 @@ export const MentionPickerList = ({
   onPick,
 }: MentionPickerListProps) => {
   if (view.kind === "loading") {
-    return <Text variant="caption" textId="notes.editor.mentions.loading" />;
+    return <Text variant="caption" textId={labels.loading} />;
   }
   if (view.kind === "noOne") {
-    return <Text variant="caption" textId="notes.editor.mentions.noOne" />;
+    return <Text variant="caption" textId={labels.noOne} />;
   }
   if (view.kind === "closed") {
     return null;
@@ -26,11 +29,11 @@ export const MentionPickerList = ({
     <OptionList
       id={listId}
       labelledBy={labelId}
-      items={toOptionItems(view)}
+      items={toOptionItems({ items: view.items, ambiguousTextId: labels.ambiguous })}
       highlightedIndex={activeIndex}
       density={placement === "phone" ? "comfortable" : "compact"}
       onSelect={onPick}
-      testId="mention-picker-list"
+      testId={testId}
     />
   );
 };

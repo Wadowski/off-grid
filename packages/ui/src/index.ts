@@ -168,4 +168,6 @@ export { MobileListPinnedCard } from "./mobile-list/components/mobile-list-pinne
 export { TrashListBody } from "./trash-list/components/trash-list-body/trash-list-body.js";
 export { SharedItemRow } from "./shared-items-list/components/shared-item-row/shared-item-row.js";
 export { MoveDialog } from "./move-dialog/move-dialog.js";
+export { MentionPicker } from "./mention-picker/mention-picker.js";
 export type { MoveDialogSection } from "./move-dialog/types.js";
+export type { MentionPickerViewModel } from "./mention-picker/types.js";
