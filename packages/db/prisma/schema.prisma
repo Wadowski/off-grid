@@ -777,3 +777,86 @@ model FoodUnit {
   @@map("unit")
   @@schema("food")
 }
+
+model FoodNutrient {
+  code         String                    @id @db.VarChar(64)
+  nutrientGroup String                   @map("nutrient_group") @db.VarChar(10)
+  unit         String                    @db.VarChar(10)
+  sortOrder    Int                       @map("sort_order")
+  translations FoodNutrientTranslation[]
+
+  @@map("nutrient")
+  @@schema("food")
+}
+
+model FoodNutrientTranslation {
+  nutrientCode String       @map("nutrient_code") @db.VarChar(64)
+  locale       String       @db.VarChar(5)
+  name         String       @db.VarChar(100)
+  nutrient     FoodNutrient @relation(fields: [nutrientCode], references: [code])
+
+  @@id([nutrientCode, locale])
+  @@map("nutrient_translation")
+  @@schema("food")
+}
+
+model FoodAllergen {
+  code         String                    @id @db.VarChar(64)
+  sortOrder    Int                       @map("sort_order")
+  translations FoodAllergenTranslation[]
+
+  @@map("allergen")
+  @@schema("food")
+}
+
+model FoodAllergenTranslation {
+  allergenCode String       @map("allergen_code") @db.VarChar(64)
+  locale       String       @db.VarChar(5)
+  name         String       @db.VarChar(100)
+  allergen     FoodAllergen @relation(fields: [allergenCode], references: [code])
+
+  @@id([allergenCode, locale])
+  @@map("allergen_translation")
+  @@schema("food")
+}
+
+model FoodDietType {
+  code         String                    @id @db.VarChar(64)
+  sortOrder    Int                       @map("sort_order")
+  translations FoodDietTypeTranslation[]
+
+  @@map("diet_type")
+  @@schema("food")
+}
+
+model FoodDietTypeTranslation {
+  dietTypeCode String       @map("diet_type_code") @db.VarChar(64)
+  locale       String       @db.VarChar(5)
+  name         String       @db.VarChar(100)
+  dietType     FoodDietType @relation(fields: [dietTypeCode], references: [code])
+
+  @@id([dietTypeCode, locale])
+  @@map("diet_type_translation")
+  @@schema("food")
+}
+
+model FoodIngredientCategory {
+  code         String                            @id @db.VarChar(64)
+  createdBy    String?                           @map("created_by") @db.Uuid
+  createdAt    DateTime                          @default(now()) @map("created_at") @db.Timestamptz(6)
+  translations FoodIngredientCategoryTranslation[]
+
+  @@map("ingredient_category")
+  @@schema("food")
+}
+
+model FoodIngredientCategoryTranslation {
+  ingredientCategoryCode String                 @map("ingredient_category_code") @db.VarChar(64)
+  locale                 String                 @db.VarChar(5)
+  name                   String                 @db.VarChar(60)
+  ingredientCategory     FoodIngredientCategory @relation(fields: [ingredientCategoryCode], references: [code])
+
+  @@id([ingredientCategoryCode, locale])
+  @@map("ingredient_category_translation")
+  @@schema("food")
+}
