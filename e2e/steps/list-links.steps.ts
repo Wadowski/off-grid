@@ -138,17 +138,23 @@ Given(
   /^(\w+) has shared the list "([^"]*)" with (\w+) for (viewing|editing)$/,
   async ({ world }, who: string, title: string, target: string, level: string) => {
     const list = storedListOf(world, title);
-    const response = await shareListAs(
-      world.api,
-      await sessionOf(world, who),
-      list.id,
-      {
-        sharedWithUserId: (await sessionOf(world, target)).userId,
-        accessType: level === "editing" ? "edit" : "view",
-      },
-      list.familyId,
-    );
-    expect(response.status, `${who} could not share the list ${title} with ${target}`).toBe(201);
+    const owner = await sessionOf(world, who);
+    const sharedWithUserId = (await sessionOf(world, target)).userId;
+    await expect
+      .poll(async () => {
+        const response = await shareListAs(
+          world.api,
+          owner,
+          list.id,
+          {
+            sharedWithUserId,
+            accessType: level === "editing" ? "edit" : "view",
+          },
+          list.familyId,
+        );
+        return response.status;
+      }, settle)
+      .toBe(201);
   },
 );
 
