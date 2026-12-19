@@ -9,7 +9,7 @@ import { linkableEntityTypeSchema } from "./linkable-entity-type-schema.js";
 import { linkableKinds } from "./linkable-kinds.js";
 
 const uuid = "11111111-1111-4111-8111-111111111111";
-const kinds = ["calendar-event", "file", "note"] as const;
+const kinds = ["calendar-event", "file", "list", "note"] as const;
 
 describe("linkable kind registry", () => {
   it("derives the type enum from the registry", () => {
@@ -22,7 +22,7 @@ describe("linkable kind registry", () => {
     );
   });
 
-  it("keeps the released pair matrix: note with note is the only refused pair", () => {
+  it("refuses note with note and list with list, and allows every other pair", () => {
     const allowed = kinds.flatMap((source) =>
       kinds
         .filter((target) => isLinkablePair(source, target))
@@ -32,12 +32,18 @@ describe("linkable kind registry", () => {
       [
         "calendar-event>calendar-event",
         "calendar-event>file",
+        "calendar-event>list",
         "calendar-event>note",
         "file>calendar-event",
         "file>file",
+        "file>list",
         "file>note",
+        "list>calendar-event",
+        "list>file",
+        "list>note",
         "note>calendar-event",
         "note>file",
+        "note>list",
       ].sort(),
     );
   });
@@ -50,6 +56,26 @@ describe("linkable kind registry", () => {
       targetId: uuid,
     });
     expect(result.success).toBe(false);
+  });
+
+  it("refuses a list linked to a list at the request boundary", () => {
+    const result = createCrossEntityLinkRequestSchema.safeParse({
+      sourceType: "list",
+      sourceId: uuid,
+      targetType: "list",
+      targetId: uuid,
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("accepts a list linked to a note at the request boundary", () => {
+    const result = createCrossEntityLinkRequestSchema.safeParse({
+      sourceType: "list",
+      sourceId: uuid,
+      targetType: "note",
+      targetId: uuid,
+    });
+    expect(result.success).toBe(true);
   });
 
   it("accepts a file linked to a note at the request boundary", () => {
@@ -68,6 +94,11 @@ describe("linkable kind registry", () => {
     ).toThrow();
     expect(crossEntityLinkEndSchema.parse({ type: "note", id: uuid, title: "" })).toEqual({
       type: "note",
+      id: uuid,
+      title: "",
+    });
+    expect(crossEntityLinkEndSchema.parse({ type: "list", id: uuid, title: "" })).toEqual({
+      type: "list",
       id: uuid,
       title: "",
     });

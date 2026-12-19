@@ -12,5 +12,5 @@ export const calendarEventLinkableKind = {
     id: uuidSchema,
     title: eventTitleSchema,
   }),
-  linksWith: ["calendar-event", "file", "note"],
+  linksWith: ["calendar-event", "file", "list", "note"],
 } as const;
