@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { uuidSchema } from "@offgrid/contracts";
+import { z } from "zod";
 import type { IngredientCursor } from "../../types.js";
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ingredientCursorSchema = z.tuple([z.string(), uuidSchema]);
 
 const parseJson = (text: string): unknown => {
   try {
@@ -14,13 +16,8 @@ const parseJson = (text: string): unknown => {
 };
 
 export const decodeIngredientCursor = (encoded: string): IngredientCursor | null => {
-  const parsed = parseJson(Buffer.from(encoded, "base64url").toString("utf8"));
-  if (!Array.isArray(parsed) || parsed.length !== 2) {
-    return null;
-  }
-  const [nameKey, id] = parsed;
-  if (typeof nameKey !== "string" || typeof id !== "string" || !UUID_PATTERN.test(id)) {
-    return null;
-  }
-  return { nameKey, id };
+  const parsed = ingredientCursorSchema.safeParse(
+    parseJson(Buffer.from(encoded, "base64url").toString("utf8")),
+  );
+  return parsed.success ? { nameKey: parsed.data[0], id: parsed.data[1] } : null;
 };

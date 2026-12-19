@@ -6,7 +6,7 @@ import { publishIngredientArchived } from "../../events/ingredients/publish-ingr
 import { archiveFoodIngredientRow } from "../../infrastructure/ingredients/archive-food-ingredient-row.js";
 import type { IngredientRecord } from "../../types.js";
 import { loadEditableIngredient } from "./load-editable-ingredient.js";
-import { reloadIngredient } from "./reload-ingredient.js";
+import { getFoodIngredient } from "./get-food-ingredient.js";
 import { runAsActor } from "./run-as-actor.js";
 
 export const archiveFoodIngredient = (
@@ -20,7 +20,7 @@ export const archiveFoodIngredient = (
       return existing;
     }
     const archivedRows = await archiveFoodIngredientRow(tx, id);
-    const ingredient = await reloadIngredient(tx, id);
+    const ingredient = await getFoodIngredient(tx, id);
     if (archivedRows === 1) {
       await publishIngredientArchived(tx, actorUserId, ingredient);
     }

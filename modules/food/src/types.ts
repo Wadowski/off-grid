@@ -72,6 +72,7 @@ export interface IngredientTranslations {
 export interface IngredientRow {
   readonly id: string;
   readonly name: string;
+  readonly nameKey: string;
   readonly categoryCode: string;
   readonly unit: string;
   readonly createdBy: string;

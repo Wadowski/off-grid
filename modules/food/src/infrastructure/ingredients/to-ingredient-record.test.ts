@@ -8,6 +8,7 @@ import { toIngredientRecord } from "./to-ingredient-record.js";
 const row = (overrides: Partial<IngredientRow> = {}): IngredientRow => ({
   id: "0b9d4f6e-2f0e-4d62-8d0a-0c2f6a1f3a11",
   name: "Oats",
+  nameKey: "oats",
   categoryCode: "grains",
   unit: "g",
   createdBy: "6f1f0c2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",

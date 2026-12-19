@@ -10,7 +10,7 @@ import type { IngredientChanges, IngredientRecord } from "../../types.js";
 import { IngredientArchivedError } from "../errors/ingredient-archived-error.js";
 import { IngredientVersionConflictError } from "../errors/ingredient-version-conflict-error.js";
 import { loadEditableIngredient } from "./load-editable-ingredient.js";
-import { reloadIngredient } from "./reload-ingredient.js";
+import { getFoodIngredient } from "./get-food-ingredient.js";
 import { runAsActor } from "./run-as-actor.js";
 import { validateIngredientReferences } from "./validate-ingredient-references.js";
 
@@ -40,10 +40,10 @@ export const updateFoodIngredient = (
       categoryCode: changes.categoryCode,
     });
     if (updatedRows === 0) {
-      throw new IngredientVersionConflictError((await reloadIngredient(tx, id)).version);
+      throw new IngredientVersionConflictError((await getFoodIngredient(tx, id)).version);
     }
     await replaceFoodIngredientSets(tx, id, changes);
-    const ingredient = await reloadIngredient(tx, id);
+    const ingredient = await getFoodIngredient(tx, id);
     await publishIngredientUpdated(tx, actorUserId, ingredient);
     return ingredient;
   });

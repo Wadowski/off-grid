@@ -3,7 +3,6 @@
 
 import type { ModuleDatabase } from "@offgrid/db";
 import { encodeIngredientCursor } from "../../domain/ingredients/encode-ingredient-cursor.js";
-import { normalizeIngredientName } from "../../domain/ingredients/normalize-ingredient-name.js";
 import { findFoodIngredients } from "../../infrastructure/ingredients/find-food-ingredients.js";
 import { toIngredientRecord } from "../../infrastructure/ingredients/to-ingredient-record.js";
 import type { IngredientPage, IngredientSearchInput } from "../../types.js";
@@ -19,7 +18,7 @@ export const searchFoodIngredients = async (
     records: pageRows.map(toIngredientRecord),
     nextCursor:
       rows.length > input.limit && last !== undefined
-        ? encodeIngredientCursor({ nameKey: normalizeIngredientName(last.name), id: last.id })
+        ? encodeIngredientCursor({ nameKey: last.nameKey, id: last.id })
         : null,
   };
 };
