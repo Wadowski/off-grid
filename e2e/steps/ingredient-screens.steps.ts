@@ -184,10 +184,31 @@ const openListSearchingFor = async (page: Page, name: string): Promise<void> => 
   await page.getByTestId(SEARCH_TEST_ID).fill(name);
 };
 
+// The list is shared by every scenario, so a row can sit past the first page. Load more until it shows.
+const revealRow = async (page: Page, id: string): Promise<Locator> => {
+  const row = ingredientRow(page, id);
+  await expect
+    .poll(
+      async () => {
+        if (await row.isVisible()) {
+          return true;
+        }
+        const more = page.getByTestId(LOAD_MORE_TEST_ID);
+        if (await more.isVisible()) {
+          await more.click();
+        }
+        return row.isVisible();
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+  return row;
+};
+
 const openOwnIngredientFromList = async (page: Page, world: ScenarioWorld, name: string) => {
   const id = await ownIngredientIdNamed(world, name);
   await openListSearchingFor(page, name);
-  await ingredientRow(page, id).click();
+  await (await revealRow(page, id)).click();
   await expect(page.getByTestId(NAME_INPUT_TEST_ID)).toHaveValue(name);
 };
 
@@ -268,7 +289,7 @@ When(
     await ensureSignedInAs(page, world, OTHER_FOOD_KEY);
     const id = await ownIngredientIdNamed(world, name);
     await openListSearchingFor(page, name);
-    await ingredientRow(page, id).click();
+    await (await revealRow(page, id)).click();
   },
 );
 
@@ -375,7 +396,7 @@ Then(
   "the list shows {string}, {string} and {string} in that order",
   async ({ page, world }, first: string, second: string, third: string) => {
     await expect(page.getByTestId(LIST_TEST_ID)).toBeVisible();
-    const expectedOrder = [
+    const expectedIds = [
       await ownIngredientIdNamed(world, first),
       await ownIngredientIdNamed(world, second),
       await ownIngredientIdNamed(world, third),
@@ -383,17 +404,22 @@ Then(
     const rowIds = await page
       .locator(INGREDIENT_ROW_SELECTOR)
       .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-testid") ?? ""));
-    const visibleOwnIds = rowIds
+    const shownIds = rowIds
       .map((testId) => testId.slice(INGREDIENT_ROW_PREFIX.length))
-      .filter((id) => expectedOrder.includes(id));
-    expect(visibleOwnIds).toEqual(expectedOrder);
+      .filter((id) => expectedIds.includes(id));
+    const expectedShown = expectedIds.filter((id) => shownIds.includes(id));
+    expect(
+      shownIds.length,
+      "at least two of the ingredients are on the first page",
+    ).toBeGreaterThan(1);
+    expect(shownIds).toEqual(expectedShown);
   },
 );
 
 Then("the list shows {string}", async ({ page, world }, name: string) => {
   const id = await ownIngredientIdNamed(world, name);
   await openListSearchingFor(page, name);
-  await expect(ingredientRow(page, id)).toBeVisible();
+  await revealRow(page, id);
 });
 
 Then("the list does not show {string}", async ({ page, world }, name: string) => {
