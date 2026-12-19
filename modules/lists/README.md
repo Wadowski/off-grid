@@ -11,7 +11,7 @@ Owner: module team (lists)
 - Trash a list (`DELETE /lists/:id`) and restore it (`POST /lists/:id/restore`).
 - Purge: a daily worker permanently deletes lists trashed longer than `OFFGRID_LISTS_TRASH_RETENTION_DAYS` (default 30, range 1 to 3650). Each purged list publishes `list-removed-v1`.
 - Publish `list-created-v1`, `list-updated-v1` and `list-removed-v1` through the outbox. The created and updated events carry the list title, which the relations module needs for links ([ADR 0070](../../docs/adr/0070-lists-as-linkable-entities.md)). Item events carry no text.
-- Share a list with one active person as `view` or `edit` (`POST`, `PATCH` and `DELETE /lists/:id/shares/:sharedWithUserId`, `GET /lists/:id/shares`). One share per (list, person). A share cannot go to a family or a link, and cannot carry manage. A share publishes no event (ADR 0068).
+- Share a list with one active person as `view` or `edit` (`POST`, `PATCH` and `DELETE /lists/:id/shares/:sharedWithUserId`, `GET /lists/:id/shares`). One share per (list, person). A share cannot go to a family or a link, and cannot carry manage. A share publishes `list-share-added-v1` when it is made or its access changes, and `list-share-removed-v1` when it is removed, left, or deleted because the sharer left the family, in the same transaction ([ADR 0070](../../docs/adr/0070-lists-as-linkable-entities.md)). `lists.list_access.version` comes from `lists.list_share_counter` through a trigger and survives a removal, so a share added again takes the next version. The events carry no title and no names.
 - `GET /lists/shared-with-me` returns the live lists shared with the caller, grouped by the sharer, and `GET /lists/share-targets` pages the display names of active accounts for the picker (names only, no email).
 
 ## Layout
@@ -38,5 +38,5 @@ Migrations `20261223000000_lists_family_member_role`, `20261223000100_lists_shar
 ## Not built yet
 
 - Items and their statuses (OG-269). Item-level checks and the "a view share cannot check an item" test belong to OG-269, which must use `resolveListAccess`.
-- Mentions (OG-283). Share events (`list-share-added-v1`, `list-share-removed-v1`, ADR 0070) and share notifications (see ADR 0068). Until share events exist, a person a list is shared with does not see its links.
+- Mentions (OG-283) and share notifications (see ADR 0068).
 - The e2e scenarios in `e2e/features/lists/` stay `@wip` until the web app exists (OG-271 and its follow-ups).
