@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AsyncStatus } from "../async-resource/types.js";
 import { loadSharedWithMe } from "./load-shared-with-me.js";
-import { useSharedFallbackRefresh } from "./use-shared-fallback-refresh.js";
+import { useSharedFallbackRefresh } from "../shares/use-shared-fallback-refresh.js";
 import { useSharedInboxRefresh } from "./use-shared-inbox-refresh.js";
 import { useSharedSignalRefresh } from "./use-shared-signal-refresh.js";
 import { useNotificationsInboxContext } from "../notifications/inbox-context/use-notifications-inbox-context.js";
