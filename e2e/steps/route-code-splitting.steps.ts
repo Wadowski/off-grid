@@ -129,13 +129,16 @@ Then("the calendar agenda heading is shown", async ({ page }) => {
   await expect(mainHeadingOf(page)).toBeVisible({ timeout: ROUTE_TIMEOUT_MS });
 });
 
-Then(/^the code of the (files|notes|lists) area has been requested$/, async ({ page }, area: string) => {
-  await expect
-    .poll(() => requestedAreaChunks.get(page)?.get(area)?.length ?? 0, {
-      timeout: ROUTE_TIMEOUT_MS,
-    })
-    .toBeGreaterThan(0);
-});
+Then(
+  /^the code of the (files|notes|lists) area has been requested$/,
+  async ({ page }, area: string) => {
+    await expect
+      .poll(() => requestedAreaChunks.get(page)?.get(area)?.length ?? 0, {
+        timeout: ROUTE_TIMEOUT_MS,
+      })
+      .toBeGreaterThan(0);
+  },
+);
 
 Then("an error says the page could not be loaded", async ({ page }) => {
   const failure = page.getByTestId("chunk-load-failed");
