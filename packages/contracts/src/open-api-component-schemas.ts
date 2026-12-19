@@ -33,6 +33,14 @@ import { errorResponseSchema } from "./error-response-schema.js";
 import { familyIdSchema } from "./family-id-schema.js";
 import { familyListSchema } from "./family-list-schema.js";
 import { foodUnitListSchema } from "./food-unit-list-schema.js";
+import {
+  createFoodIngredientCategoryRequestSchema,
+  foodAllergenListSchema,
+  foodDietTypeListSchema,
+  foodIngredientCategoryListSchema,
+  foodIngredientCategorySchema,
+  foodNutrientListSchema,
+} from "./food-reference-schemas.js";
 import { instanceSettingsSchema } from "./instance-settings-schema.js";
 import { instanceSettingsUpdateSchema } from "./instance-settings-update-schema.js";
 import { mailSettingsRequestSchema } from "./mail-settings-request-schema.js";
@@ -120,6 +128,12 @@ export const openApiComponentSchemas = {
   SelectActiveFamilyRequest: selectActiveFamilyRequestSchema,
   FamilyList: familyListSchema,
   FoodUnitList: foodUnitListSchema,
+  FoodNutrientList: foodNutrientListSchema,
+  FoodAllergenList: foodAllergenListSchema,
+  FoodDietTypeList: foodDietTypeListSchema,
+  FoodIngredientCategory: foodIngredientCategorySchema,
+  FoodIngredientCategoryList: foodIngredientCategoryListSchema,
+  CreateFoodIngredientCategoryRequest: createFoodIngredientCategoryRequestSchema,
   CreateAccountRequest: createAccountRequestSchema,
   AccountCreated: accountCreatedSchema,
   RegistrationStatus: registrationStatusSchema,
