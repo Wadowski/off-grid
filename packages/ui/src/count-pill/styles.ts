@@ -19,5 +19,5 @@ export const countPillStyle: CSSProperties = {
 
 export const selectedCountPillStyle: CSSProperties = {
   ...countPillStyle,
-  color: cssVar("color-accent-fg"),
+  color: cssVar("color-fg"),
 };

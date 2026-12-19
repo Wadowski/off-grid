@@ -145,3 +145,11 @@ export const checkListItemAs = async (
       failOnStatusCode: false,
     }),
   );
+
+export const countListsAs = async (
+  api: APIRequestContext,
+  session: Session,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.get("/api/lists/counts", { headers: headersFor(session), failOnStatusCode: false }),
+  );

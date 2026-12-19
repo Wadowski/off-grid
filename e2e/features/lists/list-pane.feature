@@ -14,8 +14,8 @@ Feature: The desktop lists page with a collections rail and a list cards pane
     And Anna has a personal shopping list "Groceries" with 2 of 5 items done
     When Anna opens the lists page on a desktop screen
     Then the lists pane shows a card for "Groceries" with the type "Shopping", the label "Personal" and "5 items"
-    And the card shows the progress "2 of 5 done"
-    And the card shows the time it was last updated
+    And the list card shows the progress "2 of 5 done"
+    And the list card shows the time it was last updated
 
   Scenario: A card of a family list shows the family name
     Given I am signed in as "Anna Kowalska", a regular member

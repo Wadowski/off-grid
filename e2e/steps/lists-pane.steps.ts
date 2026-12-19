@@ -9,6 +9,7 @@ import { createFamilyAs } from "../support/factories/files.js";
 import {
   addListItemAs,
   checkListItemAs,
+  countListsAs,
   createListAs,
   shareListAs,
   trashListAs,
@@ -108,7 +109,8 @@ const cardTitled = (page: Page, title: string): Locator =>
     has: page.getByTestId("list-card-title").filter({ hasText: new RegExp(`^${title}$`) }),
   });
 
-const paneOf = (page: Page): Locator => page.getByTestId("lists-list-pane");
+const paneOf = (page: Page): Locator =>
+  page.locator('[data-testid="lists-list-pane"], [data-testid="lists-trash-list"]');
 
 const isFocusedOn = (locator: Locator): Promise<boolean> =>
   locator.evaluate((element) => element === document.activeElement);
@@ -149,6 +151,13 @@ Given(
     );
     const id = expectCreated(response, `Anna could not create ${title} in ${family}`);
     listsOf(world).lists[title] = { id, title, ownerName: ANNA, familyId: created.id };
+    await expect
+      .poll(async () => {
+        const counts = await countListsAs(world.api, session);
+        const families = (counts.body as { families?: { familyId: string }[] }).families ?? [];
+        return families.some((entry) => entry.familyId === created.id);
+      }, "The lists module did not learn about the family in time")
+      .toBe(true);
   },
 );
 
