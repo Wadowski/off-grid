@@ -1,13 +1,23 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { ListListQuery } from "../../types.js";
+import type { ListListQuery, ListVisibility } from "../../types.js";
 
-export const toListWhere = (query: ListListQuery) => ({
+const toScopeWhere = (query: ListListQuery, visibility: ListVisibility) => {
+  const personal = { familyId: null, userId: visibility.userId };
+  const family = { familyId: { in: [...visibility.familyIds] } };
+  if (query.scope === "personal") {
+    return personal;
+  }
+  if (query.scope === "family") {
+    return family;
+  }
+  return { OR: [personal, family] };
+};
+
+export const toListWhere = (query: ListListQuery, visibility: ListVisibility) => ({
   deletedAt: null,
   archived: query.archived,
   ...(query.listType === undefined ? {} : { listType: query.listType }),
-  ...(query.scope === undefined
-    ? {}
-    : { familyId: query.scope === "personal" ? null : { not: null } }),
+  ...toScopeWhere(query, visibility),
 });

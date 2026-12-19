@@ -7,6 +7,7 @@ import type {
   listListQuerySchema,
   updateListRequestSchema,
 } from "@offgrid/contracts";
+import type { GrantableAccess } from "@offgrid/access-control";
 import type { BackgroundWorker } from "@offgrid/background-worker";
 import type { ModuleDatabase } from "@offgrid/db";
 import type { Logger } from "@offgrid/observability";
@@ -28,6 +29,11 @@ export interface ListFieldChanges {
 }
 
 export type ListSortColumn = "updatedAt" | "createdAt";
+
+export interface ListVisibility {
+  readonly userId: string;
+  readonly familyIds: readonly string[];
+}
 
 export interface ListsActor {
   readonly userId: string;
@@ -69,7 +75,9 @@ export interface ListCursor {
 }
 
 export type ListOutcome<Value> =
-  { readonly outcome: "found"; readonly value: Value } | { readonly outcome: "not-found" };
+  | { readonly outcome: "found"; readonly value: Value }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" };
 
 export interface ListPage {
   readonly items: readonly ListRecord[];
@@ -108,4 +116,120 @@ export interface FamilyMemberRoleChange {
   readonly userId: string;
   readonly isAdmin: boolean;
   readonly sourceVersion: number | null;
+}
+
+export type ListShareAccess = GrantableAccess;
+
+export interface DirectoryEntry {
+  readonly userId: string;
+  readonly displayName: string;
+}
+
+export interface ListShareFullRow {
+  readonly listId: string;
+  readonly sharedWithUserId: string;
+  readonly accessType: string;
+  readonly sharedByUserId: string;
+  readonly familyId: string | null;
+  readonly userId: string | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+export interface ListShareRecord {
+  readonly listId: string;
+  readonly ownerUserId: string | null;
+  readonly ownerFamilyId: string | null;
+  readonly sharedWithUserId: string;
+  readonly sharedWithDisplayName: string;
+  readonly accessType: ListShareAccess;
+  readonly sharedByUserId: string;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+export interface ShareTargetCursor {
+  readonly displayName: string;
+  readonly userId: string;
+}
+
+export interface ShareTargetPage {
+  readonly users: readonly DirectoryEntry[];
+  readonly nextCursor: string | null;
+}
+
+export interface SharedListEntry {
+  readonly sharedByUserId: string;
+  readonly sharedByDisplayName: string;
+  readonly listId: string;
+  readonly title: string;
+  readonly listType: ListType;
+  readonly archived: boolean;
+  readonly accessType: ListShareAccess;
+  readonly version: number;
+  readonly updatedAt: Date;
+}
+
+export interface SharedListsGroup {
+  readonly sharedByUserId: string;
+  readonly sharedByDisplayName: string;
+  readonly lists: readonly SharedListItem[];
+}
+
+export interface SharedListItem {
+  readonly id: string;
+  readonly title: string;
+  readonly listType: ListType;
+  readonly archived: boolean;
+  readonly accessType: ListShareAccess;
+  readonly version: number;
+  readonly updatedAt: Date;
+}
+
+export type ShareListOutcome =
+  | { readonly outcome: "created" | "changed" | "unchanged"; readonly value: ListShareRecord }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "target-refused" };
+
+export type ShareChangeOutcome =
+  | { readonly outcome: "found"; readonly value: ListShareRecord }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" };
+
+export type ShareRemovalOutcome =
+  | { readonly outcome: "removed" }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" };
+
+export type ListSharesOutcome =
+  | { readonly outcome: "found"; readonly value: readonly ListShareRecord[] }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" };
+
+export type ShareTargetPageOutcome =
+  | { readonly outcome: "found"; readonly value: ShareTargetPage }
+  | { readonly outcome: "invalid-cursor" };
+
+export interface ListShareManagementCase {
+  readonly owner: ListOwner;
+  readonly actorUserId: string;
+  readonly sharedByUserId: string;
+  readonly sharedWithUserId: string;
+  readonly isFamilyAdmin: boolean;
+  readonly removal: boolean;
+}
+
+export type ManageableListShareOutcome =
+  | { readonly outcome: "found"; readonly list: ListRow; readonly share: ListShareFullRow }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" };
+
+export interface NewListShareInput {
+  readonly listId: string;
+  readonly ownerUserId: string | null;
+  readonly ownerFamilyId: string | null;
+  readonly sharedWithUserId: string;
+  readonly accessType: ListShareAccess;
+  readonly sharedByUserId: string;
 }

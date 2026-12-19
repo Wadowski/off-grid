@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { listParamsSchema, listSchema, updateListRequestSchema } from "@offgrid/contracts";
-import { sendNotFound, sendValidationFailed, withUser } from "@offgrid/http";
+import { sendAccessDenied, sendNotFound, sendValidationFailed, withUser } from "@offgrid/http";
 import type { FastifyInstance } from "fastify";
 import { updateList } from "../../application/update-list.js";
 import { VersionConflictError } from "../../application/errors/version-conflict-error.js";
@@ -32,6 +32,9 @@ export const registerUpdateList = (api: FastifyInstance, context: ListsRouteCont
         );
         if (outcome.outcome === "not-found") {
           return sendNotFound(reply);
+        }
+        if (outcome.outcome === "forbidden") {
+          return sendAccessDenied(reply);
         }
         return reply.send(listSchema.parse(toList(outcome.value)));
       } catch (error) {

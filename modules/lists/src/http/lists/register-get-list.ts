@@ -18,7 +18,7 @@ export const registerGetList = (api: FastifyInstance, context: ListsRouteContext
         return sendValidationFailed(reply, params.error);
       }
       const outcome = await getList(context.db, toActor(context, request, userId), params.data.id);
-      if (outcome.outcome === "not-found") {
+      if (outcome.outcome !== "found") {
         return sendNotFound(reply);
       }
       return reply.send(listSchema.parse(toList(outcome.value)));
