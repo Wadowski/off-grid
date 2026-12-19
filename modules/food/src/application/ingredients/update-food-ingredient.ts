@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleDatabase } from "@offgrid/db";
-import { normalizeIngredientName } from "../../domain/ingredients/normalize-ingredient-name.js";
+import { normalizeName } from "../../domain/names/normalize-name.js";
 import { publishIngredientUpdated } from "../../events/ingredients/publish-ingredient-updated.js";
 import { replaceFoodIngredientSets } from "../../infrastructure/ingredients/replace-food-ingredient-sets.js";
 import { updateFoodIngredientRow } from "../../infrastructure/ingredients/update-food-ingredient-row.js";
@@ -36,7 +36,7 @@ export const updateFoodIngredient = (
     });
     const updatedRows = await updateFoodIngredientRow(tx, id, changes.version, {
       name: changes.name,
-      nameKey: changes.name === undefined ? undefined : normalizeIngredientName(changes.name),
+      nameKey: changes.name === undefined ? undefined : normalizeName(changes.name),
       categoryCode: changes.categoryCode,
     });
     if (updatedRows === 0) {

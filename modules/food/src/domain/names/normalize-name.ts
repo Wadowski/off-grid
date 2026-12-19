@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-export const normalizeIngredientName = (name: string): string =>
+export const normalizeName = (name: string): string =>
   name.trim().replace(/\s+/g, " ").toLowerCase();

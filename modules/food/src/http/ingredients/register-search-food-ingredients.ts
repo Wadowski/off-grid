@@ -5,7 +5,7 @@ import { foodIngredientListSchema, foodIngredientSearchQuerySchema } from "@offg
 import { sendError, sendValidationFailed, withUser } from "@offgrid/http";
 import type { FastifyInstance } from "fastify";
 import { searchFoodIngredients } from "../../application/ingredients/search-food-ingredients.js";
-import { decodeNameCursor } from "../../domain/name-cursor/decode-name-cursor.js";
+import { decodeNameCursor } from "../../domain/names/decode-name-cursor.js";
 import type { FoodRouteContext } from "../../types.js";
 import { parseRequestedLocale } from "../parse-requested-locale.js";
 import { toIngredientResponse } from "./to-ingredient-response.js";

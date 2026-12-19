@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { createFoodMealRequestSchema } from "@offgrid/contracts";
 import type { ModuleDatabase } from "@offgrid/db";
 import type { CurrentUserId } from "@offgrid/http";
+import type { z } from "zod";
 import type { FOOD_LOCALES } from "./constants.js";
 
 export interface FoodRouteContext {
@@ -162,3 +164,129 @@ export interface IngredientPage {
   readonly records: readonly IngredientRecord[];
   readonly nextCursor: string | null;
 }
+
+export type MealDifficulty = "easy" | "medium" | "hard";
+
+export interface MealIngredientLine {
+  readonly ingredientId: string;
+  readonly quantity: number;
+  readonly note: string | null;
+  readonly optional: boolean;
+}
+
+export interface MealTranslation {
+  readonly title: string;
+  readonly description: string | null;
+}
+
+export interface MealTranslations {
+  readonly en?: MealTranslation | undefined;
+  readonly pl?: MealTranslation | undefined;
+}
+
+export interface MealVersionContent {
+  readonly title: string;
+  readonly description: string | null;
+  readonly servings: number;
+  readonly prepMinutes: number | null;
+  readonly cookMinutes: number | null;
+  readonly difficulty: MealDifficulty | null;
+  readonly coverFileId: string | null;
+  readonly ingredients: readonly MealIngredientLine[];
+  readonly translations: MealTranslations;
+}
+
+export interface MealVersionRecord extends MealVersionContent {
+  readonly id: string;
+  readonly mealId: string;
+  readonly versionNumber: number;
+  readonly createdAt: Date;
+}
+
+export interface MealForkOrigin {
+  readonly mealId: string;
+  readonly versionNumber: number;
+}
+
+export interface MealRecord {
+  readonly id: string;
+  readonly createdBy: string;
+  readonly forkedFrom: MealForkOrigin | null;
+  readonly archivedAt: Date | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+  readonly version: number;
+  readonly currentVersion: MealVersionRecord;
+}
+
+export interface MealVersionRow {
+  readonly id: string;
+  readonly mealId: string;
+  readonly versionNumber: number;
+  readonly title: string;
+  readonly description: string | null;
+  readonly servings: number;
+  readonly prepMinutes: number | null;
+  readonly cookMinutes: number | null;
+  readonly difficulty: string | null;
+  readonly coverFileId: string | null;
+  readonly createdAt: Date;
+  readonly ingredients: readonly {
+    readonly sortOrder: number;
+    readonly ingredientId: string;
+    readonly quantity: { toNumber(): number };
+    readonly note: string | null;
+    readonly optional: boolean;
+  }[];
+  readonly translations: readonly {
+    readonly locale: string;
+    readonly title: string;
+    readonly description: string | null;
+  }[];
+}
+
+export interface MealRow {
+  readonly id: string;
+  readonly createdBy: string;
+  readonly titleKey: string;
+  readonly archivedAt: Date | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+  readonly version: number;
+  readonly currentVersion: MealVersionRow;
+  readonly forkedFromVersion: MealForkOrigin | null;
+}
+
+export interface MealInsert {
+  readonly id: string;
+  readonly createdBy: string;
+  readonly currentVersionId: string;
+  readonly forkedFromVersionId: string | null;
+  readonly titleKey: string;
+}
+
+export interface MealVersionInsert {
+  readonly id: string;
+  readonly mealId: string;
+  readonly versionNumber: number;
+  readonly content: MealVersionContent;
+}
+
+export interface MealPublishRequest {
+  readonly basedOnVersion: number;
+  readonly content: MealVersionContent;
+}
+
+export interface MealSearchInput {
+  readonly q?: string | undefined;
+  readonly includeArchived: boolean;
+  readonly limit: number;
+  readonly cursor?: NameCursor | undefined;
+}
+
+export interface MealPage {
+  readonly records: readonly MealRecord[];
+  readonly nextCursor: string | null;
+}
+
+export type MealRequestBody = z.infer<typeof createFoodMealRequestSchema>;
