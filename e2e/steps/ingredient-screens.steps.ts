@@ -188,6 +188,7 @@ const openOwnIngredientFromList = async (page: Page, world: ScenarioWorld, name:
   const id = await ownIngredientIdNamed(world, name);
   await openListSearchingFor(page, name);
   await ingredientRow(page, id).click();
+  await expect(page.getByTestId(NAME_INPUT_TEST_ID)).toHaveValue(name);
 };
 
 const createOwnIngredients = async (
