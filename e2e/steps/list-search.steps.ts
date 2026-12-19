@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page, type Request, type Response } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { accountOf } from "../support/event-links-ui.js";
 import {
@@ -147,17 +147,49 @@ const searchFor = async (page: Page, query: string): Promise<void> => {
     await expect(searchDialogOf(page)).toBeVisible({ timeout: 1000 });
   }).toPass();
   const field = searchFieldOf(page);
-  await expect(async () => {
-    const listsSearched = page.waitForResponse(
-      (response) =>
-        response.url().includes(SEARCH_RESPONSE_PATH) &&
-        new URL(response.url()).searchParams.get("q") === query,
-      { timeout: 8_000 },
+  const observed: string[] = [];
+  const onRequest = (request: Request): void => {
+    if (request.url().includes("/api/")) {
+      observed.push(`request ${request.method()} ${request.url()}`);
+    }
+  };
+  const onResponse = (response: Response): void => {
+    if (response.url().includes("/api/")) {
+      observed.push(`response ${response.status()} ${response.url()}`);
+    }
+  };
+  const onRequestFailed = (request: Request): void => {
+    observed.push(`failed ${request.url()} ${request.failure()?.errorText ?? ""}`);
+  };
+  page.on("request", onRequest);
+  page.on("response", onResponse);
+  page.on("requestfailed", onRequestFailed);
+  try {
+    await expect(async () => {
+      const listsSearched = page.waitForResponse(
+        (response) =>
+          response.url().includes(SEARCH_RESPONSE_PATH) &&
+          new URL(response.url()).searchParams.get("q") === query,
+        { timeout: 8_000 },
+      );
+      await field.fill("");
+      await field.fill(query);
+      await listsSearched;
+    }).toPass({ timeout: 30_000 });
+  } catch (error) {
+    const dialogText = await searchDialogOf(page)
+      .innerText({ timeout: 2_000 })
+      .catch(() => "(no dialog)");
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `Search for "${query}" got no lists response. ${reason}\nField value: ${await field.inputValue().catch(() => "(unreadable)")}\nDialog text: ${dialogText.slice(0, 600)}\nAPI calls seen:\n${observed.join("\n")}`,
+      { cause: error },
     );
-    await field.fill("");
-    await field.fill(query);
-    await listsSearched;
-  }).toPass({ timeout: 30_000 });
+  } finally {
+    page.off("request", onRequest);
+    page.off("response", onResponse);
+    page.off("requestfailed", onRequestFailed);
+  }
 };
 
 Given(
