@@ -44,6 +44,50 @@ Feature: Sharing lists
     And the item "Milk" is to buy for Anna
 
   @wip
+  Scenario: I share a personal list with a person for viewing
+    Given Anna is signed in
+    And Ben belongs to a family of his own
+    And Anna has a personal shopping list "Groceries"
+    When Anna shares the list "Groceries" with Ben for viewing
+    Then Anna sees Ben with access to the list "Groceries" as view only
+
+  @wip
+  Scenario: I change a share from viewing to editing
+    Given Anna is signed in
+    And Ben belongs to a family of his own
+    And Anna has a personal shopping list "Groceries"
+    And Anna has shared the list "Groceries" with Ben for viewing
+    When Anna changes Ben's access to the list "Groceries" to editing
+    Then Anna sees Ben with access to the list "Groceries" as editing
+
+  @wip
+  Scenario: I stop sharing a list with a person
+    Given Anna is signed in
+    And Ben belongs to a family of his own
+    And Anna has a personal shopping list "Groceries"
+    And Anna has shared the list "Groceries" with Ben for editing
+    When Anna stops sharing the list "Groceries" with Ben
+    Then Anna no longer sees Ben with access to the list "Groceries"
+
+  @wip @a11y
+  Scenario: The list share dialog is usable with a keyboard
+    Given Anna is signed in
+    And Ben belongs to a family of his own
+    And Anna has a personal shopping list "Groceries"
+    When Anna opens the share dialog for the list "Groceries" and uses only the keyboard
+    Then Anna can add Ben for viewing from the dialog
+
+  @wip
+  Scenario: A list shared with me appears without a manual reload
+    Given Anna is signed in
+    And Ben belongs to a family of his own
+    And Anna has a personal shopping list "Groceries"
+    And Ben has opened his shared lists
+    When Anna shares the list "Groceries" with Ben for viewing
+    And Ben returns to his shared lists
+    Then Ben sees the list "Groceries" under Anna
+
+  @wip
   Scenario: A list shared with me is grouped by the person who shared it
     Given Anna is signed in
     And Ben belongs to a family of his own
