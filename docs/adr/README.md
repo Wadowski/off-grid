@@ -83,3 +83,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0066](0066-lists-module-data-model.md)                             | Lists module: data model, item status, assignment, mentions, soft delete, suggestions and access | Accepted                  |
 | [0067](0067-system-created-calendars.md)                            | System-created calendars: a flag on the calendar and one creation rule                           | Accepted                  |
 | [0068](0068-lists-sharing-security-definer.md)                      | Lists sharing: one SECURITY DEFINER insert check and the lists share picker                      | Accepted                  |
+| [0069](0069-lists-item-read-for-sharees.md)                         | Lists: sharees read the live items of a shared list, and suggestions use them                    | Accepted                  |
