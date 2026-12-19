@@ -16,6 +16,9 @@ Owner: platform team
 - `EmptyState`: the message for a list or view with nothing to show, with an icon tile, a title, an optional hint and an optional button. Its texts are catalog keys (`titleTextId`, `hintTextId`, `action.textId`); the icon, its tone and size, the layout, the padding and the `role` are props with defaults.
 - `FileTypeIcon`, `FileRow`, `FileCard`: a file or folder as an icon, a list row or a grid card, with selected state, an optional trailing slot and optional `onActivate`. `FileCard` takes an optional `media` slot.
 - `EntityLinkList`: the links of one entity grouped by type (events, then files and folders) with a count per group, in `compact` or `full` variant. Rows take `title`, an optional `subtitle` and an optional `onActivate`; the list fetches nothing and navigates nowhere, the caller decides.
+- Mobile list (`MobileListHeader`, `MobileListRow`, `MobileListGridCard`, `MobileListPinnedCard`, filters, sort, search, tag pills, status): the presentational parts of a phone folder list. Each takes catalog keys (`labels`), test ids (`testIds`) and a `renderLink` callback; the app supplies the router link and the data.
+- `TrashListBody`, `SharedItemRow`: the trash rows and a shared item row, with the same props pattern.
+- `MoveDialog`: the move sheet with one tree per target owner. `MentionPicker`: the `@` mention list, fed a view model of plain items.
 - `fileKindFromMimeType` and the `FileKind` type: maps an IANA media type to one of nine file kinds.
 
 Colours in `tokens` are checked against WCAG 2.2 AA contrast by `src/tokens.test.ts`.

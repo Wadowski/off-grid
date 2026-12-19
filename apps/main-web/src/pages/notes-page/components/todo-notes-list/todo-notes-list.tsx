@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Text } from "@offgrid/ui";
+import { Button, MobileListHeader, Text } from "@offgrid/ui";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useOutletContext } from "react-router-dom";
@@ -17,7 +17,11 @@ import { useNotesChanged } from "../../../../notes/use-notes-changed.js";
 import { useSetNoteTodo } from "../../../../notes/use-set-note-todo.js";
 import { useTodoNotes } from "../../../../notes/use-todo-notes.js";
 import type { NoteListItem, NotesOutletContext } from "../../../../notes/types.js";
-import { FolderListHeader } from "../mobile-folder-list/components/folder-list-header/folder-list-header.js";
+import {
+  mobileFolderListHeaderLabels,
+  mobileFolderListHeaderTestIds,
+} from "../mobile-folder-list/constants.js";
+import { renderMobileListLink } from "../../render-mobile-list-link.js";
 import { NotesListEnd } from "../notes-list-pane/components/notes-list-end/notes-list-end.js";
 import { NotesListEmpty } from "../notes-list-pane/components/notes-list-empty/notes-list-empty.js";
 import { NotesListSkeleton } from "../notes-list-pane/components/notes-list-skeleton/notes-list-skeleton.js";
@@ -55,8 +59,11 @@ export const TodoNotesList = ({ phone }: TodoNotesListProps) => {
 
   const renderHeader = () =>
     phone ? (
-      <FolderListHeader
+      <MobileListHeader
+        labels={mobileFolderListHeaderLabels}
+        testIds={mobileFolderListHeaderTestIds}
         backTo={NOTES_ROUTE_ROOT}
+        renderLink={renderMobileListLink}
         title={<Text variant="heading" textId="notes.todo.heading" />}
         subtitle={
           todo.status === "ready" ? (

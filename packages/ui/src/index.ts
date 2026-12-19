@@ -151,3 +151,23 @@ export type {
   SharedWithMeItem,
   SharedWithMeTestIds,
 } from "./shared-with-me/types.js";
+export type { MobileListLinkRenderProps } from "./mobile-list/types.js";
+export { MobileListHeader } from "./mobile-list/components/mobile-list-header/mobile-list-header.js";
+export { MobileListAccessoryBar } from "./mobile-list/components/mobile-list-accessory-bar/mobile-list-accessory-bar.js";
+export { MobileListStatus } from "./mobile-list/components/mobile-list-status/mobile-list-status.js";
+export { MobileListFiltersButton } from "./mobile-list/components/mobile-list-filters-button/mobile-list-filters-button.js";
+export { MobileListSearchField } from "./mobile-list/components/mobile-list-search-field/mobile-list-search-field.js";
+export { MobileListSortMenu } from "./mobile-list/components/mobile-list-sort-menu/mobile-list-sort-menu.js";
+export { MobileListViewToggle } from "./mobile-list/components/mobile-list-view-toggle/mobile-list-view-toggle.js";
+export { MobileListFiltersSheet } from "./mobile-list/components/mobile-list-filters-sheet/mobile-list-filters-sheet.js";
+export { MobileListTagPills } from "./mobile-list/components/mobile-list-tag-pills/mobile-list-tag-pills.js";
+export { MobileListChecklistProgress } from "./mobile-list/components/mobile-list-checklist-progress/mobile-list-checklist-progress.js";
+export { MobileListRow } from "./mobile-list/components/mobile-list-row/mobile-list-row.js";
+export { MobileListGridCard } from "./mobile-list/components/mobile-list-grid-card/mobile-list-grid-card.js";
+export { MobileListPinnedCard } from "./mobile-list/components/mobile-list-pinned-card/mobile-list-pinned-card.js";
+export { TrashListBody } from "./trash-list/components/trash-list-body/trash-list-body.js";
+export { SharedItemRow } from "./shared-items-list/components/shared-item-row/shared-item-row.js";
+export { MoveDialog } from "./move-dialog/move-dialog.js";
+export { MentionPicker } from "./mention-picker/mention-picker.js";
+export type { MoveDialogSection } from "./move-dialog/types.js";
+export type { MentionPickerViewModel } from "./mention-picker/types.js";
