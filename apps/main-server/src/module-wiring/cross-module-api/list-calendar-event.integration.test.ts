@@ -110,6 +110,7 @@ describe(
         modules: modulesFor(config),
         identity: (request) => resolveRequestIdentity(runtime, request),
       });
+      await runtime.eventBus.start();
       await register(ANNA);
       await register(TOM);
     });
@@ -117,6 +118,7 @@ describe(
     afterEach(async () => {
       linkOverride.link = null;
       linkOverride.pauseImmediately = false;
+      await runtime.eventBus.stop();
       await app.close();
       await runtime.pool.end();
     });
@@ -243,7 +245,7 @@ describe(
       const response = await postListEvent(anna, listId, calendarId);
 
       expect(response.statusCode).toBe(502);
-      expect(response.json()).toMatchObject({ error: { code: "LIST_EVENT_LINK_FAILED" } });
+      expect(response.json()).toMatchObject({ code: "LIST_EVENT_LINK_FAILED" });
       expect(await countEvents()).toBe(0);
     });
   },
