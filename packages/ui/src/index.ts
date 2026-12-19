@@ -91,8 +91,21 @@ export type {
   RailLinkProps,
   RailLinkRenderProps,
   RailNewFolderButtonProps,
+  RailSectionLink,
   RailSectionProps,
 } from "./collections-rail/types.js";
+export { OwnerSection } from "./collections-rail/owner-section/owner-section.js";
+export type {
+  OwnerSectionEmptyLabels,
+  OwnerSectionTestIds,
+} from "./collections-rail/owner-section/types.js";
+export { TagCloud } from "./collections-rail/tag-cloud/tag-cloud.js";
+export type {
+  TagCloudEntry,
+  TagCloudLabels,
+  TagCloudTestIds,
+} from "./collections-rail/tag-cloud/types.js";
+export { toToggledExpandedIds } from "./tree/to-toggled-expanded-ids.js";
 export { ShareDialog } from "./share-dialog/share-dialog.js";
 export { AccessLabel } from "./access-label/access-label.js";
 export { initialsOf } from "./initials/initials-of.js";
