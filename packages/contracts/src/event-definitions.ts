@@ -21,6 +21,8 @@ import { listItemCreatedV1 } from "./list-item-created-v1.js";
 import { listItemRemovedV1 } from "./list-item-removed-v1.js";
 import { listItemUpdatedV1 } from "./list-item-updated-v1.js";
 import { listRemovedV1 } from "./list-removed-v1.js";
+import { listShareAddedV1 } from "./list-share-added-v1.js";
+import { listShareRemovedV1 } from "./list-share-removed-v1.js";
 import { listUpdatedV1 } from "./list-updated-v1.js";
 import { noteCreatedV1 } from "./note-created-v1.js";
 import { noteMentionAddedV1 } from "./note-mention-added-v1.js";
@@ -46,6 +48,8 @@ export const eventDefinitions: readonly AnyEventDefinition[] = [
   listCreatedV1,
   listUpdatedV1,
   listRemovedV1,
+  listShareAddedV1,
+  listShareRemovedV1,
   listItemCreatedV1,
   listItemUpdatedV1,
   listItemRemovedV1,

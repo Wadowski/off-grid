@@ -52,6 +52,17 @@ export type StoredFolder = {
   familyId: string | null;
 };
 
+export type StoredList = {
+  id: string;
+  title: string;
+  ownerName: string;
+  familyId: string | null;
+};
+
+export type ListsWorld = {
+  lists: Record<string, StoredList>;
+};
+
 export type NotesWorld = {
   notes: Record<string, StoredNote>;
   viewedVersions: Record<string, number>;

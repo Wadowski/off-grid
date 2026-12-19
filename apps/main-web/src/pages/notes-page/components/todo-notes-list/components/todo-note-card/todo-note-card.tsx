@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, ProgressBar, Tag, Text } from "@offgrid/ui";
+import { Button, MobileListChecklistProgress, ProgressBar, Tag, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { ChecklistProgressPill } from "../../../mobile-folder-list/components/checklist-progress-pill/checklist-progress-pill.js";
 import { formatNoteTimestamp } from "../../../../../../notes/format-note-timestamp.js";
 import { formatTodoDueDate } from "../../../../../../notes/format-todo-due-date.js";
 import { toNoteCardValues } from "../../../../../../notes/to-note-card-values.js";
@@ -67,9 +66,14 @@ export const TodoNoteCard = ({ item, label, to, phone, onMarkDone }: TodoNoteCar
           />
         )}
         {phone ? (
-          <ChecklistProgressPill
-            openTodoCount={item.openTodoCount}
-            totalTodoCount={item.totalTodoCount}
+          <MobileListChecklistProgress
+            labelTextId="notes.mobile.todoProgress"
+            progressLabel={t("notes.mobile.todoProgress", {
+              done: progress.done,
+              total: progress.total,
+            })}
+            testId="checklist-progress-pill"
+            progress={progress}
           />
         ) : (
           <div style={todoNoteCardProgressStyle} data-testid="todo-note-progress">

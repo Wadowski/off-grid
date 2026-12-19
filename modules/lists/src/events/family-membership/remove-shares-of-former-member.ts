@@ -4,7 +4,7 @@
 import type { familyMemberRemovedV1 } from "@offgrid/contracts";
 import { withListsFormerMemberCleanupContext, type ModuleDatabase } from "@offgrid/db";
 import type { EventOf } from "@offgrid/event-bus";
-import { deleteFormerMemberFamilyShares } from "../../infrastructure/shares/delete-former-member-family-shares.js";
+import { removeFamilySharesMadeBy } from "./remove-family-shares-made-by.js";
 
 export const removeSharesOfFormerMember = async (
   db: ModuleDatabase,
@@ -17,6 +17,6 @@ export const removeSharesOfFormerMember = async (
   const leftUserId = event.payload.userId;
   await db.$transaction(async (tx) => {
     await withListsFormerMemberCleanupContext(tx);
-    await deleteFormerMemberFamilyShares(tx, familyId, leftUserId);
+    await removeFamilySharesMadeBy(tx, familyId, leftUserId);
   });
 };

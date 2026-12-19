@@ -7,6 +7,7 @@ import { createEventBus, publishOwnedEvent, withTransaction } from "@offgrid/eve
 import { createMemoryErrorSink } from "@offgrid/observability";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { readListShareRecipients } from "../../../test/read-list-share-recipients.js";
+import { readOutboxEvents } from "../../../test/read-outbox-events.js";
 import { seedFamilyMember } from "../../../test/seed-family-member.js";
 import { seedUserDirectory } from "../../../test/seed-user-directory.js";
 import { startListsTestDatabase } from "../../../test/start-lists-test-database.js";
@@ -105,6 +106,24 @@ describe("shares made by a member who leaves the family", { timeout: 60_000 }, (
     await deliver();
 
     expect(await getList(db.db, as(caraId), listId)).toEqual({ outcome: "not-found" });
+  });
+
+  it("publishes a removal for each deleted share, without a remover", async () => {
+    const listId = await familyList();
+
+    await publishLeave(benId);
+    await deliver();
+
+    const removals = await readOutboxEvents(db.admin, "list-share-removed-v1");
+    expect(removals).toHaveLength(1);
+    expect(removals[0]?.payload).toEqual({
+      listId,
+      ownerUserId: null,
+      ownerFamilyId: familyId,
+      sharedWithUserId: caraId,
+      removedByUserId: null,
+      reason: "sharer-left",
+    });
   });
 
   it("leaves the personal shares of the former member alone", async () => {

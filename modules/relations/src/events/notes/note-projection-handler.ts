@@ -6,8 +6,8 @@ import type { ModuleDatabase } from "@offgrid/db";
 import type { EventOf } from "@offgrid/event-bus";
 import { setOwnerContext } from "../../infrastructure/linkable-entities/set-owner-context.js";
 import { requireOwner } from "../require-owner.js";
-import { applyNoteRemoval } from "./apply-note-removal.js";
-import { applyNoteUpsert } from "./apply-note-upsert.js";
+import { applyLinkableEntityRemoval } from "../apply-linkable-entity-removal.js";
+import { applyLinkableEntityUpsert } from "../apply-linkable-entity-upsert.js";
 import { noteEndpointOf } from "../../infrastructure/link-kinds/note/note-endpoint-of.js";
 import { deletedAtOfNoteEvent } from "./deleted-at-of-note-event.js";
 
@@ -20,13 +20,13 @@ export const noteProjectionHandler = (
     const owner = requireOwner(event);
     await setOwnerContext(tx, owner);
     if (event.type === noteRemovedV1.name) {
-      return applyNoteRemoval(tx, {
+      return applyLinkableEntityRemoval(tx, {
         endpoint: noteEndpointOf(event.payload.noteId),
         deletedAt: new Date(event.occurredAt),
         sourceVersion: event.sourceVersion,
       });
     }
-    return applyNoteUpsert(tx, {
+    return applyLinkableEntityUpsert(tx, {
       endpoint: noteEndpointOf(event.payload.noteId),
       owner,
       containerId: event.payload.folderId,

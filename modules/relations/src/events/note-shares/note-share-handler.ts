@@ -7,8 +7,8 @@ import type { EventOf } from "@offgrid/event-bus";
 import { setOwnerContext } from "../../infrastructure/linkable-entities/set-owner-context.js";
 import { requireOwner } from "../require-owner.js";
 import { noteEndpointOf } from "../../infrastructure/link-kinds/note/note-endpoint-of.js";
-import { applyNoteShareAdded } from "./apply-note-share-added.js";
-import { applyNoteShareRemoved } from "./apply-note-share-removed.js";
+import { applyLinkableGrantAdded } from "../apply-linkable-grant-added.js";
+import { applyLinkableGrantRemoved } from "../apply-linkable-grant-removed.js";
 
 export const noteShareHandler = (
   db: ModuleDatabase,
@@ -18,13 +18,13 @@ export const noteShareHandler = (
     const owner = requireOwner(event);
     await setOwnerContext(tx, owner);
     if (event.type === noteShareRemovedV1.name) {
-      return applyNoteShareRemoved(tx, {
+      return applyLinkableGrantRemoved(tx, {
         endpoint: noteEndpointOf(event.payload.noteId),
         granteeUserId: event.payload.sharedWithUserId,
         sourceVersion: event.sourceVersion,
       });
     }
-    return applyNoteShareAdded(tx, {
+    return applyLinkableGrantAdded(tx, {
       endpoint: noteEndpointOf(event.payload.noteId),
       owner,
       granteeUserId: event.payload.sharedWithUserId,

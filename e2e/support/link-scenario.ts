@@ -76,6 +76,10 @@ export const endpointNamed = async (
   if (noteId !== undefined) {
     return { entityType: "note", entityId: noteId };
   }
+  const listId = world.lists?.lists[title]?.id;
+  if (listId !== undefined) {
+    return { entityType: "list", entityId: listId };
+  }
   const eventId = eventIdNamed(world, title);
   if (eventId !== undefined) {
     return { entityType: "calendar-event", entityId: eventId };
@@ -109,7 +113,7 @@ const noteTargetFamily = (
   source: LinkEndpointRef,
   target: LinkEndpointRef,
 ): string | undefined =>
-  source.entityType === "note"
+  source.entityType === "note" || source.entityType === "list"
     ? (linkScenario(world).familyOfEntity.get(target.entityId) ?? firstFamilyOf(world, who))
     : undefined;
 
@@ -139,7 +143,8 @@ const familyForList = (world: ScenarioWorld, entity: LinkEndpointRef): string | 
     scenario.familyOfEntity.get(entity.entityId) ??
     scenario.links.find(
       (link) =>
-        link.hasFile && (link.sourceId === entity.entityId || link.targetId === entity.entityId),
+        (link.hasFile || entity.entityType === "list") &&
+        (link.sourceId === entity.entityId || link.targetId === entity.entityId),
     )?.familyName
   );
 };

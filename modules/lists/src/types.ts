@@ -135,6 +135,7 @@ export interface ListShareFullRow {
   readonly sharedByUserId: string;
   readonly familyId: string | null;
   readonly userId: string | null;
+  readonly version: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }
@@ -147,9 +148,20 @@ export interface ListShareRecord {
   readonly sharedWithDisplayName: string;
   readonly accessType: ListShareAccess;
   readonly sharedByUserId: string;
+  readonly version: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }
+
+export interface ListShareRemoval extends ListOwner {
+  readonly listId: string;
+  readonly sharedWithUserId: string;
+  readonly removedByUserId: string | null;
+  readonly reason: ListShareRemovalReason;
+  readonly sourceVersion: number;
+}
+
+export type ListShareRemovalReason = "removed" | "left" | "sharer-left";
 
 export interface ShareTargetCursor {
   readonly displayName: string;

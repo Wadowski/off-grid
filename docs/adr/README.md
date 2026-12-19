@@ -85,4 +85,5 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0068](0068-lists-sharing-security-definer.md)                      | Lists sharing: one SECURITY DEFINER insert check and the lists share picker                      | Accepted                  |
 | [0069](0069-lists-item-read-for-sharees.md)                         | Lists: sharees read the live items of a shared list, and suggestions use them                    | Accepted                  |
 | [0070](0070-food-ingredient-editing.md)                             | Food ingredients: only the creator edits or archives                                             | Proposed                  |
-| [0071](0071-food-meal-versions-and-forks.md)                        | Food meals: immutable versions, publishing and forking                                           | Proposed                  |
+| [0071](0071-lists-as-linkable-entities.md)                          | Lists as linkable entities: list titles in events, share events and no list-to-list links        | Accepted                  |
+| [0072](0072-food-meal-versions-and-forks.md)                        | Food meals: immutable versions, publishing and forking                                           | Proposed                  |
