@@ -148,12 +148,18 @@ const searchFor = async (page: Page, query: string): Promise<void> => {
     await expect(searchDialogOf(page)).toBeVisible({ timeout: 1000 });
   }).toPass();
   const field = searchFieldOf(page);
-  const listsSearched = page.waitForResponse((response) =>
-    response.url().includes(SEARCH_RESPONSE_PATH),
-  );
-  await field.fill("");
-  await field.fill(query);
-  await listsSearched;
+  // Type again if the lists response for this exact query does not arrive in time.
+  await expect(async () => {
+    const listsSearched = page.waitForResponse(
+      (response) =>
+        response.url().includes(SEARCH_RESPONSE_PATH) &&
+        new URL(response.url()).searchParams.get("q") === query,
+      { timeout: 8_000 },
+    );
+    await field.fill("");
+    await field.fill(query);
+    await listsSearched;
+  }).toPass({ timeout: 30_000 });
 };
 
 Given(
