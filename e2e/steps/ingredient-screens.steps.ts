@@ -135,9 +135,19 @@ const ingredientRow = (page: Page, id: string): Locator =>
 const openIngredientList = async (page: Page, world: ScenarioWorld, key: IngredientKey) => {
   await ensureSignedInAs(page, world, key);
   await page.goto(`${webBaseUrl()}${LIST_ROUTE}`);
-  await expect(
-    page.getByTestId(LIST_TEST_ID).or(page.getByTestId(LIST_EMPTY_TEST_ID)),
-  ).toBeVisible();
+  const rendered = await page
+    .getByTestId(LIST_TEST_ID)
+    .or(page.getByTestId(LIST_EMPTY_TEST_ID))
+    .waitFor({ state: "visible", timeout: 30_000 })
+    .then(
+      () => true,
+      async () => {
+        console.log(`INGREDIENT LIST DID NOT RENDER at ${page.url()}`);
+        console.log(await page.locator("body").innerText());
+        return false;
+      },
+    );
+  expect(rendered, "the ingredient list did not render").toBe(true);
 };
 
 const openNewIngredientForm = async (page: Page, world: ScenarioWorld) => {
