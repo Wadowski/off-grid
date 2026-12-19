@@ -6,6 +6,7 @@ export { createAdminClient } from "./admin-client.js";
 export { createAuthClient } from "./auth-client.js";
 export { createCalendarClient } from "./calendar-client.js";
 export { createFilesClient } from "./files-client.js";
+export { createListsClient } from "./lists-client.js";
 export { createNotesClient } from "./notes-client.js";
 export { createNotificationsClient } from "./notifications-client.js";
 export { subscribeNotifications } from "./subscribe-notifications.js";

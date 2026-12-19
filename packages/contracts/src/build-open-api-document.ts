@@ -4,6 +4,7 @@
 import { calendarOpenApiPaths } from "./calendar-open-api-paths.js";
 import { filesOpenApiPaths } from "./files-open-api-paths.js";
 import { foodOpenApiPaths } from "./food-open-api-paths.js";
+import { listsOpenApiPaths } from "./lists-open-api-paths.js";
 import { notesOpenApiPaths } from "./notes-open-api-paths.js";
 import { notificationsOpenApiPaths } from "./notifications-open-api-paths.js";
 import { openApiComponentSchemas } from "./open-api-component-schemas.js";
@@ -27,6 +28,7 @@ export const buildOpenApiDocument = () => {
       ...relationsOpenApiPaths,
       ...systemOpenApiPaths,
       ...notesOpenApiPaths,
+      ...listsOpenApiPaths,
     },
     components: { schemas },
   };
