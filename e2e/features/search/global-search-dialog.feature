@@ -298,7 +298,6 @@ Feature: Global search dialog
     When I search for "dentist"
     Then I see no result "Dentist questions"
 
-  @wip
   Scenario: One query finds matching lists and list items in a Lists group
     Given I am signed in as "Anna Kowalska", a regular member
     And I have a personal shopping list "Groceries" with the item "Oat milk"
@@ -306,7 +305,6 @@ Feature: Global search dialog
     Then I see a group "Lists" with "Oat milk"
     And I see the result "Oat milk" with the caption "Groceries · Shopping"
 
-  @wip
   Scenario: The Lists tab shows only lists
     Given I am signed in as "Anna Kowalska", a regular member
     And my family has an event "Dentist visit" next week
