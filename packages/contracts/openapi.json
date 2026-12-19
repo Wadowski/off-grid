@@ -4206,7 +4206,8 @@
               "enum": [
                 "calendar",
                 "account-security",
-                "notes"
+                "notes",
+                "lists"
               ]
             }
           },
@@ -11438,7 +11439,8 @@
                     "event-invited",
                     "event-reminder",
                     "note-shared",
-                    "note-mentioned"
+                    "note-mentioned",
+                    "list-mentioned"
                   ]
                 },
                 "category": {
@@ -11446,7 +11448,8 @@
                   "enum": [
                     "calendar",
                     "account-security",
-                    "notes"
+                    "notes",
+                    "lists"
                   ]
                 },
                 "data": {
