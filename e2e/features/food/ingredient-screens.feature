@@ -8,14 +8,14 @@ Feature: Ingredient screens
   ingredient from a form that works on a desktop and on a phone. Only the person
   who created an ingredient can edit or archive it.
 
-  @ui @wip @screen:ingredient-list
+  @ui @screen:ingredient-list
   Scenario: A person opens the ingredient list and sees ingredients sorted by name
     Given a signed-in person
     And ingredients "Oats", "Apple" and "Rice" exist
     When the person opens the ingredient list
     Then the list shows "Apple", "Oats" and "Rice" in that order
 
-  @ui @wip
+  @ui
   Scenario: A person searches ingredients by name
     Given a signed-in person
     And ingredients "Oats", "Apple" and "Rice" exist
@@ -24,7 +24,7 @@ Feature: Ingredient screens
     Then the list shows "Oats"
     And the list does not show "Apple"
 
-  @ui @wip
+  @ui
   Scenario: A person filters ingredients by category
     Given a signed-in person
     And ingredients "Oats" in the category "grains" and "Apple" in the category "fruit" exist
@@ -33,7 +33,7 @@ Feature: Ingredient screens
     Then the list shows "Apple"
     And the list does not show "Oats"
 
-  @ui @wip
+  @ui
   Scenario: A person sees an empty state when no ingredient matches the search
     Given a signed-in person
     And ingredients "Oats" and "Apple" exist
@@ -47,7 +47,7 @@ Feature: Ingredient screens
     When the person opens the ingredient list
     Then the list says there are no ingredients yet
 
-  @ui @wip
+  @ui
   Scenario: A person loads the next page of ingredients
     Given a signed-in person
     And more ingredients than fit on one page exist
@@ -55,7 +55,7 @@ Feature: Ingredient screens
     And the person loads more ingredients
     Then the list shows the ingredients from the next page
 
-  @ui @wip @screen:ingredient-create
+  @ui @screen:ingredient-create
   Scenario: A person creates an ingredient with a category, unit and macros
     Given a signed-in person
     When the person opens the new ingredient form
@@ -66,7 +66,7 @@ Feature: Ingredient screens
     And the person saves the ingredient
     Then the ingredient list shows "Oats" in the category "Grains"
 
-  @ui @wip
+  @ui
   Scenario: A person enters a nutrient in a display unit and the stored value is converted
     Given a signed-in person
     When the person opens the new ingredient form
@@ -75,7 +75,7 @@ Feature: Ingredient screens
     And the person saves the ingredient
     Then the ingredient "Butter" has fat 28.35 g
 
-  @ui @wip
+  @ui
   Scenario: A person adds a new category while creating an ingredient
     Given a signed-in person
     When the person opens the new ingredient form
@@ -84,7 +84,7 @@ Feature: Ingredient screens
     And the person saves the ingredient
     Then the ingredient list shows "Quinoa" in the category "Seeds"
 
-  @ui @wip
+  @ui
   Scenario: A person sees that a category name already exists
     Given a signed-in person
     And the category "Grains" exists
@@ -92,7 +92,7 @@ Feature: Ingredient screens
     And the person adds the category "Grains"
     Then the form says a category with this name already exists
 
-  @ui @wip
+  @ui
   Scenario: A person enters micronutrients from the expandable section
     Given a signed-in person
     When the person opens the new ingredient form
@@ -102,7 +102,7 @@ Feature: Ingredient screens
     And the person saves the ingredient
     Then the ingredient "Spinach" has iron 2 mg
 
-  @ui @wip
+  @ui
   Scenario: A person sets allergens and diet types
     Given a signed-in person
     When the person opens the new ingredient form
@@ -112,7 +112,7 @@ Feature: Ingredient screens
     And the person saves the ingredient
     Then the ingredient "Milk" lists the allergen "Milk" and the diet type "Vegetarian"
 
-  @ui @wip
+  @ui
   Scenario: A person sees an error when the name is empty
     Given a signed-in person
     When the person opens the new ingredient form
@@ -120,7 +120,7 @@ Feature: Ingredient screens
     Then the form says to enter a name
     And the name field has focus
 
-  @ui @wip
+  @ui
   Scenario: A person keeps the entered values when saving fails
     Given a signed-in person
     When the person opens the new ingredient form
@@ -130,7 +130,7 @@ Feature: Ingredient screens
     Then the name field still shows "Oats"
     And the form shows a save error
 
-  @ui @wip
+  @ui
   Scenario: The creator edits an ingredient and the list shows the new name
     Given a signed-in person
     And the person has created the ingredient "Oats"
@@ -139,7 +139,7 @@ Feature: Ingredient screens
     And the person saves the ingredient
     Then the ingredient list shows "Rolled oats"
 
-  @ui @wip
+  @ui
   Scenario: The creator sees a conflict when the ingredient changed meanwhile
     Given a signed-in person
     And the person has created the ingredient "Oats"
@@ -157,7 +157,7 @@ Feature: Ingredient screens
     And the person archives the ingredient
     Then the ingredient list does not show "Oats"
 
-  @ui @wip
+  @ui
   Scenario: Another person does not see edit or archive actions
     Given a signed-in person
     And another signed-in person
@@ -165,14 +165,14 @@ Feature: Ingredient screens
     When the other person opens the ingredient "Oats" from the list
     Then the ingredient page has no edit or archive actions
 
-  @ui @wip
+  @ui
   Scenario: The ingredient form is usable on a phone
     Given a 390 px wide screen
     And a signed-in person
     When the person opens the new ingredient form
     Then the form shows the name field and the save button
 
-  @a11y @wip
+  @a11y
   Scenario: The ingredient list and form have no blocking accessibility violations
     Given a signed-in person
     And ingredients "Oats" and "Apple" exist
