@@ -1,0 +1,87 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import type { ParseKeys } from "i18next";
+import type { AsyncStatus } from "../async-resource/types.js";
+
+import type { components } from "@offgrid/api-client";
+import type { DisplayUnitCode } from "@offgrid/units";
+
+export type FoodIngredient = components["schemas"]["FoodIngredient"];
+
+export type FoodIngredientCategory = components["schemas"]["FoodIngredientCategory"];
+
+export type FoodNutrient = components["schemas"]["FoodNutrientList"]["nutrients"][number];
+
+export type FoodAllergen = components["schemas"]["FoodAllergenList"]["allergens"][number];
+
+export type FoodDietType = components["schemas"]["FoodDietTypeList"]["dietTypes"][number];
+
+export type FoodNutrientUnit = FoodNutrient["unit"];
+
+export type UnitChoice = "weight" | "volume" | "piece";
+
+export type NutrientDisplayUnit = DisplayUnitCode | "kcal";
+
+export type NutrientInput = {
+  readonly amount: string;
+  readonly displayUnit: NutrientDisplayUnit;
+};
+
+export type IngredientFormValues = {
+  readonly name: string;
+  readonly categoryCode: string;
+  readonly unitChoice: UnitChoice;
+  readonly nutrients: Readonly<Record<string, NutrientInput>>;
+  readonly allergenCodes: readonly string[];
+  readonly dietTypeCodes: readonly string[];
+};
+
+export type FoodReferenceData = {
+  readonly nutrients: readonly FoodNutrient[];
+  readonly allergens: readonly FoodAllergen[];
+  readonly dietTypes: readonly FoodDietType[];
+  readonly categories: readonly FoodIngredientCategory[];
+};
+
+export type IngredientSearchInput = {
+  readonly query: string;
+  readonly categoryCode: string;
+};
+
+export type IngredientErrorTextId =
+  | "food.ingredients.errors.saveFailed"
+  | "food.ingredients.errors.versionConflict"
+  | "food.ingredients.errors.forbidden"
+  | "food.ingredients.errors.categoryExists"
+  | "food.ingredients.errors.categoryInvalid"
+  | "food.ingredients.errors.loadFailed"
+  | "food.ingredients.errors.nameRequired"
+  | "food.ingredients.errors.categoryRequired"
+  | "food.ingredients.errors.nutrientInvalid";
+
+export type UnitChoiceTextIds = {
+  readonly label: ParseKeys;
+  readonly basis: ParseKeys;
+};
+
+export type FoodReferenceState = {
+  readonly reference: FoodReferenceData | undefined;
+  readonly status: AsyncStatus;
+  readonly reload: () => Promise<void>;
+};
+
+export type IngredientSearchState = {
+  readonly ingredients: readonly FoodIngredient[];
+  readonly status: AsyncStatus;
+  readonly hasMore: boolean;
+  readonly loadingMore: boolean;
+  readonly loadMore: () => Promise<void>;
+  readonly reload: () => Promise<void>;
+};
+
+export type IngredientState = {
+  readonly ingredient: FoodIngredient | undefined;
+  readonly status: AsyncStatus;
+  readonly reload: () => Promise<void>;
+};

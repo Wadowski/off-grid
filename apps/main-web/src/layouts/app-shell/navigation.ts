@@ -56,7 +56,13 @@ export const appNavItems: readonly AppNavItem[] = [
     path: "/files",
     matchSubpaths: true,
   },
-  { id: "meals", labelTextId: "nav.meals", iconName: "restaurant" },
+  {
+    id: "meals",
+    labelTextId: "nav.meals",
+    iconName: "restaurant",
+    path: "/meals/ingredients",
+    matchSubpaths: true,
+  },
 ];
 
 export const settingsNavItem: AppNavItem = {

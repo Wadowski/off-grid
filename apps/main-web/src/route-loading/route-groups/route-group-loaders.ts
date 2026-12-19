@@ -5,6 +5,7 @@ import { loadAdminPages } from "./load-admin-pages.js";
 import { loadAuthPages } from "./load-auth-pages.js";
 import { loadCalendarPages } from "./load-calendar-pages.js";
 import { loadFamilyPages } from "./load-family-pages.js";
+import { loadFoodPages } from "./load-food-pages.js";
 import { loadFilesPages } from "./load-files-pages.js";
 import { loadListsPages } from "./load-lists-pages.js";
 import { loadNotesPages } from "./load-notes-pages.js";
@@ -18,6 +19,7 @@ export const ROUTE_GROUP_LOADERS = {
   notes: loadNotesPages,
   lists: loadListsPages,
   files: loadFilesPages,
+  food: loadFoodPages,
   settings: loadSettingsPages,
   admin: loadAdminPages,
 } as const satisfies Record<RouteGroupName, () => Promise<unknown>>;

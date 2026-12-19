@@ -25,7 +25,7 @@ describe("AppNav", () => {
     cleanup();
   });
 
-  it("links to the family and calendar screens and lists the planned sections as unavailable", () => {
+  it("links to the family and calendar screens and the Meal Planner ingredients screen", () => {
     render(
       <MemoryRouter>
         <AppNav />
@@ -38,7 +38,11 @@ describe("AppNav", () => {
       "href",
       "/calendar",
     );
-    expect(nav.querySelectorAll(".og-app-nav-item-disabled")).toHaveLength(1);
+    expect(within(nav).getByRole("link", { name: "Meal Planner" })).toHaveAttribute(
+      "href",
+      "/meals/ingredients",
+    );
+    expect(nav.querySelectorAll(".og-app-nav-item-disabled")).toHaveLength(0);
   });
 
   it("links to the Files screen", () => {

@@ -58,10 +58,7 @@ export const createFoodClient = (client: ApiClient) => ({
     foodIngredientListSchema.parse(
       await client.request(
         "GET",
-        withNoteListQuery(
-          foodRoutes.ingredients,
-          foodIngredientSearchQuerySchema.parse(query),
-        ),
+        withNoteListQuery(foodRoutes.ingredients, foodIngredientSearchQuerySchema.parse(query)),
         undefined,
         undefined,
         signal,
