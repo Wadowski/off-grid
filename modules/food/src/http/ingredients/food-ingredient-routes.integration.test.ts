@@ -113,6 +113,123 @@ describe("food ingredient routes", { timeout: 60_000 }, () => {
     });
   });
 
+  const patch = (id: string, payload: unknown, userId: string | null = creator) =>
+    app.inject({
+      method: "PATCH",
+      url: `/food/ingredients/${id}`,
+      headers: userId === null ? {} : { "x-user-id": userId },
+      payload: payload as object,
+    });
+
+  const archive = (id: string, userId: string | null = creator) =>
+    app.inject({
+      method: "POST",
+      url: `/food/ingredients/${id}/archive`,
+      headers: userId === null ? {} : { "x-user-id": userId },
+    });
+
+  describe("PATCH /food/ingredients/:id", () => {
+    it("lets the creator rename it and replace the nutrients", async () => {
+      const created = (await create(oats)).json();
+
+      const response = await patch(created.id, {
+        version: 1,
+        name: "Rolled oats",
+        nutrients: [{ code: "fat", amount: 7 }],
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toMatchObject({
+        name: "Rolled oats",
+        nutrients: [{ code: "fat", amount: 7 }],
+        version: 2,
+      });
+    });
+
+    it("refuses another person with FORBIDDEN", async () => {
+      const created = (await create(oats)).json();
+
+      const response = await patch(created.id, { version: 1, name: "Mine" }, randomUUID());
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json().code).toBe("FORBIDDEN");
+    });
+
+    it("refuses a stale version with VERSION_CONFLICT", async () => {
+      const created = (await create(oats)).json();
+      await patch(created.id, { version: 1, name: "Rolled oats" });
+
+      const response = await patch(created.id, { version: 1, name: "Again" });
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toMatchObject({ code: "VERSION_CONFLICT", currentVersion: 2 });
+    });
+
+    it("refuses an archived ingredient with CONFLICT", async () => {
+      const created = (await create(oats)).json();
+      await archive(created.id);
+
+      const response = await patch(created.id, { version: 2, name: "Late" });
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json().code).toBe("CONFLICT");
+    });
+
+    it.each([
+      ["a unit change", { version: 1, unit: "ml" }],
+      ["a missing version", { name: "Oats" }],
+      ["an unknown allergen", { version: 1, allergenCodes: ["unobtainium"] }],
+    ])("refuses %s", async (_label, body) => {
+      const created = (await create(oats)).json();
+
+      const response = await patch(created.id, body);
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe("VALIDATION_FAILED");
+    });
+
+    it("answers 404 for an unknown id and 401 without a session", async () => {
+      expect((await patch(randomUUID(), { version: 1 })).statusCode).toBe(404);
+      expect((await patch(randomUUID(), { version: 1 }, null)).statusCode).toBe(401);
+    });
+  });
+
+  describe("POST /food/ingredients/:id/archive", () => {
+    it("archives for the creator and keeps it readable by others", async () => {
+      const created = (await create(oats)).json();
+
+      const response = await archive(created.id);
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json().archivedAt).not.toBeNull();
+      expect((await get(created.id)).json().archivedAt).toBe(response.json().archivedAt);
+    });
+
+    it("is idempotent", async () => {
+      const created = (await create(oats)).json();
+      const first = (await archive(created.id)).json();
+
+      const second = await archive(created.id);
+
+      expect(second.statusCode).toBe(200);
+      expect(second.json()).toEqual(first);
+    });
+
+    it("refuses another person with FORBIDDEN", async () => {
+      const created = (await create(oats)).json();
+
+      const response = await archive(created.id, randomUUID());
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json().code).toBe("FORBIDDEN");
+    });
+
+    it("answers 404 for an unknown id and 401 without a session", async () => {
+      expect((await archive(randomUUID())).statusCode).toBe(404);
+      expect((await archive(randomUUID(), null)).statusCode).toBe(401);
+    });
+  });
+
   describe("GET /food/ingredients/:id", () => {
     it("shows an ingredient to another signed-in person", async () => {
       const created = (await create(oats)).json();
