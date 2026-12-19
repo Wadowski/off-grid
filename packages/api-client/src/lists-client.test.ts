@@ -52,3 +52,66 @@ describe("createListsClient listItemSuggestions", () => {
     await expect(lists.listItemSuggestions(LIST_ID, { q: "mi" })).rejects.toThrow();
   });
 });
+
+const LIST = {
+  id: LIST_ID,
+  ownerUserId: "9f1d2c3b-4a5e-4f60-8a7b-1c2d3e4f5a6b",
+  ownerFamilyId: null,
+  title: "Books",
+  listType: "general",
+  archived: false,
+  deletedAt: null,
+  version: 1,
+  createdAt: "2026-12-18T10:00:00.000Z",
+  updatedAt: "2026-12-18T10:00:00.000Z",
+};
+
+describe("createListsClient listLists", () => {
+  it("reads a page with the query and the summary counts", async () => {
+    const { lists, transport } = listsWith({
+      items: [{ ...LIST, itemCount: 5, checkedCount: 2, sharedWithCount: 1 }],
+      nextCursor: null,
+      total: 1,
+    });
+
+    const page = await lists.listLists({ q: "boo", sort: "title", trashed: false }, FAMILY_ID);
+
+    expect(page.items[0]).toMatchObject({ itemCount: 5, checkedCount: 2, sharedWithCount: 1 });
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists?q=boo&sort=title&trashed=false`);
+    expect(new Headers(init?.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
+  });
+
+  it("rejects a page that has no counts", async () => {
+    const { lists } = listsWith({ items: [LIST], nextCursor: null, total: 1 });
+
+    await expect(lists.listLists()).rejects.toThrow();
+  });
+});
+
+describe("createListsClient countLists", () => {
+  it("reads the counts", async () => {
+    const counts = { all: 3, general: 2, shopping: 1, personal: 2, families: [], trash: 0 };
+    const { lists, transport } = listsWith(counts);
+
+    await expect(lists.countLists()).resolves.toEqual(counts);
+    expect(String(transport.mock.calls[0][0])).toBe(`${BASE_URL}/lists/counts`);
+  });
+
+  it("rejects counts that do not match", async () => {
+    const { lists } = listsWith({ all: -1 });
+
+    await expect(lists.countLists()).rejects.toThrow();
+  });
+});
+
+describe("createListsClient restoreList", () => {
+  it("posts the restore and returns the list", async () => {
+    const { lists, transport } = listsWith(LIST);
+
+    await expect(lists.restoreList(LIST_ID)).resolves.toEqual(LIST);
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists/${LIST_ID}/restore`);
+    expect(init?.method).toBe("POST");
+  });
+});

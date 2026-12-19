@@ -1170,6 +1170,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listLists"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lists/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["countLists"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lists/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restoreList"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lists/{id}/shares": {
         parameters: {
             query?: never;
@@ -2470,6 +2518,48 @@ export interface components {
                 listType: "general" | "shopping";
             })[];
             hasMore: boolean;
+        };
+        ListPage: {
+            items: {
+                id: string;
+                ownerUserId: string | null;
+                ownerFamilyId: string | null;
+                title: string;
+                listType: "general" | "shopping";
+                archived: boolean;
+                deletedAt: string | null;
+                version: number;
+                createdAt: string;
+                updatedAt: string;
+                itemCount: number;
+                checkedCount: number;
+                sharedWithCount: number;
+            }[];
+            nextCursor: string | null;
+            total: number;
+        };
+        List: {
+            id: string;
+            ownerUserId: string | null;
+            ownerFamilyId: string | null;
+            title: string;
+            listType: "general" | "shopping";
+            archived: boolean;
+            deletedAt: string | null;
+            version: number;
+            createdAt: string;
+            updatedAt: string;
+        };
+        ListCounts: {
+            all: number;
+            general: number;
+            shopping: number;
+            personal: number;
+            families: {
+                familyId: string;
+                count: number;
+            }[];
+            trash: number;
         };
         ListItemSuggestionPage: {
             items: {
@@ -7154,6 +7244,132 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listLists: {
+        parameters: {
+            query?: {
+                q?: string;
+                sort?: "updated" | "created" | "title";
+                direction?: "asc" | "desc";
+                scope?: "personal" | "family";
+                familyId?: string;
+                listType?: "general" | "shopping";
+                archived?: boolean;
+                trashed?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListPage"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    countLists: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListCounts"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    restoreList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
