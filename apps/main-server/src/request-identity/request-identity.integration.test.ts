@@ -18,6 +18,7 @@ import { createRuntime } from "../lifecycle/create-runtime.js";
 import {
   DEFAULT_FILES_MAX_UPLOAD_BYTES,
   DEFAULT_FILES_TRASH_RETENTION_DAYS,
+  DEFAULT_LISTS_TRASH_RETENTION_DAYS,
   DEFAULT_NOTES_TRASH_RETENTION_DAYS,
   FAMILY_HEADER,
 } from "../constants.js";
@@ -65,6 +66,7 @@ describe("request identity on the real stack", { timeout: 120_000 }, () => {
         maxUploadBytes: DEFAULT_FILES_MAX_UPLOAD_BYTES,
         trashRetentionDays: DEFAULT_FILES_TRASH_RETENTION_DAYS,
       },
+      lists: { trashRetentionDays: DEFAULT_LISTS_TRASH_RETENTION_DAYS },
       notes: { trashRetentionDays: DEFAULT_NOTES_TRASH_RETENTION_DAYS },
       logLevel: "error",
     };

@@ -625,6 +625,9 @@ importers:
 
   modules/lists:
     dependencies:
+      '@offgrid/background-worker':
+        specifier: workspace:*
+        version: link:../../packages/background-worker
       '@offgrid/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -640,6 +643,9 @@ importers:
       '@offgrid/http':
         specifier: workspace:*
         version: link:../../packages/http
+      '@offgrid/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
       fastify:
         specifier: 5.12.7
         version: 5.12.7

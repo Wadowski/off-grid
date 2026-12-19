@@ -21,7 +21,7 @@ export const modulesFor = (config: ServerConfig): readonly ModuleDescriptor[] =>
     mailEncryptionKey: config.mail.encryptionKey,
     authRateLimits: config.authRateLimits,
   }),
-  createListsModule(),
+  createListsModule({ trashRetentionDays: config.lists.trashRetentionDays }),
   createNotesModule({ trashRetentionDays: config.notes.trashRetentionDays }),
   createNotificationsModule(),
   relationsModule,
