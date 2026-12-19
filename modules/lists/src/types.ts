@@ -286,3 +286,46 @@ export type ListItemOutcome<Value> =
   | { readonly outcome: "found"; readonly value: Value }
   | { readonly outcome: "not-found" }
   | { readonly outcome: "invalid"; readonly reason: "status" | "assignee" };
+
+export interface SuggestionSourceRow {
+  readonly text: string;
+  readonly normalizedText: string;
+  readonly updatedAt: Date;
+}
+
+export interface SuggestionSortKey {
+  readonly prefix: boolean;
+  readonly useCount: number;
+  readonly updatedAt: string;
+  readonly normalizedText: string;
+}
+
+export interface RankedItemSuggestion extends SuggestionSortKey {
+  readonly text: string;
+}
+
+export type SuggestionCursor = SuggestionSortKey;
+
+export interface ItemSuggestionRecord {
+  readonly text: string;
+  readonly useCount: number;
+}
+
+export interface ItemSuggestionQuery {
+  readonly q: string;
+  readonly limit: number;
+}
+
+export interface ItemSuggestionPage {
+  readonly items: readonly ItemSuggestionRecord[];
+  readonly nextCursor: string | null;
+}
+
+export interface SuggestionSlice {
+  readonly items: readonly RankedItemSuggestion[];
+  readonly hasMore: boolean;
+}
+
+export type ItemSuggestionOutcome =
+  | { readonly outcome: "found"; readonly value: ItemSuggestionPage }
+  | { readonly outcome: "not-found" };
