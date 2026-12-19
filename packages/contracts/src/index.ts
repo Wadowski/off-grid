@@ -42,6 +42,7 @@ export * from "./family-list-schema.js";
 export * from "./food-unit-list-schema.js";
 export * from "./food-reference-schemas.js";
 export * from "./food-ingredient-schemas.js";
+export * from "./food-routes.js";
 export * from "./ingredient-archived-v1.js";
 export * from "./ingredient-created-v1.js";
 export * from "./ingredient-event-payload-schema.js";

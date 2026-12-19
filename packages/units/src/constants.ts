@@ -4,6 +4,7 @@
 import type { DisplayUnit } from "./types.js";
 
 export const DISPLAY_UNITS: readonly DisplayUnit[] = [
+  { code: "ug", kind: "mass", stored: "g", factor: 0.000001 },
   { code: "mg", kind: "mass", stored: "g", factor: 0.001 },
   { code: "g", kind: "mass", stored: "g", factor: 1 },
   { code: "kg", kind: "mass", stored: "g", factor: 1000 },
