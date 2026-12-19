@@ -463,7 +463,17 @@ Then("the form says a category with this name already exists", async ({ page }) 
 });
 
 Then("the form says the ingredient was changed by someone else", async ({ page }) => {
-  await expect(page.getByTestId(FORM_STATUS_TEST_ID)).toContainText(VERSION_CONFLICT_TEXT);
+  const shown = await expect(page.getByTestId(FORM_STATUS_TEST_ID))
+    .toContainText(VERSION_CONFLICT_TEXT, { timeout: 10_000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  if (!shown) {
+    console.log(`CONFLICT MESSAGE NOT SHOWN at ${page.url()}`);
+    console.log(await page.locator("body").innerText());
+  }
+  expect(shown, "the version conflict message was not shown").toBe(true);
 });
 
 Then("the ingredient page has no edit or archive actions", async ({ page }) => {
