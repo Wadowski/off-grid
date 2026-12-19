@@ -175,7 +175,12 @@ When(
 When(
   /^(\w+) tries to link the list "([^"]*)" to the (?:note|file|event|list) "([^"]*)"$/,
   async ({ world }, who: string, listTitle: string, targetTitle: string) => {
-    await attemptLink(world, who, listTitle, targetTitle);
+    await expect
+      .poll(async () => {
+        await attemptLink(world, who, listTitle, targetTitle);
+        return world.response?.status;
+      }, settle)
+      .not.toBe(404);
   },
 );
 
