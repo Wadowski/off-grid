@@ -93,3 +93,21 @@ export type {
   RailNewFolderButtonProps,
   RailSectionProps,
 } from "./collections-rail/types.js";
+export { ShareDialog } from "./share-dialog/share-dialog.js";
+export { AccessLabel } from "./access-label/access-label.js";
+export { initialsOf } from "./initials/initials-of.js";
+export type {
+  ShareDialogLabels,
+  ShareDialogTextLabels,
+  ShareEntry,
+  ShareLevel,
+  SharesState,
+  ShareTarget,
+  ShareTargetsState,
+} from "./share-dialog/types.js";
+export { SharedWithMeSection } from "./shared-with-me/shared-with-me-section.js";
+export type {
+  SharedWithMeGroup,
+  SharedWithMeItem,
+  SharedWithMeTestIds,
+} from "./shared-with-me/types.js";
