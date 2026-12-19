@@ -1495,6 +1495,7 @@ export const en = {
       calendar: "Calendar",
       "account-security": "Account & security",
       notes: "Notes",
+      lists: "Lists",
     },
     markAllRead: "Mark all as read",
     loadOlder: "Load older",
