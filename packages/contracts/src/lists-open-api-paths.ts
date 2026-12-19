@@ -5,7 +5,6 @@ import { z } from "zod";
 import { jsonContent } from "./json-content.js";
 import { listParamsSchema } from "./list-params-schema.js";
 import { listShareParamsSchema } from "./list-share-params-schema.js";
-import { listSearchPageSchema } from "./list-search-result-schema.js";
 import { listSearchQuerySchema } from "./list-search-query-schema.js";
 import { listShareTargetListQuerySchema } from "./list-share-target-list-query-schema.js";
 import { listsRoutes } from "./lists-routes.js";
