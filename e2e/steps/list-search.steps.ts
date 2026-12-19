@@ -1,7 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Locator, type Page, type Request, type Response } from "@playwright/test";
+import {
+  expect,
+  type ConsoleMessage,
+  type Locator,
+  type Page,
+  type Request,
+  type Response,
+} from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { accountOf } from "../support/event-links-ui.js";
 import {
@@ -158,12 +165,22 @@ const searchFor = async (page: Page, query: string): Promise<void> => {
       observed.push(`response ${response.status()} ${response.url()}`);
     }
   };
+  const onPageError = (error: Error): void => {
+    observed.push(`page error ${error.message}`);
+  };
+  const onConsole = (message: ConsoleMessage): void => {
+    if (message.type() === "error" || message.type() === "warning") {
+      observed.push(`console ${message.type()} ${message.text()}`);
+    }
+  };
   const onRequestFailed = (request: Request): void => {
     observed.push(`failed ${request.url()} ${request.failure()?.errorText ?? ""}`);
   };
   page.on("request", onRequest);
   page.on("response", onResponse);
   page.on("requestfailed", onRequestFailed);
+  page.on("pageerror", onPageError);
+  page.on("console", onConsole);
   try {
     await expect(async () => {
       const listsSearched = page.waitForResponse(
@@ -189,6 +206,8 @@ const searchFor = async (page: Page, query: string): Promise<void> => {
     page.off("request", onRequest);
     page.off("response", onResponse);
     page.off("requestfailed", onRequestFailed);
+    page.off("pageerror", onPageError);
+    page.off("console", onConsole);
   }
 };
 
