@@ -15,6 +15,7 @@ export const toListShareRecord = (
   sharedWithDisplayName,
   accessType: listShareAccessSchema.parse(row.accessType),
   sharedByUserId: row.sharedByUserId,
+  version: row.version,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
 });
