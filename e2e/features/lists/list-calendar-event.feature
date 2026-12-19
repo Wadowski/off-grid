@@ -6,7 +6,7 @@
 # linkable entity; a link is visible only to people who see both ends).
 # Only shopping lists create an event from the list.
 
-@module:lists @module:relations @module:calendar @wip
+@module:lists @module:relations @module:calendar
 Feature: Calendar event from a shopping list
 
   A person can create a calendar event from a shopping list. The event and the
