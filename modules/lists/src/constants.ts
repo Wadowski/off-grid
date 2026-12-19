@@ -37,6 +37,8 @@ export const CALENDAR_EVENT_INVALID_MESSAGE = "The calendar event cannot be crea
 
 export const LIST_EVENT_LINK_FAILED_MESSAGE = "The event could not be linked to the list.";
 
+export const LIST_EVENT_FORBIDDEN_MESSAGE = "You cannot create a calendar event from this list.";
+
 export const LISTS_TRASH_PURGE_INTERVAL_MS = DAY_MS;
 
 export const LISTS_TRASH_PURGE_FIRST_RUN_DELAY_MS = 2 * 60 * 1000;

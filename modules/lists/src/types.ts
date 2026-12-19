@@ -92,11 +92,14 @@ export interface ListPage {
   readonly total: number;
 }
 
-export interface ListsRouteContext {
+export interface ListsBaseRouteContext {
   readonly db: ModuleDatabase;
   readonly logger: Logger;
   readonly currentUserId: (request: FastifyRequest) => string | null;
   readonly currentFamilyId: (request: FastifyRequest) => string | null;
+}
+
+export interface ListsRouteContext extends ListsBaseRouteContext {
   readonly calendarPorts: ListCalendarPortsFactory;
 }
 

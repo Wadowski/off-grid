@@ -12,6 +12,7 @@ Owner: module team (lists)
 - Purge: a daily worker permanently deletes lists trashed longer than `OFFGRID_LISTS_TRASH_RETENTION_DAYS` (default 30, range 1 to 3650). Each purged list publishes `list-removed-v1`.
 - Publish `list-created-v1`, `list-updated-v1` and `list-removed-v1` through the outbox. The created and updated events carry the list title, which the relations module needs for links ([ADR 0071](../../docs/adr/0071-lists-as-linkable-entities.md)). Item events carry no text.
 - Share a list with one active person as `view` or `edit` (`POST`, `PATCH` and `DELETE /lists/:id/shares/:sharedWithUserId`, `GET /lists/:id/shares`). One share per (list, person). A share cannot go to a family or a link, and cannot carry manage. A share publishes `list-share-added-v1` when it is made or its access changes, and `list-share-removed-v1` when it is removed, left, or deleted because the sharer left the family, in the same transaction ([ADR 0071](../../docs/adr/0071-lists-as-linkable-entities.md)). `lists.list_access.version` comes from `lists.list_share_counter` through a trigger and survives a removal, so a share added again takes the next version. The events carry no title and no names.
+- Create a calendar event from a shopping list (`POST /lists/:id/calendar-event`). The body names a calendar and the event fields; without a title the event takes the list title. The event is created through the calendar API and linked through the links API, with the injected ports of [ADR 0073](../../docs/adr/0073-list-calendar-event-orchestration.md). The link waits up to about 5 seconds for the event to reach the relations projection. If the link fails, the event is removed (up to 3 attempts). Answers 201 with `{ event, link }`, 404 for a list or calendar the caller cannot see, 403 for a view sharee, 422 for a general list, and 502 `LIST_EVENT_LINK_FAILED` when the link failed.
 - `GET /lists/search?q=&limit=` searches the list titles and item texts the caller can see (ADR 0058). It skips archived and trashed lists and items, matches item text on the normalized text (case and accents ignored), and returns list hits first, then item hits. The query text is never logged.
 - `GET /lists/shared-with-me` returns the live lists shared with the caller, grouped by the sharer, and `GET /lists/share-targets` pages the display names of active accounts for the picker (names only, no email).
 
@@ -28,6 +29,7 @@ Under `src/`, the standard layout of [modules/README.md](../README.md) applies.
 - `http/lists/`: one route per file, and the mappers to the contract schemas.
 - `application/search-lists.ts` and `infrastructure/search/`: the search use case and its Prisma queries. `domain/search/`: the hit mappers.
 - `workers/trash-purge/`: the daily purge worker.
+- `application/calendar-event/`: the shopping list calendar event. It checks the list, creates the event, links it with a bounded wait and removes the event when the link fails. `http/calendar-event/`: the one route and its error mapping.
 
 ## Access
 
@@ -43,4 +45,5 @@ Migrations `20261223000000_lists_family_member_role`, `20261223000100_lists_shar
 
 - Items and their statuses (OG-269). Item-level checks and the "a view share cannot check an item" test belong to OG-269, which must use `resolveListAccess`.
 - Mentions (OG-283) and share notifications (see ADR 0068).
+- Recurring events, guests and linking items from the calendar event flow. A failed removal after a failed link leaves the event in the calendar (ADR 0073).
 - The e2e scenarios in `e2e/features/lists/` stay `@wip` until the web app exists (OG-271 and its follow-ups).
