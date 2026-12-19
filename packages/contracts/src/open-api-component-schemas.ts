@@ -32,6 +32,12 @@ import { createFamilyRequestSchema } from "./create-family-request-schema.js";
 import { errorResponseSchema } from "./error-response-schema.js";
 import { familyIdSchema } from "./family-id-schema.js";
 import { familyListSchema } from "./family-list-schema.js";
+import {
+  createFoodIngredientRequestSchema,
+  foodIngredientListSchema,
+  foodIngredientSchema,
+  updateFoodIngredientRequestSchema,
+} from "./food-ingredient-schemas.js";
 import { foodUnitListSchema } from "./food-unit-list-schema.js";
 import {
   createFoodIngredientCategoryRequestSchema,
@@ -135,6 +141,10 @@ export const openApiComponentSchemas = {
   FoodIngredientCategory: foodIngredientCategorySchema,
   FoodIngredientCategoryList: foodIngredientCategoryListSchema,
   CreateFoodIngredientCategoryRequest: createFoodIngredientCategoryRequestSchema,
+  FoodIngredient: foodIngredientSchema,
+  FoodIngredientList: foodIngredientListSchema,
+  CreateFoodIngredientRequest: createFoodIngredientRequestSchema,
+  UpdateFoodIngredientRequest: updateFoodIngredientRequestSchema,
   CreateAccountRequest: createAccountRequestSchema,
   AccountCreated: accountCreatedSchema,
   RegistrationStatus: registrationStatusSchema,
