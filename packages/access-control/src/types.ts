@@ -46,7 +46,7 @@ export type FamilyRole = "admin" | "member";
 
 export type GrantableAccess = "view" | "edit";
 
-export type NoteShareGrant = {
+export type ShareGrant = {
   sharedWithUserId: string;
   access: AccessType;
 };

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-export { buildNoteResource } from "./build-note-resource.js";
+export { buildSharedResource } from "./build-shared-resource.js";
 export { can } from "./can.js";
 export { canManageFamilyMembers } from "./can-manage-family-members.js";
 export { GRANTABLE_ACCESS } from "./constants.js";
@@ -16,7 +16,7 @@ export type {
   Action,
   FamilyRole,
   GrantableAccess,
-  NoteShareGrant,
+  ShareGrant,
   Resource,
   ReadOutcome,
   ReadOutcomeInput,
