@@ -6,10 +6,12 @@ import { webBaseUrl } from "./stack.js";
 
 export const FILES_PATH_PATTERN = /^\/files(\/[^/]+\/folder)?$/;
 export const NOTES_PATH_PATTERN = /^\/notes(\/.*)?$/;
+export const LISTS_PATH_PATTERN = /^\/lists(\/.*)?$/;
 
 const PATH_PATTERN_BY_DESTINATION = new Map<string, RegExp>([
   ["Files", FILES_PATH_PATTERN],
   ["Notes", NOTES_PATH_PATTERN],
+  ["Lists", LISTS_PATH_PATTERN],
 ]);
 
 export const openFromMainNavigation = async (page: Page, destination: string): Promise<void> => {

@@ -14,10 +14,12 @@ const ROUTE_TIMEOUT_MS = 10_000;
 const CALENDAR_CHUNK = /\/assets\/calendar-pages-[^/]+\.js$/;
 const FILES_CHUNK = /\/assets\/files-pages-[^/]+\.js$/;
 const NOTES_CHUNK = /\/assets\/notes-pages-[^/]+\.js$/;
+const LISTS_CHUNK = /\/assets\/lists-pages-[^/]+\.js$/;
 
 const AREA_LINKS: Record<string, { linkName: string; chunk: RegExp }> = {
   files: { linkName: "Files", chunk: FILES_CHUNK },
   notes: { linkName: "Notes", chunk: NOTES_CHUNK },
+  lists: { linkName: "Lists", chunk: LISTS_CHUNK },
 };
 
 const createRouteCodeReleaseGate = (): RouteCodeReleaseGate => {
@@ -84,7 +86,7 @@ Given("the next code load of the calendar area fails", async ({ page }) => {
 });
 
 When(
-  /^Anna hovers the link to the (files|notes) area on a desktop screen$/,
+  /^Anna hovers the link to the (files|notes|lists) area on a desktop screen$/,
   async ({ page }, area: string) => {
     await useDesktopScreen(page);
     recordAreaChunkRequests(page, area);
@@ -93,7 +95,7 @@ When(
 );
 
 When(
-  /^Anna moves keyboard focus to the link to the (files|notes) area on a desktop screen$/,
+  /^Anna moves keyboard focus to the link to the (files|notes|lists) area on a desktop screen$/,
   async ({ page }, area: string) => {
     await useDesktopScreen(page);
     recordAreaChunkRequests(page, area);
@@ -127,13 +129,16 @@ Then("the calendar agenda heading is shown", async ({ page }) => {
   await expect(mainHeadingOf(page)).toBeVisible({ timeout: ROUTE_TIMEOUT_MS });
 });
 
-Then(/^the code of the (files|notes) area has been requested$/, async ({ page }, area: string) => {
-  await expect
-    .poll(() => requestedAreaChunks.get(page)?.get(area)?.length ?? 0, {
-      timeout: ROUTE_TIMEOUT_MS,
-    })
-    .toBeGreaterThan(0);
-});
+Then(
+  /^the code of the (files|notes|lists) area has been requested$/,
+  async ({ page }, area: string) => {
+    await expect
+      .poll(() => requestedAreaChunks.get(page)?.get(area)?.length ?? 0, {
+        timeout: ROUTE_TIMEOUT_MS,
+      })
+      .toBeGreaterThan(0);
+  },
+);
 
 Then("an error says the page could not be loaded", async ({ page }) => {
   const failure = page.getByTestId("chunk-load-failed");

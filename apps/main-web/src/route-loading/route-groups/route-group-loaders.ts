@@ -6,6 +6,7 @@ import { loadAuthPages } from "./load-auth-pages.js";
 import { loadCalendarPages } from "./load-calendar-pages.js";
 import { loadFamilyPages } from "./load-family-pages.js";
 import { loadFilesPages } from "./load-files-pages.js";
+import { loadListsPages } from "./load-lists-pages.js";
 import { loadNotesPages } from "./load-notes-pages.js";
 import { loadSettingsPages } from "./load-settings-pages.js";
 import type { RouteGroupName } from "../types.js";
@@ -15,6 +16,7 @@ export const ROUTE_GROUP_LOADERS = {
   families: loadFamilyPages,
   calendar: loadCalendarPages,
   notes: loadNotesPages,
+  lists: loadListsPages,
   files: loadFilesPages,
   settings: loadSettingsPages,
   admin: loadAdminPages,

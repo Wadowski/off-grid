@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 export type RouteGroupName =
-  "auth" | "families" | "calendar" | "notes" | "files" | "settings" | "admin";
+  "auth" | "families" | "calendar" | "notes" | "lists" | "files" | "settings" | "admin";
 
 export type RouteGroupPathRule = {
   readonly path: string;
