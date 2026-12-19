@@ -87,3 +87,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0070](0070-food-ingredient-editing.md)                             | Food ingredients: only the creator edits or archives                                             | Proposed                  |
 | [0071](0071-lists-as-linkable-entities.md)                          | Lists as linkable entities: list titles in events, share events and no list-to-list links        | Accepted                  |
 | [0072](0072-food-meal-versions-and-forks.md)                        | Food meals: immutable versions, publishing and forking                                           | Proposed                  |
+| [0073](0073-food-meal-types.md)                                     | Food meal types: a server-wide list, many per meal, changed by the creator                       | Proposed                  |
