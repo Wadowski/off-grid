@@ -25,7 +25,7 @@ export const en = {
     family: "Family",
     calendar: "Calendar",
     notes: "Notes",
-    smartLists: "Smart Lists",
+    lists: "Lists",
     files: "Files",
     meals: "Meal Planner",
     settings: "Settings",
@@ -1107,6 +1107,9 @@ export const en = {
       currentVersion: "The current version of a file cannot be deleted.",
       failed: "Something went wrong. Try again.",
     },
+  },
+  lists: {
+    heading: "Lists",
   },
   notes: {
     rail: {

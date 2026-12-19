@@ -15,6 +15,8 @@ describe("routeGroupForPath", () => {
     expect(routeGroupForPath("/files/drive-1/folder/folder-2")).toBe(ROUTE_GROUP_LOADERS.files);
     expect(routeGroupForPath("/notes")).toBe(ROUTE_GROUP_LOADERS.notes);
     expect(routeGroupForPath("/notes/personal/all")).toBe(ROUTE_GROUP_LOADERS.notes);
+    expect(routeGroupForPath("/lists")).toBe(ROUTE_GROUP_LOADERS.lists);
+    expect(routeGroupForPath("/lists/groceries")).toBe(ROUTE_GROUP_LOADERS.lists);
     expect(routeGroupForPath("/settings/families/family-1")).toBe(ROUTE_GROUP_LOADERS.settings);
     expect(routeGroupForPath("/admin/email")).toBe(ROUTE_GROUP_LOADERS.admin);
   });

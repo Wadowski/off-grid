@@ -18,6 +18,7 @@ import { loadAuthPages } from "./route-loading/route-groups/load-auth-pages.js";
 import { loadCalendarPages } from "./route-loading/route-groups/load-calendar-pages.js";
 import { loadFamilyPages } from "./route-loading/route-groups/load-family-pages.js";
 import { loadFilesPages } from "./route-loading/route-groups/load-files-pages.js";
+import { loadListsPages } from "./route-loading/route-groups/load-lists-pages.js";
 import { loadNotesPages } from "./route-loading/route-groups/load-notes-pages.js";
 import { loadSettingsPages } from "./route-loading/route-groups/load-settings-pages.js";
 
@@ -48,6 +49,7 @@ const FileDetailsRoute = lazyPage(loadFilesPages, "FileDetailsPage");
 const NotesLayoutRoute = lazyPage(loadNotesPages, "NotesLayout");
 const NotesIndexRedirectRoute = lazyPage(loadNotesPages, "NotesIndexRedirect");
 const NotesPageRoute = lazyPage(loadNotesPages, "NotesPage");
+const ListsPageRoute = lazyPage(loadListsPages, "ListsPage");
 const SettingsRoute = lazyPage(loadSettingsPages, "SettingsPage");
 const SettingsFamiliesRoute = lazyPage(loadSettingsPages, "SettingsFamiliesPage");
 const FamilyManagerRoute = lazyPage(loadSettingsPages, "FamilyManagerPage");
@@ -101,6 +103,7 @@ export const appRoutes = createRoutesFromElements(
               <Route path=":owner" element={<NotesIndexRedirectRoute />} />
               <Route path=":owner/:folder/:noteId?" element={<NotesPageRoute />} />
             </Route>
+            <Route path="lists/*" element={<ListsPageRoute />} />
             <Route path="calendar/calendars" element={<CalendarsRoute />} />
             <Route path="calendar/new" element={<CreateCalendarRoute />} />
             <Route path="calendar/:calendarId" element={<EditCalendarRoute />} />
