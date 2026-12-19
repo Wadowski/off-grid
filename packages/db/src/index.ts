@@ -17,6 +17,7 @@ export { withFilesTrashPurgeContext } from "./with-files-trash-purge-context.js"
 export { withFilesContentTicketContext } from "./with-files-content-ticket-context.js";
 export { withFilesContentTicketPruneContext } from "./with-files-content-ticket-prune-context.js";
 export { withNotesMentionsContext } from "./with-notes-mentions-context.js";
+export { withListsMentionsContext } from "./with-lists-mentions-context.js";
 export { withListsTrashPurgeContext } from "./with-lists-trash-purge-context.js";
 export { withListsFormerMemberCleanupContext } from "./with-lists-former-member-cleanup-context.js";
 export { withNotesTrashPurgeContext } from "./with-notes-trash-purge-context.js";

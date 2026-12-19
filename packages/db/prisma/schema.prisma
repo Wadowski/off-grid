@@ -605,6 +605,32 @@ model ListsItem {
   @@schema("lists")
 }
 
+model ListsListMention {
+  listId          String   @map("list_id") @db.Uuid
+  mentionedUserId String   @map("mentioned_user_id") @db.Uuid
+  familyId        String?  @map("family_id") @db.Uuid
+  userId          String?  @map("user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([listId, mentionedUserId])
+  @@index([mentionedUserId], map: "list_mention_user_idx")
+  @@map("list_mention")
+  @@schema("lists")
+}
+
+model ListsItemMention {
+  itemId          String   @map("item_id") @db.Uuid
+  mentionedUserId String   @map("mentioned_user_id") @db.Uuid
+  familyId        String?  @map("family_id") @db.Uuid
+  userId          String?  @map("user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([itemId, mentionedUserId])
+  @@index([mentionedUserId], map: "item_mention_user_idx")
+  @@map("item_mention")
+  @@schema("lists")
+}
+
 model ListsFamilyMembership {
   familyId      String  @map("family_id") @db.Uuid
   userId        String  @map("user_id") @db.Uuid
