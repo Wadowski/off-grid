@@ -29,7 +29,7 @@ Feature: Ingredient screens
     Given a signed-in person
     And ingredients "Oats" in the category "grains" and "Apple" in the category "fruit" exist
     When the person opens the ingredient list
-    And the person filters the list by the category "fruit"
+    And the person filters the list by the category "Fruit"
     Then the list shows "Apple"
     And the list does not show "Oats"
 
