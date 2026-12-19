@@ -3,12 +3,12 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 import { classifySourceVersion } from "@offgrid/event-bus";
-import { LinkableEntityOutOfOrderError } from "../../application/errors/linkable-entity-out-of-order-error.js";
-import { findStoredLinkableGrant } from "../../infrastructure/linkable-grants/find-stored-linkable-grant.js";
-import { upsertLinkableGrant } from "../../infrastructure/linkable-grants/upsert-linkable-grant.js";
-import type { LinkableGrantState } from "../../types.js";
+import { LinkableEntityOutOfOrderError } from "../application/errors/linkable-entity-out-of-order-error.js";
+import { findStoredLinkableGrant } from "../infrastructure/linkable-grants/find-stored-linkable-grant.js";
+import { upsertLinkableGrant } from "../infrastructure/linkable-grants/upsert-linkable-grant.js";
+import type { LinkableGrantState } from "../types.js";
 
-export const applyNoteShareAdded = async (
+export const applyLinkableGrantAdded = async (
   tx: ModuleTransaction,
   change: LinkableGrantState,
 ): Promise<void> => {
