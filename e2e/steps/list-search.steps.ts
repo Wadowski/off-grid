@@ -39,7 +39,10 @@ const scenarioOf = (world: ScenarioWorld): ListsScenario => {
 };
 
 const expectStatus = (response: JsonResponse, status: number, message: string): void => {
-  expect(response.status, `${message} (status ${response.status})`).toBe(status);
+  expect(
+    response.status,
+    `${message} (status ${response.status}, body ${JSON.stringify(response.body)})`,
+  ).toBe(status);
 };
 
 const idOf = (response: JsonResponse): string => (response.body as { id: string }).id;
@@ -80,7 +83,7 @@ const createListWithItem = async (
     scope: ListScopeName;
     listType: ListTypeName;
     title: string;
-    itemText?: string;
+    itemText?: string | null;
     familyName?: string;
   },
 ): Promise<void> => {
@@ -95,7 +98,7 @@ const createListWithItem = async (
   expectStatus(created, 201, `${input.title} could not be created`);
   const listId = idOf(created);
   scenarioOf(world).lists.set(input.title, { id: listId, version: versionOf(created) });
-  if (input.itemText !== undefined) {
+  if (input.itemText !== undefined && input.itemText !== null) {
     await addItem(world, session, listId, input.itemText, familyId);
   }
 };
@@ -134,10 +137,12 @@ const resultNamed = (page: Page, title: string): Locator =>
   searchDialogOf(page).getByRole("option", { name: new RegExp(title, "i") });
 
 const searchFor = async (page: Page, query: string): Promise<void> => {
-  if (!(await searchDialogOf(page).isVisible())) {
-    await page.keyboard.press("Control+K");
-    await expect(searchDialogOf(page)).toBeVisible();
-  }
+  await expect(async () => {
+    if (!(await searchDialogOf(page).isVisible())) {
+      await page.keyboard.press("Control+K");
+    }
+    await expect(searchDialogOf(page)).toBeVisible({ timeout: 1000 });
+  }).toPass();
   const field = searchFieldOf(page);
   const listsSearched = page.waitForResponse((response) =>
     response.url().includes(SEARCH_RESPONSE_PATH),
@@ -149,7 +154,7 @@ const searchFor = async (page: Page, query: string): Promise<void> => {
 
 Given(
   /^(Anna|Ben) has a personal (general|shopping) list "([^"]*)"(?: with the item "([^"]*)")?$/,
-  async ({ world }, who: string, listType: string, title: string, itemText?: string) => {
+  async ({ world }, who: string, listType: string, title: string, itemText?: string | null) => {
     await createListWithItem(world, who, {
       scope: "personal",
       listType: listType as ListTypeName,
