@@ -4,6 +4,6 @@
 import type { ListCursor, ListRecord, ListSortColumn } from "../types.js";
 
 export const toListCursor = (sortColumn: ListSortColumn, list: ListRecord): ListCursor => ({
-  sortValue: list[sortColumn].toISOString(),
+  sortValue: sortColumn === "title" ? list.title : list[sortColumn].toISOString(),
   id: list.id,
 });
