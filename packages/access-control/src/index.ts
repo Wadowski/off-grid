@@ -3,6 +3,7 @@
 
 export { buildSharedResource } from "./build-shared-resource.js";
 export { can } from "./can.js";
+export { canManageShare } from "./can-manage-share.js";
 export { canManageFamilyMembers } from "./can-manage-family-members.js";
 export { GRANTABLE_ACCESS } from "./constants.js";
 export { highestAccess } from "./highest-access.js";
@@ -14,6 +15,8 @@ export type {
   AccessGroup,
   AccessType,
   Action,
+  ShareManagementCase,
+  ShareOwner,
   FamilyRole,
   GrantableAccess,
   ShareGrant,

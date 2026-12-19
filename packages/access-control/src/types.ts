@@ -50,3 +50,17 @@ export type ShareGrant = {
   sharedWithUserId: string;
   access: AccessType;
 };
+
+export type ShareOwner = {
+  ownerUserId: string | null;
+  ownerFamilyId: string | null;
+};
+
+export type ShareManagementCase = {
+  owner: ShareOwner;
+  actorUserId: string;
+  sharedByUserId: string;
+  sharedWithUserId: string;
+  isFamilyAdmin: boolean;
+  removal: boolean;
+};

@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { canManageShare } from "@offgrid/access-control";
 import type { ModuleTransaction } from "@offgrid/db";
-import { canManageShare } from "../../domain/shares/can-manage-share.js";
 import { findFamilyAdminFlag } from "../../infrastructure/shares/find-family-admin-flag.js";
 import { findShareRow } from "../../infrastructure/shares/find-share-row.js";
 import type { ManageableShareOutcome, NotesActor } from "../../types.js";

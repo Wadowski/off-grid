@@ -211,15 +211,6 @@ export type ShareTargetPageOutcome =
   | { readonly outcome: "found"; readonly value: ShareTargetPage }
   | { readonly outcome: "invalid-cursor" };
 
-export interface ListShareManagementCase {
-  readonly owner: ListOwner;
-  readonly actorUserId: string;
-  readonly sharedByUserId: string;
-  readonly sharedWithUserId: string;
-  readonly isFamilyAdmin: boolean;
-  readonly removal: boolean;
-}
-
 export type ManageableListShareOutcome =
   | { readonly outcome: "found"; readonly list: ListRow; readonly share: ListShareFullRow }
   | { readonly outcome: "not-found" }
@@ -232,4 +223,13 @@ export interface NewListShareInput {
   readonly sharedWithUserId: string;
   readonly accessType: ListShareAccess;
   readonly sharedByUserId: string;
+}
+
+export interface ErrorSqlStateView {
+  readonly code?: unknown;
+  readonly cause?: { readonly code?: unknown; readonly originalCode?: unknown };
+  readonly meta?: {
+    readonly code?: unknown;
+    readonly driverAdapterError?: { readonly cause?: { readonly originalCode?: unknown } };
+  };
 }
