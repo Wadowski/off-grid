@@ -1,16 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Avatar, Button, cssVar, MaterialIcon, Select, Text } from "@offgrid/ui";
-import { useTranslation } from "react-i18next";
-import { initialsOf } from "../../../../../../../../../../session/initials-of.js";
-import { SHARE_LEVEL_SELECT_OPTIONS } from "../../../../constants.js";
+import { Avatar } from "../../../../../avatar/avatar.js";
+import { Button } from "../../../../../button/button.js";
+import { cssVar } from "../../../../../css-var.js";
+import { initialsOf } from "../../../../../initials/initials-of.js";
+import { MaterialIcon } from "../../../../../material-icon/material-icon.js";
+import { Select } from "../../../../../select/select.js";
+import { Text } from "../../../../../text/text.js";
+import type { ShareRowProps } from "../../../../types.js";
 import { shareRowNameStyle, shareRowStyle } from "./styles.js";
-import type { ShareRowProps } from "./types.js";
 
-export const ShareRow = ({ share, pending, onChangeLevel, onRemove }: ShareRowProps) => {
-  const { t } = useTranslation();
+export const ShareRow = ({ labels, share, pending, onChangeLevel, onRemove }: ShareRowProps) => {
   const name = share.sharedWithDisplayName;
+  const levelOptions = [
+    { value: "view", labelTextId: labels.levelView },
+    { value: "edit", labelTextId: labels.levelEdit },
+  ];
   return (
     <div style={shareRowStyle} data-testid="share-row" data-user-id={share.sharedWithUserId}>
       <Avatar initials={initialsOf(name)} size="2rem" />
@@ -18,8 +24,8 @@ export const ShareRow = ({ share, pending, onChangeLevel, onRemove }: ShareRowPr
         <Text variant="body" value={name} />
       </div>
       <Select
-        labelTextId="notes.share.levelLabel"
-        options={SHARE_LEVEL_SELECT_OPTIONS}
+        labelTextId={labels.levelLabel}
+        options={levelOptions}
         value={share.accessType}
         disabled={pending}
         onChange={(event) =>
@@ -31,7 +37,7 @@ export const ShareRow = ({ share, pending, onChangeLevel, onRemove }: ShareRowPr
         variant="ghost"
         size="icon"
         disabled={pending}
-        aria-label={t("notes.share.remove", { name })}
+        aria-label={labels.removeRowLabel(name)}
         onClick={() => onRemove(share.sharedWithUserId)}
       >
         <MaterialIcon name="close" size="20px" color={cssVar("color-muted")} />

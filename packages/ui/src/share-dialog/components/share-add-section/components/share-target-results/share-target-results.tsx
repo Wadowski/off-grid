@@ -1,27 +1,35 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Avatar, Button, Skeleton, Text } from "@offgrid/ui";
-import { initialsOf } from "../../../../../../../../../../session/initials-of.js";
+import { Avatar } from "../../../../../avatar/avatar.js";
+import { Button } from "../../../../../button/button.js";
+import { initialsOf } from "../../../../../initials/initials-of.js";
+import { Skeleton } from "../../../../../skeleton/skeleton.js";
+import { Text } from "../../../../../text/text.js";
 import { shareTargetResultsStyle, shareTargetRetryStyle } from "./styles.js";
-import type { ShareTargetResultsProps } from "./types.js";
+import type { ShareTargetResultsProps } from "../../../../types.js";
 
-export const ShareTargetResults = ({ search, chosenUserId, onChoose }: ShareTargetResultsProps) => {
+export const ShareTargetResults = ({
+  labels,
+  search,
+  chosenUserId,
+  onChoose,
+}: ShareTargetResultsProps) => {
   if (search.status === "loading") {
     return <Skeleton variant="block" height="2.75rem" testId="share-results-skeleton" />;
   }
   if (search.status === "failed") {
     return (
       <div style={shareTargetRetryStyle}>
-        <Text variant="error" textId="notes.share.searchFailed" />
+        <Text variant="error" textId={labels.searchFailed} />
         <Button type="button" variant="ghost" size="small" onClick={search.retry}>
-          <Text variant="action" textId="notes.share.retry" />
+          <Text variant="action" textId={labels.retry} />
         </Button>
       </div>
     );
   }
   if (search.targets.length === 0) {
-    return <Text variant="caption" textId="notes.share.searchEmpty" />;
+    return <Text variant="caption" textId={labels.searchEmpty} />;
   }
   return (
     <div style={shareTargetResultsStyle} data-testid="share-target-results">
@@ -43,9 +51,9 @@ export const ShareTargetResults = ({ search, chosenUserId, onChoose }: ShareTarg
       ))}
       {search.loadMoreFailed ? (
         <div style={shareTargetRetryStyle}>
-          <Text variant="error" textId="notes.share.searchFailed" />
+          <Text variant="error" textId={labels.searchFailed} />
           <Button type="button" variant="ghost" size="small" onClick={search.loadMore}>
-            <Text variant="action" textId="notes.share.retry" />
+            <Text variant="action" textId={labels.retry} />
           </Button>
         </div>
       ) : search.nextCursor === null ? null : (
@@ -56,7 +64,7 @@ export const ShareTargetResults = ({ search, chosenUserId, onChoose }: ShareTarg
           disabled={search.loadingMore}
           onClick={search.loadMore}
         >
-          <Text variant="action" textId="notes.share.loadMore" />
+          <Text variant="action" textId={labels.loadMore} />
         </Button>
       )}
     </div>

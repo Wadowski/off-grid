@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
+import { cssVar } from "../css-var.js";
+import { tokens } from "../tokens.js";
 
-export const noteShareDialogStyle = (narrow: boolean): CSSProperties =>
+export const shareDialogStyle = (narrow: boolean): CSSProperties =>
   narrow
     ? { overflow: "hidden", textAlign: "start" }
     : {
@@ -19,7 +20,7 @@ export const noteShareDialogStyle = (narrow: boolean): CSSProperties =>
         textAlign: "start",
       };
 
-export const noteShareDialogShellStyle: CSSProperties = {
+export const shareDialogShellStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   gap: tokens.space[4],
@@ -29,14 +30,14 @@ export const noteShareDialogShellStyle: CSSProperties = {
   padding: tokens.space[5],
 };
 
-export const noteShareDialogHeaderStyle: CSSProperties = {
+export const shareDialogHeaderStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
   gap: tokens.space[3],
 };
 
-export const noteShareDialogErrorStyle: CSSProperties = {
+export const shareDialogErrorStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   gap: tokens.space[2],
