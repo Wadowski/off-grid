@@ -82,3 +82,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0065](0065-food-data-model.md)                                     | Food data model: a shared library with versioned meals and owned day plans                       | Proposed                  |
 | [0066](0066-lists-module-data-model.md)                             | Lists module: data model, item status, assignment, mentions, soft delete, suggestions and access | Accepted                  |
 | [0067](0067-system-created-calendars.md)                            | System-created calendars: a flag on the calendar and one creation rule                           | Accepted                  |
+| [0068](0068-lists-sharing-security-definer.md)                      | Lists sharing: one SECURITY DEFINER insert check and the lists share picker                      | Accepted                  |
