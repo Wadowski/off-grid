@@ -6,5 +6,6 @@ export const listsRoutes = {
   listShare: "/lists/:id/shares/:sharedWithUserId",
   listShareTargets: "/lists/share-targets",
   sharedWithMeLists: "/lists/shared-with-me",
+  searchLists: "/lists/search",
   listItemSuggestions: "/lists/:id/item-suggestions",
 } as const;

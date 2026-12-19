@@ -16,6 +16,7 @@ import {
   uploadFileAs,
 } from "../support/factories/files.js";
 import { createCalendarNamed, createTimedEvent } from "../support/factories/calendar-events.js";
+import { addListItemAs, createListAs } from "../support/factories/lists.js";
 import { createNoteAs, setNoteFlagAs } from "../support/factories/notes.js";
 import { accountSessionOf } from "../support/family-sessions.js";
 import { blockingViolationDescriptions } from "../support/accessibility.js";
@@ -203,7 +204,7 @@ const OUTSIDE_CLICK_OFFSET_PX = 5;
 const searchDialogOf = (page: Page): Locator => page.getByTestId("search-dialog");
 
 const searchFieldOf = (page: Page): Locator =>
-  searchDialogOf(page).getByRole("combobox", { name: "Search events, notes and files" });
+  searchDialogOf(page).getByRole("combobox", { name: "Search events, notes, files and lists" });
 
 const headerSearchOf = (page: Page): Locator => page.getByTestId("header-search");
 
@@ -297,7 +298,7 @@ Then("the search opens as a full-height sheet with the search field focused", as
 Then("I see a hint that says what I can search for", async ({ page }) => {
   const hint = page.getByTestId("search-dialog-hint");
   await expect(hint).toBeVisible();
-  await expect(hint).toContainText("Find events, notes and files");
+  await expect(hint).toContainText("Find events, notes, files and lists");
 });
 
 Then("I see no results", async ({ page }) => {
@@ -677,6 +678,42 @@ Given(
     const { session } = await accountSessionOf(world.api, person);
     const driveId = await personalDriveIdAs(world.api, session);
     await createFolderAs(world.api, session, driveId, null, name);
+  },
+);
+
+Given(
+  /^I have a personal (general|shopping) list "([^"]*)"(?: with the item "([^"]*)")?$/,
+  async ({ world }, listType: string, title: string, itemText?: string) => {
+    const session = await sessionOf(world);
+    const created = await createListAs(world.api, session, {
+      scope: "personal",
+      title,
+      listType: listType as "general" | "shopping",
+    });
+    expect(created.status, `${title} is created`).toBe(201);
+    if (itemText !== undefined) {
+      const listId = (created.body as { id: string }).id;
+      const added = await addListItemAs(world.api, session, listId, itemText);
+      expect(added.status, `${itemText} is added`).toBe(201);
+    }
+  },
+);
+
+When("I open the {string} tab", async ({ page }, tab: string) => {
+  await waitForResults(page);
+  await searchDialogOf(page)
+    .getByRole("tab", { name: new RegExp(`^${tab}`) })
+    .click();
+});
+
+Then("I see no group {string}", async ({ page }, group: string) => {
+  await expect(groupOf(page, group)).toHaveCount(0);
+});
+
+Then(
+  "I see the result {string} with the caption {string}",
+  async ({ page }, title: string, caption: string) => {
+    await expect(optionNamed(searchDialogOf(page), title)).toContainText(caption);
   },
 );
 

@@ -12,8 +12,13 @@ describe("SEARCH_SOURCES", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("registers events, notes and files in that group order", () => {
-    expect(SEARCH_SOURCES.map((source) => source.id)).toEqual(["events", "notes", "files"]);
+  it("registers events, notes, files and lists in that group order", () => {
+    expect(SEARCH_SOURCES.map((source) => source.id)).toEqual([
+      "events",
+      "notes",
+      "files",
+      "lists",
+    ]);
   });
 
   it.each(SEARCH_SOURCES.map((source) => [source.id]))(

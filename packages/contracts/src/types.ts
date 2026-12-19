@@ -6,6 +6,7 @@ import type { listTypeSchema } from "./list-type-schema.js";
 import type { createListShareRequestSchema } from "./create-list-share-request-schema.js";
 import type { updateListShareRequestSchema } from "./update-list-share-request-schema.js";
 import type { listShareTargetListQuerySchema } from "./list-share-target-list-query-schema.js";
+import type { listSearchQuerySchema } from "./list-search-query-schema.js";
 import type { listItemSuggestionListQuerySchema } from "./list-item-suggestion-list-query-schema.js";
 import type { notificationCategorySchema } from "./notification-category-schema.js";
 import type { notificationTypeSchema } from "./notification-type-schema.js";
@@ -138,4 +139,6 @@ export type ListType = z.infer<typeof listTypeSchema>;
 export type CreateListShareRequest = z.input<typeof createListShareRequestSchema>;
 export type UpdateListShareRequest = z.input<typeof updateListShareRequestSchema>;
 export type ListShareTargetListQuery = z.input<typeof listShareTargetListQuerySchema>;
+
+export type ListSearchQuery = z.input<typeof listSearchQuerySchema>;
 export type ListItemSuggestionListQuery = z.input<typeof listItemSuggestionListQuerySchema>;

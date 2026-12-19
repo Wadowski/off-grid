@@ -10,6 +10,7 @@ import {
   searchFiles,
   searchLinkableEvents,
 } from "../../../../../../files/files-api.js";
+import { searchListHits } from "../../../../../../lists/search-list-hits.js";
 import { searchNoteHits } from "../../../../../../notes/search-note-hits.js";
 import { SearchDialog } from "./search-dialog.js";
 
@@ -23,6 +24,10 @@ vi.mock("../../../../../../notes/search-note-hits.js", () => ({
   searchNoteHits: vi.fn(),
 }));
 
+vi.mock("../../../../../../lists/search-list-hits.js", () => ({
+  searchListHits: vi.fn(),
+}));
+
 const originalShowModal = HTMLDialogElement.prototype.showModal;
 const originalClose = HTMLDialogElement.prototype.close;
 
@@ -34,7 +39,9 @@ const renderSearchDialog = (onClose = vi.fn()) =>
   );
 
 const searchFieldOf = (): HTMLInputElement =>
-  screen.getByRole("combobox", { name: "Search events, notes and files" }) as HTMLInputElement;
+  screen.getByRole("combobox", {
+    name: "Search events, notes, files and lists",
+  }) as HTMLInputElement;
 
 const DRIVE = { id: "drive-1", name: "Family", familyId: "family-1" };
 
@@ -77,8 +84,13 @@ const NOTE_HIT = {
   shared: false,
 };
 
+const mockNoLists = (): void => {
+  vi.mocked(searchListHits).mockResolvedValue({ items: [], hasMore: false });
+};
+
 const mockNoNotes = (): void => {
   vi.mocked(searchNoteHits).mockResolvedValue({ items: [], nextCursor: null, total: 0 } as never);
+  mockNoLists();
 };
 
 const mockResults = (): void => {

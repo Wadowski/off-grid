@@ -1090,6 +1090,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lists/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchLists"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lists/{id}/item-suggestions": {
         parameters: {
             query?: never;
@@ -2045,6 +2061,24 @@ export interface components {
                     updatedAt: string;
                 }[];
             }[];
+        };
+        ListSearchPage: {
+            items: ({
+                kind: "list";
+                listId: string;
+                title: string;
+                listType: "general" | "shopping";
+            } | {
+                kind: "item";
+                itemId: string;
+                listId: string;
+                text: string;
+                status: string;
+                checked: boolean;
+                listTitle: string;
+                listType: "general" | "shopping";
+            })[];
+            hasMore: boolean;
         };
         ListItemSuggestionPage: {
             items: {
@@ -6409,6 +6443,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SharedListsGroupList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    searchLists: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListSearchPage"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             401: {
