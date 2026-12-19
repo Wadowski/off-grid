@@ -329,3 +329,7 @@ export interface SuggestionSlice {
 export type ItemSuggestionOutcome =
   | { readonly outcome: "found"; readonly value: ItemSuggestionPage }
   | { readonly outcome: "not-found" };
+
+export interface SuggestionVisibility extends ListVisibility {
+  readonly sharedListIds: readonly string[];
+}
