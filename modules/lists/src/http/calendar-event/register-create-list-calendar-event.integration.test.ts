@@ -31,6 +31,7 @@ const calendarEventRecord = (title: string) => ({
   location: null,
   description: null,
   reminderOffsetsMinutes: [],
+  readOnly: false,
   createdAt: NOW,
   updatedAt: NOW,
 });
@@ -152,7 +153,7 @@ describe("POST /lists/:id/calendar-event route", { timeout: 60_000 }, () => {
     const response = await post(list.id, stranger, timedBody);
 
     expect(response.statusCode).toBe(404);
-    expect(response.json()).toMatchObject({ error: { code: "NOT_FOUND" } });
+    expect(response.json()).toMatchObject({ code: "NOT_FOUND" });
     expect(ports.createEvent).not.toHaveBeenCalled();
   });
 
@@ -166,7 +167,7 @@ describe("POST /lists/:id/calendar-event route", { timeout: 60_000 }, () => {
     const response = await post(list.id, sharee, timedBody);
 
     expect(response.statusCode).toBe(403);
-    expect(response.json()).toMatchObject({ error: { code: "FORBIDDEN" } });
+    expect(response.json()).toMatchObject({ code: "FORBIDDEN" });
     expect(ports.createEvent).not.toHaveBeenCalled();
   });
 
@@ -180,7 +181,7 @@ describe("POST /lists/:id/calendar-event route", { timeout: 60_000 }, () => {
     const response = await post(list.id, owner, timedBody);
 
     expect(response.statusCode).toBe(422);
-    expect(response.json()).toMatchObject({ error: { code: "VALIDATION_FAILED" } });
+    expect(response.json()).toMatchObject({ code: "VALIDATION_FAILED" });
     expect(ports.createEvent).not.toHaveBeenCalled();
   });
 
@@ -203,7 +204,7 @@ describe("POST /lists/:id/calendar-event route", { timeout: 60_000 }, () => {
     const response = await post(list.id, owner, { ...timedBody, guests: [stranger] });
 
     expect(response.statusCode).toBe(400);
-    expect(response.json()).toMatchObject({ error: { code: "VALIDATION_FAILED" } });
+    expect(response.json()).toMatchObject({ code: "VALIDATION_FAILED" });
     expect(ports.createEvent).not.toHaveBeenCalled();
   });
 
@@ -219,7 +220,7 @@ describe("POST /lists/:id/calendar-event route", { timeout: 60_000 }, () => {
     const response = await post(list.id, owner, timedBody);
 
     expect(response.statusCode).toBe(502);
-    expect(response.json()).toMatchObject({ error: { code: "LIST_EVENT_LINK_FAILED" } });
+    expect(response.json()).toMatchObject({ code: "LIST_EVENT_LINK_FAILED" });
     expect(ports.removeEvent).toHaveBeenCalledWith(EVENT_ID);
     expect(JSON.stringify(response.json())).not.toContain("Groceries");
   });
