@@ -4,6 +4,11 @@
 import type { FastifyInstance } from "fastify";
 import type { ListsRouteContext } from "../types.js";
 import { registerCreateList } from "./lists/register-create-list.js";
+import { registerCreateListItem } from "./items/register-create-list-item.js";
+import { registerRestoreListItem } from "./items/register-restore-list-item.js";
+import { registerSetListItemChecked } from "./items/register-set-list-item-checked.js";
+import { registerTrashListItem } from "./items/register-trash-list-item.js";
+import { registerUpdateListItem } from "./items/register-update-list-item.js";
 import { registerGetList } from "./lists/register-get-list.js";
 import { registerListLists } from "./lists/register-list-lists.js";
 import { registerRestoreList } from "./lists/register-restore-list.js";
@@ -19,4 +24,9 @@ export const registerListsRoutes = (api: FastifyInstance, context: ListsRouteCon
   registerTrashList(api, context);
   registerRestoreList(api, context);
   registerListSharesRoutes(api, context);
+  registerCreateListItem(api, context);
+  registerUpdateListItem(api, context);
+  registerSetListItemChecked(api, context);
+  registerTrashListItem(api, context);
+  registerRestoreListItem(api, context);
 };
