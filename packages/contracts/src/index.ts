@@ -276,6 +276,8 @@ export * from "./create-list-share-request-schema.js";
 export * from "./update-list-share-request-schema.js";
 export * from "./shared-lists-group-list-schema.js";
 export * from "./lists-routes.js";
+export * from "./list-search-query-schema.js";
+export * from "./list-search-result-schema.js";
 export * from "./create-list-item-request-schema.js";
 export * from "./list-item-created-v1.js";
 export * from "./list-item-event-payload-schema.js";
