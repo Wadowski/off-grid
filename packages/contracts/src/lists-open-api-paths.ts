@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { jsonContent } from "./json-content.js";
 import { listItemSuggestionListQuerySchema } from "./list-item-suggestion-list-query-schema.js";
+import { listListQuerySchema } from "./list-list-query-schema.js";
 import { listParamsSchema } from "./list-params-schema.js";
 import { listShareParamsSchema } from "./list-share-params-schema.js";
 import { listSearchQuerySchema } from "./list-search-query-schema.js";
@@ -18,6 +19,9 @@ const listShareListContent = jsonContent("ListShareList");
 const listShareTargetListContent = jsonContent("ListShareTargetList");
 const sharedListsGroupListContent = jsonContent("SharedListsGroupList");
 const listSearchPageContent = jsonContent("ListSearchPage");
+const listPageContent = jsonContent("ListPage");
+const listContent = jsonContent("List");
+const listCountsContent = jsonContent("ListCounts");
 
 const unauthenticated = {
   description: "UNAUTHENTICATED: the request has no signed-in person.",
@@ -101,7 +105,110 @@ const itemSuggestionParameters = [
   },
 ];
 
+const listListParameters = [
+  {
+    name: "q",
+    in: "query",
+    required: false,
+    description: "Text to find in list titles, 1 to 100 characters.",
+    schema: z.toJSONSchema(listListQuerySchema.shape.q.unwrap()),
+  },
+  {
+    name: "sort",
+    in: "query",
+    required: false,
+    description: "Sort by update time, creation time or title. Default: updated.",
+    schema: z.toJSONSchema(listListQuerySchema.shape.sort),
+  },
+  {
+    name: "direction",
+    in: "query",
+    required: false,
+    schema: z.toJSONSchema(listListQuerySchema.shape.direction),
+  },
+  {
+    name: "scope",
+    in: "query",
+    required: false,
+    schema: z.toJSONSchema(listListQuerySchema.shape.scope.unwrap()),
+  },
+  {
+    name: "familyId",
+    in: "query",
+    required: false,
+    description: "Only the lists of this family, when the person belongs to it.",
+    schema: z.toJSONSchema(listListQuerySchema.shape.familyId.unwrap()),
+  },
+  {
+    name: "listType",
+    in: "query",
+    required: false,
+    schema: z.toJSONSchema(listListQuerySchema.shape.listType.unwrap()),
+  },
+  {
+    name: "archived",
+    in: "query",
+    required: false,
+    schema: { type: "boolean", default: false },
+  },
+  {
+    name: "trashed",
+    in: "query",
+    required: false,
+    description: "List the trashed lists instead of the live ones.",
+    schema: { type: "boolean", default: false },
+  },
+  {
+    name: "cursor",
+    in: "query",
+    required: false,
+    schema: z.toJSONSchema(listListQuerySchema.shape.cursor.unwrap()),
+  },
+  {
+    name: "limit",
+    in: "query",
+    required: false,
+    schema: z.toJSONSchema(listListQuerySchema.shape.limit),
+  },
+];
+
 export const listsOpenApiPaths = {
+  [toOpenApiPath(listsRoutes.lists)]: {
+    get: {
+      operationId: "listLists",
+      summary: "List the lists the signed-in person can manage, with item and share counts",
+      parameters: listListParameters,
+      responses: {
+        "200": { description: "One page of lists.", content: listPageContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+      },
+    },
+  },
+  [toOpenApiPath(listsRoutes.listCounts)]: {
+    get: {
+      operationId: "countLists",
+      summary: "Count the lists of the signed-in person for each collection",
+      responses: {
+        "200": { description: "The counts.", content: listCountsContent },
+        "401": unauthenticated,
+      },
+    },
+  },
+  [toOpenApiPath(listsRoutes.restoreList)]: {
+    post: {
+      operationId: "restoreList",
+      summary: "Restore a trashed list",
+      parameters: [listIdParameter],
+      responses: {
+        "200": { description: "The restored list.", content: listContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "403": forbidden,
+        "404": notFound,
+      },
+    },
+  },
   [toOpenApiPath(listsRoutes.listShares)]: {
     get: {
       operationId: "listListShares",
