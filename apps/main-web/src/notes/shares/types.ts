@@ -14,14 +14,6 @@ export type NoteShareTarget = ReturnType<typeof noteShareTargetSchema.parse>;
 
 export type NoteShareLevel = ShareLevel;
 
-export type ShareErrorTextId =
-  | "notes.share.targetRefused"
-  | "notes.share.forbidden"
-  | "notes.share.notFound"
-  | "notes.share.saveFailed"
-  | "notes.share.listFailed"
-  | "notes.share.searchFailed";
-
 export type NoteSharesState = SharesState;
 
 export type ShareTargetsState = UiShareTargetsState;

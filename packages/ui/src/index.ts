@@ -99,8 +99,10 @@ export { initialsOf } from "./initials/initials-of.js";
 export type {
   ShareDialogLabels,
   ShareDialogTextLabels,
+  ShareEntry,
   ShareLevel,
   SharesState,
+  ShareTarget,
   ShareTargetsState,
 } from "./share-dialog/types.js";
 export { SharedWithMeSection } from "./shared-with-me/shared-with-me-section.js";
