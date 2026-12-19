@@ -14,6 +14,7 @@ import {
   trashListItemAs,
 } from "../support/factories/lists.js";
 import { familyIdNamed, sessionOf } from "../support/factories/calendar-events.js";
+import { createFamilyAs } from "../support/factories/files.js";
 import type { JsonResponse, Session } from "../support/factories/instance-admin.js";
 import type { ListScopeName, ListTypeName } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
@@ -24,6 +25,7 @@ const { Given, When, Then } = createBdd(test);
 
 const SEARCH_RESPONSE_PATH = "/api/lists/search";
 const LISTS_GROUP = "Lists";
+const SEARCH_FAMILY_NAME = "Search home";
 
 const scenarios = new WeakMap<ScenarioWorld, ListsScenario>();
 const signedInAs = new WeakMap<Page, string>();
@@ -119,6 +121,8 @@ const signInAs = async (page: Page, world: ScenarioWorld, who: string): Promise<
   if (signedInAs.get(page) === who) {
     return;
   }
+  // The shell with the search dialog is only mounted once the person belongs to a family.
+  await createFamilyAs(world.api, await sessionOf(world, who), SEARCH_FAMILY_NAME);
   await signInThroughUi(page, accountOf(world, who));
   signedInAs.set(page, who);
 };
@@ -212,11 +216,16 @@ const shareListForViewing = async (
   target: string,
 ): Promise<void> => {
   const session = await sessionOf(world, owner);
-  const shared = await shareListAs(world.api, session, knownListNamed(world, title).id, {
-    sharedWithUserId: target === "Anna" ? annaUserIdOf(world) : target,
-    accessType: "view",
-  });
-  expectStatus(shared, 201, `${title} could not be shared`);
+  const listId = knownListNamed(world, title).id;
+  const sharedWithUserId = target === "Anna" ? annaUserIdOf(world) : target;
+  // The share-target directory is filled by an event, so a new person can be refused for a moment.
+  await expect(async () => {
+    const shared = await shareListAs(world.api, session, listId, {
+      sharedWithUserId,
+      accessType: "view",
+    });
+    expectStatus(shared, 201, `${title} could not be shared`);
+  }).toPass({ timeout: 20_000 });
 };
 
 Given(
