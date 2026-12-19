@@ -14,56 +14,63 @@ import { isValidDayWindow } from "./is-valid-day-window.js";
 import { isValidEventWindow } from "./is-valid-event-window.js";
 import { reminderOffsetsSchema } from "./reminder-offsets-schema.js";
 
-export const buildCreateCalendarEventRequestSchema = (
-  titleSchema: z.ZodType<string | undefined>,
-  extraFields: z.ZodRawShape,
-) => {
-  const commonFields = {
-    ...extraFields,
-    title: titleSchema,
-    location: eventLocationSchema.optional(),
-    description: eventDescriptionSchema.optional(),
-    reminderOffsetsMinutes: reminderOffsetsSchema.optional(),
-  };
-
-  const timedEventRequestSchema = z
-    .strictObject({
-      ...commonFields,
-      isAllDay: z.literal(false),
-      startsAt: eventInstantSchema,
-      endsAt: eventInstantSchema,
-    })
-    .refine(
-      (value: { readonly startsAt: string; readonly endsAt: string }) =>
-        isValidEventWindow({ startsAt: new Date(value.startsAt), endsAt: new Date(value.endsAt) }),
-      {
-        message: "The event must not end before it starts",
-        path: ["endsAt"],
-        params: { reason: END_BEFORE_START_REASON },
-      },
-    );
-
-  const allDayEventRequestSchema = z
-    .strictObject({
-      ...commonFields,
-      isAllDay: z.literal(true),
-      startDate: eventDateSchema,
-      endDate: eventDateSchema,
-    })
-    .refine(
-      (value: { readonly startDate: string; readonly endDate: string }) =>
-        isValidDayWindow({ startDate: value.startDate, endDate: value.endDate }),
-      {
-        message: "The event must not end before it starts",
-        path: ["endDate"],
-        params: { reason: END_BEFORE_START_REASON },
-      },
-    );
-
-  return z.discriminatedUnion("isAllDay", [timedEventRequestSchema, allDayEventRequestSchema]);
+export const calendarEventCommonFields = {
+  location: eventLocationSchema.optional(),
+  description: eventDescriptionSchema.optional(),
+  reminderOffsetsMinutes: reminderOffsetsSchema.optional(),
 };
 
-export const createCalendarEventRequestSchema = buildCreateCalendarEventRequestSchema(
-  eventTitleSchema,
-  {},
-);
+export const timedEventWindowFields = {
+  isAllDay: z.literal(false),
+  startsAt: eventInstantSchema,
+  endsAt: eventInstantSchema,
+};
+
+export const allDayEventWindowFields = {
+  isAllDay: z.literal(true),
+  startDate: eventDateSchema,
+  endDate: eventDateSchema,
+};
+
+export const isTimedEventWindowValid = (value: {
+  readonly startsAt: string;
+  readonly endsAt: string;
+}) => isValidEventWindow({ startsAt: new Date(value.startsAt), endsAt: new Date(value.endsAt) });
+
+export const timedEventWindowIssue = {
+  message: "The event must not end before it starts",
+  path: ["endsAt"],
+  params: { reason: END_BEFORE_START_REASON },
+};
+
+export const isAllDayEventWindowValid = (value: {
+  readonly startDate: string;
+  readonly endDate: string;
+}) => isValidDayWindow({ startDate: value.startDate, endDate: value.endDate });
+
+export const allDayEventWindowIssue = {
+  message: "The event must not end before it starts",
+  path: ["endDate"],
+  params: { reason: END_BEFORE_START_REASON },
+};
+
+const timedEventRequestSchema = z
+  .strictObject({
+    ...calendarEventCommonFields,
+    title: eventTitleSchema,
+    ...timedEventWindowFields,
+  })
+  .refine(isTimedEventWindowValid, timedEventWindowIssue);
+
+const allDayEventRequestSchema = z
+  .strictObject({
+    ...calendarEventCommonFields,
+    title: eventTitleSchema,
+    ...allDayEventWindowFields,
+  })
+  .refine(isAllDayEventWindowValid, allDayEventWindowIssue);
+
+export const createCalendarEventRequestSchema = z.discriminatedUnion("isAllDay", [
+  timedEventRequestSchema,
+  allDayEventRequestSchema,
+]);

@@ -25,6 +25,18 @@ export const NO_FAMILY_MESSAGE = "This needs an active family.";
 
 export const INVALID_CURSOR_MESSAGE = "The cursor is not valid for this list.";
 
+export const LIST_EVENT_LINK_ATTEMPTS = 20;
+
+export const LIST_EVENT_LINK_RETRY_DELAY_MS = 250;
+
+export const LIST_EVENT_REMOVE_ATTEMPTS = 3;
+
+export const NOT_SHOPPING_LIST_MESSAGE = "Only a shopping list can create a calendar event.";
+
+export const CALENDAR_EVENT_INVALID_MESSAGE = "The calendar event cannot be created.";
+
+export const LIST_EVENT_LINK_FAILED_MESSAGE = "The event could not be linked to the list.";
+
 export const LISTS_TRASH_PURGE_INTERVAL_MS = DAY_MS;
 
 export const LISTS_TRASH_PURGE_FIRST_RUN_DELAY_MS = 2 * 60 * 1000;
