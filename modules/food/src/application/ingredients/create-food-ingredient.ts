@@ -8,7 +8,7 @@ import { publishIngredientCreated } from "../../events/ingredients/publish-ingre
 import { insertFoodIngredient } from "../../infrastructure/ingredients/insert-food-ingredient.js";
 import { toIngredientRecord } from "../../infrastructure/ingredients/to-ingredient-record.js";
 import type { IngredientRecord, NewIngredient } from "../../types.js";
-import { runAsActor } from "./run-as-actor.js";
+import { runAsActor } from "../run-as-actor.js";
 import { validateIngredientReferences } from "./validate-ingredient-references.js";
 
 export const createFoodIngredient = (

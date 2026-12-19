@@ -11,7 +11,7 @@ import { IngredientArchivedError } from "../errors/ingredient-archived-error.js"
 import { IngredientVersionConflictError } from "../errors/ingredient-version-conflict-error.js";
 import { loadEditableIngredient } from "./load-editable-ingredient.js";
 import { getFoodIngredient } from "./get-food-ingredient.js";
-import { runAsActor } from "./run-as-actor.js";
+import { runAsActor } from "../run-as-actor.js";
 import { validateIngredientReferences } from "./validate-ingredient-references.js";
 
 export const updateFoodIngredient = (

@@ -143,7 +143,7 @@ export interface IngredientReferenceCodes {
   readonly dietTypeCodes: readonly string[];
 }
 
-export interface IngredientCursor {
+export interface NameCursor {
   readonly nameKey: string;
   readonly id: string;
 }
@@ -155,7 +155,7 @@ export interface IngredientSearchInput {
   readonly dietType?: string | undefined;
   readonly includeArchived: boolean;
   readonly limit: number;
-  readonly cursor?: IngredientCursor | undefined;
+  readonly cursor?: NameCursor | undefined;
 }
 
 export interface IngredientPage {

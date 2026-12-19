@@ -7,7 +7,7 @@ import { archiveFoodIngredientRow } from "../../infrastructure/ingredients/archi
 import type { IngredientRecord } from "../../types.js";
 import { loadEditableIngredient } from "./load-editable-ingredient.js";
 import { getFoodIngredient } from "./get-food-ingredient.js";
-import { runAsActor } from "./run-as-actor.js";
+import { runAsActor } from "../run-as-actor.js";
 
 export const archiveFoodIngredient = (
   db: ModuleDatabase,
