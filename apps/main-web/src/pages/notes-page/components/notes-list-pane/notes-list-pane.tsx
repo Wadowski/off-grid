@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { ListPane, ListPaneCardList } from "@offgrid/ui";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOutletContext } from "react-router-dom";
@@ -26,7 +27,6 @@ import { NotesListEnd } from "./components/notes-list-end/notes-list-end.js";
 import { NotesListError } from "./components/notes-list-error/notes-list-error.js";
 import { NotesListHeader } from "./components/notes-list-header/notes-list-header.js";
 import { NotesListSkeleton } from "./components/notes-list-skeleton/notes-list-skeleton.js";
-import { notesListCardsStyle, notesPaneStyle } from "./styles.js";
 import type { NotesListPaneProps } from "./types.js";
 
 export const NotesListPane = ({ selection }: NotesListPaneProps) => {
@@ -77,7 +77,7 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
     }
     return (
       <>
-        <ul style={notesListCardsStyle}>
+        <ListPaneCardList>
           {list.items.map((item) => (
             <NoteCard
               key={item.id}
@@ -94,7 +94,7 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
               selected={item.id === selection.noteId}
             />
           ))}
-        </ul>
+        </ListPaneCardList>
         <NotesListEnd
           hasMore={list.hasMore}
           isLoadingMore={list.isLoadingMore}
@@ -106,12 +106,7 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
   };
 
   return (
-    <div
-      role="region"
-      style={notesPaneStyle}
-      aria-label={t("notes.list.label")}
-      data-testid="notes-list-pane"
-    >
+    <ListPane label={t("notes.list.label")} testId="notes-list-pane">
       <NewNoteButton
         composing={compose.status === "saving"}
         onCompose={() => void compose.compose()}
@@ -126,6 +121,6 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
         countKind={isFiltering ? "results" : "items"}
       />
       {renderBody()}
-    </div>
+    </ListPane>
   );
 };

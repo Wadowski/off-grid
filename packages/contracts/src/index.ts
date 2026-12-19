@@ -282,6 +282,8 @@ export * from "./create-list-share-request-schema.js";
 export * from "./update-list-share-request-schema.js";
 export * from "./shared-lists-group-list-schema.js";
 export * from "./lists-routes.js";
+export * from "./list-search-query-schema.js";
+export * from "./list-search-result-schema.js";
 export * from "./list-item-suggestion-schema.js";
 export * from "./list-item-suggestion-page-schema.js";
 export * from "./list-item-suggestion-list-query-schema.js";

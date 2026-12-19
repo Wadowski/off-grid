@@ -121,13 +121,6 @@ const expectLinkTitle = async (
 };
 
 Given(
-  /^(\w+) has a personal shopping list "([^"]*)"$/,
-  async ({ world }, who: string, title: string) => {
-    await createListFor(world, who, title, undefined);
-  },
-);
-
-Given(
   /^(\w+) has a family shopping list "([^"]*)" in the family "([^"]*)"$/,
   async ({ world }, who: string, title: string, family: string) => {
     await createListFor(world, who, title, family);
@@ -135,7 +128,7 @@ Given(
 );
 
 Given(
-  /^(\w+) has shared the list "([^"]*)" with (\w+) for (viewing|editing)$/,
+  /^(Anna|Cara) has shared the list "([^"]*)" with (\w+) for (viewing|editing)$/,
   async ({ world }, who: string, title: string, target: string, level: string) => {
     const list = storedListOf(world, title);
     const owner = await sessionOf(world, who);

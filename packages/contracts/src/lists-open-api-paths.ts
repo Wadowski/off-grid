@@ -6,6 +6,7 @@ import { jsonContent } from "./json-content.js";
 import { listItemSuggestionListQuerySchema } from "./list-item-suggestion-list-query-schema.js";
 import { listParamsSchema } from "./list-params-schema.js";
 import { listShareParamsSchema } from "./list-share-params-schema.js";
+import { listSearchQuerySchema } from "./list-search-query-schema.js";
 import { listShareTargetListQuerySchema } from "./list-share-target-list-query-schema.js";
 import { listsRoutes } from "./lists-routes.js";
 import { toOpenApiPath } from "./open-api-path.js";
@@ -16,6 +17,7 @@ const listShareContent = jsonContent("ListShare");
 const listShareListContent = jsonContent("ListShareList");
 const listShareTargetListContent = jsonContent("ListShareTargetList");
 const sharedListsGroupListContent = jsonContent("SharedListsGroupList");
+const listSearchPageContent = jsonContent("ListSearchPage");
 
 const unauthenticated = {
   description: "UNAUTHENTICATED: the request has no signed-in person.",
@@ -175,6 +177,32 @@ export const listsOpenApiPaths = {
       summary: "List the live lists shared with the signed-in person, grouped by the sharer",
       responses: {
         "200": { description: "The groups.", content: sharedListsGroupListContent },
+        "401": unauthenticated,
+      },
+    },
+  },
+  [toOpenApiPath(listsRoutes.searchLists)]: {
+    get: {
+      operationId: "searchLists",
+      summary: "Search the list titles and item texts the signed-in person can see",
+      parameters: [
+        {
+          name: "q",
+          in: "query",
+          required: true,
+          description: "Text to find in list titles and item texts, 1 to 200 characters.",
+          schema: z.toJSONSchema(listSearchQuerySchema.shape.q),
+        },
+        {
+          name: "limit",
+          in: "query",
+          required: false,
+          schema: z.toJSONSchema(listSearchQuerySchema.shape.limit),
+        },
+      ],
+      responses: {
+        "200": { description: "The list and item matches.", content: listSearchPageContent },
+        "400": validationFailed,
         "401": unauthenticated,
       },
     },

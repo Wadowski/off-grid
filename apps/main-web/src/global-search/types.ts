@@ -5,21 +5,31 @@ import type { FileKind } from "@offgrid/ui";
 import type { searchFiles, searchLinkableEvents } from "../files/files-api.js";
 import type { Drive } from "../files/types.js";
 import type { searchNoteHits } from "../notes/search-note-hits.js";
+import type { searchListHits } from "../lists/search-list-hits.js";
 
-export type SearchSourceId = "events" | "files" | "notes";
+export type SearchSourceId = "events" | "files" | "notes" | "lists";
 
 export type SearchTab = "all" | SearchSourceId;
 
-export type SearchIconKind = "event" | "note" | FileKind;
+export type SearchIconKind = "event" | "note" | "list" | FileKind;
 
 export type SearchSubtitle =
   | { readonly kind: "text"; readonly value: string }
-  | { readonly kind: "inPath"; readonly path: string };
+  | { readonly kind: "inPath"; readonly path: string }
+  | { readonly kind: "listType"; readonly listType: SearchListType }
+  | {
+      readonly kind: "inList";
+      readonly listTitle: string;
+      readonly listType: SearchListType;
+    };
+
+export type SearchListType = "general" | "shopping";
 
 export type SearchTarget =
   | { readonly kind: "event"; readonly eventId: string }
   | { readonly kind: "file"; readonly driveId: string; readonly fileId: string }
   | { readonly kind: "folder"; readonly driveId: string; readonly folderId: string }
+  | { readonly kind: "list"; readonly listId: string }
   | {
       readonly kind: "note";
       readonly noteId: string;
@@ -39,7 +49,10 @@ export type SearchResultItem = {
 };
 
 export type SearchGroupLabelTextId =
-  "shell.search.groups.events" | "shell.search.groups.files" | "shell.search.groups.notes";
+  | "shell.search.groups.events"
+  | "shell.search.groups.files"
+  | "shell.search.groups.notes"
+  | "shell.search.groups.lists";
 
 export type SearchSourceHits<Raw> = {
   readonly items: readonly Raw[];
@@ -86,6 +99,8 @@ export type SearchGroup = SearchSourceState & {
   readonly labelTextId: SearchGroupLabelTextId;
 };
 
+export type ListSearchResult = Awaited<ReturnType<typeof searchListHits>>["items"][number];
+
 export type CalendarEventHit = Awaited<ReturnType<typeof searchLinkableEvents>>["events"][number];
 
 export type NoteSearchItem = Awaited<ReturnType<typeof searchNoteHits>>["items"][number];
@@ -116,7 +131,10 @@ export type LiveAnnouncement =
   | { readonly textId: "shell.search.noResults" }
   | {
       readonly textId:
-        "shell.search.failed.events" | "shell.search.failed.files" | "shell.search.failed.notes";
+        | "shell.search.failed.events"
+        | "shell.search.failed.files"
+        | "shell.search.failed.notes"
+        | "shell.search.failed.lists";
     };
 
 export type GlobalSearchState = {

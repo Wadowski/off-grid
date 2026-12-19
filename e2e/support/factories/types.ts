@@ -107,3 +107,7 @@ export type MentionNotice = {
   readonly readAt: string | null;
   readonly data: Record<string, string>;
 };
+
+export type ListScopeName = "personal" | "family";
+export type ListTypeName = "general" | "shopping";
+export type ListShareAccess = "view" | "edit";

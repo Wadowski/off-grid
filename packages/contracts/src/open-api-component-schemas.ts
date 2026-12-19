@@ -114,6 +114,7 @@ import { listItemSuggestionPageSchema } from "./list-item-suggestion-page-schema
 import { createListShareRequestSchema } from "./create-list-share-request-schema.js";
 import { updateListShareRequestSchema } from "./update-list-share-request-schema.js";
 import { sharedListsGroupListSchema } from "./shared-lists-group-list-schema.js";
+import { listSearchPageSchema } from "./list-search-result-schema.js";
 
 export const openApiComponentSchemas = {
   FamilyId: familyIdSchema,
@@ -225,5 +226,6 @@ export const openApiComponentSchemas = {
   CreateListShareRequest: createListShareRequestSchema,
   UpdateListShareRequest: updateListShareRequestSchema,
   SharedListsGroupList: sharedListsGroupListSchema,
+  ListSearchPage: listSearchPageSchema,
   ListItemSuggestionPage: listItemSuggestionPageSchema,
 } satisfies Record<string, z.ZodType>;

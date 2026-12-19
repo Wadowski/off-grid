@@ -12,6 +12,7 @@ Owner: module team (lists)
 - Purge: a daily worker permanently deletes lists trashed longer than `OFFGRID_LISTS_TRASH_RETENTION_DAYS` (default 30, range 1 to 3650). Each purged list publishes `list-removed-v1`.
 - Publish `list-created-v1`, `list-updated-v1` and `list-removed-v1` through the outbox. The created and updated events carry the list title, which the relations module needs for links ([ADR 0070](../../docs/adr/0070-lists-as-linkable-entities.md)). Item events carry no text.
 - Share a list with one active person as `view` or `edit` (`POST`, `PATCH` and `DELETE /lists/:id/shares/:sharedWithUserId`, `GET /lists/:id/shares`). One share per (list, person). A share cannot go to a family or a link, and cannot carry manage. A share publishes `list-share-added-v1` when it is made or its access changes, and `list-share-removed-v1` when it is removed, left, or deleted because the sharer left the family, in the same transaction ([ADR 0070](../../docs/adr/0070-lists-as-linkable-entities.md)). `lists.list_access.version` comes from `lists.list_share_counter` through a trigger and survives a removal, so a share added again takes the next version. The events carry no title and no names.
+- `GET /lists/search?q=&limit=` searches the list titles and item texts the caller can see (ADR 0058). It skips archived and trashed lists and items, matches item text on the normalized text (case and accents ignored), and returns list hits first, then item hits. The query text is never logged.
 - `GET /lists/shared-with-me` returns the live lists shared with the caller, grouped by the sharer, and `GET /lists/share-targets` pages the display names of active accounts for the picker (names only, no email).
 
 ## Layout
@@ -25,6 +26,7 @@ Under `src/`, the standard layout of [modules/README.md](../README.md) applies.
 - `application/access/`: loads the caller's access to a list (family membership, own share, owner) through the domain resolver.
 - `application/shares/`: the share use cases and the shared-with-me list. `http/shares/`: one route per file for the share routes.
 - `http/lists/`: one route per file, and the mappers to the contract schemas.
+- `application/search-lists.ts` and `infrastructure/search/`: the search use case and its Prisma queries. `domain/search/`: the hit mappers.
 - `workers/trash-purge/`: the daily purge worker.
 
 ## Access
@@ -32,6 +34,8 @@ Under `src/`, the standard layout of [modules/README.md](../README.md) applies.
 Row-level security is the second wall. A personal list is visible to its owner only. A family list is visible to the members of its family, through the `lists.family_membership` projection fed by family events. A list is also visible to a sharee while it is live (`list_sharee_read`). A sharee with `edit` may update it, and the guard trigger `lists.guard_list_update` lets them change only the title and the version. The purge runs in a transaction that sets `app.lists_trash_purge`, and the purge policies only allow it on trashed rows.
 
 The first wall is `packages/access-control`. `resolveListAccess` gives the owner of a personal list and the members of its family `manage`, a sharee the access of the share (`view` or `edit`), and everyone else nothing (not found). Reads need `view`, the title needs `edit`, and archive, trash, restore and share need `manage`. A `view` or `edit` sharee who tries a forbidden action gets 403 `FORBIDDEN`. A share can be changed or removed by its sharer, by the owner of a personal list, or by a family admin of a family list (`lists.family_member_role`); a sharee can always remove their own share.
+
+Migration `20261224000000_lists_item_sharee_read` (from OG-272) adds `item_sharee_read`, so a sharee can read the items of a shared list (same test as `list_sharee_read`).
 
 Migrations `20261223000000_lists_family_member_role`, `20261223000100_lists_sharing` and `20261223000200_lists_user_directory` add the tables and the policies. `lists.can_insert_list_share(list_id, target)` is the only `SECURITY DEFINER` function of the module (ADR 0068). It is owned by `offgrid_migrator`, has `search_path = lists, pg_temp`, is `STABLE`, takes two ids and returns a boolean, and is granted to `offgrid_app` alone. It returns true only for the owner of a personal list or a member of the family that owns a family list, when the target is neither the caller nor a member of that family. The insert policy on `lists.list_access` calls it. `lists.user_directory` is a read-only copy of display names, fed by `user-created-v1` and `user-profile-updated-v1`, for the share picker. When a member leaves a family, `lists-sharer-left-family` deletes the shares that person made on that family's lists, in a context that only allows family rows.
 

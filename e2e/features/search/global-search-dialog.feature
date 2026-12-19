@@ -4,7 +4,7 @@
 @module:shell
 Feature: Global search dialog
 
-  One search box finds events, notes and files the signed-in person may see.
+  One search box finds events, notes, files and lists the signed-in person may see.
   Results are grouped by type. Choosing a result opens it. Everything here is
   reached by keyboard and by touch.
 
@@ -297,3 +297,19 @@ Feature: Global search dialog
     And I have an archived note titled "Dentist questions"
     When I search for "dentist"
     Then I see no result "Dentist questions"
+
+  Scenario: One query finds matching lists and list items in a Lists group
+    Given I am signed in as "Anna Kowalska", a regular member
+    And I have a personal shopping list "Groceries" with the item "Oat milk"
+    When I search for "oat"
+    Then I see a group "Lists" with "Oat milk"
+    And I see the result "Oat milk" with the caption "Groceries · Shopping"
+
+  Scenario: The Lists tab shows only lists
+    Given I am signed in as "Anna Kowalska", a regular member
+    And my family has an event "Dentist visit" next week
+    And I have a personal shopping list "Dentist supplies" with the item "Gauze"
+    When I search for "dentist"
+    And I open the "Lists" tab
+    Then I see a group "Lists" with "Dentist supplies"
+    And I see no group "Events"

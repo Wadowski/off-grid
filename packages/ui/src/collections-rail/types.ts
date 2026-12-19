@@ -45,3 +45,17 @@ export type RailHeaderProps = {
 export type RailNewFolderButtonProps = {
   readonly onClick: () => void;
 };
+
+export type RailStatus = "loading" | "ready" | "failed";
+
+export type RailLinkRenderer = (to: string, props: RailLinkRenderProps) => ReactNode;
+
+export type RailSectionLink = {
+  readonly key: string;
+  readonly to: string;
+  readonly icon: string;
+  readonly selected: boolean;
+  readonly count: number;
+  readonly labelTextId: ParseKeys;
+  readonly testId: string;
+};

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { toToggledExpandedIds } from "@offgrid/ui";
 import { useCallback, useRef, useState } from "react";
 import { DEFAULT_FILES_SORT_ORDER } from "./constants.js";
 import { fetchFolderPage } from "./fetch-folder-page.js";
@@ -8,7 +9,6 @@ import { toFailedFolderNode } from "./to-failed-folder-node.js";
 import { toFilesErrorTextId } from "./to-files-error-text-id.js";
 import { toLoadedFolderNode } from "./to-loaded-folder-node.js";
 import { toLoadingFolderNode } from "./to-loading-folder-node.js";
-import { toToggledExpandedIds } from "./to-toggled-expanded-ids.js";
 import type { FolderNodeState, FolderTreeNodeRef, FolderTreeState } from "./types.js";
 
 export const useFolderTree = (): FolderTreeState => {
