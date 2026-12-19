@@ -18,6 +18,7 @@ import {
 } from "../../constants.js";
 import { createRuntime } from "../../lifecycle/create-runtime.js";
 import { modulesFor } from "../modules-for.js";
+import { registerSubscribersAndCollectWorkers } from "../register-subscribers-and-collect-workers.js";
 import { resolveRequestIdentity } from "../../request-identity/resolve-request-identity.js";
 import type { ServerConfig, ServerRuntime } from "../../types.js";
 
@@ -104,10 +105,12 @@ describe(
       await admin.query(RESET_SQL);
       await admin.query(LIST_EVENT_RESET_SQL);
       runtime = createRuntime(config);
+      const modules = modulesFor(config);
+      registerSubscribersAndCollectWorkers(modules, runtime);
       app = await buildApp({
         config,
         runtime,
-        modules: modulesFor(config),
+        modules,
         identity: (request) => resolveRequestIdentity(runtime, request),
       });
       await runtime.eventBus.start();
