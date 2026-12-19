@@ -72,6 +72,11 @@ export type FoodMealBody = {
   typeCodes: string[];
 };
 
+export type MealTypeBody = {
+  code: string;
+  name: string;
+};
+
 export type FoodMealDraft = {
   title: string;
   servings: number;

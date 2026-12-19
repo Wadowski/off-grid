@@ -12,13 +12,11 @@ import {
   personOf,
   recordResponse,
 } from "../support/food-meal-helpers.js";
-import type { FoodMealBody } from "../support/types.js";
+import type { FoodMealBody, MealTypeBody } from "../support/types.js";
 
 const { Given, When, Then } = createBdd(test);
 
 const MEAL_TYPES_PATH = "/api/food/meal-types";
-
-type MealTypeBody = { code: string; name: string };
 
 const ownMealTitles = (world: ScenarioWorld, meals: FoodMealBody[]): string[] => {
   const ownIds = new Set(world.foodMealIds ?? []);
