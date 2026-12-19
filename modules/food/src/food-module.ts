@@ -8,6 +8,7 @@ import { registerListFoodAllergens } from "./http/register-list-food-allergens.j
 import { registerListFoodDietTypes } from "./http/register-list-food-diet-types.js";
 import { registerListFoodIngredientCategories } from "./http/register-list-food-ingredient-categories.js";
 import { registerListFoodNutrients } from "./http/register-list-food-nutrients.js";
+import { registerFoodIngredientRoutes } from "./http/ingredients/register-food-ingredient-routes.js";
 import { registerListFoodUnits } from "./http/register-list-food-units.js";
 
 export const foodModule = {
@@ -19,5 +20,6 @@ export const foodModule = {
     registerListFoodDietTypes(api, context);
     registerListFoodIngredientCategories(api, context);
     registerCreateFoodIngredientCategory(api, context);
+    registerFoodIngredientRoutes(api, context);
   },
 };

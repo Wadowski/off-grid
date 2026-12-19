@@ -15,6 +15,7 @@
   "dependencies": {
     "@offgrid/contracts": "workspace:*",
     "@offgrid/db": "workspace:*",
+    "@offgrid/event-bus": "workspace:*",
     "@offgrid/http": "workspace:*",
     "fastify": "5.12.7"
   },
