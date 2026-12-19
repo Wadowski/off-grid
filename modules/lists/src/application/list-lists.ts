@@ -6,6 +6,7 @@ import { encodeListCursor } from "../domain/encode-list-cursor.js";
 import { toListCursor } from "../domain/to-list-cursor.js";
 import { countListRows } from "../infrastructure/lists/count-list-rows.js";
 import { findListRowsPage, toListSortColumn } from "../infrastructure/lists/find-list-rows-page.js";
+import { findOwnFamilyIds } from "../infrastructure/shares/find-own-family-ids.js";
 import { toListRecord } from "../infrastructure/lists/to-list-record.js";
 import type { ListCursor, ListListQuery, ListPage, ListsActor } from "../types.js";
 import { runAsActor } from "./run-as-actor.js";
@@ -17,8 +18,12 @@ export const listLists = (
   cursor: ListCursor | null,
 ): Promise<ListPage> =>
   runAsActor(db, actor, async (tx): Promise<ListPage> => {
-    const rows = await findListRowsPage(tx, query, cursor);
-    const total = await countListRows(tx, query);
+    const visibility = {
+      userId: actor.userId,
+      familyIds: await findOwnFamilyIds(tx, actor.userId),
+    };
+    const rows = await findListRowsPage(tx, query, cursor, visibility);
+    const total = await countListRows(tx, query, visibility);
     const items = rows.map(toListRecord);
     const lastItem = items.at(-1);
     const nextCursor =

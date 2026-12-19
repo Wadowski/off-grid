@@ -1,0 +1,97 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import type {
+  CreateListShareRequest,
+  ListShareTargetListQuery,
+  UpdateListShareRequest,
+} from "@offgrid/contracts";
+import {
+  listShareListSchema,
+  listShareSchema,
+  listShareTargetListSchema,
+  listsRoutes,
+  sharedListsGroupListSchema,
+} from "@offgrid/contracts";
+import { FAMILY_HEADER } from "./constants.js";
+import { fillRoute } from "./fill-route.js";
+import { withNoteListQuery } from "./with-note-list-query.js";
+import type { ApiClient } from "./types.js";
+
+const familyHeaders = (familyId?: string): Record<string, string> | undefined =>
+  familyId === undefined ? undefined : { [FAMILY_HEADER]: familyId };
+
+const listRoute = (listId: string, route: string): string => fillRoute(route, { id: listId });
+
+const listShareRoute = (listId: string, sharedWithUserId: string): string =>
+  fillRoute(listsRoutes.listShare, { id: listId, sharedWithUserId });
+
+export const createListsClient = (client: ApiClient) => ({
+  listListShares: async (listId: string, familyId?: string) =>
+    listShareListSchema.parse(
+      await client.request(
+        "GET",
+        listRoute(listId, listsRoutes.listShares),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  shareList: async (listId: string, input: CreateListShareRequest, familyId?: string) =>
+    listShareSchema.parse(
+      await client.request(
+        "POST",
+        listRoute(listId, listsRoutes.listShares),
+        input,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  updateListShare: async (
+    listId: string,
+    sharedWithUserId: string,
+    input: UpdateListShareRequest,
+    familyId?: string,
+  ) =>
+    listShareSchema.parse(
+      await client.request(
+        "PATCH",
+        listShareRoute(listId, sharedWithUserId),
+        input,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  removeListShare: async (
+    listId: string,
+    sharedWithUserId: string,
+    familyId?: string,
+  ): Promise<void> => {
+    await client.request(
+      "DELETE",
+      listShareRoute(listId, sharedWithUserId),
+      undefined,
+      familyHeaders(familyId),
+    );
+  },
+
+  listSharedWithMeLists: async (familyId?: string) =>
+    sharedListsGroupListSchema.parse(
+      await client.request(
+        "GET",
+        listsRoutes.sharedWithMeLists,
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  listListShareTargets: async (options: ListShareTargetListQuery = {}, familyId?: string) =>
+    listShareTargetListSchema.parse(
+      await client.request(
+        "GET",
+        withNoteListQuery(listsRoutes.listShareTargets, options),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+});

@@ -325,15 +325,6 @@ export interface FamilyMemberRoleChange {
   readonly sourceVersion: number | null;
 }
 
-export interface ShareManagementCase {
-  readonly owner: NoteOwner;
-  readonly actorUserId: string;
-  readonly sharedByUserId: string;
-  readonly sharedWithUserId: string;
-  readonly isFamilyAdmin: boolean;
-  readonly removal: boolean;
-}
-
 export interface SharedNoteEntry {
   readonly sharedByUserId: string;
   readonly sharedByDisplayName: string;

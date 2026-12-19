@@ -625,6 +625,9 @@ importers:
 
   modules/lists:
     dependencies:
+      '@offgrid/access-control':
+        specifier: workspace:*
+        version: link:../../packages/access-control
       '@offgrid/background-worker':
         specifier: workspace:*
         version: link:../../packages/background-worker
@@ -646,6 +649,9 @@ importers:
       '@offgrid/observability':
         specifier: workspace:*
         version: link:../../packages/observability
+      '@offgrid/user-projection':
+        specifier: workspace:*
+        version: link:../../packages/user-projection
       fastify:
         specifier: 5.12.7
         version: 5.12.7
