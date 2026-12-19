@@ -18,7 +18,7 @@ Feature: Mentions in lists
     And Anna and Ben are both members of the family "Home"
     And Anna has a family shopping list "Groceries" in the family "Home"
     When Anna adds the item "@Ben, buy the good coffee" to the list "Groceries"
-    Then Ben has one unread inbox item about a mention by Anna
+    Then Ben has one unread inbox item about a mention by Anna in a list
 
   @wip
   Scenario: The mention notice does not carry the text of the item
@@ -34,7 +34,7 @@ Feature: Mentions in lists
     And Anna and Ben are both members of the family "Home"
     And Anna has a family shopping list "Groceries" in the family "Home" with the item "@Ben, buy the good coffee"
     When Anna changes the item "@Ben, buy the good coffee" to "@Ben, buy the good coffee and tea"
-    Then Ben has one unread inbox item about a mention by Anna
+    Then Ben has one unread inbox item about a mention by Anna in a list
 
   @wip
   Scenario: A person who cannot see the list cannot be mentioned
