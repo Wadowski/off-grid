@@ -11,6 +11,8 @@ import { toListItemRecord } from "../infrastructure/items/to-list-item-record.js
 import type { ListItemOutcome, ListItemRecord, ListRow, ListItemRow } from "../types.js";
 import { VersionConflictError } from "./errors/version-conflict-error.js";
 import { isAssigneeAllowed } from "./is-assignee-allowed.js";
+import { syncItemTextMentions } from "./mentions/sync-item-text-mentions.js";
+import { readMentionsOfItem } from "./mentions/read-mentions-of-item.js";
 
 export interface ListItemChangeRequest {
   readonly expectedVersion: number;
@@ -19,9 +21,6 @@ export interface ListItemChangeRequest {
   readonly assigneeUserId?: string | null;
 }
 
-// Applies a version-checked change to a live item. The item and its list are already loaded.
-// Status and assignee are checked before the version, so a bad value is a 422 and a stale
-// version is a 409 with the current version.
 export const applyListItemChanges = async (
   tx: ModuleTransaction,
   actorUserId: string,
@@ -61,8 +60,11 @@ export const applyListItemChanges = async (
   if (row === null) {
     return { outcome: "not-found" };
   }
+  if (request.text !== undefined) {
+    await syncItemTextMentions(tx, actorUserId, list, row, request.text);
+  }
   const status = await findListItemStatus(tx, list.listType, row.status);
-  const record = toListItemRecord(row, status?.isDone === true);
+  const record = toListItemRecord(row, status?.isDone === true, await readMentionsOfItem(tx, row.itemId));
   await publishListItemUpdated(tx, record);
   return { outcome: "found", value: record };
 };

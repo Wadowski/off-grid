@@ -661,6 +661,9 @@ importers:
       '@offgrid/http':
         specifier: workspace:*
         version: link:../../packages/http
+      '@offgrid/mentions':
+        specifier: workspace:*
+        version: link:../../packages/mentions
       '@offgrid/observability':
         specifier: workspace:*
         version: link:../../packages/observability

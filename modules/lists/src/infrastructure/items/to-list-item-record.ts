@@ -1,10 +1,14 @@
-// SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { listTypeSchema } from "@offgrid/contracts";
+import type { MentionCandidate } from "@offgrid/mentions";
 import type { ListItemRecord, ListItemRow } from "../../types.js";
 
-export const toListItemRecord = (row: ListItemRow, checked: boolean): ListItemRecord => ({
+export const toListItemRecord = (
+  row: ListItemRow,
+  checked: boolean,
+  mentions: readonly MentionCandidate[],
+): ListItemRecord => ({
   id: row.itemId,
   listId: row.listId,
   ownerUserId: row.userId,
@@ -14,6 +18,7 @@ export const toListItemRecord = (row: ListItemRow, checked: boolean): ListItemRe
   status: row.status,
   checked,
   assigneeUserId: row.assigneeUserId,
+  mentions,
   version: row.version,
   deletedAt: row.deletedAt,
   createdAt: row.createdAt,

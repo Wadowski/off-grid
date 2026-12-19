@@ -9,6 +9,7 @@ import { toListRecord } from "../infrastructure/lists/to-list-record.js";
 import type { ListOutcome, ListRecord, ListsActor } from "../types.js";
 import { loadListAccess } from "./access/load-list-access.js";
 import { runAsActor } from "./run-as-actor.js";
+import { readMentionsOfList } from "./mentions/read-mentions-of-list.js";
 
 export const trashList = (
   db: ModuleDatabase,
@@ -35,7 +36,7 @@ export const trashList = (
     if (row === null) {
       return { outcome: "not-found" };
     }
-    const list = toListRecord(row);
+    const list = toListRecord(row, await readMentionsOfList(tx, listId));
     await publishListUpdated(tx, list);
     return { outcome: "found", value: list };
   });

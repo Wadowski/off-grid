@@ -10,6 +10,7 @@ import { toListItemRecord } from "../infrastructure/items/to-list-item-record.js
 import type { ListItemOutcome, ListItemRecord, ListsActor } from "../types.js";
 import { loadListItem } from "./load-list-item.js";
 import { runAsActor } from "./run-as-actor.js";
+import { readMentionsOfItem } from "./mentions/read-mentions-of-item.js";
 
 export const trashListItem = (
   db: ModuleDatabase,
@@ -27,7 +28,7 @@ export const trashListItem = (
       return { outcome: "not-found" };
     }
     const status = await findListItemStatus(tx, loaded.list.listType, row.status);
-    const item = toListItemRecord(row, status?.isDone === true);
+    const item = toListItemRecord(row, status?.isDone === true, await readMentionsOfItem(tx, itemId));
     await publishListItemUpdated(tx, item);
     return { outcome: "found", value: item };
   });
