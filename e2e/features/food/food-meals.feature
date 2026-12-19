@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:food @wip
+@module:food
 Feature: Food meals
 
   Scenario: A person creates a meal with an ingredient
@@ -64,16 +64,22 @@ Feature: Food meals
     Given a signed-in person
     And the person has created the meal "Porridge"
     When the person archives the meal
-    Then searching for "Porridge" finds no meal
-    And searching for "Porridge" with archived meals finds "Porridge"
+    Then searching meals for "Porridge" finds no meal
+    And searching meals for "Porridge" with archived meals finds "Porridge"
 
-  Scenario: An archived meal can still be opened and forked
+  Scenario: An archived meal can still be opened
     Given a signed-in person
     And another signed-in person
     And the person has created the meal "Porridge"
     And the person has archived the meal
     When the other person opens the meal
     Then the meal is shown as "Porridge" at version 1
+
+  Scenario: An archived meal can still be forked
+    Given a signed-in person
+    And another signed-in person
+    And the person has created the meal "Porridge"
+    And the person has archived the meal
     When the other person forks version 1 of the meal
     Then the forked meal is titled "Porridge"
 
@@ -100,7 +106,7 @@ Feature: Food meals
     Given a signed-in person
     And the person has created the meal "Blueberry porridge"
     And the person has created the meal "Pancakes"
-    Then searching for "berry" finds "Blueberry porridge"
+    Then searching meals for "berry" finds "Blueberry porridge"
 
   Scenario: A request without a session cannot create a meal
     When a request without a session creates a meal

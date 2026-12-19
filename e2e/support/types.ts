@@ -55,3 +55,24 @@ export type FoodIngredientDraft = {
   dietTypeCodes?: string[];
   translations?: { en?: string; pl?: string };
 };
+
+export type FoodMealVersionBody = {
+  mealId: string;
+  versionNumber: number;
+  title: string;
+  ingredients: { ingredientId: string; quantity: number }[];
+};
+
+export type FoodMealBody = {
+  id: string;
+  createdBy: string;
+  forkedFrom: { mealId: string; versionNumber: number } | null;
+  currentVersionNumber: number;
+  currentVersion: FoodMealVersionBody;
+};
+
+export type FoodMealDraft = {
+  title: string;
+  servings: number;
+  ingredients: { ingredientId: string; quantity: number }[];
+};
