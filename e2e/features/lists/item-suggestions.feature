@@ -3,7 +3,8 @@
 
 # Decisions: ADR 0066 section 9 (suggestions come only from live, visible items
 # in live lists of the same type, excluding the current list and trashed items;
-# results are de-duplicated and ranked by prefix match first).
+# results are de-duplicated and ranked by prefix match first). The API behaviour is proven by
+# integration tests in modules/lists; these scenarios stay @wip until the web app (OG-280).
 
 @module:lists
 Feature: Item suggestions
