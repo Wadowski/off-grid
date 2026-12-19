@@ -13,7 +13,6 @@ Feature: Links from lists to notes, files and events
   A person can link a list to a note, a file or a calendar event, and sees the
   link on both ends. A link never reveals an item the person cannot see.
 
-  @wip
   Scenario: I link a list to a note
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries"
@@ -22,7 +21,6 @@ Feature: Links from lists to notes, files and events
     Then Anna sees the note "Dinner plan" in the links of the list "Groceries"
     And Anna sees the list "Groceries" in the links of the note "Dinner plan"
 
-  @wip
   Scenario: I link a list to a file
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -32,7 +30,6 @@ Feature: Links from lists to notes, files and events
     Then Anna sees the file "Recipe.pdf" in the links of the list "Groceries"
     And Anna sees the list "Groceries" in the links of the file "Recipe.pdf"
 
-  @wip
   Scenario: A list shows in the links of an event
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -42,7 +39,6 @@ Feature: Links from lists to notes, files and events
     Then Anna sees the list "Groceries" in the links of the event "Dinner party"
     And Anna sees the event "Dinner party" in the links of the list "Groceries"
 
-  @wip
   Scenario: I remove the link between a list and a note
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries"
@@ -52,7 +48,6 @@ Feature: Links from lists to notes, files and events
     Then Anna sees no note "Dinner plan" in the links of the list "Groceries"
     And Anna sees no list "Groceries" in the links of the note "Dinner plan"
 
-  @wip
   Scenario: A list cannot be linked to another list
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries"
@@ -60,7 +55,6 @@ Feature: Links from lists to notes, files and events
     When Anna tries to link the list "Groceries" to the list "Hardware"
     Then Anna is told lists cannot be linked to each other
 
-  @wip
   Scenario: A trashed list is hidden from the links of a note and shows again when restored
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries"
@@ -71,7 +65,6 @@ Feature: Links from lists to notes, files and events
     When Anna restores the list "Groceries" from the trash
     Then Anna sees the list "Groceries" in the links of the note "Dinner plan"
 
-  @wip
   Scenario: A link to a list is hidden from a person who cannot see the list
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries"
