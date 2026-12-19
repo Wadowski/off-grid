@@ -1,0 +1,118 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { z } from "zod";
+import { foodIngredientIdSchema } from "./food-ingredient-schemas.js";
+import { noteBooleanQuerySchema } from "./note-boolean-query-schema.js";
+import { timestampSchema } from "./timestamp-schema.js";
+import { uuidSchema } from "./uuid-schema.js";
+
+const MAX_INGREDIENTS_PER_VERSION = 200;
+
+const mealTitleSchema = z.string().trim().min(1).max(100);
+
+const mealDescriptionSchema = z.string().trim().min(1).max(5000);
+
+const minutesSchema = z.number().int().min(0).max(10_080);
+
+const versionNumberSchema = z.number().int().min(1);
+
+export const foodMealDifficultySchema = z.enum(["easy", "medium", "hard"]);
+
+const ingredientQuantitySchema = z.number().finite().positive().max(99_999_999);
+
+const mealIngredientInputSchema = z.strictObject({
+  ingredientId: foodIngredientIdSchema,
+  quantity: ingredientQuantitySchema,
+  note: z.string().trim().min(1).max(200).optional(),
+  optional: z.boolean().default(false),
+});
+
+const mealTranslationSchema = z.strictObject({
+  title: mealTitleSchema,
+  description: mealDescriptionSchema.optional(),
+});
+
+const mealTranslationsSchema = z.strictObject({
+  en: mealTranslationSchema.optional(),
+  pl: mealTranslationSchema.optional(),
+});
+
+const mealVersionContentFields = {
+  title: mealTitleSchema,
+  description: mealDescriptionSchema.optional(),
+  servings: z.number().int().min(1).max(1000),
+  prepMinutes: minutesSchema.optional(),
+  cookMinutes: minutesSchema.optional(),
+  difficulty: foodMealDifficultySchema.optional(),
+  coverFileId: uuidSchema.optional(),
+  ingredients: z.array(mealIngredientInputSchema).min(1).max(MAX_INGREDIENTS_PER_VERSION),
+  translations: mealTranslationsSchema.optional(),
+};
+
+export const foodMealIdSchema = uuidSchema;
+
+export const foodMealParamsSchema = z.strictObject({ id: foodMealIdSchema });
+
+export const foodMealVersionParamsSchema = z.strictObject({
+  id: foodMealIdSchema,
+  v: z.coerce.number().int().min(1),
+});
+
+export const createFoodMealRequestSchema = z.strictObject(mealVersionContentFields);
+
+export const publishFoodMealVersionRequestSchema = z.strictObject({
+  ...mealVersionContentFields,
+  basedOnVersion: versionNumberSchema,
+});
+
+const mealIngredientSchema = z.strictObject({
+  ingredientId: foodIngredientIdSchema,
+  quantity: ingredientQuantitySchema,
+  note: z.string().min(1).max(200).nullable(),
+  optional: z.boolean(),
+});
+
+export const foodMealVersionSchema = z.strictObject({
+  mealId: foodMealIdSchema,
+  versionNumber: versionNumberSchema,
+  title: mealTitleSchema,
+  description: mealDescriptionSchema.nullable(),
+  servings: z.number().int().min(1).max(1000),
+  prepMinutes: minutesSchema.nullable(),
+  cookMinutes: minutesSchema.nullable(),
+  difficulty: foodMealDifficultySchema.nullable(),
+  coverFileId: uuidSchema.nullable(),
+  ingredients: z.array(mealIngredientSchema),
+  translations: mealTranslationsSchema,
+  createdAt: timestampSchema,
+});
+
+export const foodMealForkOriginSchema = z.strictObject({
+  mealId: foodMealIdSchema,
+  versionNumber: versionNumberSchema,
+});
+
+export const foodMealSchema = z.strictObject({
+  id: foodMealIdSchema,
+  createdBy: uuidSchema,
+  forkedFrom: foodMealForkOriginSchema.nullable(),
+  archivedAt: timestampSchema.nullable(),
+  currentVersionNumber: versionNumberSchema,
+  currentVersion: foodMealVersionSchema,
+  createdAt: timestampSchema,
+  updatedAt: timestampSchema,
+  version: z.number().int().min(1),
+});
+
+export const foodMealListSchema = z.strictObject({
+  meals: z.array(foodMealSchema),
+  nextCursor: z.string().min(1).max(512).nullable(),
+});
+
+export const foodMealSearchQuerySchema = z.strictObject({
+  q: z.string().trim().min(1).max(100).optional(),
+  includeArchived: noteBooleanQuerySchema.default(false),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+  cursor: z.string().min(1).max(512).optional(),
+});
