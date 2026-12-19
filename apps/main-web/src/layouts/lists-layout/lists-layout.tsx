@@ -40,7 +40,7 @@ export const ListsLayout = () => {
   const outletContext: ListsOutletContext = { rail, families, shared };
 
   return (
-    <div style={listsLayoutStyle(phone)} data-testid="lists-layout">
+    <div style={listsLayoutStyle(phone)} data-testid="lists-page">
       <div style={listsLayoutRailStyle}>
         <ListsRail families={families} rail={rail} shared={shared} selection={selection} />
       </div>
