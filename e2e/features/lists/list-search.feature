@@ -38,6 +38,7 @@ Feature: Searching lists from global search
 
   Scenario: A list that was not shared with Anna never appears
     Given Anna is signed in
+    And Anna has a personal general list "Garden plan"
     And Ben has a personal general list "Secret gifts"
     When Anna searches for "gifts"
     Then the search shows no Lists group
