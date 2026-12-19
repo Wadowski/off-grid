@@ -30,6 +30,7 @@ const states: SearchSourceStates = {
   events: { status: "ready", items: [], hasMore: false },
   notes: { status: "loading", items: [], hasMore: false },
   files: { status: "error", items: [], hasMore: false },
+  lists: { status: "idle", items: [], hasMore: false },
 };
 
 describe("groupResults", () => {

@@ -67,7 +67,13 @@ describe("searchLists", { timeout: 60_000 }, () => {
 
     expect(page).toEqual({
       items: [
-        expect.objectContaining({ kind: "item", text: "Oát MILK", listTitle: "Groceries", listType: "shopping", checked: false }),
+        expect.objectContaining({
+          kind: "item",
+          text: "Oát MILK",
+          listTitle: "Groceries",
+          listType: "shopping",
+          checked: false,
+        }),
       ],
       hasMore: false,
     });
@@ -77,7 +83,11 @@ describe("searchLists", { timeout: 60_000 }, () => {
   });
 
   it("never returns a personal list of another person, or its items", async () => {
-    const secret = await createPersonalList(benActor, { ownerUserId: ben, ownerFamilyId: null }, "Secret gifts");
+    const secret = await createPersonalList(
+      benActor,
+      { ownerUserId: ben, ownerFamilyId: null },
+      "Secret gifts",
+    );
     await addItem(benActor, secret.id, "Gift card");
 
     expect((await search(annaActor, "gifts")).items).toEqual([]);
@@ -85,7 +95,11 @@ describe("searchLists", { timeout: 60_000 }, () => {
   });
 
   it("returns a list shared with view access, its items included", async () => {
-    const camping = await createPersonalList(benActor, { ownerUserId: ben, ownerFamilyId: null }, "Camping");
+    const camping = await createPersonalList(
+      benActor,
+      { ownerUserId: ben, ownerFamilyId: null },
+      "Camping",
+    );
     await addItem(benActor, camping.id, "Tent pegs");
     const shared = await shareList(db.db, benActor, camping.id, {
       sharedWithUserId: anna,

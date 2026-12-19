@@ -8,6 +8,4 @@ export const isItemChecked = (
   listType: string,
   status: string,
 ): boolean =>
-  statuses.some(
-    (row) => row.listType === listType && row.status === status && row.isDone,
-  );
+  statuses.some((row) => row.listType === listType && row.status === status && row.isDone);

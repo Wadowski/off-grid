@@ -4,7 +4,7 @@
 @module:shell
 Feature: Global search dialog
 
-  One search box finds events, notes and files the signed-in person may see.
+  One search box finds events, notes, files and lists the signed-in person may see.
   Results are grouped by type. Choosing a result opens it. Everything here is
   reached by keyboard and by touch.
 

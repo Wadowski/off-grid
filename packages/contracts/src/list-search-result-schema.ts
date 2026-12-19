@@ -27,7 +27,7 @@ const listSearchItemHitSchema = z.strictObject({
   listType: listTypeSchema,
 });
 
-export const listSearchResultSchema = z.discriminatedUnion("kind", [
+const listSearchResultSchema = z.discriminatedUnion("kind", [
   listSearchListHitSchema,
   listSearchItemHitSchema,
 ]);

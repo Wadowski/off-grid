@@ -26,7 +26,10 @@ export const searchLists = (
       userId: actor.userId,
       familyIds: await findOwnFamilyIds(tx, actor.userId),
     };
-    const searchableWhere = toSearchableListWhere(visibility, await findSharedListIds(tx, actor.userId));
+    const searchableWhere = toSearchableListWhere(
+      visibility,
+      await findSharedListIds(tx, actor.userId),
+    );
     const take = query.limit + 1;
     const titleRows = await findListTitleMatches(tx, searchableWhere, query.q, take);
     const listsById = new Map(
