@@ -217,6 +217,7 @@ export interface MealRecord {
   readonly updatedAt: Date;
   readonly version: number;
   readonly currentVersion: MealVersionRecord;
+  readonly typeCodes: readonly string[];
 }
 
 export interface MealVersionRow {
@@ -255,6 +256,7 @@ export interface MealRow {
   readonly version: number;
   readonly currentVersion: MealVersionRow;
   readonly forkedFromVersion: MealForkOrigin | null;
+  readonly mealTypes: readonly { readonly mealTypeCode: string }[];
 }
 
 export interface MealInsert {
@@ -279,6 +281,7 @@ export interface MealPublishRequest {
 
 export interface MealSearchInput {
   readonly q?: string | undefined;
+  readonly typeCodes?: readonly string[] | undefined;
   readonly includeArchived: boolean;
   readonly limit: number;
   readonly cursor?: NameCursor | undefined;

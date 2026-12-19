@@ -14,6 +14,10 @@ const titleMatches = (q: string) => {
   };
 };
 
+const hasAnyType = (typeCodes: readonly string[]) => ({
+  mealTypes: { some: { mealTypeCode: { in: [...typeCodes] } } },
+});
+
 const afterCursor = (cursor: NonNullable<MealSearchInput["cursor"]>) => ({
   OR: [{ titleKey: { gt: cursor.nameKey } }, { titleKey: cursor.nameKey, id: { gt: cursor.id } }],
 });
@@ -24,6 +28,9 @@ export const findFoodMeals = (db: ModuleDatabase, input: MealSearchInput): Promi
       AND: [
         input.includeArchived ? {} : { archivedAt: null },
         input.q === undefined ? {} : titleMatches(input.q),
+        input.typeCodes === undefined || input.typeCodes.length === 0
+          ? {}
+          : hasAnyType(input.typeCodes),
         input.cursor === undefined ? {} : afterCursor(input.cursor),
       ],
     },
