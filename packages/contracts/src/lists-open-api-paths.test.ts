@@ -34,4 +34,10 @@ describe("listsOpenApiPaths", () => {
       Object.keys(documented[toOpenApiPath(listsRoutes.listShareTargets)].get.responses).sort(),
     ).toEqual(["200", "400", "401"]);
   });
+
+  it("answers the item suggestions with 200, 400, 401 and 404", () => {
+    expect(
+      Object.keys(documented[toOpenApiPath(listsRoutes.listItemSuggestions)].get.responses).sort(),
+    ).toEqual(["200", "400", "401", "404"]);
+  });
 });

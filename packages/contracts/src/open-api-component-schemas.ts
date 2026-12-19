@@ -102,6 +102,7 @@ import { updateNoteShareRequestSchema } from "./update-note-share-request-schema
 import { listShareSchema } from "./list-share-schema.js";
 import { listShareListSchema } from "./list-share-list-schema.js";
 import { listShareTargetListSchema } from "./list-share-target-list-schema.js";
+import { listItemSuggestionPageSchema } from "./list-item-suggestion-page-schema.js";
 import { createListShareRequestSchema } from "./create-list-share-request-schema.js";
 import { updateListShareRequestSchema } from "./update-list-share-request-schema.js";
 import { sharedListsGroupListSchema } from "./shared-lists-group-list-schema.js";
@@ -210,4 +211,5 @@ export const openApiComponentSchemas = {
   CreateListShareRequest: createListShareRequestSchema,
   UpdateListShareRequest: updateListShareRequestSchema,
   SharedListsGroupList: sharedListsGroupListSchema,
+  ListItemSuggestionPage: listItemSuggestionPageSchema,
 } satisfies Record<string, z.ZodType>;
