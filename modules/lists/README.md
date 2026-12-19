@@ -10,7 +10,7 @@ Owner: module team (lists)
 - Change the title or archived flag with `expectedVersion`. A stale version returns 409 `VERSION_CONFLICT` with the current version.
 - Trash a list (`DELETE /lists/:id`) and restore it (`POST /lists/:id/restore`).
 - Purge: a daily worker permanently deletes lists trashed longer than `OFFGRID_LISTS_TRASH_RETENTION_DAYS` (default 30, range 1 to 3650). Each purged list publishes `list-removed-v1`.
-- Publish `list-created-v1`, `list-updated-v1` and `list-removed-v1` through the outbox. No event carries a list title.
+- Publish `list-created-v1`, `list-updated-v1` and `list-removed-v1` through the outbox. The created and updated events carry the list title, which the relations module needs for links ([ADR 0070](../../docs/adr/0070-lists-as-linkable-entities.md)). Item events carry no text.
 - Share a list with one active person as `view` or `edit` (`POST`, `PATCH` and `DELETE /lists/:id/shares/:sharedWithUserId`, `GET /lists/:id/shares`). One share per (list, person). A share cannot go to a family or a link, and cannot carry manage. A share publishes no event (ADR 0068).
 - `GET /lists/shared-with-me` returns the live lists shared with the caller, grouped by the sharer, and `GET /lists/share-targets` pages the display names of active accounts for the picker (names only, no email).
 
