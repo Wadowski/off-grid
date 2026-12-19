@@ -122,10 +122,9 @@ describe("food meal types migration", { timeout: 120_000 }, () => {
 
   it("lets the runtime role add a type and its translation, and remove a meal's type link", async () => {
     const mealId = await insertMeal(db.admin);
-    await app.query(
-      "INSERT INTO food.meal_type (code, created_by) VALUES ('tapas', $1)",
-      [randomUUID()],
-    );
+    await app.query("INSERT INTO food.meal_type (code, created_by) VALUES ('tapas', $1)", [
+      randomUUID(),
+    ]);
     await app.query(
       "INSERT INTO food.meal_type_translation (meal_type_code, locale, name) VALUES ('tapas', 'en', 'Tapas')",
     );

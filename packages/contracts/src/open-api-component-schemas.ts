@@ -39,6 +39,12 @@ import {
   updateFoodIngredientRequestSchema,
 } from "./food-ingredient-schemas.js";
 import {
+  createFoodMealTypeRequestSchema,
+  foodMealTypeListSchema,
+  foodMealTypeSchema,
+  setFoodMealTypesRequestSchema,
+} from "./food-meal-type-schemas.js";
+import {
   createFoodMealRequestSchema,
   foodMealListSchema,
   foodMealSchema,
@@ -158,6 +164,10 @@ export const openApiComponentSchemas = {
   FoodMealVersion: foodMealVersionSchema,
   CreateFoodMealRequest: createFoodMealRequestSchema,
   PublishFoodMealVersionRequest: publishFoodMealVersionRequestSchema,
+  FoodMealType: foodMealTypeSchema,
+  FoodMealTypeList: foodMealTypeListSchema,
+  CreateFoodMealTypeRequest: createFoodMealTypeRequestSchema,
+  SetFoodMealTypesRequest: setFoodMealTypesRequestSchema,
   CreateAccountRequest: createAccountRequestSchema,
   AccountCreated: accountCreatedSchema,
   RegistrationStatus: registrationStatusSchema,
