@@ -4,9 +4,9 @@
 import { z } from "zod";
 import { normalizeListItemText } from "./normalize-list-item-text.js";
 
-export const LIST_ITEM_SUGGESTION_DEFAULT_LIMIT = 10;
+const LIST_ITEM_SUGGESTION_DEFAULT_LIMIT = 10;
 
-export const LIST_ITEM_SUGGESTION_MAX_LIMIT = 50;
+const LIST_ITEM_SUGGESTION_MAX_LIMIT = 50;
 
 export const listItemSuggestionListQuerySchema = z.strictObject({
   q: z
