@@ -62,6 +62,8 @@ export type ScenarioWorld = {
   registrationTouched?: boolean;
   adminPasswordChanged?: boolean;
   people?: Record<string, SignedInPerson>;
+  foodIngredient?: { id: string; version: number };
+  foodIngredientIds?: string[];
   notificationId?: string;
   notificationList?: NotificationList;
   newAccountEmail?: string;

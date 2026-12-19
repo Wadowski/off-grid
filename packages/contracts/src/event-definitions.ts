@@ -10,6 +10,9 @@ import { driveCreatedV1 } from "./drive-created-v1.js";
 import { fileCreatedV1 } from "./file-created-v1.js";
 import { fileRemovedV1 } from "./file-removed-v1.js";
 import { fileUpdatedV1 } from "./file-updated-v1.js";
+import { ingredientArchivedV1 } from "./ingredient-archived-v1.js";
+import { ingredientCreatedV1 } from "./ingredient-created-v1.js";
+import { ingredientUpdatedV1 } from "./ingredient-updated-v1.js";
 import { listCreatedV1 } from "./list-created-v1.js";
 import { listItemCreatedV1 } from "./list-item-created-v1.js";
 import { listItemRemovedV1 } from "./list-item-removed-v1.js";
@@ -74,4 +77,7 @@ export const eventDefinitions: readonly AnyEventDefinition[] = [
   passwordChangedV1,
   recoveryCodeRegeneratedV1,
   userNotifiedV1,
+  ingredientCreatedV1,
+  ingredientUpdatedV1,
+  ingredientArchivedV1,
 ];

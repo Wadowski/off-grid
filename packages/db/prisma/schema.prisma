@@ -910,3 +910,69 @@ model FoodIngredientCategoryTranslation {
   @@map("ingredient_category_translation")
   @@schema("food")
 }
+
+model FoodIngredient {
+  id           String                       @id @db.Uuid
+  name         String                       @db.VarChar(100)
+  nameKey      String                       @map("name_key") @db.VarChar(100)
+  categoryCode String                       @map("category_code") @db.VarChar(64)
+  unit         String                       @db.VarChar(10)
+  createdBy    String                       @map("created_by") @db.Uuid
+  archivedAt   DateTime?                    @map("archived_at") @db.Timestamptz(6)
+  createdAt    DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime                     @default(now()) @map("updated_at") @db.Timestamptz(6)
+  version      Int                          @default(1)
+  nutrients    FoodIngredientNutrient[]
+  allergens    FoodIngredientAllergen[]
+  dietTypes    FoodIngredientDietType[]
+  translations FoodIngredientTranslation[]
+
+  @@index([nameKey, id])
+  @@index([categoryCode])
+  @@map("ingredient")
+  @@schema("food")
+}
+
+model FoodIngredientNutrient {
+  ingredientId String         @map("ingredient_id") @db.Uuid
+  nutrientCode String         @map("nutrient_code") @db.VarChar(64)
+  amount       Decimal        @db.Decimal(12, 4)
+  ingredient   FoodIngredient @relation(fields: [ingredientId], references: [id])
+
+  @@id([ingredientId, nutrientCode])
+  @@map("ingredient_nutrient")
+  @@schema("food")
+}
+
+model FoodIngredientAllergen {
+  ingredientId String         @map("ingredient_id") @db.Uuid
+  allergenCode String         @map("allergen_code") @db.VarChar(64)
+  ingredient   FoodIngredient @relation(fields: [ingredientId], references: [id])
+
+  @@id([ingredientId, allergenCode])
+  @@index([allergenCode])
+  @@map("ingredient_allergen")
+  @@schema("food")
+}
+
+model FoodIngredientDietType {
+  ingredientId String         @map("ingredient_id") @db.Uuid
+  dietTypeCode String         @map("diet_type_code") @db.VarChar(64)
+  ingredient   FoodIngredient @relation(fields: [ingredientId], references: [id])
+
+  @@id([ingredientId, dietTypeCode])
+  @@index([dietTypeCode])
+  @@map("ingredient_diet_type")
+  @@schema("food")
+}
+
+model FoodIngredientTranslation {
+  ingredientId String         @map("ingredient_id") @db.Uuid
+  locale       String         @db.VarChar(5)
+  name         String         @db.VarChar(100)
+  ingredient   FoodIngredient @relation(fields: [ingredientId], references: [id])
+
+  @@id([ingredientId, locale])
+  @@map("ingredient_translation")
+  @@schema("food")
+}

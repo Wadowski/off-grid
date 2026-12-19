@@ -37,3 +37,21 @@ export type EditorPersonRecord = {
   readonly session: import("./factories/instance-admin.js").Session;
   page?: import("@playwright/test").Page;
 };
+
+export type FoodIngredientBody = {
+  id: string;
+  name: string;
+  createdBy: string;
+  version: number;
+  nutrients: { code: string; amount: number }[];
+};
+
+export type FoodIngredientDraft = {
+  name: string;
+  categoryCode: string;
+  unit: string;
+  nutrients?: { code: string; amount: number }[];
+  allergenCodes?: string[];
+  dietTypeCodes?: string[];
+  translations?: { en?: string; pl?: string };
+};

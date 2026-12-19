@@ -35,7 +35,7 @@ No other `SECURITY DEFINER` function is added by lists. The outbox functions and
 
 ### 3. Share events are not published
 
-Superseded by [ADR 0070](0070-lists-as-linkable-entities.md): `list-share-added-v1` and `list-share-removed-v1` are now published.
+Superseded by [ADR 0071](0071-lists-as-linkable-entities.md): `list-share-added-v1` and `list-share-removed-v1` are now published.
 
 ADR 0066 defines no share events. Shares publish no event in this milestone, so the notifications and relations modules see no share change. A later issue can add `list-share-added-v1` and `list-share-removed-v1` as a new decision.
 

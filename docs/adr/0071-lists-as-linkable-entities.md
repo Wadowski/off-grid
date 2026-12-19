@@ -1,4 +1,4 @@
-# 0070. Lists as linkable entities: list titles in events, share events and no list-to-list links
+# 0071. Lists as linkable entities: list titles in events, share events and no list-to-list links
 
 - **Status:** Accepted
 - **Amends:** [ADR 0066](0066-lists-module-data-model.md) sections 8 and 10 (list events carry the title, list-to-list links are refused) and [ADR 0068](0068-lists-sharing-security-definer.md) section 3 (share events now exist)

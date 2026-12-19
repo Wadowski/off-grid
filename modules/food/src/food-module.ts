@@ -3,6 +3,7 @@
 
 import type { FastifyInstance } from "fastify";
 import type { FoodRouteContext } from "./types.js";
+import { registerFoodIngredientRoutes } from "./http/ingredients/register-food-ingredient-routes.js";
 import { registerCreateFoodIngredientCategory } from "./http/register-create-food-ingredient-category.js";
 import { registerListFoodAllergens } from "./http/register-list-food-allergens.js";
 import { registerListFoodDietTypes } from "./http/register-list-food-diet-types.js";
@@ -19,5 +20,6 @@ export const foodModule = {
     registerListFoodDietTypes(api, context);
     registerListFoodIngredientCategories(api, context);
     registerCreateFoodIngredientCategory(api, context);
+    registerFoodIngredientRoutes(api, context);
   },
 };

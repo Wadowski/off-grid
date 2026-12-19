@@ -4,7 +4,7 @@
 # Decisions: ADR 0066 section 10 (a list is a linkable entity; a link is visible
 # only to people who can see both ends; items are not linkable). ADR 0060 and
 # ADR 0055 (the same rules as notes: trash hides a link, restore shows it, a
-# view sharee cannot create or delete a link). ADR 0070 (a person a list is
+# view sharee cannot create or delete a link). ADR 0071 (a person a list is
 # shared with sees its links; two lists cannot be linked).
 
 @module:lists @module:relations
