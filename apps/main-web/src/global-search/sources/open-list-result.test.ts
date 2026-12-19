@@ -29,6 +29,6 @@ describe("openListResult", () => {
 
     openListResult(listItem, navigation);
 
-    expect(navigateTo).toHaveBeenCalledWith(`/lists/${LIST_ID}`);
+    expect(navigateTo).toHaveBeenCalledWith(`/lists/all/${LIST_ID}`);
   });
 });

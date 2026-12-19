@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { toListQuery } from "./to-list-query.js";
 
-const select = (view: string) => ({ view, listId: null });
+const select = (view: string) => view;
 
 describe("toListQuery", () => {
   it("sorts by updated first for all lists", () => {

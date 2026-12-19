@@ -1166,6 +1166,9 @@ export const en = {
       loadMore: "Load more",
       detailPlaceholder: "Select a list",
     },
+    detail: {
+      label: "List details",
+    },
     trash: {
       empty: "Trash is empty",
       emptyHint: "Deleted lists stay here for a while.",

@@ -3,15 +3,17 @@
 
 import { SharedWithMeSection } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { useListSharedWithMe } from "../../../../list-shares/use-list-shared-with-me.js";
-import { ListSharedLink } from "../list-shared-link/list-shared-link.js";
+import { ListsSharedLink } from "../lists-shared-link/lists-shared-link.js";
 import { LIST_SHARED_WITH_ME_TEST_IDS } from "./constants.js";
 import { canEditSharedList } from "./can-edit-shared-list.js";
 import { toListSharedWithMeGroups } from "./to-list-shared-with-me-groups.js";
+import type { ListsSharedWithMeSectionProps } from "./types.js";
 
-export const ListSharedWithMeSection = () => {
+export const ListsSharedWithMeSection = ({
+  shared,
+  selectedListId,
+}: ListsSharedWithMeSectionProps) => {
   const { t } = useTranslation();
-  const shared = useListSharedWithMe();
   const groups = toListSharedWithMeGroups(shared.groups);
   return (
     <SharedWithMeSection
@@ -28,11 +30,13 @@ export const ListSharedWithMeSection = () => {
       groups={groups}
       count={groups.reduce((total, group) => total + group.items.length, 0)}
       onRetry={() => void shared.retry()}
-      renderItem={(_sharerId, item) => (
-        <ListSharedLink
+      renderItem={(sharerId, item) => (
+        <ListsSharedLink
+          sharerId={sharerId}
           listId={item.id}
           title={item.title}
           canEdit={canEditSharedList(shared.groups, item.id)}
+          selected={selectedListId === item.id}
         />
       )}
     />

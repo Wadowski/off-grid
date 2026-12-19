@@ -3,7 +3,7 @@
 
 import { LISTS_LIST_SORT_ORDERS } from "./constants.js";
 import { toListsView } from "./to-lists-view.js";
-import type { ListsListRequest, ListsSelection, ListsSortValue } from "./types.js";
+import type { ListsListRequest, ListsSortValue } from "./types.js";
 
 const toViewOptions = (view: ReturnType<typeof toListsView>) => {
   switch (view?.kind) {
@@ -23,11 +23,11 @@ const toViewOptions = (view: ReturnType<typeof toListsView>) => {
 };
 
 export const toListQuery = (
-  selection: ListsSelection,
+  viewName: string,
   filterText: string,
   sort: ListsSortValue,
 ): ListsListRequest | null => {
-  const view = toListsView(selection.view);
+  const view = toListsView(viewName);
   if (view === null || view.kind === "shared") {
     return null;
   }
