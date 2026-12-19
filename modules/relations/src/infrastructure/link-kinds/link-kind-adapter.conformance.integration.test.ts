@@ -98,6 +98,24 @@ describe("link kind adapter conformance", { timeout: 120_000 }, () => {
       [id],
     );
 
+  const seedList = async (id: string) => {
+    await db.admin.query(
+      `INSERT INTO relations.linkable_entity (entity_type, entity_id, user_id, title, source_version, links_governed_by_end)
+       VALUES ('list', $1, $2, 'Groceries', 1, true)`,
+      [id, owner],
+    );
+    await db.admin.query(
+      `INSERT INTO relations.linkable_entity_grant (entity_type, entity_id, grantee_user_id, user_id, access_type, source_version)
+       VALUES ('list', $1, $2, $3, 'view', 1)`,
+      [id, sharee, owner],
+    );
+  };
+  const trashList = (id: string) =>
+    db.admin.query(
+      "UPDATE relations.linkable_entity SET deleted_at = now() WHERE entity_type = 'list' AND entity_id = $1",
+      [id],
+    );
+
   const cases = [
     {
       kind: "calendar-event" as const,
@@ -112,6 +130,13 @@ describe("link kind adapter conformance", { timeout: 120_000 }, () => {
       seed: seedFile,
       trash: trashFile,
       sharedAccess: undefined,
+    },
+    {
+      kind: "list" as const,
+      governs: true,
+      seed: seedList,
+      trash: trashList,
+      sharedAccess: "read" as const,
     },
     {
       kind: "note" as const,
