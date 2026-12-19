@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text } from "@offgrid/ui";
+import { MobileListHeader, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { useLocation, useParams } from "react-router-dom";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
@@ -13,7 +13,11 @@ import {
   TODO_OWNER,
 } from "../../notes/constants.js";
 import { toNotesSelection } from "../../notes/to-notes-selection.js";
-import { FolderListHeader } from "./components/mobile-folder-list/components/folder-list-header/folder-list-header.js";
+import {
+  mobileFolderListHeaderLabels,
+  mobileFolderListHeaderTestIds,
+} from "./components/mobile-folder-list/constants.js";
+import { renderMobileListLink } from "./render-mobile-list-link.js";
 import { MobileFolderList } from "./components/mobile-folder-list/mobile-folder-list.js";
 import { NotesTrashList } from "./components/notes-trash-list/notes-trash-list.js";
 import { SharedNotesList } from "./components/shared-notes-list/shared-notes-list.js";
@@ -42,8 +46,11 @@ export const NotesPage = () => {
     if (selection.folder === SMART_VIEW_TRASH) {
       return (
         <section style={notesPaneStyle} data-testid="notes-trash-screen">
-          <FolderListHeader
+          <MobileListHeader
+            labels={mobileFolderListHeaderLabels}
+            testIds={mobileFolderListHeaderTestIds}
             backTo={NOTES_ROUTE_ROOT}
+            renderLink={renderMobileListLink}
             title={<Text variant="heading" textId="notes.rail.trash" />}
             subtitle={null}
           />
