@@ -7,7 +7,7 @@ import { blockingViolationDescriptions } from "../support/accessibility.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import type { SignedInPerson } from "../support/factories/notifications.js";
 import type { IngredientKey, ListedIngredient, StoredIngredient } from "./types.js";
-import { signInThroughUi } from "../support/web-session.js";
+import { scenarioClientAddress } from "../support/scenario-client-address.js";
 import { webBaseUrl } from "../support/stack.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -74,6 +74,18 @@ const ensureFamilyFor = async (world: ScenarioWorld, key: IngredientKey): Promis
   personsWithFamily.add(person);
 };
 
+// Signs in through the UI and waits for the app shell. It does not look for the sidebar link,
+// which is hidden on phone widths.
+const signInForScenario = async (page: Page, person: SignedInPerson): Promise<void> => {
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": scenarioClientAddress() });
+  await page.goto(`${webBaseUrl()}/sign-in`);
+  await page.getByTestId("sign-in-email").fill(person.email);
+  await page.getByTestId("sign-in-password").fill(person.password);
+  await page.getByTestId("sign-in-submit").click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/sign-in"));
+  await expect(page.getByTestId("shell-content-skeleton")).toHaveCount(0);
+};
+
 const ensureSignedInAs = async (
   page: Page,
   world: ScenarioWorld,
@@ -85,11 +97,7 @@ const ensureSignedInAs = async (
   await ensureFamilyFor(world, key);
   const person = personFor(world, key);
   await page.context().clearCookies();
-  await signInThroughUi(page, {
-    email: person.email,
-    password: person.password,
-    displayName: key === FOOD_KEY ? "Food" : "Other",
-  });
+  await signInForScenario(page, person);
   signedInAsByPage.set(page, key);
 };
 
@@ -173,9 +181,14 @@ const openNewIngredientForm = async (page: Page, world: ScenarioWorld) => {
   await expect(page.getByTestId(FORM_TEST_ID)).toBeVisible();
 };
 
+const openListSearchingFor = async (page: Page, name: string): Promise<void> => {
+  await page.goto(`${webBaseUrl()}${LIST_ROUTE}`);
+  await page.getByTestId(SEARCH_TEST_ID).fill(name);
+};
+
 const openOwnIngredientFromList = async (page: Page, world: ScenarioWorld, name: string) => {
   const id = await ownIngredientIdNamed(world, name);
-  await page.goto(`${webBaseUrl()}${LIST_ROUTE}`);
+  await openListSearchingFor(page, name);
   await ingredientRow(page, id).click();
 };
 
@@ -254,8 +267,9 @@ When(
   "the other person opens the ingredient {string} from the list",
   async ({ page, world }, name: string) => {
     await ensureSignedInAs(page, world, OTHER_FOOD_KEY);
-    await page.goto(`${webBaseUrl()}${LIST_ROUTE}`);
-    await ingredientRow(page, await ownIngredientIdNamed(world, name)).click();
+    const id = await ownIngredientIdNamed(world, name);
+    await openListSearchingFor(page, name);
+    await ingredientRow(page, id).click();
   },
 );
 
@@ -378,7 +392,9 @@ Then(
 );
 
 Then("the list shows {string}", async ({ page, world }, name: string) => {
-  await expect(ingredientRow(page, await ownIngredientIdNamed(world, name))).toBeVisible();
+  const id = await ownIngredientIdNamed(world, name);
+  await openListSearchingFor(page, name);
+  await expect(ingredientRow(page, id)).toBeVisible();
 });
 
 Then("the list does not show {string}", async ({ page, world }, name: string) => {
@@ -398,14 +414,16 @@ Then("the list shows the ingredients from the next page", async ({ page, world }
 Then(
   "the ingredient list shows {string} in the category {string}",
   async ({ page, world }, name: string, category: string) => {
-    await expect(ingredientRow(page, await ownIngredientIdNamed(world, name))).toContainText(
-      category,
-    );
+    const id = await ownIngredientIdNamed(world, name);
+    await openListSearchingFor(page, name);
+    await expect(ingredientRow(page, id)).toContainText(category);
   },
 );
 
 Then("the ingredient list shows {string}", async ({ page, world }, name: string) => {
-  await expect(ingredientRow(page, await ownIngredientIdNamed(world, name))).toBeVisible();
+  const id = await ownIngredientIdNamed(world, name);
+  await openListSearchingFor(page, name);
+  await expect(ingredientRow(page, id)).toBeVisible();
 });
 
 Then(
