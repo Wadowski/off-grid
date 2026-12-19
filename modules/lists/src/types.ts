@@ -286,3 +286,33 @@ export type ListItemOutcome<Value> =
   | { readonly outcome: "found"; readonly value: Value }
   | { readonly outcome: "not-found" }
   | { readonly outcome: "invalid"; readonly reason: "status" | "assignee" };
+
+export interface ListSearchQuery {
+  readonly q: string;
+  readonly limit: number;
+}
+
+export interface ListSearchListHit {
+  readonly kind: "list";
+  readonly listId: string;
+  readonly title: string;
+  readonly listType: string;
+}
+
+export interface ListSearchItemHit {
+  readonly kind: "item";
+  readonly itemId: string;
+  readonly listId: string;
+  readonly text: string;
+  readonly status: string;
+  readonly checked: boolean;
+  readonly listTitle: string;
+  readonly listType: string;
+}
+
+export type ListSearchHit = ListSearchListHit | ListSearchItemHit;
+
+export interface ListSearchPage {
+  readonly items: readonly ListSearchHit[];
+  readonly hasMore: boolean;
+}
