@@ -23,6 +23,7 @@ const notificationCardCategoryStyles: Record<NotificationCategory, CSSProperties
   calendar: { color: cssVar("color-primary"), background: cssVar("color-accent-soft") },
   "account-security": { color: cssVar("color-good"), background: cssVar("color-surface-high") },
   notes: { color: cssVar("color-primary"), background: cssVar("color-surface-high") },
+  lists: { color: cssVar("color-primary"), background: cssVar("color-surface-high") },
 };
 
 const notificationCardCategoryBaseStyle: CSSProperties = {

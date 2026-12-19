@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import {
   calendarEventGuestInvitedV1,
+  listMentionAddedV1,
   noteMentionAddedV1,
   calendarReminderDueV1,
   passwordChangedV1,
@@ -204,6 +205,79 @@ describe("domain fact subscribers", { timeout: 60_000 }, () => {
       }),
     ]);
     expect(await inboxRowsOf(author)).toEqual([]);
+  });
+
+  const listMentionFact = async (
+    tx: ModuleTransaction,
+    author: string,
+    mentioned: string,
+    itemId: string | null,
+  ) => {
+    const listId = randomUUID();
+    await publish(
+      rawSqlExecutor(tx),
+      listMentionAddedV1,
+      {
+        id: randomUUID(),
+        type: listMentionAddedV1.name,
+        version: listMentionAddedV1.version,
+        occurredAt: new Date().toISOString(),
+        traceId: resolveTraceId(currentTraceId()),
+        familyId: null,
+        sourceVersion: 1,
+        payload: {
+          listId,
+          itemId,
+          mentionedUserId: mentioned,
+          mentionedByUserId: author,
+          mentionedByDisplayName: "Anna",
+        },
+      },
+      { userId: author },
+    );
+    return listId;
+  };
+
+  it("maps a list title mention to one list-mentioned item with the list id and the author name only", async () => {
+    const author = randomUUID();
+    const mentioned = randomUUID();
+    let listId = "";
+
+    await deliverWith(() =>
+      db.db.$transaction(async (tx) => {
+        await withUserContext(tx, author);
+        listId = await listMentionFact(tx, author, mentioned, null);
+      }),
+    );
+
+    expect(await inboxRowsOf(mentioned)).toEqual([
+      expect.objectContaining({
+        type: "list-mentioned",
+        data: { listId, mentionedByUserId: author, mentionedByDisplayName: "Anna" },
+      }),
+    ]);
+    expect(await inboxRowsOf(author)).toEqual([]);
+  });
+
+  it("carries the item id of an item text mention in the list-mentioned notice", async () => {
+    const author = randomUUID();
+    const mentioned = randomUUID();
+    const itemId = randomUUID();
+    let listId = "";
+
+    await deliverWith(() =>
+      db.db.$transaction(async (tx) => {
+        await withUserContext(tx, author);
+        listId = await listMentionFact(tx, author, mentioned, itemId);
+      }),
+    );
+
+    expect(await inboxRowsOf(mentioned)).toEqual([
+      expect.objectContaining({
+        type: "list-mentioned",
+        data: { listId, itemId, mentionedByUserId: author, mentionedByDisplayName: "Anna" },
+      }),
+    ]);
   });
 
   const reminderFact = async (tx: ModuleTransaction, userId: string, eventId: string) =>
