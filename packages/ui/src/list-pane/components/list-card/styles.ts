@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cssVar, tokens } from "@offgrid/ui";
+import { cssVar } from "../../../css-var.js";
+import { tokens } from "../../../tokens.js";
 import type { CSSProperties } from "react";
 
-export const noteCardStyle = (selected: boolean): CSSProperties => ({
+export const listCardStyle = (selected: boolean): CSSProperties => ({
   position: "relative",
   display: "grid",
   gap: tokens.space[1],
@@ -19,7 +20,7 @@ export const noteCardStyle = (selected: boolean): CSSProperties => ({
   textDecoration: "none",
 });
 
-export const noteCardAccentStyle: CSSProperties = {
+export const listCardAccentStyle: CSSProperties = {
   position: "absolute",
   left: 0,
   top: 0,
@@ -29,7 +30,7 @@ export const noteCardAccentStyle: CSSProperties = {
   background: cssVar("color-accent"),
 };
 
-export const noteCardTopRowStyle: CSSProperties = {
+export const listCardTopRowStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
@@ -37,7 +38,7 @@ export const noteCardTopRowStyle: CSSProperties = {
   minWidth: 0,
 };
 
-export const noteCardLabelStyle: CSSProperties = {
+export const listCardLabelStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   gap: tokens.space[1],
@@ -46,12 +47,12 @@ export const noteCardLabelStyle: CSSProperties = {
   color: cssVar("color-muted"),
 };
 
-export const noteCardTimeStyle: CSSProperties = {
+export const listCardTimeStyle: CSSProperties = {
   flexShrink: 0,
   color: cssVar("color-muted"),
 };
 
-export const noteCardExcerptStyle: CSSProperties = {
+export const listCardExcerptStyle: CSSProperties = {
   display: "-webkit-box",
   WebkitLineClamp: 2,
   WebkitBoxOrient: "vertical",
@@ -59,7 +60,7 @@ export const noteCardExcerptStyle: CSSProperties = {
   color: cssVar("color-muted"),
 };
 
-export const noteCardMetaStyle: CSSProperties = {
+export const listCardMetaStyle: CSSProperties = {
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",
@@ -67,17 +68,17 @@ export const noteCardMetaStyle: CSSProperties = {
   minWidth: 0,
 };
 
-export const noteCardProgressStyle: CSSProperties = {
+export const listCardProgressStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[1],
   minWidth: 0,
 };
 
-export const noteCardItemStyle: CSSProperties = {
+export const listCardItemStyle: CSSProperties = {
   position: "relative",
 };
 
-export const noteCardActionsStyle: CSSProperties = {
+export const listCardActionsStyle: CSSProperties = {
   position: "absolute",
   top: tokens.space[1],
   right: tokens.space[1],
