@@ -1,6 +1,6 @@
 # @offgrid/lists
 
-Purpose: personal and family lists of items. A list has a title and a type (general or shopping). Items, mentions and links come in later issues. Sharing is built ([ADR 0066](../../docs/adr/0066-lists-module-data-model.md), [ADR 0068](../../docs/adr/0068-lists-sharing-security-definer.md)).
+Purpose: personal and family lists of items. A list has a title and a type (general or shopping). Items are built, mentions come in a later issue, and a list is a link end ([ADR 0070](../../docs/adr/0070-lists-as-linkable-entities.md)). Sharing is built ([ADR 0066](../../docs/adr/0066-lists-module-data-model.md), [ADR 0068](../../docs/adr/0068-lists-sharing-security-definer.md)).
 Public API: only what `src/index.ts` exports; never import from `src/` internals.
 Owner: module team (lists)
 
@@ -38,5 +38,5 @@ Migrations `20261223000000_lists_family_member_role`, `20261223000100_lists_shar
 ## Not built yet
 
 - Items and their statuses (OG-269). Item-level checks and the "a view share cannot check an item" test belong to OG-269, which must use `resolveListAccess`.
-- Mentions and links (OG-283, OG-285). Share events and share notifications (see ADR 0068).
+- Mentions (OG-283). Share events (`list-share-added-v1`, `list-share-removed-v1`, ADR 0070) and share notifications (see ADR 0068). Until share events exist, a person a list is shared with does not see its links.
 - The e2e scenarios in `e2e/features/lists/` stay `@wip` until the web app exists (OG-271 and its follow-ups).

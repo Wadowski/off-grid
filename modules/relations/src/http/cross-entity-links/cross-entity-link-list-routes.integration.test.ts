@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { randomUUID } from "node:crypto";
+import type { LinkableEntityType } from "@offgrid/contracts";
 import Fastify, { type FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { startRelationsTestDatabase } from "../../../test/start-relations-test-database.js";
 import type { Actor, LinkListItem, RelationsTestDatabase } from "../../../test/types.js";
 import { listProjectionHandler } from "../../events/lists/list-projection-handler.js";
 import { registerRelationsRoutes } from "../register-relations-routes.js";
-
-type EndType = "list" | "note" | "file" | "calendar-event";
 
 describe("cross-entity link routes with a list end", { timeout: 120_000 }, () => {
   let db: RelationsTestDatabase;
@@ -101,9 +100,9 @@ describe("cross-entity link routes with a list end", { timeout: 120_000 }, () =>
     });
 
   const link = (
-    sourceType: EndType,
+    sourceType: LinkableEntityType,
     sourceId: string,
-    targetType: EndType,
+    targetType: LinkableEntityType,
     targetId: string,
     actor: Actor,
   ) => send("POST", "/links", actor, { sourceType, sourceId, targetType, targetId });
@@ -111,10 +110,10 @@ describe("cross-entity link routes with a list end", { timeout: 120_000 }, () =>
   const linkListToEvent = (listId: string, actor: Actor, eventId = annaEvent) =>
     link("list", listId, "calendar-event", eventId, actor);
 
-  const listOf = (entityType: EndType, entityId: string, actor: Actor) =>
+  const listOf = (entityType: LinkableEntityType, entityId: string, actor: Actor) =>
     send("GET", `/links?entityType=${entityType}&entityId=${entityId}`, actor);
 
-  const linksOf = async (entityType: EndType, entityId: string, actor: Actor) =>
+  const linksOf = async (entityType: LinkableEntityType, entityId: string, actor: Actor) =>
     (await listOf(entityType, entityId, actor)).json<{ links: LinkListItem[] }>().links;
 
   const trashList = (listId: string) =>

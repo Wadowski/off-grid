@@ -28,6 +28,7 @@ Rejected alternatives: leaving the title out and fetching it from the lists modu
 - Easier: relations treats a list like a note, with one adapter and one projection feed, and no change to the core use cases, routes or OpenAPI paths.
 - Harder: the list events carry a personal title, so [ADR 0011](0011-restricted-event-access-and-retention.md) restricted event access applies to them as to note events. Lists publishes two more events.
 - A link made by a person a list is shared with, to a file the owner cannot see, is hidden from the owner, as for notes.
+- The share events need a share version that survives removal and re-add, as the note share counter does ([ADR 0054](0054-note-sharing.md)). `lists.list_access` has no version today, so the events need a migration and ship after the list link kind. Until then a person a list is shared with does not see its links.
 - Follow-up: OG-287 adds the links user interface, and OG-274 adds the shopping calendar event.
 
 ## Links
