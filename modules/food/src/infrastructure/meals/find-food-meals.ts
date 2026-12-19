@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { escapeLikePattern, type ModuleDatabase } from "@offgrid/db";
+import type { MealRow, MealSearchInput } from "../../types.js";
+import { MEAL_INCLUDE } from "../../constants.js";
+
+const titleMatches = (q: string) => {
+  const contains = { contains: escapeLikePattern(q), mode: "insensitive" as const };
+  return {
+    currentVersion: {
+      OR: [{ title: contains }, { translations: { some: { title: contains } } }],
+    },
+  };
+};
+
+const afterCursor = (cursor: NonNullable<MealSearchInput["cursor"]>) => ({
+  OR: [{ titleKey: { gt: cursor.nameKey } }, { titleKey: cursor.nameKey, id: { gt: cursor.id } }],
+});
+
+export const findFoodMeals = (db: ModuleDatabase, input: MealSearchInput): Promise<MealRow[]> =>
+  db.foodMeal.findMany({
+    where: {
+      AND: [
+        input.includeArchived ? {} : { archivedAt: null },
+        input.q === undefined ? {} : titleMatches(input.q),
+        input.cursor === undefined ? {} : afterCursor(input.cursor),
+      ],
+    },
+    orderBy: [{ titleKey: "asc" }, { id: "asc" }],
+    take: input.limit + 1,
+    include: MEAL_INCLUDE,
+  });
