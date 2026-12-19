@@ -64,7 +64,11 @@ export const applyListItemChanges = async (
     await syncItemTextMentions(tx, actorUserId, list, row, request.text);
   }
   const status = await findListItemStatus(tx, list.listType, row.status);
-  const record = toListItemRecord(row, status?.isDone === true, await readMentionsOfItem(tx, row.itemId));
+  const record = toListItemRecord(
+    row,
+    status?.isDone === true,
+    await readMentionsOfItem(tx, row.itemId),
+  );
   await publishListItemUpdated(tx, record);
   return { outcome: "found", value: record };
 };

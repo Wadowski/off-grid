@@ -28,7 +28,11 @@ export const restoreListItem = (
       return { outcome: "not-found" };
     }
     const status = await findListItemStatus(tx, loaded.list.listType, row.status);
-    const item = toListItemRecord(row, status?.isDone === true, await readMentionsOfItem(tx, itemId));
+    const item = toListItemRecord(
+      row,
+      status?.isDone === true,
+      await readMentionsOfItem(tx, itemId),
+    );
     await publishListItemUpdated(tx, item);
     return { outcome: "found", value: item };
   });

@@ -3,7 +3,10 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 
-export const readListShareUserIds = async (tx: ModuleTransaction, listId: string): Promise<string[]> =>
+export const readListShareUserIds = async (
+  tx: ModuleTransaction,
+  listId: string,
+): Promise<string[]> =>
   (
     await tx.listsListAccess.findMany({
       where: { listId },

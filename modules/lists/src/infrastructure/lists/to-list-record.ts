@@ -5,10 +5,7 @@ import { listTypeSchema } from "@offgrid/contracts";
 import type { MentionCandidate } from "@offgrid/mentions";
 import type { ListRecord, ListRow } from "../../types.js";
 
-export const toListRecord = (
-  row: ListRow,
-  mentions: readonly MentionCandidate[],
-): ListRecord => ({
+export const toListRecord = (row: ListRow, mentions: readonly MentionCandidate[]): ListRecord => ({
   id: row.listId,
   ownerUserId: row.userId,
   ownerFamilyId: row.familyId,

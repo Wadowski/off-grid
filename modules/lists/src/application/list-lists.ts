@@ -25,7 +25,10 @@ export const listLists = (
     };
     const rows = await findListRowsPage(tx, query, cursor, visibility);
     const total = await countListRows(tx, query, visibility);
-    const mentionsByListId = await readListMentions(tx, rows.map((row) => row.listId));
+    const mentionsByListId = await readListMentions(
+      tx,
+      rows.map((row) => row.listId),
+    );
     const items = rows.map((row) => toListRecord(row, mentionsByListId.get(row.listId) ?? []));
     const lastItem = items.at(-1);
     const nextCursor =

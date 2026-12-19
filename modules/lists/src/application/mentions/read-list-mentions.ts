@@ -12,6 +12,9 @@ export const readListMentions = async (
   listIds: readonly string[],
 ): Promise<Map<string, MentionCandidate[]>> => {
   const rows = await findListMentionRows(tx, listIds);
-  const activeNames = await findActiveDisplayNames(tx, rows.map((row) => row.mentionedUserId));
+  const activeNames = await findActiveDisplayNames(
+    tx,
+    rows.map((row) => row.mentionedUserId),
+  );
   return groupMentionsByOwner(rows, activeNames);
 };
