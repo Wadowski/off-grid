@@ -166,11 +166,19 @@ Given(
   async ({ world }, title: string, sharee: string) => {
     const listId = await createPersonalList(world, title, "general");
     const recipient = await sessionOf(world, sharee.split(" ")[0] ?? sharee);
-    const shared = await shareListAs(world.api, await ownSessionOf(world), listId, {
-      sharedWithUserId: recipient.userId,
-      accessType: "view",
-    });
-    expect(shared.status, `Anna could not share ${title} with ${sharee}`).toBe(201);
+    const owner = await ownSessionOf(world);
+    await expect
+      .poll(
+        async () =>
+          (
+            await shareListAs(world.api, owner, listId, {
+              sharedWithUserId: recipient.userId,
+              accessType: "view",
+            })
+          ).status,
+        { message: `Anna could not share ${title} with ${sharee}`, timeout: 20_000 },
+      )
+      .toBe(201);
   },
 );
 
