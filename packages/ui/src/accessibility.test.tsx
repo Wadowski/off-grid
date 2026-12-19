@@ -3,6 +3,7 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
+import type { CSSProperties, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithI18n } from "../test/render-with-i18n.js";
 import {
@@ -32,7 +33,20 @@ import {
   Tag,
   Tree,
 } from "./index.js";
-import { ListCard, ListPaneEmpty, ListPaneHeader, ListPaneNewButton, TagCloud } from "./index.js";
+import {
+  ListCard,
+  ListPaneEmpty,
+  ListPaneHeader,
+  ListPaneNewButton,
+  MobileListHeader,
+  MobileListRow,
+  MobileListSearchField,
+  MobileListSortMenu,
+  MobileListStatus,
+  SharedItemRow,
+  TagCloud,
+  TrashListBody,
+} from "./index.js";
 import { VisuallyHidden } from "./visually-hidden/visually-hidden.js";
 
 const AXE_RUN_TIMEOUT_MS = 30_000;
@@ -482,4 +496,108 @@ describe("accessibility", () => {
       "Receipts, File",
     ]);
   });
+  it(
+    "has no axe violations for the mobile list, trash and shared item parts",
+    async () => {
+      const link = (
+        to: string,
+        props: { style: CSSProperties; "data-testid": string; children: ReactNode },
+      ) => (
+        <a href={to} style={props.style} data-testid={props["data-testid"]}>
+          {props.children}
+        </a>
+      );
+      const { container } = renderWithI18n(
+        <main>
+          <MobileListHeader
+            labels={{ back: "test.retry" }}
+            testIds={{ header: "accessibility-header", back: "accessibility-back" }}
+            backTo="/notes"
+            renderLink={link}
+            title={<span>Folder</span>}
+            subtitle={<span>2 notes</span>}
+          />
+          <MobileListSearchField
+            labels={{ searchLabel: "test.filterLabel", clear: "test.clearFilter" }}
+            testIds={{ input: "accessibility-search", clear: "accessibility-search-clear" }}
+            value="soup"
+            maxLength={80}
+            placeholder="Search"
+            onChange={() => undefined}
+          />
+          <MobileListSortMenu
+            labels={{ sortLabel: "test.sort" }}
+            testIds={{
+              trigger: "accessibility-sort-trigger",
+              menu: "accessibility-sort-menu",
+              optionPrefix: "accessibility-sort",
+            }}
+            options={[{ id: "updated-desc", labelTextId: "test.sortOptionUpdated" }]}
+            selectedId="updated-desc"
+            onSelect={() => undefined}
+          />
+          <MobileListStatus
+            labels={{
+              loadFailed: "test.loadFailed",
+              retry: "test.retry",
+              empty: "test.emptyTitle",
+            }}
+            testIds={{
+              skeleton: "a-skeleton",
+              error: "a-error",
+              retry: "a-retry",
+              empty: "a-empty",
+            }}
+            state={{ kind: "empty", emptyTextId: "test.emptyTitle" }}
+          />
+          <div>
+            <MobileListRow
+              labels={{ untitled: "test.untitled" }}
+              testIds={{ row: "accessibility-row", date: "accessibility-row-date" }}
+              to="/notes/1"
+              title="Lasagne"
+              dateLabel="Today"
+              excerpt="Layer the sauce"
+              tags={["dinner"]}
+              shared
+              actions={null}
+              renderLink={link}
+            />
+          </div>
+          <TrashListBody
+            labels={{
+              untitled: "test.untitled",
+              deletedOn: "test.progress",
+              restore: "test.retry",
+              deleteForGood: "test.loadMore",
+            }}
+            testIds={{
+              row: "accessibility-trash-row",
+              restore: "accessibility-restore",
+              purge: "accessibility-purge",
+            }}
+            items={[{ id: "t1", title: "Soup", deletedLabel: "Monday" }]}
+            busy={false}
+            onRestore={() => undefined}
+            onPurge={() => undefined}
+          />
+          <SharedItemRow
+            labels={{ untitled: "test.untitled" }}
+            testId="accessibility-shared"
+            to="/shared/1"
+            renderLink={link}
+            title="Soup"
+            excerpt="Warm"
+            dateLabel="Today"
+            access={<span>Can edit</span>}
+          />
+        </main>,
+      );
+
+      const results = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+
+      expect(results.violations).toEqual([]);
+    },
+    AXE_RUN_TIMEOUT_MS,
+  );
 });

@@ -165,4 +165,7 @@ export { MobileListChecklistProgress } from "./mobile-list/components/mobile-lis
 export { MobileListRow } from "./mobile-list/components/mobile-list-row/mobile-list-row.js";
 export { MobileListGridCard } from "./mobile-list/components/mobile-list-grid-card/mobile-list-grid-card.js";
 export { MobileListPinnedCard } from "./mobile-list/components/mobile-list-pinned-card/mobile-list-pinned-card.js";
+export { TrashListBody } from "./trash-list/components/trash-list-body/trash-list-body.js";
 export { SharedItemRow } from "./shared-items-list/components/shared-item-row/shared-item-row.js";
+export { MoveDialog } from "./move-dialog/move-dialog.js";
+export type { MoveDialogSection } from "./move-dialog/types.js";

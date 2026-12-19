@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cssVar, tokens } from "@offgrid/ui";
+import { cssVar } from "../../../css-var.js";
+import { tokens } from "../../../tokens.js";
 import type { CSSProperties } from "react";
 
-export const trashNoteRowStyle: CSSProperties = {
+export const trashListRowStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[2],
   padding: tokens.space[3],
@@ -13,7 +14,7 @@ export const trashNoteRowStyle: CSSProperties = {
   background: cssVar("color-surface-low"),
 };
 
-export const trashNoteRowActionsStyle: CSSProperties = {
+export const trashListRowActionsStyle: CSSProperties = {
   display: "flex",
   flexWrap: "wrap",
   gap: tokens.space[2],
