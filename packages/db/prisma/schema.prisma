@@ -571,6 +571,40 @@ model FilesContentTicket {
   @@schema("files")
 }
 
+model ListsItemStatus {
+  listType  String @map("list_type") @db.Text
+  status    String @db.Text
+  isDone    Boolean @map("is_done")
+  sortOrder Int    @map("sort_order")
+
+  @@id([listType, status])
+  @@map("item_status")
+  @@schema("lists")
+}
+
+model ListsItem {
+  itemId          String    @id @map("item_id") @db.Uuid
+  listId          String    @map("list_id") @db.Uuid
+  listType        String    @map("list_type") @db.Text
+  familyId        String?   @map("family_id") @db.Uuid
+  userId          String?   @map("user_id") @db.Uuid
+  text            String    @db.Text
+  normalizedText  String    @map("normalized_text") @db.Text
+  status          String    @db.Text
+  assigneeUserId  String?   @map("assignee_user_id") @db.Uuid
+  position        Int       @default(0)
+  version         Int       @default(1)
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  updatedByUserId String    @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  @@index([listId, position], map: "item_list_position_idx")
+  @@map("item")
+  @@schema("lists")
+}
+
 model ListsFamilyMembership {
   familyId      String  @map("family_id") @db.Uuid
   userId        String  @map("user_id") @db.Uuid
