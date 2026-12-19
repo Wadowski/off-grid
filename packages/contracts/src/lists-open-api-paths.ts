@@ -3,6 +3,7 @@
 
 import { z } from "zod";
 import { jsonContent } from "./json-content.js";
+import { listItemSuggestionListQuerySchema } from "./list-item-suggestion-list-query-schema.js";
 import { listParamsSchema } from "./list-params-schema.js";
 import { listShareParamsSchema } from "./list-share-params-schema.js";
 import { listShareTargetListQuerySchema } from "./list-share-target-list-query-schema.js";
@@ -10,6 +11,7 @@ import { listsRoutes } from "./lists-routes.js";
 import { toOpenApiPath } from "./open-api-path.js";
 
 const errorContent = jsonContent("ErrorResponse");
+const listItemSuggestionPageContent = jsonContent("ListItemSuggestionPage");
 const listShareContent = jsonContent("ListShare");
 const listShareListContent = jsonContent("ListShareList");
 const listShareTargetListContent = jsonContent("ListShareTargetList");
@@ -70,6 +72,30 @@ const shareTargetParameters = [
     in: "query",
     required: false,
     schema: z.toJSONSchema(listShareTargetListQuerySchema.shape.limit),
+  },
+];
+
+const itemSuggestionParameters = [
+  listIdParameter,
+  {
+    name: "q",
+    in: "query",
+    required: true,
+    description: "Text to match against item text, 1 to 100 characters.",
+    schema: z.toJSONSchema(listItemSuggestionListQuerySchema.shape.q),
+  },
+  {
+    name: "limit",
+    in: "query",
+    required: false,
+    description: "Suggestions per page, 1 to 50, default 10.",
+    schema: z.toJSONSchema(listItemSuggestionListQuerySchema.shape.limit),
+  },
+  {
+    name: "cursor",
+    in: "query",
+    required: false,
+    schema: z.toJSONSchema(listItemSuggestionListQuerySchema.shape.cursor.unwrap()),
   },
 ];
 
@@ -150,6 +176,24 @@ export const listsOpenApiPaths = {
       responses: {
         "200": { description: "The groups.", content: sharedListsGroupListContent },
         "401": unauthenticated,
+      },
+    },
+  },
+  [toOpenApiPath(listsRoutes.listItemSuggestions)]: {
+    get: {
+      operationId: "listListItemSuggestions",
+      summary:
+        "Suggest item texts from the lists of the same type that the signed-in person can see",
+      parameters: itemSuggestionParameters,
+      responses: {
+        "200": {
+          description:
+            "One page of suggestions, best first. The text of the lists they come from is not shown.",
+          content: listItemSuggestionPageContent,
+        },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "404": notFound,
       },
     },
   },

@@ -40,3 +40,10 @@ export const listCursorSchema = z.strictObject({
   sortValue: z.iso.datetime(),
   id: z.uuid(),
 });
+
+export const suggestionCursorSchema = z.strictObject({
+  prefix: z.boolean(),
+  useCount: z.number().int().min(1),
+  updatedAt: z.iso.datetime(),
+  normalizedText: z.string().min(1).max(500),
+});
