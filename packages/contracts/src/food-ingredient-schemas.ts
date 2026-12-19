@@ -92,3 +92,7 @@ export const foodIngredientSearchQuerySchema = z.strictObject({
   limit: z.coerce.number().int().min(1).max(100).default(25),
   cursor: z.string().min(1).max(512).optional(),
 });
+
+export type CreateFoodIngredientRequest = z.input<typeof createFoodIngredientRequestSchema>;
+export type UpdateFoodIngredientRequest = z.input<typeof updateFoodIngredientRequestSchema>;
+export type FoodIngredientSearchQuery = z.input<typeof foodIngredientSearchQuerySchema>;
