@@ -40,7 +40,10 @@ export type LinkEntityErrorTextId =
   "linkPicker.errors.notFound" | "linkPicker.errors.forbidden" | "linkPicker.errors.failed";
 
 export type LinkedTextId =
-  "linkPicker.linked.calendar-event" | "linkPicker.linked.file" | "linkPicker.linked.note";
+  | "linkPicker.linked.calendar-event"
+  | "linkPicker.linked.file"
+  | "linkPicker.linked.list"
+  | "linkPicker.linked.note";
 
 export type LinkEntityState = {
   readonly status: LinkEntityStatus;

@@ -634,12 +634,25 @@ model ListsListAccess {
   sharedByUserId    String   @map("shared_by_user_id") @db.Uuid
   familyId          String?  @map("family_id") @db.Uuid
   userId            String?  @map("user_id") @db.Uuid
+  version           Int      @default(1)
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
 
   @@id([listId, sharedWithUserId])
   @@index([sharedWithUserId], map: "list_access_shared_with_idx")
   @@map("list_access")
+  @@schema("lists")
+}
+
+model ListsListShareCounter {
+  listId           String  @map("list_id") @db.Uuid
+  sharedWithUserId String  @map("shared_with_user_id") @db.Uuid
+  familyId         String? @map("family_id") @db.Uuid
+  userId           String? @map("user_id") @db.Uuid
+  lastVersion      Int     @map("last_version")
+
+  @@id([listId, sharedWithUserId])
+  @@map("list_share_counter")
   @@schema("lists")
 }
 

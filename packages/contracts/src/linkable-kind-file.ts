@@ -14,5 +14,5 @@ export const fileLinkableKind = {
     isFolder: z.boolean(),
     driveId: uuidSchema,
   }),
-  linksWith: ["calendar-event", "file", "note"],
+  linksWith: ["calendar-event", "file", "list", "note"],
 } as const;

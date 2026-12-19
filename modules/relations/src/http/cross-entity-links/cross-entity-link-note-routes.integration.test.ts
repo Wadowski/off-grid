@@ -169,7 +169,7 @@ describe("cross-entity link routes with a note end", { timeout: 120_000 }, () =>
 
   it("refuses a link with an unknown end type with 400", async () => {
     const response = await send("POST", "/links", owner, {
-      sourceType: "list",
+      sourceType: "item",
       sourceId: annaNote,
       targetType: "calendar-event",
       targetId: dentist,

@@ -34,7 +34,7 @@ describe("createCrossEntityLinkRequestSchema", () => {
 
   it("rejects an entity type that is not linkable", () => {
     expect(() =>
-      createCrossEntityLinkRequestSchema.parse({ ...link, targetType: "list" }),
+      createCrossEntityLinkRequestSchema.parse({ ...link, targetType: "folder" }),
     ).toThrow();
   });
 
@@ -177,9 +177,17 @@ describe("crossEntityLinkEndSchema", () => {
     });
   });
 
+  it("accepts a list end with an empty title", () => {
+    expect(crossEntityLinkEndSchema.parse({ type: "list", id: link.targetId, title: "" })).toEqual({
+      type: "list",
+      id: link.targetId,
+      title: "",
+    });
+  });
+
   it("refuses an unknown end type", () => {
     expect(() =>
-      crossEntityLinkEndSchema.parse({ type: "list", id: link.targetId, title: "List" }),
+      crossEntityLinkEndSchema.parse({ type: "item", id: link.targetId, title: "Item" }),
     ).toThrow();
   });
 });

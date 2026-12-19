@@ -3,12 +3,12 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 import { classifySourceVersion } from "@offgrid/event-bus";
-import { LinkableEntityOutOfOrderError } from "../../application/errors/linkable-entity-out-of-order-error.js";
-import { findStoredLinkableEntity } from "../../infrastructure/linkable-entities/find-stored-linkable-entity.js";
-import { upsertLinkableEntityState } from "../../infrastructure/linkable-entities/upsert-linkable-entity-state.js";
-import type { LinkableEntityState } from "../../types.js";
+import { LinkableEntityOutOfOrderError } from "../application/errors/linkable-entity-out-of-order-error.js";
+import { findStoredLinkableEntity } from "../infrastructure/linkable-entities/find-stored-linkable-entity.js";
+import { upsertLinkableEntityState } from "../infrastructure/linkable-entities/upsert-linkable-entity-state.js";
+import type { LinkableEntityState } from "../types.js";
 
-export const applyNoteUpsert = async (
+export const applyLinkableEntityUpsert = async (
   tx: ModuleTransaction,
   change: LinkableEntityState,
 ): Promise<void> => {

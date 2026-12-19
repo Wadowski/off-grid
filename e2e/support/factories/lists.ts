@@ -117,3 +117,16 @@ export const removeListShareAs = async (
       failOnStatusCode: false,
     }),
   );
+
+export const restoreListAs = async (
+  api: APIRequestContext,
+  session: Session,
+  listId: string,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.post(`/api/lists/${listId}/restore`, {
+      headers: headersFor(session, familyId),
+      failOnStatusCode: false,
+    }),
+  );
