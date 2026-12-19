@@ -382,7 +382,7 @@ Then("the ingredient list shows {string}", async ({ page, world }, name: string)
 });
 
 Then(
-  "the ingredient {string} has {word} {float} {word}",
+  "the ingredient {string} has {word} {float}",
   async ({ world }, name: string, code: string, amount: number) => {
     const ingredient = await storedIngredientNamed(world, name);
     const nutrient = ingredient.nutrients.find((entry) => entry.code === code);

@@ -73,7 +73,7 @@ Feature: Ingredient screens
     And the person enters the name "Butter"
     And the person enters the fat "1" oz
     And the person saves the ingredient
-    Then the ingredient "Butter" has fat 28.35 g
+    Then the ingredient "Butter" has fat 28.35
 
   @ui
   Scenario: A person adds a new category while creating an ingredient
@@ -100,7 +100,7 @@ Feature: Ingredient screens
     And the person opens the more nutrients section
     And the person enters the iron "2" mg
     And the person saves the ingredient
-    Then the ingredient "Spinach" has iron 2 mg
+    Then the ingredient "Spinach" has iron 2
 
   @ui
   Scenario: A person sets allergens and diet types
