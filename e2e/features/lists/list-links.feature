@@ -75,7 +75,6 @@ Feature: Links from lists to notes, files and events
     When Ben opens the links of the note "Dinner plan"
     Then Ben sees no list "Groceries" in the links of the note "Dinner plan"
 
-  @wip
   Scenario: A person a list is shared with sees its links
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -87,7 +86,6 @@ Feature: Links from lists to notes, files and events
     When Ben opens the links of the list "Groceries"
     Then Ben sees the note "Dinner plan" in the links of the list "Groceries"
 
-  @wip
   Scenario: A person with view access to a list cannot link it
     Given Anna is signed in
     And Ben belongs to a family of his own

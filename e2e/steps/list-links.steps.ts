@@ -7,7 +7,12 @@ import { createBdd } from "playwright-bdd";
 import { eventually } from "../support/eventually.js";
 import { familyIdNamed, sessionOf } from "../support/factories/calendar-events.js";
 import type { JsonResponse } from "../support/factories/instance-admin.js";
-import { createListAs, restoreListAs, trashListAs } from "../support/factories/lists.js";
+import {
+  createListAs,
+  restoreListAs,
+  shareListAs,
+  trashListAs,
+} from "../support/factories/lists.js";
 import type { ListsWorld, StoredList } from "../support/factories/types.js";
 import { bearer } from "../support/family-sessions.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
@@ -130,6 +135,24 @@ Given(
 );
 
 Given(
+  /^(\w+) has shared the list "([^"]*)" with (\w+) for (viewing|editing)$/,
+  async ({ world }, who: string, title: string, target: string, level: string) => {
+    const list = storedListOf(world, title);
+    const response = await shareListAs(
+      world.api,
+      await sessionOf(world, who),
+      list.id,
+      {
+        sharedWithUserId: (await sessionOf(world, target)).userId,
+        accessType: level === "editing" ? "edit" : "view",
+      },
+      list.familyId,
+    );
+    expect(response.status, `${who} could not share the list ${title} with ${target}`).toBe(201);
+  },
+);
+
+Given(
   /^(\w+) has linked the list "([^"]*)" to the (?:note|file|event) "([^"]*)"$/,
   async ({ world }, who: string, listTitle: string, targetTitle: string) => {
     await linkSettled(world, who, listTitle, targetTitle);
@@ -222,11 +245,11 @@ Then(
   },
 );
 
-Then(/^(\w+) is told lists cannot be linked to each other$/, ({ world }) => {
+Then(/^\w+ is told lists cannot be linked to each other$/, ({ world }) => {
   expect(world.response?.status).toBe(422);
   expect(errorResponseSchema.parse(world.response?.body).code).toBe("LINK_PAIR_NOT_ALLOWED");
 });
 
-Then(/^(\w+) is told he may not change the links of the list$/, ({ world }) => {
+Then(/^\w+ is told he may not change the links of the list$/, ({ world }) => {
   expect(world.response?.status).toBe(403);
 });
