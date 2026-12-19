@@ -99,6 +99,12 @@ CREATE POLICY list_access_delete ON lists.list_access
 
 -- A share on a family list whose sharer has left the family is deleted by the family
 -- membership subscriber, which runs with this context and touches family rows only.
+-- PostgreSQL requires the target row to be visible under a SELECT policy for DELETE, so the
+-- cleanup context also reads family rows (and only family rows).
+CREATE POLICY list_access_former_member_cleanup_read ON lists.list_access
+  FOR SELECT
+  USING (family_id IS NOT NULL AND current_setting('app.lists_former_member_cleanup', true) = 'on');
+
 CREATE POLICY list_access_former_member_cleanup ON lists.list_access
   FOR DELETE
   USING (family_id IS NOT NULL AND current_setting('app.lists_former_member_cleanup', true) = 'on');

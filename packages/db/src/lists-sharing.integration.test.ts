@@ -226,7 +226,7 @@ describe("lists sharing migration", { timeout: 120_000 }, () => {
     const owner = randomUUID();
     const listId = await insertList({ userId: owner });
 
-    const { rows } = await queryAs(
+    const rows = await queryAs(
       app,
       { userId: randomUUID() },
       "SELECT lists.can_insert_list_share($1, $2) AS allowed",
