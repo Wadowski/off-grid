@@ -38,6 +38,13 @@ import {
   foodIngredientSchema,
   updateFoodIngredientRequestSchema,
 } from "./food-ingredient-schemas.js";
+import {
+  createFoodMealRequestSchema,
+  foodMealListSchema,
+  foodMealSchema,
+  foodMealVersionSchema,
+  publishFoodMealVersionRequestSchema,
+} from "./food-meal-schemas.js";
 import { foodUnitListSchema } from "./food-unit-list-schema.js";
 import {
   createFoodIngredientCategoryRequestSchema,
@@ -146,6 +153,11 @@ export const openApiComponentSchemas = {
   FoodIngredientList: foodIngredientListSchema,
   CreateFoodIngredientRequest: createFoodIngredientRequestSchema,
   UpdateFoodIngredientRequest: updateFoodIngredientRequestSchema,
+  FoodMeal: foodMealSchema,
+  FoodMealList: foodMealListSchema,
+  FoodMealVersion: foodMealVersionSchema,
+  CreateFoodMealRequest: createFoodMealRequestSchema,
+  PublishFoodMealVersionRequest: publishFoodMealVersionRequestSchema,
   CreateAccountRequest: createAccountRequestSchema,
   AccountCreated: accountCreatedSchema,
   RegistrationStatus: registrationStatusSchema,

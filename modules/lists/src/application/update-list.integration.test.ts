@@ -53,6 +53,16 @@ describe("updateList, trashList and restoreList", { timeout: 60_000 }, () => {
     });
   });
 
+  it("publishes the new title with the list-updated event", async () => {
+    const list = await createPersonalList();
+    await updateList(db.db, actor, list.id, { title: "Weekly groceries", expectedVersion: 1 });
+
+    const events = await db.admin.query<{ payload: { title: string } }>(
+      "SELECT payload FROM outbox.event WHERE type = 'list-updated-v1'",
+    );
+    expect(events.rows.map((row) => row.payload.title)).toEqual(["Weekly groceries"]);
+  });
+
   it("refuses a stale version with the current version and changes nothing", async () => {
     const list = await createPersonalList();
     await updateList(db.db, actor, list.id, { title: "First", expectedVersion: 1 });

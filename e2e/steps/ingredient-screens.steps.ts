@@ -74,8 +74,6 @@ const ensureFamilyFor = async (world: ScenarioWorld, key: IngredientKey): Promis
   personsWithFamily.add(person);
 };
 
-// Signs in through the UI and waits for the app shell. It does not look for the sidebar link,
-// which is hidden on phone widths.
 const signInForScenario = async (page: Page, person: SignedInPerson): Promise<void> => {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": scenarioClientAddress() });
   await page.goto(`${webBaseUrl()}/sign-in`);

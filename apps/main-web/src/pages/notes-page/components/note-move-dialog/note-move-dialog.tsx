@@ -1,20 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Dialog, Text } from "@offgrid/ui";
+import { MoveDialog } from "@offgrid/ui";
 import { useState } from "react";
 import { useNoteAction } from "../../../../notes/use-note-action.js";
 import { moveNote } from "../../../../notes/move-note.js";
 import { toMoveConfirmKind } from "../../../../notes/to-move-confirm-kind.js";
 import { toOwnerScope } from "../../../../notes/to-owner-scope.js";
 import type { NoteOwner } from "../../../../notes/types.js";
-import { MoveTargetGroup } from "./components/move-target-group/move-target-group.js";
-import {
-  moveDialogFooterStyle,
-  moveDialogNoticeStyle,
-  moveDialogShellStyle,
-  moveDialogStyle,
-} from "./styles.js";
+import { NOTE_MOVE_HEADING_ID, noteMoveDialogLabels, noteMoveDialogTestIds } from "./constants.js";
+import { toMoveDialogSections } from "./to-move-dialog-sections.js";
 import type { MoveSelection, NoteMoveDialogProps } from "./types.js";
 
 export const NoteMoveDialog = ({
@@ -51,50 +46,23 @@ export const NoteMoveDialog = ({
     }
   };
 
-  const selectIn = (owner: NoteOwner) => (folderId: string | null) =>
-    setSelection({ owner, folderId });
+  const selectIn = (owner: NoteOwner, folderId: string | null) => setSelection({ owner, folderId });
 
   return (
-    <Dialog
-      labelledBy="note-move-heading"
-      onClose={onCancel}
-      placement="sheet"
-      style={moveDialogStyle(narrow)}
-      testId="note-move-dialog"
+    <MoveDialog
+      labels={noteMoveDialogLabels}
+      testIds={noteMoveDialogTestIds}
+      headingId={NOTE_MOVE_HEADING_ID}
+      titleValue={title}
+      narrow={narrow}
       dismissOnBackdropClick={action.status !== "saving"}
-    >
-      <div style={moveDialogShellStyle}>
-        <div id="note-move-heading">
-          <Text variant="subheading" textId="notes.move.title" values={{ title }} />
-        </div>
-        <Text variant="caption" textId="notes.move.hint" />
-        {sections.map((section) => (
-          <MoveTargetGroup
-            key={section.owner}
-            section={section}
-            selectedFolderId={selection?.owner === section.owner ? selection.folderId : undefined}
-            onSelect={selectIn(section.owner)}
-          />
-        ))}
-        {isCrossOwner ? (
-          <div style={moveDialogNoticeStyle}>
-            <Text variant="caption" textId="notes.move.crossOwnerNotice" />
-          </div>
-        ) : null}
-        <div style={moveDialogFooterStyle}>
-          <Button variant="ghost" onClick={onCancel} data-testid="note-move-cancel">
-            <Text variant="action" textId="notes.move.cancel" />
-          </Button>
-          <Button
-            variant="primary"
-            disabled={!canSubmit}
-            onClick={() => void submit()}
-            data-testid="note-move-submit"
-          >
-            <Text variant="action" textId="notes.move.submit" />
-          </Button>
-        </div>
-      </div>
-    </Dialog>
+      sections={toMoveDialogSections(sections)}
+      selection={selection === null ? null : { key: selection.owner, folderId: selection.folderId }}
+      showCrossOwnerNotice={isCrossOwner}
+      canSubmit={canSubmit}
+      onSelect={selectIn}
+      onCancel={onCancel}
+      onSubmit={() => void submit()}
+    />
   );
 };

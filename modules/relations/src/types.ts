@@ -262,3 +262,9 @@ export interface NoteAccessRecord {
   readonly title: string;
   readonly access: NoteAccessLevel;
 }
+
+export interface ListAccessRecord {
+  readonly listId: string;
+  readonly title: string;
+  readonly access: NoteAccessLevel;
+}

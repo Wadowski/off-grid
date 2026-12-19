@@ -3,12 +3,12 @@
 
 import { randomUUID } from "node:crypto";
 import type { ModuleDatabase } from "@offgrid/db";
-import { normalizeIngredientName } from "../../domain/ingredients/normalize-ingredient-name.js";
+import { normalizeName } from "../../domain/names/normalize-name.js";
 import { publishIngredientCreated } from "../../events/ingredients/publish-ingredient-created.js";
 import { insertFoodIngredient } from "../../infrastructure/ingredients/insert-food-ingredient.js";
 import { toIngredientRecord } from "../../infrastructure/ingredients/to-ingredient-record.js";
 import type { IngredientRecord, NewIngredient } from "../../types.js";
-import { runAsActor } from "./run-as-actor.js";
+import { runAsActor } from "../run-as-actor.js";
 import { validateIngredientReferences } from "./validate-ingredient-references.js";
 
 export const createFoodIngredient = (
@@ -26,7 +26,7 @@ export const createFoodIngredient = (
     const row = await insertFoodIngredient(tx, {
       ...input,
       id: randomUUID(),
-      nameKey: normalizeIngredientName(input.name),
+      nameKey: normalizeName(input.name),
       createdBy: actorUserId,
     });
     const ingredient = toIngredientRecord(row);

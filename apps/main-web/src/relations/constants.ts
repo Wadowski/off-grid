@@ -14,5 +14,6 @@ export const LINK_NOT_YET_VISIBLE_RETRY_DELAY_MS = 300;
 export const LINKED_TEXT_IDS: Readonly<Record<EntityLinkType, LinkedTextId>> = {
   "calendar-event": "linkPicker.linked.calendar-event",
   file: "linkPicker.linked.file",
+  list: "linkPicker.linked.list",
   note: "linkPicker.linked.note",
 };

@@ -562,6 +562,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/food/meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchFoodMeals"];
+        put?: never;
+        post: operations["createFoodMeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/food/meals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getFoodMeal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/food/meals/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["publishFoodMealVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/food/meals/{id}/versions/{v}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getFoodMealVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/food/meals/{id}/versions/{v}/fork": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["forkFoodMealVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/food/meals/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["archiveFoodMeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/notifications": {
         parameters: {
             query?: never;
@@ -1330,6 +1426,170 @@ export interface components {
                 pl?: string;
             };
         };
+        FoodMeal: {
+            id: string;
+            createdBy: string;
+            forkedFrom: {
+                mealId: string;
+                versionNumber: number;
+            } | null;
+            archivedAt: string | null;
+            currentVersionNumber: number;
+            currentVersion: {
+                mealId: string;
+                versionNumber: number;
+                title: string;
+                description: string | null;
+                servings: number;
+                prepMinutes: number | null;
+                cookMinutes: number | null;
+                difficulty: ("easy" | "medium" | "hard") | null;
+                coverFileId: string | null;
+                ingredients: {
+                    ingredientId: string;
+                    quantity: number;
+                    note: string | null;
+                    optional: boolean;
+                }[];
+                translations: {
+                    en?: {
+                        title: string;
+                        description?: string;
+                    };
+                    pl?: {
+                        title: string;
+                        description?: string;
+                    };
+                };
+                createdAt: string;
+            };
+            createdAt: string;
+            updatedAt: string;
+            version: number;
+        };
+        FoodMealList: {
+            meals: {
+                id: string;
+                createdBy: string;
+                forkedFrom: {
+                    mealId: string;
+                    versionNumber: number;
+                } | null;
+                archivedAt: string | null;
+                currentVersionNumber: number;
+                currentVersion: {
+                    mealId: string;
+                    versionNumber: number;
+                    title: string;
+                    description: string | null;
+                    servings: number;
+                    prepMinutes: number | null;
+                    cookMinutes: number | null;
+                    difficulty: ("easy" | "medium" | "hard") | null;
+                    coverFileId: string | null;
+                    ingredients: {
+                        ingredientId: string;
+                        quantity: number;
+                        note: string | null;
+                        optional: boolean;
+                    }[];
+                    translations: {
+                        en?: {
+                            title: string;
+                            description?: string;
+                        };
+                        pl?: {
+                            title: string;
+                            description?: string;
+                        };
+                    };
+                    createdAt: string;
+                };
+                createdAt: string;
+                updatedAt: string;
+                version: number;
+            }[];
+            nextCursor: string | null;
+        };
+        FoodMealVersion: {
+            mealId: string;
+            versionNumber: number;
+            title: string;
+            description: string | null;
+            servings: number;
+            prepMinutes: number | null;
+            cookMinutes: number | null;
+            difficulty: ("easy" | "medium" | "hard") | null;
+            coverFileId: string | null;
+            ingredients: {
+                ingredientId: string;
+                quantity: number;
+                note: string | null;
+                optional: boolean;
+            }[];
+            translations: {
+                en?: {
+                    title: string;
+                    description?: string;
+                };
+                pl?: {
+                    title: string;
+                    description?: string;
+                };
+            };
+            createdAt: string;
+        };
+        CreateFoodMealRequest: {
+            title: string;
+            description?: string;
+            servings: number;
+            prepMinutes?: number;
+            cookMinutes?: number;
+            difficulty?: "easy" | "medium" | "hard";
+            coverFileId?: string;
+            ingredients: {
+                ingredientId: string;
+                quantity: number;
+                note?: string;
+                optional: boolean;
+            }[];
+            translations?: {
+                en?: {
+                    title: string;
+                    description?: string;
+                };
+                pl?: {
+                    title: string;
+                    description?: string;
+                };
+            };
+        };
+        PublishFoodMealVersionRequest: {
+            title: string;
+            description?: string;
+            servings: number;
+            prepMinutes?: number;
+            cookMinutes?: number;
+            difficulty?: "easy" | "medium" | "hard";
+            coverFileId?: string;
+            ingredients: {
+                ingredientId: string;
+                quantity: number;
+                note?: string;
+                optional: boolean;
+            }[];
+            translations?: {
+                en?: {
+                    title: string;
+                    description?: string;
+                };
+                pl?: {
+                    title: string;
+                    description?: string;
+                };
+            };
+            basedOnVersion: number;
+        };
         CreateAccountRequest: {
             displayName: string;
             email: string;
@@ -1396,9 +1656,9 @@ export interface components {
         };
         CrossEntityLink: {
             id: string;
-            sourceType: "calendar-event" | "file" | "note";
+            sourceType: "calendar-event" | "file" | "list" | "note";
             sourceId: string;
-            targetType: "calendar-event" | "file" | "note";
+            targetType: "calendar-event" | "file" | "list" | "note";
             targetId: string;
             createdAt: string;
         };
@@ -1413,6 +1673,10 @@ export interface components {
             isFolder: boolean;
             driveId: string;
         } | {
+            type: "list";
+            id: string;
+            title: string;
+        } | {
             type: "note";
             id: string;
             title: string;
@@ -1420,9 +1684,9 @@ export interface components {
         CrossEntityLinkList: {
             links: {
                 id: string;
-                sourceType: "calendar-event" | "file" | "note";
+                sourceType: "calendar-event" | "file" | "list" | "note";
                 sourceId: string;
-                targetType: "calendar-event" | "file" | "note";
+                targetType: "calendar-event" | "file" | "list" | "note";
                 targetId: string;
                 createdAt: string;
                 title: string;
@@ -1437,6 +1701,10 @@ export interface components {
                     isFolder: boolean;
                     driveId: string;
                 } | {
+                    type: "list";
+                    id: string;
+                    title: string;
+                } | {
                     type: "note";
                     id: string;
                     title: string;
@@ -1445,9 +1713,9 @@ export interface components {
             }[];
         };
         CreateCrossEntityLinkRequest: {
-            sourceType: "calendar-event" | "file" | "note";
+            sourceType: "calendar-event" | "file" | "list" | "note";
             sourceId: string;
-            targetType: "calendar-event" | "file" | "note";
+            targetType: "calendar-event" | "file" | "list" | "note";
             targetId: string;
         };
         CalendarList: {
@@ -4461,6 +4729,354 @@ export interface operations {
             };
         };
     };
+    searchFoodMeals: {
+        parameters: {
+            query?: {
+                q?: string;
+                includeArchived?: "true" | "false";
+                limit?: number;
+                cursor?: string;
+            };
+            header?: {
+                "Accept-Language"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMealList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createFoodMeal: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Accept-Language"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFoodMealRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMeal"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getFoodMeal: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Accept-Language"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMeal"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    publishFoodMealVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Accept-Language"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishFoodMealVersionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMealVersion"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getFoodMealVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Accept-Language"?: string;
+            };
+            path: {
+                id: string;
+                v: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMealVersion"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    forkFoodMealVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Accept-Language"?: string;
+            };
+            path: {
+                id: string;
+                v: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMeal"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    archiveFoodMeal: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Accept-Language"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMeal"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     listNotifications: {
         parameters: {
             query?: {
@@ -4595,7 +5211,7 @@ export interface operations {
     listCrossEntityLinks: {
         parameters: {
             query: {
-                entityType: "calendar-event" | "file" | "note";
+                entityType: "calendar-event" | "file" | "list" | "note";
                 entityId: string;
             };
             header?: never;

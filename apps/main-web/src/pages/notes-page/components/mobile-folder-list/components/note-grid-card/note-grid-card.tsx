@@ -1,41 +1,42 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { NoteTitle } from "../note-title/note-title.js";
-import { MaterialIcon, Text } from "@offgrid/ui";
+import { MobileListChecklistProgress, MobileListGridCard } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
-import { NoteItemActions } from "../../../note-item-actions/note-item-actions.js";
-import { noteItemActionsSlotStyle, noteItemFrameStyle } from "../../../note-item-actions/styles.js";
-import { ChecklistProgressPill } from "../checklist-progress-pill/checklist-progress-pill.js";
 import { toShortDate } from "../../../../../../notes/to-short-date.js";
 import { toNotesPath } from "../../../../../../notes/to-notes-path.js";
-import { noteGridCardFooterStyle, noteGridCardStyle } from "./styles.js";
+import { toTodoProgress } from "../../../../../../notes/to-todo-progress.js";
+import { NoteItemActions } from "../../../note-item-actions/note-item-actions.js";
+import { renderMobileListLink } from "../../../../render-mobile-list-link.js";
 import type { NoteGridCardProps } from "./types.js";
 
 export const NoteGridCard = ({ owner, folder, note }: NoteGridCardProps) => {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
+  const checklist = toTodoProgress(note.openTodoCount, note.totalTodoCount);
   return (
-    <div style={noteItemFrameStyle}>
-      <Link
-        to={toNotesPath({ owner, folder, noteId: note.id })}
-        style={noteGridCardStyle}
-        data-testid={`note-grid-card-${note.id}`}
-      >
-        <NoteTitle title={note.title} />
-        <Text variant="caption" value={note.excerpt} />
-        {note.totalTodoCount > 0 ? (
-          <ChecklistProgressPill
-            openTodoCount={note.openTodoCount}
-            totalTodoCount={note.totalTodoCount}
+    <MobileListGridCard
+      labels={{ untitled: "notes.mobile.untitled" }}
+      testId={`note-grid-card-${note.id}`}
+      to={toNotesPath({ owner, folder, noteId: note.id })}
+      title={note.title}
+      excerpt={note.excerpt}
+      progress={
+        note.totalTodoCount > 0 ? (
+          <MobileListChecklistProgress
+            labelTextId="notes.mobile.todoProgress"
+            progressLabel={t("notes.mobile.todoProgress", {
+              done: checklist.done,
+              total: checklist.total,
+            })}
+            testId="checklist-progress-pill"
+            progress={checklist}
           />
-        ) : null}
-        <div style={noteGridCardFooterStyle}>
-          <Text variant="caption" value={toShortDate(note.updatedAt, i18n.language)} />
-          {note.shared ? <MaterialIcon name="group" size="16px" color="currentColor" /> : null}
-        </div>
-      </Link>
-      <div style={noteItemActionsSlotStyle}>
+        ) : null
+      }
+      dateLabel={toShortDate(note.updatedAt, i18n.language)}
+      shared={note.shared}
+      renderLink={renderMobileListLink}
+      actions={
         <NoteItemActions
           note={note}
           owner={owner}
@@ -44,7 +45,7 @@ export const NoteGridCard = ({ owner, folder, note }: NoteGridCardProps) => {
           includeTodo
           triggerTestId={`note-grid-actions-${note.id}`}
         />
-      </div>
-    </div>
+      }
+    />
   );
 };

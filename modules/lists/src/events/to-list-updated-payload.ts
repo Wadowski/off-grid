@@ -7,6 +7,7 @@ export const toListUpdatedPayload = (list: ListRecord) => ({
   listId: list.id,
   ownerUserId: list.ownerUserId,
   ownerFamilyId: list.ownerFamilyId,
+  title: list.title,
   listType: list.listType,
   archived: list.archived,
   deletedAt: list.deletedAt === null ? null : list.deletedAt.toISOString(),

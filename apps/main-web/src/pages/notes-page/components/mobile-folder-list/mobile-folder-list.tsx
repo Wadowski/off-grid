@@ -1,12 +1,26 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text } from "@offgrid/ui";
+import {
+  MobileListAccessoryBar,
+  MobileListFiltersButton,
+  MobileListFiltersSheet,
+  MobileListHeader,
+  MobileListSearchField,
+  MobileListSortMenu,
+  MobileListStatus,
+  MobileListTagPills,
+  MobileListViewToggle,
+  Text,
+} from "@offgrid/ui";
 import { useMemo, useState } from "react";
-import { useOutletContext, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom";
 import {
   DEFAULT_NOTE_SORT_OPTION,
   EMPTY_OWNER_COLLECTIONS,
+  NOTE_SORT_OPTIONS,
+  NOTE_VIEW_OPTIONS,
   NOTES_SEARCH_DEBOUNCE_MS,
   NOTES_ROUTE_ROOT,
   NOTES_SEARCH_MAX_LENGTH,
@@ -27,17 +41,25 @@ import { toNotesPath } from "../../../../notes/to-notes-path.js";
 import type { NoteSortOption, NotesOutletContext } from "../../../../notes/types.js";
 import { FolderRow } from "../../../../lists/folder-row/folder-row.js";
 import { FolderSection } from "../../../../lists/folder-section/folder-section.js";
-import { FolderListHeader } from "./components/folder-list-header/folder-list-header.js";
-import { ListAccessoryBar } from "./components/list-accessory-bar/list-accessory-bar.js";
-import { ListStatus } from "./components/list-status/list-status.js";
-import { FiltersButton } from "./components/filters-button/filters-button.js";
-import { FiltersSheet } from "./components/filters-sheet/filters-sheet.js";
-import { NoteSearchField } from "./components/note-search-field/note-search-field.js";
+import { PHONE_TAB_BAR_HEIGHT } from "../../../../constants.js";
+import { renderMobileListLink } from "../../render-mobile-list-link.js";
 import { PinnedSection } from "./components/pinned-section/pinned-section.js";
 import { RecentNotesSection } from "./components/recent-notes-section/recent-notes-section.js";
-import { SortMenu } from "./components/sort-menu/sort-menu.js";
-import { TagPills } from "./components/tag-pills/tag-pills.js";
-import { ViewToggle } from "./components/view-toggle/view-toggle.js";
+import {
+  mobileFolderListAccessoryLabels,
+  mobileFolderListAccessoryTestIds,
+  mobileFolderListFiltersSheetLabels,
+  mobileFolderListFiltersSheetTestIds,
+  mobileFolderListHeaderLabels,
+  mobileFolderListHeaderTestIds,
+  mobileFolderListSearchLabels,
+  mobileFolderListSearchTestIds,
+  mobileFolderListSortLabels,
+  mobileFolderListSortTestIds,
+  mobileFolderListStatusLabels,
+  mobileFolderListStatusTestIds,
+  mobileFolderListTagPillsTestIds,
+} from "./constants.js";
 import {
   mobileFolderListDividerStyle,
   mobileFolderListStyle,
@@ -46,7 +68,16 @@ import {
 } from "./styles.js";
 import type { MobileFolderListProps } from "./types.js";
 
+const toSortOptionId = (option: NoteSortOption) => `${option.sort}-${option.direction}`;
+
+const SORT_MENU_OPTIONS = NOTE_SORT_OPTIONS.map((option) => ({
+  id: toSortOptionId(option),
+  labelTextId: option.labelTextId,
+}));
+
 export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const { rail, families } = useOutletContext<NotesOutletContext>();
   const [searchParams] = useSearchParams();
   const { owner, folder } = selection;
@@ -87,6 +118,11 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
   const compose = useComposeNote(owner, folder);
   const hasTagPills = !isTrash && rail.tags.tags.length > 0;
 
+  const toggleTag = (tag: string) => {
+    const next = tags.includes(tag) ? tags.filter((selected) => selected !== tag) : [...tags, tag];
+    navigate(toNotesPath({ owner, folder, tags: next }));
+  };
+
   const renderTitle = () => {
     if (titleTextId !== null) {
       return <Text variant="heading" textId={titleTextId} style={mobileFolderListTitleStyle} />;
@@ -111,16 +147,32 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
 
   const renderState = () => {
     if (notes.status === "loading") {
-      return <ListStatus kind="loading" />;
+      return (
+        <MobileListStatus
+          labels={mobileFolderListStatusLabels}
+          testIds={mobileFolderListStatusTestIds}
+          state={{ kind: "loading" }}
+        />
+      );
     }
     if (notes.status === "failed") {
-      return <ListStatus kind="failed" onRetry={notes.retry} />;
+      return (
+        <MobileListStatus
+          labels={mobileFolderListStatusLabels}
+          testIds={mobileFolderListStatusTestIds}
+          state={{ kind: "failed", onRetry: notes.retry }}
+        />
+      );
     }
     if (notes.items.length === 0) {
       return (
-        <ListStatus
-          kind="empty"
-          emptyTextId={hasActiveFilter ? "notes.mobile.emptySearch" : "notes.list.empty"}
+        <MobileListStatus
+          labels={mobileFolderListStatusLabels}
+          testIds={mobileFolderListStatusTestIds}
+          state={{
+            kind: "empty",
+            emptyTextId: hasActiveFilter ? "notes.mobile.emptySearch" : "notes.list.empty",
+          }}
         />
       );
     }
@@ -146,11 +198,23 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
 
   return (
     <section style={mobileFolderListStyle} data-testid="mobile-folder-list">
-      <FolderListHeader
+      <MobileListHeader
+        labels={mobileFolderListHeaderLabels}
+        testIds={mobileFolderListHeaderTestIds}
         backTo={NOTES_ROUTE_ROOT}
+        renderLink={renderMobileListLink}
         title={renderTitle()}
         subtitle={renderSubtitle()}
-        actions={isTrash ? null : <ViewToggle value={viewMode} onChange={changeViewMode} />}
+        actions={
+          isTrash ? null : (
+            <MobileListViewToggle
+              labelTextId="notes.mobile.viewLabel"
+              options={NOTE_VIEW_OPTIONS}
+              value={viewMode}
+              onChange={changeViewMode}
+            />
+          )
+        }
       />
       {subfolders.length === 0 ? null : (
         <FolderSection
@@ -167,27 +231,60 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
         />
       )}
       {isTrash ? null : (
-        <NoteSearchField value={searchText} folderName={folderName} onChange={setSearchText} />
+        <MobileListSearchField
+          labels={mobileFolderListSearchLabels}
+          testIds={mobileFolderListSearchTestIds}
+          value={searchText}
+          maxLength={NOTES_SEARCH_MAX_LENGTH}
+          placeholder={t("notes.mobile.searchIn", { folder: folderName })}
+          onChange={setSearchText}
+        />
       )}
       {isTrash ? null : (
         <div style={mobileFolderListToolbarStyle}>
-          <SortMenu value={sortOption} onChange={setSortOption} />
-          <FiltersButton active={openTodosOnly} onClick={() => setFiltersOpen(true)} />
+          <MobileListSortMenu
+            labels={mobileFolderListSortLabels}
+            testIds={mobileFolderListSortTestIds}
+            options={SORT_MENU_OPTIONS}
+            selectedId={toSortOptionId(sortOption)}
+            onSelect={(id) =>
+              setSortOption(
+                NOTE_SORT_OPTIONS.find((option) => toSortOptionId(option) === id) ?? sortOption,
+              )
+            }
+          />
+          <MobileListFiltersButton
+            labelTextId="notes.mobile.filters"
+            testId="list-filters"
+            active={openTodosOnly}
+            onClick={() => setFiltersOpen(true)}
+          />
           {hasTagPills ? <span style={mobileFolderListDividerStyle} aria-hidden="true" /> : null}
           {hasTagPills ? (
-            <TagPills owner={owner} folder={folder} tags={rail.tags.tags} selectedTags={tags} />
+            <MobileListTagPills
+              testId={mobileFolderListTagPillsTestIds.testId}
+              pillTestIdPrefix={mobileFolderListTagPillsTestIds.pillTestIdPrefix}
+              tags={rail.tags.tags}
+              selectedTags={tags}
+              onToggle={toggleTag}
+            />
           ) : null}
         </div>
       )}
       {renderState()}
-      <ListAccessoryBar
+      <MobileListAccessoryBar
+        labels={mobileFolderListAccessoryLabels}
+        testIds={mobileFolderListAccessoryTestIds}
         count={notes.total}
         composable={!isTrash}
         composing={compose.status === "saving"}
+        bottomOffset={PHONE_TAB_BAR_HEIGHT}
         onCompose={() => void compose.compose()}
       />
       {filtersOpen ? (
-        <FiltersSheet
+        <MobileListFiltersSheet
+          labels={mobileFolderListFiltersSheetLabels}
+          testIds={mobileFolderListFiltersSheetTestIds}
           initialOpenTodosOnly={openTodosOnly}
           onApply={(next) => {
             setOpenTodosOnly(next);

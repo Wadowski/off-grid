@@ -7,6 +7,7 @@ export const toListCreatedPayload = (list: ListRecord) => ({
   listId: list.id,
   ownerUserId: list.ownerUserId,
   ownerFamilyId: list.ownerFamilyId,
+  title: list.title,
   listType: list.listType,
   version: list.version,
 });

@@ -13,18 +13,23 @@ Owner: module team (food)
 - Routes (any signed-in user): `GET /food/units`, `GET /food/nutrients`, `GET /food/allergens`, `GET /food/diet-types`, `GET /food/ingredient-categories`, `POST /food/ingredient-categories`. The lists take the language from `Accept-Language` and fall back to English.
 - Ingredients (OG-336, [ADR 0070](../../docs/adr/0070-food-ingredient-editing.md)): tables `ingredient`, `ingredient_nutrient`, `ingredient_allergen`, `ingredient_diet_type` and `ingredient_translation`, all scope `shared` with explicit write grants for `offgrid_app` (migration `20261225000000_food_ingredients`). `ingredient` has no DELETE grant: ingredients are archived, never deleted. A nutrient that was not sent has no row, and zero is stored only when the client sends 0. Ingredients have no unique name, and the unit cannot change after creation.
 - Ingredient routes (any signed-in user reads; only the creator changes): `POST /food/ingredients`, `GET /food/ingredients` (search by `q`, `category`, `allergen`, `dietType`, `includeArchived`, paged by `limit` and `cursor`, sorted by name), `GET /food/ingredients/:id` (archived ones too), `PATCH /food/ingredients/:id` (needs the current `version`; a set that is sent replaces the stored set), `POST /food/ingredients/:id/archive` (idempotent). Names follow `Accept-Language` and fall back to the ingredient's own name. Another person gets 403 `FORBIDDEN`, a stale version 409 `VERSION_CONFLICT`, an archived ingredient on update 409 `CONFLICT`, and an unknown category, nutrient, allergen or diet type code 400 `VALIDATION_FAILED`.
+- Meals (OG-338, [ADR 0072](../../docs/adr/0072-food-meal-versions-and-forks.md)): tables `meal`, `meal_version`, `meal_version_ingredient` and `meal_translation`, all scope `shared` (migration `20261226000000_food_meals`). A version never changes: `offgrid_app` has INSERT only on the three version tables, and `meal` has INSERT and UPDATE (current version, title key, archive time, row `version`) but no DELETE. `meal.current_version_id` is a deferred foreign key, so a meal and its first version are inserted in one transaction. `cover_file_id` is a plain uuid with no check against the files module.
+- Meal routes (any signed-in user reads and forks; only the creator publishes or archives): `POST /food/meals`, `GET /food/meals` (search the current title or a translated title with `q`, `includeArchived`, `limit`, `cursor`, sorted by title), `GET /food/meals/:id`, `GET /food/meals/:id/versions/:v`, `POST /food/meals/:id/versions` (needs `basedOnVersion`), `POST /food/meals/:id/versions/:v/fork`, `POST /food/meals/:id/archive` (idempotent). A version holds 1 to 200 ingredient lines, and only the content that was sent. Another person gets 403 `FORBIDDEN`, a stale `basedOnVersion` 409 `VERSION_CONFLICT` with `currentVersion`, an archived meal on publish 409 `CONFLICT`, an unknown meal or version 404 `NOT_FOUND`, and an unknown or archived ingredient 400 `VALIDATION_FAILED`. A fork copies a version into a new meal of the forker at version 1, with `forkedFrom` pointing at the source version; archived meals can be forked.
 - Status: the reference data feature (`e2e/features/food/food-reference-data.feature`) and the ingredients feature (`e2e/features/food/food-ingredients.feature`) stay `@wip` until the compose e2e run passes.
 
 ## Published events
 
 - `ingredient-created-v1` and `ingredient-updated-v1`: `ingredientId`, `name`, `categoryCode`, `unit`, `nutrients` (code and amount, only known values), `allergenCodes`, `dietTypeCodes`, `archivedAt` and `version`.
 - `ingredient-archived-v1`: `ingredientId`, `archivedAt` and `version`.
-- The events are user-owned (no family), carry the ingredient `version` as the source version, and are written to the outbox in the same transaction as the change. They carry no creator. Nothing consumes them yet; the meals issue (OG-338) will.
+- `meal-created-v1`: `mealId`, `forkedFrom` (meal id and version number, or null), the version snapshot (`versionNumber`, `title`, `description`, `servings`, `prepMinutes`, `cookMinutes`, `difficulty`, `coverFileId`, `ingredients` with `ingredientId`, `quantity` and `optional`) and the meal row `version`.
+- `meal-version-published-v1`: the same snapshot without `forkedFrom`.
+- `meal-archived-v1`: `mealId`, `archivedAt` and `version`.
+- The events are user-owned (no family), carry the row `version` as the source version, and are written to the outbox in the same transaction as the change. They carry no creator. Nothing consumes them yet; the nutrition and day plan issues will.
 
 ## Boundaries
 
 - `food` never imports `calendar`, and `calendar` never imports `food`. Both rules are in `.dependency-cruiser.cjs` (`food-not-import-calendar` and `calendar-not-import-food`). Their failing fixtures are in `tools/boundary-fixtures/`, and `scripts/check-boundaries.test.mjs` checks that each rule fails on its fixture.
-- Both modules talk through events and `packages/contracts`. The ingredient events are listed under Published events.
+- Both modules talk through events and `packages/contracts`. The ingredient and meal events are listed under Published events.
 
 ## Layout
 
@@ -38,4 +43,4 @@ src/workers/         background jobs
 src/index.ts         the only public entry point
 ```
 
-Each layer folder holds a `.gitkeep` until it has code. The layout follows `modules/family` ([modules/README.md](../README.md)). The ingredient code sits in `ingredients/` subfolders of each layer. The `workers/` folder still holds its `.gitkeep`.
+Each layer folder holds a `.gitkeep` until it has code. The layout follows `modules/family` ([modules/README.md](../README.md)). The ingredient code sits in `ingredients/` subfolders of each layer, and the meal code in `meals/` subfolders. Code that both features use sits beside them: `application/run-as-actor.ts` and `domain/names/` (the name cursor and `normalizeName`). The `workers/` folder still holds its `.gitkeep`.

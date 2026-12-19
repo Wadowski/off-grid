@@ -1,14 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import {
-  expect,
-  type ConsoleMessage,
-  type Locator,
-  type Page,
-  type Request,
-  type Response,
-} from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { ConsoleMessage, Locator, Page, Request, Response } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { accountOf } from "../support/event-links-ui.js";
 import {
@@ -107,6 +101,12 @@ const createListWithItem = async (
   expectStatus(created, 201, `${input.title} could not be created`);
   const listId = idOf(created);
   scenarioOf(world).lists.set(input.title, { id: listId, version: versionOf(created) });
+  (world.lists ??= { lists: {} }).lists[input.title] = {
+    id: listId,
+    title: input.title,
+    ownerName: who,
+    familyId,
+  };
   if (input.itemText !== undefined && input.itemText !== null) {
     await addItem(world, session, listId, input.itemText, familyId);
   }

@@ -2215,5 +2215,318 @@
       "type": "object"
     },
     "version": 1
+  },
+  "meal-created-v1": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "familyId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            { "type": "null" }
+          ]
+        },
+        "id": {
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string"
+        },
+        "occurredAt": {
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": false,
+          "properties": {
+            "cookMinutes": {
+              "anyOf": [{ "maximum": 10080, "minimum": 0, "type": "integer" }, { "type": "null" }]
+            },
+            "coverFileId": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                { "type": "null" }
+              ]
+            },
+            "description": {
+              "anyOf": [{ "maxLength": 5000, "minLength": 1, "type": "string" }, { "type": "null" }]
+            },
+            "difficulty": {
+              "anyOf": [
+                { "enum": ["easy", "medium", "hard"], "type": "string" },
+                { "type": "null" }
+              ]
+            },
+            "forkedFrom": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "mealId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "versionNumber": {
+                      "maximum": 9007199254740991,
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["mealId", "versionNumber"],
+                  "type": "object"
+                },
+                { "type": "null" }
+              ]
+            },
+            "ingredients": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "ingredientId": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "optional": { "type": "boolean" },
+                  "quantity": { "exclusiveMinimum": 0, "type": "number" }
+                },
+                "required": ["ingredientId", "quantity", "optional"],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "mealId": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "prepMinutes": {
+              "anyOf": [{ "maximum": 10080, "minimum": 0, "type": "integer" }, { "type": "null" }]
+            },
+            "servings": { "maximum": 1000, "minimum": 1, "type": "integer" },
+            "title": { "maxLength": 100, "minLength": 1, "type": "string" },
+            "version": { "maximum": 9007199254740991, "minimum": 1, "type": "integer" },
+            "versionNumber": { "maximum": 9007199254740991, "minimum": 1, "type": "integer" }
+          },
+          "required": [
+            "mealId",
+            "versionNumber",
+            "title",
+            "description",
+            "servings",
+            "prepMinutes",
+            "cookMinutes",
+            "difficulty",
+            "coverFileId",
+            "ingredients",
+            "version",
+            "forkedFrom"
+          ],
+          "type": "object"
+        },
+        "sourceVersion": { "maximum": 9007199254740991, "minimum": 1, "type": "integer" },
+        "traceId": { "maxLength": 128, "minLength": 1, "type": "string" },
+        "type": { "const": "meal-created-v1", "type": "string" },
+        "version": { "const": 1, "type": "number" }
+      },
+      "required": [
+        "id",
+        "type",
+        "version",
+        "occurredAt",
+        "traceId",
+        "familyId",
+        "sourceVersion",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "version": 1
+  },
+  "meal-version-published-v1": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "familyId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            { "type": "null" }
+          ]
+        },
+        "id": {
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string"
+        },
+        "occurredAt": {
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": false,
+          "properties": {
+            "cookMinutes": {
+              "anyOf": [{ "maximum": 10080, "minimum": 0, "type": "integer" }, { "type": "null" }]
+            },
+            "coverFileId": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                { "type": "null" }
+              ]
+            },
+            "description": {
+              "anyOf": [{ "maxLength": 5000, "minLength": 1, "type": "string" }, { "type": "null" }]
+            },
+            "difficulty": {
+              "anyOf": [
+                { "enum": ["easy", "medium", "hard"], "type": "string" },
+                { "type": "null" }
+              ]
+            },
+            "ingredients": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "ingredientId": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "optional": { "type": "boolean" },
+                  "quantity": { "exclusiveMinimum": 0, "type": "number" }
+                },
+                "required": ["ingredientId", "quantity", "optional"],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "mealId": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "prepMinutes": {
+              "anyOf": [{ "maximum": 10080, "minimum": 0, "type": "integer" }, { "type": "null" }]
+            },
+            "servings": { "maximum": 1000, "minimum": 1, "type": "integer" },
+            "title": { "maxLength": 100, "minLength": 1, "type": "string" },
+            "version": { "maximum": 9007199254740991, "minimum": 1, "type": "integer" },
+            "versionNumber": { "maximum": 9007199254740991, "minimum": 1, "type": "integer" }
+          },
+          "required": [
+            "mealId",
+            "versionNumber",
+            "title",
+            "description",
+            "servings",
+            "prepMinutes",
+            "cookMinutes",
+            "difficulty",
+            "coverFileId",
+            "ingredients",
+            "version"
+          ],
+          "type": "object"
+        },
+        "sourceVersion": { "maximum": 9007199254740991, "minimum": 1, "type": "integer" },
+        "traceId": { "maxLength": 128, "minLength": 1, "type": "string" },
+        "type": { "const": "meal-version-published-v1", "type": "string" },
+        "version": { "const": 1, "type": "number" }
+      },
+      "required": [
+        "id",
+        "type",
+        "version",
+        "occurredAt",
+        "traceId",
+        "familyId",
+        "sourceVersion",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "version": 1
+  },
+  "meal-archived-v1": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "familyId": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            { "type": "null" }
+          ]
+        },
+        "id": {
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "type": "string"
+        },
+        "occurredAt": {
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": false,
+          "properties": {
+            "archivedAt": {
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+              "type": "string"
+            },
+            "mealId": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "version": { "maximum": 9007199254740991, "minimum": 1, "type": "integer" }
+          },
+          "required": ["mealId", "archivedAt", "version"],
+          "type": "object"
+        },
+        "sourceVersion": { "maximum": 9007199254740991, "minimum": 1, "type": "integer" },
+        "traceId": { "maxLength": 128, "minLength": 1, "type": "string" },
+        "type": { "const": "meal-archived-v1", "type": "string" },
+        "version": { "const": 1, "type": "number" }
+      },
+      "required": [
+        "id",
+        "type",
+        "version",
+        "occurredAt",
+        "traceId",
+        "familyId",
+        "sourceVersion",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "version": 1
   }
 }

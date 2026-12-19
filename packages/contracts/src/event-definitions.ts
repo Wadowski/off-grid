@@ -13,11 +13,16 @@ import { fileUpdatedV1 } from "./file-updated-v1.js";
 import { ingredientArchivedV1 } from "./ingredient-archived-v1.js";
 import { ingredientCreatedV1 } from "./ingredient-created-v1.js";
 import { ingredientUpdatedV1 } from "./ingredient-updated-v1.js";
+import { mealArchivedV1 } from "./meal-archived-v1.js";
+import { mealCreatedV1 } from "./meal-created-v1.js";
+import { mealVersionPublishedV1 } from "./meal-version-published-v1.js";
 import { listCreatedV1 } from "./list-created-v1.js";
 import { listItemCreatedV1 } from "./list-item-created-v1.js";
 import { listItemRemovedV1 } from "./list-item-removed-v1.js";
 import { listItemUpdatedV1 } from "./list-item-updated-v1.js";
 import { listRemovedV1 } from "./list-removed-v1.js";
+import { listShareAddedV1 } from "./list-share-added-v1.js";
+import { listShareRemovedV1 } from "./list-share-removed-v1.js";
 import { listUpdatedV1 } from "./list-updated-v1.js";
 import { noteCreatedV1 } from "./note-created-v1.js";
 import { noteMentionAddedV1 } from "./note-mention-added-v1.js";
@@ -43,6 +48,8 @@ export const eventDefinitions: readonly AnyEventDefinition[] = [
   listCreatedV1,
   listUpdatedV1,
   listRemovedV1,
+  listShareAddedV1,
+  listShareRemovedV1,
   listItemCreatedV1,
   listItemUpdatedV1,
   listItemRemovedV1,
@@ -76,4 +83,7 @@ export const eventDefinitions: readonly AnyEventDefinition[] = [
   ingredientCreatedV1,
   ingredientUpdatedV1,
   ingredientArchivedV1,
+  mealCreatedV1,
+  mealVersionPublishedV1,
+  mealArchivedV1,
 ];

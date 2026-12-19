@@ -756,6 +756,7 @@ export const en = {
     linked: {
       "calendar-event": "Event linked",
       file: "File linked",
+      list: "List linked",
       note: "Note linked",
     },
     alreadyLinked: "Linked",

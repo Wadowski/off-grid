@@ -50,7 +50,7 @@ describe("createList", { timeout: 60_000 }, () => {
     expect(events.rows).toEqual([
       expect.objectContaining({
         type: "list-created-v1",
-        payload: expect.objectContaining({ listId: list.id }),
+        payload: expect.objectContaining({ listId: list.id, title: "Books to read" }),
       }),
     ]);
   });

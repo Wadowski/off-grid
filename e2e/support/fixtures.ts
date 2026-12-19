@@ -24,7 +24,7 @@ import type { SystemUpdateWorld } from "./system-update/types.js";
 import type { CalendarEventsWorld } from "./factories/calendar-events.js";
 import type { CalendarViewsWorld } from "./factories/calendar-views.js";
 import type { EventDetailsWorld } from "./factories/calendar-event-details.js";
-import type { NotesWorld } from "./factories/types.js";
+import type { ListsWorld, NotesWorld } from "./factories/types.js";
 
 export type ScenarioWorld = {
   api: APIRequestContext;
@@ -33,6 +33,7 @@ export type ScenarioWorld = {
   families: Family[];
   calendarIds?: Record<string, string>;
   notes?: NotesWorld;
+  lists?: ListsWorld;
   files?: FilesWorld;
   accessibilityViolations?: string[];
   lastWebRequestPath?: string;
@@ -63,6 +64,9 @@ export type ScenarioWorld = {
   people?: Record<string, SignedInPerson>;
   foodIngredient?: { id: string; version: number };
   foodIngredientIds?: string[];
+  foodMeal?: { id: string; versionNumber: number };
+  foodMealIds?: string[];
+  foodMealIngredientId?: string;
   notificationId?: string;
   notificationList?: NotificationList;
   newAccountEmail?: string;
