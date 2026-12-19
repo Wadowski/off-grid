@@ -18,6 +18,7 @@ export { withFilesContentTicketContext } from "./with-files-content-ticket-conte
 export { withFilesContentTicketPruneContext } from "./with-files-content-ticket-prune-context.js";
 export { withNotesMentionsContext } from "./with-notes-mentions-context.js";
 export { withListsTrashPurgeContext } from "./with-lists-trash-purge-context.js";
+export { withListsFormerMemberCleanupContext } from "./with-lists-former-member-cleanup-context.js";
 export { withNotesTrashPurgeContext } from "./with-notes-trash-purge-context.js";
 export { withInvitationCodeHashContext } from "./with-invitation-code-hash-context.js";
 export { withUserContext } from "./with-user-context.js";
