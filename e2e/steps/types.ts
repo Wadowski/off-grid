@@ -18,3 +18,7 @@ export type RouteCodeReleaseGate = {
   readonly open: () => void;
   readonly promise: Promise<void>;
 };
+
+export type KnownList = { id: string; version: number };
+
+export type ListsScenario = { lists: Map<string, KnownList>; items: Map<string, string> };
