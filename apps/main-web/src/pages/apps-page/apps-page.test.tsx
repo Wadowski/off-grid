@@ -25,9 +25,10 @@ describe("AppsPage", () => {
       "/",
       "/calendar",
       "/notes",
+      "/lists",
       "/files",
       "/settings",
     ]);
-    expect(container.querySelectorAll('[aria-disabled="true"]')).toHaveLength(2);
+    expect(container.querySelectorAll('[aria-disabled="true"]')).toHaveLength(1);
   });
 });

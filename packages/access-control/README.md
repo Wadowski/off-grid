@@ -22,7 +22,7 @@ The request context is supplied by the server middleware. This package never rea
 - `can(subject, action, resource)` is true when `highestAccess` meets or exceeds the action. It denies by default: an unknown action or a missing grant returns `false`.
 - `visibleTo(subject)` returns `{ groupIds }`. A repository lists rows where the owner group or a grant group is one of these ids. Any membership gives at least `view`.
 - `GRANTABLE_ACCESS` lists the levels a share can carry: `view` and `edit`. `isGrantable(access)` is false for `manage`, which only the owner has.
-- `buildNoteResource(ownerGroup, shares)` builds a note's `Resource` from its owner group and its share rows, with one user grant per share. A share whose level is not grantable is dropped.
+- `buildSharedResource(ownerGroup, shares)` builds the `Resource` of a note or list from its owner group and its share rows, with one user grant per share. A share whose level is not grantable is dropped.
 
 ## Test builders
 

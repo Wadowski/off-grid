@@ -11,3 +11,8 @@ export interface ListsTestDatabase {
   reset(): Promise<void>;
   stop(): Promise<void>;
 }
+
+export interface FamilyMemberRoleRow {
+  readonly source_version: number;
+  readonly is_admin: boolean;
+}

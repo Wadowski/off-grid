@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { AccessGroup, NoteShareGrant, Resource } from "./types.js";
+import type { AccessGroup, ShareGrant, Resource } from "./types.js";
 import { buildUserGroup } from "./build-user-group.js";
 import { isGrantable } from "./is-grantable.js";
 
-export const buildNoteResource = (
+export const buildSharedResource = (
   owner: AccessGroup,
-  shares: readonly NoteShareGrant[],
+  shares: readonly ShareGrant[],
 ): Resource => {
   return {
     owner,

@@ -6,7 +6,7 @@ export type AppNavLabelTextId =
   | "nav.family"
   | "nav.calendar"
   | "nav.notes"
-  | "nav.smartLists"
+  | "nav.lists"
   | "nav.files"
   | "nav.meals"
   | "nav.settings";
@@ -42,7 +42,13 @@ export const appNavItems: readonly AppNavItem[] = [
     path: "/notes",
     matchSubpaths: true,
   },
-  { id: "smart-lists", labelTextId: "nav.smartLists", iconName: "checklist" },
+  {
+    id: "smart-lists",
+    labelTextId: "nav.lists",
+    iconName: "checklist",
+    path: "/lists",
+    matchSubpaths: true,
+  },
   {
     id: "vault",
     labelTextId: "nav.files",

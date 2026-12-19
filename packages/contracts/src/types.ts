@@ -3,6 +3,9 @@
 
 import type { z } from "zod";
 import type { listTypeSchema } from "./list-type-schema.js";
+import type { createListShareRequestSchema } from "./create-list-share-request-schema.js";
+import type { updateListShareRequestSchema } from "./update-list-share-request-schema.js";
+import type { listShareTargetListQuerySchema } from "./list-share-target-list-query-schema.js";
 import type { notificationCategorySchema } from "./notification-category-schema.js";
 import type { notificationTypeSchema } from "./notification-type-schema.js";
 import type { notificationSchema } from "./notification-schema.js";
@@ -131,3 +134,6 @@ export type RenameNoteFolderRequest = z.input<typeof renameNoteFolderRequestSche
 export type MoveNoteFolderRequest = z.input<typeof moveNoteFolderRequestSchema>;
 
 export type ListType = z.infer<typeof listTypeSchema>;
+export type CreateListShareRequest = z.input<typeof createListShareRequestSchema>;
+export type UpdateListShareRequest = z.input<typeof updateListShareRequestSchema>;
+export type ListShareTargetListQuery = z.input<typeof listShareTargetListQuerySchema>;

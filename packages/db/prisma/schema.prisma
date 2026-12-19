@@ -616,6 +616,43 @@ model ListsFamilyMembership {
   @@schema("lists")
 }
 
+model ListsFamilyMemberRole {
+  familyId      String  @map("family_id") @db.Uuid
+  userId        String  @map("user_id") @db.Uuid
+  isAdmin       Boolean @map("is_admin")
+  sourceVersion Int     @map("source_version")
+
+  @@id([familyId, userId])
+  @@map("family_member_role")
+  @@schema("lists")
+}
+
+model ListsListAccess {
+  listId            String   @map("list_id") @db.Uuid
+  sharedWithUserId  String   @map("shared_with_user_id") @db.Uuid
+  accessType        String   @map("access_type") @db.Text
+  sharedByUserId    String   @map("shared_by_user_id") @db.Uuid
+  familyId          String?  @map("family_id") @db.Uuid
+  userId            String?  @map("user_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@id([listId, sharedWithUserId])
+  @@index([sharedWithUserId], map: "list_access_shared_with_idx")
+  @@map("list_access")
+  @@schema("lists")
+}
+
+model ListsUserDirectory {
+  userId        String  @id @map("user_id") @db.Uuid
+  displayName   String  @map("display_name") @db.Text
+  active        Boolean @default(true)
+  sourceVersion Int     @map("source_version")
+
+  @@map("user_directory")
+  @@schema("lists")
+}
+
 model ListsList {
   listId    String    @id @map("list_id") @db.Uuid
   familyId  String?   @map("family_id") @db.Uuid

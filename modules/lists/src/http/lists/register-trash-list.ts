@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { listParamsSchema, listSchema } from "@offgrid/contracts";
-import { sendNotFound, sendValidationFailed, withUser } from "@offgrid/http";
+import { sendAccessDenied, sendNotFound, sendValidationFailed, withUser } from "@offgrid/http";
 import type { FastifyInstance } from "fastify";
 import { trashList } from "../../application/trash-list.js";
 import type { ListsRouteContext } from "../../types.js";
@@ -24,6 +24,9 @@ export const registerTrashList = (api: FastifyInstance, context: ListsRouteConte
       );
       if (outcome.outcome === "not-found") {
         return sendNotFound(reply);
+      }
+      if (outcome.outcome === "forbidden") {
+        return sendAccessDenied(reply);
       }
       return reply.send(listSchema.parse(toList(outcome.value)));
     }),

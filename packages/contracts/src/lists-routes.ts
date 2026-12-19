@@ -1,0 +1,9 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+export const listsRoutes = {
+  listShares: "/lists/:id/shares",
+  listShare: "/lists/:id/shares/:sharedWithUserId",
+  listShareTargets: "/lists/share-targets",
+  sharedWithMeLists: "/lists/shared-with-me",
+} as const;

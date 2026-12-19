@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
-
 import type { ModuleDatabase } from "@offgrid/db";
 import { findListRow } from "../infrastructure/lists/find-list-row.js";
 import { toListRecord } from "../infrastructure/lists/to-list-record.js";
 import type { ListOutcome, ListRecord, ListsActor } from "../types.js";
+import { loadListAccess } from "./access/load-list-access.js";
 import { runAsActor } from "./run-as-actor.js";
 
 export const getList = (
@@ -14,5 +14,8 @@ export const getList = (
 ): Promise<ListOutcome<ListRecord>> =>
   runAsActor(db, actor, async (tx): Promise<ListOutcome<ListRecord>> => {
     const row = await findListRow(tx, listId);
-    return row === null ? { outcome: "not-found" } : { outcome: "found", value: toListRecord(row) };
+    if (row === null || (await loadListAccess(tx, row, actor.userId)) === null) {
+      return { outcome: "not-found" };
+    }
+    return { outcome: "found", value: toListRecord(row) };
   });

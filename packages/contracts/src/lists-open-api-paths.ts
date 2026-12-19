@@ -1,0 +1,156 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { z } from "zod";
+import { jsonContent } from "./json-content.js";
+import { listParamsSchema } from "./list-params-schema.js";
+import { listShareParamsSchema } from "./list-share-params-schema.js";
+import { listShareTargetListQuerySchema } from "./list-share-target-list-query-schema.js";
+import { listsRoutes } from "./lists-routes.js";
+import { toOpenApiPath } from "./open-api-path.js";
+
+const errorContent = jsonContent("ErrorResponse");
+const listShareContent = jsonContent("ListShare");
+const listShareListContent = jsonContent("ListShareList");
+const listShareTargetListContent = jsonContent("ListShareTargetList");
+const sharedListsGroupListContent = jsonContent("SharedListsGroupList");
+
+const unauthenticated = {
+  description: "UNAUTHENTICATED: the request has no signed-in person.",
+  content: errorContent,
+};
+
+const validationFailed = {
+  description:
+    "VALIDATION_FAILED: a path parameter, query value or body does not match the request schema. A share target that is refused (unknown, inactive, the caller, the owner, or a member of the owning family) is refused with this code and one fixed message.",
+  content: errorContent,
+};
+
+const notFound = {
+  description: "NOT_FOUND: the list does not exist or the person cannot see it.",
+  content: errorContent,
+};
+
+const forbidden = {
+  description:
+    "FORBIDDEN: the list is visible to the person, but the action needs more access than they have.",
+  content: errorContent,
+};
+
+const listIdParameter = {
+  name: "id",
+  in: "path",
+  required: true,
+  schema: z.toJSONSchema(listParamsSchema.shape.id),
+};
+
+const sharedWithUserIdParameter = {
+  name: "sharedWithUserId",
+  in: "path",
+  required: true,
+  schema: z.toJSONSchema(listShareParamsSchema.shape.sharedWithUserId),
+};
+
+const shareTargetParameters = [
+  {
+    name: "query",
+    in: "query",
+    required: false,
+    description: "Text to match against display names, at most 100 characters.",
+    schema: z.toJSONSchema(listShareTargetListQuerySchema.shape.query.unwrap()),
+  },
+  {
+    name: "cursor",
+    in: "query",
+    required: false,
+    schema: z.toJSONSchema(listShareTargetListQuerySchema.shape.cursor.unwrap()),
+  },
+  {
+    name: "limit",
+    in: "query",
+    required: false,
+    schema: z.toJSONSchema(listShareTargetListQuerySchema.shape.limit),
+  },
+];
+
+export const listsOpenApiPaths = {
+  [toOpenApiPath(listsRoutes.listShares)]: {
+    get: {
+      operationId: "listListShares",
+      summary: "List the shares of a list for the people who may manage them",
+      parameters: [listIdParameter],
+      responses: {
+        "200": {
+          description: "The shares with the display names of the sharees.",
+          content: listShareListContent,
+        },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "403": forbidden,
+        "404": notFound,
+      },
+    },
+    post: {
+      operationId: "shareList",
+      summary: "Share a list with an active person as view or edit",
+      parameters: [listIdParameter],
+      requestBody: { required: true, content: jsonContent("CreateListShareRequest") },
+      responses: {
+        "201": { description: "The share.", content: listShareContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "403": forbidden,
+        "404": notFound,
+      },
+    },
+  },
+  [toOpenApiPath(listsRoutes.listShare)]: {
+    patch: {
+      operationId: "updateListShare",
+      summary: "Change the access of a share between view and edit",
+      parameters: [listIdParameter, sharedWithUserIdParameter],
+      requestBody: { required: true, content: jsonContent("UpdateListShareRequest") },
+      responses: {
+        "200": { description: "The changed share.", content: listShareContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "403": forbidden,
+        "404": notFound,
+      },
+    },
+    delete: {
+      operationId: "removeListShare",
+      summary: "Remove a share, or leave a list shared with the signed-in person",
+      parameters: [listIdParameter, sharedWithUserIdParameter],
+      responses: {
+        "204": { description: "The share was removed." },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "403": forbidden,
+        "404": notFound,
+      },
+    },
+  },
+  [toOpenApiPath(listsRoutes.listShareTargets)]: {
+    get: {
+      operationId: "listListShareTargets",
+      summary: "List the people the signed-in person can share a list with",
+      parameters: shareTargetParameters,
+      responses: {
+        "200": { description: "One page of people.", content: listShareTargetListContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+      },
+    },
+  },
+  [toOpenApiPath(listsRoutes.sharedWithMeLists)]: {
+    get: {
+      operationId: "listSharedWithMeLists",
+      summary: "List the live lists shared with the signed-in person, grouped by the sharer",
+      responses: {
+        "200": { description: "The groups.", content: sharedListsGroupListContent },
+        "401": unauthenticated,
+      },
+    },
+  },
+};

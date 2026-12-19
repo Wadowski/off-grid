@@ -2,7 +2,22 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { DAY_MS } from "@offgrid/background-worker";
+import {
+  familyMemberAddedV1,
+  familyMemberRemovedV1,
+  familyMemberUpdatedV1,
+} from "@offgrid/contracts";
 import { z } from "zod";
+
+export const FAMILY_MEMBER_ROLE_EVENTS = [
+  familyMemberAddedV1,
+  familyMemberUpdatedV1,
+  familyMemberRemovedV1,
+] as const;
+
+export const UNKNOWN_PERSON_NAME = "Unknown person";
+
+export const SHARE_TARGET_REFUSED_MESSAGE = "This person cannot be chosen.";
 
 export const LIST_VERSION_CONFLICT_MESSAGE = "The list was changed in the meantime.";
 
