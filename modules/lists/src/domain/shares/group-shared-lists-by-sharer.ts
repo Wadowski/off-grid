@@ -1,19 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { SharedListEntry, SharedListItem, SharedListsGroup } from "../../types.js";
+import type { SharedListEntry, SharedListsGroup } from "../../types.js";
 import { compareSharedListEntries } from "./compare-shared-list-entries.js";
 import { compareSharedListsGroups } from "./compare-shared-lists-groups.js";
-
-const toSharedListItem = (entry: SharedListEntry): SharedListItem => ({
-  id: entry.listId,
-  title: entry.title,
-  listType: entry.listType,
-  archived: entry.archived,
-  accessType: entry.accessType,
-  version: entry.version,
-  updatedAt: entry.updatedAt,
-});
+import { toSharedListItem } from "./to-shared-list-item.js";
 
 export const groupSharedListsBySharer = (
   entries: readonly SharedListEntry[],
