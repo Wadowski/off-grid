@@ -18,8 +18,8 @@ When("I open the lists page", async ({ page }) => {
   await page.goto(`${webBaseUrl()}${LISTS_PATH}`);
 });
 
-When("I open the lists page at {string}", async ({ page }, path: string) => {
-  await page.goto(`${webBaseUrl()}${path}`);
+When("I open the list {string} in Lists", async ({ page }, listName: string) => {
+  await page.goto(`${webBaseUrl()}${LISTS_PATH}/${encodeURIComponent(listName.toLowerCase())}`);
 });
 
 Then("I see the lists page", async ({ page }) => {
