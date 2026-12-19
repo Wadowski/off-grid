@@ -32,6 +32,7 @@ import {
   Tag,
   Tree,
 } from "./index.js";
+import { ListCard, ListPaneEmpty, ListPaneHeader, ListPaneNewButton, TagCloud } from "./index.js";
 import { VisuallyHidden } from "./visually-hidden/visually-hidden.js";
 
 const AXE_RUN_TIMEOUT_MS = 30_000;
@@ -329,6 +330,127 @@ describe("accessibility", () => {
         <main>
           <EntityLinkList items={items} variant="full" mode="view" />
           <EntityLinkList items={items} variant="compact" mode="view" />
+        </main>,
+      );
+
+      const results = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+
+      expect(results.violations).toEqual([]);
+    },
+    AXE_RUN_TIMEOUT_MS,
+  );
+
+  it(
+    "has no axe violations for the list pane and rail parts",
+    async () => {
+      const { container } = renderWithI18n(
+        <main>
+          <ListPaneNewButton
+            composing={false}
+            onClick={() => undefined}
+            labelTextId="test.newItem"
+            testId="accessibility-new-item"
+          />
+          <ListPaneHeader
+            labels={{
+              filter: "test.filterLabel",
+              sort: "test.sort",
+              itemCount: "test.itemCount",
+              resultCount: "test.resultCount",
+            }}
+            testIds={{
+              filter: "accessibility-filter",
+              sort: "accessibility-sort",
+              count: "accessibility-count",
+            }}
+            filterPlaceholder="Filter"
+            filterValue=""
+            onFilterChange={() => undefined}
+            sort="updated"
+            sortOptions={[{ value: "updated", labelTextId: "test.sortOptionUpdated" }]}
+            onSortChange={() => undefined}
+            sortDisabled={false}
+            count={2}
+            countKind="items"
+          />
+          <ListPaneEmpty
+            testId="accessibility-list-empty"
+            titleTextId="test.noMatchTitle"
+            action={{
+              textId: "test.clearFilter",
+              testId: "accessibility-clear",
+              onClick: () => undefined,
+            }}
+          />
+          <ul>
+            <ListCard
+              labels={{
+                fallbackLabel: "test.fallbackLabel",
+                untitled: "test.untitled",
+                progress: "test.progress",
+                shared: "test.shared",
+              }}
+              testIds={{
+                card: "accessibility-card",
+                label: "accessibility-card-label",
+                time: "accessibility-card-time",
+                title: "accessibility-card-title",
+                excerpt: "accessibility-card-excerpt",
+                progress: "accessibility-card-progress",
+                tags: "accessibility-card-tags",
+                shared: "accessibility-card-shared",
+              }}
+              to="/items/1"
+              selected
+              label="Kitchen"
+              timeLabel="Today"
+              title="Lasagne"
+              untitled={false}
+              excerpt="Layer the pasta"
+              pinned={false}
+              progress={{ done: 1, total: 4, label: "1 of 4 done" }}
+              tags={["dinner"]}
+              shared={false}
+              actions={null}
+              renderLink={(to, linkProps) => (
+                <a
+                  href={to}
+                  style={linkProps.style}
+                  aria-current={linkProps["aria-current"]}
+                  data-testid={linkProps["data-testid"]}
+                >
+                  {linkProps.children}
+                </a>
+              )}
+            />
+          </ul>
+          <TagCloud
+            labels={{
+              heading: "test.tags",
+              empty: "test.tagsEmpty",
+              showFewer: "test.showFewer",
+              showMore: "test.showMore",
+            }}
+            testIds={{
+              section: "accessibility-tags",
+              tag: "accessibility-tag",
+              toggle: "accessibility-tags-toggle",
+            }}
+            status="ready"
+            entries={[{ tag: "dinner", count: 2, to: "/tags/dinner", active: true }]}
+            limit={5}
+            onRetry={() => undefined}
+            renderLink={(to, linkProps) => (
+              <a
+                href={to}
+                style={linkProps.style}
+                aria-current={linkProps["aria-current"]}
+                data-testid={linkProps["data-testid"]}
+              >
+                {linkProps.children}
+              </a>
+            )}
+          />
         </main>,
       );
 
