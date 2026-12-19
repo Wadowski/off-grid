@@ -18,7 +18,6 @@ const LIST_ROUTE = "/meals/ingredients";
 const NEW_ROUTE = "/meals/ingredients/new";
 const INGREDIENT_ROW_PREFIX = "ingredient-row-";
 const INGREDIENT_ROW_SELECTOR = '[data-testid^="ingredient-row-"]';
-const PHONE_VIEWPORT = { width: 390, height: 844 };
 const BULK_INGREDIENT_COUNT = 26;
 const ADD_CATEGORY_LABEL = "Add category";
 const NAME_INPUT_TEST_ID = "ingredient-name-input";
@@ -218,10 +217,6 @@ Given("the category {string} exists", async ({ world }, name: string) => {
   expect(response.status()).toBe(200);
   const body = (await response.json()) as { categories: { name: string }[] };
   expect(body.categories.map((category) => category.name)).toContain(name);
-});
-
-Given("a 390 px wide screen", async ({ page }) => {
-  await page.setViewportSize(PHONE_VIEWPORT);
 });
 
 When("the person opens the ingredient list", async ({ page, world }) => {
