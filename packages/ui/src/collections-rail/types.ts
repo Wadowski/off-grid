@@ -36,7 +36,7 @@ export type RailErrorProps = {
 };
 
 export type RailHeaderProps = {
-  readonly onNewFolder: () => void;
+  readonly onNewFolder?: () => void;
   readonly heading: ReactNode;
   readonly newFolderLabelTextId?: ParseKeys;
   readonly newFolderTitle?: string;

@@ -15,15 +15,17 @@ export const RailHeader = ({
 }: RailHeaderProps) => (
   <div style={railHeaderStyle}>
     <span style={railHeadingStyle}>{heading}</span>
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={onNewFolder}
-      ariaLabelTextId={newFolderLabelTextId}
-      title={newFolderTitle}
-      data-testid="rail-new-folder-icon"
-    >
-      <MaterialIcon name="create_new_folder" size="20px" color={cssVar("color-accent")} />
-    </Button>
+    {onNewFolder === undefined ? null : (
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={onNewFolder}
+        ariaLabelTextId={newFolderLabelTextId}
+        title={newFolderTitle}
+        data-testid="rail-new-folder-icon"
+      >
+        <MaterialIcon name="create_new_folder" size="20px" color={cssVar("color-accent")} />
+      </Button>
+    )}
   </div>
 );

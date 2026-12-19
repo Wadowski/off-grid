@@ -74,7 +74,7 @@ describe("createListsClient listLists", () => {
       total: 1,
     });
 
-    const page = await lists.listLists({ q: "boo", sort: "title", trashed: false }, FAMILY_ID);
+    const page = await lists.listLists({ q: "boo", sort: "title", trashed: "false" }, FAMILY_ID);
 
     expect(page.items[0]).toMatchObject({ itemCount: 5, checkedCount: 2, sharedWithCount: 1 });
     const [url, init] = transport.mock.calls[0];
