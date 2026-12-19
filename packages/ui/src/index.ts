@@ -106,4 +106,8 @@ export type {
   ShareTargetsState,
 } from "./share-dialog/types.js";
 export { SharedWithMeSection } from "./shared-with-me/shared-with-me-section.js";
-export type { SharedWithMeItem, SharedWithMeTestIds } from "./shared-with-me/types.js";
+export type {
+  SharedWithMeGroup,
+  SharedWithMeItem,
+  SharedWithMeTestIds,
+} from "./shared-with-me/types.js";
