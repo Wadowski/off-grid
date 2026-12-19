@@ -48,13 +48,13 @@ export interface CodedNameRecord {
   readonly name: string;
 }
 
-export interface IngredientCategoryInsert {
+export interface CodedNameInsert {
   readonly code: string;
   readonly name: string;
   readonly createdBy: string;
 }
 
-export type CreateIngredientCategoryOutcome =
+export type CreateCodedNameOutcome =
   | { readonly outcome: "created"; readonly value: CodedNameRecord }
   | { readonly outcome: "conflict" }
   | { readonly outcome: "invalid" };
