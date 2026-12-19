@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleDatabase } from "@offgrid/db";
-import { encodeIngredientCursor } from "../../domain/ingredients/encode-ingredient-cursor.js";
+import { encodeNameCursor } from "../../domain/names/encode-name-cursor.js";
 import { findFoodIngredients } from "../../infrastructure/ingredients/find-food-ingredients.js";
 import { toIngredientRecord } from "../../infrastructure/ingredients/to-ingredient-record.js";
 import type { IngredientPage, IngredientSearchInput } from "../../types.js";
@@ -18,7 +18,7 @@ export const searchFoodIngredients = async (
     records: pageRows.map(toIngredientRecord),
     nextCursor:
       rows.length > input.limit && last !== undefined
-        ? encodeIngredientCursor({ nameKey: last.nameKey, id: last.id })
+        ? encodeNameCursor({ nameKey: last.nameKey, id: last.id })
         : null,
   };
 };

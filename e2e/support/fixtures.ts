@@ -64,6 +64,9 @@ export type ScenarioWorld = {
   people?: Record<string, SignedInPerson>;
   foodIngredient?: { id: string; version: number };
   foodIngredientIds?: string[];
+  foodMeal?: { id: string; versionNumber: number };
+  foodMealIds?: string[];
+  foodMealIngredientId?: string;
   notificationId?: string;
   notificationList?: NotificationList;
   newAccountEmail?: string;

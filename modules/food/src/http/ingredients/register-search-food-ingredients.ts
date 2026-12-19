@@ -5,7 +5,7 @@ import { foodIngredientListSchema, foodIngredientSearchQuerySchema } from "@offg
 import { sendError, sendValidationFailed, withUser } from "@offgrid/http";
 import type { FastifyInstance } from "fastify";
 import { searchFoodIngredients } from "../../application/ingredients/search-food-ingredients.js";
-import { decodeIngredientCursor } from "../../domain/ingredients/decode-ingredient-cursor.js";
+import { decodeNameCursor } from "../../domain/names/decode-name-cursor.js";
 import type { FoodRouteContext } from "../../types.js";
 import { parseRequestedLocale } from "../parse-requested-locale.js";
 import { toIngredientResponse } from "./to-ingredient-response.js";
@@ -22,7 +22,7 @@ export const registerSearchFoodIngredients = (
         return sendValidationFailed(reply, query.error);
       }
       const cursor =
-        query.data.cursor === undefined ? undefined : decodeIngredientCursor(query.data.cursor);
+        query.data.cursor === undefined ? undefined : decodeNameCursor(query.data.cursor);
       if (cursor === null) {
         return sendError(reply, 400, "VALIDATION_FAILED", "The cursor is not valid.");
       }
