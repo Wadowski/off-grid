@@ -3,7 +3,7 @@
 
 import { z } from "zod";
 
-const foodUnitCodeSchema = z.enum(["g", "ml", "piece"]);
+export const foodUnitCodeSchema = z.enum(["g", "ml", "piece"]);
 
 const foodUnitSchema = z.object({
   code: foodUnitCodeSchema,

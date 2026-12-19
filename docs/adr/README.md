@@ -84,3 +84,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0067](0067-system-created-calendars.md)                            | System-created calendars: a flag on the calendar and one creation rule                           | Accepted                  |
 | [0068](0068-lists-sharing-security-definer.md)                      | Lists sharing: one SECURITY DEFINER insert check and the lists share picker                      | Accepted                  |
 | [0069](0069-lists-item-read-for-sharees.md)                         | Lists: sharees read the live items of a shared list, and suggestions use them                    | Accepted                  |
+| [0070](0070-food-ingredient-editing.md)                             | Food ingredients: only the creator edits or archives                                             | Proposed                  |

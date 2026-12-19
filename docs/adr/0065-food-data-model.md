@@ -6,7 +6,7 @@
 
 The food module plans meals. It needs reference data (units, nutrients, allergens, diet types), a library of ingredients and meals that people can reuse, and day plans that a user or a family owns, in the same way as notes. [ADR 0021](0021-family-membership.md) and [ADR 0034](0034-files-access-model-trash-and-versions.md) already set the access model for owned rows: a row belongs to a user or a family, and family rows are protected by row-level security on `family_id`.
 
-The owner decided that ingredients and meals are shared across the whole server. Any user can use them, and any user can edit or archive them. The creator is recorded only to track who made each one. Planned meals, however, belong to the person or family whose plan they are in.
+The owner decided that ingredients and meals are shared across the whole server. Any user can use them. Any user could edit or archive them at first; [ADR 0070](0070-food-ingredient-editing.md) limits editing and archiving of ingredients to the creator. The creator is recorded only to track who made each one. Planned meals, however, belong to the person or family whose plan they are in.
 
 Meal versions also need a rule. People change recipes, and a plan item should keep the recipe as it was when it was added.
 
