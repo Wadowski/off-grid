@@ -18,6 +18,7 @@ const listShareListContent = jsonContent("ListShareList");
 const listShareTargetListContent = jsonContent("ListShareTargetList");
 const sharedListsGroupListContent = jsonContent("SharedListsGroupList");
 const listSearchPageContent = jsonContent("ListSearchPage");
+const listCalendarEventContent = jsonContent("ListCalendarEvent");
 
 const unauthenticated = {
   description: "UNAUTHENTICATED: the request has no signed-in person.",
@@ -102,6 +103,42 @@ const itemSuggestionParameters = [
 ];
 
 export const listsOpenApiPaths = {
+  [toOpenApiPath(listsRoutes.listCalendarEvent)]: {
+    post: {
+      operationId: "createListCalendarEvent",
+      summary:
+        "Create a calendar event from a shopping list and link the event to the list. A failed link removes the event again.",
+      parameters: [listIdParameter],
+      requestBody: { required: true, content: jsonContent("CreateListCalendarEventRequest") },
+      responses: {
+        "201": {
+          description: "The created event and the link between it and the list.",
+          content: listCalendarEventContent,
+        },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "403": {
+          description:
+            "FORBIDDEN: the list is visible to the person with view access only, or the link is refused. No event is created.",
+          content: errorContent,
+        },
+        "404": {
+          description:
+            "NOT_FOUND: the list does not exist, is in the trash or the person cannot see it, or the calendar does not exist or the person cannot see it. Nothing is created.",
+          content: errorContent,
+        },
+        "422": {
+          description: "VALIDATION_FAILED: the list is not a shopping list. Nothing is created.",
+          content: errorContent,
+        },
+        "502": {
+          description:
+            "LIST_EVENT_LINK_FAILED: the event could not be linked to the list. The event was removed again, or, if removing it also failed, it is left in the calendar and logged by id.",
+          content: errorContent,
+        },
+      },
+    },
+  },
   [toOpenApiPath(listsRoutes.listShares)]: {
     get: {
       operationId: "listListShares",

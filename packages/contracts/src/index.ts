@@ -298,6 +298,8 @@ export * from "./list-item-suggestion-schema.js";
 export * from "./list-item-suggestion-page-schema.js";
 export * from "./list-item-suggestion-list-query-schema.js";
 export * from "./create-list-item-request-schema.js";
+export * from "./create-list-calendar-event-request-schema.js";
+export * from "./list-calendar-event-schema.js";
 export * from "./list-item-created-v1.js";
 export * from "./list-item-event-payload-schema.js";
 export * from "./list-item-id-schema.js";
