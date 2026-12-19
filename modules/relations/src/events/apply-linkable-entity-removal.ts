@@ -3,14 +3,14 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 import { classifySourceVersion } from "@offgrid/event-bus";
-import { LinkableEntityOutOfOrderError } from "../../application/errors/linkable-entity-out-of-order-error.js";
-import { deleteCrossEntityLinksOf } from "../../infrastructure/cross-entity-links/delete-cross-entity-links-of.js";
-import { findStoredLinkableEntity } from "../../infrastructure/linkable-entities/find-stored-linkable-entity.js";
-import { markLinkableEntityDeleted } from "../../infrastructure/linkable-entities/mark-linkable-entity-deleted.js";
-import { deleteLinkableGrantsOf } from "../../infrastructure/linkable-grants/delete-linkable-grants-of.js";
-import type { LinkableEntityDeletion } from "../../types.js";
+import { LinkableEntityOutOfOrderError } from "../application/errors/linkable-entity-out-of-order-error.js";
+import { deleteCrossEntityLinksOf } from "../infrastructure/cross-entity-links/delete-cross-entity-links-of.js";
+import { findStoredLinkableEntity } from "../infrastructure/linkable-entities/find-stored-linkable-entity.js";
+import { markLinkableEntityDeleted } from "../infrastructure/linkable-entities/mark-linkable-entity-deleted.js";
+import { deleteLinkableGrantsOf } from "../infrastructure/linkable-grants/delete-linkable-grants-of.js";
+import type { LinkableEntityDeletion } from "../types.js";
 
-export const applyNoteRemoval = async (
+export const applyLinkableEntityRemoval = async (
   tx: ModuleTransaction,
   deletion: LinkableEntityDeletion,
 ): Promise<void> => {

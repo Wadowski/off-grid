@@ -11,8 +11,6 @@ export const FILE_SUBSCRIBER = "relations-files";
 
 export const LIST_SUBSCRIBER = "relations-lists";
 
-export const LIST_SHARE_SUBSCRIBER = "relations-list-shares";
-
 export const MAX_ANCESTOR_DEPTH = 256;
 
 export const NOTE_SUBSCRIBER = "relations-notes";
