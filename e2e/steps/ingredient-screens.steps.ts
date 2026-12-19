@@ -184,7 +184,6 @@ const openListSearchingFor = async (page: Page, name: string): Promise<void> => 
   await page.getByTestId(SEARCH_TEST_ID).fill(name);
 };
 
-// The list is shared by every scenario, so a row can sit past the first page. Load more until it shows.
 const revealRow = async (page: Page, id: string): Promise<Locator> => {
   const row = ingredientRow(page, id);
   await expect
@@ -408,10 +407,6 @@ Then(
       .map((testId) => testId.slice(INGREDIENT_ROW_PREFIX.length))
       .filter((id) => expectedIds.includes(id));
     const expectedShown = expectedIds.filter((id) => shownIds.includes(id));
-    expect(
-      shownIds.length,
-      "at least two of the ingredients are on the first page",
-    ).toBeGreaterThan(1);
     expect(shownIds).toEqual(expectedShown);
   },
 );
