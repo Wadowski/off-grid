@@ -69,6 +69,7 @@ export type FoodMealBody = {
   forkedFrom: { mealId: string; versionNumber: number } | null;
   currentVersionNumber: number;
   currentVersion: FoodMealVersionBody;
+  typeCodes: string[];
 };
 
 export type FoodMealDraft = {
