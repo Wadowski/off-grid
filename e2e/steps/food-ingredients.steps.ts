@@ -5,28 +5,11 @@ import { expect, type APIResponse } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import type { SignedInPerson } from "../support/factories/notifications.js";
+import type { FoodIngredientBody, FoodIngredientDraft } from "../support/types.js";
 
 const { Given, When, Then } = createBdd(test);
 
 const INGREDIENTS_PATH = "/api/food/ingredients";
-
-type IngredientBody = {
-  id: string;
-  name: string;
-  createdBy: string;
-  version: number;
-  nutrients: { code: string; amount: number }[];
-};
-
-type IngredientDraft = {
-  name: string;
-  categoryCode: string;
-  unit: string;
-  nutrients?: { code: string; amount: number }[];
-  allergenCodes?: string[];
-  dietTypeCodes?: string[];
-  translations?: { en?: string; pl?: string };
-};
 
 const bearer = (person: SignedInPerson): Record<string, string> => ({
   authorization: `Bearer ${person.session.accessToken}`,
@@ -48,7 +31,7 @@ const recordResponse = async (world: ScenarioWorld, response: APIResponse): Prom
 };
 
 const rememberIngredient = (world: ScenarioWorld): void => {
-  const body = world.response?.body as IngredientBody | undefined;
+  const body = world.response?.body as FoodIngredientBody | undefined;
   if (body?.id !== undefined) {
     world.foodIngredient = { id: body.id, version: body.version };
   }
@@ -64,7 +47,7 @@ const knownIngredient = (world: ScenarioWorld): { id: string; version: number } 
 const createIngredient = async (
   world: ScenarioWorld,
   person: SignedInPerson,
-  draft: IngredientDraft,
+  draft: FoodIngredientDraft,
 ): Promise<void> => {
   await recordResponse(
     world,
@@ -111,7 +94,7 @@ const searchIngredients = async (
 
 const createdBy = async (
   world: ScenarioWorld,
-  draft: Partial<IngredientDraft> & { name: string },
+  draft: Partial<FoodIngredientDraft> & { name: string },
 ) =>
   createIngredient(world, personOf(world, "food"), {
     categoryCode: "grains",
@@ -270,23 +253,23 @@ Then("the ingredient is created as version 1 by the person", ({ world }) => {
 });
 
 Then("the ingredient has protein {float}", ({ world }, protein: number) => {
-  const body = world.response?.body as IngredientBody;
+  const body = world.response?.body as FoodIngredientBody;
   expect(body.nutrients).toContainEqual({ code: "protein", amount: protein });
 });
 
 Then("the ingredient has fat {float}", ({ world }, fat: number) => {
-  const body = world.response?.body as IngredientBody;
+  const body = world.response?.body as FoodIngredientBody;
   expect(body.nutrients).toContainEqual({ code: "fat", amount: fat });
 });
 
 Then("the ingredient has no value for {string}", ({ world }, code: string) => {
-  const body = world.response?.body as IngredientBody;
+  const body = world.response?.body as FoodIngredientBody;
   expect(body.nutrients.map((nutrient) => nutrient.code)).not.toContain(code);
 });
 
 Then("the ingredient is shown as {string}", ({ world }, name: string) => {
   expect(world.response?.status).toBe(200);
-  expect((world.response?.body as IngredientBody).name).toBe(name);
+  expect((world.response?.body as FoodIngredientBody).name).toBe(name);
 });
 
 Then(
