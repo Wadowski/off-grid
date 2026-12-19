@@ -71,6 +71,8 @@ Feature: Ingredient screens
     Given a signed-in person
     When the person opens the new ingredient form
     And the person enters the name "Butter"
+    And the person chooses the category "Grains"
+    And the person chooses the unit "Weight (g)"
     And the person enters the fat "1" oz
     And the person saves the ingredient
     Then the ingredient "Butter" has fat 28.35
@@ -97,6 +99,8 @@ Feature: Ingredient screens
     Given a signed-in person
     When the person opens the new ingredient form
     And the person enters the name "Spinach"
+    And the person chooses the category "Grains"
+    And the person chooses the unit "Weight (g)"
     And the person opens the more nutrients section
     And the person enters the iron "2" mg
     And the person saves the ingredient
@@ -107,6 +111,8 @@ Feature: Ingredient screens
     Given a signed-in person
     When the person opens the new ingredient form
     And the person enters the name "Milk"
+    And the person chooses the category "Grains"
+    And the person chooses the unit "Weight (g)"
     And the person selects the allergen "Milk"
     And the person selects the diet type "Vegetarian"
     And the person saves the ingredient
@@ -125,6 +131,8 @@ Feature: Ingredient screens
     Given a signed-in person
     When the person opens the new ingredient form
     And the person enters the name "Oats"
+    And the person chooses the category "Grains"
+    And the person chooses the unit "Weight (g)"
     And the server refuses to save the ingredient
     And the person saves the ingredient
     Then the name field still shows "Oats"

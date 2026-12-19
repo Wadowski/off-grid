@@ -469,7 +469,6 @@ Then("the form says the ingredient was changed by someone else", async ({ page }
 });
 
 Then("the ingredient page has no edit or archive actions", async ({ page }) => {
-  await page.waitForLoadState("networkidle");
   await expect(page.getByTestId(SAVE_TEST_ID)).toHaveCount(0);
   await expect(page.getByTestId(ARCHIVE_TEST_ID)).toHaveCount(0);
 });
