@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Dominik Wadowski
-// SPDX-License-Identifier: FSL-1.1-ALv2
-
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { accountOf } from "../support/event-links-ui.js";
@@ -121,7 +118,6 @@ const signInAs = async (page: Page, world: ScenarioWorld, who: string): Promise<
   if (signedInAs.get(page) === who) {
     return;
   }
-  // The shell with the search dialog is only mounted once the person belongs to a family.
   await createFamilyAs(world.api, await sessionOf(world, who), SEARCH_FAMILY_NAME);
   await signInThroughUi(page, accountOf(world, who));
   signedInAs.set(page, who);
@@ -148,7 +144,6 @@ const searchFor = async (page: Page, query: string): Promise<void> => {
     await expect(searchDialogOf(page)).toBeVisible({ timeout: 1000 });
   }).toPass();
   const field = searchFieldOf(page);
-  // Type again if the lists response for this exact query does not arrive in time.
   await expect(async () => {
     const listsSearched = page.waitForResponse(
       (response) =>
@@ -224,7 +219,6 @@ const shareListForViewing = async (
   const session = await sessionOf(world, owner);
   const listId = knownListNamed(world, title).id;
   const sharedWithUserId = target === "Anna" ? annaUserIdOf(world) : target;
-  // The share-target directory is filled by an event, so a new person can be refused for a moment.
   await expect(async () => {
     const shared = await shareListAs(world.api, session, listId, {
       sharedWithUserId,

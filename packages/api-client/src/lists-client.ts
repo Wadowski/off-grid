@@ -4,10 +4,12 @@
 import type {
   CreateListShareRequest,
   ListSearchQuery,
+  ListItemSuggestionListQuery,
   ListShareTargetListQuery,
   UpdateListShareRequest,
 } from "@offgrid/contracts";
 import {
+  listItemSuggestionPageSchema,
   listShareListSchema,
   listShareSchema,
   listSearchPageSchema,
@@ -105,6 +107,20 @@ export const createListsClient = (client: ApiClient) => ({
         undefined,
         undefined,
         signal,
+      ),
+    ),
+
+  listItemSuggestions: async (
+    listId: string,
+    query: ListItemSuggestionListQuery,
+    familyId?: string,
+  ) =>
+    listItemSuggestionPageSchema.parse(
+      await client.request(
+        "GET",
+        withNoteListQuery(listRoute(listId, listsRoutes.listItemSuggestions), query),
+        undefined,
+        familyHeaders(familyId),
       ),
     ),
 });

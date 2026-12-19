@@ -9,7 +9,9 @@ Owner: module team (food)
 - Schema `food`, created by the init SQL in `infra/init/sql/01-roles-and-schemas.sql` and owned by the migration role `offgrid_migrator`.
 - Runtime access uses the shared role `offgrid_app`, which has usage on the schema, as for every module ([ADR 0017](../../docs/adr/0017-shared-database-roles-and-prisma-migrate.md)). The module reads and writes only its own schema.
 - The data model is recorded in [ADR 0065](../../docs/adr/0065-food-data-model.md). `food.unit` (OG-333) is the first table: a server-wide, read-only list of the stored units (g, ml, piece). Display units and conversions live in `packages/units`.
-- Routes: `GET /food/units` (any signed-in user).
+- Reference data (OG-335) lives in the same schema: `nutrient`, `allergen`, `diet_type` and `ingredient_category`, each with a `*_translation` table holding one name per locale (`en`, `pl`). Migration `20261223000000_food_reference_data` seeds them. Any signed-in person can add an ingredient category; the creator is kept in `created_by` for tracking only.
+- Routes (any signed-in user): `GET /food/units`, `GET /food/nutrients`, `GET /food/allergens`, `GET /food/diet-types`, `GET /food/ingredient-categories`, `POST /food/ingredient-categories`. The lists take the language from `Accept-Language` and fall back to English.
+- Status: the reference data feature (`e2e/features/food/food-reference-data.feature`) stays `@wip` until the compose e2e run passes.
 
 ## Boundaries
 

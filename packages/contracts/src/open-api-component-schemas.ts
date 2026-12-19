@@ -33,6 +33,14 @@ import { errorResponseSchema } from "./error-response-schema.js";
 import { familyIdSchema } from "./family-id-schema.js";
 import { familyListSchema } from "./family-list-schema.js";
 import { foodUnitListSchema } from "./food-unit-list-schema.js";
+import {
+  createFoodIngredientCategoryRequestSchema,
+  foodAllergenListSchema,
+  foodDietTypeListSchema,
+  foodIngredientCategoryListSchema,
+  foodIngredientCategorySchema,
+  foodNutrientListSchema,
+} from "./food-reference-schemas.js";
 import { instanceSettingsSchema } from "./instance-settings-schema.js";
 import { instanceSettingsUpdateSchema } from "./instance-settings-update-schema.js";
 import { mailSettingsRequestSchema } from "./mail-settings-request-schema.js";
@@ -102,6 +110,7 @@ import { updateNoteShareRequestSchema } from "./update-note-share-request-schema
 import { listShareSchema } from "./list-share-schema.js";
 import { listShareListSchema } from "./list-share-list-schema.js";
 import { listShareTargetListSchema } from "./list-share-target-list-schema.js";
+import { listItemSuggestionPageSchema } from "./list-item-suggestion-page-schema.js";
 import { createListShareRequestSchema } from "./create-list-share-request-schema.js";
 import { updateListShareRequestSchema } from "./update-list-share-request-schema.js";
 import { sharedListsGroupListSchema } from "./shared-lists-group-list-schema.js";
@@ -121,6 +130,12 @@ export const openApiComponentSchemas = {
   SelectActiveFamilyRequest: selectActiveFamilyRequestSchema,
   FamilyList: familyListSchema,
   FoodUnitList: foodUnitListSchema,
+  FoodNutrientList: foodNutrientListSchema,
+  FoodAllergenList: foodAllergenListSchema,
+  FoodDietTypeList: foodDietTypeListSchema,
+  FoodIngredientCategory: foodIngredientCategorySchema,
+  FoodIngredientCategoryList: foodIngredientCategoryListSchema,
+  CreateFoodIngredientCategoryRequest: createFoodIngredientCategoryRequestSchema,
   CreateAccountRequest: createAccountRequestSchema,
   AccountCreated: accountCreatedSchema,
   RegistrationStatus: registrationStatusSchema,
@@ -212,4 +227,5 @@ export const openApiComponentSchemas = {
   UpdateListShareRequest: updateListShareRequestSchema,
   SharedListsGroupList: sharedListsGroupListSchema,
   ListSearchPage: listSearchPageSchema,
+  ListItemSuggestionPage: listItemSuggestionPageSchema,
 } satisfies Record<string, z.ZodType>;
