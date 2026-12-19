@@ -34,6 +34,7 @@ const rememberIngredient = (world: ScenarioWorld): void => {
   const body = world.response?.body as FoodIngredientBody | undefined;
   if (body?.id !== undefined) {
     world.foodIngredient = { id: body.id, version: body.version };
+    world.foodIngredientIds = [...new Set([...(world.foodIngredientIds ?? []), body.id])];
   }
 };
 
@@ -88,8 +89,13 @@ const searchIngredients = async (
     failOnStatusCode: false,
   });
   expect(response.status()).toBe(200);
-  const body = (await response.json()) as { ingredients: { name: string }[] };
-  return body.ingredients.map((ingredient) => ingredient.name);
+  const body = (await response.json()) as { ingredients: { id: string; name: string }[] };
+  // Ingredients are shared across the server, so other scenarios' ingredients also match.
+  // Keep only the ones this scenario created.
+  const ownIds = new Set(world.foodIngredientIds ?? []);
+  return body.ingredients
+    .filter((ingredient) => ownIds.has(ingredient.id))
+    .map((ingredient) => ingredient.name);
 };
 
 const createdBy = async (
