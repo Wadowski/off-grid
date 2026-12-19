@@ -58,6 +58,22 @@ const bearerOf = (person: SignedInPerson): Record<string, string> => ({
   authorization: `Bearer ${person.session.accessToken}`,
 });
 
+const personsWithFamily = new WeakSet<SignedInPerson>();
+
+const ensureFamilyFor = async (world: ScenarioWorld, key: IngredientKey): Promise<void> => {
+  const person = personFor(world, key);
+  if (personsWithFamily.has(person)) {
+    return;
+  }
+  const response = await world.api.post("/api/families", {
+    headers: bearerOf(person),
+    data: { name: `${key} family` },
+    failOnStatusCode: false,
+  });
+  expect(response.status(), `${key} could not create their family`).toBe(201);
+  personsWithFamily.add(person);
+};
+
 const ensureSignedInAs = async (
   page: Page,
   world: ScenarioWorld,
@@ -66,6 +82,7 @@ const ensureSignedInAs = async (
   if (signedInAsByPage.get(page) === key) {
     return;
   }
+  await ensureFamilyFor(world, key);
   const person = personFor(world, key);
   await page.context().clearCookies();
   await signInThroughUi(page, {
