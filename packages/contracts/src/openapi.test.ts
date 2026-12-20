@@ -201,6 +201,7 @@ describe("buildOpenApiDocument calendar paths", () => {
       "/lists/search",
       "/lists/share-targets",
       "/lists/shared-with-me",
+      "/lists/{id}",
       "/lists/{id}/calendar-event",
       "/lists/{id}/item-suggestions",
       "/lists/{id}/items",

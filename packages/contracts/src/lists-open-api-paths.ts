@@ -194,6 +194,19 @@ const listListParameters = [
 ];
 
 export const listsOpenApiPaths = {
+  [toOpenApiPath(listsRoutes.list)]: {
+    get: {
+      operationId: "getList",
+      summary: "Read one live or trashed list the signed-in person can see",
+      parameters: [listIdParameter],
+      responses: {
+        "200": { description: "The list.", content: listContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "404": notFound,
+      },
+    },
+  },
   [toOpenApiPath(listsRoutes.listItems)]: {
     get: {
       operationId: "listListItems",

@@ -281,3 +281,28 @@ describe("createListsClient list items", () => {
     await expect(lists.trashListItem(ITEM_ID)).rejects.toThrow();
   });
 });
+
+describe("createListsClient getList", () => {
+  it("reads one list by id with the family header", async () => {
+    const { lists, transport } = listsWith({
+      id: LIST_ID,
+      ownerUserId: null,
+      ownerFamilyId: FAMILY_ID,
+      title: "Groceries",
+      listType: "shopping",
+      archived: false,
+      deletedAt: null,
+      version: 1,
+      createdAt: ITEM_TIMESTAMP,
+      updatedAt: ITEM_TIMESTAMP,
+    });
+
+    const list = await lists.getList(LIST_ID, FAMILY_ID);
+
+    expect(list).toMatchObject({ id: LIST_ID, title: "Groceries" });
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists/${LIST_ID}`);
+    expect(init?.method).toBe("GET");
+    expect(new Headers(init?.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
+  });
+});

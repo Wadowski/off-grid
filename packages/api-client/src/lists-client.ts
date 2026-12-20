@@ -75,6 +75,16 @@ export const createListsClient = (client: ApiClient) => ({
       ),
     ),
 
+  getList: async (listId: string, familyId?: string) =>
+    listSchema.parse(
+      await client.request(
+        "GET",
+        listRoute(listId, listsRoutes.list),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
   listListShares: async (listId: string, familyId?: string) =>
     listShareListSchema.parse(
       await client.request(
