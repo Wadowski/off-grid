@@ -71,6 +71,28 @@ const itemsOf = async (
   return (bodyOf(response) as { items: ListItemBody[] }).items;
 };
 
+const pollItemsOf = async (
+  world: ScenarioWorld,
+  session: Session,
+  listId: string,
+  familyId: string | null,
+): Promise<ListItemBody[]> => {
+  let items: ListItemBody[] = [];
+  await expect
+    .poll(
+      async () => {
+        const response = await listListItemsAs(world.api, session, listId, familyId);
+        if (response.status === 200) {
+          items = (bodyOf(response) as { items: ListItemBody[] }).items;
+        }
+        return response.status;
+      },
+      { timeout: 15_000, message: "a new family member can read the list items" },
+    )
+    .toBe(200);
+  return items;
+};
+
 const itemNamed = (items: ListItemBody[], text: string): ListItemBody => {
   const item = items.find((candidate) => candidate.text === text);
   if (item === undefined) {
@@ -179,11 +201,11 @@ Given(/^Anna and Ben have both opened the item "([^"]*)"$/, async ({ world }, te
     throw new Error("No family list is set up for this scenario.");
   }
   const annaItem = itemNamed(
-    await itemsOf(world, await ownSessionOf(world), list.id, list.familyId),
+    await pollItemsOf(world, await ownSessionOf(world), list.id, list.familyId),
     text,
   );
   const benItem = itemNamed(
-    await itemsOf(world, await sessionOf(world, BEN), list.id, list.familyId),
+    await pollItemsOf(world, await sessionOf(world, BEN), list.id, list.familyId),
     text,
   );
   expect(benItem.version, `Ben and Anna must see the same version of ${text}`).toBe(
