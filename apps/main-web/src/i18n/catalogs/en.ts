@@ -1674,6 +1674,7 @@ export const en = {
       previous: "Previous",
       next: "Next",
       remove: "Remove",
+      add: "Add",
       loading: "Loading the meal planner",
       loadFailed: "The meal planner could not be loaded.",
       dayHeading: "Day",

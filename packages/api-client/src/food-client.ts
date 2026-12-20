@@ -3,6 +3,7 @@
 
 import type {
   AddFoodMealPlanItemRequest,
+  FoodMealSearchQuery,
   CreateFoodIngredientRequest,
   FoodIngredientSearchQuery,
   MoveFoodMealPlanItemRequest,
@@ -22,6 +23,8 @@ import {
   foodIngredientListSchema,
   foodIngredientSchema,
   foodIngredientSearchQuerySchema,
+  foodMealListSchema,
+  foodMealSearchQuerySchema,
   foodNutrientListSchema,
   foodRoutes,
   foodUnitListSchema,
@@ -133,5 +136,15 @@ export const createFoodClient = (client: ApiClient) => ({
 
   removeMealPlanItem: async (date: string, itemId: string) => {
     await client.request("DELETE", mealPlanItemRoute(date, itemId, foodRoutes.mealPlanItem));
+  },
+
+  searchMeals: async (query: FoodMealSearchQuery) => {
+    const params = new URLSearchParams();
+    const parsed = foodMealSearchQuerySchema.parse(query);
+    if (parsed.q !== undefined) params.set("q", parsed.q);
+    params.set("limit", String(parsed.limit));
+    return foodMealListSchema.parse(
+      await client.request("GET", `${foodRoutes.meals}?${params.toString()}`),
+    );
   },
 });

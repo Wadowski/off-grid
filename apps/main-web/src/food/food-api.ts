@@ -7,7 +7,12 @@ import type {
   CreateFoodIngredientRequest,
 } from "@offgrid/contracts";
 import { webFoodClient } from "../api/web-api-client.js";
-import type { FoodReferenceData } from "./types.js";
+import type {
+  AddMealPlanItemInput,
+  FoodMealPlanItem,
+  FoodReferenceData,
+  PlanFoodType,
+} from "./types.js";
 
 export const loadFoodReferenceData = async (): Promise<FoodReferenceData> => {
   const [nutrients, allergens, dietTypes, categories] = await Promise.all([
@@ -46,3 +51,12 @@ export const listMealPlans = (range: { from: string; to: string }) =>
 
 export const removeMealPlanItem = (date: string, itemId: string) =>
   webFoodClient.removeMealPlanItem(date, itemId);
+
+export const searchFoodMeals = (query: { q?: string; limit?: number }) =>
+  webFoodClient.searchMeals(query);
+
+export const addMealPlanItem = (date: string, input: AddMealPlanItemInput) =>
+  webFoodClient.addMealPlanItem(date, input);
+
+export const moveMealPlanItem = (item: FoodMealPlanItem, foodType: PlanFoodType) =>
+  webFoodClient.moveMealPlanItem(item.date, item.id, { version: item.version, foodType });

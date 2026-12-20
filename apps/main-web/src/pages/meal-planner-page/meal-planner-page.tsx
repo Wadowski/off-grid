@@ -3,12 +3,18 @@
 
 import { Button, Text } from "@offgrid/ui";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
 import { toAsyncResource } from "../../async-resource/to-async-resource.js";
-import { removeMealPlanItem } from "../../food/food-api.js";
+import {
+  addMealPlanItem,
+  moveMealPlanItem,
+  removeMealPlanItem,
+  searchFoodMeals,
+} from "../../food/food-api.js";
 import { addPlanDays, toPlanDate, weekDates } from "../../food/meal-plan-week.js";
 import { useMealPlans } from "../../food/use-meal-plans.js";
-import type { FoodMealPlanItem } from "../../food/types.js";
+import type { FoodMealPlanItem, MealOption, PlanFoodType } from "../../food/types.js";
 import { PageColumn } from "../../layouts/page-column/page-column.js";
 import { plannerFoodTypes } from "./planner-food-types.js";
 
@@ -25,8 +31,69 @@ const useIsWide = (): boolean => {
   return isWide;
 };
 
+const useMealOptions = (): readonly MealOption[] => {
+  const [options, setOptions] = useState<readonly MealOption[]>([]);
+  useEffect(() => {
+    void searchFoodMeals({ limit: 100 }).then((list) =>
+      setOptions(
+        list.meals.map((meal) => ({
+          id: meal.id,
+          title: meal.currentVersion.title,
+        })),
+      ),
+    );
+  }, []);
+  return options;
+};
+
+const AddMealControl = ({
+  date,
+  foodType,
+  meals,
+  onAdded,
+}: {
+  date: string;
+  foodType: PlanFoodType;
+  meals: readonly MealOption[];
+  onAdded: () => Promise<void>;
+}) => {
+  const [mealId, setMealId] = useState("");
+  const selected = mealId === "" ? undefined : meals.find((meal) => meal.id === mealId);
+  if (meals.length === 0) {
+    return null;
+  }
+  return (
+    <div style={{ display: "flex", gap: 4 }}>
+      <select
+        aria-label={`meal-${foodType}-${date}`}
+        value={mealId}
+        onChange={(event) => setMealId(event.target.value)}
+      >
+        <option value="">—</option>
+        {meals.map((meal) => (
+          <option key={meal.id} value={meal.id}>
+            {meal.title}
+          </option>
+        ))}
+      </select>
+      <Button
+        variant="secondary"
+        disabled={selected === undefined}
+        onClick={() => {
+          if (selected === undefined) return;
+          void addMealPlanItem(date, { mealId: selected.id, foodType }).then(onAdded);
+        }}
+      >
+        <Text variant="action" textId="food.planner.add" />
+      </Button>
+    </div>
+  );
+};
+
 export const MealPlannerPage = () => {
+  const { t } = useTranslation();
   const isWide = useIsWide();
+  const meals = useMealOptions();
   const [anchor, setAnchor] = useState(() => toPlanDate(new Date()));
   const days = weekDates(anchor);
   const visibleDays = isWide ? days : [anchor];
@@ -36,6 +103,12 @@ export const MealPlannerPage = () => {
 
   const remove = async (item: FoodMealPlanItem) => {
     await removeMealPlanItem(item.date, item.id);
+    await planner.reload();
+  };
+
+  const move = async (item: FoodMealPlanItem, foodType: PlanFoodType) => {
+    if (foodType === item.foodType) return;
+    await moveMealPlanItem(item, foodType);
     await planner.reload();
   };
 
@@ -75,18 +148,35 @@ export const MealPlannerPage = () => {
                   return (
                     <div key={foodType} data-testid={`meal-planner-${foodType}-${date}`}>
                       <Text variant="body" textId={`food.planner.foodTypes.${foodType}`} />
-                      {items.length === 0 ? null : (
-                        <ul>
-                          {items.map((item) => (
-                            <li key={item.id}>
-                              {item.title}{" "}
-                              <Button variant="secondary" onClick={() => void remove(item)}>
-                                <Text variant="action" textId="food.planner.remove" />
-                              </Button>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                      <ul>
+                        {items.map((item) => (
+                          <li key={item.id}>
+                            {item.title}{" "}
+                            <select
+                              aria-label={`move-${item.id}`}
+                              value={item.foodType}
+                              onChange={(event) =>
+                                void move(item, event.target.value as PlanFoodType)
+                              }
+                            >
+                              {plannerFoodTypes.map((type) => (
+                                <option key={type} value={type}>
+                                  {t(`food.planner.foodTypes.${type}`)}
+                                </option>
+                              ))}
+                            </select>{" "}
+                            <Button variant="secondary" onClick={() => void remove(item)}>
+                              <Text variant="action" textId="food.planner.remove" />
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                      <AddMealControl
+                        date={date}
+                        foodType={foodType}
+                        meals={meals}
+                        onAdded={planner.reload}
+                      />
                     </div>
                   );
                 })}

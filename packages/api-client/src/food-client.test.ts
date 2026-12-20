@@ -195,3 +195,13 @@ describe("createFoodClient meal plans", () => {
     expect(init?.method).toBe("DELETE");
   });
 });
+
+describe("createFoodClient searchMeals", () => {
+  it("sends the title search and limit and parses the meals", async () => {
+    const { food, transport } = foodWith({ meals: [], nextCursor: null });
+
+    await food.searchMeals({ q: "porridge", limit: 50 });
+
+    expect(String(transport.mock.calls[0][0])).toBe(`${BASE_URL}/food/meals?q=porridge&limit=50`);
+  });
+});

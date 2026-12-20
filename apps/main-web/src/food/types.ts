@@ -89,3 +89,9 @@ export type IngredientState = {
 export type FoodMealPlan = components["schemas"]["FoodMealPlanList"]["plans"][number];
 
 export type FoodMealPlanItem = FoodMealPlan["items"][number];
+
+export type PlanFoodType = "breakfast" | "lunch" | "dinner" | "snack";
+
+export type AddMealPlanItemInput = { mealId: string; foodType: PlanFoodType };
+
+export type MealOption = { id: string; title: string };
