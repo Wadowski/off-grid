@@ -130,3 +130,26 @@ export const restoreListAs = async (
       failOnStatusCode: false,
     }),
   );
+
+export const checkListItemAs = async (
+  api: APIRequestContext,
+  session: Session,
+  itemId: string,
+  expectedVersion: number,
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.post(`/api/lists/items/${itemId}/check`, {
+      headers: headersFor(session, familyId),
+      data: { expectedVersion },
+      failOnStatusCode: false,
+    }),
+  );
+
+export const countListsAs = async (
+  api: APIRequestContext,
+  session: Session,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.get("/api/lists/counts", { headers: headersFor(session), failOnStatusCode: false }),
+  );
