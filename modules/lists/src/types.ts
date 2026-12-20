@@ -3,6 +3,10 @@
 
 import type {
   ListType,
+  NewCalendarEventInput,
+  calendarEventSchema,
+  crossEntityLinkSchema,
+  createListCalendarEventRequestSchema,
   createListItemRequestSchema,
   createListRequestSchema,
   listListQuerySchema,
@@ -31,7 +35,7 @@ export interface ListFieldChanges {
   readonly archived?: boolean;
 }
 
-export type ListSortColumn = "updatedAt" | "createdAt";
+export type ListSortColumn = "updatedAt" | "createdAt" | "title";
 
 export interface ListVisibility {
   readonly userId: string;
@@ -59,6 +63,27 @@ export interface ListRecord extends ListOwner {
   readonly updatedAt: Date;
 }
 
+export interface ListSummaryRecord extends ListRecord {
+  readonly itemCount: number;
+  readonly checkedCount: number;
+  readonly sharedWithCount: number;
+}
+
+export interface ListItemStats {
+  readonly itemCount: number;
+  readonly checkedCount: number;
+  readonly sharedWithCount: number;
+}
+
+export interface ListCounts {
+  readonly all: number;
+  readonly general: number;
+  readonly shopping: number;
+  readonly personal: number;
+  readonly families: readonly { readonly familyId: string; readonly count: number }[];
+  readonly trash: number;
+}
+
 export interface ListRow {
   readonly listId: string;
   readonly familyId: string | null;
@@ -83,15 +108,20 @@ export type ListOutcome<Value> =
   | { readonly outcome: "forbidden" };
 
 export interface ListPage {
-  readonly items: readonly ListRecord[];
+  readonly items: readonly ListSummaryRecord[];
   readonly nextCursor: string | null;
   readonly total: number;
 }
 
-export interface ListsRouteContext {
+export interface ListsBaseRouteContext {
   readonly db: ModuleDatabase;
+  readonly logger: Logger;
   readonly currentUserId: (request: FastifyRequest) => string | null;
   readonly currentFamilyId: (request: FastifyRequest) => string | null;
+}
+
+export interface ListsRouteContext extends ListsBaseRouteContext {
+  readonly calendarPorts: ListCalendarPortsFactory;
 }
 
 export interface ListsSubscriberContext {
@@ -101,6 +131,7 @@ export interface ListsSubscriberContext {
 
 export interface ListsModuleOptions {
   readonly trashRetentionDays: number;
+  readonly calendarPorts: ListCalendarPortsFactory;
 }
 
 export interface ListsWorkerContext {
@@ -375,3 +406,56 @@ export type ItemSuggestionOutcome =
 export interface SuggestionVisibility extends ListVisibility {
   readonly sharedListIds: readonly string[];
 }
+
+export type CreateListCalendarEventInput = z.output<typeof createListCalendarEventRequestSchema>;
+
+export type CalendarEventRecord = z.output<typeof calendarEventSchema>;
+
+export type CrossEntityLinkRecord = z.output<typeof crossEntityLinkSchema>;
+
+export type CalendarEventBody = NewCalendarEventInput;
+
+export type ShoppingListOutcome =
+  | { readonly outcome: "found"; readonly value: ListRecord }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "not-shopping" };
+
+export type CreateEventPortOutcome =
+  | { readonly outcome: "created"; readonly event: CalendarEventRecord }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "invalid" };
+
+export type LinkPortOutcome =
+  | { readonly outcome: "linked"; readonly link: CrossEntityLinkRecord }
+  | { readonly outcome: "not-visible" }
+  | { readonly outcome: "refused"; readonly status: number }
+  | { readonly outcome: "failed" };
+
+export type RemoveEventPortOutcome =
+  { readonly outcome: "removed" } | { readonly outcome: "failed" };
+
+export interface ListCalendarPorts {
+  readonly createEvent: (
+    calendarId: string,
+    body: CalendarEventBody,
+  ) => Promise<CreateEventPortOutcome>;
+  readonly linkListToEvent: (listId: string, eventId: string) => Promise<LinkPortOutcome>;
+  readonly removeEvent: (eventId: string) => Promise<RemoveEventPortOutcome>;
+  readonly pause: (milliseconds: number) => Promise<void>;
+}
+
+export type ListCalendarPortsFactory = (request: FastifyRequest) => ListCalendarPorts;
+
+export type ListCalendarEventOutcome =
+  | {
+      readonly outcome: "created";
+      readonly event: CalendarEventRecord;
+      readonly link: CrossEntityLinkRecord;
+    }
+  | { readonly outcome: "not-found" }
+  | { readonly outcome: "forbidden" }
+  | { readonly outcome: "not-shopping" }
+  | { readonly outcome: "invalid" }
+  | { readonly outcome: "link-failed" };

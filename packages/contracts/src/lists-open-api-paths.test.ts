@@ -40,4 +40,10 @@ describe("listsOpenApiPaths", () => {
       Object.keys(documented[toOpenApiPath(listsRoutes.listItemSuggestions)].get.responses).sort(),
     ).toEqual(["200", "400", "401", "404"]);
   });
+
+  it("answers the shopping calendar event with 201, 400, 401, 403, 404, 422 and 502", () => {
+    expect(
+      Object.keys(documented[toOpenApiPath(listsRoutes.listCalendarEvent)].post.responses).sort(),
+    ).toEqual(["201", "400", "401", "403", "404", "422", "502"]);
+  });
 });

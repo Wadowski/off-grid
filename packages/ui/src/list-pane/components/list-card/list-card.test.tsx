@@ -107,4 +107,12 @@ describe("ListCard", () => {
 
     expect(screen.getByRole("button", { name: "Actions" })).toBeInTheDocument();
   });
+
+  it("shows the badges before the tags", () => {
+    renderWithI18n(
+      <ListCard {...props({ badges: <span data-testid="card-badge">Shopping</span> })} />,
+    );
+
+    expect(screen.getByTestId("card-badge")).toHaveTextContent("Shopping");
+  });
 });

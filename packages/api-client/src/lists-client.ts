@@ -2,14 +2,20 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type {
+  CreateListCalendarEventRequest,
   CreateListShareRequest,
+  ListListQuery,
   ListSearchQuery,
   ListItemSuggestionListQuery,
   ListShareTargetListQuery,
   UpdateListShareRequest,
 } from "@offgrid/contracts";
 import {
+  listCalendarEventSchema,
+  listCountsSchema,
   listItemSuggestionPageSchema,
+  listPageSchema,
+  listSchema,
   listShareListSchema,
   listShareSchema,
   listSearchPageSchema,
@@ -31,6 +37,38 @@ const listShareRoute = (listId: string, sharedWithUserId: string): string =>
   fillRoute(listsRoutes.listShare, { id: listId, sharedWithUserId });
 
 export const createListsClient = (client: ApiClient) => ({
+  listLists: async (query: ListListQuery = {}, familyId?: string, signal?: AbortSignal) =>
+    listPageSchema.parse(
+      await client.request(
+        "GET",
+        withNoteListQuery(listsRoutes.lists, query),
+        undefined,
+        familyHeaders(familyId),
+        signal,
+      ),
+    ),
+
+  countLists: async (familyId?: string, signal?: AbortSignal) =>
+    listCountsSchema.parse(
+      await client.request(
+        "GET",
+        listsRoutes.listCounts,
+        undefined,
+        familyHeaders(familyId),
+        signal,
+      ),
+    ),
+
+  restoreList: async (listId: string, familyId?: string) =>
+    listSchema.parse(
+      await client.request(
+        "POST",
+        listRoute(listId, listsRoutes.restoreList),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
   listListShares: async (listId: string, familyId?: string) =>
     listShareListSchema.parse(
       await client.request(
@@ -107,6 +145,20 @@ export const createListsClient = (client: ApiClient) => ({
         undefined,
         undefined,
         signal,
+      ),
+    ),
+
+  createListCalendarEvent: async (
+    listId: string,
+    input: CreateListCalendarEventRequest,
+    familyId?: string,
+  ) =>
+    listCalendarEventSchema.parse(
+      await client.request(
+        "POST",
+        listRoute(listId, listsRoutes.listCalendarEvent),
+        input,
+        familyHeaders(familyId),
       ),
     ),
 

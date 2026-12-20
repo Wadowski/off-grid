@@ -17,6 +17,8 @@ import { crossEntityLinkEndSchema } from "./cross-entity-link-end-schema.js";
 import { crossEntityLinkListSchema } from "./cross-entity-link-list-schema.js";
 import { crossEntityLinkSchema } from "./cross-entity-link-schema.js";
 import { createCalendarEventRequestSchema } from "./create-calendar-event-request-schema.js";
+import { createListCalendarEventRequestSchema } from "./create-list-calendar-event-request-schema.js";
+import { listCalendarEventSchema } from "./list-calendar-event-schema.js";
 import { createCalendarRequestSchema } from "./create-calendar-request-schema.js";
 import { inviteEventGuestRequestSchema } from "./invite-event-guest-request-schema.js";
 import { eventGuestListSchema } from "./event-guest-list-schema.js";
@@ -133,6 +135,9 @@ import { listItemSuggestionPageSchema } from "./list-item-suggestion-page-schema
 import { createListShareRequestSchema } from "./create-list-share-request-schema.js";
 import { updateListShareRequestSchema } from "./update-list-share-request-schema.js";
 import { sharedListsGroupListSchema } from "./shared-lists-group-list-schema.js";
+import { listPageSchema } from "./list-page-schema.js";
+import { listSchema } from "./list-schema.js";
+import { listCountsSchema } from "./list-counts-schema.js";
 import { listSearchPageSchema } from "./list-search-result-schema.js";
 
 export const openApiComponentSchemas = {
@@ -259,5 +264,10 @@ export const openApiComponentSchemas = {
   UpdateListShareRequest: updateListShareRequestSchema,
   SharedListsGroupList: sharedListsGroupListSchema,
   ListSearchPage: listSearchPageSchema,
+  ListPage: listPageSchema,
+  List: listSchema,
+  ListCounts: listCountsSchema,
   ListItemSuggestionPage: listItemSuggestionPageSchema,
+  CreateListCalendarEventRequest: createListCalendarEventRequestSchema,
+  ListCalendarEvent: listCalendarEventSchema,
 } satisfies Record<string, z.ZodType>;

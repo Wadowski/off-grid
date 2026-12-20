@@ -13,7 +13,7 @@ export const railLinkStyle = (selected: boolean): CSSProperties => ({
   padding: `${tokens.space[2]} ${tokens.space[3]}`,
   borderRadius: tokens.radius.md,
   background: selected ? cssVar("color-accent-soft") : "transparent",
-  color: selected ? cssVar("color-accent-fg") : cssVar("color-fg"),
+  color: cssVar("color-fg"),
   fontWeight: selected ? 600 : 400,
   textDecoration: "none",
 });

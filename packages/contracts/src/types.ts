@@ -3,9 +3,11 @@
 
 import type { z } from "zod";
 import type { listTypeSchema } from "./list-type-schema.js";
+import type { createListCalendarEventRequestSchema } from "./create-list-calendar-event-request-schema.js";
 import type { createListShareRequestSchema } from "./create-list-share-request-schema.js";
 import type { updateListShareRequestSchema } from "./update-list-share-request-schema.js";
 import type { listShareTargetListQuerySchema } from "./list-share-target-list-query-schema.js";
+import type { listListQuerySchema } from "./list-list-query-schema.js";
 import type { listSearchQuerySchema } from "./list-search-query-schema.js";
 import type { listItemSuggestionListQuerySchema } from "./list-item-suggestion-list-query-schema.js";
 import type { notificationCategorySchema } from "./notification-category-schema.js";
@@ -137,8 +139,11 @@ export type MoveNoteFolderRequest = z.input<typeof moveNoteFolderRequestSchema>;
 
 export type ListType = z.infer<typeof listTypeSchema>;
 export type CreateListShareRequest = z.input<typeof createListShareRequestSchema>;
+
+export type CreateListCalendarEventRequest = z.input<typeof createListCalendarEventRequestSchema>;
 export type UpdateListShareRequest = z.input<typeof updateListShareRequestSchema>;
 export type ListShareTargetListQuery = z.input<typeof listShareTargetListQuerySchema>;
 
+export type ListListQuery = z.input<typeof listListQuerySchema>;
 export type ListSearchQuery = z.input<typeof listSearchQuerySchema>;
 export type ListItemSuggestionListQuery = z.input<typeof listItemSuggestionListQuerySchema>;

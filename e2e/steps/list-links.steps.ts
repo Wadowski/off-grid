@@ -19,6 +19,7 @@ import { test, type ScenarioWorld } from "../support/fixtures.js";
 import {
   attemptLink,
   endpointNamed,
+  familyHeaderFor,
   LINKS,
   linkScenario,
   linkSettled,
@@ -97,7 +98,7 @@ const removeLinkBetween = async (
     throw new Error(`No link between ${firstTitle} and ${secondTitle} was made in this scenario.`);
   }
   const response = await world.api.delete(`${LINKS}/${recorded.id}`, {
-    headers: bearer(await sessionOf(world, who)),
+    headers: { ...bearer(await sessionOf(world, who)), ...familyHeaderFor(world, who, first) },
     failOnStatusCode: false,
   });
   expect(response.status(), `${who} could not remove the link`).toBe(204);

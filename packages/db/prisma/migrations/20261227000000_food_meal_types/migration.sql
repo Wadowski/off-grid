@@ -1,7 +1,7 @@
 -- SPDX-FileCopyrightText: 2026 Dominik Wadowski
 -- SPDX-License-Identifier: FSL-1.1-ALv2
 
--- Food meal types (OG-339, ADR 0073). Types classify a meal (pasta, soups, vegetarian). The lists
+-- Food meal types (OG-339, ADR 0074). Types classify a meal (pasta, soups, vegetarian). The lists
 -- are server-wide, so every table is scope shared. Anyone signed in can add a type; created_by
 -- records who added it, for tracking only. The owner check for changing a meal's types lives in
 -- the use case, as for meals. Types attach to the meal row, never to meal_version.
