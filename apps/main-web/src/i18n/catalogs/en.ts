@@ -1671,6 +1671,10 @@ export const en = {
   },
   food: {
     planner: {
+      heading: "Meal planner",
+      today: "Today",
+      pickMeal: "Choose a meal",
+      moveToFoodType: "Move to food type",
       previous: "Previous",
       next: "Next",
       remove: "Remove",

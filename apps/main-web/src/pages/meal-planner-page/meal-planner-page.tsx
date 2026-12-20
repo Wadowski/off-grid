@@ -25,6 +25,27 @@ import type {
 } from "../../food/types.js";
 import { PageColumn } from "../../layouts/page-column/page-column.js";
 import { plannerFoodTypes } from "./planner-food-types.js";
+import {
+  plannerAddRowStyle,
+  plannerCellStyle,
+  plannerDateInputStyle,
+  plannerDayHeadingStyle,
+  plannerDayHeadingTodayStyle,
+  plannerDayStackStyle,
+  plannerHeaderStyle,
+  plannerMealActionsStyle,
+  plannerMealCardStyle,
+  plannerMealMetaStyle,
+  plannerMealTitleStyle,
+  plannerNavStyle,
+  plannerPageStyle,
+  plannerRowLabelStyle,
+  plannerSectionStyle,
+  plannerSectionTitleStyle,
+  plannerSelectStyle,
+  plannerWarningStyle,
+  plannerWeekGridStyle,
+} from "./styles.js";
 
 const WIDE_QUERY = "(min-width: 900px)";
 
@@ -37,16 +58,19 @@ const useMealOptions = (): readonly MealOption[] => {
   const [options, setOptions] = useState<readonly MealOption[]>([]);
   useEffect(() => {
     void searchFoodMeals({ limit: 100 }).then((list) =>
-      setOptions(
-        list.meals.map((meal) => ({
-          id: meal.id,
-          title: meal.currentVersion.title,
-        })),
-      ),
+      setOptions(list.meals.map((meal) => ({ id: meal.id, title: meal.currentVersion.title }))),
     );
   }, []);
   return options;
 };
+
+const dayLabel = (date: string, style: "short" | "long") =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString(undefined, {
+    weekday: style,
+    timeZone: "UTC",
+  });
+
+const dayNumber = (date: string) => date.slice(8, 10).replace(/^0/, "");
 
 const AddMealControl = ({
   date,
@@ -59,19 +83,21 @@ const AddMealControl = ({
   meals: readonly MealOption[];
   onAdded: () => Promise<void>;
 }) => {
+  const { t } = useTranslation();
   const [mealId, setMealId] = useState("");
   const selected = mealId === "" ? undefined : meals.find((meal) => meal.id === mealId);
   if (meals.length === 0) {
     return null;
   }
   return (
-    <div style={{ display: "flex", gap: 4 }}>
+    <div style={plannerAddRowStyle}>
       <select
         aria-label={`meal-${foodType}-${date}`}
         value={mealId}
         onChange={(event) => setMealId(event.target.value)}
+        style={plannerSelectStyle}
       >
-        <option value="">—</option>
+        <option value="">{t("food.planner.pickMeal")}</option>
         {meals.map((meal) => (
           <option key={meal.id} value={meal.id}>
             {meal.title}
@@ -80,6 +106,7 @@ const AddMealControl = ({
       </select>
       <Button
         variant="secondary"
+        size="small"
         disabled={selected === undefined}
         onClick={() => {
           if (selected === undefined) return;
@@ -92,20 +119,80 @@ const AddMealControl = ({
   );
 };
 
-export const MealPlannerPage = () => {
+const PlannedMeal = ({
+  item,
+  overdue,
+  onMove,
+  onRemove,
+}: {
+  item: FoodMealPlanItem;
+  overdue: readonly string[];
+  onMove: (change: MealPlanItemMove) => Promise<void>;
+  onRemove: () => Promise<void>;
+}) => {
   const { t } = useTranslation();
+  const [targetDate, setTargetDate] = useState(item.date);
+  return (
+    <li style={plannerMealCardStyle}>
+      <span style={plannerMealTitleStyle}>{item.title}</span>
+      <span style={plannerMealMetaStyle}>
+        {item.startTime} · {item.durationMinutes} min
+      </span>
+      {overdue.length > 0 ? (
+        <div role="status" style={plannerWarningStyle}>
+          <Text variant="body" textId="food.planner.prepOverdue" />
+          {overdue.join(", ")}
+        </div>
+      ) : null}
+      <div style={plannerMealActionsStyle}>
+        <select
+          aria-label={t("food.planner.moveToFoodType")}
+          value={item.foodType}
+          onChange={(event) => void onMove({ foodType: event.target.value as PlanFoodType })}
+          style={plannerSelectStyle}
+        >
+          {plannerFoodTypes.map((type) => (
+            <option key={type} value={type}>
+              {t(`food.planner.foodTypes.${type}`)}
+            </option>
+          ))}
+        </select>
+        <input
+          type="date"
+          aria-label={t("food.planner.moveToDay")}
+          value={targetDate}
+          onChange={(event) => setTargetDate(event.target.value)}
+          style={plannerDateInputStyle}
+        />
+        <Button
+          variant="secondary"
+          size="small"
+          onClick={() => {
+            if (targetDate !== item.date) void onMove({ date: targetDate });
+          }}
+        >
+          <Text variant="action" textId="food.planner.moveToDay" />
+        </Button>
+        <Button variant="secondary" size="small" onClick={() => void onRemove()}>
+          <Text variant="action" textId="food.planner.remove" />
+        </Button>
+      </div>
+    </li>
+  );
+};
+
+export const MealPlannerPage = () => {
   const isWide = useMediaQuery(WIDE_QUERY);
-  const meals = useMealOptions();
   const [searchParams] = useSearchParams();
   const [anchor, setAnchor] = useState(() => initialAnchor(searchParams.get("date")));
+  const meals = useMealOptions();
   const days = weekDates(anchor);
   const visibleDays = isWide ? days : [anchor];
   const planner = useMealPlans({ from: days[0] ?? anchor, to: days[6] ?? anchor });
-  const allItems = planner.plans.flatMap((plan) => plan.items);
-  const overdueByItem = useOverduePrepLabels(allItems);
-  const [moveDates, setMoveDates] = useState<Readonly<Record<string, string>>>({});
+  const overdueByItem = useOverduePrepLabels(planner.plans.flatMap((plan) => plan.items));
   const itemsOn = (date: string): readonly FoodMealPlanItem[] =>
     planner.plans.find((plan) => plan.date === date)?.items ?? [];
+  const today = toPlanDate(new Date());
 
   const remove = async (item: FoodMealPlanItem) => {
     await removeMealPlanItem(item.date, item.id);
@@ -117,111 +204,151 @@ export const MealPlannerPage = () => {
     await planner.reload();
   };
 
+  const step = isWide ? 7 : 1;
+
   return (
     <PageColumn>
-      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-        <Button
-          variant="secondary"
-          onClick={() => setAnchor(addPlanDays(anchor, isWide ? -7 : -1))}
+      <div style={plannerPageStyle}>
+        <div style={plannerHeaderStyle}>
+          <Text variant="heading" textId="food.planner.heading" />
+          <div style={plannerNavStyle}>
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={() => setAnchor(addPlanDays(anchor, -step))}
+            >
+              <Text variant="action" textId="food.planner.previous" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={() => setAnchor(toPlanDate(new Date()))}
+            >
+              <Text variant="action" textId="food.planner.today" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={() => setAnchor(addPlanDays(anchor, step))}
+            >
+              <Text variant="action" textId="food.planner.next" />
+            </Button>
+          </div>
+        </div>
+        <AsyncResourceView
+          resource={toAsyncResource(planner.status, planner.plans)}
+          skeleton={<Text variant="body" textId="food.planner.loading" />}
+          errorTextId="food.planner.loadFailed"
+          onRetry={planner.reload}
         >
-          <Text variant="action" textId="food.planner.previous" />
-        </Button>
-        <Button variant="secondary" onClick={() => setAnchor(addPlanDays(anchor, isWide ? 7 : 1))}>
-          <Text variant="action" textId="food.planner.next" />
-        </Button>
-      </div>
-      <AsyncResourceView
-        resource={toAsyncResource(planner.status, planner.plans)}
-        skeleton={<Text variant="body" textId="food.planner.loading" />}
-        errorTextId="food.planner.loadFailed"
-        onRetry={planner.reload}
-      >
-        {() => (
-          <div
-            data-testid={isWide ? "meal-planner-week" : "meal-planner-day"}
-            style={{
-              display: "grid",
-              gridTemplateColumns: isWide ? "repeat(7, minmax(0, 1fr))" : "1fr",
-              gap: 12,
-            }}
-          >
-            {visibleDays.map((date) => (
-              <section key={date} data-testid="meal-planner-day-column" data-date={date}>
-                <div style={{ fontWeight: 600 }}>{date}</div>
-                {itemsOn(date).length === 0 ? (
+          {() =>
+            isWide ? (
+              <div data-testid="meal-planner-week" style={plannerWeekGridStyle}>
+                <div />
+                {days.map((date) => (
+                  <div
+                    key={date}
+                    style={date === today ? plannerDayHeadingTodayStyle : plannerDayHeadingStyle}
+                  >
+                    <span style={plannerMealMetaStyle}>{dayLabel(date, "short")}</span>
+                    <span style={plannerMealTitleStyle}>{dayNumber(date)}</span>
+                  </div>
+                ))}
+                {plannerFoodTypes.map((foodType) => (
+                  <div key={foodType} style={{ display: "contents" }}>
+                    <div style={plannerRowLabelStyle}>
+                      <Text variant="body" textId={`food.planner.foodTypes.${foodType}`} />
+                    </div>
+                    {days.map((date) => (
+                      <section
+                        key={date}
+                        data-testid="meal-planner-day-column"
+                        data-date={date}
+                        style={plannerCellStyle}
+                      >
+                        <div
+                          data-testid={`meal-planner-${foodType}-${date}`}
+                          style={plannerDayStackStyle}
+                        >
+                          <ul style={{ display: "grid", gap: 8, padding: 0, margin: 0 }}>
+                            {itemsOn(date)
+                              .filter((item) => item.foodType === foodType)
+                              .map((item) => (
+                                <PlannedMeal
+                                  key={item.id}
+                                  item={item}
+                                  overdue={overdueByItem[item.id] ?? []}
+                                  onMove={(change) => move(item, change)}
+                                  onRemove={() => remove(item)}
+                                />
+                              ))}
+                          </ul>
+                          <AddMealControl
+                            date={date}
+                            foodType={foodType}
+                            meals={meals}
+                            onAdded={planner.reload}
+                          />
+                        </div>
+                      </section>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div data-testid="meal-planner-day" style={plannerDayStackStyle}>
+                <div
+                  style={
+                    visibleDays[0] === today ? plannerDayHeadingTodayStyle : plannerDayHeadingStyle
+                  }
+                >
+                  <span style={plannerMealMetaStyle}>{dayLabel(anchor, "long")}</span>
+                  <span style={plannerMealTitleStyle}>{anchor}</span>
+                </div>
+                {itemsOn(anchor).length === 0 ? (
                   <Text variant="body" textId="food.planner.noMeals" />
                 ) : null}
-                {plannerFoodTypes.map((foodType) => {
-                  const items = itemsOn(date).filter((item) => item.foodType === foodType);
-                  return (
-                    <div key={foodType} data-testid={`meal-planner-${foodType}-${date}`}>
+                {plannerFoodTypes.map((foodType) => (
+                  <section
+                    key={foodType}
+                    data-testid="meal-planner-day-column"
+                    data-date={anchor}
+                    style={plannerSectionStyle}
+                  >
+                    <span style={plannerSectionTitleStyle}>
                       <Text variant="body" textId={`food.planner.foodTypes.${foodType}`} />
-                      <ul>
-                        {items.map((item) => (
-                          <li key={item.id}>
-                            {item.title}{" "}
-                            <select
-                              aria-label={`move-${item.id}`}
-                              value={item.foodType}
-                              onChange={(event) =>
-                                void move(item, { foodType: event.target.value as PlanFoodType })
-                              }
-                            >
-                              {plannerFoodTypes.map((type) => (
-                                <option key={type} value={type}>
-                                  {t(`food.planner.foodTypes.${type}`)}
-                                </option>
-                              ))}
-                            </select>{" "}
-                            <Button variant="secondary" onClick={() => void remove(item)}>
-                              <Text variant="action" textId="food.planner.remove" />
-                            </Button>
-                            <div style={{ display: "flex", gap: 4 }}>
-                              <input
-                                type="date"
-                                aria-label={`move-date-${item.id}`}
-                                value={moveDates[item.id] ?? item.date}
-                                onChange={(event) =>
-                                  setMoveDates((current) => ({
-                                    ...current,
-                                    [item.id]: event.target.value,
-                                  }))
-                                }
-                              />
-                              <Button
-                                variant="secondary"
-                                onClick={() => {
-                                  const target = moveDates[item.id];
-                                  if (target === undefined || target === item.date) return;
-                                  void move(item, { date: target });
-                                }}
-                              >
-                                <Text variant="action" textId="food.planner.moveToDay" />
-                              </Button>
-                            </div>
-                            {(overdueByItem[item.id] ?? []).length > 0 ? (
-                              <div role="status">
-                                <Text variant="body" textId="food.planner.prepOverdue" />{" "}
-                                {(overdueByItem[item.id] ?? []).join(", ")}
-                              </div>
-                            ) : null}
-                          </li>
-                        ))}
+                    </span>
+                    <div
+                      data-testid={`meal-planner-${foodType}-${anchor}`}
+                      style={plannerDayStackStyle}
+                    >
+                      <ul style={{ display: "grid", gap: 8, padding: 0, margin: 0 }}>
+                        {itemsOn(anchor)
+                          .filter((item) => item.foodType === foodType)
+                          .map((item) => (
+                            <PlannedMeal
+                              key={item.id}
+                              item={item}
+                              overdue={overdueByItem[item.id] ?? []}
+                              onMove={(change) => move(item, change)}
+                              onRemove={() => remove(item)}
+                            />
+                          ))}
                       </ul>
                       <AddMealControl
-                        date={date}
+                        date={anchor}
                         foodType={foodType}
                         meals={meals}
                         onAdded={planner.reload}
                       />
                     </div>
-                  );
-                })}
-              </section>
-            ))}
-          </div>
-        )}
-      </AsyncResourceView>
+                  </section>
+                ))}
+              </div>
+            )
+          }
+        </AsyncResourceView>
+      </div>
     </PageColumn>
   );
 };

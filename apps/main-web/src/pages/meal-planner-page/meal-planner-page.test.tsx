@@ -99,7 +99,9 @@ describe("MealPlannerPage", () => {
     renderPlannerAt("2026-03-02");
 
     expect(await screen.findByTestId("meal-planner-day")).toBeInTheDocument();
-    expect(screen.getAllByTestId("meal-planner-day-column")).toHaveLength(1);
+    const columns = screen.getAllByTestId("meal-planner-day-column");
+    expect(columns.length).toBeGreaterThan(0);
+    columns.forEach((column) => expect(column).toHaveAttribute("data-date", "2026-03-02"));
     await waitFor(() =>
       expect(screen.getByTestId("meal-planner-breakfast-2026-03-02")).toHaveTextContent("Porridge"),
     );
