@@ -7,6 +7,7 @@ import { findListRow } from "../../infrastructure/lists/find-list-row.js";
 import { toListRecord } from "../../infrastructure/lists/to-list-record.js";
 import type { ListsActor, ShoppingListOutcome } from "../../types.js";
 import { loadListAccess } from "../access/load-list-access.js";
+import { readMentionsOfList } from "../mentions/read-mentions-of-list.js";
 import { runAsActor } from "../run-as-actor.js";
 
 export const loadShoppingListForEvent = (
@@ -29,5 +30,5 @@ export const loadShoppingListForEvent = (
     if (row.listType !== "shopping") {
       return { outcome: "not-shopping" };
     }
-    return { outcome: "found", value: toListRecord(row) };
+    return { outcome: "found", value: toListRecord(row, await readMentionsOfList(tx, row.listId)) };
   });
