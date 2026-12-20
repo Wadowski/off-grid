@@ -138,7 +138,9 @@ const openListWithItemAs = async (
 };
 
 const itemRowOf = (page: Page, text: string): Locator =>
-  page.getByTestId("list-item-row").filter({ hasText: text });
+  page
+    .locator('[data-testid="list-item-row"], [data-testid="mobile-item-row"]')
+    .filter({ hasText: text });
 
 const checkboxOf = (page: Page, text: string): Locator =>
   itemRowOf(page, text).getByRole("checkbox");
@@ -277,7 +279,9 @@ When(/^Ben marks the item "([^"]*)" as bought$/, async ({ world }, text: string)
 Then(
   /^Anna sees the item "([^"]*)" on the list "([^"]*)"$/,
   async ({ page, world }, text: string, title: string) => {
-    await openListAs(page, world, title);
+    if (!page.url().includes(storedListNamed(world, title).id)) {
+      await openListAs(page, world, title);
+    }
     await expect(itemRowOf(page, text)).toBeVisible();
   },
 );
