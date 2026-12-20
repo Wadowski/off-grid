@@ -13,4 +13,5 @@ export const toMealRecord = (row: MealRow): MealRecord => ({
   updatedAt: row.updatedAt,
   version: row.version,
   currentVersion: toMealVersionRecord(row.currentVersion),
+  typeCodes: row.mealTypes.map((mealType) => mealType.mealTypeCode).sort(),
 });

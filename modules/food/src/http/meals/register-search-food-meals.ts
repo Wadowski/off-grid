@@ -23,7 +23,8 @@ export const registerSearchFoodMeals = (api: FastifyInstance, context: FoodRoute
       if (cursor === null) {
         return sendError(reply, 400, "VALIDATION_FAILED", "The cursor is not valid.");
       }
-      const page = await searchFoodMeals(context.db, { ...query.data, cursor });
+      const { type: typeCodes, ...filters } = query.data;
+      const page = await searchFoodMeals(context.db, { ...filters, typeCodes, cursor });
       const locale = parseRequestedLocale(request.headers["accept-language"]);
       return reply.send(
         foodMealListSchema.parse({

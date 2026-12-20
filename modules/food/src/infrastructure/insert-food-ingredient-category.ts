@@ -3,11 +3,11 @@
 
 import type { ModuleDatabase } from "@offgrid/db";
 import { FOOD_LOCALES } from "../constants.js";
-import type { CodedNameRow, IngredientCategoryInsert } from "../types.js";
+import type { CodedNameRow, CodedNameInsert } from "../types.js";
 
 export const insertFoodIngredientCategory = async (
   db: ModuleDatabase,
-  category: IngredientCategoryInsert,
+  category: CodedNameInsert,
 ): Promise<CodedNameRow> =>
   db.foodIngredientCategory.create({
     data: {

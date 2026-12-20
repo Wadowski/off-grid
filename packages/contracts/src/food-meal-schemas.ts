@@ -3,6 +3,8 @@
 
 import { z } from "zod";
 import { foodIngredientIdSchema } from "./food-ingredient-schemas.js";
+import { foodMealTypeCodesSchema } from "./food-meal-type-schemas.js";
+import { referenceCodeSchema } from "./food-reference-code-schema.js";
 import { noteBooleanQuerySchema } from "./note-boolean-query-schema.js";
 import { timestampSchema } from "./timestamp-schema.js";
 import { uuidSchema } from "./uuid-schema.js";
@@ -157,6 +159,7 @@ export const foodMealSchema = z.strictObject({
   archivedAt: timestampSchema.nullable(),
   currentVersionNumber: versionNumberSchema,
   currentVersion: foodMealVersionSchema,
+  typeCodes: foodMealTypeCodesSchema,
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
   version: z.number().int().min(1),
@@ -167,8 +170,25 @@ export const foodMealListSchema = z.strictObject({
   nextCursor: z.string().min(1).max(512).nullable(),
 });
 
+const MAX_TYPE_FILTERS = 10;
+
+const splitTypeFilterValues = (value: unknown): unknown => {
+  if (value === undefined) {
+    return undefined;
+  }
+  return [value]
+    .flat()
+    .flatMap((part) => (typeof part === "string" ? part.split(",") : [part]))
+    .map((part) => (typeof part === "string" ? part.trim() : part))
+    .filter((part) => part !== "");
+};
+
 export const foodMealSearchQuerySchema = z.strictObject({
   q: z.string().trim().min(1).max(100).optional(),
+  type: z.preprocess(
+    splitTypeFilterValues,
+    z.array(referenceCodeSchema).max(MAX_TYPE_FILTERS).optional(),
+  ),
   includeArchived: noteBooleanQuerySchema.default(false),
   limit: z.coerce.number().int().min(1).max(100).default(25),
   cursor: z.string().min(1).max(512).optional(),

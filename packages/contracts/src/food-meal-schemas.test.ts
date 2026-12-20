@@ -204,6 +204,27 @@ describe("foodMealSearchQuerySchema", () => {
     expect(foodMealSearchQuerySchema.parse({})).toEqual({ includeArchived: false, limit: 25 });
   });
 
+  it("reads one or more meal types, repeated or comma separated", () => {
+    expect(foodMealSearchQuerySchema.parse({ type: "pasta" }).type).toEqual(["pasta"]);
+    expect(foodMealSearchQuerySchema.parse({ type: ["pasta", "soups"] }).type).toEqual([
+      "pasta",
+      "soups",
+    ]);
+    expect(foodMealSearchQuerySchema.parse({ type: "pasta, soups" }).type).toEqual([
+      "pasta",
+      "soups",
+    ]);
+  });
+
+  it("refuses a meal type filter that is not a code or has more than ten codes", () => {
+    expect(foodMealSearchQuerySchema.safeParse({ type: "Pasta Bake" }).success).toBe(false);
+    expect(
+      foodMealSearchQuerySchema.safeParse({
+        type: Array.from({ length: 11 }, (_value, index) => `type_${index}`),
+      }).success,
+    ).toBe(false);
+  });
+
   it.each([{ limit: "0" }, { limit: "101" }, { includeArchived: "yes" }, { q: " " }])(
     "refuses %j",
     (query) => {

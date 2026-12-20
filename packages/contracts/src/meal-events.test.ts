@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { eventDefinitions } from "./event-definitions.js";
 import { mealArchivedV1 } from "./meal-archived-v1.js";
 import { mealCreatedV1 } from "./meal-created-v1.js";
+import { mealTypesChangedV1 } from "./meal-types-changed-v1.js";
 import { mealVersionPublishedV1 } from "./meal-version-published-v1.js";
 
 const mealId = "0b9d4f6e-2f0e-4d62-8d0a-0c2f6a1f3a11";
@@ -29,7 +30,12 @@ describe("meal events", () => {
     const names = eventDefinitions.map((definition) => definition.name);
 
     expect(names).toEqual(
-      expect.arrayContaining(["meal-created-v1", "meal-version-published-v1", "meal-archived-v1"]),
+      expect.arrayContaining([
+        "meal-created-v1",
+        "meal-version-published-v1",
+        "meal-archived-v1",
+        "meal-types-changed-v1",
+      ]),
     );
   });
 
@@ -52,6 +58,18 @@ describe("meal events", () => {
     expect(
       mealVersionPublishedV1.schema.safeParse({ ...snapshot, createdBy: mealId }).success,
     ).toBe(false);
+  });
+
+  it("accepts a types change with the meal's sorted codes and refuses an empty code", () => {
+    const changed = { mealId, typeCodes: ["pasta", "vegetarian"], version: 3 };
+
+    expect(mealTypesChangedV1.schema.parse(changed)).toEqual(changed);
+    expect(mealTypesChangedV1.schema.safeParse({ ...changed, typeCodes: [""] }).success).toBe(
+      false,
+    );
+    expect(mealTypesChangedV1.schema.safeParse({ ...changed, creatorId: mealId }).success).toBe(
+      false,
+    );
   });
 
   it("refuses a snapshot without ingredients quantities above zero", () => {

@@ -88,4 +88,5 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0071](0071-lists-as-linkable-entities.md)                          | Lists as linkable entities: list titles in events, share events and no list-to-list links        | Accepted                  |
 | [0072](0072-food-meal-versions-and-forks.md)                        | Food meals: immutable versions, publishing and forking                                           | Proposed                  |
 | [0073](0073-list-calendar-event-orchestration.md)                   | Shopping list calendar event: cross-module orchestration through injected ports                  | Accepted                  |
-| [0074](0074-food-meal-steps-and-images.md)                          | Food meals: steps with optional early-prep lead time, and images                                 | Proposed                  |
+| [0074](0074-food-meal-types.md)                                     | Food meal types: a server-wide list, many per meal, changed by the creator                       | Proposed                  |
+| [0075](0075-food-meal-steps-and-images.md)                          | Food meals: steps with optional early-prep lead time, and images                                 | Proposed                  |

@@ -6,7 +6,7 @@ export type UnitKind = "mass" | "volume" | "count";
 export type StoredUnitCode = "g" | "ml" | "piece";
 
 export type DisplayUnitCode =
-  "mg" | "g" | "kg" | "oz" | "lb" | "ml" | "l" | "tsp" | "tbsp" | "cup" | "fl_oz" | "piece";
+  "ug" | "mg" | "g" | "kg" | "oz" | "lb" | "ml" | "l" | "tsp" | "tbsp" | "cup" | "fl_oz" | "piece";
 
 export interface DisplayUnit {
   readonly code: DisplayUnitCode;
