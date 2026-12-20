@@ -15,5 +15,5 @@ export type TrashListBodyProps = {
   readonly items: readonly TrashListItem[];
   readonly busy: boolean;
   readonly onRestore: (id: string) => void;
-  readonly onPurge: (id: string) => void;
+  readonly onPurge?: (id: string) => void;
 };

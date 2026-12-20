@@ -34,6 +34,7 @@ export const ListCard = ({
   progress,
   tags,
   shared,
+  badges,
   actions,
   renderLink,
 }: ListCardProps) => (
@@ -89,6 +90,7 @@ export const ListCard = ({
             </div>
           )}
           <div style={listCardMetaStyle}>
+            {badges}
             {tags.map((tag) => (
               <Tag key={tag} data-testid={testIds.tags}>
                 <Text variant="caption" value={`#${tag}`} />

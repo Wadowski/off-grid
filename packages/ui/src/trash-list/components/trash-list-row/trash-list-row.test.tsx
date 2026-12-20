@@ -45,4 +45,11 @@ describe("TrashListRow", () => {
     expect(screen.getByTestId("trash-restore")).toBeDisabled();
     expect(screen.getByTestId("trash-purge")).toBeDisabled();
   });
+
+  it("shows no purge action when no purge handler is given", () => {
+    renderWithI18n(<TrashListRow {...props({ onPurge: undefined })} />);
+
+    expect(screen.getByTestId("trash-restore")).toBeInTheDocument();
+    expect(screen.queryByTestId("trash-purge")).toBeNull();
+  });
 });

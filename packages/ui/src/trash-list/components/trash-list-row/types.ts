@@ -7,13 +7,13 @@ export type TrashListRowLabels = {
   readonly untitled: ParseKeys;
   readonly deletedOn: ParseKeys;
   readonly restore: ParseKeys;
-  readonly deleteForGood: ParseKeys;
+  readonly deleteForGood?: ParseKeys;
 };
 
 export type TrashListRowTestIds = {
   readonly row: string;
   readonly restore: string;
-  readonly purge: string;
+  readonly purge?: string;
 };
 
 export type TrashListRowProps = {
@@ -23,5 +23,5 @@ export type TrashListRowProps = {
   readonly deletedLabel: string;
   readonly busy: boolean;
   readonly onRestore: () => void;
-  readonly onPurge: () => void;
+  readonly onPurge?: () => void;
 };

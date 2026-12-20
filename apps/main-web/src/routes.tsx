@@ -49,6 +49,8 @@ const FileDetailsRoute = lazyPage(loadFilesPages, "FileDetailsPage");
 const NotesLayoutRoute = lazyPage(loadNotesPages, "NotesLayout");
 const NotesIndexRedirectRoute = lazyPage(loadNotesPages, "NotesIndexRedirect");
 const NotesPageRoute = lazyPage(loadNotesPages, "NotesPage");
+const ListsLayoutRoute = lazyPage(loadListsPages, "ListsLayout");
+const ListsIndexRedirectRoute = lazyPage(loadListsPages, "ListsIndexRedirect");
 const ListsPageRoute = lazyPage(loadListsPages, "ListsPage");
 const SettingsRoute = lazyPage(loadSettingsPages, "SettingsPage");
 const SettingsFamiliesRoute = lazyPage(loadSettingsPages, "SettingsFamiliesPage");
@@ -103,7 +105,10 @@ export const appRoutes = createRoutesFromElements(
               <Route path=":owner" element={<NotesIndexRedirectRoute />} />
               <Route path=":owner/:folder/:noteId?" element={<NotesPageRoute />} />
             </Route>
-            <Route path="lists/*" element={<ListsPageRoute />} />
+            <Route path="lists" element={<ListsLayoutRoute />}>
+              <Route index element={<ListsIndexRedirectRoute />} />
+              <Route path=":view/:listId?" element={<ListsPageRoute />} />
+            </Route>
             <Route path="calendar/calendars" element={<CalendarsRoute />} />
             <Route path="calendar/new" element={<CreateCalendarRoute />} />
             <Route path="calendar/:calendarId" element={<EditCalendarRoute />} />
