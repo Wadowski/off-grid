@@ -3,7 +3,7 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { familyIdNamed, sessionOf } from "../support/factories/calendar-events.js";
+import { sessionOf } from "../support/factories/calendar-events.js";
 import type { JsonResponse, Session } from "../support/factories/instance-admin.js";
 import {
   addListItemAs,
@@ -198,25 +198,6 @@ Given(
   },
 );
 
-Given(
-  /^Anna has a family shopping list "([^"]*)" in the family "([^"]*)" with the item "([^"]*)"$/,
-  async ({ world }, title: string, family: string, text: string) => {
-    const session = await ownSessionOf(world);
-    const familyId = familyIdNamed(world, family);
-    const created = await createListAs(
-      world.api,
-      session,
-      { scope: "family", title, listType: "shopping" },
-      familyId,
-    );
-    expectStatus(created, 201, `Anna could not create ${title} in ${family}`);
-    const listId = (bodyOf(created) as { id: string }).id;
-    listsOf(world).lists[title] = { id: listId, title, ownerName: ANNA, familyId };
-    const added = await addListItemAs(world.api, session, listId, text, familyId);
-    expectStatus(added, 201, `Anna could not add ${text}`);
-  },
-);
-
 Given(/^Anna and Ben have both opened the item "([^"]*)"$/, async ({ world }, text: string) => {
   const list = Object.values(listsOf(world).lists).find((stored) => stored.familyId !== null);
   if (list === undefined) {
@@ -248,7 +229,7 @@ Given(/^Anna has marked the item "([^"]*)" as bought$/, async ({ world }, text: 
 });
 
 When(
-  /^Anna adds the item "([^"]*)" to the list "([^"]*)"$/,
+  /^Anna types the item "([^"]*)" into the list "([^"]*)" and presses Enter$/,
   async ({ page, world }, text: string, title: string) => {
     await openListAs(page, world, title);
     const field = page.getByRole("textbox", { name: "Add an item" });

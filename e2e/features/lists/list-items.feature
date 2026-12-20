@@ -15,7 +15,7 @@ Feature: Items on a list
   Scenario: I add an item to a list
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
-    When Anna adds the item "Milk" to the list "Groceries"
+    When Anna types the item "Milk" into the list "Groceries" and presses Enter
     Then Anna sees the item "Milk" on the list "Groceries"
     And the item "Milk" is to buy
 
