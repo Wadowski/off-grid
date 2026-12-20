@@ -137,6 +137,12 @@ const familyForNewLink = (
   );
 };
 
+export const familyHeaderFor = (
+  world: ScenarioWorld,
+  who: string,
+  entity: LinkEndpointRef,
+): Record<string, string> => familyHeader(world, who, familyForList(world, entity));
+
 const familyForList = (world: ScenarioWorld, entity: LinkEndpointRef): string | undefined => {
   const scenario = linkScenario(world);
   return (

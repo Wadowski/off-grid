@@ -17,6 +17,8 @@ import { crossEntityLinkEndSchema } from "./cross-entity-link-end-schema.js";
 import { crossEntityLinkListSchema } from "./cross-entity-link-list-schema.js";
 import { crossEntityLinkSchema } from "./cross-entity-link-schema.js";
 import { createCalendarEventRequestSchema } from "./create-calendar-event-request-schema.js";
+import { createListCalendarEventRequestSchema } from "./create-list-calendar-event-request-schema.js";
+import { listCalendarEventSchema } from "./list-calendar-event-schema.js";
 import { createCalendarRequestSchema } from "./create-calendar-request-schema.js";
 import { inviteEventGuestRequestSchema } from "./invite-event-guest-request-schema.js";
 import { eventGuestListSchema } from "./event-guest-list-schema.js";
@@ -256,4 +258,6 @@ export const openApiComponentSchemas = {
   List: listSchema,
   ListCounts: listCountsSchema,
   ListItemSuggestionPage: listItemSuggestionPageSchema,
+  CreateListCalendarEventRequest: createListCalendarEventRequestSchema,
+  ListCalendarEvent: listCalendarEventSchema,
 } satisfies Record<string, z.ZodType>;

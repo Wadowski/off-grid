@@ -11,4 +11,5 @@ export const listsRoutes = {
   sharedWithMeLists: "/lists/shared-with-me",
   searchLists: "/lists/search",
   listItemSuggestions: "/lists/:id/item-suggestions",
+  listCalendarEvent: "/lists/:id/calendar-event",
 } as const;
