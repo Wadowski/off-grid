@@ -6,7 +6,7 @@ import { createBdd } from "playwright-bdd";
 import { familyIdNamed, sessionOf } from "../support/factories/calendar-events.js";
 import { addListItemAs, createListAs, updateListItemAs } from "../support/factories/lists.js";
 import type { JsonResponse } from "../support/factories/instance-admin.js";
-import { waitForOwnNotifications } from "../support/factories/notifications.js";
+import { listOwnNotifications, waitForOwnNotifications } from "../support/factories/notifications.js";
 import type { NotificationList } from "../support/factories/notifications.js";
 import type {
   ListItemBody,
@@ -141,6 +141,22 @@ const mentionsOf = (list: NotificationList): MentionNotice[] =>
     (item): item is MentionNotice => item.type === LIST_MENTIONED && item.readAt === null,
   );
 
+const waitForMentionNotice = async (
+  world: ScenarioWorld,
+  who: string,
+): Promise<{ status: number; body: NotificationList }> => {
+  const session = await sessionOf(world, who);
+  try {
+    return await waitForOwnNotifications(world.api, session, (body) => mentionsOf(body).length > 0);
+  } catch (error) {
+    const snapshot = await listOwnNotifications(world.api, session);
+    throw new Error(
+      `${who} has no list mention notice. Inbox: ${JSON.stringify(snapshot.body)}. Last item response: ${JSON.stringify(world.response?.body ?? null)}`,
+      { cause: error },
+    );
+  }
+};
+
 Given(
   /^(\w+) has a family shopping list "([^"]*)" in the family "([^"]*)" with the item "([^"]*)"$/,
   async ({ world }, who: string, title: string, family: string, text: string) => {
@@ -180,12 +196,7 @@ When(
 Then(
   /^(\w+) has one unread inbox item about a mention by (\w+) in a list$/,
   async ({ world }, who: string, author: string) => {
-    const session = await sessionOf(world, who);
-    const inbox = await waitForOwnNotifications(
-      world.api,
-      session,
-      (body) => mentionsOf(body).length > 0,
-    );
+    const inbox = await waitForMentionNotice(world, who);
     const mentions = mentionsOf(inbox.body);
     expect(mentions).toHaveLength(1);
     expect(mentions[0]?.data.mentionedByDisplayName).toBe(author);
@@ -195,12 +206,7 @@ Then(
 Then(
   /^the inbox item of (\w+) shows no title and no text of the item$/,
   async ({ world }, who: string) => {
-    const session = await sessionOf(world, who);
-    const inbox = await waitForOwnNotifications(
-      world.api,
-      session,
-      (body) => mentionsOf(body).length > 0,
-    );
+    const inbox = await waitForMentionNotice(world, who);
     const [mention] = mentionsOf(inbox.body);
     expect(mention, `${who} has no list mention notice`).toBeDefined();
     expect(Object.keys(mention?.data ?? {}).sort()).toEqual(
