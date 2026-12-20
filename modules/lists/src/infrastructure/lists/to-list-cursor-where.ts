@@ -3,20 +3,20 @@
 
 import type { ListCursor, ListSortColumn } from "../../types.js";
 
+const toSortValue = (sortColumn: ListSortColumn, cursor: ListCursor): Date | string =>
+  sortColumn === "title" ? cursor.sortValue : new Date(cursor.sortValue);
+
 export const toListCursorWhere = (
   sortColumn: ListSortColumn,
   direction: "asc" | "desc",
   cursor: ListCursor,
 ) => {
-  const sortValue = new Date(cursor.sortValue);
+  const sortValue = toSortValue(sortColumn, cursor);
   const comparison = direction === "desc" ? "lt" : "gt";
-  const sortCondition =
-    sortColumn === "updatedAt"
-      ? { updatedAt: { [comparison]: sortValue } }
-      : { createdAt: { [comparison]: sortValue } };
-  const tieCondition =
-    sortColumn === "updatedAt"
-      ? { updatedAt: sortValue, listId: { [comparison]: cursor.id } }
-      : { createdAt: sortValue, listId: { [comparison]: cursor.id } };
-  return { OR: [sortCondition, tieCondition] };
+  return {
+    OR: [
+      { [sortColumn]: { [comparison]: sortValue } },
+      { [sortColumn]: sortValue, listId: { [comparison]: cursor.id } },
+    ],
+  };
 };

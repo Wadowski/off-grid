@@ -32,7 +32,7 @@ export interface ListFieldChanges {
   readonly archived?: boolean;
 }
 
-export type ListSortColumn = "updatedAt" | "createdAt";
+export type ListSortColumn = "updatedAt" | "createdAt" | "title";
 
 export interface ListVisibility {
   readonly userId: string;
@@ -66,6 +66,27 @@ export interface ListRecord extends ListOwner {
   readonly updatedAt: Date;
 }
 
+export interface ListSummaryRecord extends ListRecord {
+  readonly itemCount: number;
+  readonly checkedCount: number;
+  readonly sharedWithCount: number;
+}
+
+export interface ListItemStats {
+  readonly itemCount: number;
+  readonly checkedCount: number;
+  readonly sharedWithCount: number;
+}
+
+export interface ListCounts {
+  readonly all: number;
+  readonly general: number;
+  readonly shopping: number;
+  readonly personal: number;
+  readonly families: readonly { readonly familyId: string; readonly count: number }[];
+  readonly trash: number;
+}
+
 export interface ListRow {
   readonly listId: string;
   readonly familyId: string | null;
@@ -90,7 +111,7 @@ export type ListOutcome<Value> =
   | { readonly outcome: "forbidden" };
 
 export interface ListPage {
-  readonly items: readonly ListRecord[];
+  readonly items: readonly ListSummaryRecord[];
   readonly nextCursor: string | null;
   readonly total: number;
 }

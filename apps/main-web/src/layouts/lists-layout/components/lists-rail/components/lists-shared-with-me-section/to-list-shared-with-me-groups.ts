@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { SharedWithMeGroup } from "@offgrid/ui";
-import type { ListSharedWithMeGroup } from "../../../../list-shares/types.js";
+import type { ListSharedWithMeGroup } from "../../../../../../list-shares/types.js";
 
 export const toListSharedWithMeGroups = (
   groups: readonly ListSharedWithMeGroup[],

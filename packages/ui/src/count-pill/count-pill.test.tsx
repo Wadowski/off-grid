@@ -22,9 +22,9 @@ describe("CountPill", () => {
     expect(pill.style.fontFamily).toBe("var(--og-font-family-mono)");
   });
 
-  it("uses the accent foreground colour when selected", () => {
+  it("keeps the readable foreground colour when selected", () => {
     renderWithI18n(<CountPill count={3} selected />);
 
-    expect(screen.getByTestId("count-pill").style.color).toBe("var(--og-color-accent-fg)");
+    expect(screen.getByTestId("count-pill").style.color).toBe("var(--og-color-fg)");
   });
 });

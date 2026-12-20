@@ -12,6 +12,11 @@ describe("list cursor", () => {
     expect(decodeListCursor(encodeListCursor(cursor))).toEqual(cursor);
   });
 
+  it("round-trips a title as the sort value", () => {
+    const cursor = { sortValue: "Books", id: randomUUID() };
+    expect(decodeListCursor(encodeListCursor(cursor))).toEqual(cursor);
+  });
+
   it("refuses a cursor that is not a list cursor", () => {
     expect(decodeListCursor("not-a-cursor")).toBeNull();
     expect(

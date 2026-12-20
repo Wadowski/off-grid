@@ -36,10 +36,11 @@ export const LISTS_TRASH_PURGE_PAGE_SIZE = 100;
 export const LIST_SORT_COLUMN = {
   updated: "updatedAt",
   created: "createdAt",
+  title: "title",
 } as const;
 
 export const listCursorSchema = z.strictObject({
-  sortValue: z.iso.datetime(),
+  sortValue: z.string().max(500),
   id: z.uuid(),
 });
 

@@ -26,9 +26,11 @@ export const TrashListRow = ({
       <Button variant="secondary" disabled={busy} onClick={onRestore} data-testid={testIds.restore}>
         <Text variant="action" textId={labels.restore} />
       </Button>
-      <Button variant="danger" disabled={busy} onClick={onPurge} data-testid={testIds.purge}>
-        <Text variant="action" textId={labels.deleteForGood} />
-      </Button>
+      {onPurge === undefined || labels.deleteForGood === undefined ? null : (
+        <Button variant="danger" disabled={busy} onClick={onPurge} data-testid={testIds.purge}>
+          <Text variant="action" textId={labels.deleteForGood} />
+        </Button>
+      )}
     </div>
   </li>
 );

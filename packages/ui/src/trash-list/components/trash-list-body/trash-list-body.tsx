@@ -23,7 +23,7 @@ export const TrashListBody = ({
         deletedLabel={item.deletedLabel}
         busy={busy}
         onRestore={() => onRestore(item.id)}
-        onPurge={() => onPurge(item.id)}
+        onPurge={onPurge === undefined ? undefined : () => onPurge(item.id)}
       />
     ))}
   </ul>
