@@ -1499,6 +1499,16 @@ export interface components {
                     note: string | null;
                     optional: boolean;
                 }[];
+                steps: {
+                    instruction: string;
+                    durationMinutes: number | null;
+                    prepLeadTimeMinutes: number | null;
+                    prepLabel: string | null;
+                }[];
+                images: {
+                    fileId: string;
+                    caption: string | null;
+                }[];
                 translations: {
                     en?: {
                         title: string;
@@ -1541,6 +1551,16 @@ export interface components {
                         note: string | null;
                         optional: boolean;
                     }[];
+                    steps: {
+                        instruction: string;
+                        durationMinutes: number | null;
+                        prepLeadTimeMinutes: number | null;
+                        prepLabel: string | null;
+                    }[];
+                    images: {
+                        fileId: string;
+                        caption: string | null;
+                    }[];
                     translations: {
                         en?: {
                             title: string;
@@ -1575,6 +1595,16 @@ export interface components {
                 note: string | null;
                 optional: boolean;
             }[];
+            steps: {
+                instruction: string;
+                durationMinutes: number | null;
+                prepLeadTimeMinutes: number | null;
+                prepLabel: string | null;
+            }[];
+            images: {
+                fileId: string;
+                caption: string | null;
+            }[];
             translations: {
                 en?: {
                     title: string;
@@ -1601,6 +1631,16 @@ export interface components {
                 note?: string;
                 optional: boolean;
             }[];
+            steps: {
+                instruction: string;
+                durationMinutes?: number;
+                prepLeadTimeMinutes?: number;
+                prepLabel?: string;
+            }[];
+            images: {
+                fileId: string;
+                caption?: string;
+            }[];
             translations?: {
                 en?: {
                     title: string;
@@ -1625,6 +1665,16 @@ export interface components {
                 quantity: number;
                 note?: string;
                 optional: boolean;
+            }[];
+            steps: {
+                instruction: string;
+                durationMinutes?: number;
+                prepLeadTimeMinutes?: number;
+                prepLabel?: string;
+            }[];
+            images: {
+                fileId: string;
+                caption?: string;
             }[];
             translations?: {
                 en?: {
