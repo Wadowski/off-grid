@@ -2957,6 +2957,10 @@ export interface components {
             status: string;
             checked: boolean;
             assigneeUserId: string | null;
+            mentions: {
+                userId: string;
+                displayName: string;
+            }[];
             version: number;
             deletedAt: string | null;
             createdAt: string;
@@ -2973,6 +2977,10 @@ export interface components {
                 status: string;
                 checked: boolean;
                 assigneeUserId: string | null;
+                mentions: {
+                    userId: string;
+                    displayName: string;
+                }[];
                 version: number;
                 deletedAt: string | null;
                 createdAt: string;
