@@ -572,10 +572,10 @@ model FilesContentTicket {
 }
 
 model ListsItemStatus {
-  listType  String @map("list_type") @db.Text
-  status    String @db.Text
+  listType  String  @map("list_type") @db.Text
+  status    String  @db.Text
   isDone    Boolean @map("is_done")
-  sortOrder Int    @map("sort_order")
+  sortOrder Int     @map("sort_order")
 
   @@id([listType, status])
   @@map("item_status")
@@ -628,15 +628,15 @@ model ListsFamilyMemberRole {
 }
 
 model ListsListAccess {
-  listId            String   @map("list_id") @db.Uuid
-  sharedWithUserId  String   @map("shared_with_user_id") @db.Uuid
-  accessType        String   @map("access_type") @db.Text
-  sharedByUserId    String   @map("shared_by_user_id") @db.Uuid
-  familyId          String?  @map("family_id") @db.Uuid
-  userId            String?  @map("user_id") @db.Uuid
-  version           Int      @default(1)
-  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  listId           String   @map("list_id") @db.Uuid
+  sharedWithUserId String   @map("shared_with_user_id") @db.Uuid
+  accessType       String   @map("access_type") @db.Text
+  sharedByUserId   String   @map("shared_by_user_id") @db.Uuid
+  familyId         String?  @map("family_id") @db.Uuid
+  userId           String?  @map("user_id") @db.Uuid
+  version          Int      @default(1)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
 
   @@id([listId, sharedWithUserId])
   @@index([sharedWithUserId], map: "list_access_shared_with_idx")
@@ -829,11 +829,11 @@ model FoodUnit {
 }
 
 model FoodNutrient {
-  code         String                    @id @db.VarChar(64)
-  nutrientGroup String                   @map("nutrient_group") @db.VarChar(10)
-  unit         String                    @db.VarChar(10)
-  sortOrder    Int                       @map("sort_order")
-  translations FoodNutrientTranslation[]
+  code          String                    @id @db.VarChar(64)
+  nutrientGroup String                    @map("nutrient_group") @db.VarChar(10)
+  unit          String                    @db.VarChar(10)
+  sortOrder     Int                       @map("sort_order")
+  translations  FoodNutrientTranslation[]
 
   @@map("nutrient")
   @@schema("food")
@@ -891,9 +891,9 @@ model FoodDietTypeTranslation {
 }
 
 model FoodIngredientCategory {
-  code         String                            @id @db.VarChar(64)
-  createdBy    String?                           @map("created_by") @db.Uuid
-  createdAt    DateTime                          @default(now()) @map("created_at") @db.Timestamptz(6)
+  code         String                              @id @db.VarChar(64)
+  createdBy    String?                             @map("created_by") @db.Uuid
+  createdAt    DateTime                            @default(now()) @map("created_at") @db.Timestamptz(6)
   translations FoodIngredientCategoryTranslation[]
 
   @@map("ingredient_category")
@@ -912,16 +912,16 @@ model FoodIngredientCategoryTranslation {
 }
 
 model FoodIngredient {
-  id           String                       @id @db.Uuid
-  name         String                       @db.VarChar(100)
-  nameKey      String                       @map("name_key") @db.VarChar(100)
-  categoryCode String                       @map("category_code") @db.VarChar(64)
-  unit         String                       @db.VarChar(10)
-  createdBy    String                       @map("created_by") @db.Uuid
-  archivedAt   DateTime?                    @map("archived_at") @db.Timestamptz(6)
-  createdAt    DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime                     @default(now()) @map("updated_at") @db.Timestamptz(6)
-  version      Int                          @default(1)
+  id           String                      @id @db.Uuid
+  name         String                      @db.VarChar(100)
+  nameKey      String                      @map("name_key") @db.VarChar(100)
+  categoryCode String                      @map("category_code") @db.VarChar(64)
+  unit         String                      @db.VarChar(10)
+  createdBy    String                      @map("created_by") @db.Uuid
+  archivedAt   DateTime?                   @map("archived_at") @db.Timestamptz(6)
+  createdAt    DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime                    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  version      Int                         @default(1)
   nutrients    FoodIngredientNutrient[]
   allergens    FoodIngredientAllergen[]
   dietTypes    FoodIngredientDietType[]
@@ -1016,6 +1016,8 @@ model FoodMealVersion {
   forks         FoodMeal[]                  @relation("MealForkedFromVersion")
   ingredients   FoodMealVersionIngredient[]
   translations  FoodMealTranslation[]
+  steps         FoodMealVersionStep[]
+  images        FoodMealVersionImage[]
 
   @@unique([mealId, versionNumber])
   @@map("meal_version")
@@ -1035,6 +1037,32 @@ model FoodMealVersionIngredient {
   @@id([mealVersionId, sortOrder])
   @@index([ingredientId])
   @@map("meal_version_ingredient")
+  @@schema("food")
+}
+
+model FoodMealVersionStep {
+  mealVersionId       String          @map("meal_version_id") @db.Uuid
+  sortOrder           Int             @map("sort_order")
+  instruction         String
+  durationMinutes     Int?            @map("duration_minutes")
+  prepLeadTimeMinutes Int?            @map("prep_lead_time_minutes")
+  prepLabel           String?         @map("prep_label")
+  mealVersion         FoodMealVersion @relation(fields: [mealVersionId], references: [id])
+
+  @@id([mealVersionId, sortOrder])
+  @@map("meal_version_step")
+  @@schema("food")
+}
+
+model FoodMealVersionImage {
+  mealVersionId String          @map("meal_version_id") @db.Uuid
+  sortOrder     Int             @map("sort_order")
+  fileId        String          @map("file_id") @db.Uuid
+  caption       String?
+  mealVersion   FoodMealVersion @relation(fields: [mealVersionId], references: [id])
+
+  @@id([mealVersionId, sortOrder])
+  @@map("meal_version_image")
   @@schema("food")
 }
 
