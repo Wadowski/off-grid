@@ -1,4 +1,4 @@
-# 0076. List item order, done group and live updates on the list detail
+# 0077. List item order, done group and live updates on the list detail
 
 - **Status:** Accepted
 - **Cites:** [ADR 0002](0002-outbox-events-and-projections.md), [ADR 0052](0052-list-item-enter-exit-and-skeleton-cross-fade.md), [ADR 0066](0066-lists-module-data-model.md), [ADR 0069](0069-lists-item-read-for-sharees.md)

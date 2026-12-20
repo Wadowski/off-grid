@@ -436,7 +436,7 @@ Then(
   async ({ page, world }, name: string, category: string) => {
     const id = await ownIngredientIdNamed(world, name);
     await openListSearchingFor(page, name);
-    await expect(ingredientRow(page, id)).toContainText(category);
+    await expect(await revealRow(page, id)).toContainText(category);
   },
 );
 
