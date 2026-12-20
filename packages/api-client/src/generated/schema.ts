@@ -2528,6 +2528,10 @@ export interface components {
                 listType: "general" | "shopping";
                 archived: boolean;
                 deletedAt: string | null;
+                mentions: {
+                    userId: string;
+                    displayName: string;
+                }[];
                 version: number;
                 createdAt: string;
                 updatedAt: string;
@@ -2546,6 +2550,10 @@ export interface components {
             listType: "general" | "shopping";
             archived: boolean;
             deletedAt: string | null;
+            mentions: {
+                userId: string;
+                displayName: string;
+            }[];
             version: number;
             createdAt: string;
             updatedAt: string;
