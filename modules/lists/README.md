@@ -17,6 +17,7 @@ Owner: module team (lists)
 
 > - `GET /lists/search?q=&limit=` searches the list titles and item texts the caller can see (ADR 0058). It skips archived and trashed lists and items, matches item text on the normalized text (case and accents ignored), and returns list hits first, then item hits. The query text is never logged.
 
+- `GET /lists/:id/items` returns the live items of a live list the caller can see, as `{ items }`. Open items come first in `position` order, then the checked items (ADR 0078). It has no paging. A trashed list or an item in the trash is not returned, and a list the caller cannot see answers 404.
 - `GET /lists/shared-with-me` returns the live lists shared with the caller, grouped by the sharer, and `GET /lists/share-targets` pages the display names of active accounts for the picker (names only, no email).
 
 ## Layout
@@ -54,3 +55,4 @@ A title or item text names a person as `@Display Name` (ADR 0057 rules, shared w
 - The web mention picker and chips (OG-284), a mentionables endpoint for lists, and notices for shares (see ADR 0068). Mentions in list titles and item text are stored and notified (OG-283, ADR 0066 section 4).
 - Recurring events, guests and linking items from the calendar event flow. A failed removal after a failed link leaves the event in the calendar (ADR 0073).
 - The e2e scenarios in `e2e/features/lists/` stay `@wip` until the web app exists (OG-271 and its follow-ups).
+- The list detail scenarios of `list-items.feature` (OG-279) are `@wip` until their steps exist and CI runs them.

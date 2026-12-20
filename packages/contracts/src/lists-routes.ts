@@ -12,4 +12,9 @@ export const listsRoutes = {
   searchLists: "/lists/search",
   listItemSuggestions: "/lists/:id/item-suggestions",
   listCalendarEvent: "/lists/:id/calendar-event",
+  list: "/lists/:id",
+  listItems: "/lists/:id/items",
+  listItem: "/lists/items/:itemId",
+  listItemCheck: "/lists/items/:itemId/check",
+  restoreListItem: "/lists/items/:itemId/restore",
 } as const;

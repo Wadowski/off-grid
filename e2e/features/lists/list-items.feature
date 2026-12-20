@@ -12,40 +12,35 @@ Feature: Items on a list
   item depend on the type of its list: a shopping item is to buy or bought, a
   general item is open or done.
 
-  @wip
   Scenario: I add an item to a list
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
-    When Anna adds the item "Milk" to the list "Groceries"
+    When Anna types the item "Milk" into the list "Groceries" and presses Enter
     Then Anna sees the item "Milk" on the list "Groceries"
     And the item "Milk" is to buy
 
-  @wip
   Scenario: I mark a shopping item as bought
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
     When Anna marks the item "Milk" as bought
     Then the item "Milk" is bought
     And the item "Milk" is checked
 
-  @wip
   Scenario: I uncheck an item that I marked as bought
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk" marked as bought
     When Anna unchecks the item "Milk"
     Then the item "Milk" is to buy
     And the item "Milk" is not checked
 
-  @wip
   Scenario: I mark a general item as done
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal general list "Chores" with the item "Dishes"
     When Anna checks the item "Dishes"
     Then the item "Dishes" is done
 
-  @wip
   Scenario: A change to an item that someone else already changed is refused
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
     And Anna has a family shopping list "Groceries" in the family "Home" with the item "Milk"
     And Anna and Ben have both opened the item "Milk"
@@ -53,3 +48,49 @@ Feature: Items on a list
     When Ben marks the item "Milk" as bought
     Then Ben is told the item was changed by someone else
 
+  @ui @screen:lists-desktop-detail
+  Scenario: The list detail shows its items, their statuses and the done group
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal shopping list "Groceries" with the item "Milk" marked as bought and the item "Bread" to buy
+    When Anna opens the list "Groceries"
+    Then Anna sees the item "Milk" as bought
+    And Anna sees the item "Bread" to buy
+    And Anna sees the done group below the open items
+
+  @wip @a11y
+  Scenario: I check an item with the keyboard
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal shopping list "Groceries" with the item "Milk"
+    And Anna has opened the list "Groceries"
+    When Anna moves to the checkbox of the item "Milk" with the keyboard
+    And Anna presses Space on the checkbox of the item "Milk"
+    Then the item "Milk" is bought
+    And the checkbox of the item "Milk" is checked
+
+  @wip
+  Scenario: Adding an item with Enter keeps the add field focused and empty
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal shopping list "Groceries"
+    And Anna has opened the list "Groceries"
+    When Anna types "Eggs" in the add field and presses Enter
+    Then Anna sees the item "Eggs" on the list "Groceries"
+    And the add field is empty and focused
+
+  @wip
+  Scenario: A change made by Ben appears for Anna without a reload
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a family shopping list "Groceries" in the family "Home" with the item "Milk"
+    And Anna has opened the list "Groceries"
+    When Ben marks the item "Milk" as bought
+    Then Anna sees the item "Milk" as bought without reloading the page
+    And Anna is told the list was changed by someone else
+
+  @wip
+  Scenario: A view sharee cannot check or add items
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Ben has a personal shopping list "Groceries" with the item "Milk"
+    And Ben has shared the list "Groceries" with Anna as view
+    When Anna opens the shared list "Groceries"
+    Then Anna sees the item "Milk" without a checkbox
+    And Anna sees no add field on the list "Groceries"

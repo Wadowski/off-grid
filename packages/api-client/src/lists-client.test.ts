@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { describe, expect, it, vi } from "vitest";
-import { createApiClient, createListsClient } from "./index.js";
+import { ApiError, createApiClient, createListsClient } from "./index.js";
 
 const BASE_URL = "http://localhost:3000/api";
 const LIST_ID = "3b8a6f2e-1c4d-4e7a-9b5f-0a1b2c3d4e5f";
@@ -168,5 +168,144 @@ describe("createListsClient restoreList", () => {
     const [url, init] = transport.mock.calls[0];
     expect(String(url)).toBe(`${BASE_URL}/lists/${LIST_ID}/restore`);
     expect(init?.method).toBe("POST");
+  });
+});
+
+const ITEM_ID = "9d1c2b3a-4e5f-4a6b-8c7d-0e1f2a3b4c5d";
+const ITEM_TIMESTAMP = "2026-01-02T03:04:05.000Z";
+
+const itemRecord = (overrides: Record<string, unknown> = {}) => ({
+  id: ITEM_ID,
+  listId: LIST_ID,
+  ownerUserId: null,
+  ownerFamilyId: FAMILY_ID,
+  listType: "shopping",
+  text: "Milk",
+  status: "to_buy",
+  checked: false,
+  assigneeUserId: null,
+  version: 1,
+  deletedAt: null,
+  mentions: [],
+  createdAt: ITEM_TIMESTAMP,
+  updatedAt: ITEM_TIMESTAMP,
+  ...overrides,
+});
+
+describe("createListsClient list items", () => {
+  it("reads the items of a list with the family header", async () => {
+    const { lists, transport } = listsWith({ items: [itemRecord()] });
+
+    const page = await lists.listListItems(LIST_ID, FAMILY_ID);
+
+    expect(page.items[0]).toMatchObject({ id: ITEM_ID, text: "Milk" });
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists/${LIST_ID}/items`);
+    expect(init?.method).toBe("GET");
+    expect(new Headers(init?.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
+  });
+
+  it("adds an item with a POST to the list items route", async () => {
+    const { lists, transport } = listsWith(itemRecord());
+
+    await lists.createListItem(LIST_ID, { text: "Milk", status: "to_buy" }, FAMILY_ID);
+
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists/${LIST_ID}/items`);
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual({ text: "Milk", status: "to_buy" });
+  });
+
+  it("changes an item with a PATCH that carries the expected version", async () => {
+    const { lists, transport } = listsWith(itemRecord({ status: "bought", version: 3 }));
+
+    const item = await lists.updateListItem(ITEM_ID, { expectedVersion: 2, status: "bought" });
+
+    expect(item.status).toBe("bought");
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists/items/${ITEM_ID}`);
+    expect(init?.method).toBe("PATCH");
+    expect(JSON.parse(String(init?.body))).toEqual({ expectedVersion: 2, status: "bought" });
+  });
+
+  it("checks an item with a POST and unchecks it with a DELETE, both with the version", async () => {
+    const { lists, transport } = listsWith(itemRecord({ checked: true, version: 2 }));
+
+    await lists.setListItemChecked(ITEM_ID, true, 1);
+    await lists.setListItemChecked(ITEM_ID, false, 2);
+
+    const [checkUrl, checkInit] = transport.mock.calls[0];
+    expect(String(checkUrl)).toBe(`${BASE_URL}/lists/items/${ITEM_ID}/check`);
+    expect(checkInit?.method).toBe("POST");
+    expect(JSON.parse(String(checkInit?.body))).toEqual({ expectedVersion: 1 });
+    expect(transport.mock.calls[1][1]?.method).toBe("DELETE");
+    expect(JSON.parse(String(transport.mock.calls[1][1]?.body))).toEqual({ expectedVersion: 2 });
+  });
+
+  it("moves an item to the trash and restores it", async () => {
+    const { lists, transport } = listsWith(itemRecord({ deletedAt: ITEM_TIMESTAMP }));
+
+    await lists.trashListItem(ITEM_ID);
+    await lists.restoreListItem(ITEM_ID);
+
+    expect(String(transport.mock.calls[0][0])).toBe(`${BASE_URL}/lists/items/${ITEM_ID}`);
+    expect(transport.mock.calls[0][1]?.method).toBe("DELETE");
+    expect(String(transport.mock.calls[1][0])).toBe(`${BASE_URL}/lists/items/${ITEM_ID}/restore`);
+    expect(transport.mock.calls[1][1]?.method).toBe("POST");
+  });
+
+  it("surfaces a 409 version conflict as an ApiError with the current version", async () => {
+    const transport = vi.fn<typeof fetch>().mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            code: "VERSION_CONFLICT",
+            message: "The item was changed in the meantime.",
+            currentVersion: 4,
+          }),
+          { status: 409, headers: { "content-type": "application/json" } },
+        ),
+    );
+    const lists = createListsClient(createApiClient({ baseUrl: BASE_URL, fetch: transport }));
+
+    const error = await lists
+      .setListItemChecked(ITEM_ID, true, 1)
+      .then(() => undefined)
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 409, code: "VERSION_CONFLICT" });
+  });
+
+  it("refuses an item response that does not match the schema", async () => {
+    const { lists } = listsWith(itemRecord({ status: 42 }));
+
+    await expect(lists.trashListItem(ITEM_ID)).rejects.toThrow();
+  });
+});
+
+describe("createListsClient getList", () => {
+  it("reads one list by id with the family header", async () => {
+    const { lists, transport } = listsWith({
+      id: LIST_ID,
+      ownerUserId: null,
+      ownerFamilyId: FAMILY_ID,
+      title: "Groceries",
+      listType: "shopping",
+      archived: false,
+      deletedAt: null,
+      version: 1,
+      mentions: [],
+      createdAt: ITEM_TIMESTAMP,
+      updatedAt: ITEM_TIMESTAMP,
+    });
+
+    const list = await lists.getList(LIST_ID, FAMILY_ID);
+
+    expect(list).toMatchObject({ id: LIST_ID, title: "Groceries" });
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists/${LIST_ID}`);
+    expect(init?.method).toBe("GET");
+    expect(new Headers(init?.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
   });
 });
