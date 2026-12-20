@@ -22,9 +22,9 @@ export const useOverduePrepLabels = (
         .map((item) => [versionKey(item), item] as const),
     );
     for (const [key, item] of missing) {
-      void getMealVersion(item.mealId, item.versionNumber).then((version) =>
-        setStepsByVersion((current) => ({ ...current, [key]: version.steps })),
-      );
+      void getMealVersion(item.mealId, item.versionNumber)
+        .then((version) => setStepsByVersion((current) => ({ ...current, [key]: version.steps })))
+        .catch(() => undefined);
     }
   }, [items, stepsByVersion]);
 

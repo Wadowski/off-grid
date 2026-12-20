@@ -16,6 +16,7 @@ import {
 import { addPlanDays, toPlanDate, weekDates } from "../../food/meal-plan-week.js";
 import { useMealPlans } from "../../food/use-meal-plans.js";
 import { useOverduePrepLabels } from "../../food/use-overdue-prep-labels.js";
+import { useMediaQuery } from "../../media/use-media-query.js";
 import type {
   FoodMealPlanItem,
   MealOption,
@@ -31,17 +32,6 @@ const PLAN_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const initialAnchor = (requested: string | null): string =>
   requested !== null && PLAN_DATE_PATTERN.test(requested) ? requested : toPlanDate(new Date());
-
-const useIsWide = (): boolean => {
-  const [isWide, setIsWide] = useState(() => window.matchMedia(WIDE_QUERY).matches);
-  useEffect(() => {
-    const media = window.matchMedia(WIDE_QUERY);
-    const onChange = () => setIsWide(media.matches);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
-  return isWide;
-};
 
 const useMealOptions = (): readonly MealOption[] => {
   const [options, setOptions] = useState<readonly MealOption[]>([]);
@@ -104,7 +94,7 @@ const AddMealControl = ({
 
 export const MealPlannerPage = () => {
   const { t } = useTranslation();
-  const isWide = useIsWide();
+  const isWide = useMediaQuery(WIDE_QUERY);
   const meals = useMealOptions();
   const [searchParams] = useSearchParams();
   const [anchor, setAnchor] = useState(() => initialAnchor(searchParams.get("date")));
