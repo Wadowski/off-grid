@@ -27,6 +27,8 @@ export const toMealVersionResponse = (version: MealVersionRecord, locale: FoodLo
     difficulty: version.difficulty,
     coverFileId: version.coverFileId,
     ingredients: version.ingredients,
+    steps: version.steps,
+    images: version.images,
     translations: toTranslationsResponse(version.translations),
     createdAt: version.createdAt.toISOString(),
   };

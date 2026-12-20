@@ -111,3 +111,43 @@ Feature: Food meals
   Scenario: A request without a session cannot create a meal
     When a request without a session creates a meal
     Then it is refused with "UNAUTHENTICATED"
+
+  Scenario: A meal step without a lead time is a normal step
+    Given a signed-in person
+    When the person creates the meal "Porridge" with the step "Stir the oats"
+    Then the version has the step "Stir the oats" with no lead time
+
+  Scenario: A meal step can start before the meal
+    Given a signed-in person
+    When the person creates the meal "Salmon" with the step "Prepare the marinade" labelled "Marinate salmon" starting 720 minutes before the meal
+    Then the version has the step "Prepare the marinade" labelled "Marinate salmon" starting 720 minutes before the meal
+
+  Scenario: A step with a lead time but no label is refused
+    Given a signed-in person
+    When the person creates a meal with a step that has a lead time but no label
+    Then it is refused with "VALIDATION_FAILED"
+
+  Scenario: A step with a label but no lead time is refused
+    Given a signed-in person
+    When the person creates a meal with a step that has a label but no lead time
+    Then it is refused with "VALIDATION_FAILED"
+
+  Scenario: A meal keeps its images in the order sent
+    Given a signed-in person
+    When the person creates the meal "Porridge" with two images
+    Then the version lists the two images in the order sent
+
+  Scenario: An older version keeps its steps after a new version is published
+    Given a signed-in person
+    And the person has created the meal "Porridge" with the step "Stir the oats"
+    And the person has published a new version titled "Creamy porridge"
+    When the person opens version 1 of the meal
+    Then the version has the step "Stir the oats" with no lead time
+
+  Scenario: A fork copies the steps and images
+    Given a signed-in person
+    And another signed-in person
+    And the person has created the meal "Porridge" with the step "Stir the oats" and two images
+    When the other person forks version 1 of the meal
+    Then the version has the step "Stir the oats" with no lead time
+    And the version lists the two images in the order sent

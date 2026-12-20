@@ -15,6 +15,8 @@ export const buildMealContent = (
   difficulty: "easy",
   coverFileId: null,
   ingredients: [{ ingredientId, quantity: 50, note: "rolled", optional: false }],
+  steps: [],
+  images: [],
   translations: { pl: { title: "Owsianka", description: null } },
   ...overrides,
 });

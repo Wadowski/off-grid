@@ -133,6 +133,94 @@ describe("food meal routes", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("steps and images", () => {
+    const steps = [
+      { instruction: "Stir the oats", durationMinutes: 5 },
+      {
+        instruction: "Prepare the marinade",
+        prepLeadTimeMinutes: 720,
+        prepLabel: "Marinate salmon",
+      },
+    ];
+    const images = [
+      { fileId: "0b6f1d1e-3b0a-4c43-9d57-6f6a8d1c1a01", caption: "Finished bowl" },
+      { fileId: "7c2e5a90-52c4-4f0e-8a3b-1d9e4b7f2a02" },
+    ];
+
+    it("returns the steps and images in the order sent, with nulls for absent fields", async () => {
+      const meal = await createMeal({ steps, images });
+
+      const version = await call("GET", `/food/meals/${meal.id}/versions/1`, other);
+
+      expect(version.json()).toMatchObject({
+        steps: [
+          {
+            instruction: "Stir the oats",
+            durationMinutes: 5,
+            prepLeadTimeMinutes: null,
+            prepLabel: null,
+          },
+          {
+            instruction: "Prepare the marinade",
+            durationMinutes: null,
+            prepLeadTimeMinutes: 720,
+            prepLabel: "Marinate salmon",
+          },
+        ],
+        images: [
+          { fileId: images[0]?.fileId, caption: "Finished bowl" },
+          { fileId: images[1]?.fileId, caption: null },
+        ],
+      });
+    });
+
+    it("answers empty lists when no steps or images are sent", async () => {
+      const meal = await createMeal();
+
+      expect(meal.currentVersion).toMatchObject({ steps: [], images: [] });
+    });
+
+    it("refuses a step with a lead time but no label, naming the label", async () => {
+      const response = await call(
+        "POST",
+        "/food/meals",
+        owner,
+        content({ steps: [{ instruction: "Soak", prepLeadTimeMinutes: 60 }] }),
+      );
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe("VALIDATION_FAILED");
+      expect(JSON.stringify(response.json())).toContain("prepLabel");
+    });
+
+    it("refuses a step with a label but no lead time", async () => {
+      const response = await call(
+        "POST",
+        "/food/meals",
+        owner,
+        content({ steps: [{ instruction: "Soak", prepLabel: "Soak oats" }] }),
+      );
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe("VALIDATION_FAILED");
+    });
+
+    it("accepts steps and images when publishing a version and when forking it", async () => {
+      const meal = await createMeal();
+
+      const published = await call("POST", `/food/meals/${meal.id}/versions`, owner, {
+        ...content({ steps, images }),
+        basedOnVersion: 1,
+      });
+      const fork = await call("POST", `/food/meals/${meal.id}/versions/2/fork`, other);
+
+      expect(published.statusCode).toBe(201);
+      expect(published.json().steps).toHaveLength(2);
+      expect(fork.json().currentVersion.steps).toEqual(published.json().steps);
+      expect(fork.json().currentVersion.images).toEqual(published.json().images);
+    });
+  });
+
   describe("GET /food/meals/:id and GET /food/meals/:id/versions/:v", () => {
     it("shows the meal and any version to another person", async () => {
       const meal = await createMeal();

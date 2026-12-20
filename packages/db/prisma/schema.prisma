@@ -1017,6 +1017,8 @@ model FoodMealVersion {
   forks         FoodMeal[]                  @relation("MealForkedFromVersion")
   ingredients   FoodMealVersionIngredient[]
   translations  FoodMealTranslation[]
+  steps         FoodMealVersionStep[]
+  images        FoodMealVersionImage[]
 
   @@unique([mealId, versionNumber])
   @@map("meal_version")
@@ -1036,6 +1038,32 @@ model FoodMealVersionIngredient {
   @@id([mealVersionId, sortOrder])
   @@index([ingredientId])
   @@map("meal_version_ingredient")
+  @@schema("food")
+}
+
+model FoodMealVersionStep {
+  mealVersionId       String          @map("meal_version_id") @db.Uuid
+  sortOrder           Int             @map("sort_order")
+  instruction         String
+  durationMinutes     Int?            @map("duration_minutes")
+  prepLeadTimeMinutes Int?            @map("prep_lead_time_minutes")
+  prepLabel           String?         @map("prep_label")
+  mealVersion         FoodMealVersion @relation(fields: [mealVersionId], references: [id])
+
+  @@id([mealVersionId, sortOrder])
+  @@map("meal_version_step")
+  @@schema("food")
+}
+
+model FoodMealVersionImage {
+  mealVersionId String          @map("meal_version_id") @db.Uuid
+  sortOrder     Int             @map("sort_order")
+  fileId        String          @map("file_id") @db.Uuid
+  caption       String?
+  mealVersion   FoodMealVersion @relation(fields: [mealVersionId], references: [id])
+
+  @@id([mealVersionId, sortOrder])
+  @@map("meal_version_image")
   @@schema("food")
 }
 
