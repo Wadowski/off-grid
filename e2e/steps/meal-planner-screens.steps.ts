@@ -44,8 +44,19 @@ const openPlanner = async (
   const person = personOf(world, "food");
   await ensureSignedIn(page, person);
   await page.setViewportSize(viewport);
+  const planResponses: string[] = [];
+  page.on("response", (response) => {
+    if (response.url().includes("/food/meal-plans")) {
+      planResponses.push(`${response.status()} ${response.url()}`);
+    }
+  });
   await page.goto(`${webBaseUrl()}${PLANNER_PATH}?date=${date}`);
   openedDate.set(page, date);
+  await page.waitForTimeout(4000);
+  const bodyText = (await page.locator("body").innerText()).slice(0, 600);
+  throw new Error(
+    `DIAG responses=${JSON.stringify(planResponses)} body=${JSON.stringify(bodyText)}`,
+  );
 };
 
 const sectionFor = (page: Page, date: string) =>
