@@ -85,3 +85,7 @@ export type IngredientState = {
   readonly status: AsyncStatus;
   readonly reload: () => Promise<void>;
 };
+
+export type FoodMealPlan = components["schemas"]["FoodMealPlanList"]["plans"][number];
+
+export type FoodMealPlanItem = FoodMealPlan["items"][number];

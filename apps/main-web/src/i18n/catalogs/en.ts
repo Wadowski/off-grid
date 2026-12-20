@@ -1670,6 +1670,20 @@ export const en = {
     },
   },
   food: {
+    planner: {
+      previous: "Previous",
+      next: "Next",
+      remove: "Remove",
+      loading: "Loading the meal planner",
+      loadFailed: "The meal planner could not be loaded.",
+      dayHeading: "Day",
+      foodTypes: {
+        breakfast: "Breakfast",
+        lunch: "Lunch",
+        dinner: "Dinner",
+        snack: "Snack",
+      },
+    },
     ingredients: {
       list: {
         heading: "Ingredients",

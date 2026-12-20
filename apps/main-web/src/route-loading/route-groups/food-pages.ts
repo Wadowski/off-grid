@@ -4,3 +4,4 @@
 export { EditIngredientPage } from "../../pages/edit-ingredient-page/edit-ingredient-page.js";
 export { IngredientsPage } from "../../pages/ingredients-page/ingredients-page.js";
 export { NewIngredientPage } from "../../pages/new-ingredient-page/new-ingredient-page.js";
+export { MealPlannerPage } from "../../pages/meal-planner-page/meal-planner-page.js";

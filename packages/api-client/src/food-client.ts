@@ -2,11 +2,17 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type {
+  AddFoodMealPlanItemRequest,
   CreateFoodIngredientRequest,
   FoodIngredientSearchQuery,
+  MoveFoodMealPlanItemRequest,
   UpdateFoodIngredientRequest,
 } from "@offgrid/contracts";
 import {
+  addFoodMealPlanItemRequestSchema,
+  foodMealPlanItemSchema,
+  foodMealPlanListSchema,
+  moveFoodMealPlanItemRequestSchema,
   createFoodIngredientCategoryRequestSchema,
   createFoodIngredientRequestSchema,
   foodAllergenListSchema,
@@ -27,6 +33,9 @@ import type { ApiClient } from "./types.js";
 
 const ingredientRoute = (ingredientId: string, route: string): string =>
   fillRoute(route, { id: ingredientId });
+
+const mealPlanItemRoute = (date: string, itemId: string, route: string): string =>
+  fillRoute(route, { date, itemId });
 
 export const createFoodClient = (client: ApiClient) => ({
   listUnits: async () => foodUnitListSchema.parse(await client.request("GET", foodRoutes.units)),
@@ -92,4 +101,37 @@ export const createFoodClient = (client: ApiClient) => ({
     foodIngredientSchema.parse(
       await client.request("POST", ingredientRoute(ingredientId, foodRoutes.archiveIngredient)),
     ),
+
+  listMealPlans: async (range: { from: string; to: string }, signal?: AbortSignal) =>
+    foodMealPlanListSchema.parse(
+      await client.request(
+        "GET",
+        `${foodRoutes.mealPlans}?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`,
+        undefined,
+        undefined,
+        signal,
+      ),
+    ),
+
+  addMealPlanItem: async (date: string, input: AddFoodMealPlanItemRequest) =>
+    foodMealPlanItemSchema.parse(
+      await client.request(
+        "POST",
+        fillRoute(foodRoutes.mealPlanItems, { date }),
+        addFoodMealPlanItemRequestSchema.parse(input),
+      ),
+    ),
+
+  moveMealPlanItem: async (date: string, itemId: string, input: MoveFoodMealPlanItemRequest) =>
+    foodMealPlanItemSchema.parse(
+      await client.request(
+        "POST",
+        mealPlanItemRoute(date, itemId, foodRoutes.moveMealPlanItem),
+        moveFoodMealPlanItemRequestSchema.parse(input),
+      ),
+    ),
+
+  removeMealPlanItem: async (date: string, itemId: string) => {
+    await client.request("DELETE", mealPlanItemRoute(date, itemId, foodRoutes.mealPlanItem));
+  },
 });

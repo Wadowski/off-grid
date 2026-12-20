@@ -40,3 +40,9 @@ export const archiveFoodIngredient = (ingredientId: string) =>
   webFoodClient.archiveIngredient(ingredientId);
 
 export const createFoodCategory = (name: string) => webFoodClient.createCategory(name);
+
+export const listMealPlans = (range: { from: string; to: string }) =>
+  webFoodClient.listMealPlans(range);
+
+export const removeMealPlanItem = (date: string, itemId: string) =>
+  webFoodClient.removeMealPlanItem(date, itemId);

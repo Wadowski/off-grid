@@ -133,3 +133,65 @@ describe("createFoodClient reference lists", () => {
     expect(JSON.parse(String(init?.body))).toEqual({ name: "Seeds" });
   });
 });
+
+describe("createFoodClient meal plans", () => {
+  const MEAL_ID = "9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+  const VERSION_ID = "0f1e2d3c-4b5a-4968-8778-6a5b4c3d2e1f";
+  const ITEM_ID = "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
+  const item = {
+    id: ITEM_ID,
+    date: "2026-03-01",
+    foodType: "breakfast",
+    startTime: "08:00",
+    durationMinutes: 30,
+    servings: 1,
+    notes: null,
+    status: "planned",
+    mealId: MEAL_ID,
+    mealVersionId: VERSION_ID,
+    versionNumber: 1,
+    latestVersionNumber: 1,
+    newerVersionAvailable: false,
+    title: "Porridge",
+    version: 1,
+    createdAt: NOW,
+    updatedAt: NOW,
+  };
+
+  it("lists the plans of a range and parses them", async () => {
+    const { food, transport } = foodWith({
+      plans: [{ date: "2026-03-01", notes: null, version: 1, items: [item] }],
+    });
+
+    const list = await food.listMealPlans({ from: "2026-03-01", to: "2026-03-07" });
+
+    expect(list.plans[0]?.items[0]?.title).toBe("Porridge");
+    expect(String(transport.mock.calls[0][0])).toBe(
+      `${BASE_URL}/food/meal-plans?from=2026-03-01&to=2026-03-07`,
+    );
+  });
+
+  it("adds an item to the plan of a date", async () => {
+    const { food, transport } = foodWith(item, 201);
+
+    const created = await food.addMealPlanItem("2026-03-01", {
+      mealId: MEAL_ID,
+      foodType: "breakfast",
+    });
+
+    expect(created.id).toBe(ITEM_ID);
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/food/meal-plans/2026-03-01/items`);
+    expect(init?.method).toBe("POST");
+  });
+
+  it("removes an item", async () => {
+    const { food, transport } = foodWith(undefined, 204);
+
+    await food.removeMealPlanItem("2026-03-01", ITEM_ID);
+
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/food/meal-plans/2026-03-01/items/${ITEM_ID}`);
+    expect(init?.method).toBe("DELETE");
+  });
+});
