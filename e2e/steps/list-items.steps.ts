@@ -146,18 +146,27 @@ const checkboxOf = (page: Page, text: string): Locator =>
 const statusOf = (page: Page, text: string): Locator =>
   itemRowOf(page, text).getByTestId("list-item-status");
 
+const createPersonalShoppingListAs = async (
+  world: ScenarioWorld,
+  title: string,
+): Promise<string> => {
+  const session = await ownSessionOf(world);
+  const created = await createListAs(world.api, session, {
+    scope: "personal",
+    title,
+    listType: "shopping",
+  });
+  expectStatus(created, 201, `Anna could not create the list ${title}`);
+  const listId = (bodyOf(created) as { id: string }).id;
+  listsOf(world).lists[title] = { id: listId, title, ownerName: ANNA, familyId: null };
+  return listId;
+};
+
 Given(
   /^Anna has a personal shopping list "([^"]*)" with the item "([^"]*)" marked as bought$/,
   async ({ world }, title: string, text: string) => {
     const session = await ownSessionOf(world);
-    const created = await createListAs(world.api, session, {
-      scope: "personal",
-      title,
-      listType: "shopping",
-    });
-    expectStatus(created, 201, `Anna could not create the list ${title}`);
-    const listId = (bodyOf(created) as { id: string }).id;
-    listsOf(world).lists[title] = { id: listId, title, ownerName: ANNA, familyId: null };
+    const listId = await createPersonalShoppingListAs(world, title);
     const added = await addListItemAs(world.api, session, listId, text);
     expectStatus(added, 201, `Anna could not add ${text}`);
     const checked = await checkListItemAs(
@@ -167,6 +176,25 @@ Given(
       (bodyOf(added) as { version: number }).version,
     );
     expectStatus(checked, 200, `Anna could not mark ${text} as bought`);
+  },
+);
+
+Given(
+  /^Anna has a personal shopping list "([^"]*)" with the item "([^"]*)" marked as bought and the item "([^"]*)" to buy$/,
+  async ({ world }, title: string, boughtText: string, openText: string) => {
+    const session = await ownSessionOf(world);
+    const listId = await createPersonalShoppingListAs(world, title);
+    const bought = await addListItemAs(world.api, session, listId, boughtText);
+    expectStatus(bought, 201, `Anna could not add ${boughtText}`);
+    const checked = await checkListItemAs(
+      world.api,
+      session,
+      (bodyOf(bought) as { id: string }).id,
+      (bodyOf(bought) as { version: number }).version,
+    );
+    expectStatus(checked, 200, `Anna could not mark ${boughtText} as bought`);
+    const open = await addListItemAs(world.api, session, listId, openText);
+    expectStatus(open, 201, `Anna could not add ${openText}`);
   },
 );
 
@@ -229,6 +257,10 @@ When(
   },
 );
 
+When(/^Anna opens the list "([^"]*)"$/, async ({ page, world }, title: string) => {
+  await openListAs(page, world, title);
+});
+
 When(/^Anna marks the item "([^"]*)" as bought$/, async ({ page, world }, text: string) => {
   await openListWithItemAs(page, world, text);
   await checkboxOf(page, text).check();
@@ -268,6 +300,28 @@ Then(
     await expect(itemRowOf(page, text)).toBeVisible();
   },
 );
+
+Then(/^Anna sees the item "([^"]*)" as bought$/, async ({ page }, text: string) => {
+  await expect(statusOf(page, text)).toHaveText("Bought");
+});
+
+Then(/^Anna sees the item "([^"]*)" to buy$/, async ({ page }, text: string) => {
+  await expect(statusOf(page, text)).toHaveText("To buy");
+});
+
+Then(/^Anna sees the done group below the open items$/, async ({ page }) => {
+  const doneGroup = page.getByTestId("list-item-done-group");
+  const openRows = page.getByTestId("list-item-open-rows");
+  await expect(doneGroup).toBeVisible();
+  const doneBox = await doneGroup.boundingBox();
+  const openBox = await openRows.boundingBox();
+  if (doneBox === null || openBox === null) {
+    throw new Error("The done group and the open rows must both be rendered.");
+  }
+  expect(doneBox.y, "The done group must start below the open items").toBeGreaterThanOrEqual(
+    openBox.y + openBox.height,
+  );
+});
 
 Then(/^the item "([^"]*)" is to buy$/, async ({ page }, text: string) => {
   await expect(statusOf(page, text)).toHaveText("To buy");

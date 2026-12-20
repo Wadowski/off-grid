@@ -48,10 +48,10 @@ Feature: Items on a list
     When Ben marks the item "Milk" as bought
     Then Ben is told the item was changed by someone else
 
-  @wip @ui @screen:lists-desktop-detail
+  @ui @screen:lists-desktop-detail
   Scenario: The list detail shows its items, their statuses and the done group
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna has a personal shopping list "Groceries" with the item "Milk" and the item "Bread" marked as bought
+    And Anna has a personal shopping list "Groceries" with the item "Milk" marked as bought and the item "Bread" to buy
     When Anna opens the list "Groceries"
     Then Anna sees the item "Milk" as bought
     And Anna sees the item "Bread" to buy
