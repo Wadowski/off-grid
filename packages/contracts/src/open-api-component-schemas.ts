@@ -126,6 +126,11 @@ import { listShareSchema } from "./list-share-schema.js";
 import { listShareListSchema } from "./list-share-list-schema.js";
 import { listShareTargetListSchema } from "./list-share-target-list-schema.js";
 import { listItemSuggestionPageSchema } from "./list-item-suggestion-page-schema.js";
+import { listItemPageSchema } from "./list-item-page-schema.js";
+import { listItemSchema } from "./list-item-schema.js";
+import { createListItemRequestSchema } from "./create-list-item-request-schema.js";
+import { updateListItemRequestSchema } from "./update-list-item-request-schema.js";
+import { setListItemCheckedRequestSchema } from "./set-list-item-checked-request-schema.js";
 import { createListShareRequestSchema } from "./create-list-share-request-schema.js";
 import { updateListShareRequestSchema } from "./update-list-share-request-schema.js";
 import { sharedListsGroupListSchema } from "./shared-lists-group-list-schema.js";
@@ -258,6 +263,11 @@ export const openApiComponentSchemas = {
   List: listSchema,
   ListCounts: listCountsSchema,
   ListItemSuggestionPage: listItemSuggestionPageSchema,
+  ListItem: listItemSchema,
+  ListItemPage: listItemPageSchema,
+  CreateListItemRequest: createListItemRequestSchema,
+  UpdateListItemRequest: updateListItemRequestSchema,
+  SetListItemCheckedRequest: setListItemCheckedRequestSchema,
   CreateListCalendarEventRequest: createListCalendarEventRequestSchema,
   ListCalendarEvent: listCalendarEventSchema,
 } satisfies Record<string, z.ZodType>;

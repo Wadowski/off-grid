@@ -308,6 +308,7 @@ export * from "./list-item-id-schema.js";
 export * from "./list-item-params-schema.js";
 export * from "./list-item-removed-v1.js";
 export * from "./list-item-schema.js";
+export * from "./list-item-page-schema.js";
 export * from "./list-item-status-schema.js";
 export * from "./list-item-text-schema.js";
 export * from "./list-item-updated-v1.js";

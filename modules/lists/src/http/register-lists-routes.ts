@@ -7,6 +7,7 @@ import { registerCreateListCalendarEvent } from "./calendar-event/register-creat
 import { registerCountLists } from "./lists/register-count-lists.js";
 import { registerCreateList } from "./lists/register-create-list.js";
 import { registerCreateListItem } from "./items/register-create-list-item.js";
+import { registerListListItems } from "./items/register-list-list-items.js";
 import { registerRestoreListItem } from "./items/register-restore-list-item.js";
 import { registerSetListItemChecked } from "./items/register-set-list-item-checked.js";
 import { registerTrashListItem } from "./items/register-trash-list-item.js";
@@ -31,6 +32,7 @@ export const registerListsRoutes = (api: FastifyInstance, context: ListsRouteCon
   registerListSharesRoutes(api, context);
   registerSearchLists(api, context);
   registerListItemSuggestions(api, context);
+  registerListListItems(api, context);
   registerCreateListItem(api, context);
   registerUpdateListItem(api, context);
   registerSetListItemChecked(api, context);

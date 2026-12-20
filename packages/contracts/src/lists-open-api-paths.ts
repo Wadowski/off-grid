@@ -5,6 +5,7 @@ import { z } from "zod";
 import { jsonContent } from "./json-content.js";
 import { listItemSuggestionListQuerySchema } from "./list-item-suggestion-list-query-schema.js";
 import { listListQuerySchema } from "./list-list-query-schema.js";
+import { listItemParamsSchema } from "./list-item-params-schema.js";
 import { listParamsSchema } from "./list-params-schema.js";
 import { listShareParamsSchema } from "./list-share-params-schema.js";
 import { listSearchQuerySchema } from "./list-search-query-schema.js";
@@ -23,6 +24,18 @@ const listCalendarEventContent = jsonContent("ListCalendarEvent");
 const listPageContent = jsonContent("ListPage");
 const listContent = jsonContent("List");
 const listCountsContent = jsonContent("ListCounts");
+const listItemContent = jsonContent("ListItem");
+const listItemPageContent = jsonContent("ListItemPage");
+const conflict = {
+  description:
+    "VERSION_CONFLICT: the item changed since expectedVersion. The response gives currentVersion; nothing is changed.",
+  content: errorContent,
+};
+const invalidListItem = {
+  description:
+    "VALIDATION_FAILED: the status is not a status of this list type, or the assignee cannot see this list. Nothing is changed.",
+  content: errorContent,
+};
 
 const unauthenticated = {
   description: "UNAUTHENTICATED: the request has no signed-in person.",
@@ -44,6 +57,13 @@ const forbidden = {
   description:
     "FORBIDDEN: the list is visible to the person, but the action needs more access than they have.",
   content: errorContent,
+};
+
+const itemIdParameter = {
+  name: "itemId",
+  in: "path",
+  required: true,
+  schema: z.toJSONSchema(listItemParamsSchema.shape.itemId),
 };
 
 const listIdParameter = {
@@ -174,6 +194,103 @@ const listListParameters = [
 ];
 
 export const listsOpenApiPaths = {
+  [toOpenApiPath(listsRoutes.listItems)]: {
+    get: {
+      operationId: "listListItems",
+      summary:
+        "List the live items of a live list the signed-in person can see, open items by position, then the checked items",
+      parameters: [listIdParameter],
+      responses: {
+        "200": { description: "The items of the list.", content: listItemPageContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "404": notFound,
+      },
+    },
+    post: {
+      operationId: "createListItem",
+      summary: "Add an item to a live list the signed-in person can edit",
+      parameters: [listIdParameter],
+      requestBody: { required: true, content: jsonContent("CreateListItemRequest") },
+      responses: {
+        "201": { description: "The created item.", content: listItemContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "404": notFound,
+        "422": invalidListItem,
+      },
+    },
+  },
+  [toOpenApiPath(listsRoutes.listItem)]: {
+    patch: {
+      operationId: "updateListItem",
+      summary: "Change the text, status or assignee of a live item, checked by version",
+      parameters: [itemIdParameter],
+      requestBody: { required: true, content: jsonContent("UpdateListItemRequest") },
+      responses: {
+        "200": { description: "The changed item.", content: listItemContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "404": notFound,
+        "409": conflict,
+        "422": invalidListItem,
+      },
+    },
+    delete: {
+      operationId: "trashListItem",
+      summary: "Move a live item to the trash",
+      parameters: [itemIdParameter],
+      responses: {
+        "200": { description: "The trashed item.", content: listItemContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "404": notFound,
+      },
+    },
+  },
+  [toOpenApiPath(listsRoutes.listItemCheck)]: {
+    post: {
+      operationId: "checkListItem",
+      summary: "Check a live item, which sets the done status of its list type",
+      parameters: [itemIdParameter],
+      requestBody: { required: true, content: jsonContent("SetListItemCheckedRequest") },
+      responses: {
+        "200": { description: "The checked item.", content: listItemContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "404": notFound,
+        "409": conflict,
+        "422": invalidListItem,
+      },
+    },
+    delete: {
+      operationId: "uncheckListItem",
+      summary: "Uncheck a live item, which sets the open status of its list type",
+      parameters: [itemIdParameter],
+      requestBody: { required: true, content: jsonContent("SetListItemCheckedRequest") },
+      responses: {
+        "200": { description: "The unchecked item.", content: listItemContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "404": notFound,
+        "409": conflict,
+        "422": invalidListItem,
+      },
+    },
+  },
+  [toOpenApiPath(listsRoutes.restoreListItem)]: {
+    post: {
+      operationId: "restoreListItem",
+      summary: "Restore a trashed item whose list is live",
+      parameters: [itemIdParameter],
+      responses: {
+        "200": { description: "The restored item.", content: listItemContent },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "404": notFound,
+      },
+    },
+  },
   [toOpenApiPath(listsRoutes.listCalendarEvent)]: {
     post: {
       operationId: "createListCalendarEvent",
