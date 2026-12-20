@@ -148,6 +148,14 @@ const checkboxOf = (page: Page, text: string): Locator =>
 const statusOf = (page: Page, text: string): Locator =>
   itemRowOf(page, text).getByTestId("list-item-status");
 
+const selectPhoneTabHoldingDoneState = async (page: Page, done: boolean): Promise<void> => {
+  const detail = page.getByTestId("lists-mobile-detail");
+  if ((await detail.count()) === 0) {
+    return;
+  }
+  await detail.getByTestId(done ? "segmented-option-done" : "segmented-option-open").click();
+};
+
 const createPersonalShoppingListAs = async (
   world: ScenarioWorld,
   title: string,
@@ -309,14 +317,17 @@ Then(/^Anna sees the done group below the open items$/, async ({ page }) => {
 });
 
 Then(/^the item "([^"]*)" is to buy$/, async ({ page }, text: string) => {
+  await selectPhoneTabHoldingDoneState(page, false);
   await expect(statusOf(page, text)).toHaveText("To buy");
 });
 
 Then(/^the item "([^"]*)" is bought$/, async ({ page }, text: string) => {
+  await selectPhoneTabHoldingDoneState(page, true);
   await expect(statusOf(page, text)).toHaveText("Bought");
 });
 
 Then(/^the item "([^"]*)" is done$/, async ({ page }, text: string) => {
+  await selectPhoneTabHoldingDoneState(page, true);
   await expect(statusOf(page, text)).toHaveText("Done");
 });
 

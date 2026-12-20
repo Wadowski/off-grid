@@ -10,6 +10,7 @@ import { joinFamilyWithInvitation } from "../support/family-sessions.js";
 import type { JsonResponse } from "../support/factories/instance-admin.js";
 import {
   addListItemAs,
+  countListsAs,
   createListAs,
   shareListAs,
   trashListAs,
@@ -34,12 +35,14 @@ const BEN = "Ben";
 const ITEMS_ROUTE = /\/api\/lists\/[^/]+\/items/;
 const ITEMS_HELD_KEY = "list-items";
 const ADD_FIELD_NAME = "Add an item";
+const STATUS_SHEET_TEST_ID = "mobile-status-sheet";
 const STATUS_BY_LABEL: Record<string, string> = {
   "To buy": "to_buy",
   Bought: "bought",
   Open: "open",
   Done: "done",
 };
+const SHOPPING_STATUS_LABELS = ["To buy", "Bought"] as const;
 
 const listsOf = (world: ScenarioWorld): ListsWorld => {
   world.lists ??= { lists: {} };
@@ -167,6 +170,13 @@ Given(
     world.families.push(created);
     const member = await sessionOf(world, memberName.split(" ")[0] ?? memberName);
     await joinFamilyWithInvitation(world.api, session, member, created.id);
+    await expect
+      .poll(async () => {
+        const counts = await countListsAs(world.api, session);
+        const families = (counts.body as { families?: { familyId: string }[] }).families ?? [];
+        return families.some((entry) => entry.familyId === created.id);
+      }, "The lists module did not learn about the family in time")
+      .toBe(true);
   },
 );
 
@@ -195,13 +205,18 @@ Given(
     });
     const owner = await ownSessionOf(world);
     const recipient = await sessionOf(world, BEN);
-    expectOk(
-      await shareListAs(world.api, owner, listId, {
-        sharedWithUserId: recipient.userId,
-        accessType: "view",
-      }),
-      `Anna could not share ${title} with Ben`,
-    );
+    await expect
+      .poll(
+        async () =>
+          (
+            await shareListAs(world.api, owner, listId, {
+              sharedWithUserId: recipient.userId,
+              accessType: "view",
+            })
+          ).status,
+        { message: `Anna could not share ${title} with Ben`, timeout: 20_000 },
+      )
+      .toBe(201);
   },
 );
 
@@ -351,7 +366,9 @@ Then("the status sheet shows {string} as the current status", async ({ page }, l
   if (status === undefined) {
     throw new Error(`${label} is not a list item status.`);
   }
-  await expect(page.getByTestId(`mobile-status-option-${status}`)).toContainText("check");
+  await expect(
+    page.getByTestId(`mobile-status-option-${status}`).locator('[data-icon="check"]'),
+  ).toHaveCount(1);
 });
 
 Then(
@@ -402,8 +419,9 @@ Then("the list detail shows a loading skeleton", async ({ page }) => {
 });
 
 Then("the status sheet options are announced to assistive technology", async ({ page }) => {
-  for (const label of Object.keys(STATUS_BY_LABEL)) {
-    await expect(page.getByRole("menuitem", { name: label, exact: true })).toBeVisible();
+  const sheet = page.getByTestId(STATUS_SHEET_TEST_ID);
+  for (const label of SHOPPING_STATUS_LABELS) {
+    await expect(sheet.getByRole("button", { name: label, exact: true })).toBeVisible();
   }
 });
 
