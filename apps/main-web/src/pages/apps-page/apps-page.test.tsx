@@ -11,7 +11,7 @@ describe("AppsPage", () => {
     cleanup();
   });
 
-  it("lists the apps, linking the ones that exist and marking the planned ones unavailable", () => {
+  it("lists the apps and links each of them", () => {
     const { container } = render(
       <MemoryRouter>
         <AppsPage />
@@ -27,8 +27,9 @@ describe("AppsPage", () => {
       "/notes",
       "/lists",
       "/files",
+      "/meals/ingredients",
       "/settings",
     ]);
-    expect(container.querySelectorAll('[aria-disabled="true"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[aria-disabled="true"]')).toHaveLength(0);
   });
 });

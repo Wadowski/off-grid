@@ -13,6 +13,7 @@ export { subscribeNotifications } from "./subscribe-notifications.js";
 export { createRelationsClient } from "./relations-client.js";
 export { createSystemClient } from "./system-client.js";
 export { createFamilyClient } from "./family-client.js";
+export { createFoodClient } from "./food-client.js";
 export { createApiClient } from "./create-api-client.js";
 export { sendUploadXhr } from "./send-upload-xhr.js";
 export type {
