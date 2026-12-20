@@ -45,6 +45,7 @@ export * from "./food-ingredient-schemas.js";
 export * from "./food-routes.js";
 export * from "./food-meal-schemas.js";
 export * from "./food-meal-type-schemas.js";
+export * from "./food-meal-nutrition-schemas.js";
 export * from "./ingredient-archived-v1.js";
 export * from "./ingredient-created-v1.js";
 export * from "./ingredient-event-payload-schema.js";
