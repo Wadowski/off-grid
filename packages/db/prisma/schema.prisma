@@ -1017,9 +1017,20 @@ model FoodMealVersion {
   forks         FoodMeal[]                  @relation("MealForkedFromVersion")
   ingredients   FoodMealVersionIngredient[]
   translations  FoodMealTranslation[]
+  nutrition     FoodMealVersionNutrition?
 
   @@unique([mealId, versionNumber])
   @@map("meal_version")
+  @@schema("food")
+}
+
+model FoodMealVersionNutrition {
+  mealVersionId String          @id @map("meal_version_id") @db.Uuid
+  payload       Json
+  computedAt    DateTime        @default(now()) @map("computed_at") @db.Timestamptz(6)
+  mealVersion   FoodMealVersion @relation(fields: [mealVersionId], references: [id])
+
+  @@map("meal_version_nutrition")
   @@schema("food")
 }
 
