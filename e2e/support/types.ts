@@ -98,3 +98,20 @@ export type FoodMealDraft = {
   }[];
   images?: { fileId: string; caption?: string }[];
 };
+
+export type FoodPlanItemBody = {
+  id: string;
+  date: string;
+  foodType: string;
+  startTime: string;
+  durationMinutes: number;
+  status: string;
+  versionNumber: number;
+  latestVersionNumber: number;
+  newerVersionAvailable: boolean;
+  version: number;
+};
+
+export type FoodPlanListBody = {
+  plans: { date: string; items: FoodPlanItemBody[] }[];
+};
