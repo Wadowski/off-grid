@@ -11,6 +11,10 @@ import { uuidSchema } from "./uuid-schema.js";
 
 const MAX_INGREDIENTS_PER_VERSION = 200;
 
+const MAX_STEPS_PER_VERSION = 100;
+
+const MAX_IMAGES_PER_VERSION = 20;
+
 const mealTitleSchema = z.string().trim().min(1).max(100);
 
 const mealDescriptionSchema = z.string().trim().min(1).max(5000);
@@ -28,6 +32,43 @@ const mealIngredientInputSchema = z.strictObject({
   quantity: ingredientQuantitySchema,
   note: z.string().trim().min(1).max(200).optional(),
   optional: z.boolean().default(false),
+});
+
+const stepInstructionSchema = z.string().trim().min(1).max(2000);
+
+const stepLeadTimeMinutesSchema = z.number().int().min(1).max(20_160);
+
+const stepPrepLabelSchema = z.string().trim().min(1).max(100);
+
+const imageCaptionSchema = z.string().trim().min(1).max(200);
+
+const mealStepInputSchema = z
+  .strictObject({
+    instruction: stepInstructionSchema,
+    durationMinutes: minutesSchema.optional(),
+    prepLeadTimeMinutes: stepLeadTimeMinutesSchema.optional(),
+    prepLabel: stepPrepLabelSchema.optional(),
+  })
+  .superRefine((step, context) => {
+    if (step.prepLeadTimeMinutes !== undefined && step.prepLabel === undefined) {
+      context.addIssue({
+        code: "custom",
+        path: ["prepLabel"],
+        message: "A step with a lead time needs a label.",
+      });
+    }
+    if (step.prepLabel !== undefined && step.prepLeadTimeMinutes === undefined) {
+      context.addIssue({
+        code: "custom",
+        path: ["prepLeadTimeMinutes"],
+        message: "A step with a label needs a lead time.",
+      });
+    }
+  });
+
+const mealImageInputSchema = z.strictObject({
+  fileId: uuidSchema,
+  caption: imageCaptionSchema.optional(),
 });
 
 const mealTranslationSchema = z.strictObject({
@@ -49,6 +90,8 @@ const mealVersionContentFields = {
   difficulty: foodMealDifficultySchema.optional(),
   coverFileId: uuidSchema.optional(),
   ingredients: z.array(mealIngredientInputSchema).min(1).max(MAX_INGREDIENTS_PER_VERSION),
+  steps: z.array(mealStepInputSchema).max(MAX_STEPS_PER_VERSION).default([]),
+  images: z.array(mealImageInputSchema).max(MAX_IMAGES_PER_VERSION).default([]),
   translations: mealTranslationsSchema.optional(),
 };
 
@@ -75,6 +118,18 @@ const mealIngredientSchema = z.strictObject({
   optional: z.boolean(),
 });
 
+const mealStepSchema = z.strictObject({
+  instruction: stepInstructionSchema,
+  durationMinutes: minutesSchema.nullable(),
+  prepLeadTimeMinutes: stepLeadTimeMinutesSchema.nullable(),
+  prepLabel: stepPrepLabelSchema.nullable(),
+});
+
+const mealImageSchema = z.strictObject({
+  fileId: uuidSchema,
+  caption: imageCaptionSchema.nullable(),
+});
+
 export const foodMealVersionSchema = z.strictObject({
   mealId: foodMealIdSchema,
   versionNumber: versionNumberSchema,
@@ -86,6 +141,8 @@ export const foodMealVersionSchema = z.strictObject({
   difficulty: foodMealDifficultySchema.nullable(),
   coverFileId: uuidSchema.nullable(),
   ingredients: z.array(mealIngredientSchema),
+  steps: z.array(mealStepSchema),
+  images: z.array(mealImageSchema),
   translations: mealTranslationsSchema,
   createdAt: timestampSchema,
 });

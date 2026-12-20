@@ -61,6 +61,15 @@ export type FoodMealVersionBody = {
   versionNumber: number;
   title: string;
   ingredients: { ingredientId: string; quantity: number }[];
+  steps: FoodMealStepBody[];
+  images: { fileId: string; caption: string | null }[];
+};
+
+export type FoodMealStepBody = {
+  instruction: string;
+  durationMinutes: number | null;
+  prepLeadTimeMinutes: number | null;
+  prepLabel: string | null;
 };
 
 export type FoodMealBody = {
@@ -81,4 +90,11 @@ export type FoodMealDraft = {
   title: string;
   servings: number;
   ingredients: { ingredientId: string; quantity: number }[];
+  steps?: {
+    instruction: string;
+    durationMinutes?: number;
+    prepLeadTimeMinutes?: number;
+    prepLabel?: string;
+  }[];
+  images?: { fileId: string; caption?: string }[];
 };

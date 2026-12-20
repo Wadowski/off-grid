@@ -174,6 +174,18 @@ export interface MealIngredientLine {
   readonly optional: boolean;
 }
 
+export interface MealStep {
+  readonly instruction: string;
+  readonly durationMinutes: number | null;
+  readonly prepLeadTimeMinutes: number | null;
+  readonly prepLabel: string | null;
+}
+
+export interface MealImage {
+  readonly fileId: string;
+  readonly caption: string | null;
+}
+
 export interface MealTranslation {
   readonly title: string;
   readonly description: string | null;
@@ -193,6 +205,8 @@ export interface MealVersionContent {
   readonly difficulty: MealDifficulty | null;
   readonly coverFileId: string | null;
   readonly ingredients: readonly MealIngredientLine[];
+  readonly steps: readonly MealStep[];
+  readonly images: readonly MealImage[];
   readonly translations: MealTranslations;
 }
 
@@ -239,6 +253,8 @@ export interface MealVersionRow {
     readonly note: string | null;
     readonly optional: boolean;
   }[];
+  readonly steps: readonly (MealStep & { readonly sortOrder: number })[];
+  readonly images: readonly (MealImage & { readonly sortOrder: number })[];
   readonly translations: readonly {
     readonly locale: string;
     readonly title: string;

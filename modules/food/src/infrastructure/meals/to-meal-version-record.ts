@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { FOOD_LOCALES } from "../../constants.js";
+import { toMealImageRecord } from "./to-meal-image-record.js";
+import { toMealStepRecord } from "./to-meal-step-record.js";
 import type {
   MealDifficulty,
   MealTranslations,
@@ -51,6 +53,12 @@ export const toMealVersionRecord = (row: MealVersionRow): MealVersionRecord => (
       note: line.note,
       optional: line.optional,
     })),
+  steps: [...row.steps]
+    .sort((left, right) => left.sortOrder - right.sortOrder)
+    .map(toMealStepRecord),
+  images: [...row.images]
+    .sort((left, right) => left.sortOrder - right.sortOrder)
+    .map(toMealImageRecord),
   translations: toTranslations(row.translations),
   createdAt: row.createdAt,
 });
