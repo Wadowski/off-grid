@@ -102,7 +102,7 @@ When(
     const container = page.getByTestId(`meal-planner-${foodType}-${date}`);
     await container.getByLabel(`meal-${foodType}-${date}`).selectOption({ label: title });
     await container.getByRole("button", { name: "Add" }).click();
-    await expect(container.getByText(title)).toBeVisible();
+    await expect(container.locator("li", { hasText: title })).toBeVisible();
   },
 );
 
@@ -125,14 +125,16 @@ When("the person goes to the next day", async ({ page }) => {
 Then(
   "the week view shows {string} in the {string} row on {string}",
   async ({ page }, title: string, foodType: string, date: string) => {
-    await expect(page.getByTestId(`meal-planner-${foodType}-${date}`)).toContainText(title);
+    await expect(
+      page.getByTestId(`meal-planner-${foodType}-${date}`).locator("li", { hasText: title }),
+    ).toHaveCount(1);
   },
 );
 
 Then(
   "the week view does not show {string} on {string}",
   async ({ page }, title: string, date: string) => {
-    await expect(sectionFor(page, date)).not.toContainText(title);
+    await expect(sectionFor(page, date).locator("li", { hasText: title })).toHaveCount(0);
   },
 );
 
@@ -140,7 +142,9 @@ Then(
   "the day view shows {string} under {string}",
   async ({ page }, title: string, foodType: string) => {
     const date = currentDate(page);
-    await expect(page.getByTestId(`meal-planner-${foodType}-${date}`)).toContainText(title);
+    await expect(
+      page.getByTestId(`meal-planner-${foodType}-${date}`).locator("li", { hasText: title }),
+    ).toHaveCount(1);
   },
 );
 
