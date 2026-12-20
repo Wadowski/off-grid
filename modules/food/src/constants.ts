@@ -15,4 +15,5 @@ export const MEAL_VERSION_INCLUDE = {
 export const MEAL_INCLUDE = {
   currentVersion: { include: MEAL_VERSION_INCLUDE },
   forkedFromVersion: { select: { mealId: true, versionNumber: true } },
+  mealTypes: { select: { mealTypeCode: true } },
 };
