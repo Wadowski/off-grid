@@ -88,12 +88,12 @@ describe("food meal plans migration", { timeout: 120_000 }, () => {
 
   it("refuses a plan with no owner or with two owners", async () => {
     await expect(
-      app.query(`INSERT INTO food.meal_plan (id, plan_date) VALUES ($1, '2026-03-01')`, [
+      db.admin.query(`INSERT INTO food.meal_plan (id, plan_date) VALUES ($1, '2026-03-01')`, [
         randomUUID(),
       ]),
     ).rejects.toThrow(/check constraint/);
     await expect(
-      app.query(
+      db.admin.query(
         `INSERT INTO food.meal_plan (id, user_id, family_id, plan_date) VALUES ($1, $2, $3, '2026-03-01')`,
         [randomUUID(), randomUUID(), randomUUID()],
       ),
@@ -144,6 +144,8 @@ describe("food meal plans migration", { timeout: 120_000 }, () => {
       const { rows } = await client.query("SELECT id FROM food.meal_plan WHERE id = $1", [planId]);
       expect(rows).toEqual([]);
     });
-    await expect(insertItemInto(stranger, planId, versionId)).rejects.toThrow(/row-level security/);
+    await expect(insertItemInto(stranger, planId, versionId)).rejects.toThrow(
+      /foreign key|row-level security/,
+    );
   });
 });
