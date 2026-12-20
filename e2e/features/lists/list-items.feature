@@ -53,3 +53,49 @@ Feature: Items on a list
     When Ben marks the item "Milk" as bought
     Then Ben is told the item was changed by someone else
 
+  @wip @ui @screen:lists-desktop-detail
+  Scenario: The list detail shows its items, their statuses and the done group
+    Given Anna is signed in
+    And Anna has a personal shopping list "Groceries" with the item "Milk" and the item "Bread" marked as bought
+    When Anna opens the list "Groceries"
+    Then Anna sees the item "Milk" as bought
+    And Anna sees the item "Bread" to buy
+    And Anna sees the done group below the open items
+
+  @wip @a11y
+  Scenario: I check an item with the keyboard
+    Given Anna is signed in
+    And Anna has a personal shopping list "Groceries" with the item "Milk"
+    And Anna has opened the list "Groceries"
+    When Anna moves to the checkbox of the item "Milk" with the keyboard
+    And Anna presses Space on the checkbox of the item "Milk"
+    Then the item "Milk" is bought
+    And the checkbox of the item "Milk" is checked
+
+  @wip
+  Scenario: Adding an item with Enter keeps the add field focused and empty
+    Given Anna is signed in
+    And Anna has a personal shopping list "Groceries"
+    And Anna has opened the list "Groceries"
+    When Anna types "Eggs" in the add field and presses Enter
+    Then Anna sees the item "Eggs" on the list "Groceries"
+    And the add field is empty and focused
+
+  @wip
+  Scenario: A change made by Ben appears for Anna without a reload
+    Given Anna is signed in
+    And Anna and Ben are both members of the family "Home"
+    And Anna has a family shopping list "Groceries" in the family "Home" with the item "Milk"
+    And Anna has opened the list "Groceries"
+    When Ben marks the item "Milk" as bought
+    Then Anna sees the item "Milk" as bought without reloading the page
+    And Anna is told the list was changed by someone else
+
+  @wip
+  Scenario: A view sharee cannot check or add items
+    Given Anna is signed in
+    And Ben has a personal shopping list "Groceries" with the item "Milk"
+    And Ben has shared the list "Groceries" with Anna as view
+    When Anna opens the shared list "Groceries"
+    Then Anna sees the item "Milk" without a checkbox
+    And Anna sees no add field on the list "Groceries"
