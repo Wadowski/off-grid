@@ -1046,6 +1046,7 @@ model FoodMealVersion {
   nutrition     FoodMealVersionNutrition?
   steps         FoodMealVersionStep[]
   images        FoodMealVersionImage[]
+  planItems     FoodMealPlanItem[]
 
   @@unique([mealId, versionNumber])
   @@map("meal_version")
@@ -1147,5 +1148,45 @@ model FoodMealTranslation {
 
   @@id([mealVersionId, locale])
   @@map("meal_translation")
+  @@schema("food")
+}
+
+model FoodMealPlan {
+  id        String             @id @db.Uuid
+  familyId  String?            @map("family_id") @db.Uuid
+  userId    String?            @map("user_id") @db.Uuid
+  planDate  DateTime           @map("plan_date") @db.Date
+  notes     String?            @db.VarChar(2000)
+  version   Int                @default(1)
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime           @default(now()) @map("updated_at") @db.Timestamptz(6)
+  items     FoodMealPlanItem[]
+
+  @@map("meal_plan")
+  @@schema("food")
+}
+
+model FoodMealPlanItem {
+  id              String          @id @db.Uuid
+  mealPlanId      String          @map("meal_plan_id") @db.Uuid
+  familyId        String?         @map("family_id") @db.Uuid
+  userId          String?         @map("user_id") @db.Uuid
+  mealVersionId   String          @map("meal_version_id") @db.Uuid
+  foodType        String          @map("food_type") @db.VarChar(20)
+  startTime       DateTime        @map("start_time") @db.Time(6)
+  durationMinutes Int             @map("duration_minutes")
+  servings        Int
+  notes           String?         @db.VarChar(500)
+  status          String          @default("planned") @db.VarChar(10)
+  createdBy       String          @map("created_by") @db.Uuid
+  version         Int             @default(1)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime        @default(now()) @map("updated_at") @db.Timestamptz(6)
+  plan            FoodMealPlan    @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  mealVersion     FoodMealVersion @relation(fields: [mealVersionId], references: [id])
+
+  @@index([mealPlanId, startTime])
+  @@index([mealVersionId])
+  @@map("meal_plan_item")
   @@schema("food")
 }
