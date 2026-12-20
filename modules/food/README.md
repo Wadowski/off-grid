@@ -20,6 +20,8 @@ Owner: module team (food)
 - Meal type routes: `GET /food/meal-types` (any signed-in user, a bare list sorted by code, named by `Accept-Language` with English fallback), `POST /food/meal-types` (any signed-in user, `{ name }`, 201, 400 for a name with no letter or digit, 409 for an existing code), `PUT /food/meals/:id/types` (`{ typeCodes }` replaces the whole set; only the creator, 403 otherwise; an unknown type 400, an unknown meal 404; archived meals allowed). Meal responses carry `typeCodes`. `GET /food/meals` takes one or more `type` values, repeated or comma separated, and matches meals with any of them. A set change bumps the meal row `version` and creates no meal version; an unchanged set changes nothing.
 - Status: the reference data feature (`e2e/features/food/food-reference-data.feature`), the ingredients feature (`e2e/features/food/food-ingredients.feature`) and the meal types feature (`e2e/features/food/food-meal-types.feature`) stay `@wip` until the compose e2e run passes.
 
+- Day plans (OG-342, [ADR 0076](../../docs/adr/0076-food-day-plans.md)): tables `meal_plan` and `meal_plan_item` (migration `20261229000000_food_meal_plans`), scope `family-or-user` with an owner-only policy on `user_id` until OG-346. One plan per owner per date. An item is pinned to a `meal_version_id`, and only an explicit `versionNumber` switches it. Routes (owner only; another person gets 404): `GET /food/meal-plans?from=&to=` (at most 62 days), `POST /food/meal-plans/:date/items`, `PATCH /food/meal-plans/:date/items/:itemId` (needs `version`), `POST /food/meal-plans/:date/items/:itemId/move` (needs `version`), `DELETE /food/meal-plans/:date/items/:itemId` and `PATCH /food/meal-plans/:date` for the plan notes. Food types are breakfast, lunch, dinner and snack, with default times 08:00, 13:00, 18:00 and 16:00 and durations 30, 45, 60 and 15 minutes. An archived meal cannot be added or switched to (409 `CONFLICT`).
+
 ## Published events
 
 - `ingredient-created-v1` and `ingredient-updated-v1`: `ingredientId`, `name`, `categoryCode`, `unit`, `nutrients` (code and amount, only known values), `allergenCodes`, `dietTypeCodes`, `archivedAt` and `version`.
@@ -27,6 +29,7 @@ Owner: module team (food)
 - `meal-created-v1`: `mealId`, `forkedFrom` (meal id and version number, or null), the version snapshot (`versionNumber`, `title`, `description`, `servings`, `prepMinutes`, `cookMinutes`, `difficulty`, `coverFileId`, `ingredients` with `ingredientId`, `quantity` and `optional`) and the meal row `version`.
 - `meal-version-published-v1`: the same snapshot without `forkedFrom`.
 - `meal-archived-v1`: `mealId`, `archivedAt` and `version`.
+- `meal-plan-item-scheduled-v1`, `meal-plan-item-updated-v1` and `meal-plan-item-removed-v1`: the full item state (`itemId`, `planId`, `date`, `foodType`, `startTime`, `durationMinutes`, `servings`, `status`, `notes`, `mealId`, `mealVersionId`, `versionNumber`, `title` and the item `version`). Written in the same transaction as the change.
 - `meal-types-changed-v1`: `mealId`, `typeCodes` (sorted) and the meal row `version`. Written only when the set changed.
 - The events are user-owned (no family), carry the row `version` as the source version, and are written to the outbox in the same transaction as the change. They carry no creator. Nothing consumes them yet; the nutrition and day plan issues will.
 

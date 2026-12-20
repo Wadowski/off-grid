@@ -19,3 +19,27 @@ export const MEAL_INCLUDE = {
   forkedFromVersion: { select: { mealId: true, versionNumber: true } },
   mealTypes: { select: { mealTypeCode: true } },
 };
+
+export const MEAL_PLAN_SLOTS = {
+  breakfast: { startTime: "08:00", durationMinutes: 30 },
+  lunch: { startTime: "13:00", durationMinutes: 45 },
+  dinner: { startTime: "18:00", durationMinutes: 60 },
+  snack: { startTime: "16:00", durationMinutes: 15 },
+} as const;
+
+export const MEAL_PLAN_ITEM_INCLUDE = {
+  plan: { select: { planDate: true } },
+  mealVersion: {
+    include: {
+      translations: true,
+      meal: {
+        select: {
+          archivedAt: true,
+          currentVersion: { select: { versionNumber: true } },
+        },
+      },
+    },
+  },
+};
+
+export const MEAL_PLAN_ITEMS_ORDER_BY = [{ startTime: "asc" as const }, { id: "asc" as const }];
