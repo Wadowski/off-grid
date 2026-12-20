@@ -316,6 +316,9 @@ importers:
       '@offgrid/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@offgrid/units':
+        specifier: workspace:*
+        version: link:../../packages/units
       i18next:
         specifier: 25.6.2
         version: 25.6.2(typescript@6.0.3)

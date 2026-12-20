@@ -18,6 +18,7 @@ const unit = (code: DisplayUnitCode) => {
   return found;
 };
 const oneInStored: Record<DisplayUnitCode, number> = {
+  ug: 0.000001,
   mg: 0.001,
   g: 1,
   kg: 1000,

@@ -23,7 +23,7 @@ const forbidden = errorResponse("FORBIDDEN: only the creator of the meal may do 
 
 const notFound = errorResponse("NOT_FOUND: the meal or the version does not exist.");
 
-const acceptLanguageParameter = {
+export const acceptLanguageParameter = {
   name: "Accept-Language",
   in: "header",
   required: false,
@@ -31,7 +31,7 @@ const acceptLanguageParameter = {
   schema: { type: "string" },
 };
 
-const mealIdParameter = {
+export const mealIdParameter = {
   name: "id",
   in: "path",
   required: true,
@@ -54,6 +54,14 @@ const searchQueryParameters = [
     description:
       "Text to find in the title or a translated title of the current version, ignoring case.",
     schema: z.toJSONSchema(foodMealSearchQuerySchema.shape.q.unwrap()),
+  },
+  {
+    name: "type",
+    in: "query",
+    required: false,
+    description:
+      "Only meals with this meal type. Repeat the parameter or separate codes with commas to match meals with any of the given types.",
+    schema: { type: "array", items: { type: "string" }, maxItems: 10 },
   },
   {
     name: "includeArchived",

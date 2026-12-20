@@ -8,6 +8,7 @@ import {
   foodMealForkOriginSchema,
   foodMealIdSchema,
 } from "./food-meal-schemas.js";
+import { foodMealTypeCodesSchema } from "./food-meal-type-schemas.js";
 import { timestampSchema } from "./timestamp-schema.js";
 import { uuidSchema } from "./uuid-schema.js";
 
@@ -41,5 +42,11 @@ export const mealVersionPublishedPayloadSchema = z.strictObject(mealVersionSnaps
 export const mealArchivedPayloadSchema = z.strictObject({
   mealId: foodMealIdSchema,
   archivedAt: timestampSchema,
+  version: z.number().int().min(1),
+});
+
+export const mealTypesChangedPayloadSchema = z.strictObject({
+  mealId: foodMealIdSchema,
+  typeCodes: foodMealTypeCodesSchema,
   version: z.number().int().min(1),
 });

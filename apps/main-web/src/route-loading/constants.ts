@@ -19,6 +19,7 @@ export const ROUTE_GROUP_PATH_RULES: ReadonlyArray<RouteGroupPathRule> = [
   { path: "/notes", group: "notes", matchesChildren: true },
   { path: "/lists", group: "lists", matchesChildren: true },
   { path: "/files", group: "files", matchesChildren: true },
+  { path: "/meals", group: "food", matchesChildren: true },
   { path: "/settings", group: "settings", matchesChildren: true },
   { path: "/admin", group: "admin", matchesChildren: true },
 ];

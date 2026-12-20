@@ -4,6 +4,7 @@
 import { calendarOpenApiPaths } from "./calendar-open-api-paths.js";
 import { filesOpenApiPaths } from "./files-open-api-paths.js";
 import { foodMealOpenApiPaths } from "./food-meal-open-api-paths.js";
+import { foodMealTypeOpenApiPaths } from "./food-meal-type-open-api-paths.js";
 import { foodOpenApiPaths } from "./food-open-api-paths.js";
 import { listsOpenApiPaths } from "./lists-open-api-paths.js";
 import { notesOpenApiPaths } from "./notes-open-api-paths.js";
@@ -26,6 +27,7 @@ export const buildOpenApiDocument = () => {
       ...filesOpenApiPaths,
       ...foodOpenApiPaths,
       ...foodMealOpenApiPaths,
+      ...foodMealTypeOpenApiPaths,
       ...notificationsOpenApiPaths,
       ...relationsOpenApiPaths,
       ...systemOpenApiPaths,

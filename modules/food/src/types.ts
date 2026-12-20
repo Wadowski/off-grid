@@ -48,13 +48,13 @@ export interface CodedNameRecord {
   readonly name: string;
 }
 
-export interface IngredientCategoryInsert {
+export interface CodedNameInsert {
   readonly code: string;
   readonly name: string;
   readonly createdBy: string;
 }
 
-export type CreateIngredientCategoryOutcome =
+export type CreateCodedNameOutcome =
   | { readonly outcome: "created"; readonly value: CodedNameRecord }
   | { readonly outcome: "conflict" }
   | { readonly outcome: "invalid" };
@@ -217,6 +217,7 @@ export interface MealRecord {
   readonly updatedAt: Date;
   readonly version: number;
   readonly currentVersion: MealVersionRecord;
+  readonly typeCodes: readonly string[];
 }
 
 export interface MealVersionRow {
@@ -255,6 +256,7 @@ export interface MealRow {
   readonly version: number;
   readonly currentVersion: MealVersionRow;
   readonly forkedFromVersion: MealForkOrigin | null;
+  readonly mealTypes: readonly { readonly mealTypeCode: string }[];
 }
 
 export interface MealInsert {
@@ -279,6 +281,7 @@ export interface MealPublishRequest {
 
 export interface MealSearchInput {
   readonly q?: string | undefined;
+  readonly typeCodes?: readonly string[] | undefined;
   readonly includeArchived: boolean;
   readonly limit: number;
   readonly cursor?: NameCursor | undefined;

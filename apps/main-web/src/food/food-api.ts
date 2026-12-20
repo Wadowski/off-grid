@@ -1,0 +1,42 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import type {
+  FoodIngredientSearchQuery,
+  UpdateFoodIngredientRequest,
+  CreateFoodIngredientRequest,
+} from "@offgrid/contracts";
+import { webFoodClient } from "../api/web-api-client.js";
+import type { FoodReferenceData } from "./types.js";
+
+export const loadFoodReferenceData = async (): Promise<FoodReferenceData> => {
+  const [nutrients, allergens, dietTypes, categories] = await Promise.all([
+    webFoodClient.listNutrients(),
+    webFoodClient.listAllergens(),
+    webFoodClient.listDietTypes(),
+    webFoodClient.listCategories(),
+  ]);
+  return {
+    nutrients: nutrients.nutrients,
+    allergens: allergens.allergens,
+    dietTypes: dietTypes.dietTypes,
+    categories: categories.categories,
+  };
+};
+
+export const searchFoodIngredients = (query: FoodIngredientSearchQuery, signal?: AbortSignal) =>
+  webFoodClient.searchIngredients(query, signal);
+
+export const getFoodIngredient = (ingredientId: string) =>
+  webFoodClient.getIngredient(ingredientId);
+
+export const createFoodIngredient = (input: CreateFoodIngredientRequest) =>
+  webFoodClient.createIngredient(input);
+
+export const updateFoodIngredient = (ingredientId: string, input: UpdateFoodIngredientRequest) =>
+  webFoodClient.updateIngredient(ingredientId, input);
+
+export const archiveFoodIngredient = (ingredientId: string) =>
+  webFoodClient.archiveIngredient(ingredientId);
+
+export const createFoodCategory = (name: string) => webFoodClient.createCategory(name);
