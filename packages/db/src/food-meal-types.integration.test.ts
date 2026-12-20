@@ -37,11 +37,23 @@ describe("food meal types migration", { timeout: 120_000 }, () => {
   const insertMeal = async (client: Client) => {
     const mealId = randomUUID();
     const versionId = randomUUID();
-    await client.query(
-      `INSERT INTO food.meal (id, created_by, current_version_id, title_key)
-       VALUES ($1, $2, $3, 'soup')`,
-      [mealId, randomUUID(), versionId],
-    );
+    await client.query("BEGIN");
+    try {
+      await client.query(
+        `INSERT INTO food.meal (id, created_by, current_version_id, title_key)
+         VALUES ($1, $2, $3, 'soup')`,
+        [mealId, randomUUID(), versionId],
+      );
+      await client.query(
+        `INSERT INTO food.meal_version (id, meal_id, version_number, title, servings)
+         VALUES ($1, $2, 1, 'Soup', 2)`,
+        [versionId, mealId],
+      );
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    }
     return mealId;
   };
 
