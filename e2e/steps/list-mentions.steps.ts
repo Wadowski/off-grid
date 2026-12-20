@@ -58,14 +58,14 @@ const rememberItem = (
 
 const isFamilyMemberNamed = (
   world: ScenarioWorld,
-  family: string | undefined,
+  familyId: string | null,
   text: string,
 ): boolean => {
   const mentioned = /@(\w+)/.exec(text)?.[1];
+  const members = world.calendarEvents?.members ?? {};
+  const family = Object.keys(members).find((name) => familyIdNamed(world, name) === familyId);
   return (
-    mentioned !== undefined &&
-    family !== undefined &&
-    (world.calendarEvents?.members[family] ?? []).includes(mentioned)
+    mentioned !== undefined && family !== undefined && (members[family] ?? []).includes(mentioned)
   );
 };
 
@@ -113,7 +113,7 @@ const addItem = async (
   expect(response.status, `${who} could not add the item ${text}`).toBe(201);
   world.response = response;
   let item = response.body as ListItemBody;
-  if (isFamilyMemberNamed(world, list.familyName, text)) {
+  if (isFamilyMemberNamed(world, list.familyId, text)) {
     await expect
       .poll(
         async () => {
