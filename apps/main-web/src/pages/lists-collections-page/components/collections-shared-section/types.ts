@@ -3,7 +3,6 @@
 
 import type { ListsOutletContext } from "../../../../lists/types.js";
 
-export type ListsPhoneFallbackProps = {
+export type CollectionsSharedSectionProps = {
   readonly shared: ListsOutletContext["shared"];
-  readonly selectedListId: string | null;
 };

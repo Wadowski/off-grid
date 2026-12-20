@@ -58,13 +58,12 @@ describe("ListsLayout", () => {
     expect(screen.getByTestId("rail-all")).toHaveAttribute("aria-current", "page");
   });
 
-  it("shows only the heading and the shared lists on a phone", () => {
+  it("shows the page full width without the rail on a phone", () => {
     phone.value = true;
 
     renderAt("/lists/all");
 
     expect(screen.queryByTestId("lists-rail")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Lists" })).toBeVisible();
-    expect(screen.getByTestId("lists-shared-with-me")).toBeVisible();
+    expect(screen.getByTestId("page")).toBeVisible();
   });
 });
