@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { isMentionNameEnd } from "./is-mention-name-end.js";
-import type { MentionCandidate } from "../../types.js";
+import type { MentionCandidate } from "./types.js";
 
 const namesMatchAt = (text: string, start: number, displayName: string): boolean =>
   text.slice(start, start + displayName.length).toLowerCase() === displayName.toLowerCase();

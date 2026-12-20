@@ -10,9 +10,8 @@ import { toListItemRecord } from "../infrastructure/items/to-list-item-record.js
 import type { ListItemOutcome, ListItemRecord, ListsActor } from "../types.js";
 import { loadListItem } from "./load-list-item.js";
 import { runAsActor } from "./run-as-actor.js";
+import { readMentionsOfItem } from "./mentions/read-mentions-of-item.js";
 
-// An item in the trash of a live list comes back. Items of a trashed list stay hidden until the
-// list is restored (ADR 0066 section 7).
 export const restoreListItem = (
   db: ModuleDatabase,
   actor: ListsActor,
@@ -29,7 +28,11 @@ export const restoreListItem = (
       return { outcome: "not-found" };
     }
     const status = await findListItemStatus(tx, loaded.list.listType, row.status);
-    const item = toListItemRecord(row, status?.isDone === true);
+    const item = toListItemRecord(
+      row,
+      status?.isDone === true,
+      await readMentionsOfItem(tx, itemId),
+    );
     await publishListItemUpdated(tx, item);
     return { outcome: "found", value: item };
   });

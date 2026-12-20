@@ -5,6 +5,7 @@ import type { ModuleDatabase } from "@offgrid/db";
 import { findListRow } from "../../infrastructure/lists/find-list-row.js";
 import { findAllItemStatuses } from "../../infrastructure/search/find-all-item-statuses.js";
 import { findLiveListItemRows } from "../../infrastructure/items/find-live-list-item-rows.js";
+import { readItemMentions } from "../mentions/read-item-mentions.js";
 import { toListItemRecord } from "../../infrastructure/items/to-list-item-record.js";
 import type { ListItemOutcome, ListItemRecord, ListsActor } from "../../types.js";
 import { loadListAccess } from "../access/load-list-access.js";
@@ -29,8 +30,17 @@ export const listListItems = (
         .filter((status) => status.isDone)
         .map((status) => `${status.listType}:${status.status}`),
     );
-    const records = (await findLiveListItemRows(tx, listId)).map((row) =>
-      toListItemRecord(row, doneKeys.has(`${row.listType}:${row.status}`)),
+    const rows = await findLiveListItemRows(tx, listId);
+    const mentions = await readItemMentions(
+      tx,
+      rows.map((row) => row.itemId),
+    );
+    const records = rows.map((row) =>
+      toListItemRecord(
+        row,
+        doneKeys.has(`${row.listType}:${row.status}`),
+        mentions.get(row.itemId) ?? [],
+      ),
     );
     return {
       outcome: "found",

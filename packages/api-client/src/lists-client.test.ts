@@ -118,6 +118,7 @@ const LIST = {
   version: 1,
   createdAt: "2026-12-18T10:00:00.000Z",
   updatedAt: "2026-12-18T10:00:00.000Z",
+  mentions: [],
 };
 
 describe("createListsClient listLists", () => {
@@ -185,6 +186,7 @@ const itemRecord = (overrides: Record<string, unknown> = {}) => ({
   assigneeUserId: null,
   version: 1,
   deletedAt: null,
+  mentions: [],
   createdAt: ITEM_TIMESTAMP,
   updatedAt: ITEM_TIMESTAMP,
   ...overrides,
@@ -293,6 +295,7 @@ describe("createListsClient getList", () => {
       archived: false,
       deletedAt: null,
       version: 1,
+      mentions: [],
       createdAt: ITEM_TIMESTAMP,
       updatedAt: ITEM_TIMESTAMP,
     });

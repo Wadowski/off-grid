@@ -53,6 +53,15 @@ import {
   foodMealVersionSchema,
   publishFoodMealVersionRequestSchema,
 } from "./food-meal-schemas.js";
+import {
+  addFoodMealPlanItemRequestSchema,
+  foodMealPlanItemSchema,
+  foodMealPlanListSchema,
+  foodMealPlanSchema,
+  moveFoodMealPlanItemRequestSchema,
+  setFoodMealPlanNotesRequestSchema,
+  updateFoodMealPlanItemRequestSchema,
+} from "./food-meal-plan-schemas.js";
 import { foodUnitListSchema } from "./food-unit-list-schema.js";
 import {
   createFoodIngredientCategoryRequestSchema,
@@ -174,6 +183,13 @@ export const openApiComponentSchemas = {
   FoodMealVersion: foodMealVersionSchema,
   CreateFoodMealRequest: createFoodMealRequestSchema,
   PublishFoodMealVersionRequest: publishFoodMealVersionRequestSchema,
+  FoodMealPlan: foodMealPlanSchema,
+  FoodMealPlanList: foodMealPlanListSchema,
+  FoodMealPlanItem: foodMealPlanItemSchema,
+  AddFoodMealPlanItemRequest: addFoodMealPlanItemRequestSchema,
+  UpdateFoodMealPlanItemRequest: updateFoodMealPlanItemRequestSchema,
+  MoveFoodMealPlanItemRequest: moveFoodMealPlanItemRequestSchema,
+  SetFoodMealPlanNotesRequest: setFoodMealPlanNotesRequestSchema,
   FoodMealType: foodMealTypeSchema,
   FoodMealTypeList: foodMealTypeListSchema,
   CreateFoodMealTypeRequest: createFoodMealTypeRequestSchema,

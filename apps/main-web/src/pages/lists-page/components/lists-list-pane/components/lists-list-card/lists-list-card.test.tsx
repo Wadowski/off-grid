@@ -21,6 +21,7 @@ const list = (overrides: Partial<ListSummary> = {}): ListSummary => ({
   itemCount: 5,
   checkedCount: 2,
   sharedWithCount: 1,
+  mentions: [],
   ...overrides,
 });
 

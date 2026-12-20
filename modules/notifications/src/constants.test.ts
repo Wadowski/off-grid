@@ -18,6 +18,7 @@ describe("NOTIFICATION_CATEGORY_BY_TYPE", () => {
       "event-reminder": "calendar",
       "note-shared": "notes",
       "note-mentioned": "notes",
+      "list-mentioned": "lists",
     });
   });
 });

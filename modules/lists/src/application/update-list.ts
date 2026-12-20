@@ -10,6 +10,8 @@ import type { ListOutcome, ListRecord, ListsActor, UpdateListInput } from "../ty
 import { loadListAccess } from "./access/load-list-access.js";
 import { VersionConflictError } from "./errors/version-conflict-error.js";
 import { runAsActor } from "./run-as-actor.js";
+import { syncListTitleMentions } from "./mentions/sync-list-title-mentions.js";
+import { readMentionsOfList } from "./mentions/read-mentions-of-list.js";
 
 export const updateList = (
   db: ModuleDatabase,
@@ -43,7 +45,10 @@ export const updateList = (
     if (row === null) {
       return { outcome: "not-found" };
     }
-    const list = toListRecord(row);
+    if (input.title !== undefined) {
+      await syncListTitleMentions(tx, actor.userId, row, input.title);
+    }
+    const list = toListRecord(row, await readMentionsOfList(tx, row.listId));
     await publishListUpdated(tx, list);
     return { outcome: "found", value: list };
   });

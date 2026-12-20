@@ -17,6 +17,7 @@ import type {
 import type { GrantableAccess } from "@offgrid/access-control";
 import type { BackgroundWorker } from "@offgrid/background-worker";
 import type { ModuleDatabase } from "@offgrid/db";
+import type { MentionCandidate } from "@offgrid/mentions";
 import type { Logger } from "@offgrid/observability";
 import type { EventBus } from "@offgrid/event-bus";
 import type { FastifyRequest } from "fastify";
@@ -47,6 +48,11 @@ export interface ListsActor {
   readonly familyId: string | null;
 }
 
+export interface MentionChanges {
+  readonly removedUserIds: string[];
+  readonly addedUserIds: string[];
+}
+
 export interface ListOwner {
   readonly ownerUserId: string | null;
   readonly ownerFamilyId: string | null;
@@ -58,6 +64,7 @@ export interface ListRecord extends ListOwner {
   readonly listType: ListType;
   readonly archived: boolean;
   readonly deletedAt: Date | null;
+  readonly mentions: readonly MentionCandidate[];
   readonly version: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -319,6 +326,7 @@ export interface ListItemRecord extends ListOwner {
   readonly status: string;
   readonly checked: boolean;
   readonly assigneeUserId: string | null;
+  readonly mentions: readonly MentionCandidate[];
   readonly version: number;
   readonly deletedAt: Date | null;
   readonly createdAt: Date;

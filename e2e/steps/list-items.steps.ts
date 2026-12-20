@@ -11,7 +11,7 @@ import {
   createListAs,
   listListItemsAs,
 } from "../support/factories/lists.js";
-import type { ListItemBody, ListsWorld, StoredList } from "../support/factories/types.js";
+import type { ListItemRowBody, ListsWorld, StoredList } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -51,10 +51,10 @@ const itemsOf = async (
   session: Session,
   listId: string,
   familyId: string | null,
-): Promise<ListItemBody[]> => {
+): Promise<ListItemRowBody[]> => {
   const response = await listListItemsAs(world.api, session, listId, familyId);
   expectStatus(response, 200, "The items of the list could not be read");
-  return (bodyOf(response) as { items: ListItemBody[] }).items;
+  return (bodyOf(response) as { items: ListItemRowBody[] }).items;
 };
 
 const pollItemsOf = async (
@@ -63,8 +63,8 @@ const pollItemsOf = async (
   session: Session,
   listId: string,
   familyId: string | null,
-): Promise<ListItemBody[]> => {
-  let items: ListItemBody[] = [];
+): Promise<ListItemRowBody[]> => {
+  let items: ListItemRowBody[] = [];
   let lastStatus = 0;
   await expect
     .poll(
@@ -72,7 +72,7 @@ const pollItemsOf = async (
         const response = await listListItemsAs(world.api, session, listId, familyId);
         lastStatus = response.status;
         if (response.status === 200) {
-          items = (bodyOf(response) as { items: ListItemBody[] }).items;
+          items = (bodyOf(response) as { items: ListItemRowBody[] }).items;
         }
         return response.status;
       },
@@ -87,7 +87,7 @@ const pollItemsOf = async (
   return items;
 };
 
-const itemNamed = (items: ListItemBody[], text: string): ListItemBody => {
+const itemNamed = (items: ListItemRowBody[], text: string): ListItemRowBody => {
   const item = items.find((candidate) => candidate.text === text);
   if (item === undefined) {
     throw new Error(`The item ${text} is not on the list.`);

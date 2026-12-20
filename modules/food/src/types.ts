@@ -1,7 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { createFoodMealRequestSchema } from "@offgrid/contracts";
+import type {
+  addFoodMealPlanItemRequestSchema,
+  createFoodMealRequestSchema,
+  moveFoodMealPlanItemRequestSchema,
+  setFoodMealPlanNotesRequestSchema,
+  updateFoodMealPlanItemRequestSchema,
+} from "@offgrid/contracts";
 import type { ModuleDatabase } from "@offgrid/db";
 import type { CurrentUserId } from "@offgrid/http";
 import type { z } from "zod";
@@ -309,3 +315,128 @@ export interface MealPage {
 }
 
 export type MealRequestBody = z.infer<typeof createFoodMealRequestSchema>;
+
+export type MealPlanFoodType = "breakfast" | "lunch" | "dinner" | "snack";
+
+export type MealPlanItemStatus = "planned" | "cooked" | "skipped";
+
+export interface MealPlanVersionTranslationRow {
+  readonly locale: string;
+  readonly title: string;
+}
+
+export interface MealPlanItemVersionRow {
+  readonly id: string;
+  readonly mealId: string;
+  readonly versionNumber: number;
+  readonly title: string;
+  readonly servings: number;
+  readonly translations: readonly MealPlanVersionTranslationRow[];
+  readonly meal: {
+    readonly archivedAt: Date | null;
+    readonly currentVersion: { readonly versionNumber: number };
+  };
+}
+
+export interface MealPlanItemRow {
+  readonly id: string;
+  readonly mealPlanId: string;
+  readonly mealVersionId: string;
+  readonly foodType: string;
+  readonly startTime: Date;
+  readonly durationMinutes: number;
+  readonly servings: number;
+  readonly notes: string | null;
+  readonly status: string;
+  readonly version: number;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+  readonly plan: { readonly planDate: Date };
+  readonly mealVersion: MealPlanItemVersionRow;
+}
+
+export interface MealPlanRow {
+  readonly id: string;
+  readonly planDate: Date;
+  readonly notes: string | null;
+  readonly version: number;
+  readonly items: readonly MealPlanItemRow[];
+}
+
+export interface MealPlanItemRecord {
+  readonly id: string;
+  readonly planId: string;
+  readonly planDate: string;
+  readonly foodType: MealPlanFoodType;
+  readonly startTime: string;
+  readonly durationMinutes: number;
+  readonly servings: number;
+  readonly notes: string | null;
+  readonly status: MealPlanItemStatus;
+  readonly mealId: string;
+  readonly mealVersionId: string;
+  readonly versionNumber: number;
+  readonly latestVersionNumber: number;
+  readonly baseTitle: string;
+  readonly translations: readonly MealPlanVersionTranslationRow[];
+  readonly version: number;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+export interface MealPlanRecord {
+  readonly id: string;
+  readonly planDate: string;
+  readonly notes: string | null;
+  readonly version: number;
+  readonly items: readonly MealPlanItemRecord[];
+}
+
+export interface MealPlanItemInsert {
+  readonly id: string;
+  readonly mealPlanId: string;
+  readonly userId: string;
+  readonly mealVersionId: string;
+  readonly foodType: MealPlanFoodType;
+  readonly startTime: Date;
+  readonly durationMinutes: number;
+  readonly servings: number;
+  readonly notes: string | null;
+  readonly createdBy: string;
+}
+
+export interface MealPlanItemUpdate {
+  readonly mealPlanId: string;
+  readonly mealVersionId: string;
+  readonly foodType: MealPlanFoodType;
+  readonly startTime: Date;
+  readonly durationMinutes: number;
+  readonly servings: number;
+  readonly notes: string | null;
+  readonly status: MealPlanItemStatus;
+}
+
+export interface MealPlanInsert {
+  readonly id: string;
+  readonly userId: string;
+  readonly planDate: Date;
+}
+
+export interface MealPlanTimeSlot {
+  readonly startTime: string;
+  readonly durationMinutes: number;
+}
+
+export interface MealPlanMealRow {
+  readonly id: string;
+  readonly archivedAt: Date | null;
+  readonly currentVersion: { readonly versionNumber: number };
+}
+
+export type AddMealPlanItemRequest = z.infer<typeof addFoodMealPlanItemRequestSchema>;
+
+export type UpdateMealPlanItemRequest = z.infer<typeof updateFoodMealPlanItemRequestSchema>;
+
+export type MoveMealPlanItemRequest = z.infer<typeof moveFoodMealPlanItemRequestSchema>;
+
+export type SetMealPlanNotesRequest = z.infer<typeof setFoodMealPlanNotesRequestSchema>;

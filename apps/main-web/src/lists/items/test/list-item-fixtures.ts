@@ -19,6 +19,7 @@ export const buildListItem = (overrides: Partial<ListItem> = {}): ListItem => ({
   assigneeUserId: null,
   version: 1,
   deletedAt: null,
+  mentions: [],
   createdAt: "2026-01-02T03:04:05.000Z",
   updatedAt: "2026-01-02T03:04:05.000Z",
   ...overrides,

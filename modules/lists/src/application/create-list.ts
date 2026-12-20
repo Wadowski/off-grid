@@ -8,6 +8,8 @@ import { toListRecord } from "../infrastructure/lists/to-list-record.js";
 import { publishListCreated } from "../events/publish-list-created.js";
 import type { CreateListInput, ListOwner, ListRecord, ListsActor } from "../types.js";
 import { runAsActor } from "./run-as-actor.js";
+import { syncListTitleMentions } from "./mentions/sync-list-title-mentions.js";
+import { readMentionsOfList } from "./mentions/read-mentions-of-list.js";
 
 export const createList = (
   db: ModuleDatabase,
@@ -17,7 +19,8 @@ export const createList = (
 ): Promise<ListRecord> =>
   runAsActor(db, actor, async (tx) => {
     const row = await insertListRow(tx, randomUUID(), owner, input.title, input.listType);
-    const list = toListRecord(row);
+    await syncListTitleMentions(tx, actor.userId, row, input.title);
+    const list = toListRecord(row, await readMentionsOfList(tx, row.listId));
     await publishListCreated(tx, list);
     return list;
   });
