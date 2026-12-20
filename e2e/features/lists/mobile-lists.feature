@@ -9,7 +9,7 @@ Feature: The phone lists screens with the collections, the list and the list det
   the trash. A collection opens its lists. A list opens its items, where a
   person checks items off, changes their status and assignee, and adds items.
 
-  @wip @screen:lists-mobile-collections
+  @screen:lists-mobile-collections
   Scenario: The Collections screen lists the collections with their counts
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the items "Milk" and "Bread"
@@ -19,7 +19,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     And the Collections screen lists the Personal collection
     And the Collections screen lists the Trash row
 
-  @wip
+ 
   Scenario: Opening a collection shows its lists with a link back to the collections
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
@@ -29,7 +29,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     When Anna goes back to the collections
     Then the Collections screen is shown
 
-  @wip @screen:lists-mobile-detail
+  @screen:lists-mobile-detail
   Scenario: Opening a shopping list shows its items with the To buy and Bought counts
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the items "Milk" and "Bread"
@@ -37,7 +37,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     Then the list detail shows the item "Milk"
     And the list detail toggle shows "To buy · 2" and "Bought · 0"
 
-  @wip
+ 
   Scenario: Tapping the checkbox of a shopping item marks it bought and again marks it to buy
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
@@ -47,7 +47,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     When Anna taps the checkbox of the item "Milk"
     Then the item "Milk" is to buy
 
-  @wip
+ 
   Scenario: Tapping the checkbox of a general item marks it done
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal general list "Chores" with the item "Dishes"
@@ -55,7 +55,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     And Anna taps the checkbox of the item "Dishes"
     Then the item "Dishes" is done
 
-  @wip
+ 
   Scenario: Choosing Bought from the status sheet marks the item bought
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
@@ -65,7 +65,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     When Anna chooses "Bought" in the status sheet
     Then the item "Milk" is bought
 
-  @wip
+ 
   Scenario: Anna assigns an item to Ben from the item row
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna belongs to the family "Kowalski" with "Ben Kowalski" as a member
@@ -75,7 +75,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     And Anna assigns the item "Milk" to "Ben Kowalski"
     Then the item "Milk" is assigned to "Ben Kowalski"
 
-  @wip
+ 
   Scenario: Adding an item with Enter keeps the field focused and empty
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
@@ -84,7 +84,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     Then Anna sees the item "Eggs" on the list "Groceries"
     And the add field is focused and empty
 
-  @wip
+ 
   Scenario: A view-only sharee sees no checkbox actions, status control or add field
     Given I am signed in as "Ben Kowalski", a regular member
     And Anna has shared the list "Groceries" with Ben as view only with the item "Milk"
@@ -93,7 +93,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     And the item "Milk" has no status control
     And the list detail shows no add field
 
-  @wip @screen:lists-mobile-trash
+  @screen:lists-mobile-trash
   Scenario: Trash on a phone restores a deleted list
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has deleted the personal shopping list "Old list"
@@ -101,14 +101,14 @@ Feature: The phone lists screens with the collections, the list and the list det
     And Anna restores the list "Old list"
     Then the trash no longer shows the list "Old list"
 
-  @wip @screen:lists-mobile-empty
+  @screen:lists-mobile-empty
   Scenario: An empty list shows the empty hint
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
     When Anna opens the list "Groceries" on a phone
     Then the list detail shows "No items yet" with the hint "Add the first item below."
 
-  @wip @screen:lists-mobile-loading
+  @screen:lists-mobile-loading
   Scenario: The list detail shows a loading skeleton while its items load
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
@@ -116,7 +116,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     When Anna opens the list "Groceries" on a phone
     Then the list detail shows a loading skeleton
 
-  @wip @a11y
+  @a11y
   Scenario: The status sheet is reachable by keyboard and its options are announced
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
@@ -124,7 +124,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     And Anna opens the status sheet of the item "Milk" with the keyboard
     Then the status sheet options are announced to assistive technology
 
-  @wip @a11y
+  @a11y
   Scenario: The list detail has no accessibility violations in light and dark themes
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
