@@ -25,7 +25,7 @@ export const sectionStyle: CSSProperties = {
   borderRadius: tokens.radius.lg,
   background: cssVar("color-surface"),
   color: cssVar("color-fg"),
-  boxShadow: cssVar("elevation-2"),
+  boxShadow: `inset 0 0 0 1px ${cssVar("color-outline")}, ${tokens.elevation[1]}`,
 };
 
 export const actionsStyle: CSSProperties = {
