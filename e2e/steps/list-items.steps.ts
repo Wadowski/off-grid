@@ -3,7 +3,7 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { sessionOf } from "../support/factories/calendar-events.js";
+import { familyIdNamed, sessionOf } from "../support/factories/calendar-events.js";
 import type { JsonResponse, Session } from "../support/factories/instance-admin.js";
 import {
   addListItemAs,
@@ -11,7 +11,6 @@ import {
   createListAs,
   listListItemsAs,
 } from "../support/factories/lists.js";
-import { headersFor } from "../support/factories/notes.js";
 import type { ListItemBody, ListsWorld, StoredList } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { ownSessionOf } from "../support/own-session.js";
@@ -45,19 +44,6 @@ const storedListNamed = (world: ScenarioWorld, title: string): StoredList => {
     throw new Error(`The list ${title} was not set up in this scenario.`);
   }
   return stored;
-};
-
-const familyIdNamed = async (world: ScenarioWorld, name: string): Promise<string> => {
-  const response = await world.api.get("/api/families", {
-    headers: headersFor(await ownSessionOf(world)),
-    failOnStatusCode: false,
-  });
-  const body = (await response.json()) as { families?: { id: string; name: string }[] };
-  const family = (body.families ?? []).find((candidate) => candidate.name === name);
-  if (family === undefined) {
-    throw new Error(`Anna is not a member of the family ${name}.`);
-  }
-  return family.id;
 };
 
 const itemsOf = async (
@@ -188,7 +174,7 @@ Given(
   /^Anna has a family shopping list "([^"]*)" in the family "([^"]*)" with the item "([^"]*)"$/,
   async ({ world }, title: string, family: string, text: string) => {
     const session = await ownSessionOf(world);
-    const familyId = await familyIdNamed(world, family);
+    const familyId = familyIdNamed(world, family);
     const created = await createListAs(
       world.api,
       session,
