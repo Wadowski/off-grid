@@ -8,6 +8,7 @@ import { toListsView } from "../../lists/to-lists-view.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
 import { ListsDetailPane } from "./components/lists-detail-pane/lists-detail-pane.js";
 import { ListsListPane } from "./components/lists-list-pane/lists-list-pane.js";
+import { ListsMobileDetail } from "./components/lists-mobile-detail/lists-mobile-detail.js";
 import { ListsMobileList } from "./components/lists-mobile-list/lists-mobile-list.js";
 import { ListsMobileShared } from "./components/lists-mobile-shared/lists-mobile-shared.js";
 import { ListsMobileTrash } from "./components/lists-mobile-trash/lists-mobile-trash.js";
@@ -22,7 +23,7 @@ export const ListsPage = () => {
 
   const renderPhoneScreen = () => {
     if (selection.listId !== null) {
-      return <ListsDetailPane listId={selection.listId} />;
+      return <ListsMobileDetail listId={selection.listId} view={selection.view} />;
     }
     if (view?.kind === "shared") {
       return <ListsMobileShared view={selection.view} sharerId={view.id} />;

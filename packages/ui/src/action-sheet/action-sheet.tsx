@@ -9,14 +9,21 @@ import { Text } from "../text/text.js";
 import { actionSheetStyle } from "./styles.js";
 import type { ActionSheetProps } from "./types.js";
 
-export const ActionSheet = ({ title, items, onClose, testId, itemTestId }: ActionSheetProps) => {
+export const ActionSheet = ({
+  title,
+  titleValues,
+  items,
+  onClose,
+  testId,
+  itemTestId,
+}: ActionSheetProps) => {
   const titleId = useId();
 
   return (
     <Dialog labelledBy={titleId} onClose={onClose} placement="sheet" testId={testId}>
       <div style={actionSheetStyle}>
         <h2 id={titleId}>
-          <Text variant="heading" textId={title} />
+          <Text variant="heading" textId={title} values={titleValues} />
         </h2>
         {items.map((item, index) => (
           <Fragment key={item.id}>
@@ -27,6 +34,7 @@ export const ActionSheet = ({ title, items, onClose, testId, itemTestId }: Actio
               role="button"
               tabIndex={0}
               textId={item.textId}
+              label={item.label}
               icon={item.icon}
               tone={item.tone}
               testId={itemTestId(item)}

@@ -8,6 +8,7 @@ import type { MenuItemProps } from "./types.js";
 
 export const MenuItem = ({
   textId,
+  label,
   icon,
   tone,
   testId,
@@ -25,6 +26,7 @@ export const MenuItem = ({
     onClick={onSelect}
   >
     <MaterialIcon name={icon} size="1.25rem" color={menuItemIconColor(tone)} />
-    <Text variant="action" textId={textId} />
+    {label !== undefined ? <Text variant="action" value={label} /> : null}
+    {label === undefined && textId !== undefined ? <Text variant="action" textId={textId} /> : null}
   </button>
 );

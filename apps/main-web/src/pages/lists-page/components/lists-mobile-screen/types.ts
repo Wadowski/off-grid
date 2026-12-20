@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 
 export type ListsMobileScreenProps = {
   readonly title: ReactNode;
+  readonly subtitle?: ReactNode;
+  readonly backTo?: string;
   readonly testId: string;
   readonly children: ReactNode;
 };

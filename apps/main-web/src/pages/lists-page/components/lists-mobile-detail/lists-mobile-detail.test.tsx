@@ -1,0 +1,139 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import axe from "axe-core";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { buildListItem } from "../../../../lists/items/test/list-item-fixtures.js";
+import { ListsMobileDetail } from "./lists-mobile-detail.js";
+
+const screenState = vi.hoisted(() => ({
+  value: {} as Record<string, unknown>,
+}));
+
+vi.mock("../../../../lists/items/use-list-detail-screen.js", () => ({
+  useListDetailScreen: () => screenState.value,
+}));
+
+const buildScreen = (overrides: Record<string, unknown> = {}) => {
+  const items = [buildListItem({ id: "i1" as never, text: "Milk", checked: false })];
+  return {
+    detail: {
+      resource: { status: "ready", list: { title: "Groceries", listType: "shopping" } },
+    },
+    items: {
+      state: { status: "ready", items, notice: "none" },
+      dismissNotice: vi.fn(),
+      reload: vi.fn(),
+    },
+    actions: {
+      setChecked: vi.fn(),
+      setStatus: vi.fn(),
+      setAssignee: vi.fn(),
+      setText: vi.fn(),
+      trash: vi.fn(),
+      add: vi.fn(),
+    },
+    assignees: [],
+    readOnly: false,
+    groups: { open: items, done: [] },
+    isLoading: false,
+    isFailed: false,
+    isReady: true,
+    retryAll: vi.fn(),
+    ...overrides,
+  };
+};
+
+const renderAt = () =>
+  render(
+    <MemoryRouter initialEntries={["/lists/shopping/l1"]}>
+      <Routes>
+        <Route
+          path="/lists/:view/:listId"
+          element={<ListsMobileDetail listId="l1" view="shopping" />}
+        />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+describe("ListsMobileDetail", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("shows the list title, the back link to its view and the open items", () => {
+    screenState.value = buildScreen();
+
+    renderAt();
+
+    expect(screen.getByTestId("lists-mobile-detail")).toHaveTextContent("Groceries");
+    expect(screen.getByTestId("lists-mobile-back")).toHaveAttribute("href", "/lists/shopping");
+    expect(screen.getByTestId("mobile-item-rows")).toHaveTextContent("Milk");
+    expect(screen.getByTestId("list-item-add-field")).toBeVisible();
+  });
+
+  it("shows a loading skeleton while the items load", () => {
+    screenState.value = buildScreen({ isLoading: true, isReady: false });
+
+    renderAt();
+
+    expect(screen.getByTestId("list-items-skeleton")).toBeVisible();
+  });
+
+  it("shows the error with a retry when the items fail", () => {
+    screenState.value = buildScreen({ isFailed: true, isReady: false });
+
+    renderAt();
+
+    expect(screen.getByTestId("list-items-error")).toHaveTextContent("Could not load the items");
+  });
+
+  it("shows the empty hint when the list has no items", () => {
+    const empty = buildScreen();
+    empty.items.state.items = [];
+    empty.groups = { open: [], done: [] };
+    screenState.value = empty;
+
+    renderAt();
+
+    expect(screen.getByTestId("list-items-empty")).toHaveTextContent("No items yet");
+    expect(screen.getByTestId("list-items-empty")).toHaveTextContent("Add the first item below.");
+  });
+
+  it("hides the add field and the item actions for a read-only list", () => {
+    screenState.value = buildScreen({ readOnly: true });
+
+    renderAt();
+
+    expect(screen.queryByTestId("list-item-add-field")).toBeNull();
+    expect(screen.queryByTestId("list-item-status")).toBeNull();
+  });
+
+  it("shows the done items only after the done tab is chosen", () => {
+    const done = buildListItem({
+      id: "i2" as never,
+      text: "Bread",
+      status: "bought",
+      checked: true,
+    });
+    screenState.value = buildScreen({ groups: { open: [], done: [done] } });
+
+    renderAt();
+    expect(screen.queryByText("Bread")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /Bought/ }));
+
+    expect(screen.getByTestId("mobile-item-rows")).toHaveTextContent("Bread");
+  });
+
+  it("has no accessibility violations", async () => {
+    screenState.value = buildScreen();
+
+    const { container } = renderAt();
+
+    const results = await axe.run(container);
+    expect(results.violations).toEqual([]);
+  });
+});
