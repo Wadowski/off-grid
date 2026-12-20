@@ -30,6 +30,8 @@ export { Checkbox } from "./checkbox/checkbox.js";
 export { Radio } from "./radio/radio.js";
 export { Select } from "./select/select.js";
 export { Tag } from "./tag/tag.js";
+export { VersionHistory } from "./version-history/version-history.js";
+export type { VersionHistoryEntry, VersionHistoryProps } from "./version-history/types.js";
 export { OptionList } from "./option-list/option-list.js";
 export type { OptionListItem } from "./option-list/types.js";
 export { optionElementId } from "./option-list/option-element-id.js";

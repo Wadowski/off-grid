@@ -1629,6 +1629,12 @@ export const en = {
     },
   },
   food: {
+    mealVersions: {
+      heading: "Version history",
+      version: "Version {{number}}",
+      current: "Current",
+      empty: "No versions yet",
+    },
     ingredients: {
       list: {
         heading: "Ingredients",
