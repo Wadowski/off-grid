@@ -59,6 +59,14 @@ export type StoredList = {
   familyId: string | null;
 };
 
+export type ListItemBody = {
+  readonly id: string;
+  readonly text: string;
+  readonly status: string;
+  readonly checked: boolean;
+  readonly version: number;
+};
+
 export type ListsWorld = {
   lists: Record<string, StoredList>;
 };
