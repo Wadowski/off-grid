@@ -46,5 +46,12 @@ export const noticeCopy = (type: NotificationType): NoticeCopy => {
         actionId: "notifications.actions.openNote",
         fallbackTitleId: "notifications.types.note-mentioned.titleFallback",
       };
+    case "list-mentioned":
+      return {
+        titleId: "notifications.types.list-mentioned.title",
+        bodyId: "notifications.types.list-mentioned.body",
+        iconName: "alternate_email",
+        fallbackTitleId: "notifications.types.list-mentioned.titleFallback",
+      };
   }
 };

@@ -1538,6 +1538,7 @@ export const en = {
       calendar: "Calendar",
       "account-security": "Account & security",
       notes: "Notes",
+      lists: "Lists",
     },
     filters: {
       all: "All",
@@ -1545,6 +1546,7 @@ export const en = {
       calendar: "Calendar",
       "account-security": "Account & security",
       notes: "Notes",
+      lists: "Lists",
     },
     markAllRead: "Mark all as read",
     loadOlder: "Load older",
@@ -1617,6 +1619,11 @@ export const en = {
         title: "{{name}} mentioned you in a note",
         titleFallback: "You were mentioned in a note",
         body: "Open the note to read what they wrote.",
+      },
+      "list-mentioned": {
+        title: "{{name}} mentioned you in a list",
+        titleFallback: "You were mentioned in a list",
+        body: "Open the list to read what they wrote.",
       },
     },
     actions: {

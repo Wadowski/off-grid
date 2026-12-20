@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { Fence } from "../../types.js";
+import type { Fence } from "./types.js";
 
 const OPENING_FENCE = /^\s*(`{3,}|~{3,})(.*)/;
 const CLOSING_FENCE = /^\s*(`+|~+)\s*$/;

@@ -21,7 +21,11 @@ export const registerFactSubscribers = (
           userId: payloadField(received.payload, recipientKey),
           type: noticeType,
           data: Object.fromEntries(
-            dataKeys.map((key) => [key, payloadField(received.payload, key)]),
+            dataKeys.flatMap((key) =>
+              payloadRecord.parse(received.payload)[key] === null
+                ? []
+                : [[key, payloadField(received.payload, key)] as const],
+            ),
           ),
           createdAt: new Date(received.occurredAt),
         }),

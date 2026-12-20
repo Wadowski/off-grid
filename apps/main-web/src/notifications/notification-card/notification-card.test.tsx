@@ -105,6 +105,24 @@ describe("NotificationCard", () => {
     );
   });
 
+  it("names the author in the title of a list mention", () => {
+    renderCard(
+      notice({
+        type: "list-mentioned",
+        category: "lists",
+        data: {
+          listId: "3d2e1f00-8a7b-4c6d-9e5f-0a1b2c3d4e5f",
+          mentionedByUserId: "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
+          mentionedByDisplayName: "Anna",
+        },
+      }),
+    );
+
+    expect(screen.getByTestId("notification-card-title")).toHaveTextContent(
+      "Anna mentioned you in a list",
+    );
+  });
+
   it("does not nest the View Event action inside the activator", () => {
     renderCard(notice({ type: "event-invited" }));
 

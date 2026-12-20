@@ -3,7 +3,8 @@
 
 import { withNotesMentionsContext, type ModuleTransaction } from "@offgrid/db";
 import { findActiveDisplayNames } from "../../infrastructure/mentions/find-active-display-names.js";
-import type { MentionCandidate, NoteRecord } from "../../types.js";
+import type { MentionCandidate } from "@offgrid/mentions";
+import type { NoteRecord } from "../../types.js";
 import { readAudienceUserIds } from "./read-audience-user-ids.js";
 
 export const readMentionAudience = async (

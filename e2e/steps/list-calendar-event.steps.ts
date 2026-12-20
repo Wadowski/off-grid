@@ -95,6 +95,10 @@ Given(
   async ({ world }, who: string, eventTitle: string, listTitle: string, family: string) => {
     const calendar = await familyCalendarOf(world, family);
     await createEventFromList(world, who, eventTitle, listTitle, calendar, family);
+    expect(
+      world.response?.status,
+      `creating the event ${eventTitle} failed: ${JSON.stringify(world.response?.body ?? null)}`,
+    ).toBe(201);
   },
 );
 

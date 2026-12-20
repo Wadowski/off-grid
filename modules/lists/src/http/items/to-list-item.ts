@@ -13,6 +13,7 @@ export const toListItem = (item: ListItemRecord) => ({
   status: item.status,
   checked: item.checked,
   assigneeUserId: item.assigneeUserId,
+  mentions: item.mentions,
   version: item.version,
   deletedAt: item.deletedAt === null ? null : item.deletedAt.toISOString(),
   createdAt: item.createdAt.toISOString(),

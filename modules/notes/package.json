@@ -26,6 +26,7 @@
     "@offgrid/event-bus": "workspace:*",
     "@offgrid/family-projection": "workspace:*",
     "@offgrid/http": "workspace:*",
+    "@offgrid/mentions": "workspace:*",
     "@offgrid/observability": "workspace:*",
     "@offgrid/user-projection": "workspace:*",
     "fastify": "5.12.7",

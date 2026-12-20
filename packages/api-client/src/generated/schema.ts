@@ -2040,8 +2040,8 @@ export interface components {
         NotificationList: {
             notifications: {
                 id: string;
-                type: "password-changed" | "recovery-code-regenerated" | "event-invited" | "event-reminder" | "note-shared" | "note-mentioned";
-                category: "calendar" | "account-security" | "notes";
+                type: "password-changed" | "recovery-code-regenerated" | "event-invited" | "event-reminder" | "note-shared" | "note-mentioned" | "list-mentioned";
+                category: "calendar" | "account-security" | "notes" | "lists";
                 data: {
                     [key: string]: string;
                 };
@@ -2642,6 +2642,10 @@ export interface components {
                 listType: "general" | "shopping";
                 archived: boolean;
                 deletedAt: string | null;
+                mentions: {
+                    userId: string;
+                    displayName: string;
+                }[];
                 version: number;
                 createdAt: string;
                 updatedAt: string;
@@ -2660,6 +2664,10 @@ export interface components {
             listType: "general" | "shopping";
             archived: boolean;
             deletedAt: string | null;
+            mentions: {
+                userId: string;
+                displayName: string;
+            }[];
             version: number;
             createdAt: string;
             updatedAt: string;
@@ -5467,7 +5475,7 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: number;
-                category?: "calendar" | "account-security" | "notes";
+                category?: "calendar" | "account-security" | "notes" | "lists";
                 unread?: "true";
             };
             header?: never;

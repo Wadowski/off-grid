@@ -5,7 +5,7 @@ import { isMentionStart } from "./is-mention-start.js";
 import { matchMentionNameAt } from "./match-mention-name-at.js";
 import { removeCode } from "./remove-code.js";
 import { unambiguousMentionCandidates } from "./unambiguous-mention-candidates.js";
-import type { MentionCandidate } from "../../types.js";
+import type { MentionCandidate } from "./types.js";
 
 const NAME_START_OFFSET = 1;
 
