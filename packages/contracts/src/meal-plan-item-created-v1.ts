@@ -4,8 +4,8 @@
 import { defineEvent } from "./define-event.js";
 import { mealPlanItemEventPayloadSchema } from "./meal-plan-item-event-payload-schema.js";
 
-export const mealPlanItemScheduledV1 = defineEvent({
-  name: "meal-plan-item-scheduled-v1",
+export const mealPlanItemCreatedV1 = defineEvent({
+  name: "meal-plan-item-created-v1",
   version: 1,
   schema: mealPlanItemEventPayloadSchema,
 });

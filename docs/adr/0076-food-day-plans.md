@@ -15,7 +15,7 @@
 - We will store the start time as a wall-clock `time` with no time zone. The calendar consumer applies the owner's time zone.
 - We will refuse a plan range longer than 62 days with 400 `VALIDATION_FAILED`.
 - We will refuse to add an archived meal, or to switch an item to one of its versions, with 409 `CONFLICT`. Existing items keep working.
-- We will publish `meal-plan-item-scheduled-v1`, `meal-plan-item-updated-v1` and `meal-plan-item-removed-v1` in the same transaction as the change. Each carries the full item state. The source version is the item row version. A date move is an update.
+- We will publish `meal-plan-item-created-v1`, `meal-plan-item-updated-v1` and `meal-plan-item-removed-v1` in the same transaction as the change. Each carries the full item state. The source version is the item row version. A date move is an update.
 - We will keep the plan notes as a separate `PATCH /food/meal-plans/:date` with the plan row version. Notes are not in any event.
 
 ## Consequences

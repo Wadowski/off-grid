@@ -54,7 +54,7 @@ export * from "./ingredient-updated-v1.js";
 export * from "./meal-archived-v1.js";
 export * from "./meal-plan-item-event-payload-schema.js";
 export * from "./meal-plan-item-removed-v1.js";
-export * from "./meal-plan-item-scheduled-v1.js";
+export * from "./meal-plan-item-created-v1.js";
 export * from "./meal-plan-item-updated-v1.js";
 export * from "./meal-created-v1.js";
 export * from "./meal-types-changed-v1.js";
