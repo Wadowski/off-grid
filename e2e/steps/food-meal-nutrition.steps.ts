@@ -4,13 +4,7 @@
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
-import {
-  MEALS_PATH,
-  bearer,
-  knownMeal,
-  personOf,
-  recordResponse,
-} from "../support/food-meal-helpers.js";
+import { MEALS_PATH, bearer, personOf, recordResponse } from "../support/food-meal-helpers.js";
 import type { FoodIngredientBody, FoodMealBody } from "../support/types.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -28,6 +22,17 @@ const idsOf = (world: ScenarioWorld): Map<string, string> => {
   const created = new Map<string, string>();
   idsByName.set(world, created);
   return created;
+};
+
+// Meal ids by title, so a step can name the meal it opens.
+const mealIdsByTitle = new WeakMap<ScenarioWorld, Map<string, string>>();
+
+const mealIdOf = (world: ScenarioWorld, title: string): string => {
+  const id = mealIdsByTitle.get(world)?.get(title);
+  if (id === undefined) {
+    throw new Error(`No meal "${title}" was created in this scenario.`);
+  }
+  return id;
 };
 
 const idOf = (world: ScenarioWorld, name: string): string => {
@@ -117,15 +122,16 @@ Given(
     expect(response.status()).toBe(201);
     const meal = (await response.json()) as FoodMealBody;
     world.foodMeal = { id: meal.id, versionNumber: meal.currentVersionNumber };
+    mealIdsByTitle.set(world, new Map([...(mealIdsByTitle.get(world) ?? []), [title, meal.id]]));
   },
 );
 
 When(
   "the person opens the nutrition of version 1 of {string}",
-  async ({ world }) => {
+  async ({ world }, title: string) => {
     await recordResponse(
       world,
-      await world.api.get(`${MEALS_PATH}/${knownMeal(world).id}/versions/1/nutrition`, {
+      await world.api.get(`${MEALS_PATH}/${mealIdOf(world, title)}/versions/1/nutrition`, {
         headers: bearer(personOf(world, "food")),
         failOnStatusCode: false,
       }),
