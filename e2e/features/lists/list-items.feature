@@ -12,7 +12,6 @@ Feature: Items on a list
   item depend on the type of its list: a shopping item is to buy or bought, a
   general item is open or done.
 
-  @wip
   Scenario: I add an item to a list
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries"
@@ -20,7 +19,6 @@ Feature: Items on a list
     Then Anna sees the item "Milk" on the list "Groceries"
     And the item "Milk" is to buy
 
-  @wip
   Scenario: I mark a shopping item as bought
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries" with the item "Milk"
@@ -28,7 +26,6 @@ Feature: Items on a list
     Then the item "Milk" is bought
     And the item "Milk" is checked
 
-  @wip
   Scenario: I uncheck an item that I marked as bought
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries" with the item "Milk" marked as bought
@@ -36,14 +33,12 @@ Feature: Items on a list
     Then the item "Milk" is to buy
     And the item "Milk" is not checked
 
-  @wip
   Scenario: I mark a general item as done
     Given Anna is signed in
     And Anna has a personal general list "Chores" with the item "Dishes"
     When Anna checks the item "Dishes"
     Then the item "Dishes" is done
 
-  @wip
   Scenario: A change to an item that someone else already changed is refused
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
