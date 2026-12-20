@@ -129,6 +129,7 @@ const addItem = async (
           );
           if (resaved.status === 200) {
             item = resaved.body as ListItemBody;
+            world.response = resaved;
           }
           return item.mentions.length > 0;
         },
