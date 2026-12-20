@@ -155,7 +155,7 @@ const waitForMentionNotice = async (
   } catch (error) {
     const snapshot = await listOwnNotifications(world.api, session);
     throw new Error(
-      `${who} has no list mention notice. Inbox: ${JSON.stringify(snapshot.body)}. Last item response: ${JSON.stringify(world.response?.body ?? null)}`,
+      `${who} has no list mention notice. Inbox: ${JSON.stringify(snapshot.body)}. Last item response: ${JSON.stringify(world.response?.body ?? null)}. Members: ${JSON.stringify(world.calendarEvents?.members ?? null)}. Lists: ${JSON.stringify(world.lists?.lists ?? null)}`,
       { cause: error },
     );
   }
