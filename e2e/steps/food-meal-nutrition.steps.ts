@@ -122,7 +122,7 @@ Given(
 
 When(
   "the person opens the nutrition of version 1 of {string}",
-  async ({ world }, _title: string) => {
+  async ({ world }) => {
     await recordResponse(
       world,
       await world.api.get(`${MEALS_PATH}/${knownMeal(world).id}/versions/1/nutrition`, {
