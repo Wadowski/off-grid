@@ -136,7 +136,7 @@ describe("food meal plan routes", { timeout: 60_000 }, () => {
       await addItem("2026-03-01", { mealId: meal.id, foodType: "breakfast" });
 
       const plans = (await rangeOf("2026-03-01", "2026-03-31")).plans;
-      const tooLong = await call("GET", "/food/meal-plans?from=2026-01-01&to=2026-03-03");
+      const tooLong = await call("GET", "/food/meal-plans?from=2026-01-01&to=2026-03-04");
 
       expect(plans.map((plan) => plan.date)).toEqual(["2026-03-01", "2026-03-02"]);
       expect(plans[0]?.items.map((item) => item.foodType)).toEqual(["breakfast", "lunch"]);
