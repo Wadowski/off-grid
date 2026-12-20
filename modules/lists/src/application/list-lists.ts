@@ -7,7 +7,8 @@ import { toListCursor } from "../domain/to-list-cursor.js";
 import { countListRows } from "../infrastructure/lists/count-list-rows.js";
 import { findListRowsPage, toListSortColumn } from "../infrastructure/lists/find-list-rows-page.js";
 import { findOwnFamilyIds } from "../infrastructure/shares/find-own-family-ids.js";
-import { toListRecord } from "../infrastructure/lists/to-list-record.js";
+import { countListItemStats } from "../infrastructure/lists/count-list-item-stats.js";
+import { toListSummaryRecord } from "../infrastructure/lists/to-list-summary-record.js";
 import type { ListCursor, ListListQuery, ListPage, ListsActor } from "../types.js";
 import { runAsActor } from "./run-as-actor.js";
 
@@ -24,7 +25,8 @@ export const listLists = (
     };
     const rows = await findListRowsPage(tx, query, cursor, visibility);
     const total = await countListRows(tx, query, visibility);
-    const items = rows.map(toListRecord);
+    const stats = await countListItemStats(tx, rows);
+    const items = rows.map((row) => toListSummaryRecord(row, stats));
     const lastItem = items.at(-1);
     const nextCursor =
       items.length === query.limit && lastItem !== undefined

@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 export const listsRoutes = {
+  lists: "/lists",
+  listCounts: "/lists/counts",
+  restoreList: "/lists/:id/restore",
   listShares: "/lists/:id/shares",
   listShare: "/lists/:id/shares/:sharedWithUserId",
   listShareTargets: "/lists/share-targets",

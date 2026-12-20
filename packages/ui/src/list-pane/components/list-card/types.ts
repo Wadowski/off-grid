@@ -49,6 +49,7 @@ export type ListCardProps = {
   readonly progress: ListCardProgress | null;
   readonly tags: readonly string[];
   readonly shared: boolean;
+  readonly badges?: ReactNode;
   readonly actions: ReactNode;
   readonly renderLink: (to: string, props: ListCardLinkRenderProps) => ReactNode;
 };

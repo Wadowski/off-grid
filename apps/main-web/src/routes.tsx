@@ -50,6 +50,8 @@ const FileDetailsRoute = lazyPage(loadFilesPages, "FileDetailsPage");
 const NotesLayoutRoute = lazyPage(loadNotesPages, "NotesLayout");
 const NotesIndexRedirectRoute = lazyPage(loadNotesPages, "NotesIndexRedirect");
 const NotesPageRoute = lazyPage(loadNotesPages, "NotesPage");
+const ListsLayoutRoute = lazyPage(loadListsPages, "ListsLayout");
+const ListsIndexRedirectRoute = lazyPage(loadListsPages, "ListsIndexRedirect");
 const ListsPageRoute = lazyPage(loadListsPages, "ListsPage");
 const IngredientsPageRoute = lazyPage(loadFoodPages, "IngredientsPage");
 const NewIngredientPageRoute = lazyPage(loadFoodPages, "NewIngredientPage");
@@ -107,7 +109,10 @@ export const appRoutes = createRoutesFromElements(
               <Route path=":owner" element={<NotesIndexRedirectRoute />} />
               <Route path=":owner/:folder/:noteId?" element={<NotesPageRoute />} />
             </Route>
-            <Route path="lists/*" element={<ListsPageRoute />} />
+            <Route path="lists" element={<ListsLayoutRoute />}>
+              <Route index element={<ListsIndexRedirectRoute />} />
+              <Route path=":view/:listId?" element={<ListsPageRoute />} />
+            </Route>
             <Route path="meals/ingredients" element={<IngredientsPageRoute />} />
             <Route path="meals/ingredients/new" element={<NewIngredientPageRoute />} />
             <Route path="meals/ingredients/:ingredientId" element={<EditIngredientPageRoute />} />
