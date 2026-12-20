@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type {
+  CreateListCalendarEventRequest,
   CreateListShareRequest,
   ListListQuery,
   ListSearchQuery,
@@ -10,6 +11,7 @@ import type {
   UpdateListShareRequest,
 } from "@offgrid/contracts";
 import {
+  listCalendarEventSchema,
   listCountsSchema,
   listItemSuggestionPageSchema,
   listPageSchema,
@@ -143,6 +145,20 @@ export const createListsClient = (client: ApiClient) => ({
         undefined,
         undefined,
         signal,
+      ),
+    ),
+
+  createListCalendarEvent: async (
+    listId: string,
+    input: CreateListCalendarEventRequest,
+    familyId?: string,
+  ) =>
+    listCalendarEventSchema.parse(
+      await client.request(
+        "POST",
+        listRoute(listId, listsRoutes.listCalendarEvent),
+        input,
+        familyHeaders(familyId),
       ),
     ),
 

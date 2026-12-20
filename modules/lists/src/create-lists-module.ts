@@ -8,16 +8,16 @@ import { registerUserDirectorySubscribers } from "./events/user-directory/regist
 import { registerListsRoutes } from "./http/register-lists-routes.js";
 import { createListsTrashPurgeWorker } from "./workers/trash-purge/create-lists-trash-purge-worker.js";
 import type {
+  ListsBaseRouteContext,
   ListsModuleOptions,
-  ListsRouteContext,
   ListsSubscriberContext,
   ListsWorkerContext,
 } from "./types.js";
 
 export const createListsModule = (options: ListsModuleOptions) => ({
   name: "lists",
-  registerRoutes: (api: FastifyInstance, context: ListsRouteContext) =>
-    registerListsRoutes(api, context),
+  registerRoutes: (api: FastifyInstance, context: ListsBaseRouteContext) =>
+    registerListsRoutes(api, { ...context, calendarPorts: options.calendarPorts }),
   registerSubscribers: (context: ListsSubscriberContext) => {
     registerFamilyMembershipSubscribers(context);
     registerFamilyMemberRoleSubscribers(context);

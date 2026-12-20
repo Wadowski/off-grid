@@ -12,6 +12,7 @@ import { createIdentityModule } from "@offgrid/identity";
 import { createListsModule } from "@offgrid/lists";
 import { createNotesModule } from "@offgrid/notes";
 import type { ModuleDescriptor, ServerConfig } from "../types.js";
+import { createListCalendarPorts } from "./cross-module-api/create-list-calendar-ports.js";
 
 export const modulesFor = (config: ServerConfig): readonly ModuleDescriptor[] => [
   familyModule,
@@ -21,7 +22,10 @@ export const modulesFor = (config: ServerConfig): readonly ModuleDescriptor[] =>
     mailEncryptionKey: config.mail.encryptionKey,
     authRateLimits: config.authRateLimits,
   }),
-  createListsModule({ trashRetentionDays: config.lists.trashRetentionDays }),
+  createListsModule({
+    trashRetentionDays: config.lists.trashRetentionDays,
+    calendarPorts: createListCalendarPorts,
+  }),
   createNotesModule({ trashRetentionDays: config.notes.trashRetentionDays }),
   createNotificationsModule(),
   relationsModule,
