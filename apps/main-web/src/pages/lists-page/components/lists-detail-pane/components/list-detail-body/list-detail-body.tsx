@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
 import { useListItemActions } from "../../../../../../lists/items/use-list-item-actions.js";
 import { useListAssignees } from "../../../../../../lists/items/use-list-assignees.js";
 import { useListDetail } from "../../../../../../lists/items/use-list-detail.js";
