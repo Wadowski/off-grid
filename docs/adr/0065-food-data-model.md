@@ -30,4 +30,4 @@ Every owned table carries the columns named in the handoff: `id`, `owner_access_
 - Family plans read through the same owner-group model as notes, so no new access mechanism is needed.
 - Follow-up work: the tables and their migrations come in the issues that depend on OG-331. Cloud sharing of the library is out of scope.
 
-- Amended by [ADR 0076](0076-food-day-plans.md): plans are owned by `user_id` or `family_id` with the `family-or-user` scope, not `owner_access_group_id`.
+- Amended by [ADR 0077](0077-food-day-plans.md): plans are owned by `user_id` or `family_id` with the `family-or-user` scope, not `owner_access_group_id`.

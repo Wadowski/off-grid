@@ -1,4 +1,4 @@
-# 0076. Food: personal day plans with fixed food types and meal versions pinned
+# 0077. Food: personal day plans with fixed food types and meal versions pinned
 
 - **Status:** Proposed
 
