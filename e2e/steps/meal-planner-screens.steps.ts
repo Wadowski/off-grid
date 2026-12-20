@@ -119,7 +119,7 @@ When("the person goes to the next day", async ({ page }) => {
   const date = currentDate(page);
   await page.getByRole("button", { name: "Next" }).click();
   openedDate.set(page, addDays(date, 1));
-  await expect(sectionFor(page, addDays(date, 1))).toBeVisible();
+  await expect(sectionFor(page, addDays(date, 1)).first()).toBeVisible();
 });
 
 Then(
