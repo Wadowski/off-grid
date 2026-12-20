@@ -14,6 +14,13 @@ await i18n.init({
       translation: {
         skeleton: { loading: "Loading…" },
         food: {
+          mealIngredientLine: {
+            name: "Ingredient",
+            quantity: "Quantity",
+            unit: "Unit",
+            remove: "Remove",
+            removeLabel: "Remove ingredient",
+          },
           mealVersions: {
             heading: "Version history",
             version: "Version {{number}}",

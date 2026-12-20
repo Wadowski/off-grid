@@ -1629,6 +1629,13 @@ export const en = {
     },
   },
   food: {
+    mealIngredientLine: {
+      name: "Ingredient",
+      quantity: "Quantity",
+      unit: "Unit",
+      remove: "Remove",
+      removeLabel: "Remove ingredient",
+    },
     mealVersions: {
       heading: "Version history",
       version: "Version {{number}}",
