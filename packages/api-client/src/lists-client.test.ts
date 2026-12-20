@@ -53,6 +53,60 @@ describe("createListsClient listItemSuggestions", () => {
   });
 });
 
+describe("createListsClient createListCalendarEvent", () => {
+  const CALENDAR_ID = "1f4e7a2b-8c3d-4e5f-9a6b-7c8d9e0f1a2b";
+  const EVENT_ID = "9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d";
+  const LINK_ID = "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b";
+  const eventAndLink = {
+    event: {
+      id: EVENT_ID,
+      calendarId: CALENDAR_ID,
+      title: "Groceries",
+      location: null,
+      description: null,
+      isAllDay: false,
+      startsAt: "2026-11-20T09:00:00.000Z",
+      endsAt: "2026-11-20T10:00:00.000Z",
+      startDate: null,
+      endDate: null,
+      readOnly: false,
+    },
+    link: {
+      id: LINK_ID,
+      sourceType: "list",
+      sourceId: LIST_ID,
+      targetType: "calendar-event",
+      targetId: EVENT_ID,
+      createdAt: "2026-11-19T08:00:00.000Z",
+    },
+  };
+  const body = {
+    calendarId: CALENDAR_ID,
+    isAllDay: false as const,
+    startsAt: "2026-11-20T09:00:00Z",
+    endsAt: "2026-11-20T10:00:00Z",
+  };
+
+  it("posts the event request to the list and reads the event and the link", async () => {
+    const { lists, transport } = listsWith(eventAndLink);
+
+    const created = await lists.createListCalendarEvent(LIST_ID, body, FAMILY_ID);
+
+    expect(created).toEqual(eventAndLink);
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists/${LIST_ID}/calendar-event`);
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual(body);
+    expect(new Headers(init?.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
+  });
+
+  it("refuses a response without the link", async () => {
+    const { lists } = listsWith({ event: eventAndLink.event });
+
+    await expect(lists.createListCalendarEvent(LIST_ID, body)).rejects.toThrow();
+  });
+});
+
 const LIST = {
   id: LIST_ID,
   ownerUserId: "9f1d2c3b-4a5e-4f60-8a7b-1c2d3e4f5a6b",

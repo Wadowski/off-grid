@@ -1170,6 +1170,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lists/{id}/calendar-event": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createListCalendarEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lists": {
         parameters: {
             query?: never;
@@ -1820,18 +1836,18 @@ export interface components {
             familyId?: string;
         };
         CreateCalendarEventRequest: {
-            title: string;
             location?: string;
             description?: string;
             reminderOffsetsMinutes?: number[];
+            title: string;
             isAllDay: false;
             startsAt: string;
             endsAt: string;
         } | {
-            title: string;
             location?: string;
             description?: string;
             reminderOffsetsMinutes?: number[];
+            title: string;
             isAllDay: true;
             startDate: string;
             endDate: string;
@@ -2575,6 +2591,51 @@ export interface components {
                 useCount: number;
             }[];
             nextCursor: string | null;
+        };
+        CreateListCalendarEventRequest: {
+            location?: string;
+            description?: string;
+            reminderOffsetsMinutes?: number[];
+            calendarId: string;
+            title?: string;
+            isAllDay: false;
+            startsAt: string;
+            endsAt: string;
+        } | {
+            location?: string;
+            description?: string;
+            reminderOffsetsMinutes?: number[];
+            calendarId: string;
+            title?: string;
+            isAllDay: true;
+            startDate: string;
+            endDate: string;
+        };
+        ListCalendarEvent: {
+            event: {
+                id: string;
+                calendarId: string;
+                title: string;
+                location: string | null;
+                description: string | null;
+                isAllDay: boolean;
+                startsAt: string;
+                endsAt: string;
+                startDate: string | null;
+                endDate: string | null;
+                readOnly: boolean;
+                calendarName?: string;
+                calendarColor?: "blue" | "teal" | "green" | "amber" | "rose" | "violet";
+                reminderOffsetsMinutes?: number[];
+            };
+            link: {
+                id: string;
+                sourceType: "calendar-event" | "file" | "list" | "note";
+                sourceId: string;
+                targetType: "calendar-event" | "file" | "list" | "note";
+                targetId: string;
+                createdAt: string;
+            };
         };
     };
     responses: never;
@@ -7252,6 +7313,79 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createListCalendarEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateListCalendarEventRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListCalendarEvent"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
