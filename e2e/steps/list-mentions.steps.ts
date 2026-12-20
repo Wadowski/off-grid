@@ -6,7 +6,10 @@ import { createBdd } from "playwright-bdd";
 import { familyIdNamed, sessionOf } from "../support/factories/calendar-events.js";
 import { addListItemAs, createListAs, updateListItemAs } from "../support/factories/lists.js";
 import type { JsonResponse } from "../support/factories/instance-admin.js";
-import { listOwnNotifications, waitForOwnNotifications } from "../support/factories/notifications.js";
+import {
+  listOwnNotifications,
+  waitForOwnNotifications,
+} from "../support/factories/notifications.js";
 import type { NotificationList } from "../support/factories/notifications.js";
 import type {
   ListItemBody,
