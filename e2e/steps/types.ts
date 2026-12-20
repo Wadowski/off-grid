@@ -22,3 +22,18 @@ export type RouteCodeReleaseGate = {
 export type KnownList = { id: string; version: number };
 
 export type ListsScenario = { lists: Map<string, KnownList>; items: Map<string, string> };
+
+export type IngredientKey = "food" | "foodOther";
+
+export type ListedIngredient = {
+  id: string;
+  name: string;
+  createdBy: string;
+  categoryCode: string;
+};
+
+export type StoredIngredient = ListedIngredient & {
+  nutrients: { code: string; amount: number }[];
+  allergenCodes: string[];
+  dietTypeCodes: string[];
+};

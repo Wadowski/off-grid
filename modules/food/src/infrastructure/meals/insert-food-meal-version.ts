@@ -31,6 +31,22 @@ export const insertFoodMealVersion = async (
           optional: line.optional,
         })),
       },
+      steps: {
+        create: content.steps.map((step, sortOrder) => ({
+          sortOrder,
+          instruction: step.instruction,
+          durationMinutes: step.durationMinutes,
+          prepLeadTimeMinutes: step.prepLeadTimeMinutes,
+          prepLabel: step.prepLabel,
+        })),
+      },
+      images: {
+        create: content.images.map((image, sortOrder) => ({
+          sortOrder,
+          fileId: image.fileId,
+          caption: image.caption,
+        })),
+      },
       translations: { create: toMealTranslationRows(content.translations) },
     },
   });

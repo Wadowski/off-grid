@@ -38,11 +38,11 @@ module.exports = {
     {
       name: "web-allowed-imports",
       severity: "error",
-      comment: `apps/main-web imports only packages/contracts, packages/api-client and packages/ui from the workspace. ${ADR}`,
+      comment: `apps/main-web imports only packages/contracts, packages/api-client, packages/ui and packages/units from the workspace. ${ADR}`,
       from: { path: "(^|/)apps/main-web/" },
       to: {
         path: "(^|/)(apps|modules|packages)/",
-        pathNot: ["(^|/)apps/main-web/", "(^|/)packages/(contracts|api-client|ui)/"],
+        pathNot: ["(^|/)apps/main-web/", "(^|/)packages/(contracts|api-client|ui|units)/"],
       },
     },
     {

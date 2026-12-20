@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { z } from "zod";
+import type {
+  createFoodIngredientRequestSchema,
+  foodIngredientSearchQuerySchema,
+  updateFoodIngredientRequestSchema,
+} from "./food-ingredient-schemas.js";
 import type { listTypeSchema } from "./list-type-schema.js";
 import type { createListCalendarEventRequestSchema } from "./create-list-calendar-event-request-schema.js";
 import type { createListShareRequestSchema } from "./create-list-share-request-schema.js";
@@ -153,3 +158,7 @@ export type ListItemSuggestionListQuery = z.input<typeof listItemSuggestionListQ
 export type CreateListItemRequest = z.input<typeof createListItemRequestSchema>;
 export type UpdateListItemRequest = z.input<typeof updateListItemRequestSchema>;
 export type SetListItemCheckedRequest = z.input<typeof setListItemCheckedRequestSchema>;
+
+export type CreateFoodIngredientRequest = z.input<typeof createFoodIngredientRequestSchema>;
+export type UpdateFoodIngredientRequest = z.input<typeof updateFoodIngredientRequestSchema>;
+export type FoodIngredientSearchQuery = z.input<typeof foodIngredientSearchQuerySchema>;

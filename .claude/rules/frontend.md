@@ -21,6 +21,6 @@ paths:
 - DON'T write API calls in `apps/main-web`. That means no `fetch`, no request path such as `"/calendars"` or `` `/families/${id}` ``, no HTTP method strings, and no direct use of a generic request helper for a route. A feature folder such as `calendars/` or `families/` holds the screens and hooks only, never the request code. [lint]
 - DON'T parse a server response in `apps/main-web` with a contracts schema that the api-client method has not already applied. The method returns the parsed, typed result.
 - DON'T hard-code colours or spacing values. [lint]
-- DON'T import from `modules/` or from `packages/` other than `contracts`, `api-client` and `ui`. `web-allowed-imports` enforces this ([boundaries.md](../../docs/architecture/boundaries.md)).
+- DON'T import from `modules/` or from `packages/` other than `contracts`, `api-client`, `ui` and `units`. `web-allowed-imports` enforces this ([boundaries.md](../../docs/architecture/boundaries.md)).
 - DO upload the screenshots of every changed screen to the linked Linear issue each time a UI change is pushed, following [screenshots.md](../skills/linear-issue/phases/screenshots.md). The issue must always show the current UI.
 - DON'T rely on immediate consistency. Events are eventually consistent, so screens must tolerate a short delay after a change ([ADR 0002](../../docs/adr/0002-outbox-events-and-projections.md)).

@@ -2,43 +2,27 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { randomUUID } from "node:crypto";
-import { expect, type APIResponse } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import type { SignedInPerson } from "../support/factories/notifications.js";
-import type { FoodIngredientBody, FoodMealBody, FoodMealVersionBody } from "../support/types.js";
+import {
+  MEALS_PATH,
+  bearer,
+  knownMeal,
+  personOf,
+  recordResponse,
+} from "../support/food-meal-helpers.js";
+import type {
+  FoodIngredientBody,
+  FoodMealBody,
+  FoodMealDraft,
+  FoodMealVersionBody,
+} from "../support/types.js";
 
 const { Given, When, Then } = createBdd(test);
 
-const MEALS_PATH = "/api/food/meals";
-
 const INGREDIENTS_PATH = "/api/food/ingredients";
-
-const bearer = (person: SignedInPerson): Record<string, string> => ({
-  authorization: `Bearer ${person.session.accessToken}`,
-});
-
-const personOf = (world: ScenarioWorld, key: "food" | "foodOther"): SignedInPerson => {
-  const person = world.people?.[key];
-  if (person === undefined) {
-    throw new Error(`No signed-in person "${key}" is known in this scenario.`);
-  }
-  return person;
-};
-
-const recordResponse = async (world: ScenarioWorld, response: APIResponse): Promise<void> => {
-  world.response = {
-    status: response.status(),
-    body: await response.json().catch(() => undefined),
-  };
-};
-
-const knownMeal = (world: ScenarioWorld): { id: string; versionNumber: number } => {
-  if (world.foodMeal === undefined) {
-    throw new Error("No meal was created in this scenario.");
-  }
-  return world.foodMeal;
-};
 
 const rememberMeal = (world: ScenarioWorld): void => {
   const body = world.response?.body as FoodMealBody | undefined;
@@ -70,11 +54,36 @@ const createIngredient = async (world: ScenarioWorld, name: string): Promise<str
 const mealIngredientId = async (world: ScenarioWorld): Promise<string> =>
   world.foodMealIngredientId ?? (await createIngredient(world, "Oats"));
 
-const mealDraft = (title: string, ingredientId: string) => ({
+const IMAGES = [
+  { fileId: "0b6f1d1e-3b0a-4c43-9d57-6f6a8d1c1a01", caption: "Finished bowl" },
+  { fileId: "7c2e5a90-52c4-4f0e-8a3b-1d9e4b7f2a02", caption: "Toppings" },
+];
+
+const mealDraft = (title: string, ingredientId: string): FoodMealDraft => ({
   title,
   servings: 2,
   ingredients: [{ ingredientId, quantity: 50 }],
 });
+
+const createDraftMeal = async (world: ScenarioWorld, draft: FoodMealDraft): Promise<void> => {
+  await recordResponse(
+    world,
+    await world.api.post(MEALS_PATH, {
+      headers: bearer(personOf(world, "food")),
+      data: draft,
+      failOnStatusCode: false,
+    }),
+  );
+  rememberMeal(world);
+};
+
+const versionOfResponse = (world: ScenarioWorld): FoodMealVersionBody => {
+  const body = world.response?.body as FoodMealBody | FoodMealVersionBody | undefined;
+  if (body === undefined) {
+    throw new Error("The last response has no body.");
+  }
+  return "currentVersion" in body ? body.currentVersion : body;
+};
 
 const createMeal = async (
   world: ScenarioWorld,
@@ -160,6 +169,74 @@ When("a request without a session creates a meal", async ({ world }) => {
     }),
   );
 });
+
+When(
+  "the person creates the meal {string} with the step {string}",
+  async ({ world }, title: string, instruction: string) => {
+    await createDraftMeal(world, {
+      ...mealDraft(title, await mealIngredientId(world)),
+      steps: [{ instruction }],
+    });
+  },
+);
+
+When(
+  "the person creates the meal {string} with the step {string} labelled {string} starting {int} minutes before the meal",
+  async ({ world }, title: string, instruction: string, prepLabel: string, minutes: number) => {
+    await createDraftMeal(world, {
+      ...mealDraft(title, await mealIngredientId(world)),
+      steps: [{ instruction, prepLabel, prepLeadTimeMinutes: minutes }],
+    });
+  },
+);
+
+When(
+  "the person creates a meal with a step that has a lead time but no label",
+  async ({ world }) => {
+    await createDraftMeal(world, {
+      ...mealDraft("Porridge", await mealIngredientId(world)),
+      steps: [{ instruction: "Soak the oats", prepLeadTimeMinutes: 60 }],
+    });
+  },
+);
+
+When(
+  "the person creates a meal with a step that has a label but no lead time",
+  async ({ world }) => {
+    await createDraftMeal(world, {
+      ...mealDraft("Porridge", await mealIngredientId(world)),
+      steps: [{ instruction: "Soak the oats", prepLabel: "Soak oats" }],
+    });
+  },
+);
+
+When("the person creates the meal {string} with two images", async ({ world }, title: string) => {
+  await createDraftMeal(world, {
+    ...mealDraft(title, await mealIngredientId(world)),
+    images: IMAGES,
+  });
+});
+
+Given(
+  "the person has created the meal {string} with the step {string}",
+  async ({ world }, title: string, instruction: string) => {
+    await createDraftMeal(world, {
+      ...mealDraft(title, await mealIngredientId(world)),
+      steps: [{ instruction }],
+    });
+  },
+);
+
+Given(
+  "the person has created the meal {string} with the step {string} and two images",
+  async ({ world }, title: string, instruction: string) => {
+    await createDraftMeal(world, {
+      ...mealDraft(title, await mealIngredientId(world)),
+      steps: [{ instruction }],
+      images: IMAGES,
+    });
+  },
+);
 
 Given("the person has created the meal {string}", async ({ world }, title: string) => {
   await createMeal(world, title, await mealIngredientId(world));
@@ -316,3 +393,22 @@ Then(
     expect(await searchMeals(world, `q=${encodeURIComponent(text)}`)).toEqual([title]);
   },
 );
+
+Then("the version has the step {string} with no lead time", ({ world }, instruction: string) => {
+  expect(versionOfResponse(world).steps).toEqual([
+    { instruction, durationMinutes: null, prepLeadTimeMinutes: null, prepLabel: null },
+  ]);
+});
+
+Then(
+  "the version has the step {string} labelled {string} starting {int} minutes before the meal",
+  ({ world }, instruction: string, prepLabel: string, minutes: number) => {
+    expect(versionOfResponse(world).steps).toEqual([
+      { instruction, durationMinutes: null, prepLeadTimeMinutes: minutes, prepLabel },
+    ]);
+  },
+);
+
+Then("the version lists the two images in the order sent", ({ world }) => {
+  expect(versionOfResponse(world).images).toEqual(IMAGES);
+});

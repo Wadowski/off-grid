@@ -10,6 +10,7 @@ import { registerGetFoodMeal } from "./register-get-food-meal.js";
 import { registerGetFoodMealVersion } from "./register-get-food-meal-version.js";
 import { registerPublishFoodMealVersion } from "./register-publish-food-meal-version.js";
 import { registerSearchFoodMeals } from "./register-search-food-meals.js";
+import { registerSetFoodMealTypes } from "./register-set-food-meal-types.js";
 
 export const registerFoodMealRoutes = (api: FastifyInstance, context: FoodRouteContext): void => {
   registerCreateFoodMeal(api, context);
@@ -19,4 +20,5 @@ export const registerFoodMealRoutes = (api: FastifyInstance, context: FoodRouteC
   registerPublishFoodMealVersion(api, context);
   registerForkFoodMealVersion(api, context);
   registerArchiveFoodMeal(api, context);
+  registerSetFoodMealTypes(api, context);
 };

@@ -9,10 +9,13 @@ export const UNIQUE_VIOLATION_CODE = "P2002";
 
 export const MEAL_VERSION_INCLUDE = {
   ingredients: { orderBy: { sortOrder: "asc" as const } },
+  steps: { orderBy: { sortOrder: "asc" as const } },
+  images: { orderBy: { sortOrder: "asc" as const } },
   translations: true,
 };
 
 export const MEAL_INCLUDE = {
   currentVersion: { include: MEAL_VERSION_INCLUDE },
   forkedFromVersion: { select: { mealId: true, versionNumber: true } },
+  mealTypes: { select: { mealTypeCode: true } },
 };

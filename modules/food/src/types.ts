@@ -48,13 +48,13 @@ export interface CodedNameRecord {
   readonly name: string;
 }
 
-export interface IngredientCategoryInsert {
+export interface CodedNameInsert {
   readonly code: string;
   readonly name: string;
   readonly createdBy: string;
 }
 
-export type CreateIngredientCategoryOutcome =
+export type CreateCodedNameOutcome =
   | { readonly outcome: "created"; readonly value: CodedNameRecord }
   | { readonly outcome: "conflict" }
   | { readonly outcome: "invalid" };
@@ -174,6 +174,18 @@ export interface MealIngredientLine {
   readonly optional: boolean;
 }
 
+export interface MealStep {
+  readonly instruction: string;
+  readonly durationMinutes: number | null;
+  readonly prepLeadTimeMinutes: number | null;
+  readonly prepLabel: string | null;
+}
+
+export interface MealImage {
+  readonly fileId: string;
+  readonly caption: string | null;
+}
+
 export interface MealTranslation {
   readonly title: string;
   readonly description: string | null;
@@ -193,6 +205,8 @@ export interface MealVersionContent {
   readonly difficulty: MealDifficulty | null;
   readonly coverFileId: string | null;
   readonly ingredients: readonly MealIngredientLine[];
+  readonly steps: readonly MealStep[];
+  readonly images: readonly MealImage[];
   readonly translations: MealTranslations;
 }
 
@@ -217,6 +231,7 @@ export interface MealRecord {
   readonly updatedAt: Date;
   readonly version: number;
   readonly currentVersion: MealVersionRecord;
+  readonly typeCodes: readonly string[];
 }
 
 export interface MealVersionRow {
@@ -238,6 +253,8 @@ export interface MealVersionRow {
     readonly note: string | null;
     readonly optional: boolean;
   }[];
+  readonly steps: readonly (MealStep & { readonly sortOrder: number })[];
+  readonly images: readonly (MealImage & { readonly sortOrder: number })[];
   readonly translations: readonly {
     readonly locale: string;
     readonly title: string;
@@ -255,6 +272,7 @@ export interface MealRow {
   readonly version: number;
   readonly currentVersion: MealVersionRow;
   readonly forkedFromVersion: MealForkOrigin | null;
+  readonly mealTypes: readonly { readonly mealTypeCode: string }[];
 }
 
 export interface MealInsert {
@@ -279,6 +297,7 @@ export interface MealPublishRequest {
 
 export interface MealSearchInput {
   readonly q?: string | undefined;
+  readonly typeCodes?: readonly string[] | undefined;
   readonly includeArchived: boolean;
   readonly limit: number;
   readonly cursor?: NameCursor | undefined;

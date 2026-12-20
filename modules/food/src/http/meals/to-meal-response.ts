@@ -14,4 +14,5 @@ export const toMealResponse = (meal: MealRecord, locale: FoodLocale) => ({
   createdAt: meal.createdAt.toISOString(),
   updatedAt: meal.updatedAt.toISOString(),
   version: meal.version,
+  typeCodes: meal.typeCodes,
 });

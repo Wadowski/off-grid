@@ -3,7 +3,7 @@
 
 const MAX_CODE_LENGTH = 64;
 
-export const toIngredientCategoryCode = (name: string): string | null => {
+export const toReferenceCode = (name: string): string | null => {
   const code = name
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")

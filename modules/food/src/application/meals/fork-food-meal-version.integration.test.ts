@@ -16,6 +16,27 @@ import { forkFoodMealVersion } from "./fork-food-meal-version.js";
 import { getFoodMeal } from "./get-food-meal.js";
 import { publishFoodMealVersion } from "./publish-food-meal-version.js";
 
+const stepsAndImages = {
+  steps: [
+    {
+      instruction: "Stir the oats",
+      durationMinutes: 5,
+      prepLeadTimeMinutes: null,
+      prepLabel: null,
+    },
+    {
+      instruction: "Prepare the marinade",
+      durationMinutes: null,
+      prepLeadTimeMinutes: 720,
+      prepLabel: "Marinate salmon",
+    },
+  ],
+  images: [
+    { fileId: "0b6f1d1e-3b0a-4c43-9d57-6f6a8d1c1a01", caption: "Finished bowl" },
+    { fileId: "7c2e5a90-52c4-4f0e-8a3b-1d9e4b7f2a02", caption: null },
+  ],
+};
+
 describe("forkFoodMealVersion", { timeout: 60_000 }, () => {
   let db: FoodTestDatabase;
   let ingredientId: string;
@@ -58,6 +79,21 @@ describe("forkFoodMealVersion", { timeout: 60_000 }, () => {
       },
     });
     expect(fork.currentVersion.id).not.toBe(source.currentVersion.id);
+  });
+
+  it("copies the steps and images of the source version", async () => {
+    const withSteps = await createFoodMeal(
+      db.db,
+      owner,
+      buildMealContent(ingredientId, stepsAndImages),
+    );
+
+    const fork = await forkFoodMealVersion(db.db, forker, withSteps.id, 1);
+
+    expect(fork.currentVersion).toMatchObject(stepsAndImages);
+    expect((await db.admin.query("SELECT 1 FROM food.meal_version_step")).rowCount).toBe(
+      stepsAndImages.steps.length * 2,
+    );
   });
 
   it("leaves the source meal unchanged", async () => {

@@ -658,6 +658,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/food/meal-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listFoodMealTypes"];
+        put?: never;
+        post: operations["createFoodMealType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/food/meals/{id}/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setFoodMealTypes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/notifications": {
         parameters: {
             query?: never;
@@ -1595,6 +1627,16 @@ export interface components {
                     note: string | null;
                     optional: boolean;
                 }[];
+                steps: {
+                    instruction: string;
+                    durationMinutes: number | null;
+                    prepLeadTimeMinutes: number | null;
+                    prepLabel: string | null;
+                }[];
+                images: {
+                    fileId: string;
+                    caption: string | null;
+                }[];
                 translations: {
                     en?: {
                         title: string;
@@ -1607,6 +1649,7 @@ export interface components {
                 };
                 createdAt: string;
             };
+            typeCodes: string[];
             createdAt: string;
             updatedAt: string;
             version: number;
@@ -1637,6 +1680,16 @@ export interface components {
                         note: string | null;
                         optional: boolean;
                     }[];
+                    steps: {
+                        instruction: string;
+                        durationMinutes: number | null;
+                        prepLeadTimeMinutes: number | null;
+                        prepLabel: string | null;
+                    }[];
+                    images: {
+                        fileId: string;
+                        caption: string | null;
+                    }[];
                     translations: {
                         en?: {
                             title: string;
@@ -1649,6 +1702,7 @@ export interface components {
                     };
                     createdAt: string;
                 };
+                typeCodes: string[];
                 createdAt: string;
                 updatedAt: string;
                 version: number;
@@ -1670,6 +1724,16 @@ export interface components {
                 quantity: number;
                 note: string | null;
                 optional: boolean;
+            }[];
+            steps: {
+                instruction: string;
+                durationMinutes: number | null;
+                prepLeadTimeMinutes: number | null;
+                prepLabel: string | null;
+            }[];
+            images: {
+                fileId: string;
+                caption: string | null;
             }[];
             translations: {
                 en?: {
@@ -1697,6 +1761,16 @@ export interface components {
                 note?: string;
                 optional: boolean;
             }[];
+            steps: {
+                instruction: string;
+                durationMinutes?: number;
+                prepLeadTimeMinutes?: number;
+                prepLabel?: string;
+            }[];
+            images: {
+                fileId: string;
+                caption?: string;
+            }[];
             translations?: {
                 en?: {
                     title: string;
@@ -1722,6 +1796,16 @@ export interface components {
                 note?: string;
                 optional: boolean;
             }[];
+            steps: {
+                instruction: string;
+                durationMinutes?: number;
+                prepLeadTimeMinutes?: number;
+                prepLabel?: string;
+            }[];
+            images: {
+                fileId: string;
+                caption?: string;
+            }[];
             translations?: {
                 en?: {
                     title: string;
@@ -1733,6 +1817,20 @@ export interface components {
                 };
             };
             basedOnVersion: number;
+        };
+        FoodMealType: {
+            code: string;
+            name: string;
+        };
+        FoodMealTypeList: {
+            code: string;
+            name: string;
+        }[];
+        CreateFoodMealTypeRequest: {
+            name: string;
+        };
+        SetFoodMealTypesRequest: {
+            typeCodes: string[];
         };
         CreateAccountRequest: {
             displayName: string;
@@ -5009,6 +5107,7 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
+                type?: string[];
                 includeArchived?: "true" | "false";
                 limit?: number;
                 cursor?: string;
@@ -5310,6 +5409,141 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMeal"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listFoodMealTypes: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Accept-Language"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMealTypeList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createFoodMealType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFoodMealTypeRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMealType"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    setFoodMealTypes: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Accept-Language"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetFoodMealTypesRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {

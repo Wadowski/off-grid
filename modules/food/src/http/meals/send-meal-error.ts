@@ -9,6 +9,7 @@ import { MealIngredientUnusableError } from "../../application/errors/meal-ingre
 import { MealNotFoundError } from "../../application/errors/meal-not-found-error.js";
 import { MealVersionConflictError } from "../../application/errors/meal-version-conflict-error.js";
 import { MealVersionNotFoundError } from "../../application/errors/meal-version-not-found-error.js";
+import { UnknownMealTypeError } from "../../application/errors/unknown-meal-type-error.js";
 
 export const sendMealError = (reply: FastifyReply, error: unknown) => {
   if (error instanceof MealNotFoundError || error instanceof MealVersionNotFoundError) {
@@ -26,6 +27,9 @@ export const sendMealError = (reply: FastifyReply, error: unknown) => {
   }
   if (error instanceof MealArchivedError) {
     return sendError(reply, 409, "CONFLICT", "An archived meal cannot get a new version.");
+  }
+  if (error instanceof UnknownMealTypeError) {
+    return sendError(reply, 400, "VALIDATION_FAILED", "A meal type code is not in the list.");
   }
   if (error instanceof MealIngredientUnusableError) {
     return sendError(

@@ -20,6 +20,7 @@
     "@offgrid/api-client": "workspace:*",
     "@offgrid/contracts": "workspace:*",
     "@offgrid/ui": "workspace:*",
+    "@offgrid/units": "workspace:*",
     "i18next": "25.6.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",

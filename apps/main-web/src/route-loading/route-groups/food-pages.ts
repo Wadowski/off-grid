@@ -1,0 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+export { EditIngredientPage } from "../../pages/edit-ingredient-page/edit-ingredient-page.js";
+export { IngredientsPage } from "../../pages/ingredients-page/ingredients-page.js";
+export { NewIngredientPage } from "../../pages/new-ingredient-page/new-ingredient-page.js";
