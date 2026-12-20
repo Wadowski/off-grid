@@ -19,6 +19,20 @@ const PREP_WARNING_TEXT = "Start the prep for this meal now:";
 const PREP_LABEL = "Proof dough";
 
 const signedInPages = new WeakSet<Page>();
+const peopleWithFamily = new WeakSet<SignedInPerson>();
+
+const ensureFamily = async (world: ScenarioWorld, person: SignedInPerson): Promise<void> => {
+  if (peopleWithFamily.has(person)) {
+    return;
+  }
+  const response = await world.api.post("/api/families", {
+    headers: { authorization: `Bearer ${person.session.accessToken}` },
+    data: { name: "Planner family" },
+    failOnStatusCode: false,
+  });
+  expect(response.status(), "the person could not create their family").toBe(201);
+  peopleWithFamily.add(person);
+};
 const openedDate = new WeakMap<Page, string>();
 
 const ensureSignedIn = async (page: Page, person: SignedInPerson): Promise<void> => {
@@ -42,21 +56,11 @@ const openPlanner = async (
   viewport: { width: number; height: number },
 ): Promise<void> => {
   const person = personOf(world, "food");
+  await ensureFamily(world, person);
   await ensureSignedIn(page, person);
   await page.setViewportSize(viewport);
-  const planResponses: string[] = [];
-  page.on("response", (response) => {
-    if (response.url().includes("/food/meal-plans")) {
-      planResponses.push(`${response.status()} ${response.url()}`);
-    }
-  });
   await page.goto(`${webBaseUrl()}${PLANNER_PATH}?date=${date}`);
   openedDate.set(page, date);
-  await page.waitForTimeout(4000);
-  const bodyText = (await page.locator("body").innerText()).slice(0, 600);
-  throw new Error(
-    `DIAG responses=${JSON.stringify(planResponses)} body=${JSON.stringify(bodyText)}`,
-  );
 };
 
 const sectionFor = (page: Page, date: string) =>
