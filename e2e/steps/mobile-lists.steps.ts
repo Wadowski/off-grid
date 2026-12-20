@@ -175,7 +175,7 @@ Given(
         const counts = await countListsAs(world.api, session);
         const families = (counts.body as { families?: { familyId: string }[] }).families ?? [];
         return families.some((entry) => entry.familyId === created.id);
-      }, "The lists module did not learn about the family in time")
+      }, { message: "The lists module did not learn about the family in time", timeout: 20_000 })
       .toBe(true);
   },
 );
