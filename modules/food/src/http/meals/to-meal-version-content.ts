@@ -22,6 +22,13 @@ export const toMealVersionContent = (body: MealRequestBody): MealVersionContent 
     note: line.note ?? null,
     optional: line.optional,
   })),
+  steps: body.steps.map((step) => ({
+    instruction: step.instruction,
+    durationMinutes: step.durationMinutes ?? null,
+    prepLeadTimeMinutes: step.prepLeadTimeMinutes ?? null,
+    prepLabel: step.prepLabel ?? null,
+  })),
+  images: body.images.map((image) => ({ fileId: image.fileId, caption: image.caption ?? null })),
   translations: {
     ...(body.translations?.en === undefined ? {} : { en: toTranslation(body.translations.en) }),
     ...(body.translations?.pl === undefined ? {} : { pl: toTranslation(body.translations.pl) }),
