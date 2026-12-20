@@ -112,37 +112,31 @@ Feature: Food meals
     When a request without a session creates a meal
     Then it is refused with "UNAUTHENTICATED"
 
-  @wip
   Scenario: A meal step without a lead time is a normal step
     Given a signed-in person
     When the person creates the meal "Porridge" with the step "Stir the oats"
     Then the version has the step "Stir the oats" with no lead time
 
-  @wip
   Scenario: A meal step can start before the meal
     Given a signed-in person
     When the person creates the meal "Salmon" with the step "Prepare the marinade" labelled "Marinate salmon" starting 720 minutes before the meal
     Then the version has the step "Prepare the marinade" labelled "Marinate salmon" starting 720 minutes before the meal
 
-  @wip
   Scenario: A step with a lead time but no label is refused
     Given a signed-in person
     When the person creates a meal with a step that has a lead time but no label
     Then it is refused with "VALIDATION_FAILED"
 
-  @wip
   Scenario: A step with a label but no lead time is refused
     Given a signed-in person
     When the person creates a meal with a step that has a label but no lead time
     Then it is refused with "VALIDATION_FAILED"
 
-  @wip
   Scenario: A meal keeps its images in the order sent
     Given a signed-in person
     When the person creates the meal "Porridge" with two images
     Then the version lists the two images in the order sent
 
-  @wip
   Scenario: An older version keeps its steps after a new version is published
     Given a signed-in person
     And the person has created the meal "Porridge" with the step "Stir the oats"
@@ -150,7 +144,6 @@ Feature: Food meals
     When the person opens version 1 of the meal
     Then the version has the step "Stir the oats" with no lead time
 
-  @wip
   Scenario: A fork copies the steps and images
     Given a signed-in person
     And another signed-in person
