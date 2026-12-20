@@ -6,6 +6,7 @@ import { createBdd } from "playwright-bdd";
 import { familyIdNamed } from "../support/factories/calendar-events.js";
 import { createNoteAs, setNoteTodoAs } from "../support/factories/notes.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { resolveDueLabel, resolveIsoDueDate } from "../support/relative-due-date.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { captureScreen, screenOptionsFor } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -88,7 +89,7 @@ Given(
   /^Anna has a personal note "([^"]*)" that is a to-do with the end date "([^"]*)"$/,
   async ({ world }, title: string, dueOn: string) => {
     const id = await createNoteAsAnna(world, "personal", title, null);
-    await markAsTodoAs(world, id, dueOn, null);
+    await markAsTodoAs(world, id, resolveIsoDueDate(dueOn), null);
   },
 );
 
@@ -142,7 +143,9 @@ Then("the folders page shows the To-do card with a count of 1", async ({ page, $
 Then(
   /^the to-do list shows the card "([^"]*)" with the due label "([^"]*)"$/,
   async ({ page, $tags }, title: string, label: string) => {
-    await expect(todoCardTitled(page, title).getByTestId("todo-note-due")).toHaveText(label);
+    await expect(todoCardTitled(page, title).getByTestId("todo-note-due")).toHaveText(
+      resolveDueLabel(label),
+    );
     await captureTaggedScreen(page, $tags);
   },
 );
