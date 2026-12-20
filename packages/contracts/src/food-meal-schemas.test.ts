@@ -172,12 +172,8 @@ describe("foodMealVersionSchema", () => {
     expect(foodMealVersionSchema.safeParse(version).success).toBe(true);
   });
 
-  it("needs the steps and the images", () => {
-    const { steps: _steps, ...withoutSteps } = version;
-    const { images: _images, ...withoutImages } = version;
-
-    expect(foodMealVersionSchema.safeParse(withoutSteps).success).toBe(false);
-    expect(foodMealVersionSchema.safeParse(withoutImages).success).toBe(false);
+  it.each(["steps", "images"])("needs the %s", (field) => {
+    expect(foodMealVersionSchema.safeParse({ ...version, [field]: undefined }).success).toBe(false);
   });
 });
 
