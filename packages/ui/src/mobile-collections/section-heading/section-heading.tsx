@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { MaterialIcon, cssVar } from "@offgrid/ui";
+import { cssVar } from "../../css-var.js";
+import { MaterialIcon } from "../../material-icon/material-icon.js";
 import {
   sectionHeadingAccentStyle,
   sectionHeadingLeadStyle,

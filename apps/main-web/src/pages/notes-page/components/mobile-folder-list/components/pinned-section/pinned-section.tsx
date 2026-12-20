@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text } from "@offgrid/ui";
-import { SectionHeading } from "../../../../../../lists/section-heading/section-heading.js";
+import { SectionHeading, Text } from "@offgrid/ui";
 import { PinnedNoteCard } from "../pinned-note-card/pinned-note-card.js";
 import { pinnedSectionStyle } from "./styles.js";
 import type { PinnedSectionProps } from "./types.js";

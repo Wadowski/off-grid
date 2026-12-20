@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cssVar, tokens } from "@offgrid/ui";
+import { cssVar } from "../../css-var.js";
+import { tokens } from "../../tokens.js";
 import type { CSSProperties } from "react";
 
 export const folderRowTileSize = "2rem";

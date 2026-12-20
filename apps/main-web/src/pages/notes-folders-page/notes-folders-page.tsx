@@ -1,27 +1,36 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { EmptyState, Text } from "@offgrid/ui";
+import {
+  CollectionCards,
+  EmptyState,
+  FolderRow,
+  FolderSection,
+  FoldersError,
+  FoldersHeader,
+  FoldersSkeleton,
+  Text,
+  foldersHeaderCountStyle,
+  foldersHeaderTitleStyle,
+} from "@offgrid/ui";
 import { useOutletContext } from "react-router-dom";
 import {
   EMPTY_OWNER_COLLECTIONS,
   PERSONAL_OWNER,
+  SMART_VIEW_ALL,
   SMART_VIEW_ARCHIVED,
+  SMART_VIEW_PINNED,
   SMART_VIEW_TRASH,
+  TODO_OWNER,
 } from "../../notes/constants.js";
 import { toTodoCount } from "../../notes/to-todo-count.js";
 import { toNotesPath } from "../../notes/to-notes-path.js";
 import { toTopLevelFolders } from "../../notes/to-top-level-folders.js";
 import { useComposeNote } from "../../notes/use-compose-note.js";
 import type { NotesOutletContext } from "../../notes/types.js";
-import { CollectionCards } from "./components/collection-cards/collection-cards.js";
-import { FolderRow } from "../../lists/folder-row/folder-row.js";
-import { FolderSection } from "../../lists/folder-section/folder-section.js";
+import { renderMobileListLink } from "../notes-page/render-mobile-list-link.js";
 import { FoldersAccessoryBar } from "./components/folders-accessory-bar/folders-accessory-bar.js";
-import { FoldersError } from "./components/folders-error/folders-error.js";
-import { FoldersHeader } from "./components/folders-header/folders-header.js";
 import { FoldersSearch } from "./components/folders-search/folders-search.js";
-import { FoldersSkeleton } from "./components/folders-skeleton/folders-skeleton.js";
 import { SharedSharersSection } from "./components/shared-sharers-section/shared-sharers-section.js";
 import { FolderActionsMenu } from "../../layouts/notes-layout/components/folder-actions-menu/folder-actions-menu.js";
 import { folderRowActionsStyle, folderRowFrameStyle, notesFoldersPageStyle } from "./styles.js";
@@ -71,6 +80,7 @@ export const NotesFoldersPage = () => {
           label={<Text variant="action" value={folder.name} />}
           count={folder.noteCount}
           testId={`folder-row-${folder.id}`}
+          renderLink={renderMobileListLink}
         />
         <div style={folderRowActionsStyle}>
           <FolderActionsMenu folder={folder} owner={owner} />
@@ -109,6 +119,7 @@ export const NotesFoldersPage = () => {
             label={<Text variant="action" textId="notes.rail.archived" />}
             count={personal.counts.archived}
             testId="folders-row-archived"
+            renderLink={renderMobileListLink}
           />,
           <FolderRow
             key={SMART_VIEW_TRASH}
@@ -117,6 +128,7 @@ export const NotesFoldersPage = () => {
             label={<Text variant="action" textId="notes.rail.trash" />}
             count={personal.trashCount}
             testId="folders-row-trash"
+            renderLink={renderMobileListLink}
           />,
         ]}
         testId="folders-section-more"
@@ -124,16 +136,51 @@ export const NotesFoldersPage = () => {
     </>
   );
 
+  const collectionCards = [
+    {
+      key: "all",
+      to: toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_ALL }),
+      icon: "description",
+      count: personal.counts.all,
+      label: <Text variant="action" textId="notes.rail.allNotes" />,
+      testId: "collection-card-all",
+    },
+    {
+      key: "pinned",
+      to: toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_PINNED }),
+      icon: "push_pin",
+      count: personal.counts.pinned,
+      label: <Text variant="action" textId="notes.rail.pinned" />,
+      testId: "collection-card-pinned",
+    },
+    {
+      key: "todo",
+      to: toNotesPath({ owner: TODO_OWNER, folder: SMART_VIEW_ALL }),
+      icon: "checklist",
+      count: toTodoCount(rail.owners),
+      label: <Text variant="action" textId="notes.rail.todo" />,
+      testId: "collection-card-todo",
+    },
+  ];
+
   const renderBody = () => {
     if (personal.status === "loading") {
-      return <FoldersSkeleton />;
+      return <FoldersSkeleton testId="folders-skeleton" />;
     }
     if (personal.status === "failed") {
-      return <FoldersError onRetry={() => void rail.refreshOwner(PERSONAL_OWNER)} />;
+      return (
+        <FoldersError
+          message={<Text variant="error" textId="notes.mobile.loadFailed" />}
+          retryLabel={<Text variant="action" textId="notes.rail.retry" />}
+          onRetry={() => void rail.refreshOwner(PERSONAL_OWNER)}
+          testId="folders-error"
+          retryTestId="folders-retry"
+        />
+      );
     }
     return (
       <>
-        <CollectionCards counts={personal.counts} todoCount={toTodoCount(rail.owners)} />
+        <CollectionCards cards={collectionCards} renderLink={renderMobileListLink} />
         {renderOwners()}
       </>
     );
@@ -141,7 +188,23 @@ export const NotesFoldersPage = () => {
 
   return (
     <section style={notesFoldersPageStyle} data-testid="notes-folders-page">
-      <FoldersHeader count={folderCount} />
+      <FoldersHeader
+        title={
+          <Text
+            variant="heading"
+            textId="notes.mobile.foldersTitle"
+            style={foldersHeaderTitleStyle}
+          />
+        }
+        caption={
+          <Text
+            variant="caption"
+            textId="notes.mobile.collectionsCount"
+            values={{ count: folderCount }}
+            style={foldersHeaderCountStyle}
+          />
+        }
+      />
       <FoldersSearch />
       {renderBody()}
       <FoldersAccessoryBar

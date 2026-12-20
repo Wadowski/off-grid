@@ -1,16 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
+import { cssVar } from "../../css-var.js";
+import { tokens } from "../../tokens.js";
 
-import { NOTES_CARD_GRID_TEMPLATE } from "../../../../constants.js";
+const MOBILE_COLLECTION_CARD_GRID_TEMPLATE = "repeat(auto-fit, minmax(10rem, 1fr))";
 
 export const collectionCardTileSize = "2rem";
 
 export const collectionCardsStyle: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: NOTES_CARD_GRID_TEMPLATE,
+  gridTemplateColumns: MOBILE_COLLECTION_CARD_GRID_TEMPLATE,
   gap: tokens.space[3],
 };
 

@@ -1,9 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Text } from "@offgrid/ui";
+import { Button, SectionHeading, Text } from "@offgrid/ui";
 import { Fragment } from "react";
-import { SectionHeading } from "../../../../../../lists/section-heading/section-heading.js";
 import { NoteGridCard } from "../note-grid-card/note-grid-card.js";
 import { NoteRow } from "../note-row/note-row.js";
 import {
