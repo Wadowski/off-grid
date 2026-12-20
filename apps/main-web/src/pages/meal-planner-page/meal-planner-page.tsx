@@ -4,6 +4,7 @@
 import { Button, Text } from "@offgrid/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
 import { toAsyncResource } from "../../async-resource/to-async-resource.js";
 import {
@@ -14,11 +15,22 @@ import {
 } from "../../food/food-api.js";
 import { addPlanDays, toPlanDate, weekDates } from "../../food/meal-plan-week.js";
 import { useMealPlans } from "../../food/use-meal-plans.js";
-import type { FoodMealPlanItem, MealOption, PlanFoodType } from "../../food/types.js";
+import { useOverduePrepLabels } from "../../food/use-overdue-prep-labels.js";
+import type {
+  FoodMealPlanItem,
+  MealOption,
+  MealPlanItemMove,
+  PlanFoodType,
+} from "../../food/types.js";
 import { PageColumn } from "../../layouts/page-column/page-column.js";
 import { plannerFoodTypes } from "./planner-food-types.js";
 
 const WIDE_QUERY = "(min-width: 900px)";
+
+const PLAN_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+const initialAnchor = (requested: string | null): string =>
+  requested !== null && PLAN_DATE_PATTERN.test(requested) ? requested : toPlanDate(new Date());
 
 const useIsWide = (): boolean => {
   const [isWide, setIsWide] = useState(() => window.matchMedia(WIDE_QUERY).matches);
@@ -94,10 +106,14 @@ export const MealPlannerPage = () => {
   const { t } = useTranslation();
   const isWide = useIsWide();
   const meals = useMealOptions();
-  const [anchor, setAnchor] = useState(() => toPlanDate(new Date()));
+  const [searchParams] = useSearchParams();
+  const [anchor, setAnchor] = useState(() => initialAnchor(searchParams.get("date")));
   const days = weekDates(anchor);
   const visibleDays = isWide ? days : [anchor];
   const planner = useMealPlans({ from: days[0] ?? anchor, to: days[6] ?? anchor });
+  const allItems = planner.plans.flatMap((plan) => plan.items);
+  const overdueByItem = useOverduePrepLabels(allItems);
+  const [moveDates, setMoveDates] = useState<Readonly<Record<string, string>>>({});
   const itemsOn = (date: string): readonly FoodMealPlanItem[] =>
     planner.plans.find((plan) => plan.date === date)?.items ?? [];
 
@@ -106,9 +122,8 @@ export const MealPlannerPage = () => {
     await planner.reload();
   };
 
-  const move = async (item: FoodMealPlanItem, foodType: PlanFoodType) => {
-    if (foodType === item.foodType) return;
-    await moveMealPlanItem(item, foodType);
+  const move = async (item: FoodMealPlanItem, change: MealPlanItemMove) => {
+    await moveMealPlanItem(item, change);
     await planner.reload();
   };
 
@@ -143,6 +158,9 @@ export const MealPlannerPage = () => {
             {visibleDays.map((date) => (
               <section key={date} data-testid="meal-planner-day-column" data-date={date}>
                 <div style={{ fontWeight: 600 }}>{date}</div>
+                {itemsOn(date).length === 0 ? (
+                  <Text variant="body" textId="food.planner.noMeals" />
+                ) : null}
                 {plannerFoodTypes.map((foodType) => {
                   const items = itemsOn(date).filter((item) => item.foodType === foodType);
                   return (
@@ -156,7 +174,7 @@ export const MealPlannerPage = () => {
                               aria-label={`move-${item.id}`}
                               value={item.foodType}
                               onChange={(event) =>
-                                void move(item, event.target.value as PlanFoodType)
+                                void move(item, { foodType: event.target.value as PlanFoodType })
                               }
                             >
                               {plannerFoodTypes.map((type) => (
@@ -168,6 +186,35 @@ export const MealPlannerPage = () => {
                             <Button variant="secondary" onClick={() => void remove(item)}>
                               <Text variant="action" textId="food.planner.remove" />
                             </Button>
+                            <div style={{ display: "flex", gap: 4 }}>
+                              <input
+                                type="date"
+                                aria-label={`move-date-${item.id}`}
+                                value={moveDates[item.id] ?? item.date}
+                                onChange={(event) =>
+                                  setMoveDates((current) => ({
+                                    ...current,
+                                    [item.id]: event.target.value,
+                                  }))
+                                }
+                              />
+                              <Button
+                                variant="secondary"
+                                onClick={() => {
+                                  const target = moveDates[item.id];
+                                  if (target === undefined || target === item.date) return;
+                                  void move(item, { date: target });
+                                }}
+                              >
+                                <Text variant="action" textId="food.planner.moveToDay" />
+                              </Button>
+                            </div>
+                            {(overdueByItem[item.id] ?? []).length > 0 ? (
+                              <div role="status">
+                                <Text variant="body" textId="food.planner.prepOverdue" />{" "}
+                                {(overdueByItem[item.id] ?? []).join(", ")}
+                              </div>
+                            ) : null}
                           </li>
                         ))}
                       </ul>

@@ -24,6 +24,7 @@ import {
   foodIngredientSchema,
   foodIngredientSearchQuerySchema,
   foodMealListSchema,
+  foodMealVersionSchema,
   foodMealSearchQuerySchema,
   foodNutrientListSchema,
   foodRoutes,
@@ -147,4 +148,12 @@ export const createFoodClient = (client: ApiClient) => ({
       await client.request("GET", `${foodRoutes.meals}?${params.toString()}`),
     );
   },
+
+  getMealVersion: async (mealId: string, versionNumber: number) =>
+    foodMealVersionSchema.parse(
+      await client.request(
+        "GET",
+        fillRoute(foodRoutes.mealVersion, { id: mealId, v: String(versionNumber) }),
+      ),
+    ),
 });

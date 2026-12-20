@@ -9,7 +9,7 @@ Feature: Meal planner screens
   add, move and remove a planned meal. A week is only a view: each day is its
   own plan.
 
-  @ui @wip @screen:meal-planner-week
+  @ui @screen:meal-planner-week
   Scenario: A person opens the week view and sees the planned meals of the week
     Given a signed-in person
     And the person has created the meal "Porridge"
@@ -17,7 +17,7 @@ Feature: Meal planner screens
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     Then the week view shows "Porridge" in the "breakfast" row on "2026-03-02"
 
-  @ui @wip
+  @ui
   Scenario: A person adds a meal to a day from the week view
     Given a signed-in person
     And the person has created the meal "Porridge"
@@ -25,7 +25,7 @@ Feature: Meal planner screens
     And the person adds "Porridge" to "2026-03-03" as "lunch"
     Then the week view shows "Porridge" in the "lunch" row on "2026-03-03"
 
-  @ui @wip
+  @ui
   Scenario: A person removes a planned meal from the week view
     Given a signed-in person
     And the person has created the meal "Porridge"
@@ -34,7 +34,7 @@ Feature: Meal planner screens
     And the person removes the planned meal "Porridge" from "2026-03-02"
     Then the week view does not show "Porridge" on "2026-03-02"
 
-  @ui @wip @screen:meal-planner-day
+  @ui @screen:meal-planner-day
   Scenario: A person opens the day view on a phone and sees the meals by food type
     Given a signed-in person
     And the person has created the meal "Porridge"
@@ -42,13 +42,13 @@ Feature: Meal planner screens
     When the person opens the meal planner for "2026-03-02" on a phone
     Then the day view shows "Porridge" under "breakfast"
 
-  @ui @wip
+  @ui
   Scenario: A person sees an empty state for a day with no planned meals
     Given a signed-in person
     When the person opens the meal planner for "2026-03-02" on a phone
     Then the day view says there are no meals planned for this day
 
-  @ui @wip
+  @ui
   Scenario: A person moves to the next day in the day view
     Given a signed-in person
     And the person has created the meal "Porridge"
@@ -57,10 +57,10 @@ Feature: Meal planner screens
     And the person goes to the next day
     Then the day view shows "Porridge" under "lunch"
 
-  @ui @wip
+  @ui
   Scenario: A person sees a warning when a prep step is already overdue
     Given a signed-in person
-    And the person has created the meal "Bread" with a prep step that needs 2 hours
-    When the person plans the meal "Bread" for "2026-03-02" as "breakfast" at "07:00"
+    And the person creates the meal "Bread" with the step "Proof the dough" labelled "Proof dough" starting 120 minutes before the meal
+    When the person plans the meal for "2026-03-02" as "breakfast" at "07:00"
     And the person opens the meal planner for "2026-03-02" on a phone
     Then the day view shows a warning that a prep step is overdue for "Bread"

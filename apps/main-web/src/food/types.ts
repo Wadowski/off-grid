@@ -95,3 +95,9 @@ export type PlanFoodType = "breakfast" | "lunch" | "dinner" | "snack";
 export type AddMealPlanItemInput = { mealId: string; foodType: PlanFoodType };
 
 export type MealOption = { id: string; title: string };
+
+export type MealPlanItemMove = { foodType?: PlanFoodType; date?: string };
+
+export type PrepStep = { prepLeadTimeMinutes: number | null; prepLabel: string | null };
+
+export type StepsByVersion = Readonly<Record<string, readonly PrepStep[]>>;

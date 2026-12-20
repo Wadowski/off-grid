@@ -11,7 +11,7 @@ import type {
   AddMealPlanItemInput,
   FoodMealPlanItem,
   FoodReferenceData,
-  PlanFoodType,
+  MealPlanItemMove,
 } from "./types.js";
 
 export const loadFoodReferenceData = async (): Promise<FoodReferenceData> => {
@@ -58,5 +58,8 @@ export const searchFoodMeals = (query: { q?: string; limit?: number }) =>
 export const addMealPlanItem = (date: string, input: AddMealPlanItemInput) =>
   webFoodClient.addMealPlanItem(date, input);
 
-export const moveMealPlanItem = (item: FoodMealPlanItem, foodType: PlanFoodType) =>
-  webFoodClient.moveMealPlanItem(item.date, item.id, { version: item.version, foodType });
+export const moveMealPlanItem = (item: FoodMealPlanItem, change: MealPlanItemMove) =>
+  webFoodClient.moveMealPlanItem(item.date, item.id, { version: item.version, ...change });
+
+export const getMealVersion = (mealId: string, versionNumber: number) =>
+  webFoodClient.getMealVersion(mealId, versionNumber);

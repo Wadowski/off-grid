@@ -205,3 +205,38 @@ describe("createFoodClient searchMeals", () => {
     expect(String(transport.mock.calls[0][0])).toBe(`${BASE_URL}/food/meals?q=porridge&limit=50`);
   });
 });
+
+describe("createFoodClient getMealVersion", () => {
+  it("reads one version of a meal", async () => {
+    const MEAL_ID = "9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+    const version = {
+      mealId: MEAL_ID,
+      versionNumber: 2,
+      title: "Bread",
+      description: null,
+      servings: 2,
+      prepMinutes: null,
+      cookMinutes: null,
+      difficulty: null,
+      coverFileId: null,
+      ingredients: [],
+      steps: [
+        {
+          instruction: "Proof",
+          durationMinutes: null,
+          prepLeadTimeMinutes: 120,
+          prepLabel: "Proof dough",
+        },
+      ],
+      images: [],
+      translations: {},
+      createdAt: NOW,
+    };
+    const { food, transport } = foodWith(version);
+
+    const read = await food.getMealVersion(MEAL_ID, 2);
+
+    expect(read.steps[0]?.prepLabel).toBe("Proof dough");
+    expect(String(transport.mock.calls[0][0])).toBe(`${BASE_URL}/food/meals/${MEAL_ID}/versions/2`);
+  });
+});
