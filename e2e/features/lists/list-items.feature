@@ -13,34 +13,34 @@ Feature: Items on a list
   general item is open or done.
 
   Scenario: I add an item to a list
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
     When Anna adds the item "Milk" to the list "Groceries"
     Then Anna sees the item "Milk" on the list "Groceries"
     And the item "Milk" is to buy
 
   Scenario: I mark a shopping item as bought
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
     When Anna marks the item "Milk" as bought
     Then the item "Milk" is bought
     And the item "Milk" is checked
 
   Scenario: I uncheck an item that I marked as bought
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk" marked as bought
     When Anna unchecks the item "Milk"
     Then the item "Milk" is to buy
     And the item "Milk" is not checked
 
   Scenario: I mark a general item as done
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal general list "Chores" with the item "Dishes"
     When Anna checks the item "Dishes"
     Then the item "Dishes" is done
 
   Scenario: A change to an item that someone else already changed is refused
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
     And Anna has a family shopping list "Groceries" in the family "Home" with the item "Milk"
     And Anna and Ben have both opened the item "Milk"
@@ -50,7 +50,7 @@ Feature: Items on a list
 
   @wip @ui @screen:lists-desktop-detail
   Scenario: The list detail shows its items, their statuses and the done group
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk" and the item "Bread" marked as bought
     When Anna opens the list "Groceries"
     Then Anna sees the item "Milk" as bought
@@ -59,7 +59,7 @@ Feature: Items on a list
 
   @wip @a11y
   Scenario: I check an item with the keyboard
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
     And Anna has opened the list "Groceries"
     When Anna moves to the checkbox of the item "Milk" with the keyboard
@@ -69,7 +69,7 @@ Feature: Items on a list
 
   @wip
   Scenario: Adding an item with Enter keeps the add field focused and empty
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
     And Anna has opened the list "Groceries"
     When Anna types "Eggs" in the add field and presses Enter
@@ -78,7 +78,7 @@ Feature: Items on a list
 
   @wip
   Scenario: A change made by Ben appears for Anna without a reload
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
     And Anna has a family shopping list "Groceries" in the family "Home" with the item "Milk"
     And Anna has opened the list "Groceries"
@@ -88,7 +88,7 @@ Feature: Items on a list
 
   @wip
   Scenario: A view sharee cannot check or add items
-    Given Anna is signed in
+    Given I am signed in as "Anna Kowalska", a regular member
     And Ben has a personal shopping list "Groceries" with the item "Milk"
     And Ben has shared the list "Groceries" with Anna as view
     When Anna opens the shared list "Groceries"
