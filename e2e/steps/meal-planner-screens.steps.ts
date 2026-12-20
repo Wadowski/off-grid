@@ -133,8 +133,12 @@ Then("the day view says there are no meals planned for this day", async ({ page 
   await expect(page.getByText(NO_MEALS_TEXT)).toBeVisible();
 });
 
-Then("the day view shows a warning that a prep step is overdue for {string}", async ({ page }) => {
-  const warning = page.getByRole("status").filter({ hasText: PREP_WARNING_TEXT });
-  await expect(warning).toBeVisible();
-  await expect(warning).toContainText(PREP_LABEL);
-});
+Then(
+  "the day view shows a warning that a prep step is overdue for {string}",
+  async ({ page }, title: string) => {
+    const item = sectionFor(page, currentDate(page)).locator("li", { hasText: title });
+    const warning = item.getByRole("status").filter({ hasText: PREP_WARNING_TEXT });
+    await expect(warning).toBeVisible();
+    await expect(warning).toContainText(PREP_LABEL);
+  },
+);
