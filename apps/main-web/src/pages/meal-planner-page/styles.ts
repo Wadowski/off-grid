@@ -112,13 +112,6 @@ export const plannerMealMetaStyle: CSSProperties = {
   lineHeight: tokens.font.lineHeight["label-md"],
 };
 
-export const plannerMealActionsStyle: CSSProperties = {
-  display: "flex",
-  flexWrap: "wrap",
-  alignItems: "center",
-  gap: tokens.space[1],
-};
-
 export const plannerWarningStyle: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
@@ -134,22 +127,6 @@ export const plannerAddRowStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
   gap: tokens.space[1],
-};
-
-export const plannerSelectStyle: CSSProperties = {
-  minWidth: 0,
-  flex: 1,
-  padding: `${tokens.space[1]} ${tokens.space[2]}`,
-  borderRadius: cssVar("radius-sm"),
-  border: `1px solid ${cssVar("color-line")}`,
-  background: cssVar("color-surface"),
-  color: cssVar("color-fg"),
-  fontSize: tokens.font.size["body-sm"],
-};
-
-export const plannerDateInputStyle: CSSProperties = {
-  ...plannerSelectStyle,
-  flex: "0 0 auto",
 };
 
 export const plannerTitleBlockStyle: CSSProperties = {
@@ -198,4 +175,22 @@ export const plannerStatusChipStyle: CSSProperties = {
   background: cssVar("color-accent-soft"),
   color: cssVar("color-primary"),
   fontSize: tokens.font.size["label-md"],
+};
+
+export const plannerDialogStyle: CSSProperties = {
+  display: "grid",
+  gap: tokens.space[4],
+  width: "min(28rem, 92vw)",
+  padding: tokens.space[5],
+};
+
+export const plannerFieldStyle: CSSProperties = {
+  display: "grid",
+  gap: tokens.space[1],
+};
+
+export const plannerDialogActionsStyle: CSSProperties = {
+  display: "flex",
+  justifyContent: "flex-end",
+  gap: tokens.space[2],
 };

@@ -100,8 +100,10 @@ When(
   "the person adds {string} to {string} as {string}",
   async ({ page }, title: string, date: string, foodType: string) => {
     const container = page.getByTestId(`meal-planner-${foodType}-${date}`);
-    await container.getByLabel(`meal-${foodType}-${date}`).selectOption({ label: title });
-    await container.getByRole("button", { name: "Add" }).click();
+    await container.getByRole("button", { name: "Add meal" }).click();
+    const dialog = page.getByTestId("planner-add-dialog");
+    await dialog.locator("select").selectOption({ label: title });
+    await dialog.getByRole("button", { name: "Add", exact: true }).click();
     await expect(container.locator("li", { hasText: title })).toBeVisible();
   },
 );
@@ -110,7 +112,10 @@ When(
   "the person removes the planned meal {string} from {string}",
   async ({ page }, title: string, date: string) => {
     const item = sectionFor(page, date).locator("li", { hasText: title });
-    await item.getByRole("button", { name: "Remove" }).click();
+    const testId = (await item.getAttribute("data-testid")) ?? "";
+    const itemId = testId.replace("planner-item-", "");
+    await page.getByTestId(`planner-menu-${itemId}`).click();
+    await page.getByTestId(`planner-remove-${itemId}`).click();
     await expect(item).toHaveCount(0);
   },
 );

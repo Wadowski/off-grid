@@ -1673,6 +1673,15 @@ export const en = {
     planner: {
       heading: "Meal planner",
       todayBadge: "Today",
+      addMeal: "Add meal",
+      chooseMeal: "Meal",
+      cancel: "Cancel",
+      save: "Save",
+      actions: {
+        menu: "Planned meal actions",
+        move: "Move",
+        remove: "Remove",
+      },
       phoneMode: "Planner view",
       todaySchedule: "Day",
       fullWeek: "Full week",
