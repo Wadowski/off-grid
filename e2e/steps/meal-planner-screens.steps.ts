@@ -100,9 +100,10 @@ When(
   "the person adds {string} to {string} as {string}",
   async ({ page }, title: string, date: string, foodType: string) => {
     const container = page.getByTestId(`meal-planner-${foodType}-${date}`);
-    await container.getByRole("button", { name: "Add meal" }).click();
+    await page.getByTestId(`planner-add-${date}`).click();
     const dialog = page.getByTestId("planner-add-dialog");
-    await dialog.locator("select").selectOption({ label: title });
+    await dialog.locator("select").nth(0).selectOption(foodType);
+    await dialog.locator("select").nth(1).selectOption({ label: title });
     await dialog.getByRole("button", { name: "Add", exact: true }).click();
     await expect(container.locator("li", { hasText: title })).toBeVisible();
   },
