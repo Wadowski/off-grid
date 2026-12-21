@@ -1675,6 +1675,7 @@ export const en = {
       todayBadge: "Today",
       addMeal: "Add meal",
       chooseMeal: "Meal",
+      mealType: "Meal type",
       cancel: "Cancel",
       save: "Save",
       actions: {

@@ -9,9 +9,7 @@ import type {
 } from "../../food/types.js";
 
 export type PlannerDialog =
-  | { kind: "add"; date: string; foodType: PlanFoodType }
-  | { kind: "move"; item: FoodMealPlanItem }
-  | null;
+  { kind: "add"; date: string } | { kind: "move"; item: FoodMealPlanItem } | null;
 
 export type PlannedMealCardProps = {
   item: FoodMealPlanItem;
@@ -30,5 +28,5 @@ export type MovePlannedMealDialogProps = {
 export type AddMealDialogProps = {
   meals: readonly MealOption[];
   onCancel: () => void;
-  onAdd: (mealId: string) => void;
+  onAdd: (mealId: string, foodType: PlanFoodType) => void;
 };

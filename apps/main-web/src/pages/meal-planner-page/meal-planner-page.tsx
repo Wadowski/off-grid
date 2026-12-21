@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, MaterialIcon, SegmentedControl, Text } from "@offgrid/ui";
+import { Button, SegmentedControl, Text } from "@offgrid/ui";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
@@ -30,9 +30,8 @@ import { MovePlannedMealDialog } from "./components/move-planned-meal-dialog.js"
 import { PlannedMealCard } from "./components/planned-meal-card.js";
 import {
   plannerAddRowStyle,
+  plannerNoWrapStyle,
   plannerCellStyle,
-  plannerDayChipSelectedStyle,
-  plannerDayChipStyle,
   plannerDayHeadingStyle,
   plannerDayHeadingTodayStyle,
   plannerDayStackStyle,
@@ -110,6 +109,19 @@ export const MealPlannerPage = () => {
     await planner.reload();
   };
 
+  const renderDayAdd = (date: string) => (
+    <Button
+      variant="ghost"
+      size="small"
+      data-testid={`planner-add-${date}`}
+      onClick={() => setDialog({ kind: "add", date })}
+    >
+      <span style={plannerNoWrapStyle}>
+        <Text variant="link" textId="food.planner.add" />
+      </span>
+    </Button>
+  );
+
   const renderSection = (date: string, foodType: PlanFoodType) => {
     const items = itemsOn(date).filter((item) => item.foodType === foodType);
     return (
@@ -135,16 +147,6 @@ export const MealPlannerPage = () => {
               />
             ))}
           </ul>
-          <div style={plannerAddRowStyle}>
-            <Button
-              variant="secondary"
-              size="small"
-              onClick={() => setDialog({ kind: "add", date, foodType })}
-            >
-              <MaterialIcon name="add" size="1rem" color="currentColor" />
-              <Text variant="action" textId="food.planner.addMeal" />
-            </Button>
-          </div>
         </div>
       </section>
     );
@@ -167,8 +169,8 @@ export const MealPlannerPage = () => {
           >
             <Text variant="action" textId="food.planner.previous" />
           </Button>
-          <Button variant="secondary" size="small" onClick={() => setAnchor(today)}>
-            <Text variant="action" textId="food.planner.today" />
+          <Button variant="ghost" size="small" onClick={() => setAnchor(today)}>
+            <Text variant="link" textId="food.planner.today" />
           </Button>
           <Button
             variant="secondary"
@@ -221,21 +223,22 @@ export const MealPlannerPage = () => {
               />
               <div style={plannerWeekStripStyle}>
                 {days.map((date) => (
-                  <button
+                  <Button
                     key={date}
-                    type="button"
+                    variant={date === anchor ? "primary" : "ghost"}
+                    size="small"
                     aria-pressed={date === anchor}
                     onClick={() => setAnchor(date)}
-                    style={date === anchor ? plannerDayChipSelectedStyle : plannerDayChipStyle}
                   >
                     <span style={plannerMealMetaStyle}>{dayLabel(date, "short")}</span>
                     <span style={plannerMealTitleStyle}>{dayNumber(date)}</span>
                     {date === today ? <TodayBadge /> : null}
-                  </button>
+                  </Button>
                 ))}
               </div>
               {(phoneMode === "week" ? days : [anchor]).map((date) => (
                 <div key={date} style={plannerDayStackStyle}>
+                  <div style={plannerAddRowStyle}>{renderDayAdd(date)}</div>
                   {phoneMode === "week" ? (
                     <span style={plannerSectionTitleStyle}>
                       {dayLabel(date, "long")} {dayNumber(date)}
@@ -259,7 +262,7 @@ export const MealPlannerPage = () => {
         <AddMealDialog
           meals={meals}
           onCancel={() => setDialog(null)}
-          onAdd={(mealId) => void addMeal(dialog.date, dialog.foodType, mealId)}
+          onAdd={(mealId, foodType) => void addMeal(dialog.date, foodType, mealId)}
         />
       ) : null}
       {dialog?.kind === "move" ? (
