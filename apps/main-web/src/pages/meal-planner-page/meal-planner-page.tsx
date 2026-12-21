@@ -199,6 +199,7 @@ export const MealPlannerPage = () => {
                   {date === today ? <TodayBadge /> : null}
                   <span style={plannerMealMetaStyle}>{dayLabel(date, "short")}</span>
                   <span style={plannerMealTitleStyle}>{dayNumber(date)}</span>
+                  <div style={plannerAddRowStyle}>{renderDayAdd(date)}</div>
                 </div>
               ))}
               {plannerFoodTypes.map((foodType) => (
