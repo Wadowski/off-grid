@@ -311,7 +311,9 @@ When(
   /^Anna assigns the item "([^"]*)" to "([^"]*)"$/,
   async ({ page, world }, text: string, name: string) => {
     const assignee = await sessionOf(world, name.split(" ")[0] ?? name);
-    await page.getByTestId(`mobile-assignee-option-${assignee.userId}`).click();
+    const option = page.getByTestId(`mobile-assignee-option-${assignee.userId}`);
+    await expect(option).toBeVisible();
+    await option.click();
   },
 );
 
