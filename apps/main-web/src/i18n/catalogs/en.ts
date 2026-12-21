@@ -1673,6 +1673,9 @@ export const en = {
     planner: {
       heading: "Meal planner",
       todayBadge: "Today",
+      phoneMode: "Planner view",
+      todaySchedule: "Day",
+      fullWeek: "Full week",
       status: {
         planned: "Planned",
         cooked: "Cooked",

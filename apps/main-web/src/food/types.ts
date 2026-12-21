@@ -101,3 +101,5 @@ export type MealPlanItemMove = { foodType?: PlanFoodType; date?: string };
 export type PrepStep = { prepLeadTimeMinutes: number | null; prepLabel: string | null };
 
 export type StepsByVersion = Readonly<Record<string, readonly PrepStep[]>>;
+
+export type PhoneMode = "day" | "week";

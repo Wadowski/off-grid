@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, MaterialIcon, Text } from "@offgrid/ui";
+import { Button, MaterialIcon, SegmentedControl, Text } from "@offgrid/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -21,6 +21,7 @@ import type {
   FoodMealPlanItem,
   MealOption,
   MealPlanItemMove,
+  PhoneMode,
   PlanFoodType,
 } from "../../food/types.js";
 import { PageColumn } from "../../layouts/page-column/page-column.js";
@@ -201,6 +202,7 @@ export const MealPlannerPage = () => {
   const isWide = useMediaQuery(WIDE_QUERY);
   const [searchParams] = useSearchParams();
   const [anchor, setAnchor] = useState(() => initialAnchor(searchParams.get("date")));
+  const [phoneMode, setPhoneMode] = useState<PhoneMode>("day");
   const meals = useMealOptions();
   const days = weekDates(anchor);
   const planner = useMealPlans({ from: days[0] ?? anchor, to: days[6] ?? anchor });
@@ -318,6 +320,15 @@ export const MealPlannerPage = () => {
               </div>
             ) : (
               <div data-testid="meal-planner-day" style={plannerDayStackStyle}>
+                <SegmentedControl<PhoneMode>
+                  labelTextId="food.planner.phoneMode"
+                  value={phoneMode}
+                  onChange={setPhoneMode}
+                  options={[
+                    { value: "day", labelTextId: "food.planner.todaySchedule" },
+                    { value: "week", labelTextId: "food.planner.fullWeek" },
+                  ]}
+                />
                 <div style={plannerWeekStripStyle}>
                   {days.map((date) => (
                     <button
@@ -333,44 +344,53 @@ export const MealPlannerPage = () => {
                     </button>
                   ))}
                 </div>
-                {itemsOn(anchor).length === 0 ? (
-                  <Text variant="body" textId="food.planner.noMeals" />
-                ) : null}
-                {plannerFoodTypes.map((foodType) => (
-                  <section
-                    key={foodType}
-                    data-testid="meal-planner-day-column"
-                    data-date={anchor}
-                    style={plannerSectionStyle}
-                  >
-                    <span style={plannerSectionTitleStyle}>
-                      <Text variant="body" textId={`food.planner.foodTypes.${foodType}`} />
-                    </span>
-                    <div
-                      data-testid={`meal-planner-${foodType}-${anchor}`}
-                      style={plannerDayStackStyle}
-                    >
-                      <ul style={{ display: "grid", gap: 8, padding: 0, margin: 0 }}>
-                        {itemsOn(anchor)
-                          .filter((item) => item.foodType === foodType)
-                          .map((item) => (
-                            <PlannedMeal
-                              key={item.id}
-                              item={item}
-                              overdue={overdueByItem[item.id] ?? []}
-                              onMove={(change) => move(item, change)}
-                              onRemove={() => remove(item)}
-                            />
-                          ))}
-                      </ul>
-                      <AddMealControl
-                        date={anchor}
-                        foodType={foodType}
-                        meals={meals}
-                        onAdded={planner.reload}
-                      />
-                    </div>
-                  </section>
+                {(phoneMode === "week" ? days : [anchor]).map((date) => (
+                  <div key={date} style={plannerDayStackStyle}>
+                    {phoneMode === "week" ? (
+                      <span style={plannerSectionTitleStyle}>
+                        {dayLabel(date, "long")} {dayNumber(date)}
+                      </span>
+                    ) : null}
+                    {itemsOn(date).length === 0 ? (
+                      <Text variant="body" textId="food.planner.noMeals" />
+                    ) : null}
+                    {plannerFoodTypes.map((foodType) => (
+                      <section
+                        key={foodType}
+                        data-testid="meal-planner-day-column"
+                        data-date={date}
+                        style={plannerSectionStyle}
+                      >
+                        <span style={plannerSectionTitleStyle}>
+                          <Text variant="body" textId={`food.planner.foodTypes.${foodType}`} />
+                        </span>
+                        <div
+                          data-testid={`meal-planner-${foodType}-${date}`}
+                          style={plannerDayStackStyle}
+                        >
+                          <ul style={{ display: "grid", gap: 8, padding: 0, margin: 0 }}>
+                            {itemsOn(date)
+                              .filter((item) => item.foodType === foodType)
+                              .map((item) => (
+                                <PlannedMeal
+                                  key={item.id}
+                                  item={item}
+                                  overdue={overdueByItem[item.id] ?? []}
+                                  onMove={(change) => move(item, change)}
+                                  onRemove={() => remove(item)}
+                                />
+                              ))}
+                          </ul>
+                          <AddMealControl
+                            date={date}
+                            foodType={foodType}
+                            meals={meals}
+                            onAdded={planner.reload}
+                          />
+                        </div>
+                      </section>
+                    ))}
+                  </div>
                 ))}
               </div>
             )
