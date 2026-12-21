@@ -1672,6 +1672,12 @@ export const en = {
   food: {
     planner: {
       heading: "Meal planner",
+      todayBadge: "Today",
+      status: {
+        planned: "Planned",
+        cooked: "Cooked",
+        skipped: "Skipped",
+      },
       today: "Today",
       pickMeal: "Choose a meal",
       moveToFoodType: "Move to food type",

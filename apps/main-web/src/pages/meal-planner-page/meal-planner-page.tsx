@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Text } from "@offgrid/ui";
+import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -39,12 +39,18 @@ import {
   plannerMealTitleStyle,
   plannerNavStyle,
   plannerPageStyle,
+  plannerTitleBlockStyle,
   plannerRowLabelStyle,
   plannerSectionStyle,
   plannerSectionTitleStyle,
   plannerSelectStyle,
   plannerWarningStyle,
   plannerWeekGridStyle,
+  plannerWeekStripStyle,
+  plannerDayChipStyle,
+  plannerDayChipSelectedStyle,
+  plannerTodayBadgeStyle,
+  plannerStatusChipStyle,
 } from "./styles.js";
 
 const WIDE_QUERY = "(min-width: 900px)";
@@ -119,6 +125,12 @@ const AddMealControl = ({
   );
 };
 
+const TodayBadge = () => (
+  <span style={plannerTodayBadgeStyle}>
+    <Text variant="body" textId="food.planner.todayBadge" />
+  </span>
+);
+
 const PlannedMeal = ({
   item,
   overdue,
@@ -136,7 +148,11 @@ const PlannedMeal = ({
     <li style={plannerMealCardStyle}>
       <span style={plannerMealTitleStyle}>{item.title}</span>
       <span style={plannerMealMetaStyle}>
-        {item.startTime} · {item.durationMinutes} min
+        <MaterialIcon name="schedule" size="14px" color="currentColor" /> {item.startTime} ·{" "}
+        {item.durationMinutes} min
+      </span>
+      <span style={plannerStatusChipStyle}>
+        <Text variant="body" textId={`food.planner.status.${item.status}`} />
       </span>
       {overdue.length > 0 ? (
         <div role="status" style={plannerWarningStyle}>
@@ -187,7 +203,6 @@ export const MealPlannerPage = () => {
   const [anchor, setAnchor] = useState(() => initialAnchor(searchParams.get("date")));
   const meals = useMealOptions();
   const days = weekDates(anchor);
-  const visibleDays = isWide ? days : [anchor];
   const planner = useMealPlans({ from: days[0] ?? anchor, to: days[6] ?? anchor });
   const overdueByItem = useOverduePrepLabels(planner.plans.flatMap((plan) => plan.items));
   const itemsOn = (date: string): readonly FoodMealPlanItem[] =>
@@ -210,7 +225,12 @@ export const MealPlannerPage = () => {
     <PageColumn>
       <div style={plannerPageStyle}>
         <div style={plannerHeaderStyle}>
-          <Text variant="heading" textId="food.planner.heading" />
+          <div style={plannerTitleBlockStyle}>
+            <Text variant="heading" textId="food.planner.heading" />
+            <span style={plannerMealMetaStyle}>
+              {days[0] ?? anchor} – {days[6] ?? anchor}
+            </span>
+          </div>
           <div style={plannerNavStyle}>
             <Button
               variant="secondary"
@@ -250,6 +270,7 @@ export const MealPlannerPage = () => {
                     key={date}
                     style={date === today ? plannerDayHeadingTodayStyle : plannerDayHeadingStyle}
                   >
+                    {date === today ? <TodayBadge /> : null}
                     <span style={plannerMealMetaStyle}>{dayLabel(date, "short")}</span>
                     <span style={plannerMealTitleStyle}>{dayNumber(date)}</span>
                   </div>
@@ -297,13 +318,20 @@ export const MealPlannerPage = () => {
               </div>
             ) : (
               <div data-testid="meal-planner-day" style={plannerDayStackStyle}>
-                <div
-                  style={
-                    visibleDays[0] === today ? plannerDayHeadingTodayStyle : plannerDayHeadingStyle
-                  }
-                >
-                  <span style={plannerMealMetaStyle}>{dayLabel(anchor, "long")}</span>
-                  <span style={plannerMealTitleStyle}>{anchor}</span>
+                <div style={plannerWeekStripStyle}>
+                  {days.map((date) => (
+                    <button
+                      key={date}
+                      type="button"
+                      aria-pressed={date === anchor}
+                      onClick={() => setAnchor(date)}
+                      style={date === anchor ? plannerDayChipSelectedStyle : plannerDayChipStyle}
+                    >
+                      <span style={plannerMealMetaStyle}>{dayLabel(date, "short")}</span>
+                      <span style={plannerMealTitleStyle}>{dayNumber(date)}</span>
+                      {date === today ? <TodayBadge /> : null}
+                    </button>
+                  ))}
                 </div>
                 {itemsOn(anchor).length === 0 ? (
                   <Text variant="body" textId="food.planner.noMeals" />

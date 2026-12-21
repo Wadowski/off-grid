@@ -151,3 +151,51 @@ export const plannerDateInputStyle: CSSProperties = {
   ...plannerSelectStyle,
   flex: "0 0 auto",
 };
+
+export const plannerTitleBlockStyle: CSSProperties = {
+  display: "grid",
+  gap: tokens.space[1],
+};
+
+export const plannerWeekStripStyle: CSSProperties = {
+  display: "grid",
+  gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+  gap: tokens.space[1],
+};
+
+export const plannerDayChipStyle: CSSProperties = {
+  display: "grid",
+  justifyItems: "center",
+  gap: tokens.space[1],
+  padding: `${tokens.space[2]} 0`,
+  borderRadius: cssVar("radius-md"),
+  border: "none",
+  background: cssVar("color-surface"),
+  color: cssVar("color-fg"),
+  cursor: "pointer",
+};
+
+export const plannerDayChipSelectedStyle: CSSProperties = {
+  ...plannerDayChipStyle,
+  background: cssVar("color-accent"),
+  color: cssVar("color-accent-fg"),
+};
+
+export const plannerTodayBadgeStyle: CSSProperties = {
+  padding: `0 ${tokens.space[2]}`,
+  borderRadius: cssVar("radius-full"),
+  background: cssVar("color-dark-chip"),
+  color: cssVar("color-dark-chip-fg"),
+  fontSize: tokens.font.size["label-sm"],
+  fontWeight: tokens.font.weight.semibold,
+  textTransform: "uppercase",
+};
+
+export const plannerStatusChipStyle: CSSProperties = {
+  justifySelf: "start",
+  padding: `0 ${tokens.space[2]}`,
+  borderRadius: cssVar("radius-full"),
+  background: cssVar("color-accent-soft"),
+  color: cssVar("color-primary"),
+  fontSize: tokens.font.size["label-md"],
+};
