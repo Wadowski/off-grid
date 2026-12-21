@@ -32,6 +32,7 @@ const TRASH_PATH = "/lists/trash";
 const ALL_VIEW = "all";
 const SHARED_VIEW_PREFIX = "shared-";
 const ANNA = "Anna";
+const BEN = "Ben";
 const ITEMS_ROUTE = /\/api\/lists\/[^/]+\/items/;
 const ITEMS_HELD_KEY = "list-items";
 const ADD_FIELD_NAME = "Add an item";
@@ -177,13 +178,28 @@ Given(
 Given(
   /^Anna has a family shopping list "([^"]*)" with the item "([^"]*)"$/,
   async ({ world }, title: string, text: string) => {
-    await createListWithItemsAs(world, {
+    const owner = await sessionOf(world, ANNA);
+    const listId = await createListWithItemsAs(world, {
       title,
       listType: "shopping",
       items: [text],
       familyId: latestFamilyId(world),
       scope: "family",
+      owner,
     });
+    const recipient = await sessionOf(world, BEN);
+    await expect
+      .poll(
+        async () =>
+          (
+            await shareListAs(world.api, owner, listId, {
+              sharedWithUserId: recipient.userId,
+              accessType: "edit",
+            })
+          ).status,
+        { message: `Anna could not share ${title} with Ben`, timeout: 20_000 },
+      )
+      .toBe(201);
     const session = await ownSessionOf(world);
     const familyId = latestFamilyId(world);
     await expect
