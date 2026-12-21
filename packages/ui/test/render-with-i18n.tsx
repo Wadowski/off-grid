@@ -14,6 +14,11 @@ await i18n.init({
       translation: {
         skeleton: { loading: "Loading…" },
         food: {
+          mealStepRow: {
+            stepLabel: "Step {{number}}",
+            earlyPrep: "Early prep",
+            leadTime: "{{hours}} h ahead",
+          },
           mealIngredientLine: {
             name: "Ingredient",
             quantity: "Quantity",

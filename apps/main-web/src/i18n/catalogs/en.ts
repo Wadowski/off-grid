@@ -1629,6 +1629,11 @@ export const en = {
     },
   },
   food: {
+    mealStepRow: {
+      stepLabel: "Step {{number}}",
+      earlyPrep: "Early prep",
+      leadTime: "{{hours}} h ahead",
+    },
     mealIngredientLine: {
       name: "Ingredient",
       quantity: "Quantity",

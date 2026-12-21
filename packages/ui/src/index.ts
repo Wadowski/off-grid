@@ -30,6 +30,8 @@ export { Checkbox } from "./checkbox/checkbox.js";
 export { Radio } from "./radio/radio.js";
 export { Select } from "./select/select.js";
 export { Tag } from "./tag/tag.js";
+export { MealStepRow } from "./meal-step-row/meal-step-row.js";
+export type { MealStepPrep, MealStepRowProps } from "./meal-step-row/types.js";
 export { MealIngredientLine } from "./meal-ingredient-line/meal-ingredient-line.js";
 export type { MealIngredientLineProps } from "./meal-ingredient-line/types.js";
 export { VersionHistory } from "./version-history/version-history.js";
