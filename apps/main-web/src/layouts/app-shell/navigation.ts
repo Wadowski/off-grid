@@ -60,7 +60,7 @@ export const appNavItems: readonly AppNavItem[] = [
     id: "meals",
     labelTextId: "nav.meals",
     iconName: "restaurant",
-    path: "/meals/ingredients",
+    path: "/meals/planner",
     matchSubpaths: true,
   },
 ];
