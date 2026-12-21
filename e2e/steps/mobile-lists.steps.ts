@@ -216,6 +216,34 @@ Given(
 );
 
 Given(
+  /^Anna has a personal shopping list "([^"]*)" with the item "([^"]*)" shared with Ben for editing$/,
+  async ({ world }, title: string, text: string) => {
+    const owner = await sessionOf(world, ANNA);
+    const listId = await createListWithItemsAs(world, {
+      title,
+      listType: "shopping",
+      items: [text],
+      familyId: null,
+      scope: "personal",
+      owner,
+    });
+    const recipient = await sessionOf(world, BEN);
+    await expect
+      .poll(
+        async () =>
+          (
+            await shareListAs(world.api, owner, listId, {
+              sharedWithUserId: recipient.userId,
+              accessType: "edit",
+            })
+          ).status,
+        { message: `Anna could not share ${title} with Ben`, timeout: 20_000 },
+      )
+      .toBe(201);
+  },
+);
+
+Given(
   /^Anna has shared the list "([^"]*)" with Ben as view only with the item "([^"]*)"$/,
   async ({ world }, title: string, text: string) => {
     const owner = await sessionOf(world, ANNA);

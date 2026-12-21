@@ -68,8 +68,7 @@ Feature: The phone lists screens with the collections, the list and the list det
  
   Scenario: Anna assigns an item to Ben from the item row
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna belongs to the family "Kowalski" with "Ben Kowalski" as a member
-    And Anna has a family shopping list "Groceries" with the item "Milk"
+    And Anna has a personal shopping list "Groceries" with the item "Milk" shared with Ben for editing
     When Anna opens the list "Groceries" on a phone
     And Anna opens the assignee sheet of the item "Milk"
     And Anna assigns the item "Milk" to "Ben Kowalski"
