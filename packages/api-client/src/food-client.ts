@@ -3,10 +3,19 @@
 
 import type {
   CreateFoodIngredientRequest,
+  CreateFoodMealRequest,
   FoodIngredientSearchQuery,
+  FoodMealSearchQuery,
+  PublishFoodMealVersionRequest,
   UpdateFoodIngredientRequest,
 } from "@offgrid/contracts";
 import {
+  createFoodMealRequestSchema,
+  foodMealListSchema,
+  foodMealSchema,
+  foodMealSearchQuerySchema,
+  foodMealVersionSchema,
+  publishFoodMealVersionRequestSchema,
   createFoodIngredientCategoryRequestSchema,
   createFoodIngredientRequestSchema,
   foodAllergenListSchema,
@@ -27,6 +36,11 @@ import type { ApiClient } from "./types.js";
 
 const ingredientRoute = (ingredientId: string, route: string): string =>
   fillRoute(route, { id: ingredientId });
+
+const mealRoute = (mealId: string, route: string): string => fillRoute(route, { id: mealId });
+
+const mealVersionRoute = (mealId: string, versionNumber: number, route: string): string =>
+  fillRoute(route, { id: mealId, v: String(versionNumber) });
 
 export const createFoodClient = (client: ApiClient) => ({
   listUnits: async () => foodUnitListSchema.parse(await client.request("GET", foodRoutes.units)),
@@ -91,5 +105,46 @@ export const createFoodClient = (client: ApiClient) => ({
   archiveIngredient: async (ingredientId: string) =>
     foodIngredientSchema.parse(
       await client.request("POST", ingredientRoute(ingredientId, foodRoutes.archiveIngredient)),
+    ),
+
+  searchMeals: async (query: FoodMealSearchQuery, signal?: AbortSignal) =>
+    foodMealListSchema.parse(
+      await client.request(
+        "GET",
+        withNoteListQuery(foodRoutes.meals, foodMealSearchQuerySchema.parse(query)),
+        undefined,
+        undefined,
+        signal,
+      ),
+    ),
+
+  getMeal: async (mealId: string) =>
+    foodMealSchema.parse(await client.request("GET", mealRoute(mealId, foodRoutes.meal))),
+
+  createMeal: async (input: CreateFoodMealRequest) =>
+    foodMealSchema.parse(
+      await client.request("POST", foodRoutes.meals, createFoodMealRequestSchema.parse(input)),
+    ),
+
+  publishMealVersion: async (mealId: string, input: PublishFoodMealVersionRequest) =>
+    foodMealVersionSchema.parse(
+      await client.request(
+        "POST",
+        mealRoute(mealId, foodRoutes.mealVersions),
+        publishFoodMealVersionRequestSchema.parse(input),
+      ),
+    ),
+
+  getMealVersion: async (mealId: string, versionNumber: number) =>
+    foodMealVersionSchema.parse(
+      await client.request("GET", mealVersionRoute(mealId, versionNumber, foodRoutes.mealVersion)),
+    ),
+
+  forkMealVersion: async (mealId: string, versionNumber: number) =>
+    foodMealSchema.parse(
+      await client.request(
+        "POST",
+        mealVersionRoute(mealId, versionNumber, foodRoutes.forkMealVersion),
+      ),
     ),
 });
