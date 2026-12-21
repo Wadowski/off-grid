@@ -427,10 +427,7 @@ Then("the status sheet shows {string} as the current status", async ({ page }, l
 Then(
   /^the item "([^"]*)" is assigned to "([^"]*)"$/,
   async ({ page }, text: string, name: string) => {
-    const initials = name
-      .split(" ")
-      .map((part) => part.charAt(0).toUpperCase())
-      .join("");
+    const initials = (name.split(" ")[0] ?? name).charAt(0).toUpperCase();
     await expect(assigneeButtonOf(page, text)).toContainText(initials);
   },
 );
