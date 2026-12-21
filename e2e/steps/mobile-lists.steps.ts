@@ -5,6 +5,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { blockingViolationDescriptions } from "../support/accessibility.js";
 import { sessionOf } from "../support/factories/calendar-events.js";
+import type { Session } from "../support/factories/instance-admin.js";
 import { createFamilyAs } from "../support/factories/files.js";
 import { joinFamilyWithInvitation } from "../support/family-sessions.js";
 import type { JsonResponse } from "../support/factories/instance-admin.js";
@@ -31,7 +32,6 @@ const TRASH_PATH = "/lists/trash";
 const ALL_VIEW = "all";
 const SHARED_VIEW_PREFIX = "shared-";
 const ANNA = "Anna";
-const BEN = "Ben";
 const ITEMS_ROUTE = /\/api\/lists\/[^/]+\/items/;
 const ITEMS_HELD_KEY = "list-items";
 const ADD_FIELD_NAME = "Add an item";
@@ -83,9 +83,10 @@ const createListWithItemsAs = async (
     items: readonly string[];
     familyId: string | null;
     scope: "personal" | "family";
+    owner?: Session;
   },
 ): Promise<string> => {
-  const session = await ownSessionOf(world);
+  const session = input.owner ?? (await ownSessionOf(world));
   const created = expectOk(
     await createListAs(
       world.api,
@@ -201,15 +202,16 @@ Given(
 Given(
   /^Anna has shared the list "([^"]*)" with Ben as view only with the item "([^"]*)"$/,
   async ({ world }, title: string, text: string) => {
+    const owner = await sessionOf(world, ANNA);
     const listId = await createListWithItemsAs(world, {
       title,
       listType: "shopping",
       items: [text],
       familyId: null,
       scope: "personal",
+      owner,
     });
-    const owner = await ownSessionOf(world);
-    const recipient = await sessionOf(world, BEN);
+    const recipient = await ownSessionOf(world);
     await expect
       .poll(
         async () =>
@@ -274,7 +276,7 @@ When(
 
 When(/^Ben opens the list "([^"]*)" on a phone$/, async ({ page, world }, title: string) => {
   const stored = storedListNamed(world, title);
-  const owner = await ownSessionOf(world);
+  const owner = await sessionOf(world, ANNA);
   await openPhonePath(page, `/lists/${SHARED_VIEW_PREFIX}${owner.userId}/${stored.id}`);
   await expect(page.getByTestId("lists-mobile-detail")).toBeVisible();
 });
