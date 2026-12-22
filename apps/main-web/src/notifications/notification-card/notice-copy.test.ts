@@ -36,6 +36,13 @@ describe("noticeCopy", () => {
     expect(resolve(copy.fallbackTitleId ?? "")).toEqual(expect.any(String));
   });
 
+  it("offers no action for a list mention, which has no list page to open yet", () => {
+    const copy = noticeCopy("list-mentioned");
+
+    expect(copy.actionId).toBeUndefined();
+    expect(resolve(copy.fallbackTitleId ?? "")).toEqual(expect.any(String));
+  });
+
   it.each(["password-changed", "recovery-code-regenerated", "note-shared"] as const)(
     "offers no action for %s",
     (type) => {

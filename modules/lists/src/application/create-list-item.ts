@@ -15,6 +15,8 @@ import { toListItemRecord } from "../infrastructure/items/to-list-item-record.js
 import { findListRow } from "../infrastructure/lists/find-list-row.js";
 import type { CreateListItemInput, ListItemOutcome, ListItemRecord, ListsActor } from "../types.js";
 import { runAsActor } from "./run-as-actor.js";
+import { syncItemTextMentions } from "./mentions/sync-item-text-mentions.js";
+import { readMentionsOfItem } from "./mentions/read-mentions-of-item.js";
 
 export const createListItem = (
   db: ModuleDatabase,
@@ -46,7 +48,8 @@ export const createListItem = (
       position: await nextListItemPosition(tx, listId),
       actorUserId: actor.userId,
     });
-    const item = toListItemRecord(row, status.isDone);
+    await syncItemTextMentions(tx, actor.userId, list, row, input.text);
+    const item = toListItemRecord(row, status.isDone, await readMentionsOfItem(tx, row.itemId));
     await publishListItemCreated(tx, item);
     return { outcome: "found", value: item };
   });

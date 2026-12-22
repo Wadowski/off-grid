@@ -7,8 +7,7 @@ import { deleteNoteMentions } from "../../infrastructure/mentions/delete-note-me
 import { findActiveDisplayNames } from "../../infrastructure/mentions/find-active-display-names.js";
 import { insertNoteMentions } from "../../infrastructure/mentions/insert-note-mentions.js";
 import { readStoredMentionedUserIds } from "../../infrastructure/mentions/read-stored-mentioned-user-ids.js";
-import { findMentionCandidates } from "../../domain/notes/find-mention-candidates.js";
-import { selectNewMentions } from "../../domain/notes/select-new-mentions.js";
+import { findMentionCandidates, selectNewMentions } from "@offgrid/mentions";
 import { MAX_NOTE_MENTIONS } from "../../constants.js";
 import type { NoteRecord, NotesActor } from "../../types.js";
 import { readMentionAudience } from "./read-mention-audience.js";

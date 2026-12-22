@@ -17,6 +17,9 @@ vi.mock("./components/lists-list-pane/lists-list-pane.js", () => ({
 vi.mock("./components/lists-trash-list/lists-trash-list.js", () => ({
   ListsTrashList: () => <div data-testid="lists-trash-list" />,
 }));
+vi.mock("./components/lists-detail-pane/components/list-detail-body/list-detail-body.js", () => ({
+  ListDetailBody: () => <div data-testid="list-detail-body" />,
+}));
 
 const context = {
   rail: { status: "ready", counts: {}, refresh: vi.fn(), retry: vi.fn() },

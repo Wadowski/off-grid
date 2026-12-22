@@ -57,10 +57,29 @@ export type StoredList = {
   title: string;
   ownerName: string;
   familyId: string | null;
+  familyName?: string;
+};
+
+export type ListItemBody = { id: string; version: number; mentions: unknown[] };
+
+export type StoredListItem = {
+  id: string;
+  version: number;
+  mentions: unknown[];
+  familyId: string | null;
+};
+
+export type ListItemRowBody = {
+  readonly id: string;
+  readonly text: string;
+  readonly status: string;
+  readonly checked: boolean;
+  readonly version: number;
 };
 
 export type ListsWorld = {
   lists: Record<string, StoredList>;
+  items?: Record<string, StoredListItem>;
 };
 
 export type NotesWorld = {

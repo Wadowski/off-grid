@@ -11,6 +11,7 @@ export const toList = (list: ListRecord) => ({
   listType: list.listType,
   archived: list.archived,
   deletedAt: list.deletedAt === null ? null : list.deletedAt.toISOString(),
+  mentions: list.mentions,
   version: list.version,
   createdAt: list.createdAt.toISOString(),
   updatedAt: list.updatedAt.toISOString(),

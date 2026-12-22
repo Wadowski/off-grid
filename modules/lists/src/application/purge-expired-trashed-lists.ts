@@ -22,7 +22,7 @@ export const purgeExpiredTrashedLists = async (
       await withListsTrashPurgeContext(tx);
       const rows = await findExpiredTrashedListRows(tx, cutoff, LISTS_TRASH_PURGE_PAGE_SIZE);
       for (const row of rows) {
-        const list = toListRecord(row);
+        const list = toListRecord(row, []);
         await publishListRemoved(tx, list);
         purgedCount += await deleteTrashedListRow(tx, list.id);
       }

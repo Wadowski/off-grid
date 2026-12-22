@@ -1169,6 +1169,40 @@ export const en = {
     detail: {
       label: "List details",
     },
+    items: {
+      conflict: "This item was changed by someone else. It was reloaded.",
+      changedByOthers: "Someone else changed this list. The latest version is shown.",
+      saveFailed: "The change could not be saved. Try again.",
+      addFailed: "The item could not be added. Try again.",
+      trashed: "Item moved to the trash",
+      restore: "Undo",
+      addLabel: "Add an item",
+      addTooLong: "An item can have at most 500 characters.",
+      editLabel: "Item text",
+      emptyTitle: "No items yet",
+      emptyHint: "Add the first item below.",
+      loadFailed: "Could not load the items",
+      retry: "Try again",
+      doneGroup: "Done",
+      doneCount: "{{count}} done",
+      dismiss: "Dismiss",
+      assignee: {
+        label: "Assigned to",
+        none: "Unassigned",
+      },
+      status: {
+        open: "Open",
+        done: "Done",
+        toBuy: "To buy",
+        bought: "Bought",
+        menuLabel: "Status of {{text}}",
+      },
+      actions: {
+        label: "Actions for {{text}}",
+        editText: "Edit text",
+        trash: "Move to trash",
+      },
+    },
     trash: {
       empty: "Trash is empty",
       emptyHint: "Deleted lists stay here for a while.",
@@ -1538,6 +1572,7 @@ export const en = {
       calendar: "Calendar",
       "account-security": "Account & security",
       notes: "Notes",
+      lists: "Lists",
     },
     filters: {
       all: "All",
@@ -1545,6 +1580,7 @@ export const en = {
       calendar: "Calendar",
       "account-security": "Account & security",
       notes: "Notes",
+      lists: "Lists",
     },
     markAllRead: "Mark all as read",
     loadOlder: "Load older",
@@ -1617,6 +1653,11 @@ export const en = {
         title: "{{name}} mentioned you in a note",
         titleFallback: "You were mentioned in a note",
         body: "Open the note to read what they wrote.",
+      },
+      "list-mentioned": {
+        title: "{{name}} mentioned you in a list",
+        titleFallback: "You were mentioned in a list",
+        body: "Open the list to read what they wrote.",
       },
     },
     actions: {

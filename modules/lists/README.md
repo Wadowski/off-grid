@@ -17,6 +17,7 @@ Owner: module team (lists)
 
 > - `GET /lists/search?q=&limit=` searches the list titles and item texts the caller can see (ADR 0058). It skips archived and trashed lists and items, matches item text on the normalized text (case and accents ignored), and returns list hits first, then item hits. The query text is never logged.
 
+- `GET /lists/:id/items` returns the live items of a live list the caller can see, as `{ items }`. Open items come first in `position` order, then the checked items (ADR 0078). It has no paging. A trashed list or an item in the trash is not returned, and a list the caller cannot see answers 404.
 - `GET /lists/shared-with-me` returns the live lists shared with the caller, grouped by the sharer, and `GET /lists/share-targets` pages the display names of active accounts for the picker (names only, no email).
 
 ## Layout
@@ -44,9 +45,14 @@ Migration `20261224000000_lists_item_sharee_read` (from OG-272) adds `item_share
 
 Migrations `20261223000000_lists_family_member_role`, `20261223000100_lists_sharing` and `20261223000200_lists_user_directory` add the tables and the policies. `lists.can_insert_list_share(list_id, target)` is the only `SECURITY DEFINER` function of the module (ADR 0068). It is owned by `offgrid_migrator`, has `search_path = lists, pg_temp`, is `STABLE`, takes two ids and returns a boolean, and is granted to `offgrid_app` alone. It returns true only for the owner of a personal list or a member of the family that owns a family list, when the target is neither the caller nor a member of that family. The insert policy on `lists.list_access` calls it. `lists.user_directory` is a read-only copy of display names, fed by `user-created-v1` and `user-profile-updated-v1`, for the share picker. When a member leaves a family, `lists-sharer-left-family` deletes the shares that person made on that family's lists, in a context that only allows family rows.
 
+## Mentions
+
+A title or item text names a person as `@Display Name` (ADR 0057 rules, shared with notes through `@offgrid/mentions`). The audience is the owner of a personal list, the members of a family list, and every person with a share, minus the author. A name outside the audience stores nothing and is not an error, so the save succeeds and the response does not say whether the person exists (ADR 0066 section 4). Saving a title or item text replaces that row's mentions in the same transaction: `lists.list_mention` and `lists.item_mention` keep unchanged names, delete removed ones and add new ones. Each newly mentioned person gets one `list-mention-added-v1` event, in the same transaction, with the list id, the item id (null for a title), the ids and the author's display name, and no title or text. At most 50 mentions are stored per title and per item text. Trash, restore, archive, check and assignee changes do not run the sync. Purge removes the rows by cascade. Mention rows stay when a person later loses access, until the text is edited (as notes). The audience reads use the policies on `lists.family_membership` and `lists.list_access`, gated by `app.lists_mentions`, which is set only by the sync after the save passed its access check. Migration `20261227000000_lists_mentions` adds the two tables and their policies.
+
 ## Not built yet
 
 - Items and their statuses (OG-269). Item-level checks and the "a view share cannot check an item" test belong to OG-269, which must use `resolveListAccess`.
-- Mentions (OG-283) and share notifications (see ADR 0068).
+- The web mention picker and chips (OG-284), a mentionables endpoint for lists, and notices for shares (see ADR 0068). Mentions in list titles and item text are stored and notified (OG-283, ADR 0066 section 4).
 - Recurring events, guests and linking items from the calendar event flow. A failed removal after a failed link leaves the event in the calendar (ADR 0073).
 - The e2e scenarios in `e2e/features/lists/` stay `@wip` until the web app exists (OG-271 and its follow-ups).
+- The list detail scenarios of `list-items.feature` (OG-279) are `@wip` until their steps exist and CI runs them.

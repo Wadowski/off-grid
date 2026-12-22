@@ -140,10 +140,10 @@ Feature: Marking a note as to-do and the to-do view on desktop and phone
   Scenario: The to-do view lists flagged notes with their due dates
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna is a member of the family "Kowalski"
-    And Anna has a personal note "Tax return" that is a to-do with the end date "2026-12-20"
+    And Anna has a personal note "Tax return" that is a to-do with the end date "{in 3 days}"
     And Anna has a note "Shopping" that is a to-do without an end date in the family "Kowalski"
     When Anna opens the to-do view on a desktop screen
-    Then the to-do list shows the card "Tax return" with the due label "Due Dec 20"
+    Then the to-do list shows the card "Tax return" with the due label "Due {in 3 days}"
     And the to-do list shows the card "Shopping" with the owner label "Kowalski" and the label "No end date"
 
   @screen:notes-todo-desktop

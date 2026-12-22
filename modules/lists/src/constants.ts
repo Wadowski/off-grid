@@ -19,6 +19,8 @@ export const UNKNOWN_PERSON_NAME = "Unknown person";
 
 export const SHARE_TARGET_REFUSED_MESSAGE = "This person cannot be chosen.";
 
+export const MAX_LIST_MENTIONS = 50;
+
 export const LIST_VERSION_CONFLICT_MESSAGE = "The list was changed in the meantime.";
 
 export const NO_FAMILY_MESSAGE = "This needs an active family.";

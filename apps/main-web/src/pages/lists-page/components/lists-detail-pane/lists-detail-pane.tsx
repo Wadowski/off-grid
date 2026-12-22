@@ -3,6 +3,7 @@
 
 import { Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
+import { ListDetailBody } from "./components/list-detail-body/list-detail-body.js";
 import { listsDetailPaneStyle } from "./styles.js";
 import type { ListsDetailPaneProps } from "./types.js";
 
@@ -16,7 +17,11 @@ export const ListsDetailPane = ({ listId }: ListsDetailPaneProps) => {
       data-testid="lists-detail-pane"
       data-list-id={listId ?? undefined}
     >
-      {listId === null ? <Text variant="caption" textId="lists.list.detailPlaceholder" /> : null}
+      {listId === null ? (
+        <Text variant="caption" textId="lists.list.detailPlaceholder" />
+      ) : (
+        <ListDetailBody listId={listId} />
+      )}
     </div>
   );
 };

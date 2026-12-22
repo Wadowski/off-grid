@@ -86,6 +86,8 @@ Migration `20261215000100_notes_sharing` (models `NotesNoteShare`, `NotesNoteSha
 
 ## Mentions
 
+The parsing of `@Display Name` (ADR 0057) lives in `packages/mentions`, which the lists module also uses (OG-283). The notes module keeps the audience, the storage and the events.
+
 Migration `20261217000000_notes_mentions` adds policies only; no table changes (ADR 0057):
 
 - `note_mention_owner_access` lets the owner of a personal note write its mentions. Family members keep `note_mention_family_member_access`.

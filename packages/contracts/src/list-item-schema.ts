@@ -7,6 +7,7 @@ import { hasExactlyOneOwner } from "./has-exactly-one-owner.js";
 import { listIdSchema } from "./list-id-schema.js";
 import { listItemIdSchema } from "./list-item-id-schema.js";
 import { listItemStatusSchema } from "./list-item-status-schema.js";
+import { listMentionSchema } from "./list-mention-schema.js";
 import { listTypeSchema } from "./list-type-schema.js";
 import { timestampSchema } from "./timestamp-schema.js";
 import { uuidSchema } from "./uuid-schema.js";
@@ -22,6 +23,7 @@ export const listItemSchema = z
     status: listItemStatusSchema,
     checked: z.boolean(),
     assigneeUserId: uuidSchema.nullable(),
+    mentions: z.array(listMentionSchema),
     version: z.number().int().min(1),
     deletedAt: timestampSchema.nullable(),
     createdAt: timestampSchema,
