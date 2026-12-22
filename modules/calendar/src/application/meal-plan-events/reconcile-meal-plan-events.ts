@@ -18,6 +18,10 @@ export const reconcileMealPlanEvents = async (
   tx: ModuleTransaction,
   userId: string,
 ): Promise<number> => {
+  const roleBefore = await tx.$queryRaw<
+    Array<Record<string, unknown>>
+  >`SELECT current_user::text AS cu, session_user::text AS su, (SELECT count(*)::int FROM calendar.calendar) AS visible_before, current_setting('app.user_id', true) AS app_before`;
+  console.error("MEALDIAG-ROLE-BEFORE", JSON.stringify(roleBefore));
   await withUserContext(tx, userId);
   const links = await findSourceLinksOfUser(tx, { sourceType: MEAL_PLAN_SOURCE_TYPE, userId });
   const existingIds = new Set(
