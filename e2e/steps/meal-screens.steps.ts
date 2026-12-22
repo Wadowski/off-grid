@@ -32,6 +32,22 @@ const signIn = async (page: Page, person: SignedInPerson): Promise<void> => {
   await page.waitForURL((url) => !url.pathname.startsWith("/sign-in"));
 };
 
+const peopleWithFamily = new WeakSet<SignedInPerson>();
+
+const ensureFamilyFor = async (world: ScenarioWorld, key: FoodKey): Promise<void> => {
+  const person = personOf(world, key);
+  if (peopleWithFamily.has(person)) {
+    return;
+  }
+  const response = await world.api.post("/api/families", {
+    headers: bearer(person),
+    data: { name: `${key} family` },
+    failOnStatusCode: false,
+  });
+  expect(response.status(), `${key} could not create their family`).toBe(201);
+  peopleWithFamily.add(person);
+};
+
 const openAs = async (
   page: Page,
   world: ScenarioWorld,
@@ -39,6 +55,7 @@ const openAs = async (
   path: string,
 ): Promise<void> => {
   if (signedInAs.get(page) !== key) {
+    await ensureFamilyFor(world, key);
     await page.context().clearCookies();
     await signIn(page, personOf(world, key));
     signedInAs.set(page, key);
