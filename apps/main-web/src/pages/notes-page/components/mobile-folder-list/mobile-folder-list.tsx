@@ -11,6 +11,8 @@ import {
   MobileListStatus,
   MobileListTagPills,
   MobileListViewToggle,
+  FolderRow,
+  FolderSection,
   Text,
 } from "@offgrid/ui";
 import { useMemo, useState } from "react";
@@ -39,8 +41,6 @@ import { toOwnerLabel } from "../../../../notes/to-owner-label.js";
 import { toValidTags } from "../../../../notes/to-valid-tags.js";
 import { toNotesPath } from "../../../../notes/to-notes-path.js";
 import type { NoteSortOption, NotesOutletContext } from "../../../../notes/types.js";
-import { FolderRow } from "../../../../lists/folder-row/folder-row.js";
-import { FolderSection } from "../../../../lists/folder-section/folder-section.js";
 import { PHONE_TAB_BAR_HEIGHT } from "../../../../constants.js";
 import { renderMobileListLink } from "../../render-mobile-list-link.js";
 import { PinnedSection } from "./components/pinned-section/pinned-section.js";
@@ -226,6 +226,8 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
               icon="folder"
               label={<Text variant="action" value={child.name} />}
               count={child.noteCount}
+              testId={`folder-row-${child.id}`}
+              renderLink={renderMobileListLink}
             />
           ))}
         />

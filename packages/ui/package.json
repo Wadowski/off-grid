@@ -15,7 +15,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "i18next": "25.6.2",
+    "i18next": "26.3.4",
     "material-symbols": "^0.48.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

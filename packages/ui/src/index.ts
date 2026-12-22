@@ -171,3 +171,18 @@ export { MoveDialog } from "./move-dialog/move-dialog.js";
 export { MentionPicker } from "./mention-picker/mention-picker.js";
 export type { MoveDialogSection } from "./move-dialog/types.js";
 export type { MentionPickerViewModel } from "./mention-picker/types.js";
+export { FolderRow } from "./mobile-collections/folder-row/folder-row.js";
+export { FolderSection } from "./mobile-collections/folder-section/folder-section.js";
+export { SectionHeading } from "./mobile-collections/section-heading/section-heading.js";
+export { CollectionCards } from "./mobile-collections/collection-cards/collection-cards.js";
+export type {
+  CollectionCardsProps,
+  MobileCollectionCard,
+} from "./mobile-collections/collection-cards/types.js";
+export { FoldersHeader } from "./mobile-collections/folders-header/folders-header.js";
+export {
+  foldersHeaderCountStyle,
+  foldersHeaderTitleStyle,
+} from "./mobile-collections/folders-header/styles.js";
+export { FoldersSkeleton } from "./mobile-collections/folders-skeleton/folders-skeleton.js";
+export { FoldersError } from "./mobile-collections/folders-error/folders-error.js";

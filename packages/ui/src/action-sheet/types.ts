@@ -6,6 +6,7 @@ import type { MenuAction } from "../menu/types.js";
 
 export type ActionSheetProps = {
   readonly title: ParseKeys;
+  readonly titleValues?: Record<string, string>;
   readonly items: readonly MenuAction[];
   readonly onClose: () => void;
   readonly testId: string;

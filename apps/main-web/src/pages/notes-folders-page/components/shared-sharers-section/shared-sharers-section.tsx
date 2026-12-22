@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { EmptyState, Text } from "@offgrid/ui";
-import { FolderSection } from "../../../../lists/folder-section/folder-section.js";
+import { EmptyState, FolderSection, Text } from "@offgrid/ui";
 import { SharedSharerRow } from "../shared-sharer-row/shared-sharer-row.js";
 import { SharedSharersError } from "./components/shared-sharers-error/shared-sharers-error.js";
 import { SharedSharersSkeleton } from "./components/shared-sharers-skeleton/shared-sharers-skeleton.js";

@@ -11,7 +11,6 @@ import { useListsRail } from "../../lists/use-lists-rail.js";
 import { useListSharedWithMe } from "../../list-shares/use-list-shared-with-me.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
 import type { ShellContext } from "../../types.js";
-import { ListsPhoneFallback } from "./components/lists-phone-fallback/lists-phone-fallback.js";
 import { ListsRail } from "./components/lists-rail/lists-rail.js";
 import { listsLayoutRailStyle, listsLayoutStyle } from "./styles.js";
 
@@ -33,11 +32,15 @@ export const ListsLayout = () => {
     return <Navigate to={LISTS_DEFAULT_PATH} replace />;
   }
 
-  if (phone) {
-    return <ListsPhoneFallback shared={shared} selectedListId={selection.listId} />;
-  }
-
   const outletContext: ListsOutletContext = { rail, families, shared };
+
+  if (phone) {
+    return (
+      <div style={listsLayoutStyle(phone)} data-testid="lists-page">
+        <Outlet context={outletContext} />
+      </div>
+    );
+  }
 
   return (
     <div style={listsLayoutStyle(phone)} data-testid="lists-page">

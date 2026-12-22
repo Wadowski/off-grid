@@ -1123,6 +1123,22 @@ export const en = {
   },
   lists: {
     heading: "Lists",
+    mobile: {
+      collectionsTitle: "Lists",
+      collectionsCount_one: "{{count}} collection",
+      collectionsCount_other: "{{count}} collections",
+      personalHeading: "Personal",
+      sharedHeading: "Shared with me",
+      moreHeading: "More",
+      back: "Lists",
+      itemsToggleLabel: "Show items",
+      openTab: "{{label}} · {{count}}",
+      statusSheetTitle: "Status of {{text}}",
+      assigneeSheetTitle: "Assign {{text}}",
+      collectionsLoadFailed: "Could not load collections",
+      collectionsEmpty: "No lists yet",
+      collectionsEmptyHint: "Lists you create will show up here.",
+    },
     rail: {
       heading: "Lists",
       navLabel: "List collections",

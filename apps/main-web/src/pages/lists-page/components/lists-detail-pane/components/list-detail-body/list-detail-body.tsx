@@ -1,12 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { useListItemActions } from "../../../../../../lists/items/use-list-item-actions.js";
-import { useListAssignees } from "../../../../../../lists/items/use-list-assignees.js";
-import { useListDetail } from "../../../../../../lists/items/use-list-detail.js";
-import { useListItems } from "../../../../../../lists/items/use-list-items.js";
-import { useListReadOnly } from "../../../../../../lists/items/use-list-read-only.js";
-import { toListItemGroups } from "../../../../../../lists/items/to-list-item-groups.js";
+import { useListDetailScreen } from "../../../../../../lists/items/use-list-detail-screen.js";
 import { ListDetailHeader } from "../list-detail-header/list-detail-header.js";
 import { ListDetailStatus } from "../list-detail-status/list-detail-status.js";
 import { ListItemAddField } from "../list-item-add-field/list-item-add-field.js";
@@ -16,19 +11,18 @@ import { listDetailBodyStyle } from "./styles.js";
 import type { ListDetailBodyProps } from "./types.js";
 
 export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
-  const detail = useListDetail(listId);
-  const items = useListItems(listId);
-  const actions = useListItemActions(listId, items);
-  const assignees = useListAssignees(listId);
-  const readOnly = useListReadOnly(listId);
-  const groups = toListItemGroups(items.state.items);
-  const isLoading = detail.resource.status === "loading" || items.state.status === "loading";
-  const isFailed = detail.resource.status === "failed" || items.state.status === "failed";
-  const isReady = !isLoading && !isFailed && detail.resource.status === "ready";
-  const retryAll = () => {
-    void detail.retry();
-    void items.reload();
-  };
+  const {
+    detail,
+    items,
+    actions,
+    assignees,
+    readOnly,
+    groups,
+    isLoading,
+    isFailed,
+    isReady,
+    retryAll,
+  } = useListDetailScreen(listId);
 
   const renderContent = () => {
     if (isLoading) {

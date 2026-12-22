@@ -87,13 +87,32 @@ describe("ListsPage on desktop", () => {
     expect(screen.getByTestId("lists-detail-pane")).toHaveAttribute("data-list-id", "l1");
   });
 
-  it("shows nothing on a phone", () => {
+  it("shows the list screen with its back link on a phone", () => {
     phone.value = true;
 
     renderAt("/lists/all");
 
-    expect(screen.queryByTestId("lists-list-pane")).toBeNull();
-    expect(screen.queryByTestId("lists-detail-pane")).toBeNull();
+    expect(screen.getByTestId("lists-mobile-list")).toBeVisible();
+    expect(screen.getByTestId("lists-mobile-back")).toHaveAttribute("href", "/lists");
+    expect(screen.getByTestId("lists-list-pane")).toBeVisible();
+  });
+
+  it("shows the trash screen on a phone", () => {
+    phone.value = true;
+
+    renderAt("/lists/trash");
+
+    expect(screen.getByTestId("lists-mobile-trash")).toBeVisible();
+    expect(screen.getByTestId("lists-trash-list")).toBeVisible();
+  });
+
+  it("shows the sharer's screen on a phone", () => {
+    phone.value = true;
+
+    renderAt("/lists/shared-u1");
+
+    expect(screen.getByTestId("lists-mobile-shared")).toHaveTextContent("Marek Kowalski");
+    expect(screen.getByTestId("lists-shared-pane")).toBeVisible();
   });
 
   it("has no accessibility violations", async () => {

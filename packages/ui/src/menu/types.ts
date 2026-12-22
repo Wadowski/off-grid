@@ -8,7 +8,8 @@ export type MenuTone = "default" | "danger";
 
 export type MenuAction = {
   readonly id: string;
-  readonly textId: ParseKeys;
+  readonly textId?: ParseKeys;
+  readonly label?: string;
   readonly icon: string;
   readonly tone: MenuTone;
   readonly testId: string;
