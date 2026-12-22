@@ -180,8 +180,9 @@ Then(
 
 When(
   "the other person opens the meal {string} in the editor",
-  async ({ page, world }, _title: string) => {
+  async ({ page, world }, title: string) => {
     await openAs(page, world, "foodOther", `/meals/${knownMeal(world).id}/edit`);
+    await expect(page.getByLabel("Title", { exact: true })).toHaveValue(title);
   },
 );
 
