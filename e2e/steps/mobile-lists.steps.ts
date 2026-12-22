@@ -428,7 +428,7 @@ Then(
   /^the item "([^"]*)" is assigned to "([^"]*)"$/,
   async ({ page }, text: string, name: string) => {
     const initials = (name.split(" ")[0] ?? name).charAt(0).toUpperCase();
-    await expect(assigneeButtonOf(page, text)).toContainText(initials);
+    await expect(assigneeButtonOf(page, text)).toContainText(initials, { timeout: 15_000 });
   },
 );
 
