@@ -8,14 +8,14 @@ Feature: Meal screens
   person sees a Branch action instead, which opens the editor on a new meal. A step
   can need early prep, with a lead time and a label.
 
-  @wip @ui @screen:meal-editor
+  @ui @screen:meal-editor
   Scenario: A person creates a meal in the editor with a step that needs early prep
     Given a signed-in person
     When the person creates a meal in the editor titled "Sheet-pan salmon" with the step "Marinate the salmon" that needs early prep 2 hours ahead labelled "Marinate"
     Then the meal details show "Sheet-pan salmon" at version 1
     And the meal details show the step "Marinate the salmon" with the prep callout "Marinate" 2 hours ahead
 
-  @wip @ui
+  @ui
   Scenario: The owner saves an edit as a new version
     Given a signed-in person
     And the person has created the meal "Porridge"
@@ -23,7 +23,7 @@ Feature: Meal screens
     Then the meal details show "Creamy porridge" at version 2
     And the version history lists version 2 and version 1
 
-  @wip @ui
+  @ui
   Scenario: Another person sees a Branch action instead of a save
     Given a signed-in person
     And another signed-in person
@@ -32,7 +32,7 @@ Feature: Meal screens
     Then the editor offers the action "Branch"
     And the editor does not offer the action "Save"
 
-  @wip @ui
+  @ui
   Scenario: Another person branches a meal and gets a meal they own
     Given a signed-in person
     And another signed-in person
@@ -40,7 +40,7 @@ Feature: Meal screens
     When the other person branches the meal "Porridge" in the editor
     Then the editor opens a new meal owned by the other person, titled "Porridge"
 
-  @wip @ui
+  @ui
   Scenario: The meal details show the ingredients, nutrition per serving and allergens
     Given a signed-in person
     And the person has created the meal "Porridge" with the ingredient "Oats" and the allergen "Gluten"
@@ -49,7 +49,7 @@ Feature: Meal screens
     And the details show nutrition per serving with partial markers
     And the details show the allergen "Gluten"
 
-  @wip @ui
+  @ui
   Scenario: The editor saves a prep lead time for a step
     Given a signed-in person
     When the person opens the meal editor for a new meal
