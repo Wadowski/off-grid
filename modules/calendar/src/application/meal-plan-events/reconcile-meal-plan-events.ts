@@ -19,7 +19,12 @@ export const reconcileMealPlanEvents = async (
 ): Promise<number> => {
   await withUserContext(tx, userId);
   const links = await findSourceLinksOfUser(tx, { sourceType: MEAL_PLAN_SOURCE_TYPE, userId });
-  const existingIds = new Set(await findEventIds(tx, links.map((link) => link.eventId)));
+  const existingIds = new Set(
+    await findEventIds(
+      tx,
+      links.map((link) => link.eventId),
+    ),
+  );
   let recreated = 0;
   for (const link of links) {
     if (existingIds.has(link.eventId)) {

@@ -9,7 +9,12 @@ export const findSourceLink = async (
   key: SourceLinkKey,
 ): Promise<SourceLinkRecord | null> => {
   const row = await tx.calendarSourceLink.findFirst({
-    where: { sourceType: key.sourceType, sourceId: key.sourceId, subKey: key.subKey, userId: key.userId },
+    where: {
+      sourceType: key.sourceType,
+      sourceId: key.sourceId,
+      subKey: key.subKey,
+      userId: key.userId,
+    },
   });
   if (row === null) {
     return null;

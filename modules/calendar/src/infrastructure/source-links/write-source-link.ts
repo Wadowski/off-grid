@@ -27,7 +27,13 @@ export const writeSourceLink = async (
         userId: link.userId,
       },
     },
-    create: { ...data, sourceType: link.sourceType, sourceId: link.sourceId, subKey: link.subKey, userId: link.userId },
+    create: {
+      ...data,
+      sourceType: link.sourceType,
+      sourceId: link.sourceId,
+      subKey: link.subKey,
+      userId: link.userId,
+    },
     update: data,
   });
 };
