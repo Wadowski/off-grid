@@ -125,9 +125,24 @@ describe("meal plan calendar events", { timeout: 60_000 }, () => {
     await setUpMealCalendar(userId);
 
     await db.db.$transaction((tx) => syncMealPlanItemEvent(tx, itemInput(userId, itemId)));
+    const countCalendars = (label: string) =>
+      inUserContext(userId, async (client) => {
+        const r = await client.query("SELECT count(*)::int AS n FROM calendar.calendar");
+        const all = await db.admin.query(
+          "SELECT count(*)::int AS n FROM calendar.calendar WHERE user_id = $1",
+          [userId],
+        );
+        console.error(
+          "TESTDIAG",
+          label,
+          JSON.stringify({ visible: r.rows[0], admin: all.rows[0] }),
+        );
+      });
+    await countCalendars("after-sync");
     await inUserContext(userId, (client) =>
       client.query("DELETE FROM calendar.calendar_event WHERE title = 'Breakfast: Porridge'"),
     );
+    await countCalendars("after-delete");
 
     expect(await reconcileAllMealPlanEvents(db.db)).toBe(1);
     expect(await mealEventsOf(userId)).toEqual([{ title: "Breakfast: Porridge", version: 1 }]);
