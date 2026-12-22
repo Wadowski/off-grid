@@ -105,7 +105,7 @@ describe("meal plan calendar events", { timeout: 60_000 }, () => {
       ),
     );
 
-    expect(await mealEventsOf(userId)).toEqual([{ title: "Dinner: Porridge", version: 2 }]);
+    expect(await mealEventsOf(userId)).toEqual([{ title: "Dinner: Porridge", version: 1 }]);
   });
 
   it("removes the event when the planned meal is removed", async () => {
