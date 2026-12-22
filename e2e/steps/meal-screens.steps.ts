@@ -194,11 +194,15 @@ Then("the editor does not offer the action {string}", async ({ page }, action: s
   await expect(page.getByRole("button", { name: action, exact: true })).toHaveCount(0);
 });
 
-When("the other person branches the meal {string} in the editor", async ({ page, world }) => {
-  await openAs(page, world, "foodOther", `/meals/${knownMeal(world).id}/edit`);
-  await page.getByRole("button", { name: "Branch this meal", exact: true }).click();
-  await page.waitForURL(/\/meals\/[^/]+\/edit$/);
-});
+When(
+  "the other person branches the meal {string} in the editor",
+  async ({ page, world }, title: string) => {
+    await openAs(page, world, "foodOther", `/meals/${knownMeal(world).id}/edit`);
+    await expect(page.getByLabel("Title", { exact: true })).toHaveValue(title);
+    await page.getByRole("button", { name: "Branch this meal", exact: true }).click();
+    await page.waitForURL(/\/meals\/[^/]+\/edit$/);
+  },
+);
 
 Then(
   "the editor opens a new meal owned by the other person, titled {string}",
