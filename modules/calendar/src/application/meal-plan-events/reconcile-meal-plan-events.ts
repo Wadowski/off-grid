@@ -30,6 +30,13 @@ export const reconcileMealPlanEvents = async (
     if (existingIds.has(link.eventId)) {
       continue;
     }
+    const diag = await tx.$queryRaw<Array<Record<string, unknown>>>`
+      SELECT current_setting('app.user_id', true) AS app_user,
+             ${link.userId}::text AS link_user,
+             ${link.calendarId}::text AS link_calendar,
+             calendar.caller_can_write_calendar(${link.calendarId}::uuid) AS can_write,
+             (SELECT count(*)::int FROM calendar.calendar c WHERE c.calendar_id = ${link.calendarId}::uuid) AS calendar_rows`;
+    console.error("MEALDIAG", JSON.stringify(diag));
     const eventId = randomUUID();
     await insertEvent(tx, {
       eventId,
