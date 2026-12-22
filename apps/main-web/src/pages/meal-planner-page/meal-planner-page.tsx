@@ -164,7 +164,11 @@ export const MealPlannerPage = () => {
           </span>
         </div>
         <div style={plannerNavStyle}>
-          <Button variant="ghost" size="small" onClick={() => setAnchor(addPlanDays(anchor, -step))}>
+          <Button
+            variant="ghost"
+            size="small"
+            onClick={() => setAnchor(addPlanDays(anchor, -step))}
+          >
             <Text variant="link" textId="food.planner.previous" />
           </Button>
           <Button variant="ghost" size="small" onClick={() => setAnchor(today)}>
