@@ -7,7 +7,12 @@ import type {
   CreateFoodIngredientRequest,
 } from "@offgrid/contracts";
 import { webFoodClient } from "../api/web-api-client.js";
-import type { FoodReferenceData } from "./types.js";
+import type {
+  AddMealPlanItemInput,
+  FoodMealPlanItem,
+  FoodReferenceData,
+  MealPlanItemMove,
+} from "./types.js";
 
 export const loadFoodReferenceData = async (): Promise<FoodReferenceData> => {
   const [nutrients, allergens, dietTypes, categories] = await Promise.all([
@@ -40,3 +45,21 @@ export const archiveFoodIngredient = (ingredientId: string) =>
   webFoodClient.archiveIngredient(ingredientId);
 
 export const createFoodCategory = (name: string) => webFoodClient.createCategory(name);
+
+export const listMealPlans = (range: { from: string; to: string }) =>
+  webFoodClient.listMealPlans(range);
+
+export const removeMealPlanItem = (date: string, itemId: string) =>
+  webFoodClient.removeMealPlanItem(date, itemId);
+
+export const searchFoodMeals = (query: { q?: string; limit?: number }) =>
+  webFoodClient.searchMeals(query);
+
+export const addMealPlanItem = (date: string, input: AddMealPlanItemInput) =>
+  webFoodClient.addMealPlanItem(date, input);
+
+export const moveMealPlanItem = (item: FoodMealPlanItem, change: MealPlanItemMove) =>
+  webFoodClient.moveMealPlanItem(item.date, item.id, { version: item.version, ...change });
+
+export const getMealVersion = (mealId: string, versionNumber: number) =>
+  webFoodClient.getMealVersion(mealId, versionNumber);
