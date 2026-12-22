@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, SegmentedControl, Text } from "@offgrid/ui";
+import { Button, MaterialIcon, SegmentedControl, Text } from "@offgrid/ui";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
@@ -30,7 +30,7 @@ import { MovePlannedMealDialog } from "./components/move-planned-meal-dialog.js"
 import { PlannedMealCard } from "./components/planned-meal-card.js";
 import {
   plannerAddRowStyle,
-  plannerNoWrapStyle,
+  plannerAddLabelStyle,
   plannerCellStyle,
   plannerDayHeadingStyle,
   plannerDayHeadingTodayStyle,
@@ -91,6 +91,7 @@ export const MealPlannerPage = () => {
     planner.plans.find((plan) => plan.date === date)?.items ?? [];
   const today = toPlanDate(new Date());
   const step = isWide ? 7 : 1;
+  const stripDays = [-3, -2, -1, 0, 1, 2, 3].map((offset) => addPlanDays(anchor, offset));
 
   const remove = async (item: FoodMealPlanItem) => {
     await removeMealPlanItem(item.date, item.id);
@@ -116,7 +117,8 @@ export const MealPlannerPage = () => {
       data-testid={`planner-add-${date}`}
       onClick={() => setDialog({ kind: "add", date })}
     >
-      <span style={plannerNoWrapStyle}>
+      <span style={plannerAddLabelStyle}>
+        <MaterialIcon name="add" size="1rem" color="currentColor" />
         <Text variant="link" textId="food.planner.add" />
       </span>
     </Button>
@@ -162,22 +164,14 @@ export const MealPlannerPage = () => {
           </span>
         </div>
         <div style={plannerNavStyle}>
-          <Button
-            variant="secondary"
-            size="small"
-            onClick={() => setAnchor(addPlanDays(anchor, -step))}
-          >
-            <Text variant="action" textId="food.planner.previous" />
+          <Button variant="ghost" size="small" onClick={() => setAnchor(addPlanDays(anchor, -step))}>
+            <Text variant="link" textId="food.planner.previous" />
           </Button>
           <Button variant="ghost" size="small" onClick={() => setAnchor(today)}>
             <Text variant="link" textId="food.planner.today" />
           </Button>
-          <Button
-            variant="secondary"
-            size="small"
-            onClick={() => setAnchor(addPlanDays(anchor, step))}
-          >
-            <Text variant="action" textId="food.planner.next" />
+          <Button variant="ghost" size="small" onClick={() => setAnchor(addPlanDays(anchor, step))}>
+            <Text variant="link" textId="food.planner.next" />
           </Button>
         </div>
       </div>
@@ -223,7 +217,7 @@ export const MealPlannerPage = () => {
                 ]}
               />
               <div style={plannerWeekStripStyle}>
-                {days.map((date) => (
+                {stripDays.map((date) => (
                   <Button
                     key={date}
                     variant={date === anchor ? "primary" : "ghost"}

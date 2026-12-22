@@ -177,6 +177,9 @@ export const plannerDialogActionsStyle: CSSProperties = {
   gap: tokens.space[2],
 };
 
-export const plannerNoWrapStyle: CSSProperties = {
+export const plannerAddLabelStyle: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: tokens.space[1],
   whiteSpace: "nowrap",
 };
