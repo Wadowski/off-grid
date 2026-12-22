@@ -12,35 +12,35 @@ Feature: Meal planner screens
   @ui @screen:meal-planner-week
   Scenario: A person opens the week view and sees the planned meals of the week
     Given a signed-in person
-    And the person has created the meal "Porridge"
+    And the person has created the meal "Planner oats"
     And the person has planned the meal for "2026-03-02" as "breakfast"
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
-    Then the week view shows "Porridge" in the "breakfast" row on "2026-03-02"
+    Then the week view shows "Planner oats" in the "breakfast" row on "2026-03-02"
 
   @ui
   Scenario: A person adds a meal to a day from the week view
     Given a signed-in person
-    And the person has created the meal "Porridge"
+    And the person has created the meal "Planner oats"
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
-    And the person adds "Porridge" to "2026-03-03" as "lunch"
-    Then the week view shows "Porridge" in the "lunch" row on "2026-03-03"
+    And the person adds "Planner oats" to "2026-03-03" as "lunch"
+    Then the week view shows "Planner oats" in the "lunch" row on "2026-03-03"
 
   @ui
   Scenario: A person removes a planned meal from the week view
     Given a signed-in person
-    And the person has created the meal "Porridge"
+    And the person has created the meal "Planner oats"
     And the person has planned the meal for "2026-03-02" as "breakfast"
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
-    And the person removes the planned meal "Porridge" from "2026-03-02"
-    Then the week view does not show "Porridge" on "2026-03-02"
+    And the person removes the planned meal "Planner oats" from "2026-03-02"
+    Then the week view does not show "Planner oats" on "2026-03-02"
 
   @ui @screen:meal-planner-day
   Scenario: A person opens the day view on a phone and sees the meals by food type
     Given a signed-in person
-    And the person has created the meal "Porridge"
+    And the person has created the meal "Planner oats"
     And the person has planned the meal for "2026-03-02" as "breakfast"
     When the person opens the meal planner for "2026-03-02" on a phone
-    Then the day view shows "Porridge" under "breakfast"
+    Then the day view shows "Planner oats" under "breakfast"
 
   @ui
   Scenario: A person sees an empty state for a day with no planned meals
@@ -51,11 +51,11 @@ Feature: Meal planner screens
   @ui
   Scenario: A person moves to the next day in the day view
     Given a signed-in person
-    And the person has created the meal "Porridge"
+    And the person has created the meal "Planner oats"
     And the person has planned the meal for "2026-03-03" as "lunch"
     When the person opens the meal planner for "2026-03-02" on a phone
     And the person goes to the next day
-    Then the day view shows "Porridge" under "lunch"
+    Then the day view shows "Planner oats" under "lunch"
 
   @ui
   Scenario: A person sees a warning when a prep step is already overdue
