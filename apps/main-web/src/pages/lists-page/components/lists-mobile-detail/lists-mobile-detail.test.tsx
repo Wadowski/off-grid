@@ -128,6 +128,44 @@ describe("ListsMobileDetail", () => {
     expect(screen.getByTestId("mobile-item-rows")).toHaveTextContent("Bread");
   });
 
+  it("assigns the item when a person is chosen in the assignee sheet", () => {
+    const originalShowModal = HTMLDialogElement.prototype.showModal;
+    const originalClose = HTMLDialogElement.prototype.close;
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute("open");
+    };
+    try {
+      const setAssignee = vi.fn();
+      const assignees = [{ value: "u2", label: "Ben Kowalski" }];
+      const base = buildScreen({ assignees });
+      base.actions.setAssignee = setAssignee;
+      screenState.value = base;
+
+      renderAt();
+      fireEvent.click(screen.getByTestId("list-item-assignee"));
+      fireEvent.click(screen.getByTestId("mobile-assignee-option-u2"));
+
+      expect(setAssignee).toHaveBeenCalledWith(expect.objectContaining({ id: "i1" }), "u2");
+      expect(screen.queryByTestId("mobile-assignee-sheet")).toBeNull();
+    } finally {
+      HTMLDialogElement.prototype.showModal = originalShowModal;
+      HTMLDialogElement.prototype.close = originalClose;
+    }
+  });
+
+  it("shows the assignee initial once the item has an assignee", () => {
+    const assignees = [{ value: "u2", label: "Ben Kowalski" }];
+    const items = [buildListItem({ id: "i1" as never, text: "Milk", assigneeUserId: "u2" })];
+    screenState.value = buildScreen({ assignees, groups: { open: items, done: [] } });
+
+    renderAt();
+
+    expect(screen.getByTestId("list-item-assignee")).toHaveTextContent("BK");
+  });
+
   it("has no accessibility violations", async () => {
     screenState.value = buildScreen();
 
