@@ -216,7 +216,7 @@ When(
   async ({ page, world }, title: string) => {
     await openAs(page, world, "foodOther", `/meals/${knownMeal(world).id}/edit`);
     await expect(page.getByLabel("Title", { exact: true })).toHaveValue(title);
-    await page.getByRole("button", { name: "Branch this meal", exact: true }).click();
+    await page.getByRole("button", { name: "Branch", exact: true }).click();
     await page.waitForURL(/\/meals\/[^/]+\/edit$/);
   },
 );
