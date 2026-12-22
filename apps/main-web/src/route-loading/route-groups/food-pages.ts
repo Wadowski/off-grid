@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+export { MealEditorPage } from "../../pages/meal-editor-page/meal-editor-page.js";
 export { MealDetailsPage } from "../../pages/meal-details-page/meal-details-page.js";
 export { EditIngredientPage } from "../../pages/edit-ingredient-page/edit-ingredient-page.js";
 export { IngredientsPage } from "../../pages/ingredients-page/ingredients-page.js";

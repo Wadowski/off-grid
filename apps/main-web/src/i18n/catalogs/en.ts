@@ -1629,6 +1629,23 @@ export const en = {
     },
   },
   food: {
+    mealEditor: {
+      newHeading: "New meal",
+      title: "Title",
+      description: "Description",
+      servings: "Servings",
+      ingredients: "Ingredients",
+      searchIngredients: "Search ingredients",
+      quantity: "Quantity",
+      steps: "Steps",
+      stepInstruction: "Step",
+      needsEarlyPrep: "Needs early prep",
+      leadTimeHours: "Lead time (hours)",
+      prepLabel: "Prep label",
+      addStep: "Add step",
+      save: "Save meal",
+      saveFailed: "The meal could not be saved. Try again.",
+    },
     mealStepRow: {
       stepLabel: "Step {{number}}",
       earlyPrep: "Early prep",

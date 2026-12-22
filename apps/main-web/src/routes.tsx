@@ -57,6 +57,7 @@ const IngredientsPageRoute = lazyPage(loadFoodPages, "IngredientsPage");
 const NewIngredientPageRoute = lazyPage(loadFoodPages, "NewIngredientPage");
 const EditIngredientPageRoute = lazyPage(loadFoodPages, "EditIngredientPage");
 const MealDetailsPageRoute = lazyPage(loadFoodPages, "MealDetailsPage");
+const MealEditorPageRoute = lazyPage(loadFoodPages, "MealEditorPage");
 const SettingsRoute = lazyPage(loadSettingsPages, "SettingsPage");
 const SettingsFamiliesRoute = lazyPage(loadSettingsPages, "SettingsFamiliesPage");
 const FamilyManagerRoute = lazyPage(loadSettingsPages, "FamilyManagerPage");
@@ -117,6 +118,7 @@ export const appRoutes = createRoutesFromElements(
             <Route path="meals/ingredients" element={<IngredientsPageRoute />} />
             <Route path="meals/ingredients/new" element={<NewIngredientPageRoute />} />
             <Route path="meals/ingredients/:ingredientId" element={<EditIngredientPageRoute />} />
+            <Route path="meals/new" element={<MealEditorPageRoute />} />
             <Route path="meals/:mealId" element={<MealDetailsPageRoute />} />
             <Route path="calendar/calendars" element={<CalendarsRoute />} />
             <Route path="calendar/new" element={<CreateCalendarRoute />} />
