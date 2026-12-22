@@ -1670,8 +1670,14 @@ export const en = {
     },
   },
   food: {
+    mealDetails: {
+      edit: "Edit or branch",
+    },
     mealEditor: {
       newHeading: "New meal",
+      editHeading: "Edit meal",
+      loading: "Loading the meal",
+      branch: "Branch this meal",
       title: "Title",
       description: "Description",
       servings: "Servings",

@@ -121,6 +121,7 @@ export const appRoutes = createRoutesFromElements(
             <Route path="meals/ingredients/new" element={<NewIngredientPageRoute />} />
             <Route path="meals/ingredients/:ingredientId" element={<EditIngredientPageRoute />} />
             <Route path="meals/new" element={<MealEditorPageRoute />} />
+            <Route path="meals/:mealId/edit" element={<MealEditorPageRoute />} />
             <Route path="meals/:mealId" element={<MealDetailsPageRoute />} />
             <Route path="calendar/calendars" element={<CalendarsRoute />} />
             <Route path="calendar/new" element={<CreateCalendarRoute />} />

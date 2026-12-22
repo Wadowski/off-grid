@@ -3,15 +3,17 @@
 
 import { MealIngredientLine, MealStepRow, Text, VersionHistory } from "@offgrid/ui";
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { AsyncResourceFailed } from "../../async-resource/async-resource-failed/async-resource-failed.js";
 import { PageColumn } from "../../layouts/page-column/page-column.js";
 import { loadMealDetailsPage } from "../../meals/meal-api.js";
 import type { MealDetailsPageData } from "../../meals/meal-api.js";
+import { Button } from "@offgrid/ui";
 import { mealDetailsPageStyle } from "./styles.js";
 
 export const MealDetailsPage = () => {
   const { mealId = "" } = useParams();
+  const navigate = useNavigate();
   const [page, setPage] = useState<MealDetailsPageData | undefined>(undefined);
   const [failed, setFailed] = useState(false);
 
@@ -33,6 +35,11 @@ export const MealDetailsPage = () => {
           <AsyncResourceFailed errorTextId="food.ingredients.errors.loadFailed" onRetry={load} />
         ) : null}
         {page === undefined ? null : <MealDetailsBody page={page} />}
+        {page === undefined ? null : (
+          <Button variant="secondary" onClick={() => navigate(`/meals/${mealId}/edit`)}>
+            <Text variant="action" textId="food.mealDetails.edit" />
+          </Button>
+        )}
       </div>
     </PageColumn>
   );
