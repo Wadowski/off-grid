@@ -27,7 +27,7 @@ export const SwatchPicker = <T extends string>({
           <Button
             key={option}
             variant="ghost"
-            aria-label={t(labelTextIds[option])}
+            aria-label={String(t(labelTextIds[option]))}
             aria-pressed={value === option}
             data-testid={`${testIdPrefix}-${option}`}
             onClick={() => onChange(option)}
