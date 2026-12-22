@@ -297,6 +297,27 @@ model CalendarEvent {
   @@schema("calendar")
 }
 
+model CalendarSourceLink {
+  sourceType     String   @map("source_type")
+  sourceId       String   @map("source_id") @db.Uuid
+  subKey         String   @map("sub_key")
+  userId         String   @map("user_id") @db.Uuid
+  eventId        String   @map("event_id") @db.Uuid
+  calendarId     String   @map("calendar_id") @db.Uuid
+  title          String   @db.VarChar(200)
+  startsAt       DateTime @map("starts_at") @db.Timestamptz(6)
+  endsAt         DateTime @map("ends_at") @db.Timestamptz(6)
+  sourceVersion  Int      @map("source_version")
+  timeOverridden Boolean  @default(false) @map("time_overridden")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@id([sourceType, sourceId, subKey, userId])
+  @@index([eventId], map: "source_link_event_idx")
+  @@map("source_link")
+  @@schema("calendar")
+}
+
 model EventGuest {
   eventId     String   @map("event_id") @db.Uuid
   guestUserId String   @map("guest_user_id") @db.Uuid
