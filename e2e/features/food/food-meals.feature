@@ -62,10 +62,10 @@ Feature: Food meals
 
   Scenario: The owner archives a meal and it leaves the search
     Given a signed-in person
-    And the person has created the meal "Porridge"
+    And the person has created the meal "Archive search oats"
     When the person archives the meal
-    Then searching meals for "Porridge" finds no meal
-    And searching meals for "Porridge" with archived meals finds "Porridge"
+    Then searching meals for "Archive search oats" finds no meal
+    And searching meals for "Archive search oats" with archived meals finds "Archive search oats"
 
   Scenario: An archived meal can still be opened
     Given a signed-in person
