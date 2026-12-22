@@ -27,7 +27,7 @@ describe("AppsPage", () => {
       "/notes",
       "/lists",
       "/files",
-      "/meals/ingredients",
+      "/meals/planner",
       "/settings",
     ]);
     expect(container.querySelectorAll('[aria-disabled="true"]')).toHaveLength(0);
