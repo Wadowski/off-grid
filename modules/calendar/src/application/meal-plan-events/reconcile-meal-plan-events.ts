@@ -7,6 +7,7 @@ import { withUserContext } from "@offgrid/db";
 import { MEAL_PLAN_SOURCE_TYPE } from "../../domain/meal-plan-source.js";
 import { insertEvent } from "../../infrastructure/calendar-events/insert-event.js";
 import { findEventIds } from "../../infrastructure/calendar-events/find-event-ids.js";
+import { findManagedCalendarId } from "../../infrastructure/calendars/find-managed-calendar.js";
 import { findSourceLinksOfUser } from "../../infrastructure/source-links/find-source-links.js";
 import { writeSourceLink } from "../../infrastructure/source-links/write-source-link.js";
 
@@ -36,7 +37,14 @@ export const reconcileMealPlanEvents = async (
              ${link.calendarId}::text AS link_calendar,
              calendar.caller_can_write_calendar(${link.calendarId}::uuid) AS can_write,
              (SELECT count(*)::int FROM calendar.calendar c WHERE c.calendar_id = ${link.calendarId}::uuid) AS calendar_rows`;
-    console.error("MEALDIAG", JSON.stringify(diag));
+    const visible = await tx.$queryRaw<Array<Record<string, unknown>>>`
+      SELECT c.calendar_id::text AS id, c.user_id::text AS owner, c.managed_by_module AS managed
+      FROM calendar.calendar c`;
+    const managedNow = await findManagedCalendarId(tx, userId, "food");
+    console.error(
+      "MEALDIAG",
+      JSON.stringify({ diag, visible, managedNow, linkCount: links.length }),
+    );
     const eventId = randomUUID();
     await insertEvent(tx, {
       eventId,
