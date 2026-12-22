@@ -1,0 +1,50 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { randomUUID } from "node:crypto";
+import type { ModuleTransaction } from "@offgrid/db";
+import { withUserContext } from "@offgrid/db";
+import { MEAL_PLAN_SOURCE_TYPE } from "../../domain/meal-plan-source.js";
+import { insertEvent } from "../../infrastructure/calendar-events/insert-event.js";
+import { findEventIds } from "../../infrastructure/calendar-events/find-event-ids.js";
+import { findSourceLinksOfUser } from "../../infrastructure/source-links/find-source-links.js";
+import { writeSourceLink } from "../../infrastructure/source-links/write-source-link.js";
+
+// Recreates a meal event that the user deleted, from the state the link kept. Returns how many
+// events were recreated. Links whose planned meal is gone are removed by the item removal event,
+// so they are not handled here.
+export const reconcileMealPlanEvents = async (
+  tx: ModuleTransaction,
+  userId: string,
+): Promise<number> => {
+  await withUserContext(tx, userId);
+  const links = await findSourceLinksOfUser(tx, { sourceType: MEAL_PLAN_SOURCE_TYPE, userId });
+  const existingIds = new Set(
+    await findEventIds(
+      tx,
+      links.map((link) => link.eventId),
+    ),
+  );
+  let recreated = 0;
+  for (const link of links) {
+    if (existingIds.has(link.eventId)) {
+      continue;
+    }
+    const eventId = randomUUID();
+    await insertEvent(tx, {
+      eventId,
+      calendarId: link.calendarId,
+      familyId: undefined,
+      userId: link.userId,
+      title: link.title,
+      location: null,
+      description: null,
+      isAllDay: false,
+      startsAt: link.startsAt,
+      endsAt: link.endsAt,
+    });
+    await writeSourceLink(tx, { ...link, eventId });
+    recreated += 1;
+  }
+  return recreated;
+};

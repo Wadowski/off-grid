@@ -40,7 +40,7 @@ describe("AppNav", () => {
     );
     expect(within(nav).getByRole("link", { name: "Meal Planner" })).toHaveAttribute(
       "href",
-      "/meals/ingredients",
+      "/meals/planner",
     );
     expect(nav.querySelectorAll(".og-app-nav-item-disabled")).toHaveLength(0);
   });

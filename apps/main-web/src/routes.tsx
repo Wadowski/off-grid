@@ -54,6 +54,7 @@ const ListsLayoutRoute = lazyPage(loadListsPages, "ListsLayout");
 const ListsIndexRedirectRoute = lazyPage(loadListsPages, "ListsIndexRedirect");
 const ListsPageRoute = lazyPage(loadListsPages, "ListsPage");
 const IngredientsPageRoute = lazyPage(loadFoodPages, "IngredientsPage");
+const MealPlannerPageRoute = lazyPage(loadFoodPages, "MealPlannerPage");
 const NewIngredientPageRoute = lazyPage(loadFoodPages, "NewIngredientPage");
 const EditIngredientPageRoute = lazyPage(loadFoodPages, "EditIngredientPage");
 const MealDetailsPageRoute = lazyPage(loadFoodPages, "MealDetailsPage");
@@ -115,6 +116,7 @@ export const appRoutes = createRoutesFromElements(
               <Route index element={<ListsIndexRedirectRoute />} />
               <Route path=":view/:listId?" element={<ListsPageRoute />} />
             </Route>
+            <Route path="meals/planner" element={<MealPlannerPageRoute />} />
             <Route path="meals/ingredients" element={<IngredientsPageRoute />} />
             <Route path="meals/ingredients/new" element={<NewIngredientPageRoute />} />
             <Route path="meals/ingredients/:ingredientId" element={<EditIngredientPageRoute />} />
