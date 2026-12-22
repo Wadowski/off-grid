@@ -1,5 +1,5 @@
-// SPDX-FileCopyrightText: 2026 Dominik Wadowski
-// SPDX-License-Identifier: FSL-1.1-ALv2
+-- SPDX-FileCopyrightText: 2026 Dominik Wadowski
+-- SPDX-License-Identifier: FSL-1.1-ALv2
 
 -- Lists the users that have source links of one source type, a page at a time, for the nightly
 -- reconcile job (OG-345). The job runs without a user context, so it needs this definer function:
