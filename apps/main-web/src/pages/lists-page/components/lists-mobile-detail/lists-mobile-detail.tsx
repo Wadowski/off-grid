@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Tag, Text } from "@offgrid/ui";
+import { Text } from "@offgrid/ui";
 import { useState } from "react";
 import { toListsPath } from "../../../../lists/to-lists-path.js";
 import { useListDetailScreen } from "../../../../lists/items/use-list-detail-screen.js";
@@ -9,11 +9,12 @@ import type { ListItemHandlers } from "../lists-detail-pane/components/list-item
 import { ListDetailStatus } from "../lists-detail-pane/components/list-detail-status/list-detail-status.js";
 import { ListItemAddField } from "../lists-detail-pane/components/list-item-add-field/list-item-add-field.js";
 import { ListItemNotice } from "../lists-detail-pane/components/list-item-notice/list-item-notice.js";
-import { ListsMobileScreen } from "../lists-mobile-screen/lists-mobile-screen.js";
+import { MobileDetailTopBar } from "./components/mobile-detail-top-bar/mobile-detail-top-bar.js";
 import { MobileAssigneeSheet } from "./components/mobile-assignee-sheet/mobile-assignee-sheet.js";
 import { MobileItemRows } from "./components/mobile-item-rows/mobile-item-rows.js";
 import { MobileItemViewToggle } from "./components/mobile-item-view-toggle/mobile-item-view-toggle.js";
 import { MobileStatusSheet } from "./components/mobile-status-sheet/mobile-status-sheet.js";
+import { mobileDetailBodyStyle, mobileDetailScreenStyle } from "./styles.js";
 import type { ListsMobileDetailProps, MobileDetailSheet, MobileDetailTab } from "./types.js";
 
 export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
@@ -106,27 +107,16 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
   };
 
   return (
-    <ListsMobileScreen
-      title={renderTitle()}
-      subtitle={
-        list === null ? null : (
-          <Tag tone={listType === "shopping" ? "accent" : "neutral"}>
-            <Text
-              variant="caption"
-              textId={listType === "shopping" ? "lists.rail.shopping" : "lists.rail.general"}
-            />
-          </Tag>
-        )
-      }
-      backTo={toListsPath({ view })}
-      testId="lists-mobile-detail"
-    >
-      {items.state.notice === "none" ? null : (
-        <ListItemNotice notice={items.state.notice} onDismiss={items.dismissNotice} />
-      )}
-      {renderContent()}
-      {isReady && !readOnly ? <ListItemAddField onAdd={actions.add} /> : null}
+    <section style={mobileDetailScreenStyle} data-testid="lists-mobile-detail">
+      <MobileDetailTopBar title={renderTitle()} backTo={toListsPath({ view })} />
+      <div style={mobileDetailBodyStyle}>
+        {items.state.notice === "none" ? null : (
+          <ListItemNotice notice={items.state.notice} onDismiss={items.dismissNotice} />
+        )}
+        {renderContent()}
+        {isReady && !readOnly ? <ListItemAddField onAdd={actions.add} /> : null}
+      </div>
       {renderSheet()}
-    </ListsMobileScreen>
+    </section>
   );
 };

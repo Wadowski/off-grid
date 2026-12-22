@@ -16,7 +16,6 @@ export const MobileItemViewToggle = ({
   return (
     <SegmentedControl
       labelTextId="lists.mobile.itemsToggleLabel"
-      size="touch"
       value={tab}
       onChange={onChange}
       options={[
