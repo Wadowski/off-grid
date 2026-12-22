@@ -1672,6 +1672,11 @@ export const en = {
   food: {
     mealDetails: {
       edit: "Edit or branch",
+      nutritionHeading: "Nutrition per serving",
+      noNutrition: "No nutrition data yet",
+      partial: "Partial",
+      allergensHeading: "Allergens",
+      dietHeading: "Diet types",
     },
     mealEditor: {
       newHeading: "New meal",

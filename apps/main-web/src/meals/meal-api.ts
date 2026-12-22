@@ -11,6 +11,17 @@ import type { MealDetails } from "./types.js";
 export type MealDetailsPageData = {
   readonly details: MealDetails;
   readonly versions: readonly VersionHistoryEntry[];
+  readonly nutrition: MealNutritionView;
+};
+
+export type MealNutritionView = {
+  readonly nutrients: readonly {
+    readonly code: string;
+    readonly amount: number;
+    readonly partial: boolean;
+  }[];
+  readonly allergenCodes: readonly string[];
+  readonly dietTypeCodes: readonly string[];
 };
 
 const loadIngredientsById = async (
@@ -38,14 +49,31 @@ const loadVersionHistory = async (
     .reverse();
 };
 
+const loadNutritionView = async (
+  mealId: string,
+  versionNumber: number,
+): Promise<MealNutritionView> => {
+  const nutrition = await webFoodClient.getMealVersionNutrition(mealId, versionNumber);
+  return {
+    nutrients: nutrition.nutrients.map((nutrient) => ({
+      code: nutrient.code,
+      amount: nutrient.amountPerServing,
+      partial: nutrient.partial,
+    })),
+    allergenCodes: nutrition.allergenCodes,
+    dietTypeCodes: nutrition.dietTypeCodes,
+  };
+};
+
 export const loadMealDetailsPage = async (mealId: string): Promise<MealDetailsPageData> => {
   const meal = await webFoodClient.getMeal(mealId);
   const ingredientIds = [
     ...new Set(meal.currentVersion.ingredients.map((line) => line.ingredientId)),
   ];
-  const [ingredientsById, versions] = await Promise.all([
+  const [ingredientsById, versions, nutrition] = await Promise.all([
     loadIngredientsById(ingredientIds),
     loadVersionHistory(mealId, meal.currentVersionNumber),
+    loadNutritionView(mealId, meal.currentVersionNumber),
   ]);
-  return { details: toMealDetails(meal.currentVersion, ingredientsById), versions };
+  return { details: toMealDetails(meal.currentVersion, ingredientsById), versions, nutrition };
 };

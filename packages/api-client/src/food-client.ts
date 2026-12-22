@@ -14,6 +14,7 @@ import type {
 import {
   createFoodMealRequestSchema,
   foodMealSchema,
+  foodMealVersionNutritionSchema,
   publishFoodMealVersionRequestSchema,
   addFoodMealPlanItemRequestSchema,
   foodMealPlanItemSchema,
@@ -188,6 +189,14 @@ export const createFoodClient = (client: ApiClient) => ({
       await client.request(
         "POST",
         mealVersionRoute(mealId, versionNumber, foodRoutes.forkMealVersion),
+      ),
+    ),
+
+  getMealVersionNutrition: async (mealId: string, versionNumber: number) =>
+    foodMealVersionNutritionSchema.parse(
+      await client.request(
+        "GET",
+        fillRoute(foodRoutes.mealVersionNutrition, { id: mealId, v: String(versionNumber) }),
       ),
     ),
 });
