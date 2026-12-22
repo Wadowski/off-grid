@@ -7,10 +7,10 @@ import { toListsPath } from "../../../../lists/to-lists-path.js";
 import { useListDetailScreen } from "../../../../lists/items/use-list-detail-screen.js";
 import type { ListItemHandlers } from "../lists-detail-pane/components/list-item-rows/types.js";
 import { ListDetailStatus } from "../lists-detail-pane/components/list-detail-status/list-detail-status.js";
-import { ListItemAddField } from "../lists-detail-pane/components/list-item-add-field/list-item-add-field.js";
 import { ListItemNotice } from "../lists-detail-pane/components/list-item-notice/list-item-notice.js";
 import { MobileDetailTopBar } from "./components/mobile-detail-top-bar/mobile-detail-top-bar.js";
 import { MobileAssigneeSheet } from "./components/mobile-assignee-sheet/mobile-assignee-sheet.js";
+import { MobileItemAddField } from "./components/mobile-item-add-field/mobile-item-add-field.js";
 import { MobileItemRows } from "./components/mobile-item-rows/mobile-item-rows.js";
 import { MobileItemViewToggle } from "./components/mobile-item-view-toggle/mobile-item-view-toggle.js";
 import { MobileStatusSheet } from "./components/mobile-status-sheet/mobile-status-sheet.js";
@@ -114,7 +114,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
           <ListItemNotice notice={items.state.notice} onDismiss={items.dismissNotice} />
         )}
         {renderContent()}
-        {isReady && !readOnly ? <ListItemAddField onAdd={actions.add} /> : null}
+        {isReady && !readOnly ? <MobileItemAddField onAdd={actions.add} /> : null}
       </div>
       {renderSheet()}
     </section>
