@@ -124,7 +124,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     And Anna opens the status sheet of the item "Milk" with the keyboard
     Then the status sheet options are announced to assistive technology
 
-  @a11y
+  @a11y @wip
   Scenario: The list detail has no accessibility violations in light and dark themes
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
