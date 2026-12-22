@@ -142,8 +142,9 @@ Then(
   },
 );
 
-When("the person opens the meal details for {string}", async ({ page, world }) => {
+When("the person opens the meal details for {string}", async ({ page, world }, title: string) => {
   await openAs(page, world, "food", `/meals/${knownMeal(world).id}`);
+  await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
 });
 
 Then("the details list the ingredient {string}", async ({ page }, name: string) => {
@@ -177,9 +178,12 @@ Then(
   },
 );
 
-When("the other person opens the meal {string} in the editor", async ({ page, world }) => {
-  await openAs(page, world, "foodOther", `/meals/${knownMeal(world).id}/edit`);
-});
+When(
+  "the other person opens the meal {string} in the editor",
+  async ({ page, world }, _title: string) => {
+    await openAs(page, world, "foodOther", `/meals/${knownMeal(world).id}/edit`);
+  },
+);
 
 Then("the editor offers the action {string}", async ({ page }, action: string) => {
   await expect(page.getByRole("button", { name: action, exact: true })).toBeVisible();
