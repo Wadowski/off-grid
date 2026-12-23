@@ -6,7 +6,7 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { DiscardChangesDialog } from "../discard-changes-dialog/discard-changes-dialog.js";
 import { useDiscardGuard } from "../discard-changes-dialog/use-discard-guard.js";
-import { toggleCode } from "./toggle-code.js";
+import { toggleCode } from "../../food/toggle-code.js";
 import { isFormDirty } from "./is-form-dirty.js";
 import { hasFormErrors } from "./has-form-errors.js";
 import { validateIngredientForm } from "./validate-ingredient-form.js";

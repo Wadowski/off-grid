@@ -36,6 +36,22 @@ describe("FilePickerButton", () => {
     expect(screen.getByTestId("picker-input")).toHaveAttribute("multiple");
   });
 
+  it("can be limited to one file of the given types", () => {
+    render(
+      <FilePickerButton
+        onFilesPicked={vi.fn()}
+        accept="image/png"
+        multiple={false}
+        inputTestId="picker-input"
+      >
+        Upload
+      </FilePickerButton>,
+    );
+
+    expect(screen.getByTestId("picker-input")).not.toHaveAttribute("multiple");
+    expect(screen.getByTestId("picker-input")).toHaveAttribute("accept", "image/png");
+  });
+
   it("clears the input value so the same file can be picked again", () => {
     renderPicker();
     const input = screen.getByTestId("picker-input") as HTMLInputElement;

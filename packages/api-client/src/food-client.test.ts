@@ -204,6 +204,32 @@ describe("createFoodClient searchMeals", () => {
 
     expect(String(transport.mock.calls[0][0])).toBe(`${BASE_URL}/food/meals?q=porridge&limit=50`);
   });
+
+  it("sends every filter, repeating list values, and the cursor", async () => {
+    const { food, transport } = foodWith({ meals: [], nextCursor: null });
+
+    await food.searchMeals({
+      type: ["pasta", "soups"],
+      diet: ["vegan"],
+      excludeAllergen: ["gluten", "milk"],
+      maxPrepMinutes: 30,
+      cursor: "next-1",
+    });
+
+    expect(String(transport.mock.calls[0][0])).toBe(
+      `${BASE_URL}/food/meals?type=pasta&type=soups&diet=vegan&excludeAllergen=gluten&excludeAllergen=milk&maxPrepMinutes=30&limit=25&cursor=next-1`,
+    );
+  });
+});
+
+describe("createFoodClient listMealTypes", () => {
+  it("reads the meal types", async () => {
+    const types = [{ code: "soups", name: "Soups" }];
+    const { food, transport } = foodWith(types);
+
+    await expect(food.listMealTypes()).resolves.toEqual(types);
+    expect(String(transport.mock.calls[0][0])).toBe(`${BASE_URL}/food/meal-types`);
+  });
 });
 
 describe("createFoodClient getMealVersion", () => {

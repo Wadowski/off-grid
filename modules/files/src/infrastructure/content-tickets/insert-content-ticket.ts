@@ -19,6 +19,7 @@ export const insertContentTicket = async (
       disposition: input.disposition,
       singleUse: input.singleUse,
       expiresAt: input.expiresAt,
+      genericName: input.genericName,
     },
   });
 };

@@ -4,6 +4,9 @@
 import { escapeLikePattern, type ModuleDatabase } from "@offgrid/db";
 import type { MealRow, MealSearchInput } from "../../types.js";
 import { MEAL_INCLUDE } from "../../constants.js";
+import { hasEveryDietType } from "./has-every-diet-type.js";
+import { hasNoAllergen } from "./has-no-allergen.js";
+import { preparedWithin } from "./prepared-within.js";
 
 const titleMatches = (q: string) => {
   const contains = { contains: escapeLikePattern(q), mode: "insensitive" as const };
@@ -31,6 +34,11 @@ export const findFoodMeals = (db: ModuleDatabase, input: MealSearchInput): Promi
         input.typeCodes === undefined || input.typeCodes.length === 0
           ? {}
           : hasAnyType(input.typeCodes),
+        input.dietTypeCodes === undefined ? {} : hasEveryDietType(input.dietTypeCodes),
+        input.excludedAllergenCodes === undefined || input.excludedAllergenCodes.length === 0
+          ? {}
+          : hasNoAllergen(input.excludedAllergenCodes),
+        input.maxPrepMinutes === undefined ? {} : preparedWithin(input.maxPrepMinutes),
         input.cursor === undefined ? {} : afterCursor(input.cursor),
       ],
     },

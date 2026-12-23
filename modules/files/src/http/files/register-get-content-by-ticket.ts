@@ -22,12 +22,12 @@ export const registerGetContentByTicket = (
     if (redeemed.outcome === "not-found") {
       return sendNotFound(reply);
     }
-    const { userId, fileId, versionId, disposition } = redeemed.value;
+    const { userId, fileId, versionId, disposition, genericName } = redeemed.value;
     return respondWithFileContent(
       reply,
       context,
       userId,
-      { fileId, versionId, rangeHeader: request.headers.range },
+      { fileId, versionId, rangeHeader: request.headers.range, genericName },
       disposition,
     );
   });

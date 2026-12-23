@@ -3,7 +3,7 @@
 
 import { Button, MaterialIcon, SegmentedControl, Text } from "@offgrid/ui";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
 import { toAsyncResource } from "../../async-resource/to-async-resource.js";
 import {
@@ -12,6 +12,7 @@ import {
   removeMealPlanItem,
   searchFoodMeals,
 } from "../../food/food-api.js";
+import { MEAL_DISCOVERY_PATH } from "../../food/constants.js";
 import { addPlanDays, toPlanDate, weekDates } from "../../food/meal-plan-week.js";
 import { useMealPlans } from "../../food/use-meal-plans.js";
 import { useOverduePrepLabels } from "../../food/use-overdue-prep-labels.js";
@@ -164,6 +165,18 @@ export const MealPlannerPage = () => {
           </span>
         </div>
         <div style={plannerNavStyle}>
+          <Button
+            as={Link}
+            to={MEAL_DISCOVERY_PATH}
+            variant="secondary"
+            size="small"
+            data-testid="planner-find-meals"
+          >
+            <span style={plannerAddLabelStyle}>
+              <MaterialIcon name="search" size="1rem" color="currentColor" />
+              <Text variant="action" textId="food.planner.findMeals" />
+            </span>
+          </Button>
           <Button
             variant="ghost"
             size="small"

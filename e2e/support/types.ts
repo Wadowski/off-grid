@@ -115,3 +115,9 @@ export type FoodPlanItemBody = {
 export type FoodPlanListBody = {
   plans: { date: string; items: FoodPlanItemBody[] }[];
 };
+
+export type FoodKey = "food" | "foodOther";
+
+export type DiscoveryMeal = { id: string; title: string };
+
+export type CoverPhoto = { id: string; name: string };

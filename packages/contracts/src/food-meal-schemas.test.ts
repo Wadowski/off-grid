@@ -225,10 +225,31 @@ describe("foodMealSearchQuerySchema", () => {
     ).toBe(false);
   });
 
-  it.each([{ limit: "0" }, { limit: "101" }, { includeArchived: "yes" }, { q: " " }])(
-    "refuses %j",
-    (query) => {
-      expect(foodMealSearchQuerySchema.safeParse(query).success).toBe(false);
-    },
-  );
+  it("reads diet, allergen and prep time filters", () => {
+    expect(
+      foodMealSearchQuerySchema.parse({
+        diet: "vegan,vegetarian",
+        excludeAllergen: ["gluten", "milk"],
+        maxPrepMinutes: "30",
+      }),
+    ).toMatchObject({
+      diet: ["vegan", "vegetarian"],
+      excludeAllergen: ["gluten", "milk"],
+      maxPrepMinutes: 30,
+    });
+  });
+
+  it.each([
+    { limit: "0" },
+    { limit: "101" },
+    { includeArchived: "yes" },
+    { q: " " },
+    { diet: "Vegan Diet" },
+    { excludeAllergen: Array.from({ length: 21 }, (_value, index) => `code_${index}`) },
+    { maxPrepMinutes: "-1" },
+    { maxPrepMinutes: "1.5" },
+    { maxPrepMinutes: "10081" },
+  ])("refuses %j", (query) => {
+    expect(foodMealSearchQuerySchema.safeParse(query).success).toBe(false);
+  });
 });

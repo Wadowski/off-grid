@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { toByteSize } from "../../domain/files/to-byte-size.js";
+import { toCoverFileName } from "../../domain/shared-covers/to-cover-file-name.js";
 import { parseRangeHeader } from "../../domain/files/parse-range-header.js";
 import type {
   FileContentDependencies,
@@ -36,6 +37,12 @@ export const openFileContent = async (
   }
   return {
     outcome: "found",
-    value: { fileName: file.name, mediaType: version.mimeType, sizeBytes, span, stream },
+    value: {
+      fileName: request.genericName === true ? toCoverFileName(version.mimeType) : file.name,
+      mediaType: version.mimeType,
+      sizeBytes,
+      span,
+      stream,
+    },
   };
 };

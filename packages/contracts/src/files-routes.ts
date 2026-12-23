@@ -21,6 +21,7 @@ export const filesRoutes = {
   fileVersionContent: "/files/:id/versions/:versionId/content",
   fileVersionRestore: "/files/:id/versions/:versionId/restore",
   uploadLimit: "/files/upload-limit",
+  sharedCoverContentTickets: "/shared-covers/:id/content-tickets",
   uploads: "/uploads",
   upload: "/uploads/:id",
 } as const;

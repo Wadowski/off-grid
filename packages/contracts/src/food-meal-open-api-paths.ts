@@ -64,6 +64,30 @@ const searchQueryParameters = [
     schema: { type: "array", items: { type: "string" }, maxItems: 10 },
   },
   {
+    name: "diet",
+    in: "query",
+    required: false,
+    description:
+      "Only meals where every ingredient line has this diet type. Repeat the parameter or separate codes with commas to require all of the given types.",
+    schema: { type: "array", items: { type: "string" }, maxItems: 10 },
+  },
+  {
+    name: "excludeAllergen",
+    in: "query",
+    required: false,
+    description:
+      "Leaves out meals with any ingredient line, optional ones included, that has one of these allergens. Repeat the parameter or separate codes with commas.",
+    schema: { type: "array", items: { type: "string" }, maxItems: 20 },
+  },
+  {
+    name: "maxPrepMinutes",
+    in: "query",
+    required: false,
+    description:
+      "Only meals with a prep time of at most this many minutes. Meals without a prep time are left out.",
+    schema: { type: "integer", minimum: 0, maximum: 10080 },
+  },
+  {
     name: "includeArchived",
     in: "query",
     required: false,
@@ -89,7 +113,7 @@ export const foodMealOpenApiPaths = {
     get: {
       operationId: "searchFoodMeals",
       description:
-        "Searches the meal library by the title of the current version, sorted by title. Archived meals are left out unless includeArchived is true.",
+        "Searches the meal library by the title of the current version, sorted by title. Archived meals are left out unless includeArchived is true. All filters apply together. Each meal carries the nutrition per serving of its current version.",
       parameters: [acceptLanguageParameter, ...searchQueryParameters],
       responses: {
         "200": { description: "", content: jsonContent("FoodMealList") },
