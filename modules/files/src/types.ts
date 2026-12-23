@@ -382,6 +382,7 @@ export interface OpenContentRequest {
   readonly fileId: string;
   readonly versionId: string | null;
   readonly rangeHeader: string | undefined;
+  readonly genericName?: boolean;
 }
 
 export interface OpenedContent {
@@ -466,6 +467,7 @@ export interface IssueContentTicketInput {
   readonly fileId: string;
   readonly versionId: string | null;
   readonly disposition: ContentDisposition;
+  readonly genericName: boolean;
 }
 
 export interface IssuedContentTicket {
@@ -486,6 +488,7 @@ export interface ContentTicketInsertInput {
   readonly disposition: ContentDisposition;
   readonly singleUse: boolean;
   readonly expiresAt: Date;
+  readonly genericName: boolean;
 }
 
 export interface ContentTicketRecord {
@@ -494,6 +497,7 @@ export interface ContentTicketRecord {
   readonly versionId: string | null;
   readonly disposition: ContentDisposition;
   readonly singleUse: boolean;
+  readonly genericName: boolean;
 }
 
 export interface RedeemedContentTicket {
@@ -501,6 +505,7 @@ export interface RedeemedContentTicket {
   readonly fileId: string;
   readonly versionId: string | null;
   readonly disposition: ContentDisposition;
+  readonly genericName: boolean;
 }
 
 export type RedeemContentTicketOutcome =
@@ -537,3 +542,35 @@ export interface FileSearchPage {
   readonly hits: readonly FileSearchHit[];
   readonly nextCursor: FileSearchCursor | null;
 }
+
+export interface SharedCoverAnnouncement {
+  readonly userId: string;
+  readonly fileId: string;
+  readonly mealId: string;
+  readonly mealVersionNumber: number;
+  readonly sourceVersion: number;
+}
+
+export interface SharedCoverInsert extends SharedCoverAnnouncement {
+  readonly versionId: string;
+}
+
+export interface SharedCoverSource {
+  readonly userId: string;
+  readonly versionId: string;
+}
+
+export interface MealCoverDelivery {
+  readonly userId: string | null;
+  readonly payload: {
+    readonly mealId: string;
+    readonly versionNumber: number;
+    readonly version: number;
+    readonly coverFileId: string | null;
+    readonly forkedFrom?: unknown;
+  };
+}
+
+export type IssueSharedCoverTicketOutcome =
+  | { readonly outcome: "found"; readonly value: IssuedContentTicket }
+  | { readonly outcome: "not-found" };

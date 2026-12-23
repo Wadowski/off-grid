@@ -35,6 +35,7 @@ export const issueContentTicket = async (
       disposition: input.disposition,
       singleUse: policy.singleUse,
       expiresAt,
+      genericName: input.genericName,
     });
     return { outcome: "found", value: { ticket, expiresAt } };
   });

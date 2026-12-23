@@ -68,3 +68,10 @@ export const CONTENT_TICKET_ATTACHMENT_LIFETIME_MS = 60 * 1000;
 export const CONTENT_TICKET_INLINE_LIFETIME_MS = 5 * 60 * 1000;
 export const CONTENT_TICKET_PRUNE_INTERVAL_MS = 60 * 60 * 1000;
 export const CONTENT_TICKET_PRUNE_FIRST_RUN_DELAY_MS = 90 * 1000;
+export const COVER_FILE_STEM = "cover";
+export const COVER_FILE_EXTENSIONS: ReadonlyMap<string, string> = new Map([
+  ["image/png", "png"],
+  ["image/jpeg", "jpg"],
+  ["image/gif", "gif"],
+  ["image/webp", "webp"],
+]);

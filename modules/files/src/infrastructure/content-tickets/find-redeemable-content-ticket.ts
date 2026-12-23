@@ -20,5 +20,6 @@ export const findRedeemableContentTicket = async (
         versionId: row.versionId,
         disposition: row.disposition === "inline" ? "inline" : "attachment",
         singleUse: row.singleUse,
+        genericName: row.genericName,
       };
 };
