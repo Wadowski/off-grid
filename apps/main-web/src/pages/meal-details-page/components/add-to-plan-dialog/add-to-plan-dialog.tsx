@@ -75,7 +75,7 @@ export const AddToPlanDialog = ({ mealId, onCancel, onAdded }: AddToPlanDialogPr
           data-testid="meal-add-to-plan-type"
         />
       </div>
-      {failed ? <Text variant="error" role="alert" textId="food.addToPlan.failed" /> : null}
+      {failed ? <Text variant="error" role="alert" textId="food.addToPlan.dialogFailed" /> : null}
       <div style={addToPlanActionsStyle}>
         <Button variant="ghost" onClick={onCancel} data-testid="meal-add-to-plan-cancel">
           <Text variant="action" textId="food.addToPlan.cancel" />

@@ -69,3 +69,8 @@ export const EMPTY_LISTS_LIST_STATE = {
   isLoadingMore: false,
   loadMoreFailed: false,
 } as const;
+
+export const CALENDAR_PROBLEM_TEXT_IDS = {
+  "load-failed": "lists.event.calendarsFailed",
+  "none-offered": "lists.event.noCalendar",
+} as const;

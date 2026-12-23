@@ -4,6 +4,7 @@
 import type { ParseKeys } from "i18next";
 import type { AsyncStatus } from "../async-resource/types.js";
 import type { PLANNER_FOOD_TYPES, UNIT_CHOICE_TO_STORED_UNIT } from "./constants.js";
+import type { MealCard } from "../meals/types.js";
 
 import type { components } from "@offgrid/api-client";
 import type { DisplayUnitCode } from "@offgrid/units";
@@ -93,7 +94,13 @@ export type FoodMealPlanItem = FoodMealPlan["items"][number];
 
 export type PlanFoodType = (typeof PLANNER_FOOD_TYPES)[number];
 
-export type AddMealPlanItemInput = { mealId: string; foodType: PlanFoodType };
+export type AddMealPlanItemInput = {
+  mealId: string;
+  foodType: PlanFoodType;
+  versionNumber?: number;
+  startTime?: string;
+  servings?: number;
+};
 
 export type MealOption = { id: string; title: string };
 
@@ -104,3 +111,26 @@ export type PrepStep = { prepLeadTimeMinutes: number | null; prepLabel: string |
 export type StepsByVersion = Readonly<Record<string, readonly PrepStep[]>>;
 
 export type PhoneMode = "day" | "week";
+
+export type FoodMealSearchResult = components["schemas"]["FoodMealList"]["meals"][number];
+
+export type FoodMealType = components["schemas"]["FoodMealTypeList"][number];
+
+export type MealDiscoveryFilters = {
+  readonly query: string;
+  readonly typeCodes: readonly string[];
+  readonly dietTypeCodes: readonly string[];
+  readonly allergenCodes: readonly string[];
+  readonly maxPrepMinutes: number | undefined;
+};
+
+export type MealDiscoveryState = {
+  readonly cards: readonly MealCard[];
+  readonly mealTypes: readonly FoodMealType[];
+  readonly status: AsyncStatus;
+  readonly hasMore: boolean;
+  readonly loadingMore: boolean;
+  readonly loadMoreFailed: boolean;
+  readonly loadMore: () => Promise<void>;
+  readonly reload: () => Promise<void>;
+};

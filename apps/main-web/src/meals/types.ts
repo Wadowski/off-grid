@@ -73,6 +73,7 @@ export type MealEditorValues = {
   readonly servings: number;
   readonly ingredients: readonly MealIngredientLineValues[];
   readonly steps: readonly MealEditorStep[];
+  readonly coverFileId?: string | undefined;
 };
 
 export type StoredIngredientUnit = components["schemas"]["FoodIngredient"]["unit"];
@@ -87,7 +88,10 @@ export type VersionStep = Pick<
   "instruction" | "prepLeadTimeMinutes" | "prepLabel"
 >;
 
-export type VersionForEditor = Pick<FoodMealVersion, "title" | "description" | "servings"> & {
+export type VersionForEditor = Pick<
+  FoodMealVersion,
+  "title" | "description" | "servings" | "coverFileId"
+> & {
   readonly ingredients: readonly VersionIngredientLine[];
   readonly steps: readonly VersionStep[];
 };
@@ -123,6 +127,7 @@ export type MealDraft = {
   readonly ingredients: readonly DraftIngredientLine[];
   readonly steps: readonly MealEditorStep[];
   readonly names: ReadonlyMap<string, string>;
+  readonly coverFileId?: string | undefined;
 };
 
 export type EditableMeal = {
@@ -130,4 +135,33 @@ export type EditableMeal = {
   readonly names: ReadonlyMap<string, string>;
   readonly baseVersion: number;
   readonly owned: boolean;
+};
+
+export type MealCardNutrient = {
+  readonly amountPerServing: number;
+  readonly partial: boolean;
+};
+
+export type MealCard = {
+  readonly mealId: string;
+  readonly versionNumber: number;
+  readonly title: string;
+  readonly servings: number;
+  readonly coverFileId: string | null;
+  readonly typeNames: readonly string[];
+  readonly energy: MealCardNutrient | undefined;
+  readonly protein: MealCardNutrient | undefined;
+  readonly carbohydrates: MealCardNutrient | undefined;
+  readonly fat: MealCardNutrient | undefined;
+};
+
+export type MealNutrientCell = {
+  readonly code: "energy" | "protein" | "carbohydrates" | "fat";
+  readonly labelTextId:
+    | "food.discovery.kcal"
+    | "food.discovery.protein"
+    | "food.discovery.carbs"
+    | "food.discovery.fat";
+  readonly amount: number | undefined;
+  readonly partial: boolean;
 };

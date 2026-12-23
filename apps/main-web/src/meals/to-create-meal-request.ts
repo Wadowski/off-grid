@@ -12,6 +12,7 @@ export const toCreateMealRequest = (values: MealEditorValues): CreateFoodMealReq
     title: values.title.trim(),
     ...(description === "" ? {} : { description }),
     servings: values.servings,
+    ...(values.coverFileId === undefined ? {} : { coverFileId: values.coverFileId }),
     ingredients: values.ingredients.map(toMealIngredientInput),
     steps: values.steps.map(toCreateMealStep),
     images: [],

@@ -29,6 +29,7 @@ export const redeemContentTicket = (
         fileId: row.fileId,
         versionId: row.versionId,
         disposition: row.disposition,
+        genericName: row.genericName,
       },
     };
   });

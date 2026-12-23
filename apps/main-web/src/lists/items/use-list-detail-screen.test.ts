@@ -10,6 +10,7 @@ const subject = vi.hoisted(() => ({
   detail: { resource: { status: "ready" } } as { resource: { status: string } },
   items: { state: { status: "ready", items: [] as unknown[] } },
   readOnly: false,
+  isResolved: true,
 }));
 
 vi.mock("./use-list-detail.js", () => ({ useListDetail: () => subject.detail }));
@@ -18,7 +19,9 @@ vi.mock("./use-list-items.js", () => ({
 }));
 vi.mock("./use-list-item-actions.js", () => ({ useListItemActions: () => ({}) }));
 vi.mock("./use-list-assignees.js", () => ({ useListAssignees: () => [] }));
-vi.mock("./use-list-read-only.js", () => ({ useListReadOnly: () => subject.readOnly }));
+vi.mock("./use-list-read-only.js", () => ({
+  useListReadOnly: () => ({ readOnly: subject.readOnly, isResolved: subject.isResolved }),
+}));
 
 describe("useListDetailScreen", () => {
   it("is ready once the list and its items have loaded", () => {
@@ -50,6 +53,18 @@ describe("useListDetailScreen", () => {
 
     expect(result.current.isFailed).toBe(true);
     expect(result.current.isReady).toBe(false);
+  });
+
+  it("allows creating an event only once edit access is confirmed", () => {
+    const canCreate = (isResolved: boolean, readOnly: boolean) => {
+      subject.isResolved = isResolved;
+      subject.readOnly = readOnly;
+      return renderHook(() => useListDetailScreen("l1")).result.current.canCreateEvent;
+    };
+
+    expect(canCreate(false, false)).toBe(false);
+    expect(canCreate(true, true)).toBe(false);
+    expect(canCreate(true, false)).toBe(true);
   });
 
   it("groups the items into open and done", () => {

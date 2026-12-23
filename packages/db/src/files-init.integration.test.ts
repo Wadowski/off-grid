@@ -118,6 +118,7 @@ describe("files init migration", () => {
       "family_membership",
       "file",
       "file_version",
+      "shared_cover",
     ]);
     await expect(assertOwnershipScopes(db.migrator, DATABASE_SCHEMAS)).resolves.toBeUndefined();
   });

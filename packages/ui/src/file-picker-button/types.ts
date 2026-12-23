@@ -14,4 +14,6 @@ export type FilePickerButtonProps = {
   readonly onFilesPicked: (files: readonly File[]) => void;
   readonly testId?: string;
   readonly inputTestId?: string;
+  readonly accept?: string;
+  readonly multiple?: boolean;
 };

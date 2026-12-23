@@ -4,11 +4,18 @@
 import { Card, Text, Textarea, TextField } from "@offgrid/ui";
 import { MealCardHeading } from "../../../../layouts/meal-card-heading/meal-card-heading.js";
 import type { MealFieldsCardProps } from "../../types.js";
+import { MealCoverField } from "../meal-cover-field/meal-cover-field.js";
 import { servingsFieldStyle } from "./styles.js";
 
 export const MealFieldsCard = ({ draft, disabled, onChange }: MealFieldsCardProps) => (
   <Card variant="outlined" labelledBy="meal-details-fields-heading" testId="meal-fields-card">
     <MealCardHeading id="meal-details-fields-heading" textId="food.mealEditor.detailsHeading" />
+    {disabled ? null : (
+      <MealCoverField
+        coverFileId={draft.coverFileId}
+        onChange={(coverFileId) => onChange({ coverFileId })}
+      />
+    )}
     <TextField
       label={<Text variant="label" textId="food.mealEditor.title" />}
       value={draft.title}

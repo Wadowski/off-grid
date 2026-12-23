@@ -23,6 +23,13 @@ describe("toCreateMealRequest", () => {
     expect(request.images).toEqual([]);
   });
 
+  it("keeps the cover, and sends none when there is no cover", () => {
+    const coverFileId = "7f1c2d3e-0000-4000-8000-000000000002";
+
+    expect(toCreateMealRequest({ ...baseValues, coverFileId }).coverFileId).toBe(coverFileId);
+    expect(toCreateMealRequest(baseValues)).not.toHaveProperty("coverFileId");
+  });
+
   it("leaves out an empty description", () => {
     expect(toCreateMealRequest(baseValues)).not.toHaveProperty("description");
   });

@@ -10,6 +10,7 @@ import { formatFileTimestamp } from "../../../../files/format-file-timestamp.js"
 import { toFileLinksCount } from "../../../../files/to-file-links-count.js";
 import { useFileLinks } from "../../../../files/use-file-links.js";
 import { useOpenEventRoute } from "../../../../calendar-events/use-open-event-route.js";
+import { useOpenListRoute } from "../../../../lists/use-open-list-route.js";
 import { useOpenNoteRoute } from "../../../../notes/use-open-note-route.js";
 import { toFileActivityEntries } from "../../../../files/to-file-activity-entries.js";
 import { toFileAccessEntries } from "../../../../files/to-file-access-entries.js";
@@ -41,6 +42,7 @@ export const FileDetailsReady = ({
   const links = useFileLinks(file.id, true);
   const openEvent = useOpenEventRoute();
   const openNote = useOpenNoteRoute();
+  const openList = useOpenListRoute();
   const language = i18n.language;
   const values = toFileDetailsValues(file);
   const resolveName = (userId: string) => toMemberName(userId, screen.members, screen.viewer);
@@ -148,6 +150,7 @@ export const FileDetailsReady = ({
           familyId={screen.drive?.familyId}
           onOpenEvent={openEvent}
           onOpenNote={openNote}
+          onOpenList={openList}
         />
       ) : null}
       {tab === "activity" ? (

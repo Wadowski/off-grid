@@ -26,6 +26,12 @@ vi.mock("../../api/web-api-client.js", () => ({
   },
 }));
 
+vi.mock("../../files/files-api.js", () => ({
+  getInlineFileUrl: vi.fn().mockResolvedValue("blob:cover"),
+  listDrives: vi.fn(),
+  uploadFile: vi.fn(),
+}));
+
 vi.mock("../../session/use-session.js", () => ({
   useSession: () => ({ status: "signedIn", user: { id: "owner" } }),
 }));
@@ -36,11 +42,14 @@ vi.mock("../../food/use-ingredient-search.js", () => ({
 
 const OIL_ID = "7f1c2d3e-0000-4000-8000-000000000002";
 
-const meal = (owned: boolean) => ({
+const COVER_ID = "7f1c2d3e-0000-4000-8000-000000000003";
+
+const meal = (owned: boolean, coverFileId?: string) => ({
   values: {
     title: "Dressing",
     description: "",
     servings: 2,
+    coverFileId,
     ingredients: [
       {
         ingredientId: OIL_ID,
@@ -161,6 +170,32 @@ describe("MealEditorPage", () => {
       title: "Vinaigrette",
       ingredients: [{ ingredientId: OIL_ID, quantity: 29.5735 }],
     });
+  });
+
+  it("keeps the cover from the Details card when saving", async () => {
+    mocks.loadMealForEditing.mockResolvedValue(meal(true, COVER_ID));
+    renderEditor();
+    await loaded();
+
+    expect(screen.getByTestId("meal-fields-card")).toContainElement(
+      screen.getByTestId("meal-cover-field"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Save meal" }));
+
+    await waitFor(() => expect(mocks.publishMealVersion).toHaveBeenCalled());
+    expect(mocks.publishMealVersion.mock.calls[0]?.[1]).toMatchObject({ coverFileId: COVER_ID });
+  });
+
+  it("sends no cover after it is removed", async () => {
+    mocks.loadMealForEditing.mockResolvedValue(meal(true, COVER_ID));
+    renderEditor();
+    await loaded();
+
+    fireEvent.click(screen.getByTestId("meal-cover-remove"));
+    fireEvent.click(screen.getByRole("button", { name: "Save meal" }));
+
+    await waitFor(() => expect(mocks.publishMealVersion).toHaveBeenCalled());
+    expect(mocks.publishMealVersion.mock.calls[0]?.[1]).not.toHaveProperty("coverFileId");
   });
 
   it("says the meal could not be saved when a quantity is empty", async () => {

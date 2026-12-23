@@ -7,6 +7,7 @@ export const toMealDraft = ({ values, names }: EditableMeal): MealDraft => ({
   title: values.title,
   description: values.description,
   servings: String(values.servings),
+  coverFileId: values.coverFileId,
   ingredients: values.ingredients.map((line) => ({
     ingredientId: line.ingredientId,
     quantity: String(line.displayQuantity),

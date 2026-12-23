@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { COVER_MEDIA_TYPES } from "./constants.js";
 import type { z } from "zod";
 import type {
   createFoodMealRequestSchema,
@@ -177,3 +178,5 @@ export type PublishFoodMealVersionRequest = z.input<typeof publishFoodMealVersio
 export type AddFoodMealPlanItemRequest = z.input<typeof addFoodMealPlanItemRequestSchema>;
 export type MoveFoodMealPlanItemRequest = z.input<typeof moveFoodMealPlanItemRequestSchema>;
 export type FoodMealSearchQuery = z.input<typeof foodMealSearchQuerySchema>;
+
+export type CoverMediaType = (typeof COVER_MEDIA_TYPES)[number];

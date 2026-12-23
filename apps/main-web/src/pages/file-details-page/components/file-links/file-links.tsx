@@ -24,6 +24,7 @@ export const FileLinks = ({
   familyId,
   onOpenEvent,
   onOpenNote,
+  onOpenList,
 }: FileLinksProps) => {
   const { t } = useTranslation();
   const [removeTarget, setRemoveTarget] = useState<RemoveLinkTarget | null>(null);
@@ -36,6 +37,7 @@ export const FileLinks = ({
   const items = toEntityLinkItems(links.links, {
     openEvent: onOpenEvent,
     openNote: onOpenNote,
+    openList: onOpenList,
     requestRemove: mode === "edit" && familyId !== undefined ? setRemoveTarget : undefined,
   });
   const removeConfirmation =

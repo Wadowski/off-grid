@@ -3,6 +3,11 @@
 
 import { Text } from "@offgrid/ui";
 import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import { toMemberListFamilyId } from "../../../../lists/calendar-event/to-member-list-family-id.js";
+import { useListEventCreation } from "../../../../lists/calendar-event/use-list-event-creation.js";
+import type { ListsOutletContext } from "../../../../lists/types.js";
+import { ListEventSection } from "../list-event-section/list-event-section.js";
 import { toListsPath } from "../../../../lists/to-lists-path.js";
 import { useListDetailScreen } from "../../../../lists/items/use-list-detail-screen.js";
 import type { ListItemHandlers } from "../lists-detail-pane/components/list-item-rows/types.js";
@@ -27,6 +32,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
     actions,
     assignees,
     readOnly,
+    canCreateEvent,
     groups,
     isLoading,
     isFailed,
@@ -35,6 +41,8 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
   } = screen;
   const list = detail.resource.status === "ready" ? detail.resource.list : null;
   const listType = list?.listType ?? "general";
+  const families = useOutletContext<ListsOutletContext | undefined>()?.families ?? [];
+  const eventCreation = useListEventCreation(listId);
 
   const handlers: ListItemHandlers = {
     onToggle: (item, checked) => void actions.setChecked(item, checked),
@@ -114,6 +122,17 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
           <ListItemNotice notice={items.state.notice} onDismiss={items.dismissNotice} />
         )}
         {renderContent()}
+        {isReady && list?.listType === "shopping" ? (
+          <ListEventSection
+            key={list.id}
+            listId={list.id}
+            listTitle={list.title}
+            listFamilyId={toMemberListFamilyId(list.ownerFamilyId, families)}
+            canCreate={canCreateEvent}
+            showCreateButton
+            creation={eventCreation}
+          />
+        ) : null}
         {isReady && !readOnly ? <MobileItemAddField onAdd={actions.add} /> : null}
       </div>
       {renderSheet()}

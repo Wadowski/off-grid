@@ -10,6 +10,7 @@ import type { ListSharedWithMeGroup } from "./types.js";
 export const useListSharedWithMe = () => {
   const [status, setStatus] = useState<AsyncStatus>("loading");
   const [groups, setGroups] = useState<readonly ListSharedWithMeGroup[]>([]);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const latestRequest = useRef(0);
 
   const refresh = useCallback(async () => {
@@ -20,6 +21,7 @@ export const useListSharedWithMe = () => {
       if (isLatest()) {
         setGroups(loaded);
         setStatus("ready");
+        setHasLoaded(true);
       }
     } catch {
       if (isLatest()) {
@@ -40,5 +42,8 @@ export const useListSharedWithMe = () => {
   const refreshInBackground = useCallback(() => void refresh(), [refresh]);
   useSharedFallbackRefresh(refreshInBackground);
 
-  return useMemo(() => ({ status, groups, refresh, retry }), [status, groups, refresh, retry]);
+  return useMemo(
+    () => ({ status, hasLoaded, groups, refresh, retry }),
+    [status, hasLoaded, groups, refresh, retry],
+  );
 };

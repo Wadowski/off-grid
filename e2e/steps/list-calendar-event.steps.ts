@@ -3,10 +3,10 @@
 
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { createListEvent } from "../support/create-list-event.js";
 import { eventually } from "../support/eventually.js";
 import { eventsState, sessionOf } from "../support/factories/calendar-events.js";
 import type { CalendarRecord } from "../support/factories/calendar-events.js";
-import type { ListsWorld, StoredList } from "../support/factories/types.js";
 import { bearer } from "../support/family-sessions.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import {
@@ -16,22 +16,11 @@ import {
   recordResponse,
 } from "../support/link-scenario.js";
 import { MEMBER_READY_INTERVAL_MS, MEMBER_READY_TIMEOUT_MS } from "../support/timing.js";
+import { storedListNamed } from "../support/stored-list-named.js";
 
 const { Given, When, Then } = createBdd(test);
 
 const settle = { timeout: MEMBER_READY_TIMEOUT_MS, interval: MEMBER_READY_INTERVAL_MS };
-
-const EVENT_START = "2026-12-20T09:00:00Z";
-const EVENT_END = "2026-12-20T10:00:00Z";
-
-const storedListOf = (world: ScenarioWorld, title: string): StoredList => {
-  const lists: ListsWorld | undefined = world.lists;
-  const list = lists?.lists[title];
-  if (list === undefined) {
-    throw new Error(`The list ${title} was not set up in this scenario.`);
-  }
-  return list;
-};
 
 const personalCalendarNamed = (world: ScenarioWorld, name: string): CalendarRecord => {
   const calendar = eventsState(world).calendars.find((record) => record.name === name);
@@ -49,19 +38,15 @@ const createEventFromList = async (
   calendar: CalendarRecord,
   family: string | undefined,
 ): Promise<void> => {
-  const list = storedListOf(world, listTitle);
+  const list = storedListNamed(world, listTitle);
   const session = await sessionOf(world, who);
-  const response = await world.api.post(`/api/lists/${list.id}/calendar-event`, {
-    headers: { ...bearer(session), ...familyHeader(world, who, family) },
-    data: {
-      calendarId: calendar.id,
-      title: eventTitle,
-      isAllDay: false,
-      startsAt: EVENT_START,
-      endsAt: EVENT_END,
-    },
-    failOnStatusCode: false,
-  });
+  const response = await createListEvent(
+    world.api,
+    session,
+    list.id,
+    { calendarId: calendar.id, title: eventTitle },
+    familyHeader(world, who, family),
+  );
   await recordResponse(world, response);
   if (response.status() !== 201) {
     return;
@@ -80,6 +65,20 @@ const createEventFromList = async (
   }
 };
 
+const createFamilyEventFromList = async (
+  world: ScenarioWorld,
+  who: string,
+  eventTitle: string,
+  listTitle: string,
+  family: string,
+): Promise<void> => {
+  const calendar = await familyCalendarOf(world, family);
+  await eventually(async () => {
+    await createEventFromList(world, who, eventTitle, listTitle, calendar, family);
+    expect(world.response?.status, `${who} is not yet known to the family`).not.toBe(404);
+  }, settle);
+};
+
 const eventIdTitled = (world: ScenarioWorld, title: string): string => {
   const event = eventsState(world)
     .events.filter((record) => record.title === title)
@@ -93,8 +92,7 @@ const eventIdTitled = (world: ScenarioWorld, title: string): string => {
 Given(
   /^(\w+) has created a calendar event "([^"]*)" from the list "([^"]*)" in the family calendar of "([^"]*)"$/,
   async ({ world }, who: string, eventTitle: string, listTitle: string, family: string) => {
-    const calendar = await familyCalendarOf(world, family);
-    await createEventFromList(world, who, eventTitle, listTitle, calendar, family);
+    await createFamilyEventFromList(world, who, eventTitle, listTitle, family);
     expect(
       world.response?.status,
       `creating the event ${eventTitle} failed: ${JSON.stringify(world.response?.body ?? null)}`,
@@ -105,8 +103,7 @@ Given(
 When(
   /^(\w+) creates a calendar event "([^"]*)" from the list "([^"]*)" in the family calendar of "([^"]*)"$/,
   async ({ world }, who: string, eventTitle: string, listTitle: string, family: string) => {
-    const calendar = await familyCalendarOf(world, family);
-    await createEventFromList(world, who, eventTitle, listTitle, calendar, family);
+    await createFamilyEventFromList(world, who, eventTitle, listTitle, family);
     expect(world.response?.status, `${who} could not create the event ${eventTitle}`).toBe(201);
   },
 );
@@ -147,7 +144,7 @@ Then(/^the event "([^"]*)" still exists$/, async ({ world }, eventTitle: string)
 });
 
 Then(/^the list "([^"]*)" still exists$/, async ({ world }, listTitle: string) => {
-  const list = storedListOf(world, listTitle);
+  const list = storedListNamed(world, listTitle);
   await eventually(async () => {
     const response = await world.api.get(`/api/lists/${list.id}`, {
       headers: bearer(await sessionOf(world, "Anna")),

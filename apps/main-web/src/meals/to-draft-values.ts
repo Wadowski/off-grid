@@ -8,6 +8,7 @@ export const toDraftValues = (draft: MealDraft): MealEditorValues => ({
   title: draft.title,
   description: draft.description,
   servings: Number(draft.servings),
+  coverFileId: draft.coverFileId,
   ingredients: draft.ingredients.map(toDraftLineValues),
   steps: draft.steps.filter((step) => step.instruction.trim() !== ""),
 });
