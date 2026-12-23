@@ -8,6 +8,7 @@ import { test, type ScenarioWorld } from "../support/fixtures.js";
 import type { SignedInPerson } from "../support/factories/notifications.js";
 import type { IngredientKey, ListedIngredient, StoredIngredient } from "./types.js";
 import { scenarioClientAddress } from "../support/scenario-client-address.js";
+import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -19,7 +20,7 @@ const NEW_ROUTE = "/meals/ingredients/new";
 const INGREDIENT_ROW_PREFIX = "ingredient-row-";
 const INGREDIENT_ROW_SELECTOR = '[data-testid^="ingredient-row-"]';
 const BULK_INGREDIENT_COUNT = 26;
-const ADD_CATEGORY_LABEL = "Add category";
+const CATEGORY_ADD_OPEN_TEST_ID = "category-add-open";
 const NAME_INPUT_TEST_ID = "ingredient-name-input";
 const NAME_INPUT_SELECTOR = "#ingredient-name-input";
 const CATEGORY_SELECT_TEST_ID = "ingredient-category-select";
@@ -31,8 +32,17 @@ const LOAD_MORE_TEST_ID = "ingredient-load-more";
 const SAVE_TEST_ID = "ingredient-save";
 const FORM_STATUS_TEST_ID = "ingredient-form-status";
 const MORE_NUTRIENTS_TEST_ID = "micronutrient-toggle";
-const UNIT_FIELD_TEST_ID = "ingredient-unit-field";
+const UNIT_SELECT_TEST_ID = "ingredient-unit-select";
 const ARCHIVE_TEST_ID = "ingredient-archive";
+const ARCHIVE_DIALOG_TEST_ID = "archive-ingredient-dialog";
+const ARCHIVE_CONFIRM_TEST_ID = "archive-confirm";
+const SUMMARY_TEST_ID = "ingredient-summary";
+const EMPTY_NEW_TEST_ID = "ingredient-empty-new";
+const FEATURE_SCREENS = "Ingredient screens";
+const EDIT_SCREEN = "ingredient-edit";
+const CREATE_SCREEN = "ingredient-create";
+const ARCHIVE_SCREEN = "ingredient-archive";
+const SEARCH_ROUTE_PATTERN = /\/api\/food\/ingredients(\?.*)?$/;
 const FORM_TEST_ID = "ingredient-form";
 const LIST_TEST_ID = "ingredient-list";
 const LIST_EMPTY_TEST_ID = "ingredient-list-empty";
@@ -45,6 +55,17 @@ const FOOD_KEY = "food";
 const OTHER_FOOD_KEY = "foodOther";
 
 const signedInAsByPage = new WeakMap<Page, IngredientKey>();
+const archivedIdByPage = new WeakMap<Page, string>();
+
+const captureWhenTagged = async (
+  page: Page,
+  tags: readonly string[],
+  screen: string,
+): Promise<void> => {
+  if (tags.includes(`@screen:${screen}`)) {
+    await captureScreen(page, screen, FEATURE_SCREENS);
+  }
+};
 
 const personFor = (world: ScenarioWorld, key: IngredientKey): SignedInPerson => {
   const person = world.people?.[key];
@@ -305,7 +326,10 @@ When("the person searches for {string}", async ({ page }, text: string) => {
 });
 
 When("the person filters the list by the category {string}", async ({ page }, category: string) => {
-  await page.getByTestId(CATEGORY_FILTER_TEST_ID).selectOption({ label: category });
+  await page
+    .getByTestId(CATEGORY_FILTER_TEST_ID)
+    .getByRole("button", { name: category, exact: true })
+    .click();
 });
 
 When("the person loads more ingredients", async ({ page }) => {
@@ -325,13 +349,13 @@ When("the person chooses the category {string}", async ({ page }, category: stri
 });
 
 When("the person adds the category {string}", async ({ page }, name: string) => {
-  await page.getByTestId(CATEGORY_SELECT_TEST_ID).selectOption({ label: ADD_CATEGORY_LABEL });
+  await page.getByTestId(CATEGORY_ADD_OPEN_TEST_ID).click();
   await page.getByTestId(CATEGORY_ADD_INPUT_TEST_ID).fill(name);
   await page.getByTestId(CATEGORY_ADD_SUBMIT_TEST_ID).click();
 });
 
 When("the person chooses the unit {string}", async ({ page }, unitLabel: string) => {
-  await page.getByTestId(UNIT_FIELD_TEST_ID).getByText(unitLabel, { exact: true }).click();
+  await page.getByTestId(UNIT_SELECT_TEST_ID).selectOption({ label: unitLabel });
 });
 
 When(
@@ -347,14 +371,15 @@ When("the person opens the more nutrients section", async ({ page }) => {
 });
 
 When("the person selects the allergen {string}", async ({ page }, allergen: string) => {
-  await page.getByRole("checkbox", { name: allergen, exact: true }).check();
+  await page.getByRole("button", { name: allergen, exact: true }).click();
 });
 
 When("the person selects the diet type {string}", async ({ page }, dietType: string) => {
-  await page.getByRole("checkbox", { name: dietType, exact: true }).check();
+  await page.getByRole("button", { name: dietType, exact: true }).click();
 });
 
-When("the person saves the ingredient", async ({ page }) => {
+When("the person saves the ingredient", async ({ page, $tags }) => {
+  await captureWhenTagged(page, $tags, CREATE_SCREEN);
   await page.getByTestId(SAVE_TEST_ID).click();
 });
 
@@ -387,8 +412,120 @@ When("the ingredient is changed by another request", async ({ world }) => {
   expect(response.status()).toBe(200);
 });
 
-When("the person renames the ingredient to {string}", async ({ page }, name: string) => {
+When("the person renames the ingredient to {string}", async ({ page, $tags }, name: string) => {
+  await captureWhenTagged(page, $tags, EDIT_SCREEN);
   await page.getByTestId(NAME_INPUT_TEST_ID).fill(name);
+});
+
+Given("no ingredients exist yet", async ({ page }) => {
+  await page.route(SEARCH_ROUTE_PATTERN, (route) => {
+    if (route.request().method() !== "GET") {
+      return route.continue();
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ingredients: [], nextCursor: null }),
+    });
+  });
+});
+
+Given(
+  "the person has created the ingredient {string} with macros, the allergen {string} and the diet type {string}",
+  async ({ world }, name: string, allergen: string, dietType: string) => {
+    const response = await world.api.post(INGREDIENTS_PATH, {
+      headers: bearerOf(personFor(world, FOOD_KEY)),
+      data: {
+        name,
+        categoryCode: "grains",
+        unit: "g",
+        nutrients: [
+          { code: "energy", amount: 280 },
+          { code: "protein", amount: 22 },
+          { code: "carbohydrates", amount: 2 },
+          { code: "fat", amount: 21 },
+        ],
+        allergenCodes: [allergen],
+        dietTypeCodes: [dietType],
+      },
+      failOnStatusCode: false,
+    });
+    expect(response.status(), `could not create the ingredient ${name}`).toBe(201);
+  },
+);
+
+When("the person archives the ingredient from its page", async ({ page, $tags }) => {
+  archivedIdByPage.set(page, new URL(page.url()).pathname.split("/").at(-1) ?? "");
+  await page.getByTestId(ARCHIVE_TEST_ID).click();
+  await expect(page.getByTestId(ARCHIVE_DIALOG_TEST_ID)).toBeVisible();
+  await captureWhenTagged(page, $tags, ARCHIVE_SCREEN);
+  await page.getByTestId(ARCHIVE_CONFIRM_TEST_ID).click();
+});
+
+Then("the ingredient list no longer shows the archived ingredient", async ({ page }) => {
+  await expect(
+    page.getByTestId(LIST_TEST_ID).or(page.getByTestId(LIST_EMPTY_TEST_ID)),
+  ).toBeVisible();
+  await expect(ingredientRow(page, archivedIdByPage.get(page) ?? "")).toHaveCount(0);
+});
+
+Then("the list says there are no ingredients yet", async ({ page }) => {
+  await expect(page.getByTestId(LIST_EMPTY_TEST_ID)).toBeVisible();
+  await expect(page.getByTestId(EMPTY_NEW_TEST_ID)).toBeVisible();
+  await expect(page.getByTestId(SEARCH_TEST_ID)).toHaveCount(0);
+});
+
+Then(
+  "the list shows {int} kcal, {int} g protein, {int} g carbohydrates, {int} g fat and the allergen {string} for {string}",
+  async (
+    { page, world },
+    energy: number,
+    protein: number,
+    carbohydrates: number,
+    fat: number,
+    allergen: string,
+    name: string,
+  ) => {
+    const id = await ownIngredientIdNamed(world, name);
+    await openListSearchingFor(page, name);
+    const cells = (await revealRow(page, id)).getByRole("cell");
+    await expect(cells).toContainText([
+      String(energy),
+      `${protein} g`,
+      `${carbohydrates} g`,
+      `${fat} g`,
+      allergen,
+    ]);
+  },
+);
+
+Then(
+  "the ingredient page shows its category, unit, macros, allergens and diet types",
+  async ({ page }) => {
+    const summary = page.getByTestId(SUMMARY_TEST_ID);
+    for (const text of [
+      "Grains",
+      "Weight (g)",
+      "280 kcal",
+      "22 g",
+      "2 g",
+      "21 g",
+      "Milk",
+      "Vegetarian",
+    ]) {
+      await expect(summary.getByText(text, { exact: true })).toBeVisible();
+    }
+  },
+);
+
+Then("the save button is in view at the top of the page", async ({ page }) => {
+  await page.evaluate("window.scrollTo(0, 0)");
+  await expect(page.getByTestId(SAVE_TEST_ID)).toBeInViewport();
+});
+
+Then("archiving asks for confirmation", async ({ page }) => {
+  await page.getByTestId(ARCHIVE_TEST_ID).click();
+  await expect(page.getByTestId(ARCHIVE_DIALOG_TEST_ID)).toBeVisible();
 });
 
 Then(

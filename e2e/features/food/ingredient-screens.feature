@@ -41,11 +41,19 @@ Feature: Ingredient screens
     And the person searches for "zzz"
     Then the list says no ingredients match the search
 
-  @ui @wip
+  @ui @wip @screen:ingredient-empty
   Scenario: A person sees an empty state when there are no ingredients
     Given a signed-in person
+    And no ingredients exist yet
     When the person opens the ingredient list
     Then the list says there are no ingredients yet
+
+  @ui @wip
+  Scenario: The list shows the calories, macros and allergens of an ingredient
+    Given a signed-in person
+    And the person has created the ingredient "Cheese" with macros, the allergen "milk" and the diet type "vegetarian"
+    When the person opens the ingredient list
+    Then the list shows 280 kcal, 22 g protein, 2 g carbohydrates, 21 g fat and the allergen "Milk" for "Cheese"
 
   @ui
   Scenario: A person loads the next page of ingredients
@@ -138,7 +146,7 @@ Feature: Ingredient screens
     Then the name field still shows "Oats"
     And the form shows a save error
 
-  @ui
+  @ui @screen:ingredient-edit
   Scenario: The creator edits an ingredient and the list shows the new name
     Given a signed-in person
     And the person has created the ingredient "Oats"
@@ -157,21 +165,22 @@ Feature: Ingredient screens
     And the person saves the ingredient
     Then the form says the ingredient was changed by someone else
 
-  @ui @wip
+  @ui @wip @screen:ingredient-archive
   Scenario: The creator archives an ingredient and it leaves the list
     Given a signed-in person
     And the person has created the ingredient "Oats"
     When the person opens the ingredient "Oats" from the list
-    And the person archives the ingredient
-    Then the ingredient list does not show "Oats"
+    And the person archives the ingredient from its page
+    Then the ingredient list no longer shows the archived ingredient
 
-  @ui
+  @ui @wip @screen:ingredient-read-only
   Scenario: Another person does not see edit or archive actions
     Given a signed-in person
     And another signed-in person
-    And the person has created the ingredient "Oats"
+    And the person has created the ingredient "Oats" with macros, the allergen "milk" and the diet type "vegetarian"
     When the other person opens the ingredient "Oats" from the list
     Then the ingredient page has no edit or archive actions
+    And the ingredient page shows its category, unit, macros, allergens and diet types
 
   @ui
   Scenario: The ingredient form is usable on a phone
@@ -180,6 +189,15 @@ Feature: Ingredient screens
     When the person opens the new ingredient form
     Then the form shows the name field and the save button
 
+  @ui @wip
+  Scenario: A phone keeps saving in reach and confirms before archiving
+    Given a 390 px wide screen
+    And a signed-in person
+    And the person has created the ingredient "Oats"
+    When the person opens the ingredient "Oats" from the list
+    Then the save button is in view at the top of the page
+    And archiving asks for confirmation
+
   @a11y
   Scenario: The ingredient list and form have no blocking accessibility violations
     Given a signed-in person
@@ -187,4 +205,6 @@ Feature: Ingredient screens
     When the person opens the ingredient list
     Then the page has no blocking accessibility violations
     When the person opens the new ingredient form
+    Then the page has no blocking accessibility violations
+    When the person opens the ingredient "Oats" from the list
     Then the page has no blocking accessibility violations
