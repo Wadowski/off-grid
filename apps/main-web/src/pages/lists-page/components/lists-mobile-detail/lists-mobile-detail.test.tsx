@@ -6,6 +6,7 @@ import axe from "axe-core";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildListItem } from "../../../../lists/items/test/list-item-fixtures.js";
+import type { ListEventSectionProps } from "../list-event-section/types.js";
 import { ListsMobileDetail } from "./lists-mobile-detail.js";
 
 const screenState = vi.hoisted(() => ({
@@ -16,12 +17,27 @@ vi.mock("../../../../lists/items/use-list-detail-screen.js", () => ({
   useListDetailScreen: () => screenState.value,
 }));
 
+vi.mock("../list-event-section/list-event-section.js", () => ({
+  ListEventSection: (props: ListEventSectionProps) => (
+    <div
+      data-testid="list-event-section"
+      data-can-create={props.canCreate}
+      data-show-button={props.showCreateButton}
+    />
+  ),
+}));
+
+const shoppingDetail = (listType: string) => ({
+  resource: {
+    status: "ready",
+    list: { id: "l1", title: "Groceries", listType, ownerFamilyId: null },
+  },
+});
+
 const buildScreen = (overrides: Record<string, unknown> = {}) => {
   const items = [buildListItem({ id: "i1" as never, text: "Milk", checked: false })];
   return {
-    detail: {
-      resource: { status: "ready", list: { title: "Groceries", listType: "shopping" } },
-    },
+    detail: shoppingDetail("shopping"),
     items: {
       state: { status: "ready", items, notice: "none" },
       dismissNotice: vi.fn(),
@@ -37,6 +53,7 @@ const buildScreen = (overrides: Record<string, unknown> = {}) => {
     },
     assignees: [],
     readOnly: false,
+    canCreateEvent: true,
     groups: { open: items, done: [] },
     isLoading: false,
     isFailed: false,
@@ -164,6 +181,32 @@ describe("ListsMobileDetail", () => {
     renderAt();
 
     expect(screen.getByTestId("list-item-assignee")).toHaveTextContent("BK");
+  });
+
+  it("shows the event card with its button on a shopping list", () => {
+    screenState.value = buildScreen();
+
+    renderAt();
+
+    const card = screen.getByTestId("list-event-section");
+    expect(card).toHaveAttribute("data-show-button", "true");
+    expect(card).toHaveAttribute("data-can-create", "true");
+  });
+
+  it("shows no event card on a general list", () => {
+    screenState.value = buildScreen({ detail: shoppingDetail("general") });
+
+    renderAt();
+
+    expect(screen.queryByTestId("list-event-section")).toBeNull();
+  });
+
+  it("lets nobody create from the card without confirmed edit access", () => {
+    screenState.value = buildScreen({ canCreateEvent: false });
+
+    renderAt();
+
+    expect(screen.getByTestId("list-event-section")).toHaveAttribute("data-can-create", "false");
   });
 
   it("has no accessibility violations", async () => {

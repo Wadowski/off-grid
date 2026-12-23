@@ -23,6 +23,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
     actions,
     assignees,
     readOnly,
+    canCreateEvent,
     groups,
     isLoading,
     isFailed,
@@ -69,7 +70,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
           title={detail.resource.list.title}
           listType={detail.resource.list.listType}
           action={
-            shoppingList === null || readOnly ? undefined : (
+            shoppingList === null || !canCreateEvent ? undefined : (
               <ListEventButton
                 variant="primary"
                 isPreparing={eventCreation.isPreparing}
@@ -88,7 +89,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
           listId={shoppingList.id}
           listTitle={shoppingList.title}
           listFamilyId={toMemberListFamilyId(shoppingList.ownerFamilyId, families)}
-          readOnly={readOnly}
+          canCreate={canCreateEvent}
           showCreateButton={false}
           creation={eventCreation}
         />

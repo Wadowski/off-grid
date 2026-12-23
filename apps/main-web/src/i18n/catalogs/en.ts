@@ -1133,7 +1133,7 @@ export const en = {
         "Creates a calendar event linked to this list. You can open it from the list and from the event.",
       loadFailed: "We could not load the linked events.",
       calendarsFailed: "We could not load your calendars.",
-      retry: "Try again",
+      noCalendar: "There is no calendar you can add this event to.",
     },
     mobile: {
       collectionsTitle: "Lists",

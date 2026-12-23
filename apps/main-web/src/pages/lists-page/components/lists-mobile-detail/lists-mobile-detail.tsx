@@ -32,6 +32,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
     actions,
     assignees,
     readOnly,
+    canCreateEvent,
     groups,
     isLoading,
     isFailed,
@@ -127,7 +128,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
             listId={list.id}
             listTitle={list.title}
             listFamilyId={toMemberListFamilyId(list.ownerFamilyId, families)}
-            readOnly={readOnly}
+            canCreate={canCreateEvent}
             showCreateButton
             creation={eventCreation}
           />

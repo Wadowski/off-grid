@@ -7,7 +7,7 @@ export type ListEventSectionProps = {
   readonly listId: string;
   readonly listTitle: string;
   readonly listFamilyId: string | null;
-  readonly readOnly: boolean;
+  readonly canCreate: boolean;
   readonly showCreateButton: boolean;
   readonly creation: ListEventCreation;
 };

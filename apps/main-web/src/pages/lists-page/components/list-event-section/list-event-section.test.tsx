@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -28,10 +28,10 @@ const link = (type: string, title: string) => ({
 const creation = (overrides: Partial<ListEventCreation> = {}): ListEventCreation => ({
   isCreating: false,
   isPreparing: false,
-  calendarsFailed: false,
+  calendarProblem: null,
   start: vi.fn(),
   stop: vi.fn(),
-  failCalendars: vi.fn(),
+  reportCalendarProblem: vi.fn(),
   setIsPreparing: vi.fn(),
   ...overrides,
 });
@@ -39,13 +39,13 @@ const creation = (overrides: Partial<ListEventCreation> = {}): ListEventCreation
 const Location = () => <div data-testid="location">{useLocation().pathname}</div>;
 
 const renderSection = (
-  links: readonly ReturnType<typeof link>[] | Error,
+  links: readonly ReturnType<typeof link>[] | Error | undefined,
   overrides: Partial<ListEventSectionProps> = {},
 ) => {
   const list = vi.mocked(webRelationsClient.listCrossEntityLinks);
   if (links instanceof Error) {
     list.mockRejectedValue(links);
-  } else {
+  } else if (links !== undefined) {
     list.mockResolvedValue(links as never);
   }
   return render(
@@ -59,7 +59,7 @@ const renderSection = (
                 listId="l1"
                 listTitle="Groceries"
                 listFamilyId={null}
-                readOnly={false}
+                canCreate
                 showCreateButton={false}
                 creation={creation()}
                 {...overrides}
@@ -115,15 +115,23 @@ describe("ListEventSection", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "We could not load the linked events.",
     );
-    fireEvent.click(screen.getByTestId("list-event-retry"));
+    fireEvent.click(screen.getByTestId("async-resource-retry"));
 
     expect(webRelationsClient.listCrossEntityLinks).toHaveBeenCalledTimes(2);
   });
 
   it("says so when the calendars could not load", async () => {
-    renderSection([], { creation: creation({ calendarsFailed: true }) });
+    renderSection([], { creation: creation({ calendarProblem: "load-failed" }) });
 
     expect(await screen.findByRole("alert")).toHaveTextContent("We could not load your calendars.");
+  });
+
+  it("says so when there is no calendar for the list", async () => {
+    renderSection([], { creation: creation({ calendarProblem: "none-offered" }) });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "There is no calendar you can add this event to.",
+    );
   });
 
   it("offers the create button on a phone, with and without events", async () => {
@@ -143,7 +151,7 @@ describe("ListEventSection", () => {
 
   it("shows a view-only person the linked event and no create button", async () => {
     renderSection([link("calendar-event", "Weekly shop")], {
-      readOnly: true,
+      canCreate: false,
       showCreateButton: true,
     });
 
@@ -152,11 +160,33 @@ describe("ListEventSection", () => {
   });
 
   it("shows a view-only person nothing when no event is linked", async () => {
-    renderSection([], { readOnly: true });
+    let resolveLinks: (links: never) => void = () => undefined;
+    vi.mocked(webRelationsClient.listCrossEntityLinks).mockReturnValue(
+      new Promise((resolve) => {
+        resolveLinks = resolve;
+      }),
+    );
+    renderSection(undefined, { canCreate: false });
 
-    await vi.waitFor(() => expect(webRelationsClient.listCrossEntityLinks).toHaveBeenCalled());
+    await act(async () => resolveLinks([] as never));
 
     expect(screen.queryByTestId("list-event-section")).toBeNull();
+  });
+
+  it("offers a view-only person a retry when the links cannot load", async () => {
+    renderSection(new Error("down"), { canCreate: false, showCreateButton: true });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "We could not load the linked events.",
+    );
+    expect(screen.getByTestId("async-resource-retry")).toBeInTheDocument();
+    expect(screen.queryByTestId("list-create-event")).toBeNull();
+  });
+
+  it("opens no form for someone who may not create", () => {
+    renderSection([], { canCreate: false, creation: creation({ isCreating: true }) });
+
+    expect(screen.queryByTestId("list-event-dialog")).toBeNull();
   });
 
   it("opens the form while creating", () => {

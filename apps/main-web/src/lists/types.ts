@@ -95,12 +95,19 @@ export type ListsSortPreference = {
 
 export type OpenList = (listId: string) => void;
 
+export type CalendarProblem = "load-failed" | "none-offered";
+
+export type ReportedCalendarProblem = {
+  readonly listId: string;
+  readonly problem: CalendarProblem;
+};
+
 export type ListEventCreation = {
   readonly isCreating: boolean;
   readonly isPreparing: boolean;
-  readonly calendarsFailed: boolean;
+  readonly calendarProblem: CalendarProblem | null;
   readonly start: () => void;
   readonly stop: () => void;
-  readonly failCalendars: () => void;
+  readonly reportCalendarProblem: (problem: CalendarProblem) => void;
   readonly setIsPreparing: (isPreparing: boolean) => void;
 };

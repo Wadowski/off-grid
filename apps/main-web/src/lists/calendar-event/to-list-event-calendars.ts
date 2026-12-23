@@ -8,7 +8,5 @@ export const toListEventCalendars = (
   listFamilyId: string | null,
 ): Calendar[] =>
   calendars.filter(
-    (calendar) =>
-      calendar.managedByModule === null &&
-      (listFamilyId === null || calendar.familyId === null || calendar.familyId === listFamilyId),
+    (calendar) => calendar.managedByModule === null && calendar.familyId === listFamilyId,
   );

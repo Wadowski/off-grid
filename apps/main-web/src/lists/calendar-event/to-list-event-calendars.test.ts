@@ -26,11 +26,16 @@ const mealPlan = calendar("5d6e7f80-9112-4b34-8e5f-4a5b6c7d8e9f", FAMILY_ID, "fo
 describe("toListEventCalendars", () => {
   const all = [personal, family, otherFamily, mealPlan];
 
-  it("offers every writable calendar for a personal list", () => {
-    expect(toListEventCalendars(all, null)).toEqual([personal, family, otherFamily]);
+  it("offers only personal calendars for a personal or non-member family list", () => {
+    expect(toListEventCalendars(all, null)).toEqual([personal]);
   });
 
-  it("offers only personal and that family's calendars for a family list", () => {
-    expect(toListEventCalendars(all, FAMILY_ID)).toEqual([personal, family]);
+  it("offers only that family's calendars for a family list the user belongs to", () => {
+    expect(toListEventCalendars(all, FAMILY_ID)).toEqual([family]);
+  });
+
+  it("offers nothing when the list's scope has no writable calendar", () => {
+    expect(toListEventCalendars([personal, mealPlan], FAMILY_ID)).toEqual([]);
+    expect(toListEventCalendars([family, otherFamily], null)).toEqual([]);
   });
 });

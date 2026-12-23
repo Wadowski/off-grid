@@ -15,8 +15,7 @@ export const ListEventDialog = ({
   listTitle,
   listFamilyId,
   onClose,
-  onSaved,
-  onCalendarsFailed,
+  onCalendarProblem,
   onPreparingChange,
 }: ListEventDialogProps) => {
   const calendars = useCalendars(true);
@@ -28,26 +27,25 @@ export const ListEventDialog = ({
     onPreparingChange(isPreparing);
   }, [isPreparing, onPreparingChange]);
 
+  const offered = toListEventCalendars(calendars.calendars, listFamilyId);
+  const noneOffered = !calendarsFailed && !isPreparing && offered.length === 0;
+
   useEffect(() => {
-    if (calendarsFailed) {
-      onCalendarsFailed();
+    if (calendarsFailed || noneOffered) {
+      onCalendarProblem(calendarsFailed ? "load-failed" : "none-offered");
       onClose();
     }
-  }, [calendarsFailed, onCalendarsFailed, onClose]);
+  }, [calendarsFailed, noneOffered, onCalendarProblem, onClose]);
 
-  if (calendarsFailed || isPreparing) {
+  if (calendarsFailed || isPreparing || noneOffered) {
     return null;
   }
-  const offered = toListEventCalendars(calendars.calendars, listFamilyId);
   return (
     <NewEventModal
       calendars={offered}
       timeZone={timeZone}
       onClose={onClose}
-      onSaved={() => {
-        onSaved();
-        onClose();
-      }}
+      onSaved={onClose}
       initialTitle={listTitle}
       initialCalendarId={toDefaultCalendarId(offered, listFamilyId)}
       createEvent={(calendarId, request) =>

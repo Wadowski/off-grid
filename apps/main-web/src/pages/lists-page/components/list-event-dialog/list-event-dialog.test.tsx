@@ -40,9 +40,12 @@ const calendar = (id: string, familyId: string | null) =>
 const personal = calendar("1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b", null);
 const family = calendar("3b4c5d6e-7f80-4192-8c3d-2e3f4a5b6c7d", FAMILY_ID);
 
-const withCalendars = (listStatus: "loading" | "ready" | "failed" = "ready") => {
+const withCalendars = (
+  listStatus: "loading" | "ready" | "failed" = "ready",
+  calendars = [personal, family],
+) => {
   vi.mocked(useCalendars).mockReturnValue({
-    calendars: [personal, family],
+    calendars,
     listStatus,
     refreshCalendars: vi.fn(async () => undefined),
   });
@@ -55,8 +58,7 @@ const renderDialog = (overrides: Partial<ListEventDialogProps> = {}) => {
     listTitle: "Groceries",
     listFamilyId: null,
     onClose: vi.fn(),
-    onSaved: vi.fn(),
-    onCalendarsFailed: vi.fn(),
+    onCalendarProblem: vi.fn(),
     onPreparingChange: vi.fn(),
     ...overrides,
   };
@@ -110,23 +112,26 @@ describe("ListEventDialog", () => {
 
     await lastModalProps().createEvent?.(family.id, request);
 
-    expect(createListEvent).toHaveBeenCalledWith(
-      [personal, family],
-      FAMILY_ID,
-      "list-1",
-      family.id,
-      request,
-    );
+    expect(createListEvent).toHaveBeenCalledWith([family], FAMILY_ID, "list-1", family.id, request);
   });
 
-  it("reports the saved event and closes", () => {
+  it("closes once the event is saved", () => {
     withCalendars();
     const props = renderDialog();
 
     lastModalProps().onSaved();
 
-    expect(props.onSaved).toHaveBeenCalledTimes(1);
     expect(props.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers only the calendars of the list's scope", () => {
+    withCalendars();
+
+    renderDialog();
+    expect(lastModalProps().calendars).toEqual([personal]);
+
+    renderDialog({ listFamilyId: FAMILY_ID });
+    expect(lastModalProps().calendars).toEqual([family]);
   });
 
   it("closes and says so when the calendars cannot load", () => {
@@ -134,7 +139,17 @@ describe("ListEventDialog", () => {
 
     const props = renderDialog();
 
-    expect(props.onCalendarsFailed).toHaveBeenCalled();
+    expect(props.onCalendarProblem).toHaveBeenCalledWith("load-failed");
+    expect(props.onClose).toHaveBeenCalled();
+    expect(NewEventModal).not.toHaveBeenCalled();
+  });
+
+  it("closes and says so when the list's scope has no calendar", () => {
+    withCalendars("ready", [personal]);
+
+    const props = renderDialog({ listFamilyId: FAMILY_ID });
+
+    expect(props.onCalendarProblem).toHaveBeenCalledWith("none-offered");
     expect(props.onClose).toHaveBeenCalled();
     expect(NewEventModal).not.toHaveBeenCalled();
   });

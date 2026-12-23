@@ -2,31 +2,34 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useState } from "react";
-import type { ListEventCreation } from "../types.js";
+import type { CalendarProblem, ListEventCreation, ReportedCalendarProblem } from "../types.js";
 
 export const useListEventCreation = (listId: string): ListEventCreation => {
   const [creatingListId, setCreatingListId] = useState<string | null>(null);
-  const [failedListId, setFailedListId] = useState<string | null>(null);
+  const [reported, setReported] = useState<ReportedCalendarProblem | null>(null);
   const [isPreparing, setIsPreparing] = useState(false);
   const isCreating = creatingListId === listId;
 
   const start = useCallback(() => {
-    setFailedListId(null);
+    setReported(null);
     setCreatingListId(listId);
   }, [listId]);
   const stop = useCallback(() => {
     setCreatingListId(null);
     setIsPreparing(false);
   }, []);
-  const failCalendars = useCallback(() => setFailedListId(listId), [listId]);
+  const reportCalendarProblem = useCallback(
+    (problem: CalendarProblem) => setReported({ listId, problem }),
+    [listId],
+  );
 
   return {
     isCreating,
     isPreparing: isCreating && isPreparing,
-    calendarsFailed: failedListId === listId,
+    calendarProblem: reported?.listId === listId ? reported.problem : null,
     start,
     stop,
-    failCalendars,
+    reportCalendarProblem,
     setIsPreparing,
   };
 };

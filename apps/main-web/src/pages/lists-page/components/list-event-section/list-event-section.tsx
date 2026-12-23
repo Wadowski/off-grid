@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, EntityLinkList, EntityLinkListSkeleton, Text } from "@offgrid/ui";
+import { EntityLinkList, EntityLinkListSkeleton, Text } from "@offgrid/ui";
+import { AsyncResourceFailed } from "../../../../async-resource/async-resource-failed/async-resource-failed.js";
 import { subscribeEventsChanged } from "../../../../calendar-events/subscribe-events-changed.js";
+import { CALENDAR_PROBLEM_TEXT_IDS } from "../../../../lists/constants.js";
 import { useEntityLinkItems } from "../../../../relations/use-entity-link-items.js";
 import { ListEventButton } from "../list-event-button/list-event-button.js";
 import { ListEventDialog } from "../list-event-dialog/list-event-dialog.js";
@@ -13,7 +15,7 @@ export const ListEventSection = ({
   listId,
   listTitle,
   listFamilyId,
-  readOnly,
+  canCreate,
   showCreateButton,
   creation,
 }: ListEventSectionProps) => {
@@ -27,7 +29,10 @@ export const ListEventSection = ({
   const events = links.items.filter((item) => item.entityType === "calendar-event");
   const variant = showCreateButton ? "compact" : "full";
 
-  if (readOnly && (links.status !== "ready" || events.length === 0)) {
+  const nothingToShow =
+    links.status === "loading" || (links.status === "ready" && events.length === 0);
+
+  if (!canCreate && nothingToShow) {
     return null;
   }
 
@@ -36,19 +41,7 @@ export const ListEventSection = ({
       return <EntityLinkListSkeleton rows={1} variant={variant} />;
     }
     if (links.status === "failed") {
-      return (
-        <div role="alert" style={listEventMessageStyle}>
-          <Text variant="error" textId="lists.event.loadFailed" />
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={links.retry}
-            data-testid="list-event-retry"
-          >
-            <Text variant="action" textId="lists.event.retry" />
-          </Button>
-        </div>
-      );
+      return <AsyncResourceFailed errorTextId="lists.event.loadFailed" onRetry={links.retry} />;
     }
     if (events.length > 0) {
       return <EntityLinkList items={events} variant={variant} mode="view" />;
@@ -68,12 +61,14 @@ export const ListEventSection = ({
     <>
       <section style={listEventSectionStyle} data-testid="list-event-section">
         {renderLinks()}
-        {creation.calendarsFailed ? (
-          <div role="alert">
-            <Text variant="error" textId="lists.event.calendarsFailed" />
-          </div>
-        ) : null}
-        {showCreateButton && !readOnly ? (
+        {creation.calendarProblem === null ? null : (
+          <Text
+            variant="error"
+            role="alert"
+            textId={CALENDAR_PROBLEM_TEXT_IDS[creation.calendarProblem]}
+          />
+        )}
+        {showCreateButton && canCreate ? (
           <ListEventButton
             variant="ghost"
             fullWidth
@@ -82,7 +77,7 @@ export const ListEventSection = ({
           />
         ) : null}
       </section>
-      {creation.isCreating && !readOnly ? (
+      {creation.isCreating && canCreate ? (
         <ListEventDialog
           listId={listId}
           listTitle={listTitle}
@@ -91,8 +86,7 @@ export const ListEventSection = ({
             creation.stop();
             links.reload();
           }}
-          onSaved={links.reload}
-          onCalendarsFailed={creation.failCalendars}
+          onCalendarProblem={creation.reportCalendarProblem}
           onPreparingChange={creation.setIsPreparing}
         />
       ) : null}

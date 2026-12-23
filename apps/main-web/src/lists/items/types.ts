@@ -60,3 +60,8 @@ export type ListDetailResource =
   | { readonly status: "loading" }
   | { readonly status: "ready"; readonly list: ListDetail }
   | { readonly status: "failed" };
+
+export type ListAccess = {
+  readonly readOnly: boolean;
+  readonly isResolved: boolean;
+};
