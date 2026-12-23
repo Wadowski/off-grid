@@ -27,6 +27,7 @@ Feature: Planning a shopping trip from a shopping list
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna belongs to the family "Home" with "Ben Kowalski" as a member
     And Anna has a family shopping list "Groceries" with the item "Milk"
+    And the family calendar for the list "Groceries" is ready
     When Anna opens the list "Groceries" on a desktop
     And Anna starts creating a calendar event from the list
     Then the event form has the family's default calendar chosen for the list "Groceries"
@@ -44,8 +45,8 @@ Feature: Planning a shopping trip from a shopping list
   Scenario: A failed save keeps the form with what I entered
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the items "Milk" and "Bread"
-    When Anna opens the list "Groceries" on a desktop
     And saving an event from a list fails
+    When Anna opens the list "Groceries" on a desktop
     And Anna starts creating a calendar event from the list
     And Anna tries to save the event "Weekly shop"
     Then the event form keeps the title "Weekly shop" and says it could not save

@@ -117,6 +117,13 @@ When(
   },
 );
 
+Given(
+  /^the family calendar for the list "([^"]*)" is ready$/,
+  async ({ world }, title: string) => {
+    await defaultCalendarIn(world, familyIdOfList(world, title));
+  },
+);
+
 When(/^Ben opens the list "([^"]*)" on a desktop$/, async ({ page, world }, title: string) => {
   const list = storedListNamed(world, title);
   const owner = await sessionOf(world, ANNA);
@@ -255,6 +262,7 @@ Then(
 );
 
 Then("the event form offers no personal calendar", async ({ page, world }) => {
+  await defaultCalendarIn(world, null);
   const personal = (await calendarsOfAnna(world)).filter((calendar) => calendar.familyId === null);
   for (const calendar of personal) {
     await expect(calendarFieldOf(page).locator(`option[value="${calendar.id}"]`)).toHaveCount(0);
