@@ -244,8 +244,10 @@ Feature: Desktop calendar sidebar and agenda
     And I have a personal calendar named "Work" with the color "blue"
     And the event "Standup" is in "Work" from 2026-11-18 09:00 to 09:30 in UTC
     And the event "Board review" is in "Work" from 2026-11-20 10:00 to 11:00 in UTC
+    And the event "Kickoff" is in "Work" from 2026-11-16 10:00 to 11:00 in UTC
     When I open the agenda view for 2026-11-18 at a desktop width of 1280 pixels
-    Then I see the event "Standup" under 2026-11-18 in the agenda
+    Then I do not see the event "Kickoff" in the agenda
+    And I see the event "Standup" under 2026-11-18 in the agenda
     And I see the event "Board review" under 2026-11-20 in the agenda
 
   Scenario: The desktop calendar offers New event once, in the sidebar

@@ -9,6 +9,8 @@ import type {
 
 export const NARROW_MEDIA_QUERY = "(max-width: 639px)";
 
+export const COMPACT_MEDIA_QUERY = "(max-width: 1099px)";
+
 export const PHONE_CHROME_MEDIA_QUERY = "(max-width: 767px)";
 
 export const PHONE_TAB_BAR_HEIGHT = "4.5rem";

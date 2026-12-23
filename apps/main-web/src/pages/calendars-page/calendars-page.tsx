@@ -3,13 +3,13 @@
 
 import { Text } from "@offgrid/ui";
 import { PageColumn } from "../../layouts/page-column/page-column.js";
-import { useIsNarrow } from "../../media/use-is-narrow.js";
+import { useIsCompact } from "../../media/use-is-compact.js";
 import { CalendarsPanel } from "./components/calendars-panel/calendars-panel.js";
 
 export const CalendarsPage = () => {
-  const narrow = useIsNarrow();
+  const compact = useIsCompact();
 
-  if (!narrow) {
+  if (!compact) {
     return <Text variant="body" textId="calendar.calendars.chooseOne" />;
   }
 

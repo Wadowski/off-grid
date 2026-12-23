@@ -59,11 +59,11 @@ Feature: Desktop calendar day view
     When I open the day view for 2026-11-18 at a desktop width of 1280 pixels
     Then the day timeline fills the window down to the bottom
 
-  Scenario: Anna sees what is next and what follows tomorrow beside the timeline
+  Scenario: Anna sees what is next and what follows the next day beside the timeline
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"
     And the event "Standup" is in "Work" from 2026-11-18 09:00 to 09:30 in UTC
     And the event "Board review" is in "Work" from 2026-11-19 10:00 to 11:00 in UTC
     When I open the day view for 2026-11-18 at a desktop width of 1280 pixels
     Then I see "Standup" as next up beside the timeline
-    And I see "Board review" under tomorrow beside the timeline
+    And I see "Board review" under the next day beside the timeline

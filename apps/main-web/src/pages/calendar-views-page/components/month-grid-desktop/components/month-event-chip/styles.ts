@@ -43,7 +43,16 @@ export const monthEventChipButtonStyle: CSSProperties = {
   cursor: "pointer",
 };
 
+export const monthEventChipTitleStyle: CSSProperties = {
+  fontSize: "inherit",
+  lineHeight: "inherit",
+  letterSpacing: "inherit",
+  fontWeight: "inherit",
+  color: "inherit",
+};
+
 export const monthEventChipTimeStyle: CSSProperties = {
+  ...monthEventChipTitleStyle,
   marginRight: tokens.space[1],
   fontVariantNumeric: "tabular-nums",
   color: cssVar("color-muted"),

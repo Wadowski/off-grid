@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { EmptyState, Text } from "@offgrid/ui";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDayHeading } from "../../../../../../calendar-views/time-format.js";
 import { AgendaEventList } from "../../../agenda-event-list/agenda-event-list.js";
@@ -16,12 +17,13 @@ import type { SelectedDaySheetProps } from "./types.js";
 
 export const SelectedDaySheet = ({ date, events, timeZone }: SelectedDaySheetProps) => {
   const { t } = useTranslation();
+  const headingId = useId();
 
   return (
     <section aria-label={t("calendar.mobileViews.selectedDay")} style={selectedDaySheetStyle}>
       <span aria-hidden="true" style={selectedDaySheetGrabberStyle} />
       <div style={selectedDaySheetHeaderStyle}>
-        <Text variant="subheading" value={formatDayHeading(date)} />
+        <Text id={headingId} variant="subheading" value={formatDayHeading(date)} />
         <span style={selectedDaySheetCountStyle}>
           <Text
             variant="label"
@@ -39,7 +41,7 @@ export const SelectedDaySheet = ({ date, events, timeZone }: SelectedDaySheetPro
             iconName="event_busy"
           />
         ) : (
-          <AgendaEventList events={events} timeZone={timeZone} />
+          <AgendaEventList events={events} timeZone={timeZone} labelledBy={headingId} />
         )}
       </div>
     </section>

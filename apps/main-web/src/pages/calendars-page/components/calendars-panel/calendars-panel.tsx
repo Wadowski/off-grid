@@ -7,7 +7,7 @@ import { AsyncResourceView } from "../../../../async-resource/async-resource-vie
 import { toAsyncResource } from "../../../../async-resource/to-async-resource.js";
 import { CalendarListSkeleton } from "../../../../calendars/components/calendar-list-skeleton/calendar-list-skeleton.js";
 import type { ShellContext } from "../../../../types.js";
-import { calendarListStyle, calendarsHeaderStyle, calendarsPageStyle } from "../../styles.js";
+import { calendarListStyle, calendarsHeaderStyle, calendarsPageStyle } from "./styles.js";
 import { CalendarRow } from "../calendar-row/calendar-row.js";
 
 export const CalendarsPanel = () => {

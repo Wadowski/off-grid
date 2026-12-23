@@ -134,13 +134,13 @@ Then("the day timeline fills the window down to the bottom", async ({ page }) =>
   if (viewport === null) {
     throw new Error("The viewport is not set.");
   }
-  expect(box.y + box.height).toBeGreaterThan(viewport.height - 120);
+  expect(box.y + box.height).toBeGreaterThan(viewport.height - 48);
 });
 
 Then("I see {string} as next up beside the timeline", async ({ page }, title: string) => {
   await expect(page.getByTestId("day-next-up").getByText(title, { exact: true })).toBeVisible();
 });
 
-Then("I see {string} under tomorrow beside the timeline", async ({ page }, title: string) => {
+Then("I see {string} under the next day beside the timeline", async ({ page }, title: string) => {
   await expect(page.getByTestId("day-tomorrow").getByText(title, { exact: true })).toBeVisible();
 });

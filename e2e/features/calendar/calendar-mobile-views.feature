@@ -9,13 +9,15 @@ Feature: Mobile calendar views: agenda, day, week and month
   calendars she can access, in her own time zone.
 
   @smoke
-  Scenario: Anna sees her agenda for the seven days from the Monday of the week
+  Scenario: Anna sees her coming days in the agenda under the week strip
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"
     And the event "Standup" is in "Work" from 2026-11-18 09:00 to 09:30 in UTC
+    And the event "Board review" is in "Work" from 2026-11-20 10:00 to 11:00 in UTC
     When I open the agenda view for 2026-11-18 at a phone width of 375 pixels
     Then I see the week strip from 2026-11-16 to 2026-11-22
-    And I see the event "Standup" in the agenda for 2026-11-18
+    And I see the event "Standup" under 2026-11-18 in the agenda
+    And I see the event "Board review" under 2026-11-20 in the agenda
 
   @wip
   Scenario: Anna opens the calendar and sees the agenda by default

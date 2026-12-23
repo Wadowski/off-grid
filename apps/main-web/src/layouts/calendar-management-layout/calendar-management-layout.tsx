@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Outlet, useLocation, useOutletContext } from "react-router-dom";
-import { useIsNarrow } from "../../media/use-is-narrow.js";
+import { useIsCompact } from "../../media/use-is-compact.js";
 import { CalendarsPanel } from "../../pages/calendars-page/components/calendars-panel/calendars-panel.js";
 import type { ShellContext } from "../../types.js";
 import {
@@ -13,10 +13,10 @@ import {
 
 export const CalendarManagementLayout = () => {
   const context = useOutletContext<ShellContext>();
-  const narrow = useIsNarrow();
+  const compact = useIsCompact();
   const { pathname } = useLocation();
 
-  if (narrow) {
+  if (compact) {
     return <Outlet key={pathname} context={context} />;
   }
 

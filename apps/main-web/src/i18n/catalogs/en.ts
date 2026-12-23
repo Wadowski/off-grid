@@ -315,7 +315,6 @@ export const en = {
       timelineLabel: "Hours",
       monthGridLabel: "Month days",
       weekGridLabel: "Week days",
-      agendaListLabel: "Events for the selected day",
     },
     desktop: {
       manageCalendars: "Manage",

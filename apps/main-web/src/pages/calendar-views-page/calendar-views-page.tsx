@@ -18,6 +18,7 @@ import { parseDateParam, periodLabel, shiftDate } from "../../calendar-views/vie
 import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
 import { toAsyncResource } from "../../async-resource/to-async-resource.js";
 import { useCalendarLayout } from "../../layouts/calendar-layout/calendar-layout-context.js";
+import { useIsCompact } from "../../media/use-is-compact.js";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
 import { useSession } from "../../session/use-session.js";
@@ -64,6 +65,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
   const layout = useCalendarLayout();
   const session = useSession();
   const narrow = useIsNarrow();
+  const compact = useIsCompact();
   const phone = useMediaQuery(PHONE_CHROME_MEDIA_QUERY);
   const [searchParams, setSearchParams] = useSearchParams();
   const date = parseDateParam(searchParams.get("date")) ?? localDateOf(new Date());
@@ -133,7 +135,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
           <div style={desktopDay ? calendarViewsFillSectionStyle : undefined}>
             <DayTimeline events={selectedEvents} date={date} timeZone={timeZone} now={new Date()} />
           </div>
-          {desktopDay && (
+          {desktopDay && !compact && (
             <DaySidePanel
               date={date}
               todayDate={today}

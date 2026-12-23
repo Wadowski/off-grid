@@ -4,7 +4,7 @@
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
-const DESKTOP_FRAME_HEIGHT = `calc(100vh - 3.5rem - ${tokens.space[4]} - ${tokens.space[6]})`;
+const DESKTOP_FRAME_HEIGHT = `calc(100vh - ${tokens.size.header} - ${tokens.space[4]} - ${tokens.space[6]})`;
 
 const narrowLayoutStyle: CSSProperties = {
   display: "grid",

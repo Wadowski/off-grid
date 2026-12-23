@@ -13,7 +13,7 @@ import { calendarIdOf } from "../support/world-calendar-id.js";
 const { When, Then, Given } = createBdd(test);
 
 const DESKTOP_HEIGHT = 900;
-const BOTTOM_CLEARANCE_PX = 120;
+const BOTTOM_CLEARANCE_PX = 48;
 const SIDEBAR = "calendar-sidebar";
 const AGENDA_PATHS = ["/calendar", "/calendar/agenda"];
 

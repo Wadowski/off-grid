@@ -69,11 +69,9 @@ const TimeOfDay = ({
 }) => {
   const [clock = "", meridiem = ""] = formatClockTime(instant, timeZone).split(" ");
   return (
-    <>
-      <span style={agendaStartStyle}>
-        <span style={agendaClockStyle}>{clock}</span>
-        <span style={agendaMeridiemStyle}>{meridiem}</span>
-      </span>
-    </>
+    <span style={agendaStartStyle}>
+      <span style={agendaClockStyle}>{clock}</span>
+      <span style={agendaMeridiemStyle}>{meridiem}</span>
+    </span>
   );
 };
