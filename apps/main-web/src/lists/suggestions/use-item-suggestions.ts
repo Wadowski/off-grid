@@ -4,12 +4,14 @@
 import { listItemSuggestionListQuerySchema } from "@offgrid/contracts";
 import { useEffect, useRef, useState } from "react";
 import { webListsClient } from "../../api/web-api-client.js";
+import { useDebouncedValue } from "../../files/use-debounced-value.js";
 import { LIST_ITEM_SUGGESTION_DEBOUNCE_MS, LIST_ITEM_SUGGESTION_LIMIT } from "./constants.js";
 import type { ItemSuggestionResult, ItemSuggestionState } from "./types.js";
 
 export const useItemSuggestions = (listId: string, text: string): ItemSuggestionState => {
   const query = text.trim();
   const allowed = listItemSuggestionListQuerySchema.safeParse({ q: query }).success;
+  const settled = useDebouncedValue(query, LIST_ITEM_SUGGESTION_DEBOUNCE_MS) === query;
   const [result, setResult] = useState<ItemSuggestionResult | null>(null);
   const requestRef = useRef(0);
 
@@ -18,26 +20,25 @@ export const useItemSuggestions = (listId: string, text: string): ItemSuggestion
     const requestId = requestRef.current;
     if (!allowed) {
       setResult(null);
+    }
+    if (!allowed || !settled) {
       return undefined;
     }
-    const settle = (items: ItemSuggestionResult["items"]): void => {
+    const answer = (items: ItemSuggestionResult["items"]): void => {
       if (requestId === requestRef.current) {
-        setResult({ listId, query, items });
+        setResult({ query, items });
       }
     };
-    const timer = setTimeout(() => {
-      webListsClient
-        .listItemSuggestions(listId, { q: query, limit: LIST_ITEM_SUGGESTION_LIMIT })
-        .then(
-          (page) => settle(page.items),
-          () => settle([]),
-        );
-    }, LIST_ITEM_SUGGESTION_DEBOUNCE_MS);
+    webListsClient
+      .listItemSuggestions(listId, { q: query, limit: LIST_ITEM_SUGGESTION_LIMIT })
+      .then(
+        (page) => answer(page.items),
+        () => answer([]),
+      );
     return () => {
-      clearTimeout(timer);
       requestRef.current += 1;
     };
-  }, [listId, query, allowed]);
+  }, [listId, query, allowed, settled]);
 
-  return { query, allowed, result: result?.listId === listId ? result : null };
+  return { query, allowed, result };
 };

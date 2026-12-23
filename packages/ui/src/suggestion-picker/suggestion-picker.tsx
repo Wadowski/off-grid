@@ -15,7 +15,7 @@ export const SuggestionPicker = ({
   labels,
   testIds,
   view,
-  listId,
+  listboxId,
   labelId,
   activeIndex,
   placement,
@@ -60,7 +60,7 @@ export const SuggestionPicker = ({
           ) : (
             <>
               <OptionList
-                id={listId}
+                id={listboxId}
                 labelledBy={labelId}
                 items={toSuggestionOptions({
                   items: view.items,

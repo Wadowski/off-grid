@@ -178,6 +178,7 @@ export { SuggestionPicker } from "./suggestion-picker/suggestion-picker.js";
 export type {
   SuggestionMatch,
   SuggestionPickerLabels,
+  SuggestionPickerProps,
   SuggestionPickerViewModel,
 } from "./suggestion-picker/types.js";
 export { MentionPicker } from "./mention-picker/mention-picker.js";

@@ -5,7 +5,7 @@ import { Button, Text, TextField, VisuallyHidden } from "@offgrid/ui";
 import { useRef, useState } from "react";
 import { useItemAddField } from "../../../../../../lists/suggestions/use-item-add-field.js";
 import { ListItemSuggestions } from "../../../list-item-suggestions/list-item-suggestions.js";
-import { frameStyle, labelStyle } from "./styles.js";
+import { addTypedLabelStyle, frameStyle, labelStyle } from "./styles.js";
 import type { MobileItemAddFieldProps } from "./types.js";
 
 export const MobileItemAddField = (props: MobileItemAddFieldProps) => {
@@ -45,13 +45,15 @@ export const MobileItemAddField = (props: MobileItemAddFieldProps) => {
         action={
           <Button
             variant="secondary"
+            size="small"
             fullWidth
             data-testid="list-item-add-typed"
             onPointerDown={(event) => event.preventDefault()}
             onClick={addTypedAndReturnToField}
           >
             <Text
-              variant="action"
+              variant="label"
+              style={addTypedLabelStyle}
               textId="lists.items.suggestions.addTyped"
               values={{ text: text.trim() }}
             />

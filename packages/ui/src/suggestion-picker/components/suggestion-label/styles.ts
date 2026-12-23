@@ -12,3 +12,7 @@ export const suggestionMarkStyle: CSSProperties = {
 export const suggestionMarkTextStyle: CSSProperties = {
   fontWeight: cssVar("font-weight-semibold"),
 };
+
+export const suggestionLabelStyle: CSSProperties = {
+  overflowWrap: "anywhere",
+};

@@ -14,8 +14,13 @@ const passDebounce = () =>
     await vi.advanceTimersByTimeAsync(LIST_ITEM_SUGGESTION_DEBOUNCE_MS);
   });
 
-const renderSuggestions = (text: string) =>
-  renderHook(({ value }) => useItemSuggestions("l1", value), { initialProps: { value: text } });
+const renderSuggestions = (text: string) => {
+  const hook = renderHook(({ value }) => useItemSuggestions("l1", value), {
+    initialProps: { value: "" },
+  });
+  hook.rerender({ value: text });
+  return hook;
+};
 
 describe("useItemSuggestions", () => {
   beforeEach(() => vi.useFakeTimers());

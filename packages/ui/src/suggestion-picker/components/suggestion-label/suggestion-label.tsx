@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Text } from "../../../text/text.js";
-import { suggestionMarkStyle, suggestionMarkTextStyle } from "./styles.js";
+import { suggestionLabelStyle, suggestionMarkStyle, suggestionMarkTextStyle } from "./styles.js";
 import type { SuggestionLabelProps } from "./types.js";
 
 export const SuggestionLabel = ({ label, match }: SuggestionLabelProps) =>
   match === null ? (
-    <Text variant="body" element="span" value={label} />
+    <Text variant="body" element="span" style={suggestionLabelStyle} value={label} />
   ) : (
-    <span>
+    <span style={suggestionLabelStyle}>
       <Text variant="body" element="span" value={label.slice(0, match.start)} />
       <mark style={suggestionMarkStyle}>
         <Text

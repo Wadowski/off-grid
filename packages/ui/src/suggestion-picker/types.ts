@@ -46,7 +46,7 @@ export type SuggestionPickerProps = {
   readonly labels: SuggestionPickerLabels;
   readonly testIds: SuggestionPickerTestIds;
   readonly view: SuggestionPickerViewModel;
-  readonly listId: string;
+  readonly listboxId: string;
   readonly labelId: string;
   readonly activeIndex: number;
   readonly placement: SuggestionPickerPlacement;

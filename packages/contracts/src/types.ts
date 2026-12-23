@@ -68,6 +68,7 @@ import type { createFolderRequestSchema } from "./create-folder-request-schema.j
 import type { renameFileRequestSchema } from "./rename-file-request-schema.js";
 import type { moveFileRequestSchema } from "./move-file-request-schema.js";
 import type { createUploadRequestSchema } from "./create-upload-request-schema.js";
+import type { listItemSuggestionSchema } from "./list-item-suggestion-schema.js";
 
 export type FamilyId = z.infer<typeof familyIdSchema>;
 export type UserId = z.infer<typeof userIdSchema>;
@@ -177,3 +178,4 @@ export type PublishFoodMealVersionRequest = z.input<typeof publishFoodMealVersio
 export type AddFoodMealPlanItemRequest = z.input<typeof addFoodMealPlanItemRequestSchema>;
 export type MoveFoodMealPlanItemRequest = z.input<typeof moveFoodMealPlanItemRequestSchema>;
 export type FoodMealSearchQuery = z.input<typeof foodMealSearchQuerySchema>;
+export type ListItemSuggestion = z.infer<typeof listItemSuggestionSchema>;

@@ -25,7 +25,7 @@ const props = (overrides: Partial<SuggestionPickerProps> = {}): SuggestionPicker
     kind: "list",
     items: [{ key: "Oat milk", label: "Oat milk", match: { start: 0, end: 3 }, useCount: 4 }],
   },
-  listId: "suggestion-list",
+  listboxId: "suggestion-list",
   labelId: "suggestion-label",
   activeIndex: 0,
   placement: "desktop",

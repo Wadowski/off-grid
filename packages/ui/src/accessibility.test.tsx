@@ -94,7 +94,7 @@ describe("accessibility", () => {
                 kind: "list",
                 items: [{ key: "Oat milk", label: "Oat milk", match: null, useCount: 1 }],
               }}
-              listId="accessibility-suggestions"
+              listboxId="accessibility-suggestions"
               labelId="accessibility-suggestions-label"
               activeIndex={0}
               placement="desktop"

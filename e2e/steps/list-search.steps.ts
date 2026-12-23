@@ -212,7 +212,7 @@ const searchFor = async (page: Page, query: string): Promise<void> => {
 };
 
 Given(
-  /^(Anna|Ben) has a personal (general|shopping) list "([^"]*)"(?: with the item "([^"]*)")?$/,
+  /^(Anna|Ben|Cara) has a personal (general|shopping) list "([^"]*)"(?: with the item "([^"]*)")?$/,
   async ({ world }, who: string, listType: string, title: string, itemText?: string | null) => {
     await createListWithItem(world, who, {
       scope: "personal",

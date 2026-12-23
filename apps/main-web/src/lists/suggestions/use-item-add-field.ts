@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { LIST_ITEM_TEXT_MAX_LENGTH } from "@offgrid/contracts";
 import { optionElementId } from "@offgrid/ui";
 import { useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import { toListItemText } from "../items/to-list-item-text.js";
 import { handleSuggestionKeyDown } from "./handle-suggestion-key-down.js";
 import { toSuggestionView } from "./to-suggestion-view.js";
 import { useItemSuggestions } from "./use-item-suggestions.js";
@@ -20,8 +20,8 @@ export const useItemAddField = ({ listId, listType, onAdd }: UseItemAddFieldOpti
   const { view, current } = toSuggestionView({ ...suggestions, dismissed });
   const itemCount = view.kind === "list" ? view.items.length : 0;
   const activeIndex = current && itemCount > 0 ? Math.min(highlightedIndex, itemCount - 1) : -1;
-  const trimmedLength = text.trim().length;
-  const isTooLong = trimmedLength > LIST_ITEM_TEXT_MAX_LENGTH;
+  const isAddable = toListItemText(text) !== null;
+  const isTooLong = !isAddable && text.trim().length > 0;
 
   const changeText = (next: string): void => {
     setText(next);
@@ -43,7 +43,7 @@ export const useItemAddField = ({ listId, listType, onAdd }: UseItemAddFieldOpti
   };
 
   const addTyped = (): void => {
-    if (trimmedLength > 0 && !isTooLong) {
+    if (isAddable) {
       void add(text);
     }
   };
@@ -102,6 +102,6 @@ export const useItemAddField = ({ listId, listType, onAdd }: UseItemAddFieldOpti
       onChange: (event: { target: { value: string } }) => changeText(event.target.value),
       onKeyDown: handleKeyDown,
     },
-    picker: { listType, view, listId: listboxId, labelId, activeIndex, onPick: pick },
+    picker: { listType, view, listboxId, labelId, activeIndex, onPick: pick },
   };
 };

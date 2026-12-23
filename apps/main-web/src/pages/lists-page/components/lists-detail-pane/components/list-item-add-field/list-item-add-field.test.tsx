@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { webListsClient } from "../../../../../../api/web-api-client.js";
 import { ListItemAddField } from "./list-item-add-field.js";
@@ -178,5 +178,43 @@ describe("ListItemAddField", () => {
     fireEvent.blur(field());
 
     expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("adds a text once while its first add is still pending", async () => {
+    const onAdd = vi.fn(() => new Promise<boolean>(() => undefined));
+    renderField(onAdd);
+    await openSuggestions();
+
+    press("Enter");
+    press("Enter");
+
+    expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the text typed while an add is pending", async () => {
+    let finishAdd: (added: boolean) => void = () => undefined;
+    renderField(
+      () =>
+        new Promise<boolean>((resolve) => {
+          finishAdd = resolve;
+        }),
+    );
+    fireEvent.change(field(), { target: { value: "Eggs" } });
+    press("Enter");
+
+    fireEvent.change(field(), { target: { value: "Flour" } });
+    await act(async () => finishAdd(true));
+
+    expect(field().value).toBe("Flour");
+  });
+
+  it("ignores Enter while a character is being composed", async () => {
+    const onAdd = vi.fn(async () => true);
+    renderField(onAdd);
+    await openSuggestions();
+
+    fireEvent.keyDown(field(), { key: "Enter", isComposing: true });
+
+    expect(onAdd).not.toHaveBeenCalled();
   });
 });

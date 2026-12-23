@@ -2,16 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ListType } from "@offgrid/contracts";
-import type { SuggestionPickerViewModel } from "@offgrid/ui";
-import type { ReactNode } from "react";
+import type { SuggestionPickerProps } from "@offgrid/ui";
 
-export type ListItemSuggestionsProps = {
+export type ListItemSuggestionsProps = Pick<
+  SuggestionPickerProps,
+  "view" | "listboxId" | "labelId" | "activeIndex" | "placement" | "action" | "onPick"
+> & {
   readonly listType: ListType;
-  readonly view: SuggestionPickerViewModel;
-  readonly listId: string;
-  readonly labelId: string;
-  readonly activeIndex: number;
-  readonly placement: "desktop" | "phone";
-  readonly action?: ReactNode;
-  readonly onPick: (index: number) => void;
 };

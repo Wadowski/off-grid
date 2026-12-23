@@ -1,19 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { ListType } from "@offgrid/contracts";
+import type { ListItemSuggestion, ListType } from "@offgrid/contracts";
 import type { SuggestionPickerViewModel } from "@offgrid/ui";
 import type { KeyboardEvent } from "react";
 
-export type ItemSuggestion = {
-  readonly text: string;
-  readonly useCount: number;
-};
-
 export type ItemSuggestionResult = {
-  readonly listId: string;
   readonly query: string;
-  readonly items: readonly ItemSuggestion[];
+  readonly items: readonly ListItemSuggestion[];
 };
 
 export type ItemSuggestionState = {

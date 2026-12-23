@@ -16,3 +16,11 @@ export const labelStyle: CSSProperties = {
   display: "block",
   marginBottom: tokens.space[1],
 };
+
+export const addTypedLabelStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  minHeight: tokens.space[9],
+  overflowWrap: "anywhere",
+};

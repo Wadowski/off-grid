@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { toSuggestionView } from "./to-suggestion-view.js";
 
-const result = { listId: "l1", query: "oat", items: [{ text: "Oat milk", useCount: 2 }] };
+const result = { query: "oat", items: [{ text: "Oat milk", useCount: 2 }] };
 const input = { query: "oat", allowed: true, result, dismissed: false };
 
 describe("toSuggestionView", () => {
