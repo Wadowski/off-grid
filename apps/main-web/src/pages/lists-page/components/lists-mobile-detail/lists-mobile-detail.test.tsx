@@ -22,7 +22,7 @@ vi.mock("../list-event-section/list-event-section.js", () => ({
     <div
       data-testid="list-event-section"
       data-can-create={props.canCreate}
-      data-show-button={props.showCreateButton}
+      data-compact={props.compact}
     />
   ),
 }));
@@ -125,7 +125,7 @@ describe("ListsMobileDetail", () => {
     renderAt();
 
     expect(screen.queryByTestId("list-item-add-field")).toBeNull();
-    expect(screen.queryByTestId("list-item-status")).toBeNull();
+    expect(screen.queryByTestId("list-item-actions")).toBeNull();
   });
 
   it("shows the done items only after the done tab is chosen", () => {
@@ -173,6 +173,33 @@ describe("ListsMobileDetail", () => {
     }
   });
 
+  it("marks the item bought from its actions", () => {
+    const originalShowModal = HTMLDialogElement.prototype.showModal;
+    const originalClose = HTMLDialogElement.prototype.close;
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute("open");
+    };
+    try {
+      const base = buildScreen();
+      screenState.value = base;
+
+      renderAt();
+      fireEvent.click(screen.getByTestId("list-item-actions"));
+      fireEvent.click(screen.getByTestId("mobile-status-option-bought"));
+
+      expect(base.actions.setStatus).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "i1" }),
+        "bought",
+      );
+    } finally {
+      HTMLDialogElement.prototype.showModal = originalShowModal;
+      HTMLDialogElement.prototype.close = originalClose;
+    }
+  });
+
   it("shows the assignee initial once the item has an assignee", () => {
     const assignees = [{ value: "u2", label: "Ben Kowalski" }];
     const items = [buildListItem({ id: "i1" as never, text: "Milk", assigneeUserId: "u2" })];
@@ -189,7 +216,7 @@ describe("ListsMobileDetail", () => {
     renderAt();
 
     const card = screen.getByTestId("list-event-section");
-    expect(card).toHaveAttribute("data-show-button", "true");
+    expect(card).toHaveAttribute("data-compact", "true");
     expect(card).toHaveAttribute("data-can-create", "true");
   });
 

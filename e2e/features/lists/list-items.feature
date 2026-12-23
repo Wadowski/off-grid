@@ -48,6 +48,12 @@ Feature: Items on a list
     When Ben marks the item "Milk" as bought
     Then Ben is told the item was changed by someone else
 
+  Scenario: I mark an item as bought from its actions
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal shopping list "Groceries" with the item "Milk"
+    When Anna chooses to mark the item "Milk" as bought from its actions
+    Then the item "Milk" is bought
+
   @ui @screen:lists-desktop-detail
   Scenario: The list detail shows its items, their statuses and the done group
     Given I am signed in as "Anna Kowalska", a regular member

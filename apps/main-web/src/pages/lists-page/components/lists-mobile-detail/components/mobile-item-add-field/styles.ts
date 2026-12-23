@@ -12,11 +12,6 @@ export const frameStyle = (focused: boolean): CSSProperties => ({
     : "none",
 });
 
-export const labelStyle: CSSProperties = {
-  display: "block",
-  marginBottom: tokens.space[1],
-};
-
 export const addTypedLabelStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",

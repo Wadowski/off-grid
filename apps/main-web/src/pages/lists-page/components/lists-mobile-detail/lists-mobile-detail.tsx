@@ -18,12 +18,18 @@ import { MobileAssigneeSheet } from "./components/mobile-assignee-sheet/mobile-a
 import { MobileItemAddField } from "./components/mobile-item-add-field/mobile-item-add-field.js";
 import { MobileItemRows } from "./components/mobile-item-rows/mobile-item-rows.js";
 import { MobileItemViewToggle } from "./components/mobile-item-view-toggle/mobile-item-view-toggle.js";
-import { MobileStatusSheet } from "./components/mobile-status-sheet/mobile-status-sheet.js";
-import { mobileDetailBodyStyle, mobileDetailScreenStyle } from "./styles.js";
+import { MobileItemSheet } from "./components/mobile-item-sheet/mobile-item-sheet.js";
+import {
+  mobileDetailAddBarStyle,
+  mobileDetailBodyStyle,
+  mobileDetailMetaStyle,
+  mobileDetailScreenStyle,
+} from "./styles.js";
 import type { ListsMobileDetailProps, MobileDetailSheet, MobileDetailTab } from "./types.js";
 
 export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
   const screen = useListDetailScreen(listId);
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [tab, setTab] = useState<MobileDetailTab>("open");
   const [sheet, setSheet] = useState<MobileDetailSheet | null>(null);
   const {
@@ -43,6 +49,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
   const listType = list?.listType ?? "general";
   const families = useOutletContext<ListsOutletContext | undefined>()?.families ?? [];
   const eventCreation = useListEventCreation(listId);
+  const familyName = families.find((family) => family.id === list?.ownerFamilyId)?.name;
 
   const handlers: ListItemHandlers = {
     onToggle: (item, checked) => void actions.setChecked(item, checked),
@@ -83,7 +90,9 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
           readOnly={readOnly}
           assignees={assignees}
           handlers={handlers}
-          onOpenStatus={(item) => setSheet({ kind: "status", item })}
+          editingItemId={editingItemId}
+          onStopEditing={() => setEditingItemId(null)}
+          onOpenActions={(item) => setSheet({ kind: "actions", item })}
           onOpenAssignee={(item) => setSheet({ kind: "assignee", item })}
         />
       </>
@@ -95,11 +104,14 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
       return null;
     }
     const close = () => setSheet(null);
-    if (sheet.kind === "status") {
+    if (sheet.kind === "actions") {
       return (
-        <MobileStatusSheet
+        <MobileItemSheet
           item={sheet.item}
-          onSelect={(status) => handlers.onStatus(sheet.item, status)}
+          assignees={assignees}
+          handlers={handlers}
+          onAssign={() => setSheet({ kind: "assignee", item: sheet.item })}
+          onEdit={() => setEditingItemId(sheet.item.id)}
           onClose={close}
         />
       );
@@ -118,6 +130,15 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
     <section style={mobileDetailScreenStyle} data-testid="lists-mobile-detail">
       <MobileDetailTopBar title={renderTitle()} backTo={toListsPath({ view })} />
       <div style={mobileDetailBodyStyle}>
+        {list === null ? null : (
+          <div style={mobileDetailMetaStyle}>
+            <Text
+              variant="caption"
+              textId={listType === "shopping" ? "lists.rail.shopping" : "lists.rail.general"}
+            />
+            {familyName === undefined ? null : <Text variant="caption" value={familyName} />}
+          </div>
+        )}
         {items.state.notice === "none" ? null : (
           <ListItemNotice notice={items.state.notice} onDismiss={items.dismissNotice} />
         )}
@@ -129,19 +150,21 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
             listTitle={list.title}
             listFamilyId={toMemberListFamilyId(list.ownerFamilyId, families)}
             canCreate={canCreateEvent}
-            showCreateButton
+            compact
             creation={eventCreation}
           />
         ) : null}
-        {isReady && !readOnly && list !== null ? (
+      </div>
+      {isReady && !readOnly && list !== null ? (
+        <div style={mobileDetailAddBarStyle}>
           <MobileItemAddField
             key={`add-item-${listId}`}
             listId={listId}
             listType={list.listType}
             onAdd={actions.add}
           />
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       {renderSheet()}
     </section>
   );

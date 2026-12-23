@@ -1,23 +1,53 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Tag, Text } from "@offgrid/ui";
-import { listDetailHeaderActionStyle, listDetailHeaderStyle } from "./styles.js";
+import { IconTile, MaterialIcon, Text, cssVar } from "@offgrid/ui";
+import { ListDetailProgress } from "../list-detail-progress/list-detail-progress.js";
+import {
+  listDetailHeaderStyle,
+  listDetailHeadingStyle,
+  listDetailMetaStyle,
+  listDetailTitleRowStyle,
+} from "./styles.js";
 import type { ListDetailHeaderProps } from "./types.js";
 
-export const ListDetailHeader = ({ title, listType, action }: ListDetailHeaderProps) => (
+export const ListDetailHeader = ({
+  title,
+  listType,
+  spaceName,
+  doneCount,
+  totalCount,
+}: ListDetailHeaderProps) => (
   <header data-testid="list-detail-header" style={listDetailHeaderStyle}>
-    {title.length === 0 ? (
-      <Text variant="heading" textId="lists.list.untitled" />
-    ) : (
-      <Text variant="heading" value={title} />
+    <div style={listDetailTitleRowStyle}>
+      <IconTile
+        size="2.5rem"
+        background={cssVar("color-accent-soft")}
+        color={cssVar("color-primary")}
+      >
+        <MaterialIcon
+          name={listType === "shopping" ? "shopping_cart" : "checklist"}
+          size="1.25rem"
+          color="currentColor"
+        />
+      </IconTile>
+      <div style={listDetailHeadingStyle}>
+        {title.length === 0 ? (
+          <Text variant="heading" textId="lists.list.untitled" />
+        ) : (
+          <Text variant="heading" value={title} />
+        )}
+        <div style={listDetailMetaStyle}>
+          <Text
+            variant="caption"
+            textId={listType === "shopping" ? "lists.rail.shopping" : "lists.rail.general"}
+          />
+          {spaceName === null ? null : <Text variant="caption" value={spaceName} />}
+        </div>
+      </div>
+    </div>
+    {totalCount === 0 ? null : (
+      <ListDetailProgress listType={listType} doneCount={doneCount} totalCount={totalCount} />
     )}
-    <Tag tone={listType === "shopping" ? "accent" : "neutral"}>
-      <Text
-        variant="caption"
-        textId={listType === "shopping" ? "lists.rail.shopping" : "lists.rail.general"}
-      />
-    </Tag>
-    {action === undefined ? null : <div style={listDetailHeaderActionStyle}>{action}</div>}
   </header>
 );

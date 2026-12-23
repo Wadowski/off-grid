@@ -6,6 +6,7 @@ export { tokensStylesheet } from "./tokens-stylesheet.js";
 export { cssVar } from "./css-var.js";
 export { Button } from "./button/button.js";
 export { Menu } from "./menu/menu.js";
+export { ListSummaryCard } from "./list-pane/components/list-summary-card/list-summary-card.js";
 export type { MenuAction } from "./menu/types.js";
 export { ActionSheet } from "./action-sheet/action-sheet.js";
 export { FilePickerButton } from "./file-picker-button/file-picker-button.js";

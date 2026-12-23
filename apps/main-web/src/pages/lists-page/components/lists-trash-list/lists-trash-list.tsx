@@ -63,7 +63,7 @@ export const ListsTrashList = () => {
   };
 
   return (
-    <ListPane label={t("lists.list.label")} testId="lists-trash-list">
+    <ListPane label={t("lists.list.label")} testId="lists-trash-list" frame="plain">
       <Text variant="subheading" textId="lists.rail.trash" />
       {renderBody()}
     </ListPane>

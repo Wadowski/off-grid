@@ -8,7 +8,7 @@ import { RailSection } from "../collections-rail/rail-section.js";
 import { Text } from "../text/text.js";
 import { SharedSectionSkeleton } from "./components/shared-section-skeleton/shared-section-skeleton.js";
 import { SharerGroup } from "./components/sharer-group/sharer-group.js";
-import { sharedSectionGroupsStyle } from "./styles.js";
+import { sharedSectionCompactEmptyStyle, sharedSectionGroupsStyle } from "./styles.js";
 import type { SharedWithMeSectionProps } from "./types.js";
 
 export const SharedWithMeSection = ({
@@ -19,6 +19,7 @@ export const SharedWithMeSection = ({
   count,
   onRetry,
   renderItem,
+  compactEmpty = false,
 }: SharedWithMeSectionProps) => (
   <RailSection
     icon="group"
@@ -34,7 +35,12 @@ export const SharedWithMeSection = ({
     {status === "failed" ? (
       <RailError onRetry={onRetry} testId={testIds.error} messageTextId={labels.loadFailed} />
     ) : null}
-    {status === "ready" && groups.length === 0 ? (
+    {status === "ready" && groups.length === 0 && compactEmpty ? (
+      <div style={sharedSectionCompactEmptyStyle} data-testid={testIds.empty} role="status">
+        <Text variant="caption" textId={labels.emptyTitle} />
+      </div>
+    ) : null}
+    {status === "ready" && groups.length === 0 && !compactEmpty ? (
       <EmptyState
         testId={testIds.empty}
         titleTextId={labels.emptyTitle}

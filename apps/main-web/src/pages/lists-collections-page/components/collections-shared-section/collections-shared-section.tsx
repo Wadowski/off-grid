@@ -1,16 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import {
-  EmptyState,
-  FolderRow,
-  FolderSection,
-  FoldersError,
-  FoldersSkeleton,
-  Text,
-} from "@offgrid/ui";
+import { FolderRow, FolderSection, FoldersError, FoldersSkeleton, Text } from "@offgrid/ui";
 import { renderMobileListLink } from "../../../notes-page/render-mobile-list-link.js";
 import { toListsPath } from "../../../../lists/to-lists-path.js";
+import { collectionsSharedEmptyStyle } from "./styles.js";
 import type { CollectionsSharedSectionProps } from "./types.js";
 
 export const CollectionsSharedSection = ({ shared }: CollectionsSharedSectionProps) => {
@@ -58,14 +52,9 @@ export const CollectionsSharedSection = ({ shared }: CollectionsSharedSectionPro
         />
       ))}
       empty={
-        <EmptyState
-          testId="lists-shared-empty"
-          titleTextId="lists.empty.shared.title"
-          hintTextId="lists.empty.shared.body"
-          hintVariant="body"
-          iconName="group"
-          role="status"
-        />
+        <div style={collectionsSharedEmptyStyle} data-testid="lists-shared-empty" role="status">
+          <Text variant="caption" textId="lists.empty.shared.title" />
+        </div>
       }
       testId="lists-collections-section-shared"
     />

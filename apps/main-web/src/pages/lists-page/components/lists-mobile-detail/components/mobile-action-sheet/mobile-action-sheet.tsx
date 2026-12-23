@@ -14,18 +14,17 @@ const sheetStyle: CSSProperties = {
   padding: `${tokens.space[2]} ${tokens.space[2]} ${tokens.space[4]}`,
 };
 
-const optionStyle = (current: boolean): CSSProperties => ({
+const optionStyle = (current: boolean, danger: boolean): CSSProperties => ({
   display: "flex",
   alignItems: "center",
-  justifyContent: "space-between",
-  gap: tokens.space[2],
+  gap: tokens.space[3],
   width: "100%",
   minHeight: "2.75rem",
   padding: `${tokens.space[8]} 10px`,
   border: 0,
   borderRadius: tokens.radius.md,
   background: "transparent",
-  color: cssVar("color-fg"),
+  color: danger ? cssVar("color-danger") : cssVar("color-fg"),
   fontFamily: tokens.font.family.base,
   fontSize: tokens.font.size["headline-sm"],
   lineHeight: tokens.font.lineHeight["headline-sm"],
@@ -60,16 +59,14 @@ export const MobileActionSheet = ({
               type="button"
               className="og-focusable"
               data-testid={itemTestId(item)}
-              style={optionStyle(current)}
+              style={optionStyle(current, item.tone === "danger")}
               onClick={() => {
                 onClose();
                 item.onSelect();
               }}
             >
+              <MaterialIcon name={item.icon} size="1.25rem" color="currentColor" />
               <span>{text}</span>
-              {current ? (
-                <MaterialIcon name="check" size="1.25rem" color={cssVar("color-accent")} />
-              ) : null}
             </button>
           );
         })}

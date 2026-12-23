@@ -37,14 +37,8 @@ const BEN = "Ben";
 const ITEMS_ROUTE = /\/api\/lists\/[^/]+\/items/;
 const ITEMS_HELD_KEY = "list-items";
 const ADD_FIELD_NAME = "Add an item";
-const STATUS_SHEET_TEST_ID = "mobile-status-sheet";
-const STATUS_BY_LABEL: Record<string, string> = {
-  "To buy": "to_buy",
-  Bought: "bought",
-  Open: "open",
-  Done: "done",
-};
-const SHOPPING_STATUS_LABELS = ["To buy", "Bought"] as const;
+const ITEM_SHEET_TEST_ID = "mobile-item-sheet";
+const SHOPPING_ITEM_ACTIONS = ["Mark as bought", "Assign", "Edit text", "Move to trash"];
 
 const listsOf = (world: ScenarioWorld): ListsWorld => {
   world.lists ??= { lists: {} };
@@ -112,8 +106,8 @@ const itemRowOf = (page: Page, text: string): Locator =>
 const checkboxOf = (page: Page, text: string): Locator =>
   itemRowOf(page, text).getByRole("checkbox");
 
-const statusButtonOf = (page: Page, text: string): Locator =>
-  itemRowOf(page, text).getByTestId("list-item-status");
+const actionsButtonOf = (page: Page, text: string): Locator =>
+  itemRowOf(page, text).getByTestId("list-item-actions");
 
 const assigneeButtonOf = (page: Page, text: string): Locator =>
   itemRowOf(page, text).getByTestId("list-item-assignee");
@@ -322,24 +316,20 @@ When("Anna taps the checkbox of the item {string}", async ({ page }, text: strin
   await checkboxOf(page, text).click();
 });
 
-When("Anna opens the status sheet of the item {string}", async ({ page }, text: string) => {
-  await statusButtonOf(page, text).click();
+When("Anna opens the actions of the item {string}", async ({ page }, text: string) => {
+  await actionsButtonOf(page, text).click();
 });
 
 When(
-  /^Anna opens the status sheet of the item "([^"]*)" with the keyboard$/,
+  /^Anna opens the actions of the item "([^"]*)" with the keyboard$/,
   async ({ page }, text: string) => {
-    await statusButtonOf(page, text).focus();
+    await actionsButtonOf(page, text).focus();
     await page.keyboard.press("Enter");
   },
 );
 
-When(/^Anna chooses "([^"]*)" in the status sheet$/, async ({ page }, label: string) => {
-  const status = STATUS_BY_LABEL[label];
-  if (status === undefined) {
-    throw new Error(`${label} is not a list item status.`);
-  }
-  await page.getByTestId(`mobile-status-option-${status}`).click();
+When("Anna chooses to mark the item as bought", async ({ page }) => {
+  await page.getByTestId("mobile-status-option-bought").click();
 });
 
 When("Anna opens the assignee sheet of the item {string}", async ({ page }, text: string) => {
@@ -407,16 +397,6 @@ Then(
   },
 );
 
-Then("the status sheet shows {string} as the current status", async ({ page }, label: string) => {
-  const status = STATUS_BY_LABEL[label];
-  if (status === undefined) {
-    throw new Error(`${label} is not a list item status.`);
-  }
-  await expect(
-    page.getByTestId(`mobile-status-option-${status}`).locator('[data-icon="check"]'),
-  ).toHaveCount(1);
-});
-
 Then(
   /^the item "([^"]*)" is assigned to "([^"]*)"$/,
   async ({ page }, text: string, name: string) => {
@@ -429,8 +409,8 @@ Then(/^the item "([^"]*)" has no checkbox action$/, async ({ page }, text: strin
   await expect(checkboxOf(page, text)).toBeDisabled();
 });
 
-Then(/^the item "([^"]*)" has no status control$/, async ({ page }, text: string) => {
-  await expect(statusButtonOf(page, text)).toHaveCount(0);
+Then(/^the item "([^"]*)" has no actions$/, async ({ page }, text: string) => {
+  await expect(actionsButtonOf(page, text)).toHaveCount(0);
 });
 
 Then("the list detail shows no add field", async ({ page }) => {
@@ -461,9 +441,9 @@ Then("the list detail shows a loading skeleton", async ({ page }) => {
   releaseHeld(page, ITEMS_HELD_KEY);
 });
 
-Then("the status sheet options are announced to assistive technology", async ({ page }) => {
-  const sheet = page.getByTestId(STATUS_SHEET_TEST_ID);
-  for (const label of SHOPPING_STATUS_LABELS) {
+Then("the item actions are announced to assistive technology", async ({ page }) => {
+  const sheet = page.getByTestId(ITEM_SHEET_TEST_ID);
+  for (const label of SHOPPING_ITEM_ACTIONS) {
     await expect(sheet.getByRole("button", { name: label, exact: true })).toBeVisible();
   }
 });

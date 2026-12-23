@@ -17,6 +17,7 @@ export const ListsSharedWithMeSection = ({
   const groups = toListSharedWithMeGroups(shared.groups);
   return (
     <SharedWithMeSection
+      compactEmpty
       labels={{
         heading: "lists.rail.sharedWithMe",
         countTextId: "lists.shared.count",

@@ -19,3 +19,12 @@ export const listEventMessageStyle: CSSProperties = {
   justifyItems: "start",
   gap: tokens.space[1],
 };
+
+export const listEventBarStyle: CSSProperties = {
+  ...listEventSectionStyle,
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: tokens.space[3],
+};

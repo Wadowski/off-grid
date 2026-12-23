@@ -1,17 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Avatar, Button, Checkbox, Text, initialsOf } from "@offgrid/ui";
-import { useState } from "react";
-import { toStatusTextId } from "../../../../../../lists/items/to-status-text-id.js";
-import { ListItemActionsMenu } from "../../../lists-detail-pane/components/list-item-actions-menu/list-item-actions-menu.js";
+import { Button, Checkbox, MaterialIcon, Text, VisuallyHidden, cssVar } from "@offgrid/ui";
+import { useTranslation } from "react-i18next";
+import { ListItemAssigneeBadge } from "../../../lists-detail-pane/components/list-item-assignee-badge/list-item-assignee-badge.js";
 import { ListItemTextEditor } from "../../../lists-detail-pane/components/list-item-text-editor/list-item-text-editor.js";
 import {
   mobileItemDoneTextStyle,
   mobileItemEditingRowStyle,
   mobileItemRowStyle,
   mobileItemTextStyle,
-  mobileUnassignedAvatarStyle,
 } from "./styles.js";
 import type { MobileItemRowProps } from "./types.js";
 
@@ -20,21 +18,22 @@ export const MobileItemRow = ({
   readOnly,
   assignees,
   handlers,
-  onOpenStatus,
+  isEditing,
+  onStopEditing,
+  onOpenActions,
   onOpenAssignee,
 }: MobileItemRowProps) => {
-  const [isEditing, setIsEditing] = useState(false);
+  const { t } = useTranslation();
   const assignee = assignees.find((candidate) => candidate.value === item.assigneeUserId);
-  const statusTextId = toStatusTextId(item.status);
 
   if (isEditing) {
     return (
       <li data-testid="mobile-item-row" data-item-id={item.id} style={mobileItemEditingRowStyle}>
         <ListItemTextEditor
           initialText={item.text}
-          onCancel={() => setIsEditing(false)}
+          onCancel={onStopEditing}
           onSave={(text) => {
-            setIsEditing(false);
+            onStopEditing();
             handlers.onEditText(item, text);
           }}
         />
@@ -43,7 +42,12 @@ export const MobileItemRow = ({
   }
 
   return (
-    <li data-testid="mobile-item-row" data-item-id={item.id} style={mobileItemRowStyle}>
+    <li
+      data-testid="mobile-item-row"
+      data-item-id={item.id}
+      data-status={item.status}
+      style={mobileItemRowStyle}
+    >
       <span style={mobileItemTextStyle}>
         <Checkbox
           data-testid="list-item-checkbox"
@@ -57,41 +61,33 @@ export const MobileItemRow = ({
           }
         />
       </span>
-      {readOnly ? (
-        <Text variant="caption" textId={statusTextId} />
-      ) : (
+      {readOnly ? null : (
         <Button
           variant="ghost"
-          size="medium"
-          data-testid="list-item-status"
-          onClick={() => onOpenStatus(item)}
+          size="icon"
+          data-testid="list-item-assignee"
+          aria-label={
+            assignee === undefined
+              ? t("lists.items.assignee.assign", { text: item.text })
+              : t("lists.items.assignee.change", { name: assignee.label, text: item.text })
+          }
+          onClick={() => onOpenAssignee(item)}
         >
-          <Text variant="caption" textId={statusTextId} />
+          <ListItemAssigneeBadge name={assignee?.label} />
         </Button>
       )}
       {readOnly ? null : (
         <Button
           variant="ghost"
           size="icon"
-          data-testid="list-item-assignee"
-          ariaLabelTextId="lists.items.assignee.label"
-          onClick={() => onOpenAssignee(item)}
+          data-testid="list-item-actions"
+          onClick={() => onOpenActions(item)}
         >
-          {assignee === undefined ? (
-            <span aria-hidden="true" style={mobileUnassignedAvatarStyle}>
-              +
-            </span>
-          ) : (
-            <Avatar initials={initialsOf(assignee.label)} size="1.5rem" />
-          )}
+          <VisuallyHidden>
+            <Text variant="body" textId="lists.items.actions.label" values={{ text: item.text }} />
+          </VisuallyHidden>
+          <MaterialIcon name="more_vert" size="1.5rem" color={cssVar("color-muted")} />
         </Button>
-      )}
-      {readOnly ? null : (
-        <ListItemActionsMenu
-          item={item}
-          onEditText={() => setIsEditing(true)}
-          onTrash={() => handlers.onTrash(item)}
-        />
       )}
     </li>
   );
