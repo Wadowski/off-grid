@@ -50,6 +50,7 @@ describe("view navigation", () => {
   it("accepts a real calendar date and rejects anything else", () => {
     expect(parseDateParam("2025-10-23")).toBe("2025-10-23");
     expect(parseDateParam("2025-02-30")).toBeNull();
+    expect(parseDateParam("2026-13-45")).toBeNull();
     expect(parseDateParam("23.10.2025")).toBeNull();
     expect(parseDateParam(null)).toBeNull();
   });

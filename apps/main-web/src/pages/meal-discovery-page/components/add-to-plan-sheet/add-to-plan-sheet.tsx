@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { addMealPlanItem } from "../../../../food/food-api.js";
 import { ADD_TO_PLAN_DATE_CHOICES, PLANNER_FOOD_TYPES } from "../../../../food/constants.js";
+import { isPlanEntryComplete } from "../../../../food/is-plan-entry-complete.js";
 import { toPlanDate } from "../../../../food/meal-plan-week.js";
 import type { PlanFoodType } from "../../../../food/types.js";
 import { useIsNarrow } from "../../../../media/use-is-narrow.js";
@@ -38,7 +39,7 @@ export const AddToPlanSheet = ({ card, onClose }: AddToPlanSheetProps) => {
   const startTime = chosenStartTime ?? FOOD_PLAN_DEFAULT_START_TIMES[foodType];
   const energy = card.energy;
   const close = () => dialogRef.current?.close();
-  const incomplete = date === "" || startTime === "" || !(Number(servings) > 0);
+  const incomplete = !isPlanEntryComplete({ date, startTime, servings });
 
   const save = async () => {
     setSaving(true);
@@ -139,6 +140,7 @@ export const AddToPlanSheet = ({ card, onClose }: AddToPlanSheetProps) => {
           type="number"
           data-testid="add-to-plan-servings"
           min={1}
+          max={1000}
           label={<Text variant="label" textId="food.addToPlan.servings" />}
           value={servings}
           onChange={(event) => setServings(event.target.value)}

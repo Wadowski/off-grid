@@ -44,6 +44,11 @@ export const buttonSizeStyles: Record<ButtonSize, CSSProperties> = {
     minHeight: "2.75rem",
     padding: "0",
   },
+  "icon-small": {
+    minWidth: "1.75rem",
+    minHeight: "1.75rem",
+    padding: "0",
+  },
 };
 
 export const buttonAlignStyles: Record<ButtonAlign, CSSProperties> = {
@@ -80,5 +85,16 @@ export const buttonVariantStyles: Record<ButtonVariant, CSSProperties> = {
     borderColor: "transparent",
     color: cssVar("color-muted"),
     padding: cssVar("space-1"),
+  },
+  dashed: {
+    background: "transparent",
+    borderStyle: "dashed",
+    borderColor: cssVar("color-line"),
+    color: cssVar("color-muted"),
+  },
+  selected: {
+    background: cssVar("color-accent-soft"),
+    borderColor: cssVar("color-accent"),
+    color: cssVar("color-fg"),
   },
 };

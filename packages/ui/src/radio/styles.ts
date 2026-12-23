@@ -18,9 +18,33 @@ export const radioCenteredLabelStyle: CSSProperties = {
   textAlign: "center",
 };
 
+export const radioRowLabelStyle: CSSProperties = {
+  ...radioLabelStyle,
+  alignItems: "center",
+  gap: cssVar("space-7"),
+  minHeight: "2.75rem",
+  padding: `0 ${cssVar("space-8")}`,
+  borderRadius: cssVar("radius-md"),
+};
+
+export const radioCheckedRowLabelStyle: CSSProperties = {
+  ...radioRowLabelStyle,
+  background: cssVar("color-accent-soft"),
+};
+
+export const radioRowContentStyle: CSSProperties = {
+  flex: 1,
+  minWidth: 0,
+};
+
 export const radioInputStyle: CSSProperties = {
   flexShrink: 0,
   margin: 0,
   marginTop: "2px",
   accentColor: cssVar("color-accent"),
+};
+
+export const radioRowInputStyle: CSSProperties = {
+  ...radioInputStyle,
+  marginTop: 0,
 };

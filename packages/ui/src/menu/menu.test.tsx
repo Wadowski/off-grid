@@ -208,4 +208,18 @@ describe("Menu", () => {
     expect(sortTrigger).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("menu", { hidden: true })).toHaveAttribute("aria-label", "Sort notes");
   });
+
+  it("draws a smaller trigger when asked", () => {
+    renderWithI18n(
+      <Menu
+        label="Actions for Photos"
+        items={[openItem()]}
+        triggerSize="icon-small"
+        triggerTestId="file-actions-trigger"
+        menuTestId="file-actions-menu"
+      />,
+    );
+
+    expect(trigger().style.minWidth).toBe("1.75rem");
+  });
 });

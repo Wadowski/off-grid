@@ -60,3 +60,11 @@ export const EMPTY_DISCOVERY_FILTERS = {
 export const ADD_TO_PLAN_DATE_CHOICES = 5;
 
 export const ANY_PREP_TIME_CODE = "any";
+
+export const PLANNER_WIDE_MEDIA_QUERY = "(min-width: 900px)";
+
+export const PLANNER_MEAL_LIMIT = 100;
+
+export const PLANNER_LIBRARY_PROBE_LIMIT = 1;
+
+export const GRID_SKELETON_CELL_COUNT = 40;

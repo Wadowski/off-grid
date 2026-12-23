@@ -49,4 +49,11 @@ describe("SkeletonGroup", () => {
     renderGroup("files-loading");
     expect(screen.getByTestId("files-loading")).toHaveAttribute("role", "status");
   });
+
+  it("announces the label it is given", () => {
+    renderWithI18n(<SkeletonGroup labelTextId="files.entryActions.open">{null}</SkeletonGroup>);
+
+    expect(screen.queryByText("Loading…")).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("Open");
+  });
 });

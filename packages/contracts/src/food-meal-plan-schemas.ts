@@ -17,7 +17,7 @@ export const MAX_PLAN_RANGE_DAYS = 62;
 
 const durationSchema = z.number().int().min(1).max(1440);
 
-const servingsSchema = z.number().int().min(1).max(1000);
+export const servingsSchema = z.number().int().min(1).max(1000);
 
 const itemNotesSchema = z.string().trim().min(1).max(500);
 
