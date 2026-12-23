@@ -91,6 +91,7 @@ export const AddMealDialog = ({
           onRetry={library.reload}
         />
         <AddMealFields
+          narrow={narrow}
           days={days}
           date={date}
           startTime={startTime}

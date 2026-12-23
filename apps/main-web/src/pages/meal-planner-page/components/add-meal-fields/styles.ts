@@ -15,3 +15,13 @@ export const dayFieldStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[1],
 };
+
+export const narrowFieldsStyle: CSSProperties = {
+  ...fieldsStyle,
+  gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+};
+
+export const fullRowDayFieldStyle: CSSProperties = {
+  ...dayFieldStyle,
+  gridColumn: "1 / -1",
+};

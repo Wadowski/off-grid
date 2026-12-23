@@ -3,10 +3,11 @@
 
 import { Select, Text, TextField } from "@offgrid/ui";
 import { formatPlanDate } from "../../../../food/format-plan-date.js";
-import { dayFieldStyle, fieldsStyle } from "./styles.js";
+import { dayFieldStyle, fieldsStyle, fullRowDayFieldStyle, narrowFieldsStyle } from "./styles.js";
 import type { AddMealFieldsProps } from "./types.js";
 
 export const AddMealFields = ({
+  narrow,
   days,
   date,
   startTime,
@@ -15,8 +16,8 @@ export const AddMealFields = ({
   onStartTimeChange,
   onServingsChange,
 }: AddMealFieldsProps) => (
-  <div style={fieldsStyle}>
-    <label style={dayFieldStyle}>
+  <div style={narrow ? narrowFieldsStyle : fieldsStyle}>
+    <label style={narrow ? fullRowDayFieldStyle : dayFieldStyle}>
       <Text variant="label" element="span" textId="food.planner.day" />
       <Select
         variant="field"
