@@ -8,7 +8,7 @@ import type { MealPlanItemMove, PlanFoodType } from "../../../food/types.js";
 
 import type { MovePlannedMealDialogProps } from "../types.js";
 import { plannerDialogActionsStyle, plannerDialogStyle, plannerFieldStyle } from "../styles.js";
-import { plannerFoodTypes } from "../planner-food-types.js";
+import { PLANNER_FOOD_TYPES } from "../../../food/constants.js";
 
 export const MovePlannedMealDialog = ({ item, onCancel, onSave }: MovePlannedMealDialogProps) => {
   const { t } = useTranslation();
@@ -36,7 +36,7 @@ export const MovePlannedMealDialog = ({ item, onCancel, onSave }: MovePlannedMea
           labelTextId="food.planner.moveToFoodType"
           value={foodType}
           onChange={(event) => setFoodType(event.target.value as PlanFoodType)}
-          options={plannerFoodTypes.map((type) => ({
+          options={PLANNER_FOOD_TYPES.map((type) => ({
             value: type,
             label: t(`food.planner.foodTypes.${type}`),
           }))}

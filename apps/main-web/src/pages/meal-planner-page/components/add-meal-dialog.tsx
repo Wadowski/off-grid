@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PlanFoodType } from "../../../food/types.js";
 import type { AddMealDialogProps } from "../types.js";
-import { plannerFoodTypes } from "../planner-food-types.js";
+import { PLANNER_FOOD_TYPES } from "../../../food/constants.js";
 import { plannerDialogActionsStyle, plannerDialogStyle, plannerFieldStyle } from "../styles.js";
 
 export const AddMealDialog = ({ meals, onCancel, onAdd }: AddMealDialogProps) => {
@@ -29,7 +29,7 @@ export const AddMealDialog = ({ meals, onCancel, onAdd }: AddMealDialogProps) =>
           labelTextId="food.planner.mealType"
           value={foodType}
           onChange={(event) => setFoodType(event.target.value as PlanFoodType)}
-          options={plannerFoodTypes.map((type) => ({
+          options={PLANNER_FOOD_TYPES.map((type) => ({
             value: type,
             label: t(`food.planner.foodTypes.${type}`),
           }))}

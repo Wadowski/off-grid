@@ -30,6 +30,24 @@ const renderList = (highlightedIndex: number, onSelect = vi.fn()) =>
   );
 
 describe("OptionList", () => {
+  it("shows the label content in place of the label and the trailing text in the option", () => {
+    render(
+      <OptionList
+        id={LIST_ID}
+        labelledBy={LABEL_ID}
+        items={[
+          { key: "milk", label: "Milk", labelContent: <mark>Oat milk</mark>, trailing: "4 uses" },
+        ]}
+        highlightedIndex={0}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    const option = screen.getByRole("option");
+    expect(option).toHaveTextContent("Oat milk4 uses");
+    expect(option.textContent).not.toContain("Milk4");
+  });
+
   it("renders a listbox named by its label with one option per item", () => {
     renderList(0);
 

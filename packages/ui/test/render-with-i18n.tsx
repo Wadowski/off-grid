@@ -16,15 +16,7 @@ await i18n.init({
         food: {
           mealStepRow: {
             stepLabel: "Step {{number}}",
-            earlyPrep: "Early prep",
-            leadTime: "{{hours}} h ahead",
-          },
-          mealIngredientLine: {
-            name: "Ingredient",
-            quantity: "Quantity",
-            unit: "Unit",
-            remove: "Remove",
-            removeLabel: "Remove ingredient",
+            prep: "Early prep: {{label}}, {{hours}} h ahead",
           },
           mealVersions: {
             heading: "Version history",

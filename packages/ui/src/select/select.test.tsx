@@ -12,7 +12,13 @@ const i18n = i18next.createInstance();
 await i18n.init({
   lng: "en",
   resources: {
-    en: { translation: { "role.label": "Role", "role.admin": "Administrator" } },
+    en: {
+      translation: {
+        "role.label": "Role",
+        "role.admin": "Administrator",
+        "role.of": "Role of {{name}}",
+      },
+    },
   },
 });
 
@@ -36,6 +42,14 @@ describe("Select", () => {
     renderWithI18n(<Select labelTextId="role.label" options={ROLE_OPTIONS} />);
 
     expect(screen.getByRole("combobox", { name: "Role" })).toBeInTheDocument();
+  });
+
+  it("fills the values of its translated label into its name", () => {
+    renderWithI18n(
+      <Select labelTextId="role.of" labelValues={{ name: "Ada" }} options={ROLE_OPTIONS} />,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Role of Ada" })).toBeInTheDocument();
   });
 
   it("renders option labels from their translation ids", () => {

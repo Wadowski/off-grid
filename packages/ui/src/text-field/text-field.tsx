@@ -25,6 +25,7 @@ export const TextField = ({
   footer,
   mono = false,
   variant = "default",
+  hideLabel,
   ...rest
 }: TextFieldProps) => {
   const generatedId = useId();
@@ -33,6 +34,7 @@ export const TextField = ({
   return (
     <TextFieldFrame
       label={label}
+      hideLabel={hideLabel}
       inputId={inputId}
       error={error}
       leading={leading}

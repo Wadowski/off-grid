@@ -17,7 +17,7 @@ describe("VersionHistory", () => {
 
     expect(screen.getByText("Version 2")).toBeInTheDocument();
     expect(screen.getByText("Version 1")).toBeInTheDocument();
-    expect(screen.getByText("18 Dec 2026")).toBeInTheDocument();
+    expect(screen.getByText("· 18 Dec 2026")).toBeInTheDocument();
   });
 
   it("marks only the current version", () => {

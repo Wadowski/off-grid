@@ -53,4 +53,14 @@ describe("TextField", () => {
 
     expect(screen.getByLabelText("Search")).toHaveClass("og-input", "og-text-field-bare");
   });
+
+  it("keeps a hidden label as the accessible name of the input", () => {
+    render(<TextField label="Quantity of Oats" hideLabel />);
+
+    const input = screen.getByRole("textbox", { name: "Quantity of Oats" });
+    expect(input).toBeInTheDocument();
+    expect(screen.getByText("Quantity of Oats").closest("span")).toHaveStyle({
+      position: "absolute",
+    });
+  });
 });
