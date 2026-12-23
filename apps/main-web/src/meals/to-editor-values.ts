@@ -27,6 +27,7 @@ type VersionForEditor = {
   readonly servings: number;
   readonly ingredients: readonly VersionIngredientLine[];
   readonly steps: readonly VersionStep[];
+  readonly coverFileId: string | null;
 };
 
 const toStoredUnitCode = (unit: string): StoredUnitCode => {
@@ -66,4 +67,5 @@ export const toEditorValues = (
   servings: version.servings,
   ingredients: version.ingredients.map((line) => toEditorLine(line, ingredientsById)),
   steps: version.steps.map(toEditorStep),
+  ...(version.coverFileId === null ? {} : { coverFileId: version.coverFileId }),
 });

@@ -21,3 +21,21 @@ export type MealDetails = {
   readonly ingredients: readonly MealDetailIngredient[];
   readonly steps: readonly MealDetailStep[];
 };
+
+export type MealCardNutrient = {
+  readonly amountPerServing: number;
+  readonly partial: boolean;
+};
+
+export type MealCard = {
+  readonly mealId: string;
+  readonly versionNumber: number;
+  readonly title: string;
+  readonly servings: number;
+  readonly coverFileId: string | null;
+  readonly typeNames: readonly string[];
+  readonly energy: MealCardNutrient | undefined;
+  readonly protein: MealCardNutrient | undefined;
+  readonly carbohydrates: MealCardNutrient | undefined;
+  readonly fat: MealCardNutrient | undefined;
+};

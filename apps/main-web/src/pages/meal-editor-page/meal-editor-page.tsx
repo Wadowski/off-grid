@@ -48,6 +48,7 @@ export const MealEditorPage = () => {
   const [lines, setLines] = useState<readonly IngredientLine[]>([]);
   const [names, setNames] = useState<ReadonlyMap<string, string>>(new Map());
   const [steps, setSteps] = useState<readonly MealEditorStep[]>([{ instruction: "" }]);
+  const [coverFileId, setCoverFileId] = useState<string | undefined>(undefined);
   const [editor, setEditor] = useState<EditorState>({
     baseVersion: undefined,
     owned: true,
@@ -68,6 +69,7 @@ export const MealEditorPage = () => {
       setLines(loaded.values.ingredients as readonly IngredientLine[]);
       setSteps(loaded.values.steps);
       setNames(loaded.names);
+      setCoverFileId(loaded.values.coverFileId);
       setEditor({ baseVersion: loaded.baseVersion, owned: loaded.owned, loaded: true });
     });
   }, [mealId, currentUserId]);
@@ -96,6 +98,7 @@ export const MealEditorPage = () => {
     servings: Number(servings),
     ingredients: lines,
     steps: steps.filter((step) => step.instruction.trim() !== ""),
+    coverFileId,
   });
 
   const save = async () => {

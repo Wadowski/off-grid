@@ -107,3 +107,8 @@ export const getContentTicketUrl = async (
   const { ticket } = await webFilesClient.createContentTicket(fileId, options);
   return webFilesClient.contentTicketUrl(ticket);
 };
+
+export const getSharedCoverUrl = async (fileId: string, signal?: AbortSignal): Promise<string> => {
+  const { ticket } = await webFilesClient.createSharedCoverTicket(fileId, signal);
+  return webFilesClient.contentTicketUrl(ticket);
+};

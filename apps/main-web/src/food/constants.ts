@@ -43,3 +43,5 @@ export const DISPLAY_UNIT_LABELS: Readonly<Record<DisplayUnitCode | "kcal", stri
 };
 
 export const INGREDIENTS_PATH = "/meals/ingredients";
+
+export const MEAL_DISCOVERY_SEARCH_DEBOUNCE_MS = 250;

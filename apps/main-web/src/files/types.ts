@@ -519,3 +519,14 @@ export type FileDragState = {
   readonly onDragLeave: (event: DragEvent<HTMLElement>) => void;
   readonly onDrop: (event: DragEvent<HTMLElement>) => void;
 };
+
+export type SharedCoverState =
+  | { readonly status: "none" }
+  | { readonly status: "loading" }
+  | { readonly status: "unavailable" }
+  | { readonly status: "ready"; readonly src: string };
+
+export type SharedCover = {
+  readonly state: SharedCoverState;
+  readonly reportFailure: () => void;
+};
