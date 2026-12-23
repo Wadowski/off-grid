@@ -4,6 +4,7 @@
 import { Button, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { formatPlanDate } from "../../../../food/format-plan-date.js";
+import { formatWeekdayDay } from "../../../../food/format-weekday-day.js";
 import {
   noStripDotStyle,
   selectedStripDayStyle,
@@ -33,7 +34,7 @@ export const WeekStrip = ({ days, selected, today, itemsOn, onSelect }: WeekStri
             aria-pressed={isSelected}
             aria-current={date === today ? "date" : undefined}
             aria-label={t("food.planner.mealCount", {
-              day: formatPlanDate(date, { weekday: "long", day: "numeric" }),
+              day: formatWeekdayDay(date, "long"),
               count,
             })}
             data-testid={`planner-day-${date}`}
@@ -46,9 +47,12 @@ export const WeekStrip = ({ days, selected, today, itemsOn, onSelect }: WeekStri
                 style={stripWeekdayStyle}
                 value={formatPlanDate(date, { weekday: "short" })}
               />
-              <span style={highlighted ? todayStripNumberStyle : stripNumberStyle}>
-                {formatPlanDate(date, { day: "numeric" })}
-              </span>
+              <Text
+                variant="body"
+                element="span"
+                style={highlighted ? todayStripNumberStyle : stripNumberStyle}
+                value={formatPlanDate(date, { day: "numeric" })}
+              />
               <span style={count > 0 ? stripDotStyle : noStripDotStyle} />
             </span>
           </Button>

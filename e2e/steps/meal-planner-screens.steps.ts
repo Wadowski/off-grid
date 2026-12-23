@@ -374,6 +374,6 @@ Then(
   "the day view shows a warning that a prep step is overdue for {string}",
   async ({ page }, title: string) => {
     const item = sectionFor(page, currentDate(page)).locator("li", { hasText: title });
-    await expect(item.getByRole("status")).toContainText(PREP_WARNING_TEXT);
+    await expect(item.getByRole("status").filter({ hasText: PREP_WARNING_TEXT })).toBeVisible();
   },
 );

@@ -101,8 +101,6 @@ export type AddMealPlanItemInput = {
   servings?: number;
 };
 
-export type MealOption = { id: string; title: string };
-
 export type NutrientAmount = {
   readonly code: string;
   readonly amountPerServing: number;
@@ -128,8 +126,6 @@ export type MealPlanItemMove = { foodType?: PlanFoodType; date?: string };
 export type PrepStep = { prepLeadTimeMinutes: number | null; prepLabel: string | null };
 
 export type StepsByVersion = Readonly<Record<string, readonly PrepStep[]>>;
-
-export type PhoneMode = "day" | "week";
 
 export type FoodMealSearchResult = components["schemas"]["FoodMealList"]["meals"][number];
 

@@ -22,9 +22,12 @@ export const WeekDayHeader = ({ date, isToday, energy }: WeekDayHeaderProps) => 
       style={isToday ? todayWeekdayStyle : weekdayStyle}
       value={formatPlanDate(date, { weekday: "short" })}
     />
-    <span style={isToday ? todayNumberStyle : dayNumberStyle}>
-      {formatPlanDate(date, { day: "numeric" })}
-    </span>
+    <Text
+      variant="body"
+      element="span"
+      style={isToday ? todayNumberStyle : dayNumberStyle}
+      value={formatPlanDate(date, { day: "numeric" })}
+    />
     {isToday ? (
       <VisuallyHidden>
         <Text variant="caption" element="span" textId="food.planner.today" />

@@ -3,8 +3,8 @@
 
 import { Select, Text, TextField } from "@offgrid/ui";
 import { formatPlanDate } from "../../../../food/format-plan-date.js";
-import { dayFieldStyle, fieldsStyle } from "../add-meal-dialog/styles.js";
-import type { AddMealFieldsProps } from "../add-meal-dialog/types.js";
+import { dayFieldStyle, fieldsStyle } from "./styles.js";
+import type { AddMealFieldsProps } from "./types.js";
 
 export const AddMealFields = ({
   days,

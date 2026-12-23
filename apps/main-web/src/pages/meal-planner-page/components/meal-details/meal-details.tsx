@@ -3,8 +3,8 @@
 
 import { Text } from "@offgrid/ui";
 import { EnergyText } from "../energy-text/energy-text.js";
-import { mealDetailsStyle } from "../meal-picker/styles.js";
-import type { MealDetailsProps } from "../meal-picker/types.js";
+import { mealDetailsStyle } from "./styles.js";
+import type { MealDetailsProps } from "./types.js";
 
 export const MealDetails = ({ meal }: MealDetailsProps) => (
   <span style={mealDetailsStyle}>

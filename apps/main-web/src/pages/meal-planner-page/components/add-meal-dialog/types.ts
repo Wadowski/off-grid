@@ -11,13 +11,3 @@ export type AddMealDialogProps = {
   readonly onClose: () => void;
   readonly onAdd: (values: AddMealValues) => Promise<void>;
 };
-
-export type AddMealFieldsProps = {
-  readonly days: readonly string[];
-  readonly date: string;
-  readonly startTime: string;
-  readonly servings: string;
-  readonly onDateChange: (date: string) => void;
-  readonly onStartTimeChange: (startTime: string) => void;
-  readonly onServingsChange: (servings: string) => void;
-};

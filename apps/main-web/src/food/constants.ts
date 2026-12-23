@@ -65,3 +65,5 @@ export const ANY_PREP_TIME_CODE = "any";
 export const PLANNER_WIDE_MEDIA_QUERY = "(min-width: 900px)";
 
 export const PLANNER_MEAL_LIMIT = 100;
+
+export const GRID_SKELETON_CELL_COUNT = 40;

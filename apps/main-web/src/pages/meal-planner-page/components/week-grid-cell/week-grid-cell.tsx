@@ -3,7 +3,7 @@
 
 import { Button, MaterialIcon } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { formatPlanDate } from "../../../../food/format-plan-date.js";
+import { formatWeekdayDay } from "../../../../food/format-weekday-day.js";
 import { PlannedMealCard } from "../planned-meal-card/planned-meal-card.js";
 import {
   cellAddStyle,
@@ -27,7 +27,7 @@ export const WeekGridCell = ({
   const { t } = useTranslation();
   const values = {
     foodType: t(`food.planner.foodTypes.${foodType}`).toLocaleLowerCase(),
-    day: formatPlanDate(date, { weekday: "short", day: "numeric" }),
+    day: formatWeekdayDay(date, "short"),
   };
 
   return (

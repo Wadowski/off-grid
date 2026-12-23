@@ -1,15 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ToastProvider } from "../../toasts/index.js";
 import { MealPlannerPage } from "./meal-planner-page.js";
 
 const mocks = vi.hoisted(() => ({
   listMealPlans: vi.fn(),
   searchFoodMeals: vi.fn(),
   getMealVersion: vi.fn(),
+  getMealVersionNutrition: vi.fn(),
   removeMealPlanItem: vi.fn(),
   addMealPlanItem: vi.fn(),
   moveMealPlanItem: vi.fn(),
@@ -19,6 +21,7 @@ vi.mock("../../food/food-api.js", () => ({
   listMealPlans: mocks.listMealPlans,
   searchFoodMeals: mocks.searchFoodMeals,
   getMealVersion: mocks.getMealVersion,
+  getMealVersionNutrition: mocks.getMealVersionNutrition,
   removeMealPlanItem: mocks.removeMealPlanItem,
   addMealPlanItem: mocks.addMealPlanItem,
   moveMealPlanItem: mocks.moveMealPlanItem,
@@ -26,7 +29,6 @@ vi.mock("../../food/food-api.js", () => ({
 
 const MEAL_ID = "9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 const ITEM_ID = "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
-const NOW = "2026-12-19T10:00:00.000Z";
 
 const item = {
   id: ITEM_ID,
@@ -35,84 +37,257 @@ const item = {
   startTime: "08:00",
   durationMinutes: 30,
   servings: 1,
-  notes: null,
   status: "planned",
   mealId: MEAL_ID,
-  mealVersionId: "0f1e2d3c-4b5a-4968-8778-6a5b4c3d2e1f",
   versionNumber: 1,
-  latestVersionNumber: 1,
   newerVersionAvailable: false,
   title: "Porridge",
   version: 1,
-  createdAt: NOW,
-  updatedAt: NOW,
 };
 
-const setViewport = (wide: boolean) => {
+const plansOf = (...items: readonly object[]) => ({
+  plans: [{ date: "2026-03-02", notes: null, version: 1, items }],
+});
+
+const libraryMeal = {
+  id: MEAL_ID,
+  currentVersion: { title: "Porridge", servings: 2, prepMinutes: 5, cookMinutes: 10 },
+  nutrition: { nutrients: [{ code: "energy", amountPerServing: 420, partial: false }] },
+};
+
+const setViewport = (width: number) => {
   window.matchMedia = ((query: string) => ({
-    matches: wide,
+    matches: query.includes("min-width") ? width >= 900 : width <= 639,
     media: query,
-    onchange: null,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
-    addListener: () => undefined,
-    removeListener: () => undefined,
-    dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
 };
 
-const renderPlannerAt = (date: string) =>
-  render(
-    <MemoryRouter initialEntries={[`/meals/planner?date=${date}`]}>
-      <MealPlannerPage />
+const renderPlanner = (width = 1280) => {
+  setViewport(width);
+  return render(
+    <MemoryRouter initialEntries={["/meals/planner?date=2026-03-02"]}>
+      <ToastProvider placement="bottom-start">
+        <MealPlannerPage />
+      </ToastProvider>
     </MemoryRouter>,
   );
+};
+
+const slot = (foodType: string, date = "2026-03-02") =>
+  screen.getByTestId(`meal-planner-${foodType}-${date}`);
+
+const openActionsOnPhone = async () => {
+  fireEvent.click(await screen.findByTestId(`planner-menu-${ITEM_ID}`));
+};
 
 describe("MealPlannerPage", () => {
   beforeEach(() => {
-    mocks.listMealPlans.mockResolvedValue({
-      plans: [{ date: "2026-03-02", notes: null, version: 1, items: [item] }],
-    });
-    mocks.searchFoodMeals.mockResolvedValue({ meals: [], nextCursor: null });
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    };
+    mocks.listMealPlans.mockResolvedValue(plansOf(item));
+    mocks.searchFoodMeals.mockResolvedValue({ meals: [libraryMeal], nextCursor: null });
     mocks.getMealVersion.mockResolvedValue({ steps: [] });
+    mocks.getMealVersionNutrition.mockResolvedValue(libraryMeal.nutrition);
   });
 
   afterEach(() => {
     cleanup();
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
-  it("shows the planned meal in its food type row on a wide screen", async () => {
-    setViewport(true);
+  it("shows the planned meal in its row with the default time of the type", async () => {
+    renderPlanner();
 
-    renderPlannerAt("2026-03-02");
+    await screen.findByTestId("meal-planner-week");
+
+    expect(slot("breakfast")).toHaveTextContent("Porridge");
+    expect(screen.getByText("08:00")).toBeInTheDocument();
+    expect(screen.getByText("16:00")).toBeInTheDocument();
+  });
+
+  it("totals the calories of each day and shows a dash for a day without any", async () => {
+    renderPlanner();
+
+    await waitFor(() =>
+      expect(screen.getByTestId("planner-day-total-2026-03-02")).toHaveTextContent("420 kcal"),
+    );
+    expect(screen.getByTestId("planner-day-total-2026-03-03")).toHaveTextContent("—");
+  });
+
+  it("marks a total as partial when a value is partial", async () => {
+    mocks.getMealVersionNutrition.mockResolvedValue({
+      nutrients: [{ code: "energy", amountPerServing: 420, partial: true }],
+    });
+
+    renderPlanner();
+
+    await waitFor(() =>
+      expect(screen.getByTestId("planner-day-total-2026-03-02")).toHaveTextContent(
+        "420* kcalpartial",
+      ),
+    );
+  });
+
+  it("notes a newer version and an overdue prep step on the card", async () => {
+    mocks.listMealPlans.mockResolvedValue(plansOf({ ...item, newerVersionAvailable: true }));
+    mocks.getMealVersion.mockResolvedValue({
+      steps: [{ prepLeadTimeMinutes: 60, prepLabel: "Soak oats" }],
+    });
+
+    renderPlanner();
+
+    expect(await screen.findByText("New version")).toBeInTheDocument();
+    expect(await screen.findByText("Start prep now: Soak oats")).toBeInTheDocument();
+  });
+
+  it("adds the chosen meal to the slot of the empty cell", async () => {
+    mocks.addMealPlanItem.mockResolvedValue(undefined);
+    renderPlanner();
+
+    fireEvent.click(await screen.findByTestId("planner-add-lunch-2026-03-03"));
+    fireEvent.click(await screen.findByRole("radio", { name: /Porridge/ }));
+    fireEvent.click(screen.getByTestId("planner-add-save"));
+
+    await waitFor(() =>
+      expect(mocks.addMealPlanItem).toHaveBeenCalledWith("2026-03-03", {
+        foodType: "lunch",
+        mealId: MEAL_ID,
+        startTime: "13:00",
+        servings: 2,
+      }),
+    );
+    await waitFor(() => expect(screen.queryByTestId("planner-add-dialog")).not.toBeInTheDocument());
+  });
+
+  it("searches the meals by the typed text", async () => {
+    renderPlanner();
+
+    fireEvent.click(await screen.findByTestId("planner-add"));
+    fireEvent.change(screen.getByTestId("planner-add-search"), { target: { value: "porr" } });
+
+    await waitFor(() =>
+      expect(mocks.searchFoodMeals).toHaveBeenCalledWith(
+        { q: "porr", limit: 100 },
+        expect.anything(),
+      ),
+    );
+  });
+
+  it("says when the meal could not be added", async () => {
+    mocks.addMealPlanItem.mockRejectedValue(new Error("refused"));
+    renderPlanner();
+
+    fireEvent.click(await screen.findByTestId("planner-add"));
+    fireEvent.click(await screen.findByRole("radio", { name: /Porridge/ }));
+    fireEvent.click(screen.getByTestId("planner-add-save"));
+
+    expect(await screen.findByText("The meal could not be added.")).toHaveAttribute(
+      "role",
+      "alert",
+    );
+  });
+
+  it("moves a meal with only the changed fields and only when something changed", async () => {
+    mocks.moveMealPlanItem.mockResolvedValue(undefined);
+    renderPlanner(390);
+
+    await openActionsOnPhone();
+    fireEvent.click(screen.getByTestId(`planner-move-${ITEM_ID}`));
+    const dialog = await screen.findByTestId("planner-move-dialog");
+
+    expect(dialog).toHaveTextContent("Porridge · now Monday breakfast");
+    expect(within(dialog).getByTestId("planner-move-save")).toBeDisabled();
+
+    fireEvent.click(within(dialog).getByTestId("planner-move-day-2026-03-05"));
+    fireEvent.click(within(dialog).getByTestId("planner-move-save"));
+
+    await waitFor(() =>
+      expect(mocks.moveMealPlanItem).toHaveBeenCalledWith(
+        expect.objectContaining({ id: ITEM_ID }),
+        { date: "2026-03-05" },
+      ),
+    );
+  });
+
+  it("removes a planned meal and says when that fails", async () => {
+    mocks.removeMealPlanItem.mockRejectedValue(new Error("offline"));
+    renderPlanner(390);
+
+    await openActionsOnPhone();
+    fireEvent.click(screen.getByTestId(`planner-remove-${ITEM_ID}`));
+
+    expect(await screen.findByText("The meal could not be removed.")).toBeInTheDocument();
+    expect(mocks.removeMealPlanItem).toHaveBeenCalledWith("2026-03-02", ITEM_ID);
+  });
+
+  it("keeps the week on screen while it reloads after a change", async () => {
+    mocks.removeMealPlanItem.mockResolvedValue(undefined);
+    renderPlanner(390);
+    await openActionsOnPhone();
+    mocks.listMealPlans.mockReturnValue(new Promise(() => undefined));
+
+    fireEvent.click(screen.getByTestId(`planner-remove-${ITEM_ID}`));
+
+    await waitFor(() => expect(mocks.listMealPlans).toHaveBeenCalledTimes(2));
+    expect(screen.getByTestId("meal-planner-day")).toBeInTheDocument();
+    expect(screen.queryByTestId("meal-planner-loading")).not.toBeInTheDocument();
+  });
+
+  it("shows the chosen day of the week strip on a phone", async () => {
+    mocks.listMealPlans.mockResolvedValue(plansOf(item));
+    renderPlanner(390);
+
+    expect(await screen.findByTestId("planner-day-summary")).toHaveTextContent("Monday, 1 meal");
+    expect(screen.getByRole("button", { name: "Monday 2, 1 meal" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Tuesday 3, no meals" }));
+
+    expect(screen.getByTestId("planner-day-summary")).toHaveTextContent("Tuesday, no meals");
+    expect(screen.getByRole("button", { name: "Add breakfast" })).toBeInTheDocument();
+  });
+
+  it("offers to create a meal when there are no meals and nothing is planned", async () => {
+    mocks.listMealPlans.mockResolvedValue({ plans: [] });
+    mocks.searchFoodMeals.mockResolvedValue({ meals: [], nextCursor: null });
+
+    renderPlanner();
+
+    expect(await screen.findByText("You have no meals yet.")).toBeInTheDocument();
+    expect(screen.queryByTestId("planner-add")).not.toBeInTheDocument();
+  });
+
+  it("keeps the planner when the week has meals although the library is empty", async () => {
+    mocks.searchFoodMeals.mockResolvedValue({ meals: [], nextCursor: null });
+
+    renderPlanner();
 
     expect(await screen.findByTestId("meal-planner-week")).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.getByTestId("meal-planner-breakfast-2026-03-02")).toHaveTextContent("Porridge"),
-    );
   });
 
-  it("shows only the requested day on a narrow screen", async () => {
-    setViewport(false);
+  it("shows that the planner is loading", async () => {
+    mocks.listMealPlans.mockReturnValue(new Promise(() => undefined));
 
-    renderPlannerAt("2026-03-02");
+    renderPlanner();
 
-    expect(await screen.findByTestId("meal-planner-day")).toBeInTheDocument();
-    const columns = screen.getAllByTestId("meal-planner-day-column");
-    expect(columns.length).toBeGreaterThan(0);
-    columns.forEach((column) => expect(column).toHaveAttribute("data-date", "2026-03-02"));
-    await waitFor(() =>
-      expect(screen.getByTestId("meal-planner-breakfast-2026-03-02")).toHaveTextContent("Porridge"),
-    );
+    expect(await screen.findByText("Loading the meal planner")).toBeInTheDocument();
   });
 
-  it("says a day has no meals when nothing is planned", async () => {
-    setViewport(false);
-    mocks.listMealPlans.mockResolvedValue({ plans: [] });
+  it("offers to retry when the plans cannot be loaded", async () => {
+    mocks.listMealPlans.mockRejectedValueOnce(new Error("offline"));
+    renderPlanner();
 
-    renderPlannerAt("2026-03-02");
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
 
-    expect(await screen.findByText("No meals are planned for this day.")).toBeInTheDocument();
+    expect(await screen.findByTestId("meal-planner-week")).toBeInTheDocument();
   });
 });
