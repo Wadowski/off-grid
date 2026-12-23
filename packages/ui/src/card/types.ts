@@ -3,9 +3,11 @@
 
 import type { ReactNode } from "react";
 
-export type CardVariant = "elevated" | "outlined";
+export type CardVariant = "raised" | "outlined";
 
 export type CardProps = {
   readonly children: ReactNode;
   readonly variant?: CardVariant;
+  readonly labelledBy?: string;
+  readonly testId?: string;
 };

@@ -5,5 +5,4 @@ export type MealIngredientLineProps = {
   readonly name: string;
   readonly quantityLabel: string;
   readonly unitLabel: string;
-  readonly onRemove?: () => void;
 };

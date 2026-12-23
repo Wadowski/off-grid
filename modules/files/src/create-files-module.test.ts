@@ -40,7 +40,7 @@ describe("createFilesModule", () => {
       db: {} as ModuleDatabase,
     });
 
-    expect(subscribeToEvents).toHaveBeenCalledTimes(1);
+    expect(subscribeToEvents).toHaveBeenCalledTimes(2);
     expect(subscribeToEvents).toHaveBeenCalledWith(
       expect.objectContaining({
         name: "files-family-membership",
@@ -67,5 +67,23 @@ describe("createFilesModule", () => {
       "files-personal-drive-from-user-created",
       "files-family-drive-from-family-created",
     ]);
+  });
+
+  it("registers one shared cover subscription for both meal events", () => {
+    const module = createFilesModule({
+      directory: "/data/files",
+      maxUploadBytes: 1024,
+      trashRetentionDays: 30,
+    });
+    const subscribeToEvents = vi.fn();
+
+    module.registerSubscribers({
+      eventBus: { subscribeToEvents, subscribe: vi.fn() } as unknown as EventBus,
+      db: {} as ModuleDatabase,
+    });
+
+    expect(subscribeToEvents).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "files-shared-cover-from-meals", runAs: "files" }),
+    );
   });
 });

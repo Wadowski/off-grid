@@ -519,3 +519,25 @@ export type FileDragState = {
   readonly onDragLeave: (event: DragEvent<HTMLElement>) => void;
   readonly onDrop: (event: DragEvent<HTMLElement>) => void;
 };
+
+export type ImageUrlState =
+  | { readonly status: "none" }
+  | { readonly status: "loading" }
+  | { readonly status: "unavailable" }
+  | { readonly status: "ready"; readonly src: string };
+
+export type ImageUrl = {
+  readonly state: ImageUrlState;
+  readonly reportFailure: () => void;
+};
+
+export type ImageUrlLoad = (fileId: string, signal?: AbortSignal) => Promise<string>;
+
+export type CoverUploadState = {
+  readonly uploading: boolean;
+  readonly errorTextId: CoverUploadErrorTextId | null;
+  readonly upload: (file: File) => Promise<FileEntry["id"] | null>;
+};
+
+export type CoverUploadErrorTextId =
+  "food.coverPhoto.unsupported" | "food.coverPhoto.tooLarge" | "food.coverPhoto.uploadFailed";

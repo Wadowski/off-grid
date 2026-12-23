@@ -41,6 +41,8 @@ Row-level security is the second wall. A personal list is visible to its owner o
 
 The first wall is `packages/access-control`. `resolveListAccess` gives the owner of a personal list and the members of its family `manage`, a sharee the access of the share (`view` or `edit`), and everyone else nothing (not found). Reads need `view`, the title needs `edit`, and archive, trash, restore and share need `manage`. A `view` or `edit` sharee who tries a forbidden action gets 403 `FORBIDDEN`. A share can be changed or removed by its sharer, by the owner of a personal list, or by a family admin of a family list (`lists.family_member_role`); a sharee can always remove their own share.
 
+An item's assignee must be able to see the list: the owner of a personal list, a member of the family of a family list, or a person the list is shared with (ADR 0066 section 3). Removing a share does not clear the assignments of that person yet.
+
 Migration `20261224000000_lists_item_sharee_read` (from OG-272) adds `item_sharee_read`, so a sharee can read the items of a shared list (same test as `list_sharee_read`).
 
 Migrations `20261223000000_lists_family_member_role`, `20261223000100_lists_sharing` and `20261223000200_lists_user_directory` add the tables and the policies. `lists.can_insert_list_share(list_id, target)` is the only `SECURITY DEFINER` function of the module (ADR 0068). It is owned by `offgrid_migrator`, has `search_path = lists, pg_temp`, is `STABLE`, takes two ids and returns a boolean, and is granted to `offgrid_app` alone. It returns true only for the owner of a personal list or a member of the family that owns a family list, when the target is neither the caller nor a member of that family. The insert policy on `lists.list_access` calls it. `lists.user_directory` is a read-only copy of display names, fed by `user-created-v1` and `user-profile-updated-v1`, for the share picker. When a member leaves a family, `lists-sharer-left-family` deletes the shares that person made on that family's lists, in a context that only allows family rows.
@@ -54,5 +56,5 @@ A title or item text names a person as `@Display Name` (ADR 0057 rules, shared w
 - Items and their statuses (OG-269). Item-level checks and the "a view share cannot check an item" test belong to OG-269, which must use `resolveListAccess`.
 - The web mention picker and chips (OG-284), a mentionables endpoint for lists, and notices for shares (see ADR 0068). Mentions in list titles and item text are stored and notified (OG-283, ADR 0066 section 4).
 - Recurring events, guests and linking items from the calendar event flow. A failed removal after a failed link leaves the event in the calendar (ADR 0073).
-- The e2e scenarios in `e2e/features/lists/` stay `@wip` until the web app exists (OG-271 and its follow-ups).
+- Some e2e scenarios in `e2e/features/lists/` stay `@wip` until their part of the web app exists (OG-271 and its follow-ups). `item-suggestions.feature` runs since OG-280.
 - The list detail scenarios of `list-items.feature` (OG-279) are `@wip` until their steps exist and CI runs them.

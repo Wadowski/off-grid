@@ -35,18 +35,18 @@ describe("searchFoodMeals", { timeout: 60_000 }, () => {
     createFoodMeal(db.db, owner, buildMealContent(ingredientId, { title, translations }));
 
   const titles = async (input: Partial<Parameters<typeof searchFoodMeals>[1]> = {}) =>
-    (await searchFoodMeals(db.db, { includeArchived: false, limit: 25, ...input })).records.map(
-      (meal) => meal.currentVersion.title,
-    );
+    (
+      await searchFoodMeals(db.db, owner, { includeArchived: false, limit: 25, ...input })
+    ).records.map((meal) => meal.currentVersion.title);
 
   it("sorts by title and pages with a cursor", async () => {
     await createMeal("Pancakes");
     await createMeal("Apple pie");
     await createMeal("Muffins");
 
-    const first = await searchFoodMeals(db.db, { includeArchived: false, limit: 2 });
+    const first = await searchFoodMeals(db.db, owner, { includeArchived: false, limit: 2 });
     const cursor = decodeNameCursor(first.nextCursor ?? "");
-    const second = await searchFoodMeals(db.db, {
+    const second = await searchFoodMeals(db.db, owner, {
       includeArchived: false,
       limit: 2,
       ...(cursor === null ? {} : { cursor }),

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { COVER_MEDIA_TYPES } from "./constants.js";
 import type { z } from "zod";
 import type {
   createFoodMealRequestSchema,
@@ -68,6 +69,7 @@ import type { createFolderRequestSchema } from "./create-folder-request-schema.j
 import type { renameFileRequestSchema } from "./rename-file-request-schema.js";
 import type { moveFileRequestSchema } from "./move-file-request-schema.js";
 import type { createUploadRequestSchema } from "./create-upload-request-schema.js";
+import type { listItemSuggestionSchema } from "./list-item-suggestion-schema.js";
 
 export type FamilyId = z.infer<typeof familyIdSchema>;
 export type UserId = z.infer<typeof userIdSchema>;
@@ -177,3 +179,6 @@ export type PublishFoodMealVersionRequest = z.input<typeof publishFoodMealVersio
 export type AddFoodMealPlanItemRequest = z.input<typeof addFoodMealPlanItemRequestSchema>;
 export type MoveFoodMealPlanItemRequest = z.input<typeof moveFoodMealPlanItemRequestSchema>;
 export type FoodMealSearchQuery = z.input<typeof foodMealSearchQuerySchema>;
+export type ListItemSuggestion = z.infer<typeof listItemSuggestionSchema>;
+
+export type CoverMediaType = (typeof COVER_MEDIA_TYPES)[number];

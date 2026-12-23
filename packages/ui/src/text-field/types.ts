@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 
 export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "style" | "className"> & {
   readonly label: ReactNode;
@@ -12,6 +12,8 @@ export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "style"
   readonly footer?: ReactNode;
   readonly mono?: boolean;
   readonly variant?: "default" | "title" | "bare";
+  readonly ref?: Ref<HTMLInputElement>;
+  readonly hideLabel?: boolean;
 };
 
 export type TextFieldControlState = {
@@ -21,6 +23,7 @@ export type TextFieldControlState = {
 
 export type TextFieldFrameProps = {
   readonly label: ReactNode;
+  readonly hideLabel?: boolean;
   readonly inputId: string;
   readonly error?: ReactNode;
   readonly leading?: ReactNode;

@@ -3,19 +3,23 @@
 
 import type { CSSProperties } from "react";
 import { cssVar } from "../css-var.js";
-import type { CardVariant } from "./types.js";
 
-const surfaceStyle: CSSProperties = {
+export const cardStyle: CSSProperties = {
+  padding: cssVar("space-6"),
   borderRadius: cssVar("radius-lg"),
   background: cssVar("color-surface"),
   color: cssVar("color-fg"),
+  boxShadow: cssVar("elevation-2"),
 };
 
-export const cardStyles: Record<CardVariant, CSSProperties> = {
-  elevated: { ...surfaceStyle, padding: cssVar("space-6"), boxShadow: cssVar("elevation-2") },
-  outlined: {
-    ...surfaceStyle,
-    padding: cssVar("space-4"),
-    border: `1px solid ${cssVar("color-surface-2")}`,
-  },
+export const outlinedCardStyle: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  gap: cssVar("space-8"),
+  minWidth: 0,
+  padding: cssVar("space-4"),
+  borderRadius: cssVar("radius-lg"),
+  border: `1px solid ${cssVar("color-surface-2")}`,
+  background: cssVar("color-surface"),
+  color: cssVar("color-fg"),
 };

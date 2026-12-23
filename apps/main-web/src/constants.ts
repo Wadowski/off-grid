@@ -56,3 +56,5 @@ export const PASSWORD_ERROR_TEXT_IDS = new Map<string, CreateAccountErrorTextId>
   ["PASSWORD_TOO_COMMON", "createAccount.passwordTooCommon"],
   ["PASSWORD_CONTAINS_PERSONAL_DATA", "createAccount.passwordContainsPersonalData"],
 ]);
+
+export const WIDE_MEAL_DETAILS_MEDIA_QUERY = "(min-width: 1100px)";

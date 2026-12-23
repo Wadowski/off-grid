@@ -5,6 +5,8 @@ export const EVENT_NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*-v([1-9][0-9]*)
 
 export const SECOND_MS = 1000;
 
+export const COVER_MEDIA_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"] as const;
+
 export const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export const TIME_PATTERN = /^(\d{2}):(\d{2})$/;
@@ -117,3 +119,10 @@ export const FILE_SEARCH_MAX_LIMIT = 50;
 export const FILE_SEARCH_MAX_QUERY_LENGTH = 100;
 
 export const FILE_SEARCH_MAX_DRIVE_IDS = 10;
+
+export const FOOD_PLAN_DEFAULT_START_TIMES = {
+  breakfast: "08:00",
+  lunch: "13:00",
+  dinner: "18:00",
+  snack: "16:00",
+} as const;

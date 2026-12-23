@@ -13,7 +13,7 @@ import { toMealResponse } from "./to-meal-response.js";
 export const registerSearchFoodMeals = (api: FastifyInstance, context: FoodRouteContext): void => {
   api.get(
     "/food/meals",
-    withUser(context.currentUserId, async (request, reply) => {
+    withUser(context.currentUserId, async (request, reply, userId) => {
       const query = foodMealSearchQuerySchema.safeParse(request.query);
       if (!query.success) {
         return sendValidationFailed(reply, query.error);
@@ -23,12 +23,26 @@ export const registerSearchFoodMeals = (api: FastifyInstance, context: FoodRoute
       if (cursor === null) {
         return sendError(reply, 400, "VALIDATION_FAILED", "The cursor is not valid.");
       }
-      const { type: typeCodes, ...filters } = query.data;
-      const page = await searchFoodMeals(context.db, { ...filters, typeCodes, cursor });
+      const {
+        type: typeCodes,
+        diet: dietTypeCodes,
+        excludeAllergen: excludedAllergenCodes,
+        ...filters
+      } = query.data;
+      const page = await searchFoodMeals(context.db, userId, {
+        ...filters,
+        typeCodes,
+        dietTypeCodes,
+        excludedAllergenCodes,
+        cursor,
+      });
       const locale = parseRequestedLocale(request.headers["accept-language"]);
       return reply.send(
         foodMealListSchema.parse({
-          meals: page.records.map((record) => toMealResponse(record, locale)),
+          meals: page.records.map((record) => ({
+            ...toMealResponse(record, locale),
+            nutrition: record.nutrition,
+          })),
           nextCursor: page.nextCursor,
         }),
       );

@@ -56,3 +56,12 @@ export interface FilesTestAppOptions {
   readonly storage?: FileStorage;
   readonly maxUploadBytes?: number;
 }
+
+export interface UploadTestFileInput {
+  readonly userId: string;
+  readonly driveId: string;
+  readonly parentId?: string;
+  readonly name?: string;
+  readonly mimeType?: string;
+  readonly content?: string;
+}

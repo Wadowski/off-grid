@@ -19,15 +19,25 @@ describe("Card", () => {
     );
   });
 
-  it("draws a border instead of a shadow when outlined", () => {
+  it("draws a flat bordered surface for the outlined variant", () => {
     render(
       <Card variant="outlined">
-        <p>Details</p>
+        <p>Ingredients</p>
       </Card>,
     );
 
-    const card = screen.getByText("Details").parentElement;
+    const card = screen.getByText("Ingredients").parentElement;
     expect(card?.getAttribute("style")).toContain("var(--og-color-surface-2)");
     expect(card?.getAttribute("style")).not.toContain("box-shadow");
+  });
+
+  it("is a named section when a heading labels it", () => {
+    render(
+      <Card labelledBy="card-heading" testId="steps-card">
+        <h2 id="card-heading">Steps</h2>
+      </Card>,
+    );
+
+    expect(screen.getByRole("region", { name: "Steps" })).toBe(screen.getByTestId("steps-card"));
   });
 });

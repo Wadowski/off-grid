@@ -1,298 +1,97 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, MealIngredientLine, Text, TextField } from "@offgrid/ui";
-import { useEffect, useState } from "react";
+import { Button, Card, Skeleton, Text } from "@offgrid/ui";
 import { useNavigate, useParams } from "react-router-dom";
-import { webFoodClient } from "../../api/web-api-client.js";
-import { getFoodIngredient } from "../../food/food-api.js";
-import type { FoodIngredient } from "../../food/types.js";
-import { useIngredientSearch } from "../../food/use-ingredient-search.js";
-import { PageColumn } from "../../layouts/page-column/page-column.js";
+import { AsyncResourceFailed } from "../../async-resource/async-resource-failed/async-resource-failed.js";
+import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
+import { MealScreenHeader } from "../../layouts/meal-screen-header/meal-screen-header.js";
+import { PhoneActionBar } from "../../layouts/phone-action-bar/phone-action-bar.js";
+import { useMediaQuery } from "../../media/use-media-query.js";
 import { useSession } from "../../session/use-session.js";
-import { toCreateMealRequest } from "../../meals/to-create-meal-request.js";
-import type { MealEditorStep, MealEditorValues } from "../../meals/to-create-meal-request.js";
-import { toEditorValues } from "../../meals/to-editor-values.js";
-import type { MealIngredientLineValues } from "../../meals/to-meal-ingredient-input.js";
-import { mealEditorPageStyle } from "./styles.js";
-
-type IngredientLine = MealIngredientLineValues & {
-  readonly displayUnitCode: "g" | "ml" | "piece";
-  readonly optional: false;
-};
-
-type EditorState = {
-  readonly baseVersion: number | undefined;
-  readonly owned: boolean;
-  readonly loaded: boolean;
-};
-
-const DEFAULT_QUANTITY = 100;
-
-const toIngredientLine = (ingredient: FoodIngredient): IngredientLine => ({
-  ingredientId: ingredient.id,
-  displayQuantity: DEFAULT_QUANTITY,
-  displayUnitCode: ingredient.unit === "piece" ? "piece" : ingredient.unit === "ml" ? "ml" : "g",
-  optional: false,
-});
+import { MealEditorBackLabel } from "./components/meal-editor-back-label/meal-editor-back-label.js";
+import { MealEditorPrimaryAction } from "./components/meal-editor-primary-action/meal-editor-primary-action.js";
+import { MealFieldsCard } from "./components/meal-fields-card/meal-fields-card.js";
+import { MealIngredientsEditor } from "./components/meal-ingredients-editor/meal-ingredients-editor.js";
+import { MealStepsEditor } from "./components/meal-steps-editor/meal-steps-editor.js";
+import { mealEditorColumnStyle, mealEditorGridStyle, mealEditorPageStyle } from "./styles.js";
+import { useMealEditor } from "./use-meal-editor.js";
 
 export const MealEditorPage = () => {
   const navigate = useNavigate();
   const { mealId } = useParams();
   const session = useSession();
-  const currentUserId = session.status === "signedIn" ? session.user.id : undefined;
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [servings, setServings] = useState("2");
-  const [ingredientQuery, setIngredientQuery] = useState("");
-  const [lines, setLines] = useState<readonly IngredientLine[]>([]);
-  const [names, setNames] = useState<ReadonlyMap<string, string>>(new Map());
-  const [steps, setSteps] = useState<readonly MealEditorStep[]>([{ instruction: "" }]);
-  const [editor, setEditor] = useState<EditorState>({
-    baseVersion: undefined,
-    owned: true,
-    loaded: mealId === undefined,
-  });
-  const [saveFailed, setSaveFailed] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const search = useIngredientSearch({ query: ingredientQuery, categoryCode: "" });
-
-  useEffect(() => {
-    if (mealId === undefined) {
-      return;
-    }
-    void loadMealForEditing(mealId, currentUserId).then((loaded) => {
-      setTitle(loaded.values.title);
-      setDescription(loaded.values.description);
-      setServings(String(loaded.values.servings));
-      setLines(loaded.values.ingredients as readonly IngredientLine[]);
-      setSteps(loaded.values.steps);
-      setNames(loaded.names);
-      setEditor({ baseVersion: loaded.baseVersion, owned: loaded.owned, loaded: true });
-    });
-  }, [mealId, currentUserId]);
-
-  const addLine = (ingredient: FoodIngredient) => {
-    setLines((current) => [...current, toIngredientLine(ingredient)]);
-    setNames((current) => new Map(current).set(ingredient.id, ingredient.name));
-  };
-
-  const updateQuantity = (index: number, quantity: number) =>
-    setLines((current) =>
-      current.map((line, lineIndex) =>
-        lineIndex === index ? { ...line, displayQuantity: quantity } : line,
-      ),
-    );
-
-  const removeLine = (index: number) =>
-    setLines((current) => current.filter((_, lineIndex) => lineIndex !== index));
-
-  const updateStep = (index: number, step: MealEditorStep) =>
-    setSteps((current) => current.map((item, stepIndex) => (stepIndex === index ? step : item)));
-
-  const buildValues = (): MealEditorValues => ({
-    title,
-    description,
-    servings: Number(servings),
-    ingredients: lines,
-    steps: steps.filter((step) => step.instruction.trim() !== ""),
-  });
-
-  const save = async () => {
-    setSaving(true);
-    setSaveFailed(false);
-    try {
-      const request = toCreateMealRequest(buildValues());
-      if (mealId !== undefined && editor.owned && editor.baseVersion !== undefined) {
-        await webFoodClient.publishMealVersion(mealId, {
-          ...request,
-          basedOnVersion: editor.baseVersion,
-        });
-        navigate(`/meals/${mealId}`);
-        return;
-      }
-      const meal = await webFoodClient.createMeal(request);
-      navigate(`/meals/${meal.id}`);
-    } catch {
-      setSaveFailed(true);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const branch = async () => {
-    if (mealId === undefined || editor.baseVersion === undefined) {
-      return;
-    }
-    setSaving(true);
-    setSaveFailed(false);
-    try {
-      const forked = await webFoodClient.forkMealVersion(mealId, editor.baseVersion);
-      navigate(`/meals/${forked.id}/edit`);
-    } catch {
-      setSaveFailed(true);
-    } finally {
-      setSaving(false);
-    }
-  };
+  const editor = useMealEditor(mealId, session.status === "signedIn" ? session.user.id : undefined);
+  const phone = useMediaQuery(PHONE_CHROME_MEDIA_QUERY);
+  const backTo = mealId === undefined ? "/meals/planner" : `/meals/${mealId}`;
+  const primaryAction = <MealEditorPrimaryAction editor={editor} />;
 
   return (
-    <PageColumn>
-      <div style={mealEditorPageStyle}>
-        <Text
-          variant="heading"
-          textId={
-            mealId === undefined ? "food.mealEditor.newHeading" : "food.mealEditor.editHeading"
-          }
-        />
-        {editor.loaded ? null : <Text variant="body" textId="food.mealEditor.loading" />}
-        <TextField
-          label={<Text variant="label" textId="food.mealEditor.title" />}
-          value={title}
-          disabled={!editor.owned}
-          onChange={(event) => setTitle(event.target.value)}
-        />
-        <TextField
-          label={<Text variant="label" textId="food.mealEditor.description" />}
-          value={description}
-          disabled={!editor.owned}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-        <TextField
-          label={<Text variant="label" textId="food.mealEditor.servings" />}
-          type="number"
-          value={servings}
-          disabled={!editor.owned}
-          onChange={(event) => setServings(event.target.value)}
-        />
-        <Text variant="subheading" textId="food.mealEditor.ingredients" />
-        {editor.owned ? (
-          <>
-            <TextField
-              label={<Text variant="label" textId="food.mealEditor.searchIngredients" />}
-              value={ingredientQuery}
-              onChange={(event) => setIngredientQuery(event.target.value)}
-            />
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "8px" }}>
-              {search.ingredients.map((ingredient) => (
-                <li key={ingredient.id}>
-                  <Button variant="secondary" size="small" onClick={() => addLine(ingredient)}>
-                    <Text variant="action" value={ingredient.name} />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : null}
-        <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "8px" }}>
-          {lines.map((line, index) => (
-            <li
-              key={`${line.ingredientId}-${index}`}
-              style={{ display: "flex", gap: "8px", alignItems: "center" }}
-            >
-              <MealIngredientLine
-                name={names.get(line.ingredientId) ?? line.ingredientId}
-                quantityLabel={String(line.displayQuantity)}
-                unitLabel={line.displayUnitCode}
-                onRemove={editor.owned ? () => removeLine(index) : undefined}
-              />
-              {editor.owned ? (
-                <TextField
-                  label={<Text variant="label" textId="food.mealEditor.quantity" />}
-                  type="number"
-                  value={String(line.displayQuantity)}
-                  onChange={(event) => updateQuantity(index, Number(event.target.value))}
-                />
-              ) : null}
-            </li>
-          ))}
-        </ul>
-        <Text variant="subheading" textId="food.mealEditor.steps" />
-        {steps.map((step, index) => (
-          <div key={index} style={{ display: "grid", gap: "8px" }}>
-            <TextField
-              label={<Text variant="label" textId="food.mealEditor.stepInstruction" />}
-              value={step.instruction}
-              disabled={!editor.owned}
-              onChange={(event) => updateStep(index, { ...step, instruction: event.target.value })}
-            />
-            {editor.owned ? (
+    <div style={mealEditorPageStyle}>
+      <MealScreenHeader
+        backTo={backTo}
+        backLabel={
+          <MealEditorBackLabel phone={phone} mealId={mealId} savedTitle={editor.savedTitle} />
+        }
+        title={
+          <Text
+            variant="heading"
+            element="span"
+            textId={
+              mealId === undefined ? "food.mealEditor.newHeading" : "food.mealEditor.editHeading"
+            }
+          />
+        }
+        actions={
+          phone ? undefined : (
+            <>
               <Button
-                variant="ghost"
-                size="small"
-                onClick={() =>
-                  updateStep(index, {
-                    ...step,
-                    prep: step.prep === undefined ? { leadTimeHours: 1, prepLabel: "" } : undefined,
-                  })
-                }
+                variant="secondary"
+                onClick={() => navigate(backTo)}
+                data-testid="meal-editor-cancel"
               >
-                <Text variant="action" textId="food.mealEditor.needsEarlyPrep" />
+                <Text variant="label" textId="food.mealEditor.cancel" />
               </Button>
-            ) : null}
-            {step.prep === undefined ? null : (
-              <>
-                <TextField
-                  label={<Text variant="label" textId="food.mealEditor.leadTimeHours" />}
-                  type="number"
-                  value={String(step.prep.leadTimeHours)}
-                  disabled={!editor.owned}
-                  onChange={(event) =>
-                    updateStep(index, {
-                      ...step,
-                      prep: { ...step.prep!, leadTimeHours: Number(event.target.value) },
-                    })
-                  }
-                />
-                <TextField
-                  label={<Text variant="label" textId="food.mealEditor.prepLabel" />}
-                  value={step.prep.prepLabel}
-                  disabled={!editor.owned}
-                  onChange={(event) =>
-                    updateStep(index, {
-                      ...step,
-                      prep: { ...step.prep!, prepLabel: event.target.value },
-                    })
-                  }
-                />
-              </>
-            )}
+              {primaryAction}
+            </>
+          )
+        }
+      />
+      {editor.saveFailed ? (
+        <Text variant="error" role="alert" textId="food.mealEditor.saveFailed" />
+      ) : null}
+      {editor.status === "failed" ? (
+        <AsyncResourceFailed errorTextId="food.mealEditor.loadFailed" onRetry={editor.reload} />
+      ) : null}
+      {editor.status === "loading" ? (
+        <Card variant="outlined">
+          <Text variant="body" textId="food.mealEditor.loading" />
+          <Skeleton variant="block" height="8rem" />
+        </Card>
+      ) : null}
+      {editor.status === "ready" ? (
+        <div style={mealEditorGridStyle}>
+          <div style={mealEditorColumnStyle}>
+            <MealFieldsCard
+              draft={editor.draft}
+              disabled={!editor.owned}
+              onChange={editor.change}
+            />
+            <MealIngredientsEditor
+              draft={editor.draft}
+              owned={editor.owned}
+              onChange={editor.change}
+              onAdd={editor.addIngredient}
+            />
           </div>
-        ))}
-        {editor.owned ? (
-          <Button
-            variant="secondary"
-            onClick={() => setSteps((current) => [...current, { instruction: "" }])}
-          >
-            <Text variant="action" textId="food.mealEditor.addStep" />
-          </Button>
-        ) : null}
-        {saveFailed ? <Text variant="error" textId="food.mealEditor.saveFailed" /> : null}
-        {editor.owned ? (
-          <Button variant="primary" onClick={save} disabled={saving}>
-            <Text variant="action" textId="food.mealEditor.save" />
-          </Button>
-        ) : (
-          <Button variant="primary" onClick={branch} disabled={saving}>
-            <Text variant="action" textId="food.mealEditor.branch" />
-          </Button>
-        )}
-      </div>
-    </PageColumn>
+          <MealStepsEditor
+            steps={editor.draft.steps}
+            owned={editor.owned}
+            onChange={editor.change}
+          />
+        </div>
+      ) : null}
+      {phone ? <PhoneActionBar>{primaryAction}</PhoneActionBar> : null}
+    </div>
   );
-};
-
-const loadMealForEditing = async (mealId: string, currentUserId: string | undefined) => {
-  const meal = await webFoodClient.getMeal(mealId);
-  const ingredientIds = [
-    ...new Set(meal.currentVersion.ingredients.map((line) => line.ingredientId)),
-  ];
-  const ingredients = await Promise.all(ingredientIds.map((id) => getFoodIngredient(id)));
-  const ingredientsById = new Map(ingredients.map((ingredient) => [ingredient.id, ingredient]));
-  return {
-    values: toEditorValues(meal.currentVersion, ingredientsById),
-    names: new Map(ingredients.map((ingredient) => [ingredient.id, ingredient.name])),
-    baseVersion: meal.currentVersionNumber,
-    owned: currentUserId !== undefined && meal.createdBy === currentUserId,
-  };
 };

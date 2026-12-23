@@ -250,6 +250,7 @@ describe("buildOpenApiDocument calendar paths", () => {
       "/notes/{id}/todo",
       "/notes/{id}/todos/{index}",
       "/notes/{id}/trash",
+      "/shared-covers/{id}/content-tickets",
       "/system/update",
       "/system/update/apply",
       "/system/update/check",

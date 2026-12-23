@@ -8,6 +8,10 @@ export type VersionHistoryEntry = {
   readonly isCurrent: boolean;
 };
 
+export type VersionRowProps = {
+  readonly version: VersionHistoryEntry;
+};
+
 export type VersionHistoryProps = {
   readonly versions: readonly VersionHistoryEntry[];
 };

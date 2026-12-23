@@ -5,6 +5,7 @@ import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
 export const mealDetailsPageStyle: CSSProperties = {
-  display: "grid",
-  gap: tokens.space[5],
+  display: "flex",
+  flexDirection: "column",
+  gap: tokens.space[8],
 };

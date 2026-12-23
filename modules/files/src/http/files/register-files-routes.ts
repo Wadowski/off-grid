@@ -21,6 +21,7 @@ import { registerListDriveChildren } from "./register-list-drive-children.js";
 import { registerListDrives } from "./register-list-drives.js";
 import { registerListFileChildren } from "./register-list-file-children.js";
 import { registerSearchFiles } from "./register-search-files.js";
+import { registerCreateSharedCoverTicket } from "../shared-covers/register-create-shared-cover-ticket.js";
 import { registerTrashRoutes } from "../trash/register-trash-routes.js";
 
 export const registerFilesRoutes = (api: FastifyInstance, context: FilesRouteContext): void => {
@@ -31,6 +32,7 @@ export const registerFilesRoutes = (api: FastifyInstance, context: FilesRouteCon
   registerDownloadFile(api, context);
   registerCreateContentTicket(api, context);
   registerGetContentByTicket(api, context);
+  registerCreateSharedCoverTicket(api, context);
   registerDownloadFileVersion(api, context);
   registerListFileChildren(api, context);
   registerSearchFiles(api, context);

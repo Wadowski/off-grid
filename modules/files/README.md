@@ -8,11 +8,11 @@ Owner: module team (files)
 
 Under `modules/files/src/`, the standard layout of [modules/README.md](../README.md) applies. Each layer groups its files by feature.
 
-- `application/`: use cases, grouped in `files/`, `drives/`, `trash/`, `storage/` and `content-tickets/`. The error classes are in `application/errors/`. `read-as-user.ts` and `write-as-user.ts` open the transactions that set the request context.
+- `application/`: use cases, grouped in `files/`, `drives/`, `trash/`, `storage/`, `content-tickets/` and `shared-covers/`. The error classes are in `application/errors/`. `read-as-user.ts` and `write-as-user.ts` open the transactions that set the request context.
 - `domain/`: pure logic with no I/O: cursors, names, content headers and ranges, copy and purge planning, and content tickets.
 - `infrastructure/`: Prisma reads and writes, grouped by feature in the same way as `application/`.
 - `http/`: the route handlers for `files/` and `trash/`, and the mappers from records to responses.
-- `events/`: the publishers in `files/` and the subscribers in `drives/` and `family-membership/`.
+- `events/`: the publishers in `files/` and the subscribers in `drives/`, `family-membership/` and `shared-covers/`.
 - `workers/`: the trash purge, the storage integrity sweep and the content ticket prune.
 - `index.ts`: the only public entry point. `create-files-module.ts` wires the module, and `types.ts` and `constants.ts` hold its shared types and values.
 - Tests sit beside the file they test. The helpers for integration tests (a test app, seed data, a test database and a family membership helper) are in `modules/files/test/`.
@@ -127,8 +127,17 @@ The HTTP routes are listed in the API sections below, and the event payloads in 
 
 - `POST /files/:id/content-tickets` takes `{ "disposition": "attachment" | "inline", "versionId"?: uuid }` and answers 201 with `{ ticket, expiresAt }`. It checks the caller can see the file, or the version, with the same rules as the content route: 404 for a hidden, trashed or unknown target, and 400 `IS_FOLDER` for a folder. The response is `Cache-Control: no-store`.
 - `GET /file-content/:ticket` sends the bytes with the same headers and Range handling as the content route. It takes no bearer token and no cookie. An attachment ticket is single use and lives 60 seconds. An inline ticket can be used again and lives 5 minutes. An expired, unknown, malformed or spent ticket answers 404 with the same body. The response sends `Referrer-Policy: no-referrer`.
-- The ticket is 32 random bytes in base64url. The table `files.content_ticket` keeps only its SHA-256 hash, the user, the file, the resolved version, the disposition, the single-use flag and the expiry. A redeem reads one row through the transaction setting `app.files_content_ticket_hash`, and marks a single-use row as used in one conditional update. The row is read as the ticket's user when the bytes are opened, so row-level security and the trash rules still apply at redeem time.
+- The ticket is 32 random bytes in base64url. The table `files.content_ticket` keeps only its SHA-256 hash, the user, the file, the resolved version, the disposition, the single-use flag and the expiry. A redeem reads one row through the transaction setting `app.files_content_ticket_hash`, and marks a single-use row as used in one conditional update. The column `generic_name` makes the redeem send `cover.<ext>` instead of the file name (see [Shared meal covers](#shared-meal-covers)). The row is read as the ticket's user when the bytes are opened, so row-level security and the trash rules still apply at redeem time.
 - The worker `files-content-ticket-prune` deletes expired rows once an hour. Rows also go with their file or version. Nothing logs a ticket, a file id or a file name.
+
+## Shared meal covers
+
+A meal is visible to every signed-in account, but its cover is a file. The files module shares that one image with the whole server ([ADR 0079](../../docs/adr/0079-meal-covers-shared-through-files-publication-table.md)).
+
+- Subscriber `files-shared-cover-from-meals` (runs as `files`, default retry then dead letter) consumes `meal-created-v1` and `meal-version-published-v1`. As the publisher, it records a share only for a png, jpeg, gif or webp file that is not in the trash, has no trashed parent folder, and is in the publisher's personal drive or in the family drive of a family where they are a current member. A fork and a meal without a cover record nothing. There is no backfill: only events still in the outbox are seen.
+- Table `shared_cover` (migration `20270101000000_files_shared_cover`, Prisma model `FilesSharedCover`), scope `user` (the publisher), with `UPDATE` revoked. One row per meal version: `meal_id`, `meal_version_number`, `source_version`, `user_id`, `file_id`, `version_id` and `shared_at`. The foreign key to `file_version` cascades, so a purge, a version delete or a move to another owner removes the share. The SELECT-only policy `shared_cover_lookup_read` reads the rows of one file through the setting `app.files_shared_cover_file_id`.
+- `POST /shared-covers/:id/content-tickets` (any signed-in user) takes the file id and no body. It resolves the pinned version as each publisher, newest share first, and issues an inline ticket with the first publisher who can still read it. It answers 201 with `{ ticket, expiresAt }` and `Cache-Control: no-store`, or 404. The ticket has `generic_name` set, so `GET /file-content/:ticket` sends the file as `cover.<ext>`.
+- A share is not served while the file or a parent folder is in the trash, or while the publisher is not a member of the file's family. Both are checked at view time, so restoring or rejoining brings it back.
 
 ## File versions API
 

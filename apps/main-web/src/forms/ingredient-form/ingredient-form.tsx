@@ -25,7 +25,7 @@ import { INGREDIENT_NAME_INPUT_ID } from "./constants.js";
 import { hasFormErrors } from "./has-form-errors.js";
 import { isFormDirty } from "./is-form-dirty.js";
 import { cardAreaStyle, columnsStyle, formStyle } from "./styles.js";
-import { toggleCode } from "./toggle-code.js";
+import { toggleCode } from "../../food/toggle-code.js";
 import type { IngredientFormErrors, IngredientFormProps } from "./types.js";
 import { validateIngredientForm } from "./validate-ingredient-form.js";
 

@@ -30,6 +30,7 @@ export const registerCreateContentTicket = (
           fileId: params.data.id,
           versionId: body.data.versionId ?? null,
           disposition: body.data.disposition,
+          genericName: false,
         },
         new Date(),
       );

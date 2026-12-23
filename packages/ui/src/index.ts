@@ -42,6 +42,8 @@ export { optionElementId } from "./option-list/option-element-id.js";
 export { SegmentedControl } from "./segmented-control/segmented-control.js";
 export type { SegmentedControlOption } from "./segmented-control/types.js";
 export { FilterChip } from "./filter-chip/filter-chip.js";
+export { ChoiceChips } from "./choice-chips/choice-chips.js";
+export type { ChoiceChip } from "./choice-chips/types.js";
 export { MultiSelect } from "./multi-select/multi-select.js";
 export type { MultiSelectOption, MultiSelectProps } from "./multi-select/types.js";
 export { Avatar } from "./avatar/avatar.js";
@@ -174,6 +176,13 @@ export { MobileListPinnedCard } from "./mobile-list/components/mobile-list-pinne
 export { TrashListBody } from "./trash-list/components/trash-list-body/trash-list-body.js";
 export { SharedItemRow } from "./shared-items-list/components/shared-item-row/shared-item-row.js";
 export { MoveDialog } from "./move-dialog/move-dialog.js";
+export { SuggestionPicker } from "./suggestion-picker/suggestion-picker.js";
+export type {
+  SuggestionMatch,
+  SuggestionPickerLabels,
+  SuggestionPickerProps,
+  SuggestionPickerViewModel,
+} from "./suggestion-picker/types.js";
 export { MentionPicker } from "./mention-picker/mention-picker.js";
 export type { MoveDialogSection } from "./move-dialog/types.js";
 export type { MentionPickerViewModel } from "./mention-picker/types.js";

@@ -14,24 +14,23 @@ const renderStep = (prep?: { leadTimeHours: number; prepLabel: string }) =>
   );
 
 describe("MealStepRow", () => {
-  it("shows the step number and instruction", () => {
+  it("names the step number for assistive technology and shows the instruction", () => {
     renderStep();
 
     expect(screen.getByText("Step 1")).toBeInTheDocument();
+    expect(screen.getByText("1")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByText("Marinate the salmon")).toBeInTheDocument();
   });
 
   it("shows no prep callout when the step needs no early prep", () => {
     renderStep();
 
-    expect(screen.queryByText("Early prep")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Early prep/)).not.toBeInTheDocument();
   });
 
-  it("shows the early prep callout with its lead time and label", () => {
+  it("shows the early prep callout with its label and lead time", () => {
     renderStep({ leadTimeHours: 2, prepLabel: "Marinate" });
 
-    expect(screen.getByText("Early prep")).toBeInTheDocument();
-    expect(screen.getByText("Marinate")).toBeInTheDocument();
-    expect(screen.getByText("2 h ahead")).toBeInTheDocument();
+    expect(screen.getByText("Early prep: Marinate, 2 h ahead")).toBeInTheDocument();
   });
 });
