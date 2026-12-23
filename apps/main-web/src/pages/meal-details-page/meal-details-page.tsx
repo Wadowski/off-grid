@@ -11,6 +11,7 @@ import { PhoneActionBar } from "../../layouts/phone-action-bar/phone-action-bar.
 import { loadMealDetailsPage } from "../../meals/load-meal-details-page.js";
 import type { MealDetailsPageData } from "../../meals/types.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
+import { AddToPlanDialog } from "./components/add-to-plan-dialog/add-to-plan-dialog.js";
 import { MealDetailsActions } from "./components/meal-details-actions/meal-details-actions.js";
 import { MealDetailsBody } from "./components/meal-details-body/meal-details-body.js";
 import { MealDetailsSkeleton } from "./components/meal-details-skeleton/meal-details-skeleton.js";
@@ -23,6 +24,7 @@ export const MealDetailsPage = () => {
   const phone = useMediaQuery(PHONE_CHROME_MEDIA_QUERY);
   const [page, setPage] = useState<MealDetailsPageData | undefined>(undefined);
   const [failed, setFailed] = useState(false);
+  const [planning, setPlanning] = useState(false);
 
   const load = useCallback(() => {
     setFailed(false);
@@ -41,7 +43,12 @@ export const MealDetailsPage = () => {
   if (page === undefined) {
     return <MealDetailsSkeleton />;
   }
-  const actions = <MealDetailsActions onEdit={() => navigate(`/meals/${mealId}/edit`)} />;
+  const actions = (
+    <MealDetailsActions
+      onEdit={() => navigate(`/meals/${mealId}/edit`)}
+      onAddToPlan={() => setPlanning(true)}
+    />
+  );
 
   return (
     <div style={mealDetailsPageStyle}>
@@ -54,6 +61,13 @@ export const MealDetailsPage = () => {
       />
       <MealDetailsBody page={page} />
       {phone ? <PhoneActionBar>{actions}</PhoneActionBar> : null}
+      {planning ? (
+        <AddToPlanDialog
+          mealId={mealId}
+          onCancel={() => setPlanning(false)}
+          onAdded={(date) => navigate(`/meals/planner?date=${date}`)}
+        />
+      ) : null}
     </div>
   );
 };

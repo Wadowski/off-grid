@@ -1689,6 +1689,7 @@ export const en = {
     mealDetails: {
       back: "Meal planner",
       edit: "Edit or branch",
+      addToPlan: "Add to plan",
       servings_one: "{{count}} serving",
       servings_other: "{{count}} servings",
       loadFailed: "The meal could not be loaded.",
@@ -1700,6 +1701,14 @@ export const en = {
       partial: "Partial",
       allergensHeading: "Allergens",
       dietHeading: "Diet types",
+    },
+    addToPlan: {
+      heading: "Add to plan",
+      date: "Date",
+      mealType: "Meal type",
+      confirm: "Add",
+      cancel: "Cancel",
+      failed: "The meal could not be added to the plan. Try again.",
     },
     mealEditor: {
       newHeading: "New meal",

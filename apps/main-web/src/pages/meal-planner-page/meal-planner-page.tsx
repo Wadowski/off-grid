@@ -12,6 +12,7 @@ import {
   removeMealPlanItem,
   searchFoodMeals,
 } from "../../food/food-api.js";
+import { PLANNER_FOOD_TYPES } from "../../food/constants.js";
 import { addPlanDays, toPlanDate, weekDates } from "../../food/meal-plan-week.js";
 import { useMealPlans } from "../../food/use-meal-plans.js";
 import { useOverduePrepLabels } from "../../food/use-overdue-prep-labels.js";
@@ -23,7 +24,6 @@ import type {
   PhoneMode,
   PlanFoodType,
 } from "../../food/types.js";
-import { plannerFoodTypes } from "./planner-food-types.js";
 import type { PlannerDialog } from "./types.js";
 import { AddMealDialog } from "./components/add-meal-dialog.js";
 import { MovePlannedMealDialog } from "./components/move-planned-meal-dialog.js";
@@ -200,7 +200,7 @@ export const MealPlannerPage = () => {
                   <div style={plannerAddRowStyle}>{renderDayAdd(date)}</div>
                 </div>
               ))}
-              {plannerFoodTypes.map((foodType) => (
+              {PLANNER_FOOD_TYPES.map((foodType) => (
                 <div key={foodType} style={{ display: "contents" }}>
                   <div style={plannerRowLabelStyle}>
                     <Text variant="body" textId={`food.planner.foodTypes.${foodType}`} />
@@ -246,7 +246,7 @@ export const MealPlannerPage = () => {
                   {phoneMode === "day" && itemsOn(date).length === 0 ? (
                     <Text variant="body" textId="food.planner.noMeals" />
                   ) : null}
-                  {plannerFoodTypes.map((foodType) => (
+                  {PLANNER_FOOD_TYPES.map((foodType) => (
                     <div key={foodType} style={plannerSectionStyle}>
                       {renderSection(date, foodType)}
                     </div>

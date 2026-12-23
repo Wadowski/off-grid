@@ -3,4 +3,5 @@
 
 export type MealDetailsActionsProps = {
   readonly onEdit: () => void;
+  readonly onAddToPlan: () => void;
 };
