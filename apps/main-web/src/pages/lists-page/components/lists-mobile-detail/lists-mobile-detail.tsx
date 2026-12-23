@@ -133,7 +133,14 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
             creation={eventCreation}
           />
         ) : null}
-        {isReady && !readOnly ? <MobileItemAddField onAdd={actions.add} /> : null}
+        {isReady && !readOnly && list !== null ? (
+          <MobileItemAddField
+            key={`add-item-${listId}`}
+            listId={listId}
+            listType={list.listType}
+            onAdd={actions.add}
+          />
+        ) : null}
       </div>
       {renderSheet()}
     </section>

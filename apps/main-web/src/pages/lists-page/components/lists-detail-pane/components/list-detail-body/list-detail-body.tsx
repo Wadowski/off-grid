@@ -95,7 +95,14 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
         />
       )}
       {renderContent()}
-      {isReady && !readOnly ? <ListItemAddField onAdd={actions.add} /> : null}
+      {isReady && !readOnly && detail.resource.status === "ready" ? (
+        <ListItemAddField
+          key={`add-item-${listId}`}
+          listId={listId}
+          listType={detail.resource.list.listType}
+          onAdd={actions.add}
+        />
+      ) : null}
     </section>
   );
 };

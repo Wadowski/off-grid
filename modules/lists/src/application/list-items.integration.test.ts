@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { seedFamilyMember } from "../../test/seed-family-member.js";
+import { seedUserDirectory } from "../../test/seed-user-directory.js";
 import { startListsTestDatabase } from "../../test/start-lists-test-database.js";
 import type { ListsTestDatabase } from "../../test/types.js";
 import { truncateOutbox } from "../../test/truncate-outbox.js";
@@ -13,6 +14,7 @@ import { VersionConflictError } from "./errors/version-conflict-error.js";
 import { restoreListItem } from "./restore-list-item.js";
 import { restoreList } from "./restore-list.js";
 import { setListItemChecked } from "./set-list-item-checked.js";
+import { shareList } from "./shares/share-list.js";
 import { trashList } from "./trash-list.js";
 import { trashListItem } from "./trash-list-item.js";
 import { updateListItem } from "./update-list-item.js";
@@ -173,7 +175,7 @@ describe("list items", { timeout: 60_000 }, () => {
     });
   });
 
-  it("assigns a personal list item only to its owner", async () => {
+  it("assigns an unshared personal list item only to its owner", async () => {
     const list = await personalList();
     const item = await addItem(list.id, "Milk");
 
@@ -187,6 +189,23 @@ describe("list items", { timeout: 60_000 }, () => {
       }),
     ).toEqual({ outcome: "invalid", reason: "assignee" });
   });
+
+  it.each(["view", "edit"] as const)(
+    "assigns a personal list item to a person it is shared with for %s",
+    async (accessType) => {
+      await seedUserDirectory(db.admin, otherUserId, "Ben Kowalski");
+      const list = await personalList();
+      const item = await addItem(list.id, "Milk");
+      await shareList(db.db, actor, list.id, { sharedWithUserId: otherUserId, accessType });
+
+      expect(
+        await updateListItem(db.db, actor, item.id, {
+          expectedVersion: 1,
+          assigneeUserId: otherUserId,
+        }),
+      ).toMatchObject({ outcome: "found", value: { assigneeUserId: otherUserId } });
+    },
+  );
 
   it("assigns a family list item only to a family member", async () => {
     const memberId = randomUUID();
