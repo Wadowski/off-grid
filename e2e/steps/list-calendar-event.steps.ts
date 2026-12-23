@@ -65,6 +65,20 @@ const createEventFromList = async (
   }
 };
 
+const createFamilyEventFromList = async (
+  world: ScenarioWorld,
+  who: string,
+  eventTitle: string,
+  listTitle: string,
+  family: string,
+): Promise<void> => {
+  const calendar = await familyCalendarOf(world, family);
+  await eventually(async () => {
+    await createEventFromList(world, who, eventTitle, listTitle, calendar, family);
+    expect(world.response?.status, `${who} is not yet known to the family`).not.toBe(404);
+  }, settle);
+};
+
 const eventIdTitled = (world: ScenarioWorld, title: string): string => {
   const event = eventsState(world)
     .events.filter((record) => record.title === title)
@@ -78,8 +92,7 @@ const eventIdTitled = (world: ScenarioWorld, title: string): string => {
 Given(
   /^(\w+) has created a calendar event "([^"]*)" from the list "([^"]*)" in the family calendar of "([^"]*)"$/,
   async ({ world }, who: string, eventTitle: string, listTitle: string, family: string) => {
-    const calendar = await familyCalendarOf(world, family);
-    await createEventFromList(world, who, eventTitle, listTitle, calendar, family);
+    await createFamilyEventFromList(world, who, eventTitle, listTitle, family);
     expect(
       world.response?.status,
       `creating the event ${eventTitle} failed: ${JSON.stringify(world.response?.body ?? null)}`,
@@ -90,8 +103,7 @@ Given(
 When(
   /^(\w+) creates a calendar event "([^"]*)" from the list "([^"]*)" in the family calendar of "([^"]*)"$/,
   async ({ world }, who: string, eventTitle: string, listTitle: string, family: string) => {
-    const calendar = await familyCalendarOf(world, family);
-    await createEventFromList(world, who, eventTitle, listTitle, calendar, family);
+    await createFamilyEventFromList(world, who, eventTitle, listTitle, family);
     expect(world.response?.status, `${who} could not create the event ${eventTitle}`).toBe(201);
   },
 );
