@@ -18,6 +18,28 @@ const hasAnyType = (typeCodes: readonly string[]) => ({
   mealTypes: { some: { mealTypeCode: { in: [...typeCodes] } } },
 });
 
+const hasEveryDietType = (dietTypeCodes: readonly string[]) => ({
+  AND: dietTypeCodes.map((dietTypeCode) => ({
+    currentVersion: {
+      ingredients: { every: { ingredient: { dietTypes: { some: { dietTypeCode } } } } },
+    },
+  })),
+});
+
+const hasNoAllergen = (allergenCodes: readonly string[]) => ({
+  currentVersion: {
+    ingredients: {
+      none: {
+        ingredient: { allergens: { some: { allergenCode: { in: [...allergenCodes] } } } },
+      },
+    },
+  },
+});
+
+const preparedWithin = (maxPrepMinutes: number) => ({
+  currentVersion: { prepMinutes: { lte: maxPrepMinutes } },
+});
+
 const afterCursor = (cursor: NonNullable<MealSearchInput["cursor"]>) => ({
   OR: [{ titleKey: { gt: cursor.nameKey } }, { titleKey: cursor.nameKey, id: { gt: cursor.id } }],
 });
@@ -31,6 +53,11 @@ export const findFoodMeals = (db: ModuleDatabase, input: MealSearchInput): Promi
         input.typeCodes === undefined || input.typeCodes.length === 0
           ? {}
           : hasAnyType(input.typeCodes),
+        input.dietTypeCodes === undefined ? {} : hasEveryDietType(input.dietTypeCodes),
+        input.excludedAllergenCodes === undefined || input.excludedAllergenCodes.length === 0
+          ? {}
+          : hasNoAllergen(input.excludedAllergenCodes),
+        input.maxPrepMinutes === undefined ? {} : preparedWithin(input.maxPrepMinutes),
         input.cursor === undefined ? {} : afterCursor(input.cursor),
       ],
     },

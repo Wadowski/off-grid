@@ -39,9 +39,9 @@ describe("searchFoodMeals by meal type", { timeout: 60_000 }, () => {
   };
 
   const titles = async (input: Partial<Parameters<typeof searchFoodMeals>[1]> = {}) =>
-    (await searchFoodMeals(db.db, { includeArchived: false, limit: 25, ...input })).records.map(
-      (meal) => meal.currentVersion.title,
-    );
+    (
+      await searchFoodMeals(db.db, owner, { includeArchived: false, limit: 25, ...input })
+    ).records.map((meal) => meal.currentVersion.title);
 
   it("returns only the meals with the type", async () => {
     await createMealWithTypes("Carbonara", ["pasta"]);
@@ -75,7 +75,7 @@ describe("searchFoodMeals by meal type", { timeout: 60_000 }, () => {
     await createMealWithTypes("Muffins", ["desserts"]);
     await createMealWithTypes("Pancakes", ["desserts"]);
 
-    const first = await searchFoodMeals(db.db, {
+    const first = await searchFoodMeals(db.db, owner, {
       includeArchived: false,
       limit: 2,
       typeCodes: ["desserts"],
