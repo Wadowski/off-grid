@@ -142,7 +142,7 @@ Feature: Meal planner screens
   Scenario: A person with no meals is offered to create one
     Given a signed-in person
     And there are no meals yet
-    When the person opens the meal planner with nothing planned in the week of "2026-03-02"
+    When the person opens the meal planner showing the week of "2026-03-02"
     Then the planner offers to create a meal
 
   @ui
@@ -253,7 +253,7 @@ Feature: Meal planner screens
     Given a signed-in person
     And there is a meal "Planner oats" to find
     And the planned meals are slow to load
-    When the person opens the meal planner with nothing planned in the week of "2026-03-02"
+    When the person opens the meal planner showing the week of "2026-03-02"
     Then the planner shows that it is loading
 
   @ui
@@ -262,7 +262,7 @@ Feature: Meal planner screens
     And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-02" as "breakfast"
     And the planned meals cannot be loaded
-    When the person opens the meal planner with nothing planned in the week of "2026-03-02"
+    When the person opens the meal planner showing the week of "2026-03-02"
     And the person tries again once the planned meals can be loaded
     Then the week view shows "Planner oats" in the "breakfast" row on "2026-03-02"
 

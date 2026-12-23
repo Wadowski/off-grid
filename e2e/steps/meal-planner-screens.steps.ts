@@ -289,7 +289,7 @@ Given("there are no meals yet", async ({ page }) => {
 });
 
 When(
-  "the person opens the meal planner with nothing planned in the week of {string}",
+  "the person opens the meal planner showing the week of {string}",
   async ({ page, world }, date: string) => {
     await openPlanner(page, world, date, DESKTOP_VIEWPORT);
   },
@@ -310,6 +310,7 @@ When(
     await pressTabUntilFocused(page, dialog.getByTestId("planner-add-search"));
     await page.keyboard.type(meal);
     const radio = dialog.getByRole("radio");
+    await expect(radio).toHaveCount(1);
     await expect(radio).toHaveAccessibleName(new RegExp(meal));
     await pressTabUntilFocused(page, radio);
     await page.keyboard.press("Space");
