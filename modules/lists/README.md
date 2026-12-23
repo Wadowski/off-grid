@@ -54,5 +54,5 @@ A title or item text names a person as `@Display Name` (ADR 0057 rules, shared w
 - Items and their statuses (OG-269). Item-level checks and the "a view share cannot check an item" test belong to OG-269, which must use `resolveListAccess`.
 - The web mention picker and chips (OG-284), a mentionables endpoint for lists, and notices for shares (see ADR 0068). Mentions in list titles and item text are stored and notified (OG-283, ADR 0066 section 4).
 - Recurring events, guests and linking items from the calendar event flow. A failed removal after a failed link leaves the event in the calendar (ADR 0073).
-- The e2e scenarios in `e2e/features/lists/` stay `@wip` until the web app exists (OG-271 and its follow-ups).
+- Some e2e scenarios in `e2e/features/lists/` stay `@wip` until their part of the web app exists (OG-271 and its follow-ups). `item-suggestions.feature` runs since OG-280.
 - The list detail scenarios of `list-items.feature` (OG-279) are `@wip` until their steps exist and CI runs them.

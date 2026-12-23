@@ -11,7 +11,6 @@ Feature: Item suggestions
   While a person types an item, the app suggests items from other lists of the
   same type. A suggestion never shows an item from a list the person cannot see.
 
-  @wip
   Scenario: Suggestions come only from lists of the same type
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries" with the item "Oat milk"
@@ -21,7 +20,7 @@ Feature: Item suggestions
     Then Anna is suggested the item "Oat milk"
     And Anna is not suggested the item "Oat cleaning"
 
-  @wip @screen:lists-desktop-suggestions
+  @screen:lists-desktop-suggestions
   Scenario: I add a suggested item to my list
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries" with the item "Oat milk"
@@ -30,7 +29,6 @@ Feature: Item suggestions
     And Anna chooses the suggestion "Oat milk"
     Then Anna sees the item "Oat milk" on the list "Party"
 
-  @wip
   Scenario: Suggestions never show items from a list I cannot see
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -40,7 +38,6 @@ Feature: Item suggestions
     When Anna types "oat" as an item on the list "Party"
     Then Anna is not suggested the item "Oat seed"
 
-  @wip
   Scenario: Pressing Enter adds the first suggestion
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries" with the item "Oat milk"
@@ -50,7 +47,6 @@ Feature: Item suggestions
     Then Anna sees the item "Oat milk" on the list "Party"
     And the list does not have the item "oat"
 
-  @wip
   Scenario: I add another suggestion with the arrow keys
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries" with the item "Oat milk"
@@ -62,7 +58,6 @@ Feature: Item suggestions
     Then Anna sees the item "Oat bread" on the list "Party"
     And the list does not have the item "Oat milk"
 
-  @wip
   Scenario: I add my own text after closing the suggestions
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries" with the item "Oat milk"
@@ -73,7 +68,6 @@ Feature: Item suggestions
     Then Anna sees the item "oat" on the list "Party"
     And the list does not have the item "Oat milk"
 
-  @wip
   Scenario: I tap a suggestion on my phone
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries" with the item "Oat milk"
@@ -83,7 +77,7 @@ Feature: Item suggestions
     Then the list detail shows the item "Oat milk"
     And the add field is focused and empty
 
-  @wip @screen:lists-mobile-suggestions
+  @screen:lists-mobile-suggestions
   Scenario: I add my own text on my phone while suggestions are shown
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries" with the item "Oat milk"
@@ -92,8 +86,8 @@ Feature: Item suggestions
     And Anna taps the button that adds "oat" as typed
     Then the list detail shows the item "oat"
     And the add field is focused and empty
+    And the list does not have the item "Oat milk"
 
-  @wip
   Scenario: No suggestions are shown when nothing matches
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries" with the item "Oat milk"
@@ -101,7 +95,7 @@ Feature: Item suggestions
     When Anna types "bananas" as an item on the list "Party"
     Then Anna is shown no suggestions
 
-  @wip @a11y
+  @a11y
   Scenario Outline: The open suggestions are accessible
     Given Anna is signed in
     And Anna has a personal shopping list "Groceries" with the item "Oat milk"
