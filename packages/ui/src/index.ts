@@ -176,6 +176,7 @@ export { SharedItemRow } from "./shared-items-list/components/shared-item-row/sh
 export { MoveDialog } from "./move-dialog/move-dialog.js";
 export { SuggestionPicker } from "./suggestion-picker/suggestion-picker.js";
 export type {
+  SuggestionMatch,
   SuggestionPickerLabels,
   SuggestionPickerViewModel,
 } from "./suggestion-picker/types.js";

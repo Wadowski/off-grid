@@ -31,3 +31,7 @@ export const suggestionKeyStyle: CSSProperties = {
   background: cssVar("color-surface-low"),
   fontFamily: cssVar("font-family-base"),
 };
+
+export const suggestionSeparatorStyle: CSSProperties = {
+  marginRight: tokens.space[2],
+};

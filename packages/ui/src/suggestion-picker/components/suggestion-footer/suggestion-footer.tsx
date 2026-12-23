@@ -2,14 +2,28 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Text } from "../../../text/text.js";
-import { suggestionFooterStyle, suggestionHintsStyle, suggestionKeyStyle } from "./styles.js";
+import {
+  suggestionFooterStyle,
+  suggestionHintsStyle,
+  suggestionKeyStyle,
+  suggestionSeparatorStyle,
+} from "./styles.js";
 import type { SuggestionFooterProps } from "./types.js";
 
 export const SuggestionFooter = ({ hints, noteTextId }: SuggestionFooterProps) => (
   <div style={suggestionFooterStyle}>
     <span style={suggestionHintsStyle}>
-      {hints.map((hint) => (
+      {hints.map((hint, index) => (
         <span key={hint.textId}>
+          {index === 0 ? null : (
+            <Text
+              variant="caption"
+              element="span"
+              aria-hidden="true"
+              style={suggestionSeparatorStyle}
+              value="·"
+            />
+          )}
           {hint.keyTextIds.map((keyTextId) => (
             <kbd key={keyTextId} style={suggestionKeyStyle}>
               <Text variant="caption" element="span" textId={keyTextId} />
