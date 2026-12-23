@@ -537,6 +537,30 @@ describe("NewEventModal after-create link step", () => {
     expect(screen.getByLabelText("Calendar")).toHaveValue(FAMILY_CALENDAR.id);
   });
 
+  it("creates the event through the given creator instead of the calendar call", async () => {
+    const onSaved = vi.fn();
+    const createEvent = vi.fn(async () => CREATED_EVENT);
+    render(
+      <NewEventModal
+        calendars={[STUDIO]}
+        timeZone="UTC"
+        onClose={vi.fn()}
+        onSaved={onSaved}
+        initialTitle="Trip plan"
+        createEvent={createEvent}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Create Event" }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(createEvent).toHaveBeenCalledWith(
+      STUDIO.id,
+      expect.objectContaining({ title: "Trip plan" }),
+    );
+    expect(createCalendarEvent).not.toHaveBeenCalled();
+  });
+
   it("reports saved only after the event is created and linked", async () => {
     const onSaved = vi.fn();
     const run = vi.fn(async () => undefined);
