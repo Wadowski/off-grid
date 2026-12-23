@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { VisuallyHidden } from "../visually-hidden/visually-hidden.js";
 import { textFieldErrorStyle, textFieldLabelRowStyle, textFieldStyle } from "./styles.js";
 import type { TextFieldFrameProps } from "./types.js";
 
@@ -17,6 +18,7 @@ const shellClassName = (invalid: boolean, hasLeading: boolean, hasTrailing: bool
 
 export const TextFieldFrame = ({
   label,
+  hideLabel = false,
   inputId,
   error,
   leading,
@@ -30,10 +32,16 @@ export const TextFieldFrame = ({
 
   return (
     <div style={textFieldStyle}>
-      <div style={textFieldLabelRowStyle}>
-        <label htmlFor={inputId}>{label}</label>
-        {labelAside}
-      </div>
+      {hideLabel ? (
+        <VisuallyHidden>
+          <label htmlFor={inputId}>{label}</label>
+        </VisuallyHidden>
+      ) : (
+        <div style={textFieldLabelRowStyle}>
+          <label htmlFor={inputId}>{label}</label>
+          {labelAside}
+        </div>
+      )}
       <div className={shellClassName(invalid, leading !== undefined, trailing !== undefined)}>
         {leading !== undefined && <span className="og-text-field-leading">{leading}</span>}
         {children({ errorId, invalid })}

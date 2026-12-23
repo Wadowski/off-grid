@@ -103,6 +103,23 @@ export type VersionForEditor = {
   readonly steps: readonly VersionStep[];
 };
 
+export type DraftIngredientLine = {
+  readonly ingredientId: string;
+  readonly quantity: string;
+  readonly unitCode: DisplayUnitCode;
+  readonly storedUnit: StoredIngredientUnit;
+  readonly optional: boolean;
+};
+
+export type MealDraft = {
+  readonly title: string;
+  readonly description: string;
+  readonly servings: string;
+  readonly ingredients: readonly DraftIngredientLine[];
+  readonly steps: readonly MealEditorStep[];
+  readonly names: ReadonlyMap<string, string>;
+};
+
 export type EditableMeal = {
   readonly values: MealEditorValues;
   readonly names: ReadonlyMap<string, string>;
