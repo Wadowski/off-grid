@@ -3,7 +3,7 @@
 
 import type { ParseKeys } from "i18next";
 import type { AsyncStatus } from "../async-resource/types.js";
-import type { PLANNER_FOOD_TYPES } from "./constants.js";
+import type { PLANNER_FOOD_TYPES, UNIT_CHOICE_TO_STORED_UNIT } from "./constants.js";
 
 import type { components } from "@offgrid/api-client";
 import type { DisplayUnitCode } from "@offgrid/units";
@@ -20,7 +20,7 @@ export type FoodDietType = components["schemas"]["FoodDietTypeList"]["dietTypes"
 
 export type FoodNutrientUnit = FoodNutrient["unit"];
 
-export type UnitChoice = "weight" | "volume" | "piece";
+export type UnitChoice = keyof typeof UNIT_CHOICE_TO_STORED_UNIT;
 
 export type NutrientDisplayUnit = DisplayUnitCode | "kcal";
 

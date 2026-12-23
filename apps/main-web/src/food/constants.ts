@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { DisplayUnitCode } from "@offgrid/units";
-import type { UnitChoice } from "./types.js";
 
 export const FOOD_PAGE_SIZE = 25;
 
@@ -10,7 +9,7 @@ export const UNIT_CHOICE_TO_STORED_UNIT = {
   weight: "g",
   volume: "ml",
   piece: "piece",
-} as const satisfies Record<UnitChoice, string>;
+} as const;
 
 const MASS_NUTRIENT_DISPLAY_UNITS: readonly DisplayUnitCode[] = ["g", "mg", "ug", "oz"];
 
