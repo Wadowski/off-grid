@@ -41,6 +41,7 @@ export const IngredientTableRow = ({
             variant="ghost"
             size="small"
             align="start"
+            data-testid={`ingredient-link-${ingredient.id}`}
             onClick={(event) => event.stopPropagation()}
           >
             {name}

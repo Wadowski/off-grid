@@ -41,6 +41,7 @@ export const IngredientFilters = ({
         style={categoryChipsStyle}
       >
         <FilterChip
+          data-testid="category-chip-all"
           size={chipSize}
           showCheck
           selected={categoryCode === ALL_CATEGORIES_VALUE}
@@ -50,6 +51,7 @@ export const IngredientFilters = ({
         {categories.map((category) => (
           <FilterChip
             key={category.code}
+            data-testid={`category-chip-${category.code}`}
             size={chipSize}
             showCheck
             selected={categoryCode === category.code}

@@ -56,6 +56,14 @@ Feature: Ingredient screens
     Then the list shows 280 kcal, 22 g protein, 2 g carbohydrates, 21 g fat and the allergen "Milk" for "Cheese"
 
   @ui
+  Scenario: A phone list shows the energy and allergens of an ingredient
+    Given a 390 px wide screen
+    And a signed-in person
+    And the person has created the ingredient "Cheese" with macros, the allergen "milk" and the diet type "vegetarian"
+    When the person opens the ingredient list
+    Then the phone list shows 280 kcal per 100 g and the allergen "Milk" for "Cheese"
+
+  @ui
   Scenario: A person loads the next page of ingredients
     Given a signed-in person
     And more ingredients than fit on one page exist

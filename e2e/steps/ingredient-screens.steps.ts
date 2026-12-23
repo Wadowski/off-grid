@@ -38,6 +38,7 @@ const ARCHIVE_DIALOG_TEST_ID = "archive-ingredient-dialog";
 const ARCHIVE_CONFIRM_TEST_ID = "archive-confirm";
 const SUMMARY_TEST_ID = "ingredient-summary";
 const EMPTY_NEW_TEST_ID = "ingredient-empty-new";
+const NEW_TEST_ID = "ingredient-new";
 const FEATURE_SCREENS = "Ingredient screens";
 const EDIT_SCREEN = "ingredient-edit";
 const CREATE_SCREEN = "ingredient-create";
@@ -55,7 +56,7 @@ const FOOD_KEY = "food";
 const OTHER_FOOD_KEY = "foodOther";
 
 const signedInAsByPage = new WeakMap<Page, IngredientKey>();
-const archivedIdByPage = new WeakMap<Page, string>();
+const archivedByPage = new WeakMap<Page, { id: string; name: string }>();
 
 const captureWhenTagged = async (
   page: Page,
@@ -455,7 +456,10 @@ Given(
 );
 
 When("the person archives the ingredient from its page", async ({ page, $tags }) => {
-  archivedIdByPage.set(page, new URL(page.url()).pathname.split("/").at(-1) ?? "");
+  archivedByPage.set(page, {
+    id: new URL(page.url()).pathname.split("/").at(-1) ?? "",
+    name: await page.getByTestId(NAME_INPUT_TEST_ID).inputValue(),
+  });
   await page.getByTestId(ARCHIVE_TEST_ID).click();
   await expect(page.getByTestId(ARCHIVE_DIALOG_TEST_ID)).toBeVisible();
   await captureWhenTagged(page, $tags, ARCHIVE_SCREEN);
@@ -463,16 +467,28 @@ When("the person archives the ingredient from its page", async ({ page, $tags })
 });
 
 Then("the ingredient list no longer shows the archived ingredient", async ({ page }) => {
+  const archived = archivedByPage.get(page);
+  if (archived === undefined) {
+    throw new Error("no ingredient was archived in this scenario");
+  }
+  const searched = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return SEARCH_ROUTE_PATTERN.test(response.url()) && url.search.includes(archived.name);
+  });
+  await page.getByTestId(SEARCH_TEST_ID).fill(archived.name);
+  await searched;
   await expect(
     page.getByTestId(LIST_TEST_ID).or(page.getByTestId(LIST_EMPTY_TEST_ID)),
   ).toBeVisible();
-  await expect(ingredientRow(page, archivedIdByPage.get(page) ?? "")).toHaveCount(0);
+  await expect(ingredientRow(page, archived.id)).toHaveCount(0);
 });
 
 Then("the list says there are no ingredients yet", async ({ page }) => {
   await expect(page.getByTestId(LIST_EMPTY_TEST_ID)).toBeVisible();
   await expect(page.getByTestId(EMPTY_NEW_TEST_ID)).toBeVisible();
   await expect(page.getByTestId(SEARCH_TEST_ID)).toHaveCount(0);
+  await expect(page.getByTestId(CATEGORY_FILTER_TEST_ID)).toHaveCount(0);
+  await expect(page.getByTestId(NEW_TEST_ID)).toHaveCount(0);
 });
 
 Then(
@@ -648,3 +664,14 @@ Then("the form shows the name field and the save button", async ({ page }) => {
 Then("the page has no blocking accessibility violations", async ({ page }) => {
   expect(await blockingViolationDescriptions(page)).toEqual([]);
 });
+
+Then(
+  "the phone list shows {int} kcal per {int} g and the allergen {string} for {string}",
+  async ({ page, world }, energy: number, basis: number, allergen: string, name: string) => {
+    const id = await ownIngredientIdNamed(world, name);
+    await openListSearchingFor(page, name);
+    const row = await revealRow(page, id);
+    await expect(row).toContainText(`${energy} kcal per ${basis} g`);
+    await expect(row).toContainText(allergen);
+  },
+);
