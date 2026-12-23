@@ -19,6 +19,7 @@ import type {
   StoredListItem,
 } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { storedListNamed } from "../support/stored-list-named.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -27,14 +28,6 @@ const LIST_MENTIONED = "list-mentioned";
 const listsOf = (world: ScenarioWorld): ListsWorld => {
   world.lists ??= { lists: {} };
   return world.lists;
-};
-
-const storedListOf = (world: ScenarioWorld, title: string): StoredList => {
-  const list = listsOf(world).lists[title];
-  if (list === undefined) {
-    throw new Error(`The list ${title} was not set up in this scenario.`);
-  }
-  return list;
 };
 
 const storedItemOf = (world: ScenarioWorld, text: string): StoredListItem => {
@@ -165,14 +158,14 @@ Given(
   /^(\w+) has a family shopping list "([^"]*)" in the family "([^"]*)" with the item "([^"]*)"$/,
   async ({ world }, who: string, title: string, family: string, text: string) => {
     await createFamilyList(world, who, title, family);
-    await addItem(world, who, storedListOf(world, title), text);
+    await addItem(world, who, storedListNamed(world, title), text);
   },
 );
 
 When(
   /^(\w+) adds the item "([^"]*)" to the list "([^"]*)"$/,
   async ({ world }, who: string, text: string, title: string) => {
-    await addItem(world, who, storedListOf(world, title), text);
+    await addItem(world, who, storedListNamed(world, title), text);
   },
 );
 

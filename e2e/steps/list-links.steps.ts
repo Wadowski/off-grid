@@ -13,7 +13,7 @@ import {
   shareListAs,
   trashListAs,
 } from "../support/factories/lists.js";
-import type { ListsWorld, StoredList } from "../support/factories/types.js";
+import type { ListsWorld } from "../support/factories/types.js";
 import { bearer } from "../support/family-sessions.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import {
@@ -27,6 +27,7 @@ import {
   titlesVisibleIn,
 } from "../support/link-scenario.js";
 import { MEMBER_READY_INTERVAL_MS, MEMBER_READY_TIMEOUT_MS } from "../support/timing.js";
+import { storedListNamed } from "../support/stored-list-named.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -35,14 +36,6 @@ const settle = { timeout: MEMBER_READY_TIMEOUT_MS, interval: MEMBER_READY_INTERV
 const listsOf = (world: ScenarioWorld): ListsWorld => {
   world.lists ??= { lists: {} };
   return world.lists;
-};
-
-const storedListOf = (world: ScenarioWorld, title: string): StoredList => {
-  const list = listsOf(world).lists[title];
-  if (list === undefined) {
-    throw new Error(`The list ${title} was not set up in this scenario.`);
-  }
-  return list;
 };
 
 const createListFor = async (
@@ -131,7 +124,7 @@ Given(
 Given(
   /^(Anna|Cara) has shared the list "([^"]*)" with (\w+) for (viewing|editing)$/,
   async ({ world }, who: string, title: string, target: string, level: string) => {
-    const list = storedListOf(world, title);
+    const list = storedListNamed(world, title);
     const owner = await sessionOf(world, who);
     const sharedWithUserId = (await sessionOf(world, target)).userId;
     await expect
@@ -188,7 +181,7 @@ When(
 When(
   /^(\w+) moves the list "([^"]*)" to the trash$/,
   async ({ world }, who: string, title: string) => {
-    const list = storedListOf(world, title);
+    const list = storedListNamed(world, title);
     const response = await trashListAs(
       world.api,
       await sessionOf(world, who),
@@ -203,7 +196,7 @@ When(
 When(
   /^(\w+) restores the list "([^"]*)" from the trash$/,
   async ({ world }, who: string, title: string) => {
-    const list = storedListOf(world, title);
+    const list = storedListNamed(world, title);
     const response = await restoreListAs(
       world.api,
       await sessionOf(world, who),

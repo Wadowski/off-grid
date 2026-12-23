@@ -10,6 +10,7 @@ const FOLDER_ID = "d3e4f5a6-b7c8-4d9e-8f0a-2b3c4d5e6f70";
 const DRIVE_ID = "8a9b0c1d-2e3f-4a5b-9c6d-7e8f9a0b1c2d";
 const EVENT_ID = "c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f";
 const NOTE_ID = "f5a6b7c8-d9e0-4f1a-8b2c-4d5e6f708192";
+const LIST_ID = "a6b7c8d9-e0f1-4a2b-9c3d-5e6f708192a3";
 
 const fileLink = (canRemove = true): EntityLinkRecord =>
   ({
@@ -43,12 +44,21 @@ const noteLink = (): EntityLinkRecord =>
     end: { type: "note", id: NOTE_ID, title: "Packing" },
   }) as EntityLinkRecord;
 
+const listLink = (): EntityLinkRecord =>
+  ({
+    id: "link-list",
+    canRemove: true,
+    title: "Groceries",
+    end: { type: "list", id: LIST_ID, title: "Groceries" },
+  }) as EntityLinkRecord;
+
 const hiddenLink = (): EntityLinkRecord =>
   ({ id: "link-hidden", canRemove: true, title: "Hidden" }) as EntityLinkRecord;
 
 const actions = (overrides: Partial<EntityLinkActions> = {}): EntityLinkActions => ({
   openEvent: vi.fn(),
   openNote: vi.fn(),
+  openList: vi.fn(),
   openFile: vi.fn(),
   requestRemove: vi.fn(),
   ...overrides,
@@ -101,6 +111,17 @@ describe("toEntityLinkItems", () => {
     expect(item).toMatchObject({ id: "link-note", entityType: "note", title: "Packing" });
     item?.onActivate?.();
     expect(openNote).toHaveBeenCalledWith(NOTE_ID);
+  });
+
+  it("maps a list end with its title and opens the list, not an event", () => {
+    const openList = vi.fn();
+    const openEvent = vi.fn();
+    const [item] = toEntityLinkItems([listLink()], actions({ openList, openEvent }));
+
+    expect(item).toMatchObject({ id: "link-list", entityType: "list", title: "Groceries" });
+    item?.onActivate?.();
+    expect(openList).toHaveBeenCalledWith(LIST_ID);
+    expect(openEvent).not.toHaveBeenCalled();
   });
 
   it("drops a link that has no other end", () => {

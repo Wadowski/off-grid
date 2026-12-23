@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Tag, Text } from "@offgrid/ui";
-import { listDetailHeaderStyle } from "./styles.js";
+import { listDetailHeaderActionStyle, listDetailHeaderStyle } from "./styles.js";
 import type { ListDetailHeaderProps } from "./types.js";
 
-export const ListDetailHeader = ({ title, listType }: ListDetailHeaderProps) => (
+export const ListDetailHeader = ({ title, listType, action }: ListDetailHeaderProps) => (
   <header data-testid="list-detail-header" style={listDetailHeaderStyle}>
     {title.length === 0 ? (
       <Text variant="heading" textId="lists.list.untitled" />
@@ -18,5 +18,6 @@ export const ListDetailHeader = ({ title, listType }: ListDetailHeaderProps) => 
         textId={listType === "shopping" ? "lists.rail.shopping" : "lists.rail.general"}
       />
     </Tag>
+    {action === undefined ? null : <div style={listDetailHeaderActionStyle}>{action}</div>}
   </header>
 );

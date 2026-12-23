@@ -11,10 +11,11 @@ import {
   createListAs,
   listListItemsAs,
 } from "../support/factories/lists.js";
-import type { ListItemRowBody, ListsWorld, StoredList } from "../support/factories/types.js";
+import type { ListItemRowBody, ListsWorld } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { webBaseUrl } from "../support/stack.js";
+import { storedListNamed } from "../support/stored-list-named.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -36,14 +37,6 @@ const expectStatus = (response: JsonResponse, status: number, message: string): 
 const listsOf = (world: ScenarioWorld): ListsWorld => {
   world.lists ??= { lists: {} };
   return world.lists;
-};
-
-const storedListNamed = (world: ScenarioWorld, title: string): StoredList => {
-  const stored = listsOf(world).lists[title];
-  if (stored === undefined) {
-    throw new Error(`The list ${title} was not set up in this scenario.`);
-  }
-  return stored;
 };
 
 const itemsOf = async (
