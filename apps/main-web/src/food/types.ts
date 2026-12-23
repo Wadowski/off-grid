@@ -153,3 +153,8 @@ export type MealDiscoveryState = {
   readonly loadMore: () => Promise<void>;
   readonly reload: () => Promise<void>;
 };
+
+export type PlannerMealsResult = {
+  readonly meals: readonly PlannerMeal[];
+  readonly search: string;
+};

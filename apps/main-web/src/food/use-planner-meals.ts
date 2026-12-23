@@ -7,11 +7,11 @@ import { useDebouncedValue } from "../files/use-debounced-value.js";
 import { MEAL_DISCOVERY_SEARCH_DEBOUNCE_MS, PLANNER_MEAL_LIMIT } from "./constants.js";
 import { searchFoodMeals } from "./food-api.js";
 import { toPlannerMeal } from "./to-planner-meal.js";
-import type { PlannerMeal } from "./types.js";
+import type { PlannerMealsResult } from "./types.js";
 
 export const usePlannerMeals = (query: string) => {
   const search = useDebouncedValue(query, MEAL_DISCOVERY_SEARCH_DEBOUNCE_MS).trim();
-  const [meals, setMeals] = useState<readonly PlannerMeal[]>([]);
+  const [result, setResult] = useState<PlannerMealsResult>({ meals: [], search: "" });
   const [status, setStatus] = useState<AsyncStatus>("loading");
   const latestSearch = useRef(new AbortController());
 
@@ -19,14 +19,14 @@ export const usePlannerMeals = (query: string) => {
     latestSearch.current.abort();
     const request = new AbortController();
     latestSearch.current = request;
-    setStatus("loading");
+    setStatus((current) => (current === "failed" ? "loading" : current));
     try {
       const page = await searchFoodMeals(
         { ...(search === "" ? {} : { q: search }), limit: PLANNER_MEAL_LIMIT },
         request.signal,
       );
       if (!request.signal.aborted) {
-        setMeals(page.meals.map(toPlannerMeal));
+        setResult({ meals: page.meals.map(toPlannerMeal), search });
         setStatus("ready");
       }
     } catch {
@@ -41,5 +41,5 @@ export const usePlannerMeals = (query: string) => {
     return () => latestSearch.current.abort();
   }, [reload]);
 
-  return { meals, status, search, reload };
+  return { ...result, status, reload };
 };

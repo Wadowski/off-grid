@@ -46,3 +46,11 @@ export type PlannerViewProps = PlannedMealHandlers & {
   readonly overdueByItem: Readonly<Record<string, readonly string[]>>;
   readonly onAdd: (date: string, foodType: PlanFoodType) => void;
 };
+
+export type AddMealValues = {
+  readonly date: string;
+  readonly foodType: PlanFoodType;
+  readonly mealId: string;
+  readonly startTime: string;
+  readonly servings: number;
+};
