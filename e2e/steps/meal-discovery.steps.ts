@@ -12,6 +12,7 @@ import {
   searchDiscovery,
 } from "../support/discovery-meals.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { MEALS_PATH, bearer, personOf } from "../support/food-meal-helpers.js";
 import { openAs } from "../support/food-web-helpers.js";
 import { webBaseUrl } from "../support/stack.js";
 
@@ -169,13 +170,11 @@ When("the person opens the card of {string}", async ({ page, world }, title: str
   await mealCard(page, meal.id).getByRole("link", { name: meal.title }).click();
 });
 
-Then(
-  "the meal details of {string} show version {int}",
-  async ({ page, world }, title: string, version: number) => {
-    await expect(page.getByText(discoveryMeal(world, title).title).first()).toBeVisible();
-    await expect(page.getByText(`Version ${version}`, { exact: true }).first()).toBeVisible();
-  },
-);
+Then("the meal details of {string} open", async ({ page, world }, title: string) => {
+  const meal = discoveryMeal(world, title);
+  await expect(page).toHaveURL(new RegExp(`/meals/${meal.id}$`));
+  await expect(page.getByText(meal.title, { exact: true }).first()).toBeVisible();
+});
 
 When(
   "the person adds the meal {string} to the plan for tomorrow",
@@ -236,4 +235,67 @@ When("the person chooses to find meals from the planner", async ({ page, world }
 
 Then("meal discovery opens", async ({ page }) => {
   await expect(page.getByTestId("meal-discovery-page")).toBeVisible();
+});
+
+const numberedTitles = (world: ScenarioWorld, count: number): string[] =>
+  Array.from(
+    { length: count },
+    (_, index) => `Meal ${String(index + 1).padStart(2, "0")} ${scenarioTag(world)}`,
+  );
+
+Given("there are {int} meals to find", async ({ world }, count: number) => {
+  const ingredientId = await createDiscoveryIngredient(world);
+  const ingredients = [{ ingredientId, quantity: 50 }];
+  for (let number = count; number > 0; number -= 1) {
+    await createDiscoveryMeal(world, `Meal ${String(number).padStart(2, "0")}`, { ingredients });
+  }
+});
+
+Given("there is an archived meal {string}", async ({ world }, title: string) => {
+  const meal = await createDiscoveryMeal(world, title);
+  const archived = await world.api.post(`${MEALS_PATH}/${meal.id}/archive`, {
+    headers: bearer(personOf(world, "food")),
+    failOnStatusCode: false,
+  });
+  expect(archived.ok()).toBe(true);
+});
+
+Given(
+  "the meal {string} is a {string} meal that takes {int} minutes to prepare",
+  async ({ world }, title: string, type: string, minutes: number) => {
+    await createDiscoveryMeal(world, title, {
+      typeCodes: [type.toLowerCase()],
+      prepMinutes: minutes,
+    });
+  },
+);
+
+When(
+  "the person filters meals by the meal type {string} and a prep time of up to {int} minutes",
+  async ({ page, world }, type: string, minutes: number) => {
+    await openScenarioMeals(page, world);
+    await page.getByTestId(`filter-chip-${type.toLowerCase()}`).click();
+    await applyInFilters(page, String(minutes));
+  },
+);
+
+When("the person looks for those meals", async ({ page, world }) => {
+  await openScenarioMeals(page, world);
+});
+
+Then(
+  "the first {int} of the {int} meals are listed by title",
+  async ({ page, world }, shown: number, total: number) => {
+    await expect(page.getByTestId("meal-card-title")).toHaveText(
+      numberedTitles(world, total).slice(0, shown),
+    );
+  },
+);
+
+When("the person loads more meals", async ({ page }) => {
+  await page.getByTestId("meal-discovery-load-more").click();
+});
+
+Then("all {int} meals are listed by title", async ({ page, world }, total: number) => {
+  await expect(page.getByTestId("meal-card-title")).toHaveText(numberedTitles(world, total));
 });

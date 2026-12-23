@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, FilePickerButton, MaterialIcon, Text } from "@offgrid/ui";
+import { COVER_MEDIA_TYPES } from "@offgrid/contracts";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { COVER_MEDIA_TYPES } from "../../../../files/constants.js";
 import { getInlineFileUrl } from "../../../../files/files-api.js";
 import { useCoverUpload } from "../../../../files/use-cover-upload.js";
 import { useImageUrl } from "../../../../files/use-image-url.js";

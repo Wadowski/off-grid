@@ -3,7 +3,6 @@
 
 import { Button, Dialog, MaterialIcon, Text } from "@offgrid/ui";
 import { useCallback, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { DEFAULT_FILES_SORT_ORDER } from "../../../../files/constants.js";
 import { fetchFolderPage } from "../../../../files/fetch-folder-page.js";
 import { isCoverImage } from "../../../../files/is-cover-image.js";
@@ -11,21 +10,18 @@ import type { Drive, FileEntry, FileListItem } from "../../../../files/types.js"
 import { useDrives } from "../../../../files/use-drives.js";
 import { usePagedItems } from "../../../../files/use-paged-items.js";
 import { useIsNarrow } from "../../../../media/use-is-narrow.js";
-import { ChoiceChips } from "../../../meal-discovery-page/components/choice-chips/choice-chips.js";
 import { CoverNotice } from "../cover-notice/cover-notice.js";
-import { CoverThumbnail } from "./cover-thumbnail.js";
+import { CoverPickerImages } from "./components/cover-picker-images/cover-picker-images.js";
+import { CoverPickerNavigation } from "./components/cover-picker-navigation/cover-picker-navigation.js";
 import {
   pickerActionsStyle,
   pickerDialogStyle,
-  pickerGridStyle,
   pickerHeaderStyle,
-  pickerRowStyle,
   pickerSheetStyle,
 } from "./styles.js";
 import type { CoverPickerDialogProps, CoverPickerFolder } from "./types.js";
 
 export const CoverPickerDialog = ({ onPick, onClose }: CoverPickerDialogProps) => {
-  const { t } = useTranslation();
   const narrow = useIsNarrow();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const drivesState = useDrives(true);
@@ -71,9 +67,6 @@ export const CoverPickerDialog = ({ onPick, onClose }: CoverPickerDialogProps) =
     setSelected(undefined);
   };
 
-  const driveLabel = (candidate: Drive) =>
-    candidate.familyId === null ? t("food.coverPhoto.myFiles") : candidate.name;
-
   return (
     <Dialog
       dialogRef={dialogRef}
@@ -87,81 +80,42 @@ export const CoverPickerDialog = ({ onPick, onClose }: CoverPickerDialogProps) =
         <div id="cover-picker-heading">
           <Text variant="subheading" textId="food.coverPhoto.pickerHeading" />
         </div>
-        <Button variant="ghost" size="icon" onClick={close} ariaLabelTextId="food.coverPhoto.close">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={close}
+          ariaLabelTextId="food.coverPhoto.close"
+          data-testid="cover-picker-close"
+        >
           <MaterialIcon name="close" size="20px" color="currentColor" />
         </Button>
       </div>
-      <div role="group" aria-label={t("food.coverPhoto.drives")}>
-        <ChoiceChips
-          choices={drivesState.drives.map((candidate) => ({
-            code: candidate.id,
-            label: driveLabel(candidate),
-          }))}
-          selected={driveId === undefined ? [] : [driveId]}
-          onToggle={openDrive}
-        />
-      </div>
-      {drive === undefined ? null : (
-        <nav aria-label={t("food.coverPhoto.folderPath")} style={pickerRowStyle}>
-          <Button variant="ghost" size="small" onClick={() => openTrail([])}>
-            <Text variant="link" value={driveLabel(drive)} />
-          </Button>
-          {trail.map((folder, index) => (
-            <Button
-              key={folder.id}
-              variant="ghost"
-              size="small"
-              onClick={() => openTrail(trail.slice(0, index + 1))}
-            >
-              <Text variant="link" value={`/ ${folder.name}`} />
-            </Button>
-          ))}
-        </nav>
-      )}
+      <CoverPickerNavigation
+        drives={drivesState.drives}
+        drive={drive}
+        trail={trail}
+        folders={folders}
+        onOpenDrive={openDrive}
+        onOpenTrail={openTrail}
+      />
       {failed ? <Text variant="error" role="alert" textId="food.coverPhoto.loadFailed" /> : null}
-      {folders.length === 0 ? null : (
-        <div style={pickerRowStyle}>
-          {folders.map((folder) => (
-            <Button
-              key={folder.id}
-              variant="secondary"
-              size="small"
-              data-testid="cover-picker-folder"
-              onClick={() => openTrail([...trail, { id: folder.id, name: folder.name }])}
-            >
-              <MaterialIcon name="folder" size="18px" color="currentColor" />
-              <Text variant="action" value={folder.name} />
-            </Button>
-          ))}
-        </div>
-      )}
-      <div style={pickerGridStyle}>
-        {images.map((file) => (
-          <CoverThumbnail
-            key={file.id}
-            file={file}
-            selected={file.id === selected}
-            onSelect={() => setSelected(file.id)}
-          />
-        ))}
-      </div>
-      {!loading && !failed && !contents.hasMore && images.length === 0 ? (
-        <Text variant="body" textId="food.coverPhoto.noImages" />
-      ) : null}
-      {contents.hasMore ? (
-        <Button
-          variant="secondary"
-          size="small"
-          state={contents.isLoadingMore ? "loading" : "idle"}
-          onClick={() => void contents.loadMore()}
-        >
-          <Text variant="action" textId="food.coverPhoto.loadMore" />
-        </Button>
-      ) : null}
-      <Text variant="caption" textId="food.coverPhoto.onlyImages" />
+      <CoverPickerImages
+        images={images}
+        selected={selected}
+        settled={!loading && !failed}
+        hasMore={contents.hasMore}
+        loadingMore={contents.isLoadingMore}
+        onSelect={setSelected}
+        onLoadMore={() => void contents.loadMore()}
+      />
       <CoverNotice />
       <div style={pickerActionsStyle}>
-        <Button variant="secondary" fullWidth={narrow} onClick={close}>
+        <Button
+          variant="secondary"
+          fullWidth={narrow}
+          onClick={close}
+          data-testid="cover-picker-cancel"
+        >
           <Text variant="action" textId="food.coverPhoto.cancel" />
         </Button>
         <Button

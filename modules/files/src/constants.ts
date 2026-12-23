@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { CoverMediaType } from "@offgrid/contracts";
 import { DAY_MS } from "@offgrid/background-worker";
 
 export const STORAGE_SWEEP_GRACE_MS = 60 * 60 * 1000;
@@ -69,9 +70,9 @@ export const CONTENT_TICKET_INLINE_LIFETIME_MS = 5 * 60 * 1000;
 export const CONTENT_TICKET_PRUNE_INTERVAL_MS = 60 * 60 * 1000;
 export const CONTENT_TICKET_PRUNE_FIRST_RUN_DELAY_MS = 90 * 1000;
 export const COVER_FILE_STEM = "cover";
-export const COVER_FILE_EXTENSIONS: ReadonlyMap<string, string> = new Map([
-  ["image/png", "png"],
-  ["image/jpeg", "jpg"],
-  ["image/gif", "gif"],
-  ["image/webp", "webp"],
-]);
+export const COVER_FILE_EXTENSIONS: Readonly<Record<CoverMediaType, string>> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/gif": "gif",
+  "image/webp": "webp",
+};

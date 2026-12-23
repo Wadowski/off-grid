@@ -29,10 +29,10 @@ export const MealCardView = ({ card, onAddToPlan }: MealCardViewProps) => {
     <article style={mealCardStyle} data-testid="meal-card">
       <MealCover fileId={card.coverFileId} />
       <div style={mealCardBodyStyle}>
-        <Link to={`/meals/${card.mealId}`} style={mealCardLinkStyle}>
+        <Link to={`/meals/${card.mealId}`} style={mealCardLinkStyle} data-testid="meal-card-title">
           <Text variant="body" value={card.title} style={mealCardTitleStyle} />
         </Link>
-        <span style={mealCardMetaStyle}>{card.typeNames.join(" · ")}</span>
+        <Text variant="caption" value={card.typeNames.join(" · ")} style={mealCardMetaStyle} />
         <dl style={mealCardNutrientsStyle}>
           {cells.map((cell) => (
             <div key={cell.labelTextId} style={mealCardNutrientStyle}>

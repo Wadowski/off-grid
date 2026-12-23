@@ -5,6 +5,8 @@ export const EVENT_NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*-v([1-9][0-9]*)
 
 export const SECOND_MS = 1000;
 
+export const COVER_MEDIA_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"] as const;
+
 export const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export const TIME_PATTERN = /^(\d{2}):(\d{2})$/;

@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { FOOD_PLAN_DEFAULT_START_TIMES } from "@offgrid/contracts";
-import { Button, Dialog, Text, TextField } from "@offgrid/ui";
+import { Button, ChoiceChips, Dialog, Text, TextField } from "@offgrid/ui";
 import { useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { addMealPlanItem } from "../../../../food/food-api.js";
 import { ADD_TO_PLAN_DATE_CHOICES } from "../../../../food/constants.js";
@@ -13,7 +12,6 @@ import type { PlanFoodType } from "../../../../food/types.js";
 import { useIsNarrow } from "../../../../media/use-is-narrow.js";
 import { useToast } from "../../../../toasts/use-toast.js";
 import { plannerFoodTypes } from "../../../meal-planner-page/planner-food-types.js";
-import { ChoiceChips } from "../choice-chips/choice-chips.js";
 import { toDateChoices } from "./to-date-choices.js";
 import {
   addToPlanActionsStyle,
@@ -27,7 +25,6 @@ import {
 import type { AddToPlanSheetProps } from "./types.js";
 
 export const AddToPlanSheet = ({ card, onClose }: AddToPlanSheetProps) => {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const narrow = useIsNarrow();
   const { showToast } = useToast();
@@ -112,6 +109,7 @@ export const AddToPlanSheet = ({ card, onClose }: AddToPlanSheetProps) => {
         />
         <TextField
           type="date"
+          data-testid="add-to-plan-date"
           label={<Text variant="label" textId="food.addToPlan.otherDate" />}
           value={date}
           onChange={(event) => setDate(event.target.value)}
@@ -124,7 +122,7 @@ export const AddToPlanSheet = ({ card, onClose }: AddToPlanSheetProps) => {
         <ChoiceChips
           choices={plannerFoodTypes.map((type) => ({
             code: type,
-            label: t(`food.planner.foodTypes.${type}`),
+            textId: `food.planner.foodTypes.${type}`,
           }))}
           selected={[foodType]}
           onToggle={(code) => setFoodType(code as PlanFoodType)}
@@ -133,12 +131,14 @@ export const AddToPlanSheet = ({ card, onClose }: AddToPlanSheetProps) => {
       <div style={addToPlanFieldsStyle}>
         <TextField
           type="time"
+          data-testid="add-to-plan-time"
           label={<Text variant="label" textId="food.addToPlan.startTime" />}
           value={startTime}
           onChange={(event) => setChosenStartTime(event.target.value)}
         />
         <TextField
           type="number"
+          data-testid="add-to-plan-servings"
           min={1}
           label={<Text variant="label" textId="food.addToPlan.servings" />}
           value={servings}
@@ -147,7 +147,12 @@ export const AddToPlanSheet = ({ card, onClose }: AddToPlanSheetProps) => {
       </div>
       {failed ? <Text variant="error" role="alert" textId="food.addToPlan.failed" /> : null}
       <div style={addToPlanActionsStyle}>
-        <Button variant="secondary" fullWidth={narrow} onClick={close}>
+        <Button
+          variant="secondary"
+          fullWidth={narrow}
+          onClick={close}
+          data-testid="add-to-plan-cancel"
+        >
           <Text variant="action" textId="food.addToPlan.cancel" />
         </Button>
         <Button

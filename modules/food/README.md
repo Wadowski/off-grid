@@ -31,7 +31,7 @@ Owner: module team (food)
 - `meal-archived-v1`: `mealId`, `archivedAt` and `version`.
 - `meal-plan-item-created-v1`, `meal-plan-item-updated-v1` and `meal-plan-item-removed-v1`: the full item state (`itemId`, `planId`, `date`, `foodType`, `startTime`, `durationMinutes`, `servings`, `status`, `notes`, `mealId`, `mealVersionId`, `versionNumber`, `title` and the item `version`). Written in the same transaction as the change.
 - `meal-types-changed-v1`: `mealId`, `typeCodes` (sorted) and the meal row `version`. Written only when the set changed.
-- The events are user-owned (no family), carry the row `version` as the source version, and are written to the outbox in the same transaction as the change. They carry no creator. Nothing consumes them yet; the nutrition and day plan issues will.
+- The events are user-owned (no family), carry the row `version` as the source version, and are written to the outbox in the same transaction as the change. They carry no creator. The files module consumes `meal-created-v1` and `meal-version-published-v1` to share meal covers ([ADR 0079](../../docs/adr/0079-meal-covers-shared-through-files-publication-table.md)).
 
 ## Boundaries
 

@@ -3,6 +3,7 @@
 
 import {
   Button,
+  ChoiceChips,
   EmptyState,
   MaterialIcon,
   Skeleton,
@@ -22,7 +23,6 @@ import type { MealDiscoveryFilters } from "../../food/types.js";
 import { useMealDiscovery } from "../../food/use-meal-discovery.js";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { AddToPlanSheet } from "./components/add-to-plan-sheet/add-to-plan-sheet.js";
-import { ChoiceChips } from "./components/choice-chips/choice-chips.js";
 import { MealCardView } from "./components/meal-card/meal-card.js";
 import { MealFiltersDialog } from "./components/meal-filters-dialog/meal-filters-dialog.js";
 import {
@@ -50,7 +50,7 @@ export const MealDiscoveryPage = () => {
 
   return (
     <div style={discoveryPageStyle} data-testid="meal-discovery-page">
-      <Link to="/meals/planner" style={discoveryBackStyle}>
+      <Link to="/meals/planner" style={discoveryBackStyle} data-testid="meal-discovery-back">
         <MaterialIcon name="chevron_left" size="16px" color="currentColor" />
         <Text variant="label" element="span" textId="food.discovery.back" />
       </Link>
@@ -59,6 +59,7 @@ export const MealDiscoveryPage = () => {
         <div style={discoverySearchStyle}>
           <TextField
             type="search"
+            data-testid="meal-discovery-search"
             label={
               <VisuallyHidden>
                 <Text variant="label" element="span" textId="food.discovery.search" />

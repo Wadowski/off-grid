@@ -9,9 +9,3 @@ export type CoverPickerDialogProps = {
 };
 
 export type CoverPickerFolder = Pick<FileListItem, "id" | "name">;
-
-export type CoverThumbnailProps = {
-  readonly file: FileListItem;
-  readonly selected: boolean;
-  readonly onSelect: () => void;
-};

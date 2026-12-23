@@ -4,6 +4,7 @@
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { OATS, ensureOats } from "../support/ensure-oats.js";
 import { openAs } from "../support/food-web-helpers.js";
 import {
   MEALS_PATH,
@@ -17,27 +18,6 @@ const { Given, When, Then } = createBdd(test);
 
 const INGREDIENTS_PATH = "/api/food/ingredients";
 const NEW_MEAL_PATH = "/meals/new";
-const OATS = "Oats";
-const ensureOats = async (world: ScenarioWorld): Promise<string> => {
-  const person = personOf(world, "food");
-  const listed = await world.api.get(`${INGREDIENTS_PATH}?q=${OATS}&limit=100`, {
-    headers: bearer(person),
-    failOnStatusCode: false,
-  });
-  const body = (await listed.json()) as { ingredients: { id: string; name: string }[] };
-  const existing = body.ingredients.find((ingredient) => ingredient.name === OATS);
-  if (existing !== undefined) {
-    return existing.id;
-  }
-  const created = await world.api.post(INGREDIENTS_PATH, {
-    headers: bearer(person),
-    data: { name: OATS, categoryCode: "grains", unit: "g" },
-    failOnStatusCode: false,
-  });
-  expect(created.status()).toBe(201);
-  return ((await created.json()) as { id: string }).id;
-};
-
 const rememberCreatedMeal = async (world: ScenarioWorld, page: Page): Promise<void> => {
   await page.waitForURL(/\/meals\/[^/]+$/);
   const id = new URL(page.url()).pathname.split("/").pop() ?? "";

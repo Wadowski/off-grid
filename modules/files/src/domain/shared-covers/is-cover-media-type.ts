@@ -4,4 +4,4 @@
 import { COVER_FILE_EXTENSIONS } from "../../constants.js";
 
 export const isCoverMediaType = (mediaType: string): boolean =>
-  COVER_FILE_EXTENSIONS.has(mediaType);
+  Object.hasOwn(COVER_FILE_EXTENSIONS, mediaType);

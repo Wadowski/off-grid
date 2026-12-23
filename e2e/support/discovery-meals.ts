@@ -60,13 +60,25 @@ export const createDiscoveryMeal = async (
   key: FoodKey = "food",
 ): Promise<DiscoveryMeal> => {
   const tagged = `${title} ${scenarioTag(world)}`;
+  const { typeCodes, ...content } = details;
+  const ingredients = content.ingredients ?? [
+    { ingredientId: await createDiscoveryIngredient(world), quantity: 50 },
+  ];
   const response = await world.api.post(MEALS_PATH, {
     headers: bearer(personOf(world, key)),
-    data: { title: tagged, servings: 2, ingredients: [], steps: [], images: [], ...details },
+    data: { title: tagged, servings: 2, ...content, ingredients },
     failOnStatusCode: false,
   });
   expect(response.status()).toBe(201);
   const meal = { id: ((await response.json()) as { id: string }).id, title: tagged };
+  if (typeCodes !== undefined) {
+    const typed = await world.api.put(`${MEALS_PATH}/${meal.id}/types`, {
+      headers: bearer(personOf(world, key)),
+      data: { typeCodes },
+      failOnStatusCode: false,
+    });
+    expect(typed.ok(), "the meal types could not be set").toBe(true);
+  }
   rememberDiscoveryMeal(world, title, meal);
   return meal;
 };

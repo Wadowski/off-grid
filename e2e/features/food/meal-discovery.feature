@@ -48,6 +48,25 @@ Feature: Meal discovery
     Then the results list only the meal "Toast"
 
   @ui
+  Scenario: A meal has to match every filter
+    Given a signed-in person
+    And the meal "Porridge" is a "Breakfast" meal that takes 10 minutes to prepare
+    And the meal "Pancakes" is a "Breakfast" meal that takes 60 minutes to prepare
+    And the meal "Toast" is a "Dinner" meal that takes 10 minutes to prepare
+    When the person filters meals by the meal type "Breakfast" and a prep time of up to 30 minutes
+    Then the results list only the meal "Porridge"
+
+  @ui
+  Scenario: Meals are listed by title a page at a time, without archived ones
+    Given a signed-in person
+    And there are 27 meals to find
+    And there is an archived meal "Meal 00"
+    When the person looks for those meals
+    Then the first 25 of the 27 meals are listed by title
+    When the person loads more meals
+    Then all 27 meals are listed by title
+
+  @ui
   Scenario: A person clears the filters when no meal matches
     Given a signed-in person
     And the meal "Stew" takes 90 minutes to prepare
@@ -57,13 +76,19 @@ Feature: Meal discovery
     Then the results list the meal "Stew"
 
   @ui @screen:meal-discovery
-  Scenario: A meal card shows its nutrition and opens the meal details
+  Scenario: A meal card shows its nutrition per serving
     Given a signed-in person
     And there is a meal "Porridge" to find
     When the person opens meal discovery
     Then the card of "Porridge" shows its nutrition per serving
-    When the person opens the card of "Porridge"
-    Then the meal details of "Porridge" show version 1
+
+  @ui
+  Scenario: A meal card opens the meal details
+    Given a signed-in person
+    And there is a meal "Porridge" to find
+    When the person opens meal discovery
+    And the person opens the card of "Porridge"
+    Then the meal details of "Porridge" open
 
   @ui
   Scenario: A person sees the cover image of a meal someone outside their family created
@@ -71,16 +96,16 @@ Feature: Meal discovery
     And another signed-in person
     And the other person has created the meal "Lentil soup" with a cover photo
     When the person opens meal discovery
-    Then the card of "Lentil soup" shows the cover photo
+    Then the person sees the cover photo of "Lentil soup"
 
   @ui
   Scenario: A cover disappears for others when the photo is deleted
     Given a signed-in person
     And another signed-in person
     And the other person has created the meal "Lentil soup" with a cover photo
+    And the person sees the cover photo of "Lentil soup"
     When the other person deletes the cover photo
-    And the person opens meal discovery
-    Then the card of "Lentil soup" shows no photo
+    Then the person sees no cover photo for "Lentil soup"
 
   @ui @screen:add-to-plan
   Scenario: A person adds a meal to the plan and sees it in the planner

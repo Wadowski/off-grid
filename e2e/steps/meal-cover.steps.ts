@@ -19,6 +19,7 @@ import {
 import { createFamilyAs, joinFamilyAs, listDrivesAs } from "../support/factories/files.js";
 import { signedInPerson } from "../support/factories/notifications.js";
 import { leaveFamily } from "../support/family-sessions.js";
+import { OATS, ensureOats } from "../support/ensure-oats.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { personOf } from "../support/food-meal-helpers.js";
 import { openAs } from "../support/food-web-helpers.js";
@@ -56,9 +57,12 @@ const startMealInEditor = async (
   world: ScenarioWorld,
   title: string,
 ): Promise<string> => {
+  await ensureOats(world);
   await openAs(page, world, "food", "/meals/new");
   const tagged = `${title} ${scenarioTag(world)}`;
   await page.getByLabel("Title", { exact: true }).fill(tagged);
+  await page.getByLabel("Search ingredients", { exact: true }).fill(OATS);
+  await page.getByRole("button", { name: OATS, exact: true }).first().click();
   return tagged;
 };
 
@@ -132,7 +136,7 @@ When(
     await startMealInEditor(page, world, title);
     await page.getByTestId("meal-cover-choose").click();
     const picker = page.getByTestId("cover-picker-dialog");
-    await picker.getByTestId(`filter-chip-${drive?.id}`).click();
+    await picker.getByTestId(`cover-picker-drive-${drive?.id}`).click();
     await picker.getByRole("button", { name: photo.name }).click();
     await picker.getByTestId("cover-picker-use").click();
     await expect(page.getByTestId("meal-cover-preview")).toBeVisible();
@@ -185,14 +189,26 @@ Then(
   },
 );
 
-Then("the card of {string} shows the cover photo", async ({ page, world }, title: string) => {
+Then("the person sees the cover photo of {string}", async ({ page, world }, title: string) => {
   await expectCardPhoto(page, world, "food", discoveryMeal(world, title));
 });
 
-Then("the card of {string} shows no photo", async ({ page, world }, title: string) => {
+Then("the person sees no cover photo for {string}", async ({ page, world }, title: string) => {
   await expectNoCardPhoto(page, world, "food", discoveryMeal(world, title));
 });
 
-Then("the other person sees no photo for {string}", async ({ page, world }, title: string) => {
-  await expectNoCardPhoto(page, world, "foodOther", discoveryMeal(world, title));
-});
+Then(
+  "the other person sees no cover photo for {string}",
+  async ({ page, world }, title: string) => {
+    await expectNoCardPhoto(page, world, "foodOther", discoveryMeal(world, title));
+  },
+);
+
+Given(
+  "the person has created the meal {string} with the other person's private photo as its cover",
+  async ({ world }, title: string) => {
+    const photo = await uploadCoverPhoto(world, "foodOther", null);
+    await createDiscoveryMeal(world, title, { coverFileId: photo.id });
+    await createMealWithCover(world, "Shared after it", null);
+  },
+);

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { mealCreatedV1, mealVersionPublishedV1 } from "@offgrid/contracts";
 import type { Readable } from "node:stream";
 import type { FileStorage, StoredObject } from "@offgrid/file-storage";
 import type { BackgroundWorker } from "@offgrid/background-worker";
@@ -562,13 +563,8 @@ export interface SharedCoverSource {
 
 export interface MealCoverDelivery {
   readonly userId: string | null;
-  readonly payload: {
-    readonly mealId: string;
-    readonly versionNumber: number;
-    readonly version: number;
-    readonly coverFileId: string | null;
-    readonly forkedFrom?: unknown;
-  };
+  readonly payload:
+    z.infer<typeof mealCreatedV1.schema> | z.infer<typeof mealVersionPublishedV1.schema>;
 }
 
 export type IssueSharedCoverTicketOutcome =

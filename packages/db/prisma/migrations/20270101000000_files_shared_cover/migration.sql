@@ -25,3 +25,8 @@ CREATE POLICY shared_cover_lookup_read ON files.shared_cover
 
 ALTER TABLE files.content_ticket
   ADD COLUMN generic_name boolean NOT NULL DEFAULT false;
+
+INSERT INTO outbox.subscriber_cursor (subscriber, last_sequence)
+SELECT 'files-shared-cover-from-meals', COALESCE(max(sequence), 0)
+  FROM outbox.event
+ON CONFLICT (subscriber) DO NOTHING;

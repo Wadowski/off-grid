@@ -4,6 +4,9 @@
 import { escapeLikePattern, type ModuleDatabase } from "@offgrid/db";
 import type { MealRow, MealSearchInput } from "../../types.js";
 import { MEAL_INCLUDE } from "../../constants.js";
+import { hasEveryDietType } from "./has-every-diet-type.js";
+import { hasNoAllergen } from "./has-no-allergen.js";
+import { preparedWithin } from "./prepared-within.js";
 
 const titleMatches = (q: string) => {
   const contains = { contains: escapeLikePattern(q), mode: "insensitive" as const };
@@ -16,28 +19,6 @@ const titleMatches = (q: string) => {
 
 const hasAnyType = (typeCodes: readonly string[]) => ({
   mealTypes: { some: { mealTypeCode: { in: [...typeCodes] } } },
-});
-
-const hasEveryDietType = (dietTypeCodes: readonly string[]) => ({
-  AND: dietTypeCodes.map((dietTypeCode) => ({
-    currentVersion: {
-      ingredients: { every: { ingredient: { dietTypes: { some: { dietTypeCode } } } } },
-    },
-  })),
-});
-
-const hasNoAllergen = (allergenCodes: readonly string[]) => ({
-  currentVersion: {
-    ingredients: {
-      none: {
-        ingredient: { allergens: { some: { allergenCode: { in: [...allergenCodes] } } } },
-      },
-    },
-  },
-});
-
-const preparedWithin = (maxPrepMinutes: number) => ({
-  currentVersion: { prepMinutes: { lte: maxPrepMinutes } },
 });
 
 const afterCursor = (cursor: NonNullable<MealSearchInput["cursor"]>) => ({

@@ -39,5 +39,5 @@ We rejected:
 - The bytes are unchanged, so metadata inside the image, such as GPS location and capture time, is shared with it. Stripping it needs image processing, which is not built.
 - One family member can share a family photo without the others agreeing. Any current member can end it by moving the file to the trash. Files shows no marker on a shared photo.
 - A new file version is not shown until a meal version is saved again.
-- There is no backfill. The subscriber sees only events still in the outbox.
+- There is no backfill. The migration starts the subscriber cursor at the newest outbox event, so meals saved before the upgrade are not shared until a new version is saved.
 - A new cover can show a placeholder for a moment, because events are eventually consistent.

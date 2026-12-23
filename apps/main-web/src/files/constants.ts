@@ -74,11 +74,4 @@ export const REMOVE_LINK_ALREADY_GONE_STATUS = 404;
 
 export const REMOVE_LINK_FAILED_TEXT_ID = "entityLinks.remove.errors.failed";
 
-export const COVER_MEDIA_TYPES: readonly string[] = [
-  "image/png",
-  "image/jpeg",
-  "image/gif",
-  "image/webp",
-];
-
 export const COVER_UPLOAD_NAME_ATTEMPTS = 20;

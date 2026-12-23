@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { MaterialIcon, Text } from "@offgrid/ui";
-import { getInlineFileUrl } from "../../../../files/files-api.js";
-import { useImageUrl } from "../../../../files/use-image-url.js";
-import { useIsVisible } from "../../../../media/use-is-visible.js";
+import { getInlineFileUrl } from "../../../../../../files/files-api.js";
+import { useImageUrl } from "../../../../../../files/use-image-url.js";
+import { useIsVisible } from "../../../../../../media/use-is-visible.js";
 import {
   pickerImageButtonSelectedStyle,
   pickerImageButtonStyle,

@@ -4,14 +4,9 @@
 import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
-export const choiceChipsStyle: CSSProperties = {
+export const pickerRowStyle: CSSProperties = {
   display: "flex",
   flexWrap: "wrap",
-  gap: tokens.space[2],
-};
-
-export const choiceChipLabelStyle: CSSProperties = {
-  display: "inline-flex",
   alignItems: "center",
-  gap: tokens.space[1],
+  gap: tokens.space[2],
 };

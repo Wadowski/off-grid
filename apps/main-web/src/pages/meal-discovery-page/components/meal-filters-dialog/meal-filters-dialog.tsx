@@ -1,9 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Dialog, MaterialIcon, Text } from "@offgrid/ui";
+import { Button, ChoiceChips, type ChoiceChip, Dialog, MaterialIcon, Text } from "@offgrid/ui";
 import { useRef } from "react";
-import { useTranslation } from "react-i18next";
 import {
   ANY_PREP_TIME_CODE,
   EMPTY_DISCOVERY_FILTERS,
@@ -12,7 +11,6 @@ import {
 import { toggleCode } from "../../../../food/toggle-code.js";
 import { useFoodReferenceData } from "../../../../food/use-food-reference-data.js";
 import { useIsNarrow } from "../../../../media/use-is-narrow.js";
-import { ChoiceChips } from "../choice-chips/choice-chips.js";
 import {
   filtersActionsStyle,
   filtersDialogStyle,
@@ -30,7 +28,6 @@ export const MealFiltersDialog = ({
   onChange,
   onClose,
 }: MealFiltersDialogProps) => {
-  const { t } = useTranslation();
   const narrow = useIsNarrow();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { reference, status } = useFoodReferenceData();
@@ -49,7 +46,13 @@ export const MealFiltersDialog = ({
         <div id="meal-filters-heading">
           <Text variant="subheading" textId="food.discovery.filters" />
         </div>
-        <Button variant="ghost" size="icon" onClick={close} ariaLabelTextId="food.discovery.close">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={close}
+          ariaLabelTextId="food.discovery.close"
+          data-testid="meal-filters-close"
+        >
           <MaterialIcon name="close" size="20px" color="currentColor" />
         </Button>
       </div>
@@ -104,10 +107,11 @@ export const MealFiltersDialog = ({
         </legend>
         <ChoiceChips
           choices={[
-            { code: ANY_PREP_TIME_CODE, label: t("food.discovery.anyPrepTime") },
-            ...PREP_TIME_OPTIONS_MINUTES.map((minutes) => ({
+            { code: ANY_PREP_TIME_CODE, textId: "food.discovery.anyPrepTime" },
+            ...PREP_TIME_OPTIONS_MINUTES.map((minutes): ChoiceChip => ({
               code: String(minutes),
-              label: t("food.discovery.upToMinutes", { minutes }),
+              textId: "food.discovery.upToMinutes",
+              values: { minutes },
             })),
           ]}
           selected={[String(filters.maxPrepMinutes ?? ANY_PREP_TIME_CODE)]}

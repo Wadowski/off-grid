@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { addPlanDays } from "../../../../food/meal-plan-week.js";
-import type { ChoiceChip } from "../choice-chips/types.js";
+import type { ChoiceChip } from "@offgrid/ui";
 
 export const toDateChoices = (from: string, count: number): readonly ChoiceChip[] =>
   Array.from({ length: count }, (_, offset) => {

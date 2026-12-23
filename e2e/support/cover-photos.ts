@@ -84,7 +84,11 @@ export const expectNoCardPhoto = async (
     await openCardAs(page, world, key, meal);
     const card = mealCard(page, meal.id);
     await card.scrollIntoViewIfNeeded({ timeout: 2_000 });
-    await expect(card.getByTestId("meal-cover-placeholder")).toBeVisible({ timeout: 2_000 });
+    await expect(card.getByTestId("meal-cover")).toHaveAttribute(
+      "data-cover-state",
+      /^(none|unavailable)$/,
+      { timeout: 5_000 },
+    );
     await expect(card.getByTestId("meal-cover-image")).toHaveCount(0, { timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
 };

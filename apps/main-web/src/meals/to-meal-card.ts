@@ -2,14 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { FoodMealSearchResult, FoodMealType } from "../food/types.js";
-import type { MealCard, MealCardNutrient } from "./types.js";
-
-const nutrientOf = (meal: FoodMealSearchResult, code: string): MealCardNutrient | undefined => {
-  const nutrient = meal.nutrition.nutrients.find((candidate) => candidate.code === code);
-  return nutrient === undefined
-    ? undefined
-    : { amountPerServing: nutrient.amountPerServing, partial: nutrient.partial };
-};
+import { toMealCardNutrient } from "./to-meal-card-nutrient.js";
+import type { MealCard } from "./types.js";
 
 export const toMealCard = (
   meal: FoodMealSearchResult,
@@ -23,8 +17,8 @@ export const toMealCard = (
   typeNames: mealTypes
     .filter((type) => meal.typeCodes.includes(type.code))
     .map((type) => type.name),
-  energy: nutrientOf(meal, "energy"),
-  protein: nutrientOf(meal, "protein"),
-  carbohydrates: nutrientOf(meal, "carbohydrates"),
-  fat: nutrientOf(meal, "fat"),
+  energy: toMealCardNutrient(meal, "energy"),
+  protein: toMealCardNutrient(meal, "protein"),
+  carbohydrates: toMealCardNutrient(meal, "carbohydrates"),
+  fat: toMealCardNutrient(meal, "fat"),
 });

@@ -11,7 +11,11 @@ export const sharedCoverSubscription = (db: ModuleDatabase) => ({
   events: [mealCreatedV1, mealVersionPublishedV1] as const,
   runAs: "files",
   handler: async ({ userId, payload }: MealCoverDelivery) => {
-    if (userId === null || payload.coverFileId === null || payload.forkedFrom) {
+    if (
+      userId === null ||
+      payload.coverFileId === null ||
+      ("forkedFrom" in payload && payload.forkedFrom)
+    ) {
       return;
     }
     await recordSharedCover(db, {
