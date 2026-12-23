@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { CalendarViewKind } from "@offgrid/contracts";
+import { LISTS_ROUTE_ROOT } from "../lists/constants.js";
 import { DEFAULT_CALENDAR_VIEW, isCalendarViewKind } from "../calendar-views/view-navigation.js";
 import { CALENDAR_PATH_PREFIX, FILES_PATH_PREFIX, NEW_EVENT_PATH } from "./constants.js";
 import type { LocationParts } from "./types.js";
@@ -14,7 +15,9 @@ export const readBackground = (state: unknown): string | undefined => {
   }
   const background = state.background;
   return typeof background === "string" &&
-    [CALENDAR_PATH_PREFIX, FILES_PATH_PREFIX].some((prefix) => background.startsWith(prefix))
+    [CALENDAR_PATH_PREFIX, FILES_PATH_PREFIX, LISTS_ROUTE_ROOT].some((prefix) =>
+      background.startsWith(prefix),
+    )
     ? background
     : undefined;
 };

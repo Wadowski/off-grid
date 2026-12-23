@@ -790,12 +790,15 @@ export const en = {
       file_other: "Files",
       note_one: "Note",
       note_other: "Notes",
+      list_one: "List",
+      list_other: "Lists",
     },
     type: {
       "calendar-event": "Event",
       file: "File",
       folder: "Folder",
       note: "Note",
+      list: "List",
     },
     rowLabel: "{{title}}, {{type}}",
     remove: {

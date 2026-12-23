@@ -92,3 +92,5 @@ export type ListsRestoreStatus = "idle" | "saving" | "failed";
 export type ListsSortPreference = {
   readonly sort: ListsSortValue;
 };
+
+export type OpenList = (listId: string) => void;

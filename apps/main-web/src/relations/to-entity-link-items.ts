@@ -39,6 +39,17 @@ export const toEntityLinkItems = (
         },
       ];
     }
+    if (end.type === "list") {
+      return [
+        {
+          id: link.id,
+          entityType: "list",
+          title: end.title,
+          onActivate: () => actions.openList(end.id),
+          onRemove,
+        },
+      ];
+    }
     return [
       {
         id: link.id,

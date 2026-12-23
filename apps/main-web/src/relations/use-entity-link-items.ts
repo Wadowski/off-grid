@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { useOpenEventRoute } from "../calendar-events/use-open-event-route.js";
 import { toFileDetailsPath } from "../files/to-file-details-path.js";
 import type { RemoveLinkTarget } from "../files/types.js";
+import { useOpenListRoute } from "../lists/use-open-list-route.js";
 import { useOpenNoteRoute } from "../notes/use-open-note-route.js";
 import { toEntityLinkItems } from "./to-entity-link-items.js";
 import { useEntityLinks } from "./use-entity-links.js";
@@ -24,15 +25,17 @@ export const useEntityLinkItems = (
   const navigate = useNavigate();
   const openEvent = useOpenEventRoute();
   const openNote = useOpenNoteRoute();
+  const openList = useOpenListRoute();
   const items = useMemo(
     () =>
       toEntityLinkItems(state.links, {
         openEvent,
         openNote,
+        openList,
         openFile: (driveId, fileId) => navigate(toFileDetailsPath(driveId, fileId)),
         requestRemove: mode === "edit" ? setRemoveTarget : undefined,
       }),
-    [state.links, navigate, openEvent, openNote, mode],
+    [state.links, navigate, openEvent, openNote, openList, mode],
   );
   return {
     status: state.status,
