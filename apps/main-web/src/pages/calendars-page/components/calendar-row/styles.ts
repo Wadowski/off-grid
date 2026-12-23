@@ -4,7 +4,7 @@
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
-export const calendarRowStyle: CSSProperties = {
+export const calendarRowStyle = (active: boolean): CSSProperties => ({
   display: "flex",
   alignItems: "center",
   gap: tokens.space[3],
@@ -12,10 +12,11 @@ export const calendarRowStyle: CSSProperties = {
   minWidth: 0,
   padding: `${tokens.space[2]} ${tokens.space[3]}`,
   borderRadius: tokens.radius.md,
-  border: `1px solid ${cssVar("color-border")}`,
+  border: `1px solid ${cssVar("color-line")}`,
   color: cssVar("color-fg"),
   textDecoration: "none",
-};
+  background: active ? cssVar("color-accent-soft") : "transparent",
+});
 
 export const calendarRowTextStyle: CSSProperties = {
   display: "grid",

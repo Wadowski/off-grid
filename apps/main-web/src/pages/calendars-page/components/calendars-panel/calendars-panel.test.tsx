@@ -5,9 +5,9 @@ import { calendarSchema } from "@offgrid/contracts";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Calendar } from "../../calendars/types.js";
-import type { CalendarsState, ShellContext } from "../../types.js";
-import { CalendarsPage } from "./calendars-page.js";
+import type { Calendar } from "../../../../calendars/types.js";
+import type { CalendarsState, ShellContext } from "../../../../types.js";
+import { CalendarsPanel } from "./calendars-panel.js";
 
 const FAMILY_ID = "5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f";
 
@@ -44,7 +44,7 @@ const renderPage = (calendars: CalendarsState) =>
     <MemoryRouter initialEntries={["/calendar"]}>
       <Routes>
         <Route element={<Outlet context={shellWith(calendars)} />}>
-          <Route path="calendar" element={<CalendarsPage />} />
+          <Route path="calendar" element={<CalendarsPanel />} />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -56,7 +56,7 @@ const ready = (list: Calendar[]): CalendarsState => ({
   refreshCalendars: vi.fn(async () => undefined),
 });
 
-describe("CalendarsPage", () => {
+describe("CalendarsPanel", () => {
   afterEach(() => {
     cleanup();
   });

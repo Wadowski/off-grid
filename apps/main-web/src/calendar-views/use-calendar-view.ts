@@ -5,7 +5,6 @@ import type { CalendarViewKind, calendarViewSchema } from "@offgrid/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { webCalendarClient } from "../api/web-api-client.js";
 import { subscribeEventsChanged } from "../calendar-events/subscribe-events-changed.js";
-import { requestDateFor } from "./view-navigation.js";
 import type { AsyncStatus } from "../async-resource/types.js";
 
 export type CalendarViewResponse = ReturnType<typeof calendarViewSchema.parse>;
@@ -35,7 +34,7 @@ export const useCalendarView = (view: CalendarViewKind, date: string): CalendarV
       setStatus((current) => (current === "ready" ? "ready" : "loading"));
     }
     webCalendarClient
-      .getCalendarView(view, requestDateFor(view, date))
+      .getCalendarView(view, date)
       .then((response) => {
         if (isLatest()) {
           loadedView.current = view;

@@ -125,7 +125,7 @@ When(
   },
 );
 
-Then("the day timeline fills the window down to the New Event bar", async ({ page }) => {
+Then("the day timeline fills the window down to the bottom", async ({ page }) => {
   const box = await page.getByTestId("day-timeline").boundingBox();
   const viewport = page.viewportSize();
   if (box === null) {
@@ -135,4 +135,12 @@ Then("the day timeline fills the window down to the New Event bar", async ({ pag
     throw new Error("The viewport is not set.");
   }
   expect(box.y + box.height).toBeGreaterThan(viewport.height - 120);
+});
+
+Then("I see {string} as next up beside the timeline", async ({ page }, title: string) => {
+  await expect(page.getByTestId("day-next-up").getByText(title, { exact: true })).toBeVisible();
+});
+
+Then("I see {string} under tomorrow beside the timeline", async ({ page }, title: string) => {
+  await expect(page.getByTestId("day-tomorrow").getByText(title, { exact: true })).toBeVisible();
 });

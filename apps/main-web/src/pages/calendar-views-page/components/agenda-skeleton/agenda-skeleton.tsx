@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Skeleton, SkeletonGroup } from "@offgrid/ui";
-import { agendaListStyle } from "../agenda-list/styles.js";
+import { agendaListStyle } from "../agenda-event-list/styles.js";
 import {
   agendaCardStyle,
   agendaRowStyle,

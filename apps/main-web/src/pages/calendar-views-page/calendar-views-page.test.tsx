@@ -94,6 +94,19 @@ const renderPage = (path: string, view: "agenda" | "day" | "week" | "month") =>
     </MemoryRouter>,
   );
 
+const withPhoneFilter = (run: () => Promise<void>) => async () => {
+  const original = window.matchMedia;
+  window.matchMedia = (query: string) => ({
+    ...original(query),
+    matches: query.includes("max-width"),
+  });
+  try {
+    await run();
+  } finally {
+    window.matchMedia = original;
+  }
+};
+
 describe("CalendarViewsPage", () => {
   afterEach(() => {
     cleanup();
@@ -196,7 +209,7 @@ describe("CalendarViewsPage", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("/calendar/day?date=2025-10-23");
   });
 
-  it("puts the full date and the day navigator in one row and the view tabs in the header row on desktop", () => {
+  it("puts the full date and the day navigator in one row and the view tabs in the header row on desktop", async () => {
     stubApi();
     renderPage("/calendar/day?date=2025-10-23", "day");
 
@@ -211,19 +224,25 @@ describe("CalendarViewsPage", () => {
     expect(within(header).getByRole("group", { name: "Calendar view" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Calendar view" })).not.toBeInTheDocument();
     expect(screen.getAllByText("Thursday, October 23")).toHaveLength(1);
-    expect(screen.getByTestId("calendar-views-footer")).toBeInTheDocument();
+    expect(screen.queryByTestId("calendar-views-footer")).not.toBeInTheDocument();
+    expect(await screen.findByTestId("day-next-up")).toBeInTheDocument();
+    expect(screen.getByTestId("day-tomorrow")).toBeInTheDocument();
   });
 
-  it("shows the New Event button in a footer with no bar background or border", () => {
-    stubApi();
-    renderPage("/calendar/day?date=2025-10-23", "day");
+  it(
+    "floats the New Event button on a narrow screen with no bar background or border",
+    withPhoneFilter(async () => {
+      stubApi();
+      renderPage("/calendar/day?date=2025-10-23", "day");
 
-    const footer = screen.getByTestId("calendar-views-footer");
-    expect(within(footer).getByRole("button", { name: "New Event" })).toBeInTheDocument();
-    expect(footer.style.background).toBe("");
-    expect(footer.style.borderTop).toBe("");
-    expect(footer.style.pointerEvents).toBe("none");
-  });
+      const footer = screen.getByTestId("calendar-views-footer");
+      expect(within(footer).getByRole("button", { name: "New Event" })).toBeInTheDocument();
+      expect(footer.style.background).toBe("");
+      expect(footer.style.borderTop).toBe("");
+      expect(footer.style.pointerEvents).toBe("none");
+      expect(screen.queryByTestId("day-next-up")).not.toBeInTheDocument();
+    }),
+  );
 
   it("shows the phone day view without a date heading or command row below 640px", async () => {
     const original = window.matchMedia;
@@ -411,19 +430,6 @@ const stubAgendaBody = (events: unknown[]) => {
 
 const renderAgendaPage = () => renderPage("/calendar/agenda?date=2025-10-23", "agenda");
 
-const withPhoneFilter = (run: () => Promise<void>) => async () => {
-  const original = window.matchMedia;
-  window.matchMedia = (query: string) => ({
-    ...original(query),
-    matches: query.includes("max-width"),
-  });
-  try {
-    await run();
-  } finally {
-    window.matchMedia = original;
-  }
-};
-
 describe("CalendarViewsPage agenda empty state", () => {
   afterEach(() => {
     cleanup();
@@ -431,11 +437,11 @@ describe("CalendarViewsPage agenda empty state", () => {
     window.localStorage.clear();
   });
 
-  it("shows the empty state for a day with no events once the view has loaded", async () => {
+  it("shows the empty state when no events are coming up once the view has loaded", async () => {
     stubAgendaBody([]);
     renderAgendaPage();
 
-    expect(await screen.findByTestId("agenda-empty")).toHaveTextContent("No events for this day");
+    expect(await screen.findByTestId("agenda-empty")).toHaveTextContent("No upcoming events");
     expect(screen.getByTestId("agenda-empty")).toHaveTextContent("Use New Event to add one.");
   });
 
@@ -462,7 +468,7 @@ describe("CalendarViewsPage agenda empty state", () => {
   });
 
   it(
-    "shows the empty state when the calendar filter hides every event of the day",
+    "shows the empty state when the calendar filter hides every coming event",
     withPhoneFilter(async () => {
       stubAgendaBody([AGENDA_EVENT]);
       renderAgendaPage();
@@ -472,7 +478,7 @@ describe("CalendarViewsPage agenda empty state", () => {
       const filter = screen.getByRole("group", { name: "Calendar filter" });
       fireEvent.click(within(filter).getByRole("checkbox", { name: "Studio" }));
 
-      expect(screen.getByTestId("agenda-empty")).toHaveTextContent("No events for this day");
+      expect(screen.getByTestId("agenda-empty")).toHaveTextContent("No upcoming events");
     }),
   );
 });

@@ -45,10 +45,8 @@ export const agendaCardStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   gap: tokens.space[1],
-  padding: tokens.space[3],
-  borderRadius: cssVar("radius-lg"),
-  background: cssVar("color-surface"),
-  boxShadow: cssVar("elevation-1"),
+  padding: `${tokens.space[2]} ${tokens.space[3]}`,
+  borderRadius: cssVar("radius-md"),
   overflow: "hidden",
 };
 
@@ -57,7 +55,7 @@ export const agendaAccentBarStyle = (color: string): CSSProperties => ({
   top: 0,
   bottom: 0,
   left: 0,
-  width: "6px",
+  width: "4px",
   background: color,
 });
 

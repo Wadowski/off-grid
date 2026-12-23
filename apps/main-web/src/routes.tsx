@@ -40,6 +40,7 @@ const CalendarEventDetailsRoute = lazyPage(loadCalendarPages, "CalendarEventDeta
 const CalendarsRoute = lazyPage(loadCalendarPages, "CalendarsPage");
 const CreateCalendarRoute = lazyPage(loadCalendarPages, "CreateCalendarPage");
 const EditCalendarRoute = lazyPage(loadCalendarPages, "EditCalendarPage");
+const CalendarManagementRoute = lazyPage(loadCalendarPages, "CalendarManagementLayout");
 const FilesLayoutRoute = lazyPage(loadFilesPages, "FilesLayout");
 const FilesIndexRedirectRoute = lazyPage(loadFilesPages, "FilesIndexRedirect");
 const FilesDrivesRoute = lazyPage(loadFilesPages, "FilesDrivesPage");
@@ -125,9 +126,11 @@ export const appRoutes = createRoutesFromElements(
             <Route path="meals/new" element={<MealEditorPageRoute />} />
             <Route path="meals/:mealId/edit" element={<MealEditorPageRoute />} />
             <Route path="meals/:mealId" element={<MealDetailsPageRoute />} />
-            <Route path="calendar/calendars" element={<CalendarsRoute />} />
-            <Route path="calendar/new" element={<CreateCalendarRoute />} />
-            <Route path="calendar/:calendarId" element={<EditCalendarRoute />} />
+            <Route element={<CalendarManagementRoute />}>
+              <Route path="calendar/calendars" element={<CalendarsRoute />} />
+              <Route path="calendar/new" element={<CreateCalendarRoute />} />
+              <Route path="calendar/:calendarId" element={<EditCalendarRoute />} />
+            </Route>
             <Route path="families/new" element={<CreateFamilySpaceRoute />} />
             <Route path="settings" element={<SettingsRoute />} />
             <Route path="settings/families" element={<SettingsFamiliesRoute />}>

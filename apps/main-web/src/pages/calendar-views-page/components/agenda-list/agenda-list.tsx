@@ -2,16 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { EmptyState } from "@offgrid/ui";
-import { useTranslation } from "react-i18next";
-import { sortByStart, splitAllDay } from "../../../../calendar-views/events-by-calendar.js";
-import { AgendaEventCard } from "../agenda-event-card/agenda-event-card.js";
-import { agendaListStyle } from "./styles.js";
+import { AgendaDay } from "./components/agenda-day/agenda-day.js";
+import { agendaDaysStyle } from "./styles.js";
 import type { AgendaListProps } from "./types.js";
 
-export const AgendaList = ({ events, timeZone }: AgendaListProps) => {
-  const { t } = useTranslation();
+export const AgendaList = ({ days, todayDate, timeZone }: AgendaListProps) => {
+  const busyDays = days.filter((day) => day.events.length > 0);
 
-  if (events.length === 0) {
+  if (busyDays.length === 0) {
     return (
       <EmptyState
         role="status"
@@ -23,14 +21,11 @@ export const AgendaList = ({ events, timeZone }: AgendaListProps) => {
     );
   }
 
-  const { allDay, timed } = splitAllDay(events);
-  const ordered = [...allDay, ...sortByStart(timed)];
-
   return (
-    <ul style={agendaListStyle} aria-label={t("calendar.mobileViews.agendaListLabel")}>
-      {ordered.map((event) => (
-        <AgendaEventCard key={event.id} event={event} timeZone={timeZone} />
+    <div style={agendaDaysStyle}>
+      {busyDays.map((day) => (
+        <AgendaDay key={day.date} day={day} todayDate={todayDate} timeZone={timeZone} />
       ))}
-    </ul>
+    </div>
   );
 };

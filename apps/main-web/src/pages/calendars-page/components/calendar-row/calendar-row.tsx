@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Tag, Text } from "@offgrid/ui";
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { calendarAccentColor } from "../../../../calendars/calendar-accents.js";
 import type { CalendarRowProps } from "./types.js";
 import {
@@ -13,10 +13,10 @@ import {
 } from "./styles.js";
 
 export const CalendarRow = ({ calendar, familyName }: CalendarRowProps) => (
-  <Link
+  <NavLink
     to={`/calendar/${calendar.id}`}
     className="og-focusable"
-    style={calendarRowStyle}
+    style={({ isActive }) => calendarRowStyle(isActive)}
     data-testid="calendar-row"
   >
     <span
@@ -38,5 +38,5 @@ export const CalendarRow = ({ calendar, familyName }: CalendarRowProps) => (
         <Text variant="caption" textId="calendar.calendars.default" />
       </Tag>
     )}
-  </Link>
+  </NavLink>
 );

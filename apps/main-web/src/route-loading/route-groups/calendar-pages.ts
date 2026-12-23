@@ -8,3 +8,4 @@ export { CalendarViewsPage } from "../../pages/calendar-views-page/calendar-view
 export { CreateCalendarPage } from "../../pages/create-calendar-page/create-calendar-page.js";
 export { EditCalendarPage } from "../../pages/edit-calendar-page/edit-calendar-page.js";
 export { NewCalendarEventPage } from "../../pages/new-calendar-event-page/new-calendar-event-page.js";
+export { CalendarManagementLayout } from "../../layouts/calendar-management-layout/calendar-management-layout.js";

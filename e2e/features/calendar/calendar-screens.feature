@@ -79,3 +79,9 @@ Feature: Calendar management screens
     And I have a personal calendar named "Studio" with the color "teal"
     When I check the calendars list, the create calendar screen and the edit calendar screen for accessibility in light and dark theme
     Then no serious accessibility violations are found
+
+  Scenario: On a desktop screen the calendars list stays beside the calendar I am editing
+    Given I am a user with a family named "The Smiths"
+    And I have a personal calendar named "Studio" with the color "teal"
+    When I open the edit screen for the calendar "Studio" at a desktop width of 1280 pixels
+    Then I see the calendars list with "Studio" beside the edit form

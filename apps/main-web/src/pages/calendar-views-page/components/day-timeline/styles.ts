@@ -15,8 +15,7 @@ export const timelineScrollStyle: CSSProperties = {
   position: "relative",
   height: "32rem",
   overflowY: "auto",
-  borderRadius: cssVar("radius-lg"),
-  background: cssVar("color-surface-low"),
+  background: cssVar("color-surface"),
 };
 
 export const timelineFillScrollStyle: CSSProperties = {

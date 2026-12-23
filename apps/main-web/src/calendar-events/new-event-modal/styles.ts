@@ -18,7 +18,7 @@ export const newEventHeadingStyle: CSSProperties = {
 export const newEventBodyStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  gap: tokens.space[3],
+  gap: tokens.space[5],
   padding: `${tokens.space[4]} ${tokens.space[5]}`,
   overflowY: "auto",
   minHeight: 0,

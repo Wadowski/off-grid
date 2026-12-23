@@ -30,9 +30,6 @@ export const parseDateParam = (value: string | null): string | null => {
   return new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value ? value : null;
 };
 
-export const requestDateFor = (view: CalendarViewKind, date: string): string =>
-  view === "agenda" ? mondayOf(date) : date;
-
 const MONTH_YEAR = new Intl.DateTimeFormat("en-US", {
   month: "long",
   year: "numeric",
