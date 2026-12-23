@@ -2,37 +2,23 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Text, TextField } from "@offgrid/ui";
-import { useState, type KeyboardEvent } from "react";
-import { LIST_ITEM_TEXT_MAX_LENGTH } from "@offgrid/contracts";
+import { useItemAddField } from "../../../../../../lists/suggestions/use-item-add-field.js";
+import { ListItemSuggestions } from "../../../list-item-suggestions/list-item-suggestions.js";
+import { listItemAddFieldStyle } from "./styles.js";
 import type { ListItemAddFieldProps } from "./types.js";
 
-export const ListItemAddField = ({ onAdd }: ListItemAddFieldProps) => {
-  const [text, setText] = useState("");
-  const trimmedLength = text.trim().length;
-  const isTooLong = trimmedLength > LIST_ITEM_TEXT_MAX_LENGTH;
-
-  const handleKeyDown = async (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Escape") {
-      setText("");
-      return;
-    }
-    if (event.key !== "Enter" || trimmedLength === 0 || isTooLong) {
-      return;
-    }
-    event.preventDefault();
-    if (await onAdd(text)) {
-      setText("");
-    }
-  };
+export const ListItemAddField = (props: ListItemAddFieldProps) => {
+  const { isTooLong, inputProps, picker, handleBlur } = useItemAddField(props);
 
   return (
-    <TextField
-      data-testid="list-item-add-field"
-      label={<Text variant="label" textId="lists.items.addLabel" />}
-      value={text}
-      onChange={(event) => setText(event.target.value)}
-      onKeyDown={(event) => void handleKeyDown(event)}
-      error={isTooLong ? <Text variant="error" textId="lists.items.addTooLong" /> : undefined}
-    />
+    <div style={listItemAddFieldStyle} onBlur={handleBlur}>
+      <TextField
+        data-testid="list-item-add-field"
+        label={<Text variant="label" textId="lists.items.addLabel" />}
+        error={isTooLong ? <Text variant="error" textId="lists.items.addTooLong" /> : undefined}
+        {...inputProps}
+      />
+      <ListItemSuggestions {...picker} placement="desktop" />
+    </div>
   );
 };

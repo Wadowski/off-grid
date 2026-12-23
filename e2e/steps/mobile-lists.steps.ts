@@ -125,7 +125,7 @@ const statusButtonOf = (page: Page, text: string): Locator =>
 const assigneeButtonOf = (page: Page, text: string): Locator =>
   itemRowOf(page, text).getByTestId("list-item-assignee");
 
-const addFieldOf = (page: Page): Locator => page.getByRole("textbox", { name: ADD_FIELD_NAME });
+const addFieldOf = (page: Page): Locator => page.getByRole("combobox", { name: ADD_FIELD_NAME });
 
 const openPhonePath = async (page: Page, path: string): Promise<void> => {
   await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });

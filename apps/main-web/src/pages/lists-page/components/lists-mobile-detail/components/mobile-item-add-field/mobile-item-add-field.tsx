@@ -1,46 +1,25 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Text, TextField, VisuallyHidden, cssVar, tokens } from "@offgrid/ui";
-import { LIST_ITEM_TEXT_MAX_LENGTH } from "@offgrid/contracts";
-import { useState, type CSSProperties, type KeyboardEvent } from "react";
+import { Button, Text, TextField, VisuallyHidden } from "@offgrid/ui";
+import { useRef, useState } from "react";
+import { useItemAddField } from "../../../../../../lists/suggestions/use-item-add-field.js";
+import { ListItemSuggestions } from "../../../list-item-suggestions/list-item-suggestions.js";
+import { frameStyle, labelStyle } from "./styles.js";
 import type { MobileItemAddFieldProps } from "./types.js";
 
-const frameStyle = (focused: boolean): CSSProperties => ({
-  borderRadius: tokens.radius.md,
-  border: `1.5px solid ${cssVar("color-accent")}`,
-  boxShadow: focused
-    ? `0 0 0 ${tokens.focusRing.width} color-mix(in srgb, ${cssVar("color-accent")} 25%, transparent)`
-    : "none",
-});
-
-const labelStyle: CSSProperties = {
-  display: "block",
-  marginBottom: tokens.space[1],
-};
-
-export const MobileItemAddField = ({ onAdd }: MobileItemAddFieldProps) => {
-  const [text, setText] = useState("");
+export const MobileItemAddField = (props: MobileItemAddFieldProps) => {
+  const { text, isTooLong, inputProps, picker, handleBlur, addTyped } = useItemAddField(props);
   const [focused, setFocused] = useState(false);
-  const trimmedLength = text.trim().length;
-  const isTooLong = trimmedLength > LIST_ITEM_TEXT_MAX_LENGTH;
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleKeyDown = async (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Escape") {
-      setText("");
-      return;
-    }
-    if (event.key !== "Enter" || trimmedLength === 0 || isTooLong) {
-      return;
-    }
-    event.preventDefault();
-    if (await onAdd(text)) {
-      setText("");
-    }
+  const addTypedAndReturnToField = () => {
+    containerRef.current?.querySelector("input")?.focus();
+    addTyped();
   };
 
   return (
-    <div>
+    <div ref={containerRef} onBlur={handleBlur}>
       <div style={labelStyle}>
         <Text variant="label" textId="lists.items.addLabel" />
       </div>
@@ -56,12 +35,29 @@ export const MobileItemAddField = ({ onAdd }: MobileItemAddFieldProps) => {
               <Text variant="label" textId="lists.items.addLabel" />
             </VisuallyHidden>
           }
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={(event) => void handleKeyDown(event)}
           error={isTooLong ? <Text variant="error" textId="lists.items.addTooLong" /> : undefined}
+          {...inputProps}
         />
       </div>
+      <ListItemSuggestions
+        {...picker}
+        placement="phone"
+        action={
+          <Button
+            variant="secondary"
+            fullWidth
+            data-testid="list-item-add-typed"
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={addTypedAndReturnToField}
+          >
+            <Text
+              variant="action"
+              textId="lists.items.suggestions.addTyped"
+              values={{ text: text.trim() }}
+            />
+          </Button>
+        }
+      />
     </div>
   );
 };

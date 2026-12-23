@@ -62,7 +62,14 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
         <ListItemNotice notice={items.state.notice} onDismiss={items.dismissNotice} />
       )}
       {renderContent()}
-      {isReady && !readOnly ? <ListItemAddField onAdd={actions.add} /> : null}
+      {isReady && !readOnly && detail.resource.status === "ready" ? (
+        <ListItemAddField
+          key={listId}
+          listId={listId}
+          listType={detail.resource.list.listType}
+          onAdd={actions.add}
+        />
+      ) : null}
     </section>
   );
 };

@@ -114,7 +114,14 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
           <ListItemNotice notice={items.state.notice} onDismiss={items.dismissNotice} />
         )}
         {renderContent()}
-        {isReady && !readOnly ? <MobileItemAddField onAdd={actions.add} /> : null}
+        {isReady && !readOnly && list !== null ? (
+          <MobileItemAddField
+            key={listId}
+            listId={listId}
+            listType={list.listType}
+            onAdd={actions.add}
+          />
+        ) : null}
       </div>
       {renderSheet()}
     </section>
