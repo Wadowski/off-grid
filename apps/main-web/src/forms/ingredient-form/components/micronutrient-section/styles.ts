@@ -6,10 +6,12 @@ import type { CSSProperties } from "react";
 
 export const micronutrientStyle: CSSProperties = {
   display: "grid",
+  justifyItems: "start",
   gap: tokens.space[3],
 };
 
 export const micronutrientBodyStyle: CSSProperties = {
   display: "grid",
+  justifySelf: "stretch",
   gap: tokens.space[4],
 };

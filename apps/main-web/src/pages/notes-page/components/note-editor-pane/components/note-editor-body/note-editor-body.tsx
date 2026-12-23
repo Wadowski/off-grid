@@ -41,7 +41,8 @@ import {
   noteEditorStackStyle,
   rawEditorFrameStyle,
 } from "./styles.js";
-import { TAB_BAR_DOCKED_CLEARANCE, TOOLBAR_HEIGHT } from "./constants.js";
+import { TOOLBAR_HEIGHT } from "./constants.js";
+import { TAB_BAR_DOCKED_CLEARANCE } from "../../../../../../constants.js";
 import type { NoteEditorBodyProps } from "./types.js";
 
 export const NoteEditorBody = ({

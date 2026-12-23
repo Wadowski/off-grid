@@ -6,5 +6,5 @@ import type { CSSProperties } from "react";
 
 export const ingredientSummaryStyle: CSSProperties = {
   display: "grid",
-  gap: tokens.space[2],
+  gap: tokens.space[4],
 };

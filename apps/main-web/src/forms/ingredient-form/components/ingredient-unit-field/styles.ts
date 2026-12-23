@@ -6,5 +6,7 @@ import type { CSSProperties } from "react";
 
 export const unitFieldStyle: CSSProperties = {
   display: "grid",
-  gap: tokens.space[2],
+  alignContent: "start",
+  gap: tokens.space[1],
+  minWidth: 0,
 };

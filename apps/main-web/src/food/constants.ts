@@ -22,8 +22,6 @@ export const NUTRIENT_DISPLAY_UNITS_BY_REFERENCE_UNIT = {
 
 export const ALL_CATEGORIES_VALUE = "";
 
-export const ADD_CATEGORY_VALUE = "__add-category__";
-
 export const DISPLAY_UNIT_LABELS: Readonly<Record<DisplayUnitCode | "kcal", string>> = {
   ug: "µg",
   mg: "mg",

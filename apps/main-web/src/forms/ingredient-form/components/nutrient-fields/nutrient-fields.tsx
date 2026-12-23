@@ -2,12 +2,19 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Text } from "@offgrid/ui";
+import { IngredientFormCard } from "../ingredient-form-card/ingredient-form-card.js";
 import { MicronutrientSection } from "../micronutrient-section/micronutrient-section.js";
 import { NutrientField } from "../nutrient-field/nutrient-field.js";
-import { nutrientGroupStyle, nutrientsStyle } from "./styles.js";
+import { macroGridStyle } from "./styles.js";
 import type { NutrientFieldsProps } from "./types.js";
 
-export const NutrientFields = ({ nutrients, values, errors, onChange }: NutrientFieldsProps) => {
+export const NutrientFields = ({
+  basisTextId,
+  nutrients,
+  values,
+  errors,
+  onChange,
+}: NutrientFieldsProps) => {
   const macros = nutrients.filter((nutrient) => nutrient.group === "macro");
   const micros = nutrients.filter((nutrient) => nutrient.group === "micro");
   const renderField = (nutrient: (typeof nutrients)[number]) => (
@@ -21,12 +28,10 @@ export const NutrientFields = ({ nutrients, values, errors, onChange }: Nutrient
   );
 
   return (
-    <div style={nutrientsStyle}>
-      <div style={nutrientGroupStyle}>
-        <Text variant="subheading" textId="food.ingredients.form.macros" />
-        {macros.map(renderField)}
-      </div>
+    <IngredientFormCard titleTextId="food.ingredients.form.macros">
+      <Text variant="status" textId={basisTextId} />
+      <div style={macroGridStyle}>{macros.map(renderField)}</div>
       <MicronutrientSection>{micros.map(renderField)}</MicronutrientSection>
-    </div>
+    </IngredientFormCard>
   );
 };
