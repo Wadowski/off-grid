@@ -13,10 +13,10 @@ import { toUpdateIngredientRequest } from "../../food/to-update-ingredient-reque
 import { useFoodReferenceData } from "../../food/use-food-reference-data.js";
 import { useIngredient } from "../../food/use-ingredient.js";
 import type { IngredientErrorTextId, IngredientFormValues } from "../../food/types.js";
+import { IngredientFormHeader } from "../../forms/ingredient-form/components/ingredient-form-header/ingredient-form-header.js";
 import { IngredientForm } from "../../forms/ingredient-form/ingredient-form.js";
 import type { IngredientFormStatus } from "../../forms/ingredient-form/types.js";
 import { useSession } from "../../session/use-session.js";
-import { PageColumn } from "../../layouts/page-column/page-column.js";
 import { ArchiveIngredientDialog } from "./components/archive-ingredient-dialog/archive-ingredient-dialog.js";
 import { IngredientSummary } from "./components/ingredient-summary/ingredient-summary.js";
 import { editIngredientPageStyle } from "./styles.js";
@@ -66,25 +66,32 @@ export const EditIngredientPage = () => {
     }
   };
 
+  const editHeader = (
+    <IngredientFormHeader
+      title={<Text variant="heading" textId="food.ingredients.form.editHeading" />}
+    />
+  );
+
   const renderContent = () => {
     if (hasFailed) {
       return (
-        <AsyncResourceFailed
-          errorTextId="food.ingredients.errors.loadFailed"
-          onRetry={() => {
-            void reference.reload();
-            void ingredientState.reload();
-          }}
-        />
+        <>
+          {editHeader}
+          <AsyncResourceFailed
+            errorTextId="food.ingredients.errors.loadFailed"
+            onRetry={() => {
+              void reference.reload();
+              void ingredientState.reload();
+            }}
+          />
+        </>
       );
     }
     if (isLoading || ingredient === undefined || reference.reference === undefined) {
-      return null;
+      return editHeader;
     }
     if (!isCreator) {
-      return (
-        <IngredientSummary ingredient={ingredient} categories={reference.reference.categories} />
-      );
+      return <IngredientSummary ingredient={ingredient} reference={reference.reference} />;
     }
     return (
       <IngredientForm
@@ -95,34 +102,29 @@ export const EditIngredientPage = () => {
         errorTextId={errorTextId}
         onSubmit={handleSave}
         onLeave={() => navigate(INGREDIENTS_PATH)}
-        footer={
-          <div>
-            <Button
-              type="button"
-              variant="danger"
-              data-testid="ingredient-archive"
-              onClick={() => setArchiveOpen(true)}
-            >
-              <Text variant="action" textId="food.ingredients.form.archive" />
-            </Button>
-          </div>
+        archiveAction={
+          <Button
+            type="button"
+            variant="danger"
+            data-testid="ingredient-archive"
+            onClick={() => setArchiveOpen(true)}
+          >
+            <Text variant="action" textId="food.ingredients.form.archive" />
+          </Button>
         }
       />
     );
   };
 
   return (
-    <PageColumn>
-      <div style={editIngredientPageStyle}>
-        <Text variant="heading" textId="food.ingredients.form.editHeading" />
-        {renderContent()}
-      </div>
+    <div style={editIngredientPageStyle}>
+      {renderContent()}
       {archiveOpen ? (
         <ArchiveIngredientDialog
           onCancel={() => setArchiveOpen(false)}
           onConfirm={() => void handleArchive()}
         />
       ) : null}
-    </PageColumn>
+    </div>
   );
 };

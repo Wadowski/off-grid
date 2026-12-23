@@ -1,36 +1,29 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cssVar, tokens } from "@offgrid/ui";
+import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
-export const formStyle: CSSProperties = {
+export const formStyle = (phone: boolean): CSSProperties => ({
   display: "grid",
-  gap: tokens.space[5],
+  gap: tokens.space[4],
   textAlign: "left",
-};
+  paddingBottom: phone ? "6rem" : 0,
+});
 
-export const columnsStyle: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))",
-  gap: tokens.space[6],
-  alignItems: "start",
-};
+export const columnsStyle = (phone: boolean): CSSProperties =>
+  phone
+    ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: tokens.space[4] }
+    : {
+        display: "grid",
+        gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+        gridTemplateRows: "auto auto 1fr",
+        gridTemplateAreas: '"details macros" "allergens macros" "diet macros"',
+        alignItems: "start",
+        gap: tokens.space[4],
+      };
 
-export const sectionStyle: CSSProperties = {
-  display: "grid",
-  gap: tokens.space[5],
+export const cardAreaStyle = (phone: boolean, area: string): CSSProperties => ({
   minWidth: 0,
-  padding: tokens.space[6],
-  borderRadius: tokens.radius.lg,
-  background: cssVar("color-surface"),
-  color: cssVar("color-fg"),
-  boxShadow: `inset 0 0 0 1px ${cssVar("color-outline")}, ${tokens.elevation[1]}`,
-};
-
-export const actionsStyle: CSSProperties = {
-  display: "flex",
-  flexWrap: "wrap",
-  justifyContent: "flex-end",
-  gap: tokens.space[3],
-};
+  gridArea: phone ? undefined : area,
+});

@@ -13,6 +13,8 @@ export const PHONE_CHROME_MEDIA_QUERY = "(max-width: 767px)";
 
 export const PHONE_TAB_BAR_HEIGHT = "4.5rem";
 
+export const TAB_BAR_DOCKED_CLEARANCE = `calc(${PHONE_TAB_BAR_HEIGHT} + env(safe-area-inset-bottom))`;
+
 export const NOTES_CARD_GRID_TEMPLATE = "repeat(auto-fit, minmax(10rem, 1fr))";
 
 export const API_PATH = "/api";

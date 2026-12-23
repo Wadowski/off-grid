@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
 import type { FoodReferenceData, IngredientFormValues } from "../../food/types.js";
 import { IngredientForm } from "./ingredient-form.js";
 
@@ -26,18 +28,30 @@ const EMPTY: IngredientFormValues = {
   dietTypeCodes: [],
 };
 
-const renderForm = (
-  onSubmit = vi.fn<(values: IngredientFormValues) => Promise<void>>(async () => undefined),
-) => {
+const originalMatchMedia = window.matchMedia;
+
+const showOnPhone = () => {
+  window.matchMedia = (query: string) =>
+    ({
+      ...originalMatchMedia(query),
+      matches: query === PHONE_CHROME_MEDIA_QUERY,
+    }) as MediaQueryList;
+};
+
+const renderForm = (mode: "create" | "edit" = "create") => {
+  const onSubmit = vi.fn<(values: IngredientFormValues) => Promise<void>>(async () => undefined);
   render(
-    <IngredientForm
-      mode="create"
-      initialValues={EMPTY}
-      reference={REFERENCE}
-      status="idle"
-      onSubmit={onSubmit}
-      onLeave={vi.fn()}
-    />,
+    <MemoryRouter>
+      <IngredientForm
+        mode={mode}
+        initialValues={EMPTY}
+        reference={REFERENCE}
+        status="idle"
+        onSubmit={onSubmit}
+        onLeave={vi.fn()}
+        archiveAction={<button data-testid="archive-slot" />}
+      />
+    </MemoryRouter>,
   );
   return onSubmit;
 };
@@ -45,6 +59,53 @@ const renderForm = (
 describe("IngredientForm", () => {
   afterEach(() => {
     cleanup();
+    window.matchMedia = originalMatchMedia;
+  });
+
+  it("toggles an allergen chip", () => {
+    renderForm();
+    const chip = screen.getByRole("button", { name: "Milk" });
+    expect(chip).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(chip);
+
+    expect(chip).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("group", { name: "Allergens" })).toContainElement(chip);
+  });
+
+  it("changes the nutrition basis with the unit", () => {
+    renderForm();
+
+    fireEvent.change(screen.getByTestId("ingredient-unit-select"), {
+      target: { value: "volume" },
+    });
+
+    expect(screen.getByText("Nutrition per 100 ml")).toBeInTheDocument();
+  });
+
+  it("locks the unit while editing", () => {
+    renderForm("edit");
+
+    expect(screen.getByTestId("ingredient-unit-select")).toBeDisabled();
+  });
+
+  it("opens the new category field from the Add category button", () => {
+    renderForm();
+    expect(screen.queryByTestId("category-add-input")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("category-add-open"));
+
+    expect(screen.getByTestId("category-add-input")).toBeInTheDocument();
+  });
+
+  it("pins one set of actions above the tab bar on a phone", () => {
+    showOnPhone();
+    renderForm("edit");
+
+    const bar = screen.getByTestId("ingredient-action-bar");
+    expect(bar).toContainElement(screen.getByTestId("ingredient-save"));
+    expect(bar).toContainElement(screen.getByTestId("ingredient-cancel"));
+    expect(bar).not.toContainElement(screen.getByTestId("archive-slot"));
   });
 
   it("does not submit a form without a name", async () => {

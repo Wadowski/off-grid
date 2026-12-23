@@ -4,15 +4,12 @@
 import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
-export const archiveDialogStyle: CSSProperties = {
-  display: "grid",
-  gap: tokens.space[3],
-  padding: tokens.space[5],
-  maxWidth: "28rem",
-};
+export const archiveDialogStyle = (narrow: boolean): CSSProperties =>
+  narrow
+    ? { display: "grid", gap: tokens.space[8], padding: `0 ${tokens.space[4]} ${tokens.space[4]}` }
+    : { display: "grid", gap: tokens.space[3], padding: tokens.space[5], maxWidth: "25rem" };
 
-export const archiveDialogFooterStyle: CSSProperties = {
-  display: "flex",
-  justifyContent: "flex-end",
-  gap: tokens.space[2],
-};
+export const archiveDialogFooterStyle = (narrow: boolean): CSSProperties =>
+  narrow
+    ? { display: "grid", gap: tokens.space[2] }
+    : { display: "flex", justifyContent: "flex-end", gap: tokens.space[2] };

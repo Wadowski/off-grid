@@ -13,16 +13,21 @@ export const useIngredientSearch = (input: IngredientSearchInput): IngredientSea
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [status, setStatus] = useState<AsyncStatus>("loading");
   const [loadingMore, setLoadingMore] = useState(false);
+  const [isCatalogEmpty, setIsCatalogEmpty] = useState(false);
   const latestRequest = useRef(0);
 
   const reload = useCallback(async () => {
     const request = ++latestRequest.current;
     setStatus("loading");
     try {
-      const page = await searchFoodIngredients(
-        toIngredientSearchQuery({ query, categoryCode }, undefined),
-      );
+      const searchQuery = toIngredientSearchQuery({ query, categoryCode }, undefined);
+      const page = await searchFoodIngredients(searchQuery);
       if (request === latestRequest.current) {
+        setIsCatalogEmpty(
+          searchQuery.q === undefined &&
+            searchQuery.category === undefined &&
+            page.ingredients.length === 0,
+        );
         setIngredients(page.ingredients);
         setNextCursor(page.nextCursor);
         setStatus("ready");
@@ -57,5 +62,13 @@ export const useIngredientSearch = (input: IngredientSearchInput): IngredientSea
     void reload();
   }, [reload]);
 
-  return { ingredients, status, hasMore: nextCursor !== null, loadingMore, loadMore, reload };
+  return {
+    ingredients,
+    status,
+    hasMore: nextCursor !== null,
+    loadingMore,
+    isCatalogEmpty,
+    loadMore,
+    reload,
+  };
 };
