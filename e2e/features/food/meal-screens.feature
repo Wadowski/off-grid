@@ -57,7 +57,7 @@ Feature: Meal screens
     Then the step shows a lead time field and a prep label field
     And the saved step keeps its lead time and prep label
 
-  @ui @wip
+  @ui
   Scenario: The owner removes a step and saves the meal
     Given a signed-in person
     And the person has created the meal "Porridge" with the steps "Soak the oats" and "Cook the oats"
@@ -65,7 +65,7 @@ Feature: Meal screens
     Then the meal details show the step "Cook the oats"
     And the meal details do not show "Soak the oats"
 
-  @ui @wip
+  @ui
   Scenario: A person cancels an edit and returns to the meal
     Given a signed-in person
     And the person has created the meal "Porridge"
@@ -73,7 +73,7 @@ Feature: Meal screens
     Then the meal details show "Porridge" at version 1
     And the meal details do not show "Cold porridge"
 
-  @ui @wip
+  @ui
   Scenario: A person adds a meal to the plan from its details
     Given a signed-in person
     And the person has created the meal "Porridge"
@@ -81,21 +81,21 @@ Feature: Meal screens
     And the person adds the meal to the plan for "2026-03-04" as "lunch"
     Then the planner shows "Porridge" on "2026-03-04" as "lunch"
 
-  @ui @wip
+  @ui
   Scenario: A person enters an ingredient in tablespoons
     Given a signed-in person
     And the ingredient "Olive oil" is measured in millilitres
     When the person creates a meal in the editor titled "Dressing" with 2 tablespoons of "Olive oil"
     Then the details list the ingredient "Olive oil" with the quantity "29.57 ml"
 
-  @ui @a11y @wip
+  @ui @a11y
   Scenario: The meal details are accessible
     Given a signed-in person
     And the person has created the meal "Porridge" with the ingredient "Oats" and the allergen "Gluten"
     When the person opens the meal details for "Porridge"
     Then the meal screen has no serious accessibility violations
 
-  @ui @a11y @wip
+  @ui @a11y
   Scenario: The meal editor is accessible
     Given a signed-in person
     When the person opens the meal editor for a new meal

@@ -228,7 +228,9 @@ When(
     await openAs(page, world, "foodOther", `/meals/${knownMeal(world).id}/edit`);
     await expect(page.getByLabel("Title", { exact: true })).toHaveValue(title);
     await page.getByRole("button", { name: "Branch", exact: true }).click();
-    await page.waitForURL(/\/meals\/[^/]+\/edit$/);
+    await page.waitForURL(
+      (url) => url.pathname.endsWith("/edit") && !url.pathname.includes(knownMeal(world).id),
+    );
   },
 );
 
