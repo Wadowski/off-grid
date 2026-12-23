@@ -290,6 +290,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/shared-covers/{id}/content-tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createSharedCoverTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/file-content/{ticket}": {
         parameters: {
             query?: never;
@@ -1786,6 +1802,15 @@ export interface components {
                 createdAt: string;
                 updatedAt: string;
                 version: number;
+                nutrition: {
+                    nutrients: {
+                        code: string;
+                        amountPerServing: number;
+                        partial: boolean;
+                    }[];
+                    allergenCodes: string[];
+                    dietTypeCodes: string[];
+                };
             }[];
             nextCursor: string | null;
         };
@@ -4216,6 +4241,51 @@ export interface operations {
             };
         };
     };
+    createSharedCoverTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentTicket"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     getFileContentByTicket: {
         parameters: {
             query?: never;
@@ -5301,6 +5371,9 @@ export interface operations {
             query?: {
                 q?: string;
                 type?: string[];
+                diet?: string[];
+                excludeAllergen?: string[];
+                maxPrepMinutes?: number;
                 includeArchived?: "true" | "false";
                 limit?: number;
                 cursor?: string;

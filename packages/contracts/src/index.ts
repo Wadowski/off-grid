@@ -46,6 +46,7 @@ export * from "./food-routes.js";
 export * from "./food-meal-schemas.js";
 export * from "./food-meal-plan-schemas.js";
 export * from "./food-plan-types-schema.js";
+export { FOOD_PLAN_DEFAULT_START_TIMES } from "./constants.js";
 export * from "./food-meal-type-schemas.js";
 export * from "./food-meal-nutrition-schemas.js";
 export * from "./ingredient-archived-v1.js";

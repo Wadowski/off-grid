@@ -117,3 +117,10 @@ export const FILE_SEARCH_MAX_LIMIT = 50;
 export const FILE_SEARCH_MAX_QUERY_LENGTH = 100;
 
 export const FILE_SEARCH_MAX_DRIVE_IDS = 10;
+
+export const FOOD_PLAN_DEFAULT_START_TIMES = {
+  breakfast: "08:00",
+  lunch: "13:00",
+  dinner: "18:00",
+  snack: "16:00",
+} as const;

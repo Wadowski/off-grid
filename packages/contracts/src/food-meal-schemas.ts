@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { z } from "zod";
+import { foodMealVersionNutritionSchema } from "./food-meal-nutrition-schemas.js";
 import { foodIngredientIdSchema } from "./food-ingredient-schemas.js";
 import { foodMealTypeCodesSchema } from "./food-meal-type-schemas.js";
 import { referenceCodeSchema } from "./food-reference-code-schema.js";
@@ -165,14 +166,22 @@ export const foodMealSchema = z.strictObject({
   version: z.number().int().min(1),
 });
 
+const foodMealSearchResultSchema = foodMealSchema.extend({
+  nutrition: foodMealVersionNutritionSchema,
+});
+
 export const foodMealListSchema = z.strictObject({
-  meals: z.array(foodMealSchema),
+  meals: z.array(foodMealSearchResultSchema),
   nextCursor: z.string().min(1).max(512).nullable(),
 });
 
 const MAX_TYPE_FILTERS = 10;
 
-const splitTypeFilterValues = (value: unknown): unknown => {
+const MAX_DIET_FILTERS = 10;
+
+const MAX_ALLERGEN_FILTERS = 20;
+
+const splitCodeFilterValues = (value: unknown): unknown => {
   if (value === undefined) {
     return undefined;
   }
@@ -183,12 +192,15 @@ const splitTypeFilterValues = (value: unknown): unknown => {
     .filter((part) => part !== "");
 };
 
+const codeFilterSchema = (maxCodes: number) =>
+  z.preprocess(splitCodeFilterValues, z.array(referenceCodeSchema).max(maxCodes).optional());
+
 export const foodMealSearchQuerySchema = z.strictObject({
   q: z.string().trim().min(1).max(100).optional(),
-  type: z.preprocess(
-    splitTypeFilterValues,
-    z.array(referenceCodeSchema).max(MAX_TYPE_FILTERS).optional(),
-  ),
+  type: codeFilterSchema(MAX_TYPE_FILTERS),
+  diet: codeFilterSchema(MAX_DIET_FILTERS),
+  excludeAllergen: codeFilterSchema(MAX_ALLERGEN_FILTERS),
+  maxPrepMinutes: z.coerce.number().pipe(minutesSchema).optional(),
   includeArchived: noteBooleanQuerySchema.default(false),
   limit: z.coerce.number().int().min(1).max(100).default(25),
   cursor: z.string().min(1).max(512).optional(),

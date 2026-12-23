@@ -1854,6 +1854,68 @@
         }
       }
     },
+    "/shared-covers/{id}/content-tickets": {
+      "post": {
+        "operationId": "createSharedCoverTicket",
+        "summary": "Issue a link to a meal cover that its publisher shares with the server",
+        "description": "Any signed-in person may call it. The id is the file id of a meal cover. The ticket is inline, can be used again and lives 5 minutes, and is read through GET /file-content/{ticket}. The content is sent with a generic file name. A file that is not shared, or that no publisher can read any more, answers 404.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The ticket and when it expires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentTicket"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: a path parameter, query value or body does not match the request schema.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: the request has no signed-in person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the drive, file or version does not exist or the person cannot see it. Hidden items are never reported as forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/file-content/{ticket}": {
       "get": {
         "operationId": "getFileContentByTicket",
@@ -3600,7 +3662,7 @@
     "/food/meals": {
       "get": {
         "operationId": "searchFoodMeals",
-        "description": "Searches the meal library by the title of the current version, sorted by title. Archived meals are left out unless includeArchived is true.",
+        "description": "Searches the meal library by the title of the current version, sorted by title. Archived meals are left out unless includeArchived is true. All filters apply together. Each meal carries the nutrition per serving of its current version.",
         "parameters": [
           {
             "name": "Accept-Language",
@@ -3634,6 +3696,43 @@
                 "type": "string"
               },
               "maxItems": 10
+            }
+          },
+          {
+            "name": "diet",
+            "in": "query",
+            "required": false,
+            "description": "Only meals where every ingredient line has this diet type. Repeat the parameter or separate codes with commas to require all of the given types.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10
+            }
+          },
+          {
+            "name": "excludeAllergen",
+            "in": "query",
+            "required": false,
+            "description": "Leaves out meals with any ingredient line, optional ones included, that has one of these allergens. Repeat the parameter or separate codes with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 20
+            }
+          },
+          {
+            "name": "maxPrepMinutes",
+            "in": "query",
+            "required": false,
+            "description": "Only meals with a prep time of at most this many minutes. Meals without a prep time are left out.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10080
             }
           },
           {
@@ -11033,6 +11132,52 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 9007199254740991
+                },
+                "nutrition": {
+                  "type": "object",
+                  "properties": {
+                    "nutrients": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "amountPerServing": {
+                            "type": "number"
+                          },
+                          "partial": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "amountPerServing",
+                          "partial"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "allergenCodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "dietTypeCodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "nutrients",
+                    "allergenCodes",
+                    "dietTypeCodes"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -11045,7 +11190,8 @@
                 "typeCodes",
                 "createdAt",
                 "updatedAt",
-                "version"
+                "version",
+                "nutrition"
               ],
               "additionalProperties": false
             }
