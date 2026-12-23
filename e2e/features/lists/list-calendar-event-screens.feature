@@ -26,7 +26,7 @@ Feature: Planning a shopping trip from a shopping list
   Scenario: A family list starts on that family's default calendar
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna belongs to the family "Home" with "Ben Kowalski" as a member
-    And Anna has a family shopping list "Groceries" with the item "Milk"
+    And Anna has a family shopping list "Groceries" in the family "Home" with the item "Milk"
     And the family calendar for the list "Groceries" is ready
     When Anna opens the list "Groceries" on a desktop
     And Anna starts creating a calendar event from the list
