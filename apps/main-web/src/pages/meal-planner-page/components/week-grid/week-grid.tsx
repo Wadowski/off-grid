@@ -4,7 +4,7 @@
 import { FOOD_PLAN_DEFAULT_START_TIMES } from "@offgrid/contracts";
 import { Text } from "@offgrid/ui";
 import { toDayEnergy } from "../../../../food/to-day-energy.js";
-import { plannerFoodTypes } from "../../planner-food-types.js";
+import { PLANNER_FOOD_TYPES } from "../../../../food/constants.js";
 import type { PlannerViewProps } from "../../types.js";
 import { WeekDayHeader } from "../week-day-header/week-day-header.js";
 import { WeekGridCell } from "../week-grid-cell/week-grid-cell.js";
@@ -29,7 +29,7 @@ export const WeekGrid = ({ days, today, itemsOn, ...cellProps }: PlannerViewProp
           energy={toDayEnergy(itemsOn(date), cellProps.energyByItem)}
         />
       ))}
-      {plannerFoodTypes.map((foodType) => (
+      {PLANNER_FOOD_TYPES.map((foodType) => (
         <div key={foodType} style={rowStyle}>
           <div style={rowHeaderStyle}>
             <Text

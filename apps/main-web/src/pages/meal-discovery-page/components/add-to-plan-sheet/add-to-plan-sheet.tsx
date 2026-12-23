@@ -6,12 +6,11 @@ import { Button, ChoiceChips, Dialog, Text, TextField } from "@offgrid/ui";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { addMealPlanItem } from "../../../../food/food-api.js";
-import { ADD_TO_PLAN_DATE_CHOICES } from "../../../../food/constants.js";
+import { ADD_TO_PLAN_DATE_CHOICES, PLANNER_FOOD_TYPES } from "../../../../food/constants.js";
 import { toPlanDate } from "../../../../food/meal-plan-week.js";
 import type { PlanFoodType } from "../../../../food/types.js";
 import { useIsNarrow } from "../../../../media/use-is-narrow.js";
 import { useToast } from "../../../../toasts/use-toast.js";
-import { plannerFoodTypes } from "../../../meal-planner-page/planner-food-types.js";
 import { toDateChoices } from "./to-date-choices.js";
 import {
   addToPlanActionsStyle,
@@ -120,7 +119,7 @@ export const AddToPlanSheet = ({ card, onClose }: AddToPlanSheetProps) => {
           <Text variant="label" textId="food.addToPlan.foodType" />
         </legend>
         <ChoiceChips
-          choices={plannerFoodTypes.map((type) => ({
+          choices={PLANNER_FOOD_TYPES.map((type) => ({
             code: type,
             textId: `food.planner.foodTypes.${type}`,
           }))}

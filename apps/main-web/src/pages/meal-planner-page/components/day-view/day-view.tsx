@@ -4,7 +4,7 @@
 import { Text } from "@offgrid/ui";
 import { formatPlanDate } from "../../../../food/format-plan-date.js";
 import { toDayEnergy } from "../../../../food/to-day-energy.js";
-import { plannerFoodTypes } from "../../planner-food-types.js";
+import { PLANNER_FOOD_TYPES } from "../../../../food/constants.js";
 import { DaySection } from "../day-section/day-section.js";
 import { EnergyText } from "../energy-text/energy-text.js";
 import { WeekStrip } from "../week-strip/week-strip.js";
@@ -48,7 +48,7 @@ export const DayView = ({
           />
         )}
       </div>
-      {plannerFoodTypes.map((foodType) => (
+      {PLANNER_FOOD_TYPES.map((foodType) => (
         <DaySection
           key={foodType}
           date={selected}

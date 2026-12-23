@@ -10,6 +10,8 @@ export type OptionListItem = {
   readonly label: string;
   readonly leading?: ReactNode;
   readonly description?: ReactNode;
+  readonly labelContent?: ReactNode;
+  readonly trailing?: ReactNode;
 };
 
 export type OptionListProps = {

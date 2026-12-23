@@ -21,7 +21,7 @@ export const optionListRowStyle = (
   padding: `${cssVar("space-1")} ${cssVar("space-3")}`,
   borderRadius: cssVar("radius-md"),
   background: selected ? cssVar("color-accent-soft") : "transparent",
-  color: selected ? cssVar("color-accent-fg") : cssVar("color-fg"),
+  color: cssVar("color-fg"),
   boxSizing: "border-box",
   cursor: "pointer",
   fontFamily: cssVar("font-family-base"),
@@ -30,4 +30,10 @@ export const optionListRowStyle = (
 export const optionListRowTextStyle: CSSProperties = {
   display: "grid",
   minWidth: 0,
+};
+
+export const optionListRowTrailingStyle: CSSProperties = {
+  marginLeft: "auto",
+  flexShrink: 0,
+  color: cssVar("color-muted"),
 };

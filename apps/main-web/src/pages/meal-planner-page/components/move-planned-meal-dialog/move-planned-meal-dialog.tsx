@@ -12,7 +12,7 @@ import {
   plannerDialogStyle,
   plannerSheetBodyStyle,
 } from "../../dialog-styles.js";
-import { plannerFoodTypes } from "../../planner-food-types.js";
+import { PLANNER_FOOD_TYPES } from "../../../../food/constants.js";
 import { useDialogSubmit } from "../../use-dialog-submit.js";
 import { DayPicker } from "../day-picker/day-picker.js";
 import { DialogActions } from "../dialog-actions/dialog-actions.js";
@@ -75,7 +75,7 @@ export const MovePlannedMealDialog = ({
           labelTextId="food.planner.moveToFoodType"
           value={foodType}
           onChange={setFoodType}
-          options={plannerFoodTypes.map((type) => ({
+          options={PLANNER_FOOD_TYPES.map((type) => ({
             value: type,
             labelTextId: `food.planner.foodTypes.${type}`,
           }))}

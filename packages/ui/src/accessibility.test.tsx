@@ -29,6 +29,7 @@ import {
   Select,
   Skeleton,
   SkeletonGroup,
+  SuggestionPicker,
   TextField,
   Tag,
   Tree,
@@ -78,6 +79,26 @@ describe("accessibility", () => {
               items={[{ key: "ben", label: "Ben" }]}
               highlightedIndex={0}
               onSelect={() => undefined}
+            />
+            <SuggestionPicker
+              labels={{
+                heading: "skeleton.loading",
+                loading: "skeleton.loading",
+                resultCount: "skeleton.loading",
+                useCount: "skeleton.loading",
+                footerNote: "skeleton.loading",
+                hints: [{ keyTextIds: ["role.label"], textId: "skeleton.loading" }],
+              }}
+              testIds={{ picker: "suggestions", list: "suggestions-list" }}
+              view={{
+                kind: "list",
+                items: [{ key: "Oat milk", label: "Oat milk", match: null, useCount: 1 }],
+              }}
+              listboxId="accessibility-suggestions"
+              labelId="accessibility-suggestions-label"
+              activeIndex={0}
+              placement="desktop"
+              onPick={() => undefined}
             />
           </Card>
         </main>,

@@ -12,13 +12,14 @@ export const Textarea = ({
   id,
   variant = "default",
   mono = false,
+  hideLabel,
   ...rest
 }: TextareaProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
 
   return (
-    <TextFieldFrame label={label} inputId={inputId} error={error}>
+    <TextFieldFrame label={label} hideLabel={hideLabel} inputId={inputId} error={error}>
       {({ errorId, invalid }) => (
         <textarea
           id={inputId}

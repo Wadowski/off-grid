@@ -3,7 +3,7 @@
 
 import type { HTMLAttributes, ReactNode } from "react";
 
-export type TagTone = "neutral" | "accent";
+export type TagTone = "neutral" | "accent" | "warn";
 
 export type TagProps = Omit<HTMLAttributes<HTMLSpanElement>, "style" | "className"> & {
   readonly tone?: TagTone;

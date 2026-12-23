@@ -12,4 +12,5 @@ export type TextareaProps = Omit<
   readonly ref?: Ref<HTMLTextAreaElement>;
   readonly variant?: "default" | "bare";
   readonly mono?: boolean;
+  readonly hideLabel?: boolean;
 };

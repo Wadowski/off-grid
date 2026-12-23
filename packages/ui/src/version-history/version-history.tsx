@@ -3,29 +3,44 @@
 
 import { Tag } from "../tag/tag.js";
 import { Text } from "../text/text.js";
-import type { VersionHistoryEntry, VersionHistoryProps } from "./types.js";
+import {
+  versionDateStyle,
+  versionHistoryHeadingStyle,
+  versionHistoryListStyle,
+  versionHistoryStyle,
+  versionNameStyle,
+  versionRowStyle,
+} from "./styles.js";
+import type { VersionHistoryProps, VersionRowProps } from "./types.js";
 
-const VersionRow = ({ version }: { readonly version: VersionHistoryEntry }) => (
-  <li style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-    <Text variant="body" textId="food.mealVersions.version" values={{ number: version.number }} />
-    <Text variant="caption" value={version.publishedAtLabel} />
+const VersionRow = ({ version }: VersionRowProps) => (
+  <li className="og-divided-row" style={versionRowStyle}>
+    <span style={versionNameStyle}>
+      <Text
+        variant="body"
+        element="span"
+        textId="food.mealVersions.version"
+        values={{ number: version.number }}
+      />
+      <Text variant="caption" style={versionDateStyle} value={`· ${version.publishedAtLabel}`} />
+    </span>
     {version.isCurrent ? (
       <Tag tone="accent">
-        <Text variant="label" textId="food.mealVersions.current" />
+        <Text variant="caption" textId="food.mealVersions.current" />
       </Tag>
     ) : null}
   </li>
 );
 
 export const VersionHistory = ({ versions }: VersionHistoryProps) => (
-  <section aria-labelledby="version-history-heading">
-    <h2 id="version-history-heading">
-      <Text variant="subheading" textId="food.mealVersions.heading" />
+  <section aria-labelledby="version-history-heading" style={versionHistoryStyle}>
+    <h2 id="version-history-heading" style={versionHistoryHeadingStyle}>
+      <Text variant="brand" element="span" textId="food.mealVersions.heading" />
     </h2>
     {versions.length === 0 ? (
       <Text variant="body" textId="food.mealVersions.empty" />
     ) : (
-      <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "8px" }}>
+      <ol style={versionHistoryListStyle}>
         {versions.map((version) => (
           <VersionRow key={version.id} version={version} />
         ))}

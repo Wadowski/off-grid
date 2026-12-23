@@ -18,6 +18,15 @@ describe("Tag", () => {
     expect(screen.getByTestId("role-tag")).toHaveTextContent("Member");
   });
 
+  it("draws the warn tone in the warn colour token", () => {
+    render(<Tag tone="warn">Gluten</Tag>);
+
+    expect(screen.getByText("Gluten")).toHaveAttribute(
+      "style",
+      expect.stringContaining("var(--og-color-warn)"),
+    );
+  });
+
   it("eases its colours with the shared tag class", () => {
     render(<Tag>Admin</Tag>);
 
