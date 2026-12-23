@@ -23,6 +23,7 @@ export type MenuProps = {
   readonly menuTestId: string;
   readonly triggerRef?: RefObject<HTMLButtonElement | null>;
   readonly triggerContent?: ReactNode;
+  readonly triggerSize?: "icon" | "icon-small";
 };
 
 export type MenuPlacement = "below" | "above";

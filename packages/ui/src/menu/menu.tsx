@@ -18,6 +18,7 @@ export const Menu = ({
   menuTestId,
   triggerRef: externalTriggerRef,
   triggerContent,
+  triggerSize = "icon",
 }: MenuProps) => {
   const hasTriggerContent = triggerContent !== undefined;
   const internalTriggerRef = useRef<HTMLButtonElement>(null);
@@ -102,7 +103,7 @@ export const Menu = ({
         ref={triggerRef}
         type="button"
         variant="ghost"
-        size={hasTriggerContent ? "small" : "icon"}
+        size={hasTriggerContent ? "small" : triggerSize}
         align={hasTriggerContent ? "start" : "center"}
         aria-label={hasTriggerContent ? undefined : label}
         aria-haspopup="menu"
@@ -119,7 +120,11 @@ export const Menu = ({
         {hasTriggerContent ? (
           triggerContent
         ) : (
-          <MaterialIcon name="more_vert" size="1.5rem" color={cssVar("color-muted")} />
+          <MaterialIcon
+            name="more_vert"
+            size={triggerSize === "icon" ? "1.5rem" : "1rem"}
+            color={cssVar("color-muted")}
+          />
         )}
       </Button>
       <div

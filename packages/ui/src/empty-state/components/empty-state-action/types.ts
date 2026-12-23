@@ -7,4 +7,6 @@ export type EmptyStateActionProps = {
   readonly textId: ParseKeys;
   readonly testId: string;
   readonly onClick?: () => void;
+  readonly variant?: "primary" | "secondary";
+  readonly iconName?: string;
 };
