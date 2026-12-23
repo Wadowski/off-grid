@@ -33,9 +33,9 @@ export const newEventGroupTitleStyle: CSSProperties = {
 };
 
 export const newEventTimesStyle: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(11rem, 1fr))",
-  gap: tokens.space[3],
+  display: "flex",
+  flexDirection: "column",
+  gap: tokens.space[2],
 };
 
 export const newEventZoneStyle: CSSProperties = {

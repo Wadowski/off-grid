@@ -11,14 +11,14 @@ import {
   agendaAccentBarStyle,
   agendaCalendarPillStyle,
   agendaCardBodyStyle,
-  agendaCardFooterStyle,
-  agendaCardHeaderStyle,
+  agendaCardAsideStyle,
   agendaCardStyle,
   agendaClockStyle,
   agendaDurationStyle,
   agendaEndStyle,
   agendaMeridiemStyle,
   agendaRowStyle,
+  agendaStartStyle,
   agendaTimeColumnStyle,
 } from "./styles.js";
 import type { AgendaEventCardProps } from "./types.js";
@@ -35,27 +35,26 @@ export const AgendaEventCard = ({ event, timeZone }: AgendaEventCardProps) => {
         {event.isAllDay ? (
           <Text variant="label" textId="calendar.mobileViews.allDay" />
         ) : (
-          <TimeOfDay instant={event.startsAt} timeZone={timeZone} />
+          <>
+            <TimeOfDay instant={event.startsAt} timeZone={timeZone} />
+            <span style={agendaDurationStyle}>{duration}</span>
+          </>
         )}
       </div>
       <article style={agendaCardStyle} {...open}>
         <span aria-hidden="true" style={agendaAccentBarStyle(accent)} />
-        <div style={agendaCardHeaderStyle}>
-          <span style={agendaCalendarPillStyle(accent)}>{event.calendarName}</span>
-          {!event.isAllDay && <span style={agendaDurationStyle}>{duration}</span>}
-        </div>
         <div style={agendaCardBodyStyle}>
-          <Text variant="subheading" value={event.title} />
-          {event.location !== null && <Text variant="body" value={event.location} />}
+          <Text variant="action" value={event.title} />
+          {event.location !== null && <Text variant="caption" value={event.location} />}
         </div>
-        {!event.isAllDay && (
-          <div style={agendaCardFooterStyle}>
-            <span />
+        <div style={agendaCardAsideStyle}>
+          <span style={agendaCalendarPillStyle(accent)}>{event.calendarName}</span>
+          {!event.isAllDay && (
             <span style={agendaEndStyle}>
               {t("calendar.mobileViews.end", { time: formatClockTime(event.endsAt, timeZone) })}
             </span>
-          </div>
-        )}
+          )}
+        </div>
       </article>
     </li>
   );
@@ -71,8 +70,10 @@ const TimeOfDay = ({
   const [clock = "", meridiem = ""] = formatClockTime(instant, timeZone).split(" ");
   return (
     <>
-      <span style={agendaClockStyle}>{clock}</span>
-      <span style={agendaMeridiemStyle}>{meridiem}</span>
+      <span style={agendaStartStyle}>
+        <span style={agendaClockStyle}>{clock}</span>
+        <span style={agendaMeridiemStyle}>{meridiem}</span>
+      </span>
     </>
   );
 };

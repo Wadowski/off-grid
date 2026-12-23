@@ -7,10 +7,13 @@ import type { CSSProperties } from "react";
 export const guestFieldStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  gap: tokens.space[3],
-  padding: tokens.space[3],
-  borderRadius: tokens.radius.lg,
-  background: cssVar("color-surface-low"),
+  gap: tokens.space[2],
+};
+
+export const guestHeadingStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: tokens.space[2],
 };
 
 export const guestChipsStyle: CSSProperties = {
@@ -25,5 +28,5 @@ export const guestChipStyle: CSSProperties = {
   gap: tokens.space[1],
   padding: `${tokens.space[1]} ${tokens.space[2]}`,
   borderRadius: tokens.radius.full,
-  background: cssVar("color-surface"),
+  background: cssVar("color-surface-low"),
 };

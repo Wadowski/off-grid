@@ -11,8 +11,8 @@ export const dateTimeBlockCardStyle: CSSProperties = {
 };
 
 export const dateTimeBlockRowStyle: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(9rem, 1fr))",
   gap: tokens.space[2],
   minWidth: 0,
 };

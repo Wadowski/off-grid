@@ -30,7 +30,7 @@ describe("MonthEventChip", () => {
     render(<MonthEventChip event={event()} timeZone="UTC" />);
 
     const chip = screen.getByRole("img", { name: "Standup, 09:30 AM" });
-    expect(chip).toHaveTextContent("Standup");
+    expect(chip).toHaveTextContent("09:30Standup");
     expect(chip).not.toHaveAttribute("tabindex");
   });
 

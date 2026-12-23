@@ -32,6 +32,14 @@ export const formatClockTime = (instant: string, timeZone: string): string =>
     timeZone,
   }).format(new Date(instant));
 
+export const formatStartTime = (instant: string, timeZone: string): string =>
+  new Intl.DateTimeFormat("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone,
+  }).format(new Date(instant));
+
 export const formatHourLabel = (hour: number): string =>
   CLOCK.format(new Date(Date.UTC(2000, 0, 1, hour)));
 

@@ -4,10 +4,11 @@
 import { useEventOpenProps } from "../../../../../../calendar-events/use-event-open-props.js";
 import { useTranslation } from "react-i18next";
 import { calendarAccentColor } from "../../../../../../calendars/calendar-accents.js";
-import { formatClockTime } from "../../../../../../calendar-views/time-format.js";
+import { formatClockTime, formatStartTime } from "../../../../../../calendar-views/time-format.js";
 import {
   monthEventChipButtonStyle,
   monthEventChipStyle,
+  monthEventChipTimeStyle,
   monthEventChipWrapperStyle,
 } from "./styles.js";
 import type { MonthEventChipProps } from "./types.js";
@@ -23,6 +24,9 @@ export const MonthEventChip = ({ event, timeZone }: MonthEventChipProps) => {
   const label = t("calendar.desktop.eventChipLabel", { title: event.title, time });
   const chip = (
     <span role="img" aria-label={label} style={monthEventChipStyle(accent)}>
+      {!event.isAllDay && (
+        <span style={monthEventChipTimeStyle}>{formatStartTime(event.startsAt, timeZone)}</span>
+      )}
       {event.title}
     </span>
   );
