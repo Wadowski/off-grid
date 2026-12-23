@@ -20,7 +20,7 @@ export type IngredientFormProps = {
   readonly errorTextId?: IngredientErrorTextId;
   readonly onSubmit: (values: IngredientFormValues) => Promise<void>;
   readonly onLeave: () => void;
-  readonly footer?: ReactNode;
+  readonly archiveAction?: ReactNode;
 };
 
 export type IngredientFormErrors = {

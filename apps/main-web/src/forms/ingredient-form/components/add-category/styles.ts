@@ -4,13 +4,8 @@
 import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
-export const checkboxGroupStyle: CSSProperties = {
+export const addCategoryStyle: CSSProperties = {
   display: "grid",
-  gap: tokens.space[3],
-};
-
-export const checkboxListStyle: CSSProperties = {
-  display: "grid",
+  justifyItems: "start",
   gap: tokens.space[2],
-  gridTemplateColumns: "repeat(auto-fill, minmax(12rem, 1fr))",
 };

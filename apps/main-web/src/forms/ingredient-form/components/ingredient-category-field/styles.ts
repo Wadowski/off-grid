@@ -6,9 +6,7 @@ import type { CSSProperties } from "react";
 
 export const categoryFieldStyle: CSSProperties = {
   display: "grid",
-  gap: tokens.space[2],
-};
-
-export const categoryLabelStyle: CSSProperties = {
-  display: "block",
+  alignContent: "start",
+  gap: tokens.space[1],
+  minWidth: 0,
 };

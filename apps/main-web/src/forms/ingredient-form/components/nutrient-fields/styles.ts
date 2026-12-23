@@ -4,12 +4,9 @@
 import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
-export const nutrientsStyle: CSSProperties = {
+export const macroGridStyle: CSSProperties = {
   display: "grid",
-  gap: tokens.space[5],
-};
-
-export const nutrientGroupStyle: CSSProperties = {
-  display: "grid",
-  gap: tokens.space[3],
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 12rem), 1fr))",
+  alignItems: "start",
+  gap: tokens.space[2],
 };

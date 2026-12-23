@@ -1813,6 +1813,7 @@ export const en = {
       form: {
         newHeading: "New ingredient",
         editHeading: "Edit ingredient",
+        details: "Details",
         name: "Name",
         category: "Category",
         chooseCategory: "Choose a category",

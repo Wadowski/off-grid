@@ -95,7 +95,7 @@ export const EditIngredientPage = () => {
         errorTextId={errorTextId}
         onSubmit={handleSave}
         onLeave={() => navigate(INGREDIENTS_PATH)}
-        footer={
+        archiveAction={
           <div>
             <Button
               type="button"
