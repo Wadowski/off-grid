@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Text } from "@offgrid/ui";
-import type { DriveNameProps } from "../../types.js";
+import type { DriveNameProps } from "./types.js";
 
 export const DriveName = ({ drive }: DriveNameProps) =>
   drive.familyId === null ? (

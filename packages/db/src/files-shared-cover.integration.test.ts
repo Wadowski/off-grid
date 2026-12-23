@@ -64,6 +64,16 @@ describe("files shared cover migration", { timeout: 120_000 }, () => {
     await db?.stop();
   });
 
+  it("starts the meal cover subscriber at the newest event, so older covers stay private", async () => {
+    const { rows } = await db.admin.query(
+      `SELECT last_sequence = (SELECT COALESCE(max(sequence), 0) FROM outbox.event) AS at_newest
+         FROM outbox.subscriber_cursor
+        WHERE subscriber = 'files-shared-cover-from-meals'`,
+    );
+
+    expect(rows).toEqual([{ at_newest: true }]);
+  });
+
   it("hides a share from another user who has no lookup setting", async () => {
     const stranger = await runWithSettings(
       app,

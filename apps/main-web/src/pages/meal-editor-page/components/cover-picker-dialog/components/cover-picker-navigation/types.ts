@@ -12,7 +12,3 @@ export type CoverPickerNavigationProps = {
   readonly onOpenDrive: (driveId: string) => void;
   readonly onOpenTrail: (trail: readonly CoverPickerFolder[]) => void;
 };
-
-export type DriveNameProps = {
-  readonly drive: Drive;
-};
