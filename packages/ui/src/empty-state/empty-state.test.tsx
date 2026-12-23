@@ -142,4 +142,23 @@ describe("EmptyState", () => {
 
     expect(results.violations).toEqual([]);
   });
+
+  it("shows the action with its icon and the chosen variant", () => {
+    renderWithI18n(
+      <EmptyState
+        testId={TEST_ID}
+        titleTextId="emptyState.title"
+        action={{
+          textId: "emptyState.action",
+          testId: "empty-action",
+          variant: "primary",
+          iconName: "add",
+        }}
+      />,
+    );
+
+    const action = screen.getByTestId("empty-action");
+    expect(action.querySelector('[data-icon="add"]')).not.toBeNull();
+    expect(action.style.background).toBe("var(--og-color-accent)");
+  });
 });

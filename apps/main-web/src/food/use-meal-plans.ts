@@ -12,15 +12,17 @@ export const useMealPlans = (range: { from: string; to: string }) => {
   const [status, setStatus] = useState<AsyncStatus>("loading");
   const shownRange = useRef("");
   const latestRequest = useRef(0);
+  const currentRange = useRef({ from, to });
 
   const reload = useCallback(async () => {
     const request = ++latestRequest.current;
-    const requestedRange = `${from}:${to}`;
+    const wanted = currentRange.current;
+    const requestedRange = `${wanted.from}:${wanted.to}`;
     if (shownRange.current !== requestedRange) {
       setStatus("loading");
     }
     try {
-      const list = await listMealPlans({ from, to });
+      const list = await listMealPlans(wanted);
       if (request === latestRequest.current) {
         shownRange.current = requestedRange;
         setPlans(list.plans);
@@ -32,11 +34,12 @@ export const useMealPlans = (range: { from: string; to: string }) => {
         setStatus("failed");
       }
     }
-  }, [from, to]);
+  }, []);
 
   useEffect(() => {
+    currentRange.current = { from, to };
     void reload();
-  }, [reload]);
+  }, [from, to, reload]);
 
   return { plans, status, reload };
 };

@@ -9,7 +9,7 @@ import { searchFoodMeals } from "./food-api.js";
 import { toPlannerMeal } from "./to-planner-meal.js";
 import type { PlannerMealsResult } from "./types.js";
 
-export const usePlannerMeals = (query: string) => {
+export const usePlannerMeals = (query: string, limit: number = PLANNER_MEAL_LIMIT) => {
   const search = useDebouncedValue(query, MEAL_DISCOVERY_SEARCH_DEBOUNCE_MS).trim();
   const [result, setResult] = useState<PlannerMealsResult>({ meals: [], search: "" });
   const [status, setStatus] = useState<AsyncStatus>("loading");
@@ -22,7 +22,7 @@ export const usePlannerMeals = (query: string) => {
     setStatus((current) => (current === "failed" ? "loading" : current));
     try {
       const page = await searchFoodMeals(
-        { ...(search === "" ? {} : { q: search }), limit: PLANNER_MEAL_LIMIT },
+        { ...(search === "" ? {} : { q: search }), limit },
         request.signal,
       );
       if (!request.signal.aborted) {
@@ -34,7 +34,7 @@ export const usePlannerMeals = (query: string) => {
         setStatus("failed");
       }
     }
-  }, [search]);
+  }, [search, limit]);
 
   useEffect(() => {
     void reload();

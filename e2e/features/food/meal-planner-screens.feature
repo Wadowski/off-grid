@@ -12,7 +12,7 @@ Feature: Meal planner screens
   @ui @screen:meal-planner-week
   Scenario: A person opens the week view and sees the planned meals of the week
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-02" as "breakfast"
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     Then the week view shows "Planner oats" in the "breakfast" row on "2026-03-02"
@@ -20,7 +20,7 @@ Feature: Meal planner screens
   @ui
   Scenario: A person adds a meal to an empty slot of the week view
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person adds "Planner oats" to "2026-03-03" as "lunch"
     Then the week view shows "Planner oats" in the "lunch" row on "2026-03-03"
@@ -28,7 +28,7 @@ Feature: Meal planner screens
   @ui
   Scenario: A person adds a meal with a day, a time and servings
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person adds "Planner oats" for "2026-03-04" as "dinner" at "19:30" for 3 servings
     Then the week view shows "Planner oats" in the "dinner" row on "2026-03-04"
@@ -37,7 +37,7 @@ Feature: Meal planner screens
   @ui @screen:meal-planner-add
   Scenario: A person chooses a meal to add
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person starts to add "Planner oats" to "2026-03-03" as "snack"
     Then the meal "Planner oats" is ready to be added
@@ -45,7 +45,7 @@ Feature: Meal planner screens
   @ui @screen:meal-planner-move
   Scenario: A person chooses where to move a planned meal
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-02" as "breakfast"
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person starts to move "Planner oats" from "2026-03-02" to "2026-03-05"
@@ -54,7 +54,7 @@ Feature: Meal planner screens
   @ui
   Scenario: A person moves a planned meal to another day and food type
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-02" as "breakfast"
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person moves "Planner oats" from "2026-03-02" to "2026-03-05" as "dinner"
@@ -64,7 +64,7 @@ Feature: Meal planner screens
   @ui
   Scenario: A person removes a planned meal from the week view
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-02" as "breakfast"
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person removes the planned meal "Planner oats" from "2026-03-02"
@@ -82,7 +82,7 @@ Feature: Meal planner screens
   @ui
   Scenario: A person looks at the next week
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-09" as "breakfast"
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person goes to the next week
@@ -91,7 +91,7 @@ Feature: Meal planner screens
   @ui @screen:meal-planner-day
   Scenario: A person opens the day view on a phone and sees the meals by food type
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-02" as "breakfast"
     When the person opens the meal planner for "2026-03-02" on a phone
     Then the day view shows "Planner oats" under "breakfast"
@@ -99,14 +99,14 @@ Feature: Meal planner screens
   @ui
   Scenario: A person sees an empty day
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     When the person opens the meal planner for "2026-03-02" on a phone
     Then the day view says the day has no meals and offers to add a breakfast
 
   @ui
   Scenario: A person chooses another day of the week
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-03" as "lunch"
     When the person opens the meal planner for "2026-03-02" on a phone
     And the person chooses the day "2026-03-03"
@@ -115,7 +115,7 @@ Feature: Meal planner screens
   @ui @screen:meal-planner-actions
   Scenario: A person opens the actions of a planned meal on a phone
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-02" as "breakfast"
     When the person opens the meal planner for "2026-03-02" on a phone
     And the person opens the actions of "Planner oats"
@@ -124,7 +124,7 @@ Feature: Meal planner screens
   @ui
   Scenario: A person opens a planned meal from its actions
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-02" as "breakfast"
     When the person opens the meal planner for "2026-03-02" on a phone
     And the person views the planned meal "Planner oats"
@@ -145,12 +145,149 @@ Feature: Meal planner screens
     When the person opens the meal planner with nothing planned in the week of "2026-03-02"
     Then the planner offers to create a meal
 
-  @ui @a11y
-  Scenario: A person adds, moves and removes a meal using only the keyboard
+  @ui
+  Scenario: A person adds a second meal to a filled slot of the week view
     Given a signed-in person
-    And the person has created the meal "Planner oats"
+    And there is a meal "Planner oats" to find
+    And the person has planned the meal for "2026-03-02" as "breakfast"
+    And there is a meal "Planner soup" to find
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
+    And the person adds "Planner soup" to "2026-03-02" as "breakfast"
+    Then the week view shows "Planner oats" in the "breakfast" row on "2026-03-02"
+    And the week view shows "Planner soup" in the "breakfast" row on "2026-03-02"
+
+  @ui
+  Scenario: A person adds a second meal to a filled slot on a phone
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And the person has planned the meal for "2026-03-02" as "breakfast"
+    And there is a meal "Planner soup" to find
+    When the person opens the meal planner for "2026-03-02" on a phone
+    And the person adds "Planner soup" to "2026-03-02" as "breakfast"
+    Then the day view shows "Planner oats" under "breakfast"
+    And the day view shows "Planner soup" under "breakfast"
+
+  @ui
+  Scenario: A person adds a meal to an empty slot on a phone
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    When the person opens the meal planner for "2026-03-02" on a phone
+    And the person adds "Planner oats" to "2026-03-02" as "lunch"
+    Then the day view shows "Planner oats" under "lunch"
+
+  @ui
+  Scenario: A person moves a planned meal from the day view
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And the person has planned the meal for "2026-03-02" as "breakfast"
+    When the person opens the meal planner for "2026-03-02" on a phone
+    And the person moves "Planner oats" from "2026-03-02" to "2026-03-05" as "dinner"
+    And the person chooses the day "2026-03-05"
+    Then the day view shows "Planner oats" under "dinner"
+
+  @ui
+  Scenario: A person removes a planned meal from the day view
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And the person has planned the meal for "2026-03-02" as "breakfast"
+    When the person opens the meal planner for "2026-03-02" on a phone
+    And the person removes the planned meal "Planner oats" from "2026-03-02"
+    Then the day view says the day has no meals and offers to add a breakfast
+
+  @ui
+  Scenario: A person cannot save a move that changes nothing
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And the person has planned the meal for "2026-03-02" as "breakfast"
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
+    And the person opens the move of "Planner oats" on "2026-03-02"
+    Then the move cannot be saved
+
+  @ui
+  Scenario: A person moves a planned meal to a date outside the week
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And the person has planned the meal for "2026-03-02" as "breakfast"
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
+    And the person moves "Planner oats" from "2026-03-02" to the other date "2026-03-12"
+    And the person goes to the next week
+    Then the week view shows "Planner oats" in the "breakfast" row on "2026-03-12"
+
+  @ui
+  Scenario: A person looks at the previous week
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And the person has planned the meal for "2026-02-23" as "breakfast"
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
+    And the person goes to the previous week
+    Then the week view shows "Planner oats" in the "breakfast" row on "2026-02-23"
+
+  @ui
+  Scenario: A person returns to the current week
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And the person has planned the meal for today as "breakfast"
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
+    And the person returns to today
+    Then the week view shows "Planner oats" in the "breakfast" row today
+
+  @ui
+  Scenario: A person sees which day is today and when each row starts
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    When the person opens the meal planner for this week on a desktop
+    Then today is marked in the week view
+    And the week view rows start at "08:00", "13:00", "18:00" and "16:00"
+
+  @ui
+  Scenario: A person sees that a planned meal has a newer version
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And the person has planned the meal for "2026-03-02" as "breakfast"
+    And the person has published a new version titled "Planner oats, improved"
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
+    Then the planned meal on "2026-03-02" is marked as having a newer version
+
+  @ui
+  Scenario: A person waits for the planned meals to load
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And the planned meals are slow to load
+    When the person opens the meal planner with nothing planned in the week of "2026-03-02"
+    Then the planner shows that it is loading
+
+  @ui
+  Scenario: A person tries again when the planned meals cannot be loaded
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And the person has planned the meal for "2026-03-02" as "breakfast"
+    And the planned meals cannot be loaded
+    When the person opens the meal planner with nothing planned in the week of "2026-03-02"
+    And the person tries again once the planned meals can be loaded
+    Then the week view shows "Planner oats" in the "breakfast" row on "2026-03-02"
+
+  @ui @a11y
+  Scenario: A person adds a meal using only the keyboard
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person adds "Planner oats" to "2026-03-03" as "lunch" using only the keyboard
+    Then the week view shows "Planner oats" in the "lunch" row on "2026-03-03"
+
+  @ui @a11y
+  Scenario: A person moves a meal using only the keyboard
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And the person has planned the meal for "2026-03-03" as "lunch"
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person moves "Planner oats" from "2026-03-03" to "2026-03-04" using only the keyboard
-    And the person removes "Planner oats" from "2026-03-04" using only the keyboard
+    Then the week view shows "Planner oats" in the "lunch" row on "2026-03-04"
+
+  @ui @a11y
+  Scenario: A person removes a meal using only the keyboard
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And the person has planned the meal for "2026-03-04" as "lunch"
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
+    And the person removes the planned meal "Planner oats" from "2026-03-04" using only the keyboard
     Then the week view does not show "Planner oats" on "2026-03-04"

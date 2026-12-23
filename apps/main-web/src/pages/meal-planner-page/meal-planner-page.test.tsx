@@ -290,4 +290,62 @@ describe("MealPlannerPage", () => {
 
     expect(await screen.findByTestId("meal-planner-week")).toBeInTheDocument();
   });
+
+  it("shows the week chosen while a change was still being saved", async () => {
+    let finish: () => void = () => undefined;
+    mocks.removeMealPlanItem.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
+    renderPlanner(390);
+    await openActionsOnPhone();
+    fireEvent.click(screen.getByTestId(`planner-remove-${ITEM_ID}`));
+    fireEvent.click(screen.getByRole("button", { name: "Next week" }));
+    await waitFor(() => expect(mocks.listMealPlans).toHaveBeenCalledTimes(2));
+
+    finish();
+
+    await waitFor(() => expect(mocks.listMealPlans).toHaveBeenCalledTimes(3));
+    expect(mocks.listMealPlans).toHaveBeenLastCalledWith({
+      from: "2026-03-09",
+      to: "2026-03-15",
+    });
+  });
+
+  it("asks for a single meal to learn whether there are any", async () => {
+    renderPlanner();
+
+    await screen.findByTestId("meal-planner-week");
+
+    expect(mocks.searchFoodMeals).toHaveBeenCalledWith({ limit: 1 }, expect.anything());
+  });
+
+  it("keeps the picked meal when the search no longer lists it", async () => {
+    renderPlanner();
+    fireEvent.click(await screen.findByTestId("planner-add-lunch-2026-03-03"));
+    fireEvent.click(await screen.findByTestId(`planner-meal-radio-${MEAL_ID}`));
+    mocks.searchFoodMeals.mockResolvedValue({ meals: [], nextCursor: null });
+
+    fireEvent.change(screen.getByTestId("planner-add-search"), { target: { value: "soup" } });
+
+    expect(await screen.findByText("No meals match your search")).toBeInTheDocument();
+    expect(screen.getByTestId("planner-add-save")).toBeEnabled();
+  });
+
+  it("explains the mark of a partial total", async () => {
+    mocks.getMealVersionNutrition.mockResolvedValue({
+      nutrients: [{ code: "energy", amountPerServing: 420, partial: true }],
+    });
+    renderPlanner();
+
+    expect(await screen.findByText("* Partial: some ingredients have no data")).toBeInTheDocument();
+  });
+
+  it("can be cancelled on a phone and names the day tiles", async () => {
+    renderPlanner(390);
+    await openActionsOnPhone();
+    fireEvent.click(screen.getByTestId(`planner-move-${ITEM_ID}`));
+
+    expect(screen.getByRole("group", { name: "Move to day" })).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("planner-move-cancel"));
+
+    expect(screen.queryByTestId("planner-move-dialog")).not.toBeInTheDocument();
+  });
 });

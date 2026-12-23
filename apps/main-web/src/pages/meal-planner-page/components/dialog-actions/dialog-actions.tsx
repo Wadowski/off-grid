@@ -15,16 +15,15 @@ export const DialogActions = ({
   onSubmit,
 }: DialogActionsProps) => (
   <div style={plannerDialogActionsStyle}>
-    {narrow ? null : (
-      <Button
-        variant="ghost"
-        size="small"
-        onClick={onCancel}
-        data-testid={`${testIdPrefix}-cancel`}
-      >
-        <Text variant="link" textId="food.planner.cancel" />
-      </Button>
-    )}
+    <Button
+      variant={narrow ? "secondary" : "ghost"}
+      size={narrow ? "medium" : "small"}
+      fullWidth={narrow}
+      onClick={onCancel}
+      data-testid={`${testIdPrefix}-cancel`}
+    >
+      <Text variant={narrow ? "action" : "link"} textId="food.planner.cancel" />
+    </Button>
     <Button
       size={narrow ? "medium" : "small"}
       fullWidth={narrow}

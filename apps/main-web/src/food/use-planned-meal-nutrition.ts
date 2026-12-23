@@ -5,12 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { getMealVersionNutrition } from "./food-api.js";
 import { toPlannedEnergy } from "./to-planned-energy.js";
 import { toVersionKey } from "./to-version-key.js";
-import type { EnergyByItem, FoodMealPlanItem, PlannedEnergy } from "./types.js";
+import type { EnergyByItem, FoodMealPlanItem } from "./types.js";
 
 export const usePlannedMealNutrition = (items: readonly FoodMealPlanItem[]): EnergyByItem => {
-  const [energyByVersion, setEnergyByVersion] = useState<
-    Readonly<Record<string, PlannedEnergy | undefined>>
-  >({});
+  const [energyByVersion, setEnergyByVersion] = useState<EnergyByItem>({});
   const requested = useRef(new Set<string>());
 
   useEffect(() => {
@@ -24,7 +22,7 @@ export const usePlannedMealNutrition = (items: readonly FoodMealPlanItem[]): Ene
         .then(({ nutrients }) =>
           setEnergyByVersion((current) => ({ ...current, [key]: toPlannedEnergy(nutrients) })),
         )
-        .catch(() => undefined);
+        .catch(() => requested.current.delete(key));
     }
   }, [items]);
 

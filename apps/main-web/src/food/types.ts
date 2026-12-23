@@ -155,3 +155,5 @@ export type PlannerMealsResult = {
   readonly meals: readonly PlannerMeal[];
   readonly search: string;
 };
+
+export type PlanEntry = { date: string; startTime: string; servings: string };

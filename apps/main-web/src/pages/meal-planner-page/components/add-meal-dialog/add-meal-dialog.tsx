@@ -4,7 +4,8 @@
 import { FOOD_PLAN_DEFAULT_START_TIMES } from "@offgrid/contracts";
 import { Button, Dialog, MaterialIcon, SegmentedControl, Text } from "@offgrid/ui";
 import { useRef, useState } from "react";
-import type { PlanFoodType } from "../../../../food/types.js";
+import { isPlanEntryComplete } from "../../../../food/is-plan-entry-complete.js";
+import type { PlanFoodType, PlannerMeal } from "../../../../food/types.js";
 import { usePlannerMeals } from "../../../../food/use-planner-meals.js";
 import { useIsNarrow } from "../../../../media/use-is-narrow.js";
 import {
@@ -32,20 +33,15 @@ export const AddMealDialog = ({
   const [foodType, setFoodType] = useState<PlanFoodType>(initialFoodType);
   const [date, setDate] = useState(initialDate);
   const [query, setQuery] = useState("");
-  const [mealId, setMealId] = useState("");
+  const [meal, setMeal] = useState<PlannerMeal | undefined>(undefined);
   const [chosenStartTime, setChosenStartTime] = useState<string | undefined>(undefined);
   const [chosenServings, setChosenServings] = useState<string | undefined>(undefined);
   const library = usePlannerMeals(query);
-  const meal = library.meals.find((candidate) => candidate.id === mealId);
+  const mealId = meal?.id ?? "";
   const startTime = chosenStartTime ?? FOOD_PLAN_DEFAULT_START_TIMES[foodType];
   const servings = chosenServings ?? String(meal?.servings ?? 1);
   const close = () => dialogRef.current?.close();
-  const incomplete =
-    meal === undefined ||
-    startTime === "" ||
-    !Number.isInteger(Number(servings)) ||
-    Number(servings) < 1 ||
-    Number(servings) > 1000;
+  const incomplete = meal === undefined || !isPlanEntryComplete({ date, startTime, servings });
   const { saving, failed, send } = useDialogSubmit(
     () => onAdd({ date, foodType, mealId, startTime, servings: Number(servings) }),
     close,
@@ -91,7 +87,7 @@ export const AddMealDialog = ({
           query={query}
           selectedId={mealId}
           onQueryChange={setQuery}
-          onSelect={setMealId}
+          onSelect={(id) => setMeal(library.meals.find((candidate) => candidate.id === id))}
           onRetry={library.reload}
         />
         <AddMealFields

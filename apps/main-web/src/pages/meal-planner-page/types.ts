@@ -1,7 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { EnergyByItem, FoodMealPlanItem, PlanFoodType } from "../../food/types.js";
+import type {
+  AddMealPlanItemInput,
+  EnergyByItem,
+  FoodMealPlanItem,
+  PlanFoodType,
+} from "../../food/types.js";
 
 export type PlannerDialog =
   | { kind: "add"; date: string; foodType: PlanFoodType }
@@ -24,10 +29,6 @@ export type PlannerViewProps = PlannedMealHandlers & {
   readonly onAdd: (date: string, foodType: PlanFoodType) => void;
 };
 
-export type AddMealValues = {
-  readonly date: string;
-  readonly foodType: PlanFoodType;
-  readonly mealId: string;
-  readonly startTime: string;
-  readonly servings: number;
+export type AddMealValues = Required<Omit<AddMealPlanItemInput, "versionNumber">> & {
+  date: string;
 };

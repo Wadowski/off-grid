@@ -87,6 +87,9 @@ export const MealPicker = ({
           </div>
         )}
       </AsyncResourceView>
+      {status === "ready" && meals.some((meal) => meal.energy?.partial) ? (
+        <Text variant="caption" textId="food.discovery.partialNote" />
+      ) : null}
     </div>
   );
 };

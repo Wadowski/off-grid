@@ -27,7 +27,10 @@ export const parseDateParam = (value: string | null): string | null => {
   if (value === null || !DATE_PATTERN.test(value)) {
     return null;
   }
-  return new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value ? value : null;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+    ? value
+    : null;
 };
 
 export const requestDateFor = (view: CalendarViewKind, date: string): string =>

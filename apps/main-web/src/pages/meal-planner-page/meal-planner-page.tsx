@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
 import { toAsyncResource } from "../../async-resource/to-async-resource.js";
-import { PLANNER_WIDE_MEDIA_QUERY } from "../../food/constants.js";
+import { PLANNER_LIBRARY_PROBE_LIMIT, PLANNER_WIDE_MEDIA_QUERY } from "../../food/constants.js";
 import { addMealPlanItem, moveMealPlanItem, removeMealPlanItem } from "../../food/food-api.js";
 import { addPlanDays, toPlanDate, weekDates } from "../../food/meal-plan-week.js";
 import type { FoodMealPlanItem, MealPlanItemMove, PlanFoodType } from "../../food/types.js";
@@ -39,7 +39,7 @@ export const MealPlannerPage = () => {
   const from = days[0] ?? anchor;
   const to = days[6] ?? anchor;
   const planner = useMealPlans({ from, to });
-  const library = usePlannerMeals("");
+  const library = usePlannerMeals("", PLANNER_LIBRARY_PROBE_LIMIT);
   const items = useMemo(() => planner.plans.flatMap((plan) => plan.items), [planner.plans]);
   const overdueByItem = useOverduePrepLabels(items);
   const energyByItem = usePlannedMealNutrition(items);
@@ -106,18 +106,23 @@ export const MealPlannerPage = () => {
             errorTextId="food.planner.loadFailed"
             onRetry={planner.reload}
           >
-            {() =>
-              wide ? (
-                <WeekGrid {...views} {...handlers} />
-              ) : (
-                <DayView
-                  {...views}
-                  selected={anchor}
-                  onSelect={setAnchor}
-                  onOpenActions={(item) => setDialog({ kind: "actions", item })}
-                />
-              )
-            }
+            {() => (
+              <>
+                {wide ? (
+                  <WeekGrid {...views} {...handlers} />
+                ) : (
+                  <DayView
+                    {...views}
+                    selected={anchor}
+                    onSelect={setAnchor}
+                    onOpenActions={(item) => setDialog({ kind: "actions", item })}
+                  />
+                )}
+                {Object.values(energyByItem).some((energy) => energy?.partial) ? (
+                  <Text variant="caption" textId="food.discovery.partialNote" />
+                ) : null}
+              </>
+            )}
           </AsyncResourceView>
         </>
       )}

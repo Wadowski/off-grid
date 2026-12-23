@@ -46,5 +46,6 @@ describe("Radio", () => {
 
     expect(content).toHaveStyle({ flex: "1" });
     expect(content.closest("label")).toHaveStyle({ alignItems: "center" });
+    expect(content.closest("label")?.style.background).toBe("var(--og-color-accent-soft)");
   });
 });

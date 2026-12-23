@@ -3,6 +3,7 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { discoveryMeal } from "../support/discovery-meals.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import type { SignedInPerson } from "../support/factories/notifications.js";
 import { bearer, knownMeal, personOf } from "../support/food-meal-helpers.js";
@@ -16,6 +17,7 @@ const PLANNER_PATH = "/meals/planner";
 const DESKTOP_VIEWPORT = { width: 1280, height: 900 };
 const PHONE_VIEWPORT = { width: 390, height: 844 };
 const MEAL_SEARCH_URL = /\/api\/food\/meals(\?.*)?$/;
+const PLAN_LIST_URL = /\/api\/food\/meal-plans\?/;
 const PREP_WARNING_TEXT = "Start prep now: Proof dough";
 const MAX_TAB_PRESSES = 80;
 
@@ -35,6 +37,8 @@ const ensureFamily = async (world: ScenarioWorld, person: SignedInPerson): Promi
   peopleWithFamily.add(person);
 };
 const openedDate = new WeakMap<Page, string>();
+const failingPlans = new WeakSet<Page>();
+const todayDate = (): string => new Date().toISOString().slice(0, 10);
 
 const ensureSignedIn = async (page: Page, person: SignedInPerson): Promise<void> => {
   if (signedInPages.has(page)) {
@@ -108,7 +112,7 @@ const openActions = async (page: Page, date: string, title: string): Promise<str
 
 const pickMeal = async (dialog: Locator, title: string): Promise<void> => {
   await dialog.getByTestId("planner-add-search").fill(title);
-  await dialog.getByRole("radio", { name: title }).first().check();
+  await dialog.getByRole("radio", { name: title }).check();
 };
 
 const startAdding = async (
@@ -148,8 +152,8 @@ const pressTabUntilFocused = async (page: Page, target: Locator): Promise<void> 
 
 When(
   "the person adds {string} to {string} as {string}",
-  async ({ page }, title: string, date: string, foodType: string) => {
-    const dialog = await startAdding(page, title, date, foodType);
+  async ({ page, world }, title: string, date: string, foodType: string) => {
+    const dialog = await startAdding(page, discoveryMeal(world, title).title, date, foodType);
     await dialog.getByTestId("planner-add-save").click();
     await expect(cellOf(page, date, foodType).locator("li", { hasText: title })).toBeVisible();
   },
@@ -157,11 +161,18 @@ When(
 
 When(
   "the person adds {string} for {string} as {string} at {string} for {int} servings",
-  async ({ page }, title: string, date: string, foodType: string, time: string, count: number) => {
+  async (
+    { page, world },
+    title: string,
+    date: string,
+    foodType: string,
+    time: string,
+    count: number,
+  ) => {
     await page.getByTestId("planner-add").click();
     const dialog = page.getByTestId("planner-add-dialog");
     await dialog.getByTestId(`segmented-option-${foodType}`).click();
-    await pickMeal(dialog, title);
+    await pickMeal(dialog, discoveryMeal(world, title).title);
     await dialog.getByTestId("planner-add-day").selectOption(date);
     await dialog.getByTestId("planner-add-time").fill(time);
     await dialog.getByTestId("planner-add-servings").fill(String(count));
@@ -178,21 +189,27 @@ Then(
     });
     const list = (await response.json()) as FoodPlanListBody;
     expect(list.plans.flatMap((plan) => plan.items)).toContainEqual(
-      expect.objectContaining({ title, startTime: time, servings: count }),
+      expect.objectContaining({
+        title: discoveryMeal(world, title).title,
+        startTime: time,
+        servings: count,
+      }),
     );
   },
 );
 
 When(
   "the person starts to add {string} to {string} as {string}",
-  async ({ page }, title: string, date: string, foodType: string) => {
-    await startAdding(page, title, date, foodType);
+  async ({ page, world }, title: string, date: string, foodType: string) => {
+    await startAdding(page, discoveryMeal(world, title).title, date, foodType);
   },
 );
 
-Then("the meal {string} is ready to be added", async ({ page }, title: string) => {
+Then("the meal {string} is ready to be added", async ({ page, world }, title: string) => {
   const dialog = page.getByTestId("planner-add-dialog");
-  await expect(dialog.getByRole("radio", { name: title }).first()).toBeChecked();
+  await expect(
+    dialog.getByRole("radio", { name: discoveryMeal(world, title).title }),
+  ).toBeChecked();
   await expect(dialog.getByTestId("planner-add-save")).toBeEnabled();
 });
 
@@ -260,7 +277,9 @@ When("the person views the planned meal {string}", async ({ page }, title: strin
 
 Then("the details of the meal {string} open", async ({ page, world }, title: string) => {
   await expect(page).toHaveURL(new RegExp(`/meals/${knownMeal(world).id}$`));
-  await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: discoveryMeal(world, title).title }),
+  ).toBeVisible();
 });
 
 Given("there are no meals yet", async ({ page }) => {
@@ -283,14 +302,15 @@ Then("the planner offers to create a meal", async ({ page }) => {
 
 When(
   "the person adds {string} to {string} as {string} using only the keyboard",
-  async ({ page }, title: string, date: string, foodType: string) => {
+  async ({ page, world }, title: string, date: string, foodType: string) => {
+    const meal = discoveryMeal(world, title).title;
     await page.getByTestId(`planner-add-${foodType}-${date}`).focus();
     await page.keyboard.press("Enter");
     const dialog = page.getByTestId("planner-add-dialog");
     await pressTabUntilFocused(page, dialog.getByTestId("planner-add-search"));
-    await page.keyboard.type(title);
-    const radio = dialog.getByRole("radio").first();
-    await expect(radio).toHaveAccessibleName(new RegExp(title));
+    await page.keyboard.type(meal);
+    const radio = dialog.getByRole("radio");
+    await expect(radio).toHaveAccessibleName(new RegExp(meal));
     await pressTabUntilFocused(page, radio);
     await page.keyboard.press("Space");
     await pressTabUntilFocused(page, dialog.getByTestId("planner-add-save"));
@@ -327,12 +347,13 @@ When(
     await page.keyboard.press("Enter");
     await pressTabUntilFocused(page, dialog.getByTestId("planner-move-save"));
     await page.keyboard.press("Enter");
+    await expect(dialog).toHaveCount(0);
     await expect(plannedItem(page, to, title)).toBeVisible();
   },
 );
 
 When(
-  "the person removes {string} from {string} using only the keyboard",
+  "the person removes the planned meal {string} from {string} using only the keyboard",
   async ({ page }, title: string, date: string) => {
     await chooseActionByKeyboard(page, date, title, "remove");
     await expect(plannedItem(page, date, title)).toHaveCount(0);
@@ -377,3 +398,105 @@ Then(
     await expect(item.getByRole("status").filter({ hasText: PREP_WARNING_TEXT })).toBeVisible();
   },
 );
+
+Given(
+  "the person has planned the meal for today as {string}",
+  async ({ world }, foodType: string) => {
+    const response = await world.api.post(`/api/food/meal-plans/${todayDate()}/items`, {
+      headers: bearer(personOf(world, "food")),
+      data: { mealId: knownMeal(world).id, foodType },
+    });
+    expect(response.status()).toBe(201);
+  },
+);
+
+Given("the planned meals are slow to load", async ({ page }) => {
+  await page.route(PLAN_LIST_URL, () => undefined);
+});
+
+Given("the planned meals cannot be loaded", async ({ page }) => {
+  failingPlans.add(page);
+  await page.route(PLAN_LIST_URL, (route) =>
+    failingPlans.has(page) ? route.abort() : route.continue(),
+  );
+});
+
+When("the person opens the meal planner for this week on a desktop", async ({ page, world }) => {
+  await openPlanner(page, world, todayDate(), DESKTOP_VIEWPORT);
+  await expect(page.getByTestId("meal-planner-week")).toBeVisible();
+});
+
+When(
+  "the person opens the move of {string} on {string}",
+  async ({ page }, title: string, date: string) => {
+    const itemId = await openActions(page, date, title);
+    await page.getByTestId(`planner-move-${itemId}`).click();
+  },
+);
+
+Then("the move cannot be saved", async ({ page }) => {
+  await expect(page.getByTestId("planner-move-save")).toBeDisabled();
+});
+
+When(
+  "the person moves {string} from {string} to the other date {string}",
+  async ({ page }, title: string, from: string, to: string) => {
+    const itemId = await openActions(page, from, title);
+    await page.getByTestId(`planner-move-${itemId}`).click();
+    const dialog = page.getByTestId("planner-move-dialog");
+    await dialog.getByTestId("planner-move-date").fill(to);
+    await dialog.getByTestId("planner-move-save").click();
+    await expect(dialog).toHaveCount(0);
+  },
+);
+
+When("the person goes to the previous week", async ({ page }) => {
+  await page.getByRole("button", { name: "Previous week" }).click();
+});
+
+When("the person returns to today", async ({ page }) => {
+  await page.getByRole("button", { name: "Today" }).click();
+});
+
+Then(
+  "the week view shows {string} in the {string} row today",
+  async ({ page }, title: string, foodType: string) => {
+    await expect(cellOf(page, todayDate(), foodType).locator("li", { hasText: title })).toHaveCount(
+      1,
+    );
+  },
+);
+
+Then("today is marked in the week view", async ({ page }) => {
+  await expect(
+    page.getByTestId("meal-planner-week").locator('[aria-current="date"]'),
+  ).toContainText(String(new Date().getUTCDate()));
+});
+
+Then(
+  "the week view rows start at {string}, {string}, {string} and {string}",
+  async ({ page }, breakfast: string, lunch: string, dinner: string, snack: string) => {
+    const week = page.getByTestId("meal-planner-week");
+    for (const time of [breakfast, lunch, dinner, snack]) {
+      await expect(week.getByText(time, { exact: true })).toBeVisible();
+    }
+  },
+);
+
+Then(
+  "the planned meal on {string} is marked as having a newer version",
+  async ({ page }, date: string) => {
+    await expect(sectionFor(page, date).getByText("New version")).toBeVisible();
+  },
+);
+
+Then("the planner shows that it is loading", async ({ page }) => {
+  await expect(page.getByTestId("meal-planner-loading")).toBeVisible();
+});
+
+When("the person tries again once the planned meals can be loaded", async ({ page }) => {
+  const retry = page.getByRole("button", { name: "Try again" });
+  await expect(retry).toBeVisible();
+  failingPlans.delete(page);
+  await retry.click();
+});

@@ -67,4 +67,6 @@ export const PLANNER_WIDE_MEDIA_QUERY = "(min-width: 900px)";
 
 export const PLANNER_MEAL_LIMIT = 100;
 
+export const PLANNER_LIBRARY_PROBE_LIMIT = 1;
+
 export const GRID_SKELETON_CELL_COUNT = 40;
