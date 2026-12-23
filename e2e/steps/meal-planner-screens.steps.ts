@@ -1,22 +1,23 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import type { SignedInPerson } from "../support/factories/notifications.js";
-import { personOf } from "../support/food-meal-helpers.js";
+import { bearer, knownMeal, personOf } from "../support/food-meal-helpers.js";
 import { scenarioClientAddress } from "../support/scenario-client-address.js";
 import { webBaseUrl } from "../support/stack.js";
+import type { FoodPlanListBody } from "../support/types.js";
 
-const { When, Then } = createBdd(test);
+const { Given, When, Then } = createBdd(test);
 
 const PLANNER_PATH = "/meals/planner";
 const DESKTOP_VIEWPORT = { width: 1280, height: 900 };
 const PHONE_VIEWPORT = { width: 390, height: 844 };
-const NO_MEALS_TEXT = "No meals are planned for this day.";
-const PREP_WARNING_TEXT = "Start the prep for this meal now:";
-const PREP_LABEL = "Proof dough";
+const MEAL_SEARCH_URL = /\/api\/food\/meals(\?.*)?$/;
+const PREP_WARNING_TEXT = "Start prep now: Proof dough";
+const MAX_TAB_PRESSES = 80;
 
 const signedInPages = new WeakSet<Page>();
 const peopleWithFamily = new WeakSet<SignedInPerson>();
@@ -66,12 +67,6 @@ const openPlanner = async (
 const sectionFor = (page: Page, date: string) =>
   page.locator(`[data-testid="meal-planner-day-column"][data-date="${date}"]`);
 
-const addDays = (date: string, days: number): string => {
-  const next = new Date(`${date}T00:00:00Z`);
-  next.setUTCDate(next.getUTCDate() + days);
-  return next.toISOString().slice(0, 10);
-};
-
 const currentDate = (page: Page): string => {
   const date = openedDate.get(page);
   if (date === undefined) {
@@ -96,37 +91,253 @@ When(
   },
 );
 
+const cellOf = (page: Page, date: string, foodType: string): Locator =>
+  page.getByTestId(`meal-planner-${foodType}-${date}`);
+
+const plannedItem = (page: Page, date: string, title: string): Locator =>
+  sectionFor(page, date).locator("li", { hasText: title });
+
+const itemIdOf = async (item: Locator): Promise<string> =>
+  ((await item.getAttribute("data-testid")) ?? "").replace("planner-item-", "");
+
+const openActions = async (page: Page, date: string, title: string): Promise<string> => {
+  const itemId = await itemIdOf(plannedItem(page, date, title));
+  await page.getByTestId(`planner-menu-${itemId}`).click();
+  return itemId;
+};
+
+const pickMeal = async (dialog: Locator, title: string): Promise<void> => {
+  await dialog.getByTestId("planner-add-search").fill(title);
+  await dialog.getByRole("radio", { name: title }).first().check();
+};
+
+const startAdding = async (
+  page: Page,
+  title: string,
+  date: string,
+  foodType: string,
+): Promise<Locator> => {
+  await page.getByTestId(`planner-add-${foodType}-${date}`).click();
+  const dialog = page.getByTestId("planner-add-dialog");
+  await pickMeal(dialog, title);
+  return dialog;
+};
+
+const startMoving = async (
+  page: Page,
+  title: string,
+  from: string,
+  to: string,
+): Promise<Locator> => {
+  const itemId = await openActions(page, from, title);
+  await page.getByTestId(`planner-move-${itemId}`).click();
+  const dialog = page.getByTestId("planner-move-dialog");
+  await dialog.getByTestId(`planner-move-day-${to}`).click();
+  return dialog;
+};
+
+const pressTabUntilFocused = async (page: Page, target: Locator): Promise<void> => {
+  for (let press = 0; press < MAX_TAB_PRESSES; press += 1) {
+    if (await target.evaluate((element) => element === document.activeElement)) {
+      return;
+    }
+    await page.keyboard.press("Tab");
+  }
+  throw new Error("The keyboard did not reach the control.");
+};
+
 When(
   "the person adds {string} to {string} as {string}",
   async ({ page }, title: string, date: string, foodType: string) => {
-    const container = page.getByTestId(`meal-planner-${foodType}-${date}`);
-    await page.getByTestId(`planner-add-${date}`).click();
+    const dialog = await startAdding(page, title, date, foodType);
+    await dialog.getByTestId("planner-add-save").click();
+    await expect(cellOf(page, date, foodType).locator("li", { hasText: title })).toBeVisible();
+  },
+);
+
+When(
+  "the person adds {string} for {string} as {string} at {string} for {int} servings",
+  async ({ page }, title: string, date: string, foodType: string, time: string, count: number) => {
+    await page.getByTestId("planner-add").click();
     const dialog = page.getByTestId("planner-add-dialog");
-    await dialog.locator("select").nth(0).selectOption(foodType);
-    await dialog.locator("select").nth(1).selectOption({ label: title });
-    await dialog.getByRole("button", { name: "Add", exact: true }).click();
-    await expect(container.locator("li", { hasText: title })).toBeVisible();
+    await dialog.getByTestId(`segmented-option-${foodType}`).click();
+    await pickMeal(dialog, title);
+    await dialog.getByTestId("planner-add-day").selectOption(date);
+    await dialog.getByTestId("planner-add-time").fill(time);
+    await dialog.getByTestId("planner-add-servings").fill(String(count));
+    await dialog.getByTestId("planner-add-save").click();
+    await expect(dialog).toHaveCount(0);
+  },
+);
+
+Then(
+  "{string} is planned on {string} at {string} for {int} servings",
+  async ({ world }, title: string, date: string, time: string, count: number) => {
+    const response = await world.api.get(`/api/food/meal-plans?from=${date}&to=${date}`, {
+      headers: bearer(personOf(world, "food")),
+    });
+    const list = (await response.json()) as FoodPlanListBody;
+    expect(list.plans.flatMap((plan) => plan.items)).toContainEqual(
+      expect.objectContaining({ title, startTime: time, servings: count }),
+    );
+  },
+);
+
+When(
+  "the person starts to add {string} to {string} as {string}",
+  async ({ page }, title: string, date: string, foodType: string) => {
+    await startAdding(page, title, date, foodType);
+  },
+);
+
+Then("the meal {string} is ready to be added", async ({ page }, title: string) => {
+  const dialog = page.getByTestId("planner-add-dialog");
+  await expect(dialog.getByRole("radio", { name: title }).first()).toBeChecked();
+  await expect(dialog.getByTestId("planner-add-save")).toBeEnabled();
+});
+
+When(
+  "the person starts to move {string} from {string} to {string}",
+  async ({ page }, title: string, from: string, to: string) => {
+    await startMoving(page, title, from, to);
+  },
+);
+
+Then("the move can be saved", async ({ page }) => {
+  await expect(page.getByTestId("planner-move-save")).toBeEnabled();
+});
+
+When(
+  "the person moves {string} from {string} to {string} as {string}",
+  async ({ page }, title: string, from: string, to: string, foodType: string) => {
+    const dialog = await startMoving(page, title, from, to);
+    await dialog.getByTestId(`segmented-option-${foodType}`).click();
+    await dialog.getByTestId("planner-move-save").click();
+    await expect(dialog).toHaveCount(0);
   },
 );
 
 When(
   "the person removes the planned meal {string} from {string}",
   async ({ page }, title: string, date: string) => {
-    const item = sectionFor(page, date).locator("li", { hasText: title });
-    const testId = (await item.getAttribute("data-testid")) ?? "";
-    const itemId = testId.replace("planner-item-", "");
-    await page.getByTestId(`planner-menu-${itemId}`).click();
+    const itemId = await openActions(page, date, title);
     await page.getByTestId(`planner-remove-${itemId}`).click();
-    await expect(item).toHaveCount(0);
+    await expect(plannedItem(page, date, title)).toHaveCount(0);
   },
 );
 
-When("the person goes to the next day", async ({ page }) => {
-  const date = currentDate(page);
-  await page.getByRole("button", { name: "Next" }).click();
-  openedDate.set(page, addDays(date, 1));
-  await expect(sectionFor(page, addDays(date, 1)).first()).toBeVisible();
+Then(
+  "the day {string} shows a total of {string}",
+  async ({ page }, date: string, total: string) => {
+    await expect(page.getByTestId(`planner-day-total-${date}`)).toHaveText(total);
+  },
+);
+
+When("the person goes to the next week", async ({ page }) => {
+  await page.getByRole("button", { name: "Next week" }).click();
 });
+
+When("the person chooses the day {string}", async ({ page }, date: string) => {
+  await page.getByTestId(`planner-day-${date}`).click();
+  openedDate.set(page, date);
+});
+
+When("the person opens the actions of {string}", async ({ page }, title: string) => {
+  await openActions(page, currentDate(page), title);
+});
+
+Then("the actions to view, move and remove the meal are offered", async ({ page }) => {
+  const sheet = page.getByTestId("planner-actions-sheet");
+  await expect(sheet.getByRole("button", { name: "View meal" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Move to another day" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Remove from plan" })).toBeVisible();
+});
+
+When("the person views the planned meal {string}", async ({ page }, title: string) => {
+  await openActions(page, currentDate(page), title);
+  await page.getByRole("button", { name: "View meal" }).click();
+});
+
+Then("the details of the meal {string} open", async ({ page, world }, title: string) => {
+  await expect(page).toHaveURL(new RegExp(`/meals/${knownMeal(world).id}$`));
+  await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
+});
+
+Given("there are no meals yet", async ({ page }) => {
+  await page.route(MEAL_SEARCH_URL, (route) =>
+    route.fulfill({ json: { meals: [], nextCursor: null } }),
+  );
+});
+
+When(
+  "the person opens the meal planner with nothing planned in the week of {string}",
+  async ({ page, world }, date: string) => {
+    await openPlanner(page, world, date, DESKTOP_VIEWPORT);
+  },
+);
+
+Then("the planner offers to create a meal", async ({ page }) => {
+  await expect(page.getByText("You have no meals yet.")).toBeVisible();
+  await expect(page.getByTestId("planner-create-meal")).toBeVisible();
+});
+
+When(
+  "the person adds {string} to {string} as {string} using only the keyboard",
+  async ({ page }, title: string, date: string, foodType: string) => {
+    await page.getByTestId(`planner-add-${foodType}-${date}`).focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByTestId("planner-add-dialog");
+    await pressTabUntilFocused(page, dialog.getByTestId("planner-add-search"));
+    await page.keyboard.type(title);
+    const radio = dialog.getByRole("radio", { name: title }).first();
+    await expect(radio).toBeVisible();
+    await pressTabUntilFocused(page, radio);
+    await page.keyboard.press("Space");
+    await pressTabUntilFocused(page, dialog.getByTestId("planner-add-save"));
+    await page.keyboard.press("Enter");
+    await expect(cellOf(page, date, foodType).locator("li", { hasText: title })).toBeVisible();
+  },
+);
+
+const chooseActionByKeyboard = async (
+  page: Page,
+  date: string,
+  title: string,
+  action: "move" | "remove",
+): Promise<void> => {
+  const itemId = await itemIdOf(plannedItem(page, date, title));
+  await page.getByTestId(`planner-menu-${itemId}`).focus();
+  await page.keyboard.press("Enter");
+  const entry = page.getByTestId(`planner-${action}-${itemId}`);
+  await expect(entry).toBeVisible();
+  await page.keyboard.press("End");
+  if (action === "move") {
+    await page.keyboard.press("ArrowUp");
+  }
+  await expect(entry).toBeFocused();
+  await page.keyboard.press("Enter");
+};
+
+When(
+  "the person moves {string} from {string} to {string} using only the keyboard",
+  async ({ page }, title: string, from: string, to: string) => {
+    await chooseActionByKeyboard(page, from, title, "move");
+    const dialog = page.getByTestId("planner-move-dialog");
+    await pressTabUntilFocused(page, dialog.getByTestId(`planner-move-day-${to}`));
+    await page.keyboard.press("Enter");
+    await pressTabUntilFocused(page, dialog.getByTestId("planner-move-save"));
+    await page.keyboard.press("Enter");
+    await expect(plannedItem(page, to, title)).toBeVisible();
+  },
+);
+
+When(
+  "the person removes {string} from {string} using only the keyboard",
+  async ({ page }, title: string, date: string) => {
+    await chooseActionByKeyboard(page, date, title, "remove");
+    await expect(plannedItem(page, date, title)).toHaveCount(0);
+  },
+);
 
 Then(
   "the week view shows {string} in the {string} row on {string}",
@@ -154,16 +365,15 @@ Then(
   },
 );
 
-Then("the day view says there are no meals planned for this day", async ({ page }) => {
-  await expect(page.getByText(NO_MEALS_TEXT)).toBeVisible();
+Then("the day view says the day has no meals and offers to add a breakfast", async ({ page }) => {
+  await expect(page.getByTestId("planner-day-summary")).toContainText("Monday, no meals");
+  await expect(page.getByRole("button", { name: "Add breakfast" })).toBeVisible();
 });
 
 Then(
   "the day view shows a warning that a prep step is overdue for {string}",
   async ({ page }, title: string) => {
     const item = sectionFor(page, currentDate(page)).locator("li", { hasText: title });
-    const warning = item.getByRole("status").filter({ hasText: PREP_WARNING_TEXT });
-    await expect(warning).toBeVisible();
-    await expect(warning).toContainText(PREP_LABEL);
+    await expect(item.getByRole("status")).toContainText(PREP_WARNING_TEXT);
   },
 );

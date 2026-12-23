@@ -124,5 +124,6 @@ Feature: Meal discovery
   @ui
   Scenario: A person opens meal discovery from the planner
     Given a signed-in person
+    And there is a meal "Porridge" to find
     When the person chooses to find meals from the planner
     Then meal discovery opens
