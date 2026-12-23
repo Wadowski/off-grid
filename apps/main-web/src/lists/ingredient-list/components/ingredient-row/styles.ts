@@ -10,6 +10,7 @@ export const ingredientRowContentStyle: CSSProperties = {
   gap: tokens.space[2],
   width: "100%",
   minHeight: "2.75rem",
+  padding: `${tokens.space[1]} ${tokens.space[2]}`,
   textAlign: "left",
 };
 

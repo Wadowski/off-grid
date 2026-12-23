@@ -25,3 +25,12 @@ export const ingredientTagsStyle: CSSProperties = {
   flexWrap: "wrap",
   gap: tokens.space[1],
 };
+
+export const ingredientNameCellStyle: CSSProperties = {
+  ...ingredientCellStyle,
+  paddingLeft: tokens.space[1],
+};
+
+export const ingredientNameStyle: CSSProperties = {
+  fontWeight: tokens.font.weight.semibold,
+};

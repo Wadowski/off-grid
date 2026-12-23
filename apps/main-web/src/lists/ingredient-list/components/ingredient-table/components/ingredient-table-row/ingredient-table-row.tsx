@@ -10,6 +10,8 @@ import { NutrientCell } from "../nutrient-cell/nutrient-cell.js";
 import {
   ingredientCellStyle,
   ingredientMutedCellStyle,
+  ingredientNameCellStyle,
+  ingredientNameStyle,
   ingredientRowStyle,
   ingredientTagsStyle,
 } from "./styles.js";
@@ -25,11 +27,13 @@ export const IngredientTableRow = ({
   const values = toIngredientRowValues(ingredient, categories, allergens);
   const open = () =>
     onSelect === undefined ? navigate(ingredientPath(ingredient.id)) : onSelect(ingredient);
-  const name = <Text variant="label" value={ingredient.name} />;
+  const name = (
+    <Text variant="body" element="span" value={ingredient.name} style={ingredientNameStyle} />
+  );
 
   return (
     <tr data-testid={`ingredient-row-${ingredient.id}`} style={ingredientRowStyle} onClick={open}>
-      <td style={ingredientCellStyle}>
+      <td style={ingredientNameCellStyle}>
         {onSelect === undefined ? (
           <Button
             as={Link}

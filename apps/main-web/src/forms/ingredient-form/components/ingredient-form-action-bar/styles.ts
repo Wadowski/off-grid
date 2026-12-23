@@ -8,11 +8,11 @@ import { TAB_BAR_DOCKED_CLEARANCE } from "../../../../constants.js";
 export const formActionBarStyle: CSSProperties = {
   position: "fixed",
   right: 0,
-  bottom: TAB_BAR_DOCKED_CLEARANCE,
+  bottom: `calc(${TAB_BAR_DOCKED_CLEARANCE} - ${tokens.space[2]})`,
   left: 0,
   zIndex: 45,
   display: "grid",
-  padding: `${tokens.space[7]} ${tokens.space[4]}`,
+  padding: `${tokens.space[7]} ${tokens.space[4]} calc(${tokens.space[7]} + ${tokens.space[2]})`,
   borderTop: `1px solid ${cssVar("color-surface-2")}`,
   background: cssVar("color-surface"),
 };

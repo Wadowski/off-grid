@@ -41,14 +41,14 @@ Feature: Ingredient screens
     And the person searches for "zzz"
     Then the list says no ingredients match the search
 
-  @ui @wip @screen:ingredient-empty
+  @ui @screen:ingredient-empty
   Scenario: A person sees an empty state when there are no ingredients
     Given a signed-in person
     And no ingredients exist yet
     When the person opens the ingredient list
     Then the list says there are no ingredients yet
 
-  @ui @wip
+  @ui
   Scenario: The list shows the calories, macros and allergens of an ingredient
     Given a signed-in person
     And the person has created the ingredient "Cheese" with macros, the allergen "milk" and the diet type "vegetarian"
@@ -165,7 +165,7 @@ Feature: Ingredient screens
     And the person saves the ingredient
     Then the form says the ingredient was changed by someone else
 
-  @ui @wip @screen:ingredient-archive
+  @ui @screen:ingredient-archive
   Scenario: The creator archives an ingredient and it leaves the list
     Given a signed-in person
     And the person has created the ingredient "Oats"
@@ -173,7 +173,7 @@ Feature: Ingredient screens
     And the person archives the ingredient from its page
     Then the ingredient list no longer shows the archived ingredient
 
-  @ui @wip @screen:ingredient-read-only
+  @ui @screen:ingredient-read-only
   Scenario: Another person does not see edit or archive actions
     Given a signed-in person
     And another signed-in person
@@ -189,7 +189,7 @@ Feature: Ingredient screens
     When the person opens the new ingredient form
     Then the form shows the name field and the save button
 
-  @ui @wip
+  @ui
   Scenario: A phone keeps saving in reach and confirms before archiving
     Given a 390 px wide screen
     And a signed-in person
