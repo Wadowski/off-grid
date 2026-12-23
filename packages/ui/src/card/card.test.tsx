@@ -18,4 +18,16 @@ describe("Card", () => {
       expect.stringContaining("var(--og-color-surface)"),
     );
   });
+
+  it("draws a border instead of a shadow when outlined", () => {
+    render(
+      <Card variant="outlined">
+        <p>Details</p>
+      </Card>,
+    );
+
+    const card = screen.getByText("Details").parentElement;
+    expect(card?.getAttribute("style")).toContain("var(--og-color-surface-2)");
+    expect(card?.getAttribute("style")).not.toContain("box-shadow");
+  });
 });
