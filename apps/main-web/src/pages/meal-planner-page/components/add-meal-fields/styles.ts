@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 
 export const fieldsStyle: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr)",
+  gridTemplateColumns: "minmax(0, 1.1fr) minmax(8.25rem, 1.1fr) minmax(0, 0.6fr)",
   alignItems: "end",
   gap: tokens.space[2],
 };
