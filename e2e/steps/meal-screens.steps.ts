@@ -3,6 +3,7 @@
 
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { blockingViolationDescriptions } from "../support/accessibility.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import type { SignedInPerson } from "../support/factories/notifications.js";
 import { scenarioClientAddress } from "../support/scenario-client-address.js";
@@ -63,25 +64,34 @@ const openAs = async (
   await page.goto(`${webBaseUrl()}${path}`);
 };
 
-const ensureOats = async (world: ScenarioWorld): Promise<string> => {
+const ensureIngredient = async (
+  world: ScenarioWorld,
+  name: string,
+  unit: "g" | "ml",
+): Promise<string> => {
   const person = personOf(world, "food");
-  const listed = await world.api.get(`${INGREDIENTS_PATH}?q=${OATS}&limit=100`, {
-    headers: bearer(person),
-    failOnStatusCode: false,
-  });
+  const listed = await world.api.get(
+    `${INGREDIENTS_PATH}?q=${encodeURIComponent(name)}&limit=100`,
+    {
+      headers: bearer(person),
+      failOnStatusCode: false,
+    },
+  );
   const body = (await listed.json()) as { ingredients: { id: string; name: string }[] };
-  const existing = body.ingredients.find((ingredient) => ingredient.name === OATS);
+  const existing = body.ingredients.find((ingredient) => ingredient.name === name);
   if (existing !== undefined) {
     return existing.id;
   }
   const created = await world.api.post(INGREDIENTS_PATH, {
     headers: bearer(person),
-    data: { name: OATS, categoryCode: "grains", unit: "g" },
+    data: { name, categoryCode: "grains", unit },
     failOnStatusCode: false,
   });
   expect(created.status()).toBe(201);
   return ((await created.json()) as { id: string }).id;
 };
+
+const ensureOats = (world: ScenarioWorld): Promise<string> => ensureIngredient(world, OATS, "g");
 
 const rememberCreatedMeal = async (world: ScenarioWorld, page: Page): Promise<void> => {
   await page.waitForURL(/\/meals\/[^/]+$/);
@@ -133,8 +143,8 @@ When(
     await page.getByLabel("Title", { exact: true }).fill(title);
     await page.getByLabel("Search ingredients", { exact: true }).fill(OATS);
     await page.getByRole("button", { name: OATS, exact: true }).first().click();
-    await page.getByLabel("Step", { exact: true }).first().fill(step);
-    await page.getByRole("button", { name: "Needs early prep", exact: true }).first().click();
+    await page.getByLabel("Step 1", { exact: true }).fill(step);
+    await page.getByRole("switch", { name: "Needs early prep", exact: true }).first().click();
     await page.getByLabel("Lead time (hours)", { exact: true }).first().fill(String(hours));
     await page.getByLabel("Prep label", { exact: true }).first().fill(label);
     await page.getByRole("button", { name: "Save meal", exact: true }).click();
@@ -154,8 +164,9 @@ Then(
   "the meal details show the step {string} with the prep callout {string} {int} hours ahead",
   async ({ page }, step: string, label: string, hours: number) => {
     await expect(page.getByText(step, { exact: true })).toBeVisible();
-    await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
-    await expect(page.getByText(`${hours} h ahead`, { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(`Early prep: ${label}, ${hours} h ahead`, { exact: true }),
+    ).toBeVisible();
   },
 );
 
@@ -173,7 +184,7 @@ Then("the details show nutrition per serving with partial markers", async ({ pag
 });
 
 Then("the details show the allergen {string}", async ({ page }, allergen: string) => {
-  await expect(page.getByText(allergen.toLowerCase(), { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(allergen, { exact: true }).first()).toBeVisible();
 });
 
 When(
@@ -235,7 +246,7 @@ When("the person opens the meal editor for a new meal", async ({ page, world }) 
 });
 
 When("the person turns on {string} for a step", async ({ page }, action: string) => {
-  await page.getByRole("button", { name: action, exact: true }).first().click();
+  await page.getByRole("switch", { name: action, exact: true }).first().click();
 });
 
 Then("the step shows a lead time field and a prep label field", async ({ page }) => {
@@ -246,4 +257,110 @@ Then("the step shows a lead time field and a prep label field", async ({ page })
 Then("the saved step keeps its lead time and prep label", async ({ page }) => {
   await expect(page.getByLabel("Lead time (hours)", { exact: true }).first()).toBeVisible();
   await expect(page.getByLabel("Prep label", { exact: true }).first()).toBeVisible();
+});
+
+Given(
+  "the person has created the meal {string} with the steps {string} and {string}",
+  async ({ world }, title: string, first: string, second: string) => {
+    const ingredientId = await ensureOats(world);
+    await recordResponse(
+      world,
+      await world.api.post(MEALS_PATH, {
+        headers: bearer(personOf(world, "food")),
+        data: {
+          title,
+          servings: 2,
+          ingredients: [{ ingredientId, quantity: 80 }],
+          steps: [{ instruction: first }, { instruction: second }],
+        },
+        failOnStatusCode: false,
+      }),
+    );
+    const body = world.response?.body as { id?: string } | undefined;
+    expect(body?.id).toBeDefined();
+    world.foodMeal = { id: body?.id ?? "", versionNumber: 1 };
+  },
+);
+
+When(
+  "the person removes step {int} from the meal in the editor and saves it",
+  async ({ page, world }, number: number) => {
+    await openAs(page, world, "food", `/meals/${knownMeal(world).id}/edit`);
+    await page.getByRole("button", { name: `Remove step ${number}`, exact: true }).click();
+    await page.getByRole("button", { name: "Save meal", exact: true }).click();
+    await page.waitForURL(new RegExp(`/meals/${knownMeal(world).id}$`));
+  },
+);
+
+Then("the meal details show the step {string}", async ({ page }, step: string) => {
+  await expect(page.getByText(step, { exact: true })).toBeVisible();
+});
+
+Then("the meal details do not show {string}", async ({ page }, text: string) => {
+  await expect(page.getByText(text, { exact: true })).toHaveCount(0);
+});
+
+When(
+  "the person changes the title to {string} in the editor and cancels",
+  async ({ page, world }, title: string) => {
+    await openAs(page, world, "food", `/meals/${knownMeal(world).id}/edit`);
+    await expect(page.getByLabel("Title", { exact: true })).not.toHaveValue("");
+    await page.getByLabel("Title", { exact: true }).fill(title);
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await page.waitForURL(new RegExp(`/meals/${knownMeal(world).id}$`));
+  },
+);
+
+When(
+  "the person adds the meal to the plan for {string} as {string}",
+  async ({ page }, date: string, foodType: string) => {
+    await page.getByRole("button", { name: "Add to plan", exact: true }).click();
+    const dialog = page.getByTestId("meal-add-to-plan-dialog");
+    await dialog.getByLabel("Date", { exact: true }).fill(date);
+    await dialog.getByRole("combobox", { name: "Meal type" }).selectOption(foodType);
+    await dialog.getByRole("button", { name: "Add", exact: true }).click();
+    await page.waitForURL(new RegExp(`/meals/planner\\?date=${date}$`));
+  },
+);
+
+Then(
+  "the planner shows {string} on {string} as {string}",
+  async ({ page }, title: string, date: string, foodType: string) => {
+    await expect(
+      page.getByTestId(`meal-planner-${foodType}-${date}`).locator("li", { hasText: title }),
+    ).toHaveCount(1);
+  },
+);
+
+Given("the ingredient {string} is measured in millilitres", async ({ world }, name: string) => {
+  await ensureIngredient(world, name, "ml");
+});
+
+When(
+  "the person creates a meal in the editor titled {string} with {int} tablespoons of {string}",
+  async ({ page, world }, title: string, amount: number, ingredient: string) => {
+    await openAs(page, world, "food", NEW_MEAL_PATH);
+    await page.getByLabel("Title", { exact: true }).fill(title);
+    await page.getByLabel("Search ingredients", { exact: true }).fill(ingredient);
+    await page.getByRole("button", { name: ingredient, exact: true }).first().click();
+    await page.getByLabel(`Quantity of ${ingredient}`, { exact: true }).fill(String(amount));
+    await page
+      .getByRole("combobox", { name: `Unit for ${ingredient}`, exact: true })
+      .selectOption("tbsp");
+    await page.getByRole("button", { name: "Save meal", exact: true }).click();
+    await rememberCreatedMeal(world, page);
+  },
+);
+
+Then(
+  "the details list the ingredient {string} with the quantity {string}",
+  async ({ page }, name: string, quantity: string) => {
+    const line = page.getByRole("listitem").filter({ hasText: name });
+    await expect(line.getByText(quantity, { exact: true })).toBeVisible();
+  },
+);
+
+Then("the meal screen has no serious accessibility violations", async ({ page }) => {
+  await expect(page.getByTestId("meal-screen-title")).toBeVisible();
+  expect(await blockingViolationDescriptions(page)).toEqual([]);
 });
