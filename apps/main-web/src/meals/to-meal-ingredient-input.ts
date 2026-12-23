@@ -5,7 +5,8 @@ import { toStoredIngredientQuantity } from "./to-stored-ingredient-quantity.js";
 import type { MealIngredientInput, MealIngredientLineValues } from "./types.js";
 
 export const toMealIngredientInput = (line: MealIngredientLineValues): MealIngredientInput => {
-  const quantity = toStoredIngredientQuantity(line.displayQuantity, line.displayUnitCode);
+  const quantity =
+    line.storedQuantity ?? toStoredIngredientQuantity(line.displayQuantity, line.displayUnitCode);
   if (quantity === undefined) {
     throw new RangeError(`Invalid ingredient quantity in unit ${line.displayUnitCode}`);
   }

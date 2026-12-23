@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, MaterialIcon, Select, Text, TextField } from "@offgrid/ui";
-import type { DisplayUnitCode } from "@offgrid/units";
 import { useTranslation } from "react-i18next";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../../../constants.js";
 import { DISPLAY_UNIT_LABELS } from "../../../../food/constants.js";
@@ -60,9 +59,12 @@ export const EditorIngredientRow = ({
             options={unitOptions}
             value={line.unitCode}
             disabled={!owned}
-            onChange={(event) =>
-              onChange({ ...line, unitCode: event.target.value as DisplayUnitCode })
-            }
+            onChange={(event) => {
+              const chosen = unitOptions.find((option) => option.value === event.target.value);
+              if (chosen !== undefined) {
+                onChange({ ...line, unitCode: chosen.value });
+              }
+            }}
             data-testid={`meal-editor-unit-${index}`}
           />
         </span>

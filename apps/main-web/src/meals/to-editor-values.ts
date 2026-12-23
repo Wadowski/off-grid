@@ -3,16 +3,16 @@
 
 import type { FoodIngredient } from "../food/types.js";
 import { toEditorLine } from "./to-editor-line.js";
-import { toEditorStep } from "./to-editor-step.js";
-import type { MealEditorValues, VersionForEditor } from "./types.js";
+import { toMealDetailStep } from "./to-meal-detail-step.js";
+import type { LoadedMealValues, VersionForEditor } from "./types.js";
 
 export const toEditorValues = (
   version: VersionForEditor,
   ingredientsById: ReadonlyMap<string, FoodIngredient>,
-): MealEditorValues => ({
+): LoadedMealValues => ({
   title: version.title,
   description: version.description ?? "",
   servings: version.servings,
   ingredients: version.ingredients.map((line) => toEditorLine(ingredientsById, line)),
-  steps: version.steps.map(toEditorStep),
+  steps: version.steps.map(toMealDetailStep),
 });

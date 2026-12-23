@@ -3,6 +3,7 @@
 
 import { Text } from "@offgrid/ui";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { AsyncResourceFailed } from "../../async-resource/async-resource-failed/async-resource-failed.js";
 import { PHONE_CHROME_MEDIA_QUERY } from "../../constants.js";
@@ -22,16 +23,17 @@ export const MealDetailsPage = () => {
   const { mealId = "" } = useParams();
   const navigate = useNavigate();
   const phone = useMediaQuery(PHONE_CHROME_MEDIA_QUERY);
+  const { language } = useTranslation().i18n;
   const [page, setPage] = useState<MealDetailsPageData | undefined>(undefined);
   const [failed, setFailed] = useState(false);
   const [planning, setPlanning] = useState(false);
 
   const load = useCallback(() => {
     setFailed(false);
-    loadMealDetailsPage(mealId)
+    loadMealDetailsPage(mealId, language)
       .then(setPage)
       .catch(() => setFailed(true));
-  }, [mealId]);
+  }, [mealId, language]);
 
   useEffect(() => {
     load();

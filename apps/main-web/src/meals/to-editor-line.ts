@@ -3,15 +3,15 @@
 
 import type { FoodIngredient } from "../food/types.js";
 import { toShownQuantity } from "./to-shown-quantity.js";
-import { toStoredUnitCode } from "./to-stored-unit-code.js";
-import type { MealIngredientLineValues, VersionIngredientLine } from "./types.js";
+import type { LoadedIngredientLine, VersionIngredientLine } from "./types.js";
 
 export const toEditorLine = (
   ingredientsById: ReadonlyMap<string, FoodIngredient>,
   line: VersionIngredientLine,
-): MealIngredientLineValues => ({
+): LoadedIngredientLine => ({
   ingredientId: line.ingredientId,
   displayQuantity: toShownQuantity(line.quantity),
-  displayUnitCode: toStoredUnitCode(ingredientsById.get(line.ingredientId)?.unit ?? "g"),
+  displayUnitCode: ingredientsById.get(line.ingredientId)?.unit ?? "g",
   optional: line.optional,
+  storedQuantity: line.quantity,
 });

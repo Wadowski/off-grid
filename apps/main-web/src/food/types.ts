@@ -3,6 +3,7 @@
 
 import type { ParseKeys } from "i18next";
 import type { AsyncStatus } from "../async-resource/types.js";
+import type { PLANNER_FOOD_TYPES } from "./constants.js";
 
 import type { components } from "@offgrid/api-client";
 import type { DisplayUnitCode } from "@offgrid/units";
@@ -90,7 +91,7 @@ export type FoodMealPlan = components["schemas"]["FoodMealPlanList"]["plans"][nu
 
 export type FoodMealPlanItem = FoodMealPlan["items"][number];
 
-export type PlanFoodType = "breakfast" | "lunch" | "dinner" | "snack";
+export type PlanFoodType = (typeof PLANNER_FOOD_TYPES)[number];
 
 export type AddMealPlanItemInput = { mealId: string; foodType: PlanFoodType };
 

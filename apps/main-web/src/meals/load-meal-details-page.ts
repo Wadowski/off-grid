@@ -9,11 +9,14 @@ import { toMealDetails } from "./to-meal-details.js";
 import { toMealNutritionView } from "./to-meal-nutrition-view.js";
 import type { MealDetailsPageData } from "./types.js";
 
-export const loadMealDetailsPage = async (mealId: string): Promise<MealDetailsPageData> => {
+export const loadMealDetailsPage = async (
+  mealId: string,
+  language: string,
+): Promise<MealDetailsPageData> => {
   const meal = await webFoodClient.getMeal(mealId);
   const [ingredientsById, versions, nutrition, reference] = await Promise.all([
     loadIngredientsById(meal.currentVersion.ingredients),
-    loadVersionHistory(mealId, meal.currentVersionNumber),
+    loadVersionHistory(mealId, meal.currentVersionNumber, language),
     webFoodClient.getMealVersionNutrition(mealId, meal.currentVersionNumber),
     loadFoodReferenceData(),
   ]);

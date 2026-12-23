@@ -41,21 +41,59 @@ Feature: Meal screens
     Then the editor opens a new meal owned by the other person, titled "Porridge"
 
   @ui @screen:meal-details
-  Scenario: The meal details show the ingredients, nutrition per serving and allergens
+  Scenario: The meal details show the ingredients, nutrition per serving, allergens and diet types
     Given a signed-in person
-    And the person has created the meal "Porridge" with the ingredient "Oats" and the allergen "Gluten"
+    And the person has created the vegan meal "Porridge" with protein known only for "Oats", which has the allergen "Gluten"
     When the person opens the meal details for "Porridge"
-    Then the details list the ingredient "Oats"
-    And the details show nutrition per serving with partial markers
-    And the details show the allergen "Gluten"
+    Then the meal details list the ingredient "Oats"
+    And the meal details show the nutrient "Protein" per serving marked as partial
+    And the meal details show the allergen "Gluten"
+    And the meal details show the diet type "Vegan"
+
+  @ui
+  Scenario: The meal details lead with nutrition on a phone
+    Given a signed-in person
+    And the person has created the meal "Porridge"
+    When the person opens the meal details on a phone
+    Then the meal details show nutrition first, then the ingredients and the steps
+
+  @ui
+  Scenario: The meal details put their parts side by side on a desktop
+    Given a signed-in person
+    And the person has created the meal "Porridge"
+    When the person opens the meal details on a desktop
+    Then the meal details show the ingredients, the steps and the nutrition side by side
+
+  @ui
+  Scenario: A person goes back from the meal details to the meal planner
+    Given a signed-in person
+    And the person has created the meal "Porridge"
+    When the person opens the meal details for "Porridge"
+    And the person follows the back link "Meal planner"
+    Then the meal planner is open
+
+  @ui
+  Scenario: A person goes back from the editor to the meal details
+    Given a signed-in person
+    And the person has created the meal "Porridge"
+    When the person opens the meal in the editor
+    And the person follows the back link "Porridge"
+    Then the meal details are open for "Porridge"
+
+  @ui
+  Scenario: A person leaves the editor on a phone with the back link
+    Given a signed-in person
+    And the person has created the meal "Porridge"
+    When the person opens the meal in the editor on a phone
+    And the person follows the back link "Back"
+    Then the meal details are open for "Porridge"
 
   @ui @screen:meal-editor
-  Scenario: The editor saves a prep lead time for a step
+  Scenario: The editor reveals the lead time and label fields for a step that needs early prep
     Given a signed-in person
     When the person opens the meal editor for a new meal
     And the person turns on "Needs early prep" for a step
     Then the step shows a lead time field and a prep label field
-    And the saved step keeps its lead time and prep label
 
   @ui
   Scenario: The owner removes a step and saves the meal
@@ -86,13 +124,15 @@ Feature: Meal screens
     Given a signed-in person
     And the ingredient "Olive oil" is measured in millilitres
     When the person creates a meal in the editor titled "Dressing" with 2 tablespoons of "Olive oil"
-    Then the details list the ingredient "Olive oil" with the quantity "29.57 ml"
+    Then the meal details list the ingredient "Olive oil" with the quantity "29.57 ml"
 
   @ui @a11y
   Scenario: The meal details are accessible
     Given a signed-in person
     And the person has created the meal "Porridge" with the ingredient "Oats" and the allergen "Gluten"
     When the person opens the meal details for "Porridge"
+    Then the meal screen has no serious accessibility violations
+    When the person opens the add to plan dialog
     Then the meal screen has no serious accessibility violations
 
   @ui @a11y

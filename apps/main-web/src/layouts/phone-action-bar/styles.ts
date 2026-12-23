@@ -3,12 +3,11 @@
 
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
-
-const TAB_BAR_HEIGHT = "4rem";
+import { PHONE_TAB_BAR_HEIGHT } from "../../constants.js";
 
 export const phoneActionBarStyle: CSSProperties = {
   position: "sticky",
-  bottom: TAB_BAR_HEIGHT,
+  bottom: `calc(${PHONE_TAB_BAR_HEIGHT} + env(safe-area-inset-bottom))`,
   zIndex: 30,
   display: "grid",
   gridAutoFlow: "column",

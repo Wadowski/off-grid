@@ -7,8 +7,8 @@ import { toUnitOptions } from "./to-unit-options.js";
 const codes = (unit: "g" | "ml" | "piece") => toUnitOptions(unit).map((option) => option.value);
 
 describe("toUnitOptions", () => {
-  it("offers only mass units for an ingredient stored in grams", () => {
-    expect(codes("g")).toEqual(["ug", "mg", "g", "kg", "oz", "lb"]);
+  it("offers the mass units storage can hold for an ingredient stored in grams", () => {
+    expect(codes("g")).toEqual(["mg", "g", "kg", "oz", "lb"]);
   });
 
   it("offers only volume units for an ingredient stored in millilitres", () => {

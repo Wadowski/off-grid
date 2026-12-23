@@ -42,7 +42,13 @@ const meal = (owned: boolean) => ({
     description: "",
     servings: 2,
     ingredients: [
-      { ingredientId: OIL_ID, displayQuantity: 30, displayUnitCode: "ml", optional: false },
+      {
+        ingredientId: OIL_ID,
+        displayQuantity: 29.57,
+        displayUnitCode: "ml",
+        optional: false,
+        storedQuantity: 29.5735,
+      },
     ],
     steps: [{ instruction: "Pour" }, { instruction: "Whisk" }],
   },
@@ -120,7 +126,9 @@ describe("MealEditorPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Remove Olive oil" }));
 
-    expect(screen.queryByRole("textbox", { name: "Olive oil" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("spinbutton", { name: "Quantity of Olive oil" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("searchbox", { name: "Search ingredients" })).toHaveFocus();
   });
 
@@ -138,6 +146,19 @@ describe("MealEditorPage", () => {
 
     await waitFor(() => expect(mocks.publishMealVersion).toHaveBeenCalled());
     expect(mocks.publishMealVersion.mock.calls[0]?.[1]).toMatchObject({
+      ingredients: [{ ingredientId: OIL_ID, quantity: 29.5735 }],
+    });
+  });
+
+  it("keeps the stored quantity when only the title is edited", async () => {
+    renderEditor();
+
+    fireEvent.change(await loaded(), { target: { value: "Vinaigrette" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save meal" }));
+
+    await waitFor(() => expect(mocks.publishMealVersion).toHaveBeenCalled());
+    expect(mocks.publishMealVersion.mock.calls[0]?.[1]).toMatchObject({
+      title: "Vinaigrette",
       ingredients: [{ ingredientId: OIL_ID, quantity: 29.5735 }],
     });
   });

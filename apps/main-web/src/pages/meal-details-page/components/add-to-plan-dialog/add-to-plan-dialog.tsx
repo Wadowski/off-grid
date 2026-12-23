@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, Dialog, Select, Text, TextField } from "@offgrid/ui";
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useId, useState } from "react";
 import { PLANNER_FOOD_TYPES } from "../../../../food/constants.js";
 import { addMealPlanItem } from "../../../../food/food-api.js";
 import { toPlanDate } from "../../../../food/meal-plan-week.js";
@@ -17,11 +16,18 @@ import {
 import type { AddToPlanDialogProps } from "./types.js";
 
 export const AddToPlanDialog = ({ mealId, onCancel, onAdded }: AddToPlanDialogProps) => {
-  const { t } = useTranslation();
+  const foodTypeId = useId();
   const [date, setDate] = useState(() => toPlanDate(new Date()));
   const [foodType, setFoodType] = useState<PlanFoodType>("breakfast");
   const [adding, setAdding] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  const chooseFoodType = (value: string) => {
+    const chosen = PLANNER_FOOD_TYPES.find((type) => type === value);
+    if (chosen !== undefined) {
+      setFoodType(chosen);
+    }
+  };
 
   const add = async () => {
     setAdding(true);
@@ -54,13 +60,17 @@ export const AddToPlanDialog = ({ mealId, onCancel, onAdded }: AddToPlanDialogPr
         data-testid="meal-add-to-plan-date"
       />
       <div style={addToPlanFieldStyle}>
+        <label htmlFor={foodTypeId}>
+          <Text variant="label" textId="food.addToPlan.mealType" />
+        </label>
         <Select
+          id={foodTypeId}
           labelTextId="food.addToPlan.mealType"
           value={foodType}
-          onChange={(event) => setFoodType(event.target.value as PlanFoodType)}
+          onChange={(event) => chooseFoodType(event.target.value)}
           options={PLANNER_FOOD_TYPES.map((type) => ({
             value: type,
-            label: t(`food.planner.foodTypes.${type}`),
+            labelTextId: `food.planner.foodTypes.${type}`,
           }))}
           data-testid="meal-add-to-plan-type"
         />

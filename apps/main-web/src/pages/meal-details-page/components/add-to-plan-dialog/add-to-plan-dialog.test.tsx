@@ -40,6 +40,15 @@ describe("AddToPlanDialog", () => {
     expect(screen.getByRole("combobox", { name: "Meal type" })).toHaveValue("breakfast");
   });
 
+  it("shows a visible label for the meal type", () => {
+    renderDialog();
+
+    expect(screen.getByText("Meal type").closest("label")).toHaveAttribute(
+      "for",
+      screen.getByRole("combobox", { name: "Meal type" }).id,
+    );
+  });
+
   it("adds the meal on the chosen date and type, then reports the date", async () => {
     renderDialog();
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-03-04" } });

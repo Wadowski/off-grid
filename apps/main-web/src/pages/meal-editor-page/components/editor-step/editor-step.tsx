@@ -38,6 +38,7 @@ export const EditorStep = ({ number, step, owned, onChange, onRemove }: EditorSt
         value={step.instruction}
         disabled={!owned}
         onChange={(event) => onChange({ ...step, instruction: event.target.value })}
+        data-testid={`meal-editor-step-instruction-${number}`}
       />
       {owned ? (
         <Checkbox
@@ -55,7 +56,7 @@ export const EditorStep = ({ number, step, owned, onChange, onRemove }: EditorSt
         />
       ) : null}
       {step.prep === undefined ? null : (
-        <EarlyPrepFields step={step} disabled={!owned} onChange={onChange} />
+        <EarlyPrepFields number={number} step={step} disabled={!owned} onChange={onChange} />
       )}
     </li>
   );

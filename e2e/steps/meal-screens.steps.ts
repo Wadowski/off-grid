@@ -21,6 +21,8 @@ const { Given, When, Then } = createBdd(test);
 const INGREDIENTS_PATH = "/api/food/ingredients";
 const NEW_MEAL_PATH = "/meals/new";
 const OATS = "Oats";
+const DESKTOP_VIEWPORT = { width: 1280, height: 900 };
+const PHONE_VIEWPORT = { width: 390, height: 844 };
 type FoodKey = "food" | "foodOther";
 const signedInAs = new WeakMap<Page, FoodKey>();
 
@@ -69,29 +71,56 @@ const ensureIngredient = async (
   name: string,
   unit: "g" | "ml",
 ): Promise<string> => {
-  const person = personOf(world, "food");
   const listed = await world.api.get(
     `${INGREDIENTS_PATH}?q=${encodeURIComponent(name)}&limit=100`,
-    {
-      headers: bearer(person),
-      failOnStatusCode: false,
-    },
+    { headers: bearer(personOf(world, "food")), failOnStatusCode: false },
   );
-  const body = (await listed.json()) as { ingredients: { id: string; name: string }[] };
+  const body = (await listed.json()) as {
+    ingredients: { id: string; name: string; unit: string }[];
+  };
   const existing = body.ingredients.find((ingredient) => ingredient.name === name);
   if (existing !== undefined) {
+    expect(existing.unit, `${name} is not measured in ${unit}`).toBe(unit);
     return existing.id;
   }
+  return createIngredientThroughApi(world, { name, unit });
+};
+
+const ensureOats = (world: ScenarioWorld): Promise<string> => ensureIngredient(world, OATS, "g");
+
+const createMealThroughApi = async (
+  world: ScenarioWorld,
+  meal: {
+    title: string;
+    ingredients: readonly { ingredientId: string; quantity: number }[];
+    steps?: readonly { instruction: string }[];
+  },
+): Promise<void> => {
+  await recordResponse(
+    world,
+    await world.api.post(MEALS_PATH, {
+      headers: bearer(personOf(world, "food")),
+      data: { servings: 2, ...meal },
+      failOnStatusCode: false,
+    }),
+  );
+  const body = world.response?.body as { id?: string } | undefined;
+  expect(body?.id).toBeDefined();
+  world.foodMeal = { id: body?.id ?? "", versionNumber: 1 };
+};
+
+const createIngredientThroughApi = async (
+  world: ScenarioWorld,
+  ingredient: Record<string, unknown>,
+): Promise<string> => {
   const created = await world.api.post(INGREDIENTS_PATH, {
-    headers: bearer(person),
-    data: { name, categoryCode: "grains", unit },
+    headers: bearer(personOf(world, "food")),
+    data: { categoryCode: "grains", unit: "g", ...ingredient },
     failOnStatusCode: false,
   });
   expect(created.status()).toBe(201);
   return ((await created.json()) as { id: string }).id;
 };
-
-const ensureOats = (world: ScenarioWorld): Promise<string> => ensureIngredient(world, OATS, "g");
 
 const rememberCreatedMeal = async (world: ScenarioWorld, page: Page): Promise<void> => {
   await page.waitForURL(/\/meals\/[^/]+$/);
@@ -101,37 +130,36 @@ const rememberCreatedMeal = async (world: ScenarioWorld, page: Page): Promise<vo
 
 Given(
   "the person has created the meal {string} with the ingredient {string} and the allergen {string}",
-  async ({ world }, title: string, ingredient: string, allergen: string) => {
-    const person = personOf(world, "food");
-    const created = await world.api.post(INGREDIENTS_PATH, {
-      headers: bearer(person),
-      data: {
-        name: ingredient,
-        categoryCode: "grains",
-        unit: "g",
-        allergenCodes: [allergen.toLowerCase()],
-      },
-      failOnStatusCode: false,
+  async ({ world }, title: string, name: string, allergen: string) => {
+    const ingredientId = await createIngredientThroughApi(world, {
+      name,
+      allergenCodes: [allergen.toLowerCase()],
     });
-    expect(created.status()).toBe(201);
-    const ingredientId = ((await created.json()) as { id: string }).id;
-    await recordResponse(
-      world,
-      await world.api.post(MEALS_PATH, {
-        headers: bearer(person),
-        data: {
-          title,
-          servings: 2,
-          ingredients: [{ ingredientId, quantity: 80, optional: false }],
-          steps: [],
-          images: [],
-        },
-        failOnStatusCode: false,
-      }),
-    );
-    const body = world.response?.body as { id?: string } | undefined;
-    expect(body?.id).toBeDefined();
-    world.foodMeal = { id: body?.id ?? "", versionNumber: 1 };
+    await createMealThroughApi(world, { title, ingredients: [{ ingredientId, quantity: 80 }] });
+  },
+);
+
+Given(
+  "the person has created the vegan meal {string} with protein known only for {string}, which has the allergen {string}",
+  async ({ world }, title: string, name: string, allergen: string) => {
+    const withProtein = await createIngredientThroughApi(world, {
+      name,
+      allergenCodes: [allergen.toLowerCase()],
+      dietTypeCodes: ["vegan"],
+      nutrients: [{ code: "protein", amount: 10 }],
+    });
+    const withoutNutrients = await createIngredientThroughApi(world, {
+      name: "Salt",
+      dietTypeCodes: ["vegan"],
+    });
+    await createMealThroughApi(world, {
+      title,
+      ingredients: [
+        { ingredientId: withProtein, quantity: 80 },
+        { ingredientId: withoutNutrients, quantity: 1 },
+      ],
+      steps: [{ instruction: "Cook the oats" }],
+    });
   },
 );
 
@@ -175,16 +203,26 @@ When("the person opens the meal details for {string}", async ({ page, world }, t
   await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
 });
 
-Then("the details list the ingredient {string}", async ({ page }, name: string) => {
+Then("the meal details list the ingredient {string}", async ({ page }, name: string) => {
   await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
 });
 
-Then("the details show nutrition per serving with partial markers", async ({ page }) => {
-  await expect(page.getByText("Nutrition per serving", { exact: true })).toBeVisible();
+Then(
+  "the meal details show the nutrient {string} per serving marked as partial",
+  async ({ page }, nutrient: string) => {
+    await expect(page.getByText("Nutrition per serving", { exact: true })).toBeVisible();
+    const tile = page.getByTestId(`meal-nutrient-${nutrient.toLowerCase()}`);
+    await expect(tile.getByText(nutrient, { exact: true })).toBeVisible();
+    await expect(tile.getByText("Partial", { exact: true })).toBeVisible();
+  },
+);
+
+Then("the meal details show the allergen {string}", async ({ page }, allergen: string) => {
+  await expect(page.getByText(allergen, { exact: true }).first()).toBeVisible();
 });
 
-Then("the details show the allergen {string}", async ({ page }, allergen: string) => {
-  await expect(page.getByText(allergen, { exact: true }).first()).toBeVisible();
+Then("the meal details show the diet type {string}", async ({ page }, dietType: string) => {
+  await expect(page.getByText(dietType, { exact: true })).toBeVisible();
 });
 
 When(
@@ -256,31 +294,15 @@ Then("the step shows a lead time field and a prep label field", async ({ page })
   await expect(page.getByLabel("Prep label", { exact: true }).first()).toBeVisible();
 });
 
-Then("the saved step keeps its lead time and prep label", async ({ page }) => {
-  await expect(page.getByLabel("Lead time (hours)", { exact: true }).first()).toBeVisible();
-  await expect(page.getByLabel("Prep label", { exact: true }).first()).toBeVisible();
-});
-
 Given(
   "the person has created the meal {string} with the steps {string} and {string}",
   async ({ world }, title: string, first: string, second: string) => {
     const ingredientId = await ensureOats(world);
-    await recordResponse(
-      world,
-      await world.api.post(MEALS_PATH, {
-        headers: bearer(personOf(world, "food")),
-        data: {
-          title,
-          servings: 2,
-          ingredients: [{ ingredientId, quantity: 80 }],
-          steps: [{ instruction: first }, { instruction: second }],
-        },
-        failOnStatusCode: false,
-      }),
-    );
-    const body = world.response?.body as { id?: string } | undefined;
-    expect(body?.id).toBeDefined();
-    world.foodMeal = { id: body?.id ?? "", versionNumber: 1 };
+    await createMealThroughApi(world, {
+      title,
+      ingredients: [{ ingredientId, quantity: 80 }],
+      steps: [{ instruction: first }, { instruction: second }],
+    });
   },
 );
 
@@ -355,7 +377,7 @@ When(
 );
 
 Then(
-  "the details list the ingredient {string} with the quantity {string}",
+  "the meal details list the ingredient {string} with the quantity {string}",
   async ({ page }, name: string, quantity: string) => {
     const line = page.getByRole("listitem").filter({ hasText: name });
     await expect(line.getByText(quantity, { exact: true })).toBeVisible();
@@ -365,4 +387,79 @@ Then(
 Then("the meal screen has no serious accessibility violations", async ({ page }) => {
   await expect(page.getByTestId("meal-screen-title")).toBeVisible();
   expect(await blockingViolationDescriptions(page)).toEqual([]);
+});
+
+const openOnPhone = async (page: Page, world: ScenarioWorld, path: string): Promise<void> => {
+  await openAs(page, world, "food", path);
+  await page.setViewportSize(PHONE_VIEWPORT);
+};
+
+const cardBox = async (page: Page, card: "ingredients" | "steps" | "nutrition") => {
+  const box = await page.getByTestId(`meal-${card}-card`).boundingBox();
+  expect(box, `the ${card} card is not shown`).not.toBeNull();
+  return box!;
+};
+
+When("the person opens the meal details on a phone", async ({ page, world }) => {
+  await openOnPhone(page, world, `/meals/${knownMeal(world).id}`);
+});
+
+When("the person opens the meal details on a desktop", async ({ page, world }) => {
+  await page.setViewportSize(DESKTOP_VIEWPORT);
+  await openAs(page, world, "food", `/meals/${knownMeal(world).id}`);
+});
+
+Then(
+  "the meal details show nutrition first, then the ingredients and the steps",
+  async ({ page }) => {
+    await expect(page.getByTestId("phone-action-bar")).toBeVisible();
+    const nutrition = await cardBox(page, "nutrition");
+    const ingredients = await cardBox(page, "ingredients");
+    const steps = await cardBox(page, "steps");
+    expect(nutrition.y).toBeLessThan(ingredients.y);
+    expect(ingredients.y).toBeLessThan(steps.y);
+  },
+);
+
+Then(
+  "the meal details show the ingredients, the steps and the nutrition side by side",
+  async ({ page }) => {
+    await expect(page.getByTestId("meal-nutrition-card")).toBeVisible();
+    const ingredients = await cardBox(page, "ingredients");
+    const steps = await cardBox(page, "steps");
+    const nutrition = await cardBox(page, "nutrition");
+    expect(ingredients.x + ingredients.width).toBeLessThanOrEqual(steps.x);
+    expect(steps.x + steps.width).toBeLessThanOrEqual(nutrition.x);
+    expect(Math.abs(ingredients.y - nutrition.y)).toBeLessThan(2);
+  },
+);
+
+When("the person opens the meal in the editor", async ({ page, world }) => {
+  await openAs(page, world, "food", `/meals/${knownMeal(world).id}/edit`);
+  await expect(page.getByLabel("Title", { exact: true })).not.toHaveValue("");
+});
+
+When("the person opens the meal in the editor on a phone", async ({ page, world }) => {
+  await openOnPhone(page, world, `/meals/${knownMeal(world).id}/edit`);
+  await expect(page.getByLabel("Title", { exact: true })).not.toHaveValue("");
+});
+
+When("the person follows the back link {string}", async ({ page }, name: string) => {
+  const link = page.getByTestId("meal-screen-back");
+  await expect(link).toHaveAccessibleName(name);
+  await link.click();
+});
+
+Then("the meal planner is open", async ({ page }) => {
+  await expect(page).toHaveURL(/\/meals\/planner/);
+});
+
+Then("the meal details are open for {string}", async ({ page, world }, title: string) => {
+  await expect(page).toHaveURL(new RegExp(`/meals/${knownMeal(world).id}$`));
+  await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
+});
+
+When("the person opens the add to plan dialog", async ({ page }) => {
+  await page.getByRole("button", { name: "Add to plan", exact: true }).click();
+  await expect(page.getByTestId("meal-add-to-plan-dialog")).toBeVisible();
 });

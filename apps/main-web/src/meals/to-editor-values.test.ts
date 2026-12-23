@@ -33,7 +33,13 @@ describe("toEditorValues", () => {
     const values = toEditorValues(version, ingredientsById);
 
     expect(values.ingredients).toEqual([
-      { ingredientId: oatsId, displayQuantity: 80, displayUnitCode: "g", optional: false },
+      {
+        ingredientId: oatsId,
+        displayQuantity: 80,
+        displayUnitCode: "g",
+        optional: false,
+        storedQuantity: 80,
+      },
     ]);
   });
 

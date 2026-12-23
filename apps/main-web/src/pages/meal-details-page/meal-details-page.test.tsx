@@ -96,16 +96,19 @@ describe("MealDetailsPage", () => {
     expect(screen.queryByTestId("phone-action-bar")).not.toBeInTheDocument();
   });
 
-  it("puts steps beside ingredients and nutrition on a wide screen", async () => {
+  it("stacks versions under steps in a column of their own on a wide screen", async () => {
     matchQueries([WIDE_MEAL_DETAILS_MEDIA_QUERY]);
     renderPage();
+    await screen.findByRole("heading", { level: 1, name: "Porridge" });
 
-    expect(await cardOrder()).toEqual([
-      "Ingredients",
-      "Steps",
-      "Version history",
-      "Nutrition per serving",
-    ]);
+    const ingredients = screen.getByTestId("meal-ingredients-card");
+    const column = screen.getByTestId("meal-steps-card").parentElement!;
+
+    expect(column).toContainElement(screen.getByRole("heading", { name: "Version history" }));
+    expect(column).not.toContainElement(ingredients);
+    expect(column).not.toContainElement(screen.getByTestId("meal-nutrition-card"));
+    expect(column.parentElement).toBe(ingredients.parentElement);
+    expect(column.parentElement).toHaveStyle({ display: "grid" });
   });
 
   it("reads nutrition first on a phone and moves the actions to a bottom bar", async () => {

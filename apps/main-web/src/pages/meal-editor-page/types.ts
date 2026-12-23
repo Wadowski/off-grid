@@ -63,6 +63,7 @@ export type EditorStepProps = {
 };
 
 export type EarlyPrepFieldsProps = {
+  readonly number: number;
   readonly step: MealEditorStep;
   readonly disabled: boolean;
   readonly onChange: (step: MealEditorStep) => void;

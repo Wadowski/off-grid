@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { foodMealVersionNutritionSchema } from "@offgrid/contracts";
+import type { CreateFoodMealRequest, foodMealVersionNutritionSchema } from "@offgrid/contracts";
 import type { components } from "@offgrid/api-client";
 import type { MealStepPrep, VersionHistoryEntry } from "@offgrid/ui";
 import type { DisplayUnitCode } from "@offgrid/units";
@@ -52,26 +52,20 @@ export type MealDetailsPageData = {
   readonly nutrition: MealNutritionView;
 };
 
-export type MealEditorStep = {
-  readonly instruction: string;
-  readonly prep?: {
-    readonly leadTimeHours: number;
-    readonly prepLabel: string;
-  };
-};
+export type MealEditorStep = MealDetailStep;
 
 export type MealIngredientLineValues = {
   readonly ingredientId: string;
   readonly displayQuantity: number;
   readonly displayUnitCode: DisplayUnitCode;
   readonly optional: boolean;
+  readonly storedQuantity?: number;
 };
 
-export type MealIngredientInput = {
-  readonly ingredientId: string;
-  readonly quantity: number;
-  readonly optional: boolean;
-};
+export type MealIngredientInput = Pick<
+  CreateFoodMealRequest["ingredients"][number],
+  "ingredientId" | "quantity" | "optional"
+>;
 
 export type MealEditorValues = {
   readonly title: string;
@@ -81,26 +75,36 @@ export type MealEditorValues = {
   readonly steps: readonly MealEditorStep[];
 };
 
-export type StoredIngredientUnit = "g" | "ml" | "piece";
+export type StoredIngredientUnit = components["schemas"]["FoodIngredient"]["unit"];
 
-export type VersionIngredientLine = {
-  readonly ingredientId: string;
-  readonly quantity: number;
-  readonly optional: boolean;
-};
+export type VersionIngredientLine = Pick<
+  FoodMealVersion["ingredients"][number],
+  "ingredientId" | "quantity" | "optional"
+>;
 
-export type VersionStep = {
-  readonly instruction: string;
-  readonly prepLeadTimeMinutes: number | null;
-  readonly prepLabel: string | null;
-};
+export type VersionStep = Pick<
+  FoodMealVersion["steps"][number],
+  "instruction" | "prepLeadTimeMinutes" | "prepLabel"
+>;
 
-export type VersionForEditor = {
-  readonly title: string;
-  readonly description: string | null;
-  readonly servings: number;
+export type VersionForEditor = Pick<FoodMealVersion, "title" | "description" | "servings"> & {
   readonly ingredients: readonly VersionIngredientLine[];
   readonly steps: readonly VersionStep[];
+};
+
+export type LoadedIngredientLine = MealIngredientLineValues & {
+  readonly displayUnitCode: StoredIngredientUnit;
+  readonly storedQuantity: number;
+};
+
+export type LoadedMealValues = Omit<MealEditorValues, "ingredients"> & {
+  readonly ingredients: readonly LoadedIngredientLine[];
+};
+
+export type UntouchedIngredientLine = {
+  readonly quantity: string;
+  readonly unitCode: DisplayUnitCode;
+  readonly storedQuantity: number;
 };
 
 export type DraftIngredientLine = {
@@ -109,6 +113,7 @@ export type DraftIngredientLine = {
   readonly unitCode: DisplayUnitCode;
   readonly storedUnit: StoredIngredientUnit;
   readonly optional: boolean;
+  readonly loaded?: UntouchedIngredientLine;
 };
 
 export type MealDraft = {
@@ -121,7 +126,7 @@ export type MealDraft = {
 };
 
 export type EditableMeal = {
-  readonly values: MealEditorValues;
+  readonly values: LoadedMealValues;
   readonly names: ReadonlyMap<string, string>;
   readonly baseVersion: number;
   readonly owned: boolean;
