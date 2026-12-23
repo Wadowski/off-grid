@@ -167,6 +167,7 @@ Then(
 
 When("the person opens the card of {string}", async ({ page, world }, title: string) => {
   const meal = discoveryMeal(world, title);
+  await searchDiscovery(page, meal.title);
   await mealCard(page, meal.id).getByRole("link", { name: meal.title }).click();
 });
 

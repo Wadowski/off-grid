@@ -18,9 +18,9 @@ Feature: Meal discovery
   @ui
   Scenario: A person filters meals by meal type
     Given a signed-in person
-    And the meal "Porridge" is a "Breakfast" meal
-    And the meal "Lentil soup" is a "Dinner" meal
-    When the person filters meals by the meal type "Breakfast"
+    And the meal "Porridge" is a "Desserts" meal
+    And the meal "Lentil soup" is a "Soups" meal
+    When the person filters meals by the meal type "Desserts"
     Then the results list only the meal "Porridge"
 
   @ui
@@ -50,10 +50,10 @@ Feature: Meal discovery
   @ui
   Scenario: A meal has to match every filter
     Given a signed-in person
-    And the meal "Porridge" is a "Breakfast" meal that takes 10 minutes to prepare
-    And the meal "Pancakes" is a "Breakfast" meal that takes 60 minutes to prepare
-    And the meal "Toast" is a "Dinner" meal that takes 10 minutes to prepare
-    When the person filters meals by the meal type "Breakfast" and a prep time of up to 30 minutes
+    And the meal "Porridge" is a "Desserts" meal that takes 10 minutes to prepare
+    And the meal "Pancakes" is a "Desserts" meal that takes 60 minutes to prepare
+    And the meal "Toast" is a "Soups" meal that takes 10 minutes to prepare
+    When the person filters meals by the meal type "Desserts" and a prep time of up to 30 minutes
     Then the results list only the meal "Porridge"
 
   @ui
