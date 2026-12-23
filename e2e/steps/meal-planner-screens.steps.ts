@@ -289,8 +289,8 @@ When(
     const dialog = page.getByTestId("planner-add-dialog");
     await pressTabUntilFocused(page, dialog.getByTestId("planner-add-search"));
     await page.keyboard.type(title);
-    const radio = dialog.getByRole("radio", { name: title }).first();
-    await expect(radio).toBeVisible();
+    const radio = dialog.getByRole("radio").first();
+    await expect(radio).toHaveAccessibleName(new RegExp(title));
     await pressTabUntilFocused(page, radio);
     await page.keyboard.press("Space");
     await pressTabUntilFocused(page, dialog.getByTestId("planner-add-save"));

@@ -17,6 +17,7 @@ export const plannerDialogBodyStyle: CSSProperties = {
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr)",
   gap: tokens.space[3],
+  color: cssVar("color-fg"),
 };
 
 export const plannerSheetBodyStyle: CSSProperties = {
