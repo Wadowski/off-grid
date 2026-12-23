@@ -14,6 +14,7 @@ import { toCreateMealRequest } from "../../meals/to-create-meal-request.js";
 import type { MealEditorStep, MealEditorValues } from "../../meals/to-create-meal-request.js";
 import { toEditorValues } from "../../meals/to-editor-values.js";
 import type { MealIngredientLineValues } from "../../meals/to-meal-ingredient-input.js";
+import { MealCoverField } from "./components/meal-cover-field/meal-cover-field.js";
 import { mealEditorPageStyle } from "./styles.js";
 
 type IngredientLine = MealIngredientLineValues & {
@@ -48,6 +49,7 @@ export const MealEditorPage = () => {
   const [lines, setLines] = useState<readonly IngredientLine[]>([]);
   const [names, setNames] = useState<ReadonlyMap<string, string>>(new Map());
   const [steps, setSteps] = useState<readonly MealEditorStep[]>([{ instruction: "" }]);
+  const [coverFileId, setCoverFileId] = useState<string | undefined>(undefined);
   const [editor, setEditor] = useState<EditorState>({
     baseVersion: undefined,
     owned: true,
@@ -68,6 +70,7 @@ export const MealEditorPage = () => {
       setLines(loaded.values.ingredients as readonly IngredientLine[]);
       setSteps(loaded.values.steps);
       setNames(loaded.names);
+      setCoverFileId(loaded.values.coverFileId);
       setEditor({ baseVersion: loaded.baseVersion, owned: loaded.owned, loaded: true });
     });
   }, [mealId, currentUserId]);
@@ -96,6 +99,7 @@ export const MealEditorPage = () => {
     servings: Number(servings),
     ingredients: lines,
     steps: steps.filter((step) => step.instruction.trim() !== ""),
+    coverFileId,
   });
 
   const save = async () => {
@@ -146,6 +150,9 @@ export const MealEditorPage = () => {
           }
         />
         {editor.loaded ? null : <Text variant="body" textId="food.mealEditor.loading" />}
+        {editor.owned && editor.loaded ? (
+          <MealCoverField coverFileId={coverFileId} onChange={setCoverFileId} />
+        ) : null}
         <TextField
           label={<Text variant="label" textId="food.mealEditor.title" />}
           value={title}

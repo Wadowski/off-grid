@@ -467,6 +467,24 @@ export const filesOpenApiPaths = {
       },
     },
   },
+  "/shared-covers/{id}/content-tickets": {
+    post: {
+      operationId: "createSharedCoverTicket",
+      summary: "Issue a link to a meal cover that its publisher shares with the server",
+      description:
+        "Any signed-in person may call it. The id is the file id of a meal cover. The ticket is inline, can be used again and lives 5 minutes, and is read through GET /file-content/{ticket}. The content is sent with a generic file name. A file that is not shared, or that no publisher can read any more, answers 404.",
+      parameters: [fileIdParameter],
+      responses: {
+        "201": {
+          description: "The ticket and when it expires.",
+          content: jsonContent("ContentTicket"),
+        },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "404": notFound,
+      },
+    },
+  },
   "/file-content/{ticket}": {
     get: {
       operationId: "getFileContentByTicket",

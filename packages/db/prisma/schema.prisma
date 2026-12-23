@@ -586,9 +586,25 @@ model FilesContentTicket {
   usedAt          DateTime? @map("used_at") @db.Timestamptz(6)
   expiresAt       DateTime  @map("expires_at") @db.Timestamptz(6)
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  genericName     Boolean   @default(false) @map("generic_name")
 
   @@index([expiresAt], map: "content_ticket_expires_at_idx")
   @@map("content_ticket")
+  @@schema("files")
+}
+
+model FilesSharedCover {
+  mealId            String   @map("meal_id") @db.Uuid
+  mealVersionNumber Int      @map("meal_version_number")
+  sourceVersion     Int      @map("source_version")
+  userId            String   @map("user_id") @db.Uuid
+  fileId            String   @map("file_id") @db.Uuid
+  versionId         String   @map("version_id") @db.Uuid
+  sharedAt          DateTime @default(now()) @map("shared_at") @db.Timestamptz(6)
+
+  @@id([mealId, mealVersionNumber])
+  @@index([fileId, sharedAt(sort: Desc)], map: "shared_cover_file_id_idx")
+  @@map("shared_cover")
   @@schema("files")
 }
 

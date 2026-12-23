@@ -5,6 +5,7 @@ import type {
   FoodIngredientSearchQuery,
   UpdateFoodIngredientRequest,
   CreateFoodIngredientRequest,
+  FoodMealSearchQuery,
 } from "@offgrid/contracts";
 import { webFoodClient } from "../api/web-api-client.js";
 import type {
@@ -52,8 +53,10 @@ export const listMealPlans = (range: { from: string; to: string }) =>
 export const removeMealPlanItem = (date: string, itemId: string) =>
   webFoodClient.removeMealPlanItem(date, itemId);
 
-export const searchFoodMeals = (query: { q?: string; limit?: number }) =>
-  webFoodClient.searchMeals(query);
+export const searchFoodMeals = (query: FoodMealSearchQuery, signal?: AbortSignal) =>
+  webFoodClient.searchMeals(query, signal);
+
+export const listMealTypes = (signal?: AbortSignal) => webFoodClient.listMealTypes(signal);
 
 export const addMealPlanItem = (date: string, input: AddMealPlanItemInput) =>
   webFoodClient.addMealPlanItem(date, input);

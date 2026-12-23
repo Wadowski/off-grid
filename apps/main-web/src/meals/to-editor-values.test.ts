@@ -20,6 +20,7 @@ const version = {
     { instruction: "Cook the oats", prepLeadTimeMinutes: null, prepLabel: null },
     { instruction: "Marinate", prepLeadTimeMinutes: 120, prepLabel: "Soak" },
   ],
+  coverFileId: null,
 };
 
 describe("toEditorValues", () => {
@@ -27,6 +28,15 @@ describe("toEditorValues", () => {
     const values = toEditorValues(version, ingredientsById);
 
     expect(values).toMatchObject({ title: "Porridge", description: "", servings: 2 });
+  });
+
+  it("carries the cover so that saving keeps it", () => {
+    const coverFileId = "7f1c2d3e-0000-4000-8000-000000000002";
+
+    const values = toEditorValues({ ...version, coverFileId }, ingredientsById);
+
+    expect(values.coverFileId).toBe(coverFileId);
+    expect(toEditorValues(version, ingredientsById)).not.toHaveProperty("coverFileId");
   });
 
   it("shows each ingredient line in its stored unit", () => {

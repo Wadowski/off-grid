@@ -4,9 +4,8 @@
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
-import type { SignedInPerson } from "../support/factories/notifications.js";
-import { scenarioClientAddress } from "../support/scenario-client-address.js";
-import { webBaseUrl } from "../support/stack.js";
+import { OATS, ensureOats } from "../support/ensure-oats.js";
+import { openAs } from "../support/food-web-helpers.js";
 import {
   MEALS_PATH,
   bearer,
@@ -19,70 +18,6 @@ const { Given, When, Then } = createBdd(test);
 
 const INGREDIENTS_PATH = "/api/food/ingredients";
 const NEW_MEAL_PATH = "/meals/new";
-const OATS = "Oats";
-type FoodKey = "food" | "foodOther";
-const signedInAs = new WeakMap<Page, FoodKey>();
-
-const signIn = async (page: Page, person: SignedInPerson): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "x-forwarded-for": scenarioClientAddress() });
-  await page.goto(`${webBaseUrl()}/sign-in`);
-  await page.getByTestId("sign-in-email").fill(person.email);
-  await page.getByTestId("sign-in-password").fill(person.password);
-  await page.getByTestId("sign-in-submit").click();
-  await page.waitForURL((url) => !url.pathname.startsWith("/sign-in"));
-};
-
-const peopleWithFamily = new WeakSet<SignedInPerson>();
-
-const ensureFamilyFor = async (world: ScenarioWorld, key: FoodKey): Promise<void> => {
-  const person = personOf(world, key);
-  if (peopleWithFamily.has(person)) {
-    return;
-  }
-  const response = await world.api.post("/api/families", {
-    headers: bearer(person),
-    data: { name: `${key} family` },
-    failOnStatusCode: false,
-  });
-  expect(response.status(), `${key} could not create their family`).toBe(201);
-  peopleWithFamily.add(person);
-};
-
-const openAs = async (
-  page: Page,
-  world: ScenarioWorld,
-  key: FoodKey,
-  path: string,
-): Promise<void> => {
-  if (signedInAs.get(page) !== key) {
-    await ensureFamilyFor(world, key);
-    await page.context().clearCookies();
-    await signIn(page, personOf(world, key));
-    signedInAs.set(page, key);
-  }
-  await page.goto(`${webBaseUrl()}${path}`);
-};
-
-const ensureOats = async (world: ScenarioWorld): Promise<string> => {
-  const person = personOf(world, "food");
-  const listed = await world.api.get(`${INGREDIENTS_PATH}?q=${OATS}&limit=100`, {
-    headers: bearer(person),
-    failOnStatusCode: false,
-  });
-  const body = (await listed.json()) as { ingredients: { id: string; name: string }[] };
-  const existing = body.ingredients.find((ingredient) => ingredient.name === OATS);
-  if (existing !== undefined) {
-    return existing.id;
-  }
-  const created = await world.api.post(INGREDIENTS_PATH, {
-    headers: bearer(person),
-    data: { name: OATS, categoryCode: "grains", unit: "g" },
-    failOnStatusCode: false,
-  });
-  expect(created.status()).toBe(201);
-  return ((await created.json()) as { id: string }).id;
-};
-
 const rememberCreatedMeal = async (world: ScenarioWorld, page: Page): Promise<void> => {
   await page.waitForURL(/\/meals\/[^/]+$/);
   const id = new URL(page.url()).pathname.split("/").pop() ?? "";

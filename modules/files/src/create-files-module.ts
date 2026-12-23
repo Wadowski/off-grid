@@ -6,6 +6,7 @@ import type { FastifyInstance } from "fastify";
 import { createStorageIntegritySweepWorker } from "./workers/storage-integrity-sweep/create-storage-integrity-sweep-worker.js";
 import { registerFilesRoutes } from "./http/files/register-files-routes.js";
 import { registerFamilyMembershipSubscribers } from "./events/family-membership/register-family-membership-subscribers.js";
+import { registerSharedCoverSubscribers } from "./events/shared-covers/register-shared-cover-subscribers.js";
 import { registerDriveSubscribers } from "./events/drives/register-drive-subscribers.js";
 import {
   CONTENT_TICKET_PRUNE_FIRST_RUN_DELAY_MS,
@@ -41,6 +42,7 @@ export const createFilesModule = (options: FilesModuleOptions) => {
     registerSubscribers: (context: FilesSubscriberContext) => {
       registerFamilyMembershipSubscribers(context);
       registerDriveSubscribers(context);
+      registerSharedCoverSubscribers(context);
     },
     workers: (context: FilesWorkerContext) => [
       createStorageIntegritySweepWorker({

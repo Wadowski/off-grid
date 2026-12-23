@@ -43,3 +43,21 @@ export const DISPLAY_UNIT_LABELS: Readonly<Record<DisplayUnitCode | "kcal", stri
 };
 
 export const INGREDIENTS_PATH = "/meals/ingredients";
+
+export const MEAL_DISCOVERY_SEARCH_DEBOUNCE_MS = 250;
+
+export const PREP_TIME_OPTIONS_MINUTES: readonly number[] = [15, 30, 60];
+
+export const MEAL_DISCOVERY_PATH = "/meals";
+
+export const EMPTY_DISCOVERY_FILTERS = {
+  query: "",
+  typeCodes: [],
+  dietTypeCodes: [],
+  allergenCodes: [],
+  maxPrepMinutes: undefined,
+} as const;
+
+export const ADD_TO_PLAN_DATE_CHOICES = 5;
+
+export const ANY_PREP_TIME_CODE = "any";

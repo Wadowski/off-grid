@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { FOOD_PLAN_DEFAULT_START_TIMES } from "@offgrid/contracts";
+
 export const FOOD_LOCALES = ["en", "pl"] as const;
 
 export const DEFAULT_FOOD_LOCALE = "en";
@@ -21,10 +23,10 @@ export const MEAL_INCLUDE = {
 };
 
 export const MEAL_PLAN_SLOTS = {
-  breakfast: { startTime: "08:00", durationMinutes: 30 },
-  lunch: { startTime: "13:00", durationMinutes: 45 },
-  dinner: { startTime: "18:00", durationMinutes: 60 },
-  snack: { startTime: "16:00", durationMinutes: 15 },
+  breakfast: { startTime: FOOD_PLAN_DEFAULT_START_TIMES.breakfast, durationMinutes: 30 },
+  lunch: { startTime: FOOD_PLAN_DEFAULT_START_TIMES.lunch, durationMinutes: 45 },
+  dinner: { startTime: FOOD_PLAN_DEFAULT_START_TIMES.dinner, durationMinutes: 60 },
+  snack: { startTime: FOOD_PLAN_DEFAULT_START_TIMES.snack, durationMinutes: 15 },
 } as const;
 
 export const MEAL_PLAN_ITEM_INCLUDE = {

@@ -21,6 +21,7 @@ export type MealEditorValues = {
   readonly servings: number;
   readonly ingredients: readonly MealIngredientLineValues[];
   readonly steps: readonly MealEditorStep[];
+  readonly coverFileId?: string | undefined;
 };
 
 const toCreateMealStep = (step: MealEditorStep) =>
@@ -38,6 +39,7 @@ export const toCreateMealRequest = (values: MealEditorValues): CreateFoodMealReq
     title: values.title.trim(),
     ...(description === "" ? {} : { description }),
     servings: values.servings,
+    ...(values.coverFileId === undefined ? {} : { coverFileId: values.coverFileId }),
     ingredients: values.ingredients.map(toMealIngredientInput),
     steps: values.steps.map(toCreateMealStep),
     images: [],

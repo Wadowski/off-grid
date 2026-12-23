@@ -11,6 +11,7 @@ import type {
 import type { ModuleDatabase } from "@offgrid/db";
 import type { CurrentUserId } from "@offgrid/http";
 import type { z } from "zod";
+import type { ComputedMealVersionNutrition } from "./domain/nutrition/compute-meal-version-nutrition.js";
 import type { FOOD_LOCALES } from "./constants.js";
 
 export interface FoodRouteContext {
@@ -304,13 +305,20 @@ export interface MealPublishRequest {
 export interface MealSearchInput {
   readonly q?: string | undefined;
   readonly typeCodes?: readonly string[] | undefined;
+  readonly dietTypeCodes?: readonly string[] | undefined;
+  readonly excludedAllergenCodes?: readonly string[] | undefined;
+  readonly maxPrepMinutes?: number | undefined;
   readonly includeArchived: boolean;
   readonly limit: number;
   readonly cursor?: NameCursor | undefined;
 }
 
+export interface MealSearchRecord extends MealRecord {
+  readonly nutrition: ComputedMealVersionNutrition;
+}
+
 export interface MealPage {
-  readonly records: readonly MealRecord[];
+  readonly records: readonly MealSearchRecord[];
   readonly nextCursor: string | null;
 }
 

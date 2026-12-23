@@ -469,6 +469,18 @@ describe("createFilesClient content tickets", () => {
     });
   });
 
+  it("asks for a ticket to a shared cover with no body", async () => {
+    const response = { ticket: "a".repeat(43), expiresAt: "2026-12-01T00:05:00.000Z" };
+    const { files, transport } = filesWith(jsonResponse(response, 201));
+
+    await expect(files.createSharedCoverTicket(FILE_ID)).resolves.toEqual(response);
+    expect(transport).toHaveBeenCalledWith(
+      `${BASE_URL}/shared-covers/${FILE_ID}/content-tickets`,
+      expect.objectContaining({ method: "POST" }),
+    );
+    expect(transport.mock.calls[0]?.[1]?.body).toBeUndefined();
+  });
+
   it("builds the one-time content URL from the base URL without fetching", () => {
     const { files, transport } = filesWith(jsonResponse({}));
 

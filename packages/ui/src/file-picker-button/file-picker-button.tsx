@@ -17,6 +17,8 @@ export const FilePickerButton = ({
   onFilesPicked,
   testId,
   inputTestId,
+  accept,
+  multiple = true,
 }: FilePickerButtonProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -44,7 +46,8 @@ export const FilePickerButton = ({
       <input
         ref={inputRef}
         type="file"
-        multiple
+        multiple={multiple}
+        accept={accept}
         tabIndex={-1}
         aria-hidden="true"
         disabled={disabled}
