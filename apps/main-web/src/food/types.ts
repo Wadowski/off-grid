@@ -103,6 +103,26 @@ export type AddMealPlanItemInput = {
 
 export type MealOption = { id: string; title: string };
 
+export type NutrientAmount = {
+  readonly code: string;
+  readonly amountPerServing: number;
+  readonly partial: boolean;
+};
+
+export type PlannedEnergy = Pick<NutrientAmount, "amountPerServing" | "partial">;
+
+export type EnergyByItem = Readonly<Record<string, PlannedEnergy | undefined>>;
+
+export type DayEnergy = { readonly amount: number; readonly partial: boolean };
+
+export type PlannerMeal = {
+  readonly id: string;
+  readonly title: string;
+  readonly servings: number;
+  readonly energy: PlannedEnergy | undefined;
+  readonly minutes: number | undefined;
+};
+
 export type MealPlanItemMove = { foodType?: PlanFoodType; date?: string };
 
 export type PrepStep = { prepLeadTimeMinutes: number | null; prepLabel: string | null };

@@ -4,9 +4,8 @@
 import { useEffect, useState } from "react";
 import { getMealVersion } from "./food-api.js";
 import { overduePrepLabels, planStart } from "./meal-plan-prep.js";
+import { toVersionKey } from "./to-version-key.js";
 import type { FoodMealPlanItem, StepsByVersion } from "./types.js";
-
-const versionKey = (item: FoodMealPlanItem) => `${item.mealId}:${item.versionNumber}`;
 
 const isPending = (item: FoodMealPlanItem) => item.status === "planned";
 
@@ -18,8 +17,12 @@ export const useOverduePrepLabels = (
   useEffect(() => {
     const missing = new Map(
       items
-        .filter((item) => isPending(item) && stepsByVersion[versionKey(item)] === undefined)
-        .map((item) => [versionKey(item), item] as const),
+        .filter(
+          (item) =>
+            isPending(item) &&
+            stepsByVersion[toVersionKey(item.mealId, item.versionNumber)] === undefined,
+        )
+        .map((item) => [toVersionKey(item.mealId, item.versionNumber), item] as const),
     );
     for (const [key, item] of missing) {
       void getMealVersion(item.mealId, item.versionNumber)
@@ -35,7 +38,7 @@ export const useOverduePrepLabels = (
       .map((item) => [
         item.id,
         overduePrepLabels(
-          stepsByVersion[versionKey(item)] ?? [],
+          stepsByVersion[toVersionKey(item.mealId, item.versionNumber)] ?? [],
           planStart(item.date, item.startTime),
           now,
         ),
