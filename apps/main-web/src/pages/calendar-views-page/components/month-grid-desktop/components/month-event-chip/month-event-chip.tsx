@@ -27,7 +27,7 @@ export const MonthEventChip = ({ event, timeZone }: MonthEventChipProps) => {
       {!event.isAllDay && (
         <span style={monthEventChipTimeStyle}>{formatStartTime(event.startsAt, timeZone)}</span>
       )}
-      {event.title}
+      <span>{event.title}</span>
     </span>
   );
   if (open.onClick === undefined) {
