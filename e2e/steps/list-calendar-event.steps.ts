@@ -3,6 +3,7 @@
 
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { calendarListSchema } from "@offgrid/contracts";
 import { eventually } from "../support/eventually.js";
 import { eventsState, sessionOf } from "../support/factories/calendar-events.js";
 import type { CalendarRecord } from "../support/factories/calendar-events.js";
@@ -40,6 +41,32 @@ const personalCalendarNamed = (world: ScenarioWorld, name: string): CalendarReco
   }
   return calendar;
 };
+
+const waitUntilListAndCalendarReadable = (
+  world: ScenarioWorld,
+  who: string,
+  listTitle: string,
+  calendar: CalendarRecord,
+  family: string,
+): Promise<void> =>
+  eventually(async () => {
+    const session = await sessionOf(world, who);
+    const list = await world.api.get(`/api/lists/${storedListOf(world, listTitle).id}`, {
+      headers: { ...bearer(session), ...familyHeader(world, who, family) },
+      failOnStatusCode: false,
+    });
+    expect(list.status(), `${who} cannot read the list ${listTitle} yet`).toBe(200);
+    const listedCalendars = await world.api.get("/api/calendars", {
+      headers: bearer(session),
+      failOnStatusCode: false,
+    });
+    expect(listedCalendars.status()).toBe(200);
+    const { calendars } = calendarListSchema.parse(await listedCalendars.json());
+    expect(
+      calendars.map((listed) => listed.id),
+      `${who} does not see the calendar ${calendar.name} yet`,
+    ).toContain(calendar.id);
+  }, settle);
 
 const createEventFromList = async (
   world: ScenarioWorld,
@@ -94,6 +121,7 @@ Given(
   /^(\w+) has created a calendar event "([^"]*)" from the list "([^"]*)" in the family calendar of "([^"]*)"$/,
   async ({ world }, who: string, eventTitle: string, listTitle: string, family: string) => {
     const calendar = await familyCalendarOf(world, family);
+    await waitUntilListAndCalendarReadable(world, who, listTitle, calendar, family);
     await createEventFromList(world, who, eventTitle, listTitle, calendar, family);
     expect(
       world.response?.status,
@@ -106,6 +134,7 @@ When(
   /^(\w+) creates a calendar event "([^"]*)" from the list "([^"]*)" in the family calendar of "([^"]*)"$/,
   async ({ world }, who: string, eventTitle: string, listTitle: string, family: string) => {
     const calendar = await familyCalendarOf(world, family);
+    await waitUntilListAndCalendarReadable(world, who, listTitle, calendar, family);
     await createEventFromList(world, who, eventTitle, listTitle, calendar, family);
     expect(world.response?.status, `${who} could not create the event ${eventTitle}`).toBe(201);
   },
