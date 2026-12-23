@@ -37,6 +37,15 @@ describe("toEditorValues", () => {
     ]);
   });
 
+  it("rounds a converted quantity so it can be read and saved again", () => {
+    const converted = {
+      ...version,
+      ingredients: [{ ...version.ingredients[0]!, quantity: 29.5735 }],
+    };
+
+    expect(toEditorValues(converted, ingredientsById).ingredients[0]?.displayQuantity).toBe(29.57);
+  });
+
   it("turns a stored lead time back into hours for the prep fields", () => {
     const values = toEditorValues(version, ingredientsById);
 

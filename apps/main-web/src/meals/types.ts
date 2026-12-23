@@ -1,7 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { MealStepPrep } from "@offgrid/ui";
+import type { foodMealVersionNutritionSchema } from "@offgrid/contracts";
+import type { components } from "@offgrid/api-client";
+import type { MealStepPrep, VersionHistoryEntry } from "@offgrid/ui";
+import type { DisplayUnitCode } from "@offgrid/units";
+import type { z } from "zod";
+
+export type FoodMealVersion = components["schemas"]["FoodMealVersion"];
+
+export type FoodMealVersionNutrition = z.infer<typeof foodMealVersionNutritionSchema>;
 
 export type MealDetailIngredient = {
   readonly ingredientId: string;
@@ -18,6 +26,86 @@ export type MealDetailStep = {
 export type MealDetails = {
   readonly title: string;
   readonly description?: string;
+  readonly servings: number;
   readonly ingredients: readonly MealDetailIngredient[];
   readonly steps: readonly MealDetailStep[];
+};
+
+export type MealNutrientView = {
+  readonly code: string;
+  readonly name: string;
+  readonly amountLabel: string;
+  readonly energy: boolean;
+  readonly partial: boolean;
+};
+
+export type MealNutritionView = {
+  readonly macros: readonly MealNutrientView[];
+  readonly micros: readonly MealNutrientView[];
+  readonly allergens: readonly string[];
+  readonly dietTypes: readonly string[];
+};
+
+export type MealDetailsPageData = {
+  readonly details: MealDetails;
+  readonly versions: readonly VersionHistoryEntry[];
+  readonly nutrition: MealNutritionView;
+};
+
+export type MealEditorStep = {
+  readonly instruction: string;
+  readonly prep?: {
+    readonly leadTimeHours: number;
+    readonly prepLabel: string;
+  };
+};
+
+export type MealIngredientLineValues = {
+  readonly ingredientId: string;
+  readonly displayQuantity: number;
+  readonly displayUnitCode: DisplayUnitCode;
+  readonly optional: boolean;
+};
+
+export type MealIngredientInput = {
+  readonly ingredientId: string;
+  readonly quantity: number;
+  readonly optional: boolean;
+};
+
+export type MealEditorValues = {
+  readonly title: string;
+  readonly description: string;
+  readonly servings: number;
+  readonly ingredients: readonly MealIngredientLineValues[];
+  readonly steps: readonly MealEditorStep[];
+};
+
+export type StoredIngredientUnit = "g" | "ml" | "piece";
+
+export type VersionIngredientLine = {
+  readonly ingredientId: string;
+  readonly quantity: number;
+  readonly optional: boolean;
+};
+
+export type VersionStep = {
+  readonly instruction: string;
+  readonly prepLeadTimeMinutes: number | null;
+  readonly prepLabel: string | null;
+};
+
+export type VersionForEditor = {
+  readonly title: string;
+  readonly description: string | null;
+  readonly servings: number;
+  readonly ingredients: readonly VersionIngredientLine[];
+  readonly steps: readonly VersionStep[];
+};
+
+export type EditableMeal = {
+  readonly values: MealEditorValues;
+  readonly names: ReadonlyMap<string, string>;
+  readonly baseVersion: number;
+  readonly owned: boolean;
 };

@@ -1,30 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { findDisplayUnit, toStoredQuantity } from "@offgrid/units";
-import type { DisplayUnitCode } from "@offgrid/units";
-
-export type MealIngredientLineValues = {
-  readonly ingredientId: string;
-  readonly displayQuantity: number;
-  readonly displayUnitCode: DisplayUnitCode;
-  readonly optional: boolean;
-};
-
-export type MealIngredientInput = {
-  readonly ingredientId: string;
-  readonly quantity: number;
-  readonly optional: boolean;
-};
+import { toStoredIngredientQuantity } from "./to-stored-ingredient-quantity.js";
+import type { MealIngredientInput, MealIngredientLineValues } from "./types.js";
 
 export const toMealIngredientInput = (line: MealIngredientLineValues): MealIngredientInput => {
-  const unit = findDisplayUnit(line.displayUnitCode);
-  if (unit === undefined) {
-    throw new RangeError(`Unknown display unit: ${line.displayUnitCode}`);
+  const quantity = toStoredIngredientQuantity(line.displayQuantity, line.displayUnitCode);
+  if (quantity === undefined) {
+    throw new RangeError(`Invalid ingredient quantity in unit ${line.displayUnitCode}`);
   }
-  return {
-    ingredientId: line.ingredientId,
-    quantity: toStoredQuantity(line.displayQuantity, unit).value,
-    optional: line.optional,
-  };
+  return { ingredientId: line.ingredientId, quantity, optional: line.optional };
 };

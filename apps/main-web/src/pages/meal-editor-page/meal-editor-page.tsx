@@ -11,9 +11,9 @@ import { useIngredientSearch } from "../../food/use-ingredient-search.js";
 import { PageColumn } from "../../layouts/page-column/page-column.js";
 import { useSession } from "../../session/use-session.js";
 import { toCreateMealRequest } from "../../meals/to-create-meal-request.js";
-import type { MealEditorStep, MealEditorValues } from "../../meals/to-create-meal-request.js";
+import type { MealEditorStep, MealEditorValues } from "../../meals/types.js";
 import { toEditorValues } from "../../meals/to-editor-values.js";
-import type { MealIngredientLineValues } from "../../meals/to-meal-ingredient-input.js";
+import type { MealIngredientLineValues } from "../../meals/types.js";
 import { mealEditorPageStyle } from "./styles.js";
 
 type IngredientLine = MealIngredientLineValues & {
