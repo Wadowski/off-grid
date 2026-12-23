@@ -10,3 +10,7 @@ export const listDetailHeaderStyle: CSSProperties = {
   flexWrap: "wrap",
   gap: tokens.space[2],
 };
+
+export const listDetailHeaderActionStyle: CSSProperties = {
+  marginInlineStart: "auto",
+};

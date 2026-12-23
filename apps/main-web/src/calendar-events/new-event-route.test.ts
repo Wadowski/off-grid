@@ -12,9 +12,10 @@ describe("new event route", () => {
     });
   });
 
-  it("reads the background from the navigation state, and only from a calendar or files address", () => {
+  it("reads the background from the navigation state, and only from a calendar, files or lists address", () => {
     expect(readBackground({ background: "/calendar/month" })).toBe("/calendar/month");
     expect(readBackground({ background: "/files/d1/file/f1" })).toBe("/files/d1/file/f1");
+    expect(readBackground({ background: "/lists/shopping/l1" })).toBe("/lists/shopping/l1");
     expect(readBackground({ background: "/settings" })).toBeUndefined();
     expect(readBackground(null)).toBeUndefined();
     expect(readBackground({})).toBeUndefined();

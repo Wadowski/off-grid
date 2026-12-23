@@ -24,7 +24,10 @@ export type EntityLinkGroupData = {
 };
 
 export type EntityLinkGroupTextId =
-  "entityLinks.group.calendar-event" | "entityLinks.group.file" | "entityLinks.group.note";
+  | "entityLinks.group.calendar-event"
+  | "entityLinks.group.file"
+  | "entityLinks.group.list"
+  | "entityLinks.group.note";
 
 export type EntityLinkGroupProps = EntityLinkGroupData & {
   readonly variant: EntityLinkVariant;

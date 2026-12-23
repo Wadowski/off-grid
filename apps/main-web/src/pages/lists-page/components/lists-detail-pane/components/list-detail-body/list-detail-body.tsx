@@ -1,6 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { useOutletContext } from "react-router-dom";
+import { toMemberListFamilyId } from "../../../../../../lists/calendar-event/to-member-list-family-id.js";
+import { useListEventCreation } from "../../../../../../lists/calendar-event/use-list-event-creation.js";
+import type { ListsOutletContext } from "../../../../../../lists/types.js";
+import { ListEventButton } from "../../../list-event-button/list-event-button.js";
+import { ListEventSection } from "../../../list-event-section/list-event-section.js";
 import { useListDetailScreen } from "../../../../../../lists/items/use-list-detail-screen.js";
 import { ListDetailHeader } from "../list-detail-header/list-detail-header.js";
 import { ListDetailStatus } from "../list-detail-status/list-detail-status.js";
@@ -17,12 +23,19 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
     actions,
     assignees,
     readOnly,
+    canCreateEvent,
     groups,
     isLoading,
     isFailed,
     isReady,
     retryAll,
   } = useListDetailScreen(listId);
+  const families = useOutletContext<ListsOutletContext | undefined>()?.families ?? [];
+  const eventCreation = useListEventCreation(listId);
+  const shoppingList =
+    isReady && detail.resource.status === "ready" && detail.resource.list.listType === "shopping"
+      ? detail.resource.list
+      : null;
 
   const renderContent = () => {
     if (isLoading) {
@@ -56,15 +69,35 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
         <ListDetailHeader
           title={detail.resource.list.title}
           listType={detail.resource.list.listType}
+          action={
+            shoppingList === null || !canCreateEvent ? undefined : (
+              <ListEventButton
+                variant="primary"
+                isPreparing={eventCreation.isPreparing}
+                onCreate={eventCreation.start}
+              />
+            )
+          }
         />
       ) : null}
       {items.state.notice === "none" ? null : (
         <ListItemNotice notice={items.state.notice} onDismiss={items.dismissNotice} />
       )}
+      {shoppingList === null ? null : (
+        <ListEventSection
+          key={shoppingList.id}
+          listId={shoppingList.id}
+          listTitle={shoppingList.title}
+          listFamilyId={toMemberListFamilyId(shoppingList.ownerFamilyId, families)}
+          canCreate={canCreateEvent}
+          showCreateButton={false}
+          creation={eventCreation}
+        />
+      )}
       {renderContent()}
       {isReady && !readOnly && detail.resource.status === "ready" ? (
         <ListItemAddField
-          key={listId}
+          key={`add-item-${listId}`}
           listId={listId}
           listType={detail.resource.list.listType}
           onAdd={actions.add}

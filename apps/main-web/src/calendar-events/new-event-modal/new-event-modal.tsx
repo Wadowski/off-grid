@@ -74,6 +74,7 @@ export const NewEventModal = ({
   initialTitle,
   initialCalendarId,
   afterCreate,
+  createEvent = createCalendarEvent,
 }: NewEventModalProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const narrow = useIsNarrow();
@@ -272,7 +273,7 @@ export const NewEventModal = ({
     setSaving(true);
     let created: { readonly id: string };
     try {
-      created = await createCalendarEvent(calendarId, result.request);
+      created = await createEvent(calendarId, result.request);
     } catch {
       setSaving(false);
       setSaveFailed(true);

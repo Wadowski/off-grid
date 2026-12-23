@@ -790,12 +790,15 @@ export const en = {
       file_other: "Files",
       note_one: "Note",
       note_other: "Notes",
+      list_one: "List",
+      list_other: "Lists",
     },
     type: {
       "calendar-event": "Event",
       file: "File",
       folder: "Folder",
       note: "Note",
+      list: "List",
     },
     rowLabel: "{{title}}, {{type}}",
     remove: {
@@ -1123,6 +1126,15 @@ export const en = {
   },
   lists: {
     heading: "Lists",
+    event: {
+      action: "Create calendar event",
+      emptyTitle: "Plan a shopping trip",
+      emptyBody:
+        "Creates a calendar event linked to this list. You can open it from the list and from the event.",
+      loadFailed: "We could not load the linked events.",
+      calendarsFailed: "We could not load your calendars.",
+      noCalendar: "There is no calendar you can add this event to.",
+    },
     mobile: {
       collectionsTitle: "Lists",
       collectionsCount_one: "{{count}} collection",

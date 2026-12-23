@@ -162,18 +162,21 @@ export const ENTITY_LINK_TONE_COLORS: Readonly<
   folder: { background: tintOf("color-primary", 10), color: cssVar("color-primary") },
   file: { background: tintOf("color-primary", 10), color: cssVar("color-primary") },
   note: { background: tintOf("app-notes-to", 10), color: cssVar("app-notes-to") },
+  list: { background: tintOf("app-smart-lists-to", 10), color: cssVar("app-smart-lists-to") },
 };
 
 export const ENTITY_LINK_GROUP_COLORS: Readonly<Record<EntityLinkType, string>> = {
   "calendar-event": cssVar("color-secondary"),
   file: cssVar("color-primary"),
   note: cssVar("app-notes-to"),
+  list: cssVar("app-smart-lists-to"),
 };
 
 export const ENTITY_LINK_GROUP_ICONS: Readonly<Record<EntityLinkType, string>> = {
   "calendar-event": "event",
   file: "description",
   note: "sticky_note_2",
+  list: "checklist",
 };
 
 export const ENTITY_LINK_TRAILING_ICON = "arrow_outward";
@@ -185,6 +188,7 @@ export const ENTITY_LINK_TONE_ICONS: Readonly<Record<EntityLinkTone, string>> = 
   folder: "folder",
   file: "description",
   note: "sticky_note_2",
+  list: "checklist",
 };
 
 export const ENTITY_LINK_TYPE_TEXT_IDS: Readonly<Record<EntityLinkTone, EntityLinkTypeTextId>> = {
@@ -192,18 +196,21 @@ export const ENTITY_LINK_TYPE_TEXT_IDS: Readonly<Record<EntityLinkTone, EntityLi
   folder: "entityLinks.type.folder",
   file: "entityLinks.type.file",
   note: "entityLinks.type.note",
+  list: "entityLinks.type.list",
 };
 
 export const ENTITY_LINK_GROUP_TEXT_IDS: Readonly<Record<EntityLinkType, EntityLinkGroupTextId>> = {
   "calendar-event": "entityLinks.group.calendar-event",
   file: "entityLinks.group.file",
   note: "entityLinks.group.note",
+  list: "entityLinks.group.list",
 };
 
 export const ENTITY_LINK_GROUP_ORDER: readonly EntityLinkType[] = [
   "calendar-event",
   "file",
   "note",
+  "list",
 ];
 
 export const EMPTY_STATE_DEFAULT_ICON_NAME = "inbox";

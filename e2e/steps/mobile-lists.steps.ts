@@ -22,6 +22,7 @@ import { holdResponseUntilReleased } from "../support/hold-response-until-releas
 import { releaseHeld } from "../support/release-held-get.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { webBaseUrl } from "../support/stack.js";
+import { storedListNamed } from "../support/stored-list-named.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -48,14 +49,6 @@ const SHOPPING_STATUS_LABELS = ["To buy", "Bought"] as const;
 const listsOf = (world: ScenarioWorld): ListsWorld => {
   world.lists ??= { lists: {} };
   return world.lists;
-};
-
-const storedListNamed = (world: ScenarioWorld, title: string) => {
-  const stored = listsOf(world).lists[title];
-  if (stored === undefined) {
-    throw new Error(`The list ${title} was not set up in this scenario.`);
-  }
-  return stored;
 };
 
 const expectOk = (response: JsonResponse, message: string): JsonResponse => {

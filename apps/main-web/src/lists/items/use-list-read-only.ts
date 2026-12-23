@@ -3,14 +3,16 @@
 
 import { useMemo } from "react";
 import { useListSharedWithMe } from "../../list-shares/use-list-shared-with-me.js";
+import type { ListAccess } from "./types.js";
 
-export const useListReadOnly = (listId: string | null): boolean => {
+export const useListReadOnly = (listId: string | null): ListAccess => {
   const shared = useListSharedWithMe();
-  return useMemo(
+  const readOnly = useMemo(
     () =>
       shared.groups.some((group) =>
         group.lists.some((list) => list.id === listId && list.accessType === "view"),
       ),
     [listId, shared.groups],
   );
+  return { readOnly, isResolved: shared.hasLoaded };
 };

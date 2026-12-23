@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { webListsClient } from "../api/web-api-client.js";
 import { useListSharedWithMe } from "./use-list-shared-with-me.js";
@@ -40,6 +40,7 @@ describe("useListSharedWithMe", () => {
 
     await waitFor(() => expect(result.current.status).toBe("ready"));
     expect(result.current.groups).toEqual([GROUP]);
+    expect(result.current.hasLoaded).toBe(true);
   });
 
   it("reports a failure when the lists cannot be loaded", async () => {
@@ -48,5 +49,19 @@ describe("useListSharedWithMe", () => {
     const { result } = renderHook(() => useListSharedWithMe());
 
     await waitFor(() => expect(result.current.status).toBe("failed"));
+    expect(result.current.hasLoaded).toBe(false);
+  });
+
+  it("stays loaded when a later refresh fails", async () => {
+    vi.mocked(webListsClient.listSharedWithMeLists)
+      .mockResolvedValueOnce({ groups: [GROUP] } as never)
+      .mockRejectedValue(new TypeError("offline"));
+    const { result } = renderHook(() => useListSharedWithMe());
+    await waitFor(() => expect(result.current.hasLoaded).toBe(true));
+
+    await act(() => result.current.refresh());
+
+    expect(result.current.status).toBe("failed");
+    expect(result.current.hasLoaded).toBe(true);
   });
 });
