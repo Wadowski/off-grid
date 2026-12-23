@@ -117,12 +117,9 @@ When(
   },
 );
 
-Given(
-  /^the family calendar for the list "([^"]*)" is ready$/,
-  async ({ world }, title: string) => {
-    await defaultCalendarIn(world, familyIdOfList(world, title));
-  },
-);
+Given(/^the family calendar for the list "([^"]*)" is ready$/, async ({ world }, title: string) => {
+  await defaultCalendarIn(world, familyIdOfList(world, title));
+});
 
 When(/^Ben opens the list "([^"]*)" on a desktop$/, async ({ page, world }, title: string) => {
   const list = storedListNamed(world, title);
