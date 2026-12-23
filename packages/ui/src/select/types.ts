@@ -30,6 +30,7 @@ export type SelectProps = Omit<
   "style" | "className" | "children" | "aria-label"
 > & {
   readonly labelTextId?: ParseKeys;
+  readonly labelValues?: Readonly<Record<string, string | number>>;
   readonly options: readonly SelectOption[];
   readonly accent?: SelectAccent;
   readonly variant?: SelectVariant;
@@ -37,4 +38,4 @@ export type SelectProps = Omit<
   readonly tint?: string;
 };
 
-export type Translate = (key: string) => string;
+export type Translate = (key: string, values?: SelectProps["labelValues"]) => string;

@@ -23,6 +23,7 @@ export const Select = ({
   accent,
   variant = "default",
   labelTextId,
+  labelValues,
   swatch,
   tint,
   ...rest
@@ -32,7 +33,7 @@ export const Select = ({
 
   const selectElement = (
     <select
-      aria-label={labelTextId === undefined ? undefined : translate(labelTextId)}
+      aria-label={labelTextId === undefined ? undefined : translate(labelTextId, labelValues)}
       className={variant === "field" ? "og-focusable og-select-field" : "og-focusable"}
       style={selectElementStyle(variant, accent, swatch, tint)}
       {...rest}
