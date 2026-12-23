@@ -1716,8 +1716,7 @@ export const en = {
     },
     mealStepRow: {
       stepLabel: "Step {{number}}",
-      earlyPrep: "Early prep",
-      leadTime: "{{hours}} h ahead",
+      prep: "Early prep: {{label}}, {{hours}} h ahead",
     },
     mealIngredientLine: {
       name: "Ingredient",

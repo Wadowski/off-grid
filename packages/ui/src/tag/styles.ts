@@ -26,4 +26,9 @@ export const tagToneStyles: Record<TagTone, CSSProperties> = {
     borderColor: "transparent",
     color: cssVar("color-primary"),
   },
+  warn: {
+    background: cssVar("color-surface-high"),
+    borderColor: "transparent",
+    color: cssVar("color-warn"),
+  },
 };

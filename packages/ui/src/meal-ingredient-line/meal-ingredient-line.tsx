@@ -3,6 +3,7 @@
 
 import { Button } from "../button/button.js";
 import { Text } from "../text/text.js";
+import { mealIngredientLineStyle, mealIngredientQuantityStyle } from "./styles.js";
 import type { MealIngredientLineProps } from "./types.js";
 
 export const MealIngredientLine = ({
@@ -11,9 +12,13 @@ export const MealIngredientLine = ({
   unitLabel,
   onRemove,
 }: MealIngredientLineProps) => (
-  <li style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+  <li className="og-divided-row" style={mealIngredientLineStyle}>
     <Text variant="body" value={name} />
-    <Text variant="caption" value={`${quantityLabel} ${unitLabel}`} />
+    <Text
+      variant="label"
+      style={mealIngredientQuantityStyle}
+      value={`${quantityLabel} ${unitLabel}`}
+    />
     {onRemove === undefined ? null : (
       <Button
         variant="ghost"
