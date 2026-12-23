@@ -1126,6 +1126,15 @@ export const en = {
   },
   lists: {
     heading: "Lists",
+    event: {
+      action: "Create calendar event",
+      emptyTitle: "Plan a shopping trip",
+      emptyBody:
+        "Creates a calendar event linked to this list. You can open it from the list and from the event.",
+      loadFailed: "We could not load the linked events.",
+      calendarsFailed: "We could not load your calendars.",
+      retry: "Try again",
+    },
     mobile: {
       collectionsTitle: "Lists",
       collectionsCount_one: "{{count}} collection",

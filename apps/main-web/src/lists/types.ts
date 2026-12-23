@@ -94,3 +94,13 @@ export type ListsSortPreference = {
 };
 
 export type OpenList = (listId: string) => void;
+
+export type ListEventCreation = {
+  readonly isCreating: boolean;
+  readonly isPreparing: boolean;
+  readonly calendarsFailed: boolean;
+  readonly start: () => void;
+  readonly stop: () => void;
+  readonly failCalendars: () => void;
+  readonly setIsPreparing: (isPreparing: boolean) => void;
+};
