@@ -561,6 +561,28 @@ describe("NewEventModal after-create link step", () => {
     expect(createCalendarEvent).not.toHaveBeenCalled();
   });
 
+  it("keeps the form and its title when the given creator fails", async () => {
+    const onSaved = vi.fn();
+    render(
+      <NewEventModal
+        calendars={[STUDIO]}
+        timeZone="UTC"
+        onClose={vi.fn()}
+        onSaved={onSaved}
+        initialTitle="Trip plan"
+        createEvent={vi.fn(async () => Promise.reject(new Error("down")))}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Create Event" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "We could not save this event. Try again.",
+    );
+    expect(screen.getByLabelText("Title")).toHaveValue("Trip plan");
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
   it("reports saved only after the event is created and linked", async () => {
     const onSaved = vi.fn();
     const run = vi.fn(async () => undefined);
