@@ -1833,6 +1833,10 @@ export const en = {
         archiveHeading: "Archive ingredient",
         archiveBody: "Archive this ingredient? Meals that use it keep working.",
       },
+      summary: {
+        kcal: "{{amount}} kcal",
+        none: "None",
+      },
       units: {
         weight: "Weight (g)",
         volume: "Volume (ml)",
