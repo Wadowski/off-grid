@@ -5,6 +5,9 @@ import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
 export const addToPlanDialogStyle: CSSProperties = {
+  border: "none",
+  borderRadius: cssVar("radius-lg"),
+  background: cssVar("color-surface"),
   display: "grid",
   gap: tokens.space[4],
   width: "min(28rem, 92vw)",
@@ -43,4 +46,9 @@ export const addToPlanActionsStyle: CSSProperties = {
   display: "flex",
   justifyContent: "flex-end",
   gap: tokens.space[2],
+};
+
+export const addToPlanLegendStyle: CSSProperties = {
+  padding: 0,
+  marginBottom: tokens.space[2],
 };

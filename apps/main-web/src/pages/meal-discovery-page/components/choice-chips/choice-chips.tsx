@@ -18,7 +18,7 @@ export const ChoiceChips = ({ choices, selected, onToggle }: ChoiceChipsProps) =
           label={
             <span style={choiceChipLabelStyle}>
               {isSelected ? <MaterialIcon name="check" size="14px" color="currentColor" /> : null}
-              <Text variant="action" value={choice.label} />
+              <Text variant="label" element="span" value={choice.label} />
             </span>
           }
         />

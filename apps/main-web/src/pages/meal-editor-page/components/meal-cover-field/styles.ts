@@ -16,7 +16,6 @@ export const coverPreviewStyle: CSSProperties = {
   alignItems: "center",
   justifyContent: "center",
   overflow: "hidden",
-  padding: tokens.space[2],
   textAlign: "center",
   borderRadius: cssVar("radius-md"),
   background: cssVar("color-surface-2"),

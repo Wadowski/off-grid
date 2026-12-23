@@ -20,6 +20,7 @@ import {
   addToPlanDialogStyle,
   addToPlanFieldsStyle,
   addToPlanGroupStyle,
+  addToPlanLegendStyle,
   addToPlanMealStyle,
   addToPlanSheetStyle,
 } from "./styles.js";
@@ -101,7 +102,7 @@ export const AddToPlanSheet = ({ card, onClose }: AddToPlanSheetProps) => {
         )}
       </div>
       <fieldset style={addToPlanGroupStyle}>
-        <legend>
+        <legend style={addToPlanLegendStyle}>
           <Text variant="label" textId="food.addToPlan.date" />
         </legend>
         <ChoiceChips
@@ -117,7 +118,7 @@ export const AddToPlanSheet = ({ card, onClose }: AddToPlanSheetProps) => {
         />
       </fieldset>
       <fieldset style={addToPlanGroupStyle}>
-        <legend>
+        <legend style={addToPlanLegendStyle}>
           <Text variant="label" textId="food.addToPlan.foodType" />
         </legend>
         <ChoiceChips

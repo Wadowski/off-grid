@@ -5,6 +5,9 @@ import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
 export const pickerDialogStyle: CSSProperties = {
+  border: "none",
+  borderRadius: cssVar("radius-lg"),
+  background: cssVar("color-surface"),
   display: "grid",
   gap: tokens.space[3],
   width: "min(40rem, 92vw)",

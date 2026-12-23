@@ -17,6 +17,7 @@ import {
   filtersActionsStyle,
   filtersDialogStyle,
   filtersGroupStyle,
+  filtersLegendStyle,
   filtersHeaderStyle,
   filtersNoteStyle,
   filtersSheetStyle,
@@ -53,7 +54,7 @@ export const MealFiltersDialog = ({
         </Button>
       </div>
       <fieldset style={filtersGroupStyle}>
-        <legend>
+        <legend style={filtersLegendStyle}>
           <Text variant="label" textId="food.discovery.mealType" />
         </legend>
         <ChoiceChips
@@ -68,7 +69,7 @@ export const MealFiltersDialog = ({
         <Text variant="error" role="alert" textId="food.discovery.filtersFailed" />
       ) : null}
       <fieldset style={filtersGroupStyle}>
-        <legend>
+        <legend style={filtersLegendStyle}>
           <Text variant="label" textId="food.discovery.diet" />
         </legend>
         <ChoiceChips
@@ -83,7 +84,7 @@ export const MealFiltersDialog = ({
         />
       </fieldset>
       <fieldset style={filtersGroupStyle}>
-        <legend>
+        <legend style={filtersLegendStyle}>
           <Text variant="label" textId="food.discovery.allergens" />
         </legend>
         <ChoiceChips
@@ -98,7 +99,7 @@ export const MealFiltersDialog = ({
         />
       </fieldset>
       <fieldset style={filtersGroupStyle}>
-        <legend>
+        <legend style={filtersLegendStyle}>
           <Text variant="label" textId="food.discovery.prepTime" />
         </legend>
         <ChoiceChips

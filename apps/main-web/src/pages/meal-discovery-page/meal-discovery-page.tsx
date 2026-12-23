@@ -32,6 +32,7 @@ import {
   discoveryGridStyle,
   discoveryMoreStyle,
   discoveryPageStyle,
+  discoveryResultsStyle,
   discoverySearchStyle,
   discoveryToolbarStyle,
 } from "./styles.js";
@@ -139,7 +140,7 @@ export const MealDiscoveryPage = () => {
         }
       >
         {(cards) => (
-          <>
+          <div style={discoveryResultsStyle}>
             <div style={discoveryGridStyle}>
               {cards.map((card) => (
                 <MealCardView
@@ -164,7 +165,7 @@ export const MealDiscoveryPage = () => {
                 </Button>
               </div>
             ) : null}
-          </>
+          </div>
         )}
       </AsyncResourceView>
       {dialog?.kind === "filters" ? (

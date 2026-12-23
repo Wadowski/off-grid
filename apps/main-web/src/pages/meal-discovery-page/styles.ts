@@ -52,3 +52,8 @@ export const discoveryMoreStyle: CSSProperties = {
   justifyItems: "center",
   gap: tokens.space[2],
 };
+
+export const discoveryResultsStyle: CSSProperties = {
+  display: "grid",
+  gap: tokens.space[3],
+};

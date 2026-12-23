@@ -5,6 +5,9 @@ import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
 export const filtersDialogStyle: CSSProperties = {
+  border: "none",
+  borderRadius: cssVar("radius-lg"),
+  background: cssVar("color-surface"),
   display: "grid",
   gap: tokens.space[4],
   width: "min(37.5rem, 92vw)",
@@ -41,4 +44,9 @@ export const filtersActionsStyle: CSSProperties = {
   display: "flex",
   justifyContent: "flex-end",
   gap: tokens.space[2],
+};
+
+export const filtersLegendStyle: CSSProperties = {
+  padding: 0,
+  marginBottom: tokens.space[2],
 };
