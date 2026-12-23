@@ -3,40 +3,50 @@
 
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { sessionOf } from "../support/factories/calendar-events.js";
-import { listCalendars } from "../support/factories/calendar.js";
-import type { StoredList } from "../support/factories/types.js";
-import { bearer } from "../support/family-sessions.js";
+import { listEventsOf, sessionOf } from "../support/factories/calendar-events.js";
+import { listCalendars, type Calendar } from "../support/factories/calendar.js";
+import { createListEvent } from "../support/create-list-event.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
-import { ownSessionOf } from "../support/own-session.js";
 import { webBaseUrl } from "../support/stack.js";
+import { storedListNamed } from "../support/stored-list-named.js";
 
 const { Given, When, Then } = createBdd(test);
 
-const PHONE_VIEWPORT = { width: 375, height: 812 };
 const DESKTOP_VIEWPORT = { width: 1280, height: 800 };
 const ALL_VIEW = "all";
 const SHARED_VIEW_PREFIX = "shared-";
 const ANNA = "Anna";
-const EVENT_START = "2026-12-20T09:00:00Z";
-const EVENT_END = "2026-12-20T10:00:00Z";
 const LOAD_TIMEOUT_MS = 20_000;
+const LIST_EVENT_ROUTE = /\/api\/lists\/[^/]+\/calendar-event$/;
 
-const storedListNamed = (world: ScenarioWorld, title: string): StoredList => {
-  const list = world.lists?.lists[title];
-  if (list === undefined) {
-    throw new Error(`The list ${title} was not set up in this scenario.`);
-  }
-  return list;
+const calendarsOfAnna = async (world: ScenarioWorld): Promise<Calendar[]> =>
+  listCalendars(world.api, await sessionOf(world, ANNA));
+
+const defaultCalendarIn = async (
+  world: ScenarioWorld,
+  familyId: string | null,
+): Promise<Calendar> => {
+  let found: Calendar | undefined;
+  await expect
+    .poll(
+      async () => {
+        found = (await calendarsOfAnna(world)).find(
+          (calendar) => calendar.familyId === familyId && calendar.isDefault,
+        );
+        return found !== undefined;
+      },
+      { message: "The default calendar was not created in time", timeout: LOAD_TIMEOUT_MS },
+    )
+    .toBe(true);
+  return found as Calendar;
 };
 
-const defaultCalendarOfAnna = async (world: ScenarioWorld) => {
-  const calendars = await listCalendars(world.api, await ownSessionOf(world));
-  const calendar = calendars.find((candidate) => candidate.isDefault);
-  if (calendar === undefined) {
-    throw new Error("Anna has no default calendar.");
+const familyIdOfList = (world: ScenarioWorld, title: string): string => {
+  const { familyId } = storedListNamed(world, title);
+  if (familyId === null) {
+    throw new Error(`The list ${title} is not a family list.`);
   }
-  return calendar;
+  return familyId;
 };
 
 const openDetail = async (
@@ -67,10 +77,14 @@ const linkedEventRow = (page: Page, title: string) =>
 
 const eventModalOf = (page: Page) => page.getByTestId("new-event-modal");
 
+const titleFieldOf = (page: Page) => eventModalOf(page).getByLabel("Title", { exact: true });
+
+const calendarFieldOf = (page: Page) => eventModalOf(page).getByLabel("Calendar", { exact: true });
+
 const createFromList = async (page: Page, title: string, submitLabel: string): Promise<void> => {
   await page.getByTestId("list-create-event").click();
   const modal = eventModalOf(page);
-  await modal.getByLabel("Title").fill(title);
+  await modal.getByLabel("Title", { exact: true }).fill(title);
   await modal.getByRole("button", { name: submitLabel, exact: true }).click();
   await expect(modal).toBeHidden({ timeout: LOAD_TIMEOUT_MS });
 };
@@ -79,17 +93,10 @@ Given(
   /^Anna has created the event "([^"]*)" from the list "([^"]*)"$/,
   async ({ world }, eventTitle: string, listTitle: string) => {
     const list = storedListNamed(world, listTitle);
-    const calendar = await defaultCalendarOfAnna(world);
-    const response = await world.api.post(`/api/lists/${list.id}/calendar-event`, {
-      headers: bearer(await sessionOf(world, ANNA)),
-      data: {
-        calendarId: calendar.id,
-        title: eventTitle,
-        isAllDay: false,
-        startsAt: EVENT_START,
-        endsAt: EVENT_END,
-      },
-      failOnStatusCode: false,
+    const calendar = await defaultCalendarIn(world, null);
+    const response = await createListEvent(world.api, await sessionOf(world, ANNA), list.id, {
+      calendarId: calendar.id,
+      title: eventTitle,
     });
     expect(response.status(), `could not create the event ${eventTitle}`).toBe(201);
   },
@@ -133,7 +140,6 @@ When(/^Anna creates the event "([^"]*)" from the list$/, async ({ page }, title:
 When(
   /^Anna creates the event "([^"]*)" from the list on a phone$/,
   async ({ page }, title: string) => {
-    await page.setViewportSize(PHONE_VIEWPORT);
     await createFromList(page, title, "Add");
   },
 );
@@ -154,20 +160,19 @@ Then("the list offers to create a calendar event", async ({ page }) => {
 });
 
 Then("the list offers no calendar event", async ({ page }) => {
-  await expect(page.getByTestId("list-detail-body").getByRole("checkbox").first()).toBeVisible({
-    timeout: LOAD_TIMEOUT_MS,
-  });
+  const detail = page.getByTestId("list-detail-body").or(page.getByTestId("lists-mobile-detail"));
+  await expect(detail.getByRole("checkbox").first()).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
   await expect(page.getByTestId("list-create-event")).toHaveCount(0);
   await expect(eventCardOf(page)).toHaveCount(0);
 });
 
 Then("the event form has the title {string}", async ({ page }, title: string) => {
-  await expect(eventModalOf(page).getByLabel("Title")).toHaveValue(title);
+  await expect(titleFieldOf(page)).toHaveValue(title);
 });
 
 Then("the event form has Anna's default calendar chosen", async ({ page, world }) => {
-  const calendar = await defaultCalendarOfAnna(world);
-  await expect(eventModalOf(page).getByLabel("Calendar")).toHaveValue(calendar.id);
+  const calendar = await defaultCalendarIn(world, null);
+  await expect(calendarFieldOf(page)).toHaveValue(calendar.id);
 });
 
 Then(/^the list shows the linked event "([^"]*)"$/, async ({ page }, title: string) => {
@@ -197,4 +202,61 @@ Then(/^the list "([^"]*)" is shown$/, async ({ page }, title: string) => {
   await expect(page.getByTestId("list-detail-header")).toContainText(title, {
     timeout: LOAD_TIMEOUT_MS,
   });
+});
+
+When("Anna cancels the event form", async ({ page }) => {
+  await eventModalOf(page).getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(eventModalOf(page)).toBeHidden();
+});
+
+Given("saving an event from a list fails", async ({ page }) => {
+  await page.route(LIST_EVENT_ROUTE, (route) =>
+    route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
+  );
+});
+
+When(/^Anna tries to save the event "([^"]*)"$/, async ({ page }, title: string) => {
+  await titleFieldOf(page).fill(title);
+  await eventModalOf(page).getByRole("button", { name: "Create Event", exact: true }).click();
+});
+
+Then(
+  /^the event form keeps the title "([^"]*)" and says it could not save$/,
+  async ({ page }, title: string) => {
+    await expect(eventModalOf(page).getByRole("alert")).toHaveText(
+      "We could not save this event. Try again.",
+      { timeout: LOAD_TIMEOUT_MS },
+    );
+    await expect(titleFieldOf(page)).toHaveValue(title);
+  },
+);
+
+Then("the list shows no linked event", async ({ page }) => {
+  await expect(page.getByTestId("list-create-event")).toBeVisible();
+  await expect(eventCardOf(page).getByTestId("entity-link-list")).toHaveCount(0);
+});
+
+Then(/^Anna has no calendar event "([^"]*)"$/, async ({ world }, title: string) => {
+  const session = await sessionOf(world, ANNA);
+  for (const calendar of await calendarsOfAnna(world)) {
+    const response = await listEventsOf(world.api, session, calendar.id);
+    expect(response.status(), "Anna cannot list one of her calendars").toBe(200);
+    const body = (await response.json()) as { events: { title: string }[] };
+    expect(body.events.map((event) => event.title)).not.toContain(title);
+  }
+});
+
+Then(
+  /^the event form has the family's default calendar chosen for the list "([^"]*)"$/,
+  async ({ page, world }, title: string) => {
+    const calendar = await defaultCalendarIn(world, familyIdOfList(world, title));
+    await expect(calendarFieldOf(page)).toHaveValue(calendar.id);
+  },
+);
+
+Then("the event form offers no personal calendar", async ({ page, world }) => {
+  const personal = (await calendarsOfAnna(world)).filter((calendar) => calendar.familyId === null);
+  for (const calendar of personal) {
+    await expect(calendarFieldOf(page).locator(`option[value="${calendar.id}"]`)).toHaveCount(0);
+  }
 });
