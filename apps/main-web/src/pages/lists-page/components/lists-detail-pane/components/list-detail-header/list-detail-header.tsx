@@ -37,7 +37,7 @@ export const ListDetailHeader = ({
         ) : (
           <Text variant="heading" value={title} />
         )}
-        <div style={listDetailMetaStyle}>
+        <div className="og-meta-list" style={listDetailMetaStyle}>
           <Text
             variant="caption"
             textId={listType === "shopping" ? "lists.rail.shopping" : "lists.rail.general"}

@@ -51,6 +51,7 @@ export const MobileItemRow = ({
       <span style={mobileItemTextStyle}>
         <Checkbox
           data-testid="list-item-checkbox"
+          labelClassName=""
           checked={item.checked}
           disabled={readOnly}
           onChange={(event) => handlers.onToggle(item, event.target.checked)}

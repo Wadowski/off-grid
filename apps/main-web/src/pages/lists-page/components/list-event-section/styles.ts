@@ -16,6 +16,7 @@ export const listEventSectionStyle: CSSProperties = {
 
 export const listEventMessageStyle: CSSProperties = {
   display: "grid",
+  flex: "1 1 9rem",
   justifyItems: "start",
   gap: tokens.space[1],
 };

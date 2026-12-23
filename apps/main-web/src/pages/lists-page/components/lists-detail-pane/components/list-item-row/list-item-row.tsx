@@ -36,6 +36,7 @@ export const ListItemRow = ({ item, readOnly, assignees, handlers }: ListItemRow
     >
       <Checkbox
         data-testid="list-item-checkbox"
+        labelClassName=""
         checked={item.checked}
         disabled={readOnly}
         onChange={(event) => handlers.onToggle(item, event.target.checked)}

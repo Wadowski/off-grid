@@ -131,7 +131,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
       <MobileDetailTopBar title={renderTitle()} backTo={toListsPath({ view })} />
       <div style={mobileDetailBodyStyle}>
         {list === null ? null : (
-          <div style={mobileDetailMetaStyle}>
+          <div className="og-meta-list" style={mobileDetailMetaStyle}>
             <Text
               variant="caption"
               textId={listType === "shopping" ? "lists.rail.shopping" : "lists.rail.general"}

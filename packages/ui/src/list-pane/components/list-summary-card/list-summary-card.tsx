@@ -59,7 +59,9 @@ export const ListSummaryCard = ({
                 data-testid={testIds.time}
               />
             </span>
-            <span style={listSummaryCardMetaStyle}>{meta}</span>
+            <span className="og-meta-list" style={listSummaryCardMetaStyle}>
+              {meta}
+            </span>
             {progress === null ? null : (
               <span style={listSummaryCardProgressStyle} data-testid={testIds.progress}>
                 <ProgressBar
