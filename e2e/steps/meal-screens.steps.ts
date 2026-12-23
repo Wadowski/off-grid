@@ -123,7 +123,7 @@ const createIngredientThroughApi = async (
 };
 
 const rememberCreatedMeal = async (world: ScenarioWorld, page: Page): Promise<void> => {
-  await page.waitForURL(/\/meals\/[^/]+$/);
+  await page.waitForURL(/\/meals\/(?!new$)[^/]+$/);
   const id = new URL(page.url()).pathname.split("/").pop() ?? "";
   world.foodMeal = { id, versionNumber: 1 };
 };
