@@ -155,6 +155,17 @@ export const createFilesClient = (client: ApiClient) => ({
       }),
     ),
 
+  createSharedCoverTicket: async (fileId: string, signal?: AbortSignal) =>
+    contentTicketSchema.parse(
+      await client.request(
+        "POST",
+        fillRoute(filesRoutes.sharedCoverContentTickets, { id: fileId }),
+        undefined,
+        undefined,
+        signal,
+      ),
+    ),
+
   contentTicketUrl: (ticket: string): string =>
     `${client.baseUrl}${fillRoute(filesRoutes.fileContentByTicket, { ticket })}`,
 

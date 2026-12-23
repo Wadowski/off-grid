@@ -11,6 +11,7 @@ export const foodRoutes = {
   ingredient: "/food/ingredients/:id",
   archiveIngredient: "/food/ingredients/:id/archive",
   mealVersionNutrition: "/food/meals/:id/versions/:v/nutrition",
+  mealTypes: "/food/meal-types",
   meals: "/food/meals",
   meal: "/food/meals/:id",
   mealVersions: "/food/meals/:id/versions",

@@ -30,6 +30,7 @@ import {
   foodIngredientSchema,
   foodIngredientSearchQuerySchema,
   foodMealListSchema,
+  foodMealTypeListSchema,
   foodMealVersionSchema,
   foodMealSearchQuerySchema,
   foodNutrientListSchema,
@@ -150,15 +151,26 @@ export const createFoodClient = (client: ApiClient) => ({
     await client.request("DELETE", mealPlanItemRoute(date, itemId, foodRoutes.mealPlanItem));
   },
 
-  searchMeals: async (query: FoodMealSearchQuery) => {
-    const params = new URLSearchParams();
-    const parsed = foodMealSearchQuerySchema.parse(query);
-    if (parsed.q !== undefined) params.set("q", parsed.q);
-    params.set("limit", String(parsed.limit));
+  searchMeals: async (query: FoodMealSearchQuery, signal?: AbortSignal) => {
+    const { includeArchived, ...filters } = foodMealSearchQuerySchema.parse(query);
     return foodMealListSchema.parse(
-      await client.request("GET", `${foodRoutes.meals}?${params.toString()}`),
+      await client.request(
+        "GET",
+        withNoteListQuery(foodRoutes.meals, {
+          ...filters,
+          includeArchived: includeArchived || undefined,
+        }),
+        undefined,
+        undefined,
+        signal,
+      ),
     );
   },
+
+  listMealTypes: async (signal?: AbortSignal) =>
+    foodMealTypeListSchema.parse(
+      await client.request("GET", foodRoutes.mealTypes, undefined, undefined, signal),
+    ),
 
   getMealVersion: async (mealId: string, versionNumber: number) =>
     foodMealVersionSchema.parse(
