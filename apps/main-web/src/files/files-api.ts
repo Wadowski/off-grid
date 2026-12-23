@@ -112,3 +112,6 @@ export const getSharedCoverUrl = async (fileId: string, signal?: AbortSignal): P
   const { ticket } = await webFilesClient.createSharedCoverTicket(fileId, signal);
   return webFilesClient.contentTicketUrl(ticket);
 };
+
+export const getInlineFileUrl = (fileId: string): Promise<string> =>
+  getContentTicketUrl(fileId as FileEntry["id"], { disposition: "inline" });

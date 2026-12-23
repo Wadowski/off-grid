@@ -39,3 +39,14 @@ export type MealCard = {
   readonly carbohydrates: MealCardNutrient | undefined;
   readonly fat: MealCardNutrient | undefined;
 };
+
+export type MealNutrientCell = {
+  readonly code: "energy" | "protein" | "carbohydrates" | "fat";
+  readonly labelTextId:
+    | "food.discovery.kcal"
+    | "food.discovery.protein"
+    | "food.discovery.carbs"
+    | "food.discovery.fat";
+  readonly amount: number | undefined;
+  readonly partial: boolean;
+};

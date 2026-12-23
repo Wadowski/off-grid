@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useCallback, useEffect, useState } from "react";
-import { getSharedCoverUrl } from "./files-api.js";
-import type { SharedCover, SharedCoverState } from "./types.js";
+import type { ImageUrl, ImageUrlLoad, ImageUrlState } from "./types.js";
 
-export const useSharedCover = (fileId: string | null): SharedCover => {
-  const [state, setState] = useState<SharedCoverState>({ status: "loading" });
+export const useImageUrl = (fileId: string | null, load: ImageUrlLoad): ImageUrl => {
+  const [state, setState] = useState<ImageUrlState>({ status: "loading" });
 
   useEffect(() => {
     if (fileId === null) {
@@ -15,7 +14,7 @@ export const useSharedCover = (fileId: string | null): SharedCover => {
     }
     const request = new AbortController();
     setState({ status: "loading" });
-    getSharedCoverUrl(fileId, request.signal)
+    load(fileId, request.signal)
       .then((src) => {
         if (!request.signal.aborted) {
           setState({ status: "ready", src });
@@ -27,7 +26,7 @@ export const useSharedCover = (fileId: string | null): SharedCover => {
         }
       });
     return () => request.abort();
-  }, [fileId]);
+  }, [fileId, load]);
 
   const reportFailure = useCallback(() => setState({ status: "unavailable" }), []);
 

@@ -14,6 +14,7 @@ import { toCreateMealRequest } from "../../meals/to-create-meal-request.js";
 import type { MealEditorStep, MealEditorValues } from "../../meals/to-create-meal-request.js";
 import { toEditorValues } from "../../meals/to-editor-values.js";
 import type { MealIngredientLineValues } from "../../meals/to-meal-ingredient-input.js";
+import { MealCoverField } from "./components/meal-cover-field/meal-cover-field.js";
 import { mealEditorPageStyle } from "./styles.js";
 
 type IngredientLine = MealIngredientLineValues & {
@@ -149,6 +150,9 @@ export const MealEditorPage = () => {
           }
         />
         {editor.loaded ? null : <Text variant="body" textId="food.mealEditor.loading" />}
+        {editor.owned && editor.loaded ? (
+          <MealCoverField coverFileId={coverFileId} onChange={setCoverFileId} />
+        ) : null}
         <TextField
           label={<Text variant="label" textId="food.mealEditor.title" />}
           value={title}
