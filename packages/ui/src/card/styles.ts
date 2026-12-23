@@ -11,3 +11,15 @@ export const cardStyle: CSSProperties = {
   color: cssVar("color-fg"),
   boxShadow: cssVar("elevation-2"),
 };
+
+export const outlinedCardStyle: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  gap: cssVar("space-8"),
+  minWidth: 0,
+  padding: cssVar("space-4"),
+  borderRadius: cssVar("radius-lg"),
+  border: `1px solid ${cssVar("color-surface-2")}`,
+  background: cssVar("color-surface"),
+  color: cssVar("color-fg"),
+};
