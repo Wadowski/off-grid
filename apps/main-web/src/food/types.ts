@@ -63,6 +63,23 @@ export type IngredientErrorTextId =
 export type UnitChoiceTextIds = {
   readonly label: ParseKeys;
   readonly basis: ParseKeys;
+  readonly per: ParseKeys;
+  readonly energyPer: ParseKeys;
+};
+
+export type NamedCode = {
+  readonly code: string;
+  readonly name: string;
+};
+
+export type IngredientRowValues = {
+  readonly categoryName: string | undefined;
+  readonly unitChoice: UnitChoice;
+  readonly energy: string | undefined;
+  readonly protein: string | undefined;
+  readonly carbohydrates: string | undefined;
+  readonly fat: string | undefined;
+  readonly allergenNames: readonly string[];
 };
 
 export type FoodReferenceState = {
@@ -76,6 +93,7 @@ export type IngredientSearchState = {
   readonly status: AsyncStatus;
   readonly hasMore: boolean;
   readonly loadingMore: boolean;
+  readonly isCatalogEmpty: boolean;
   readonly loadMore: () => Promise<void>;
   readonly reload: () => Promise<void>;
 };
