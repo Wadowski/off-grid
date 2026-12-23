@@ -13,5 +13,8 @@ export const toEntityLinkTone = (
   if (entityType === "note") {
     return "note";
   }
+  if (entityType === "list") {
+    return "list";
+  }
   return isFolder === true ? "folder" : "file";
 };

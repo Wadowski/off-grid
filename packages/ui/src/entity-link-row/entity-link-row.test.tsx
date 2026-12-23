@@ -55,6 +55,23 @@ describe("EntityLinkRow", () => {
     expect(screen.getByTestId("entity-link-row")).toHaveAttribute("data-tone", "note");
   });
 
+  it("draws a list row with the checklist icon and names it a list", () => {
+    renderWithI18n(
+      <EntityLinkRow
+        entityType="list"
+        title="Groceries"
+        variant="full"
+        mode="view"
+        onActivate={vi.fn()}
+      />,
+    );
+
+    const row = screen.getByTestId("entity-link-row");
+    expect(row).toHaveAttribute("data-tone", "list");
+    expect(row.querySelector('[data-icon="checklist"]')).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Groceries, List" })).toBeInTheDocument();
+  });
+
   it("ends every row with an arrow_outward icon in a muted trailing slot, on both variants", () => {
     const { container, rerender } = renderWithI18n(
       <EntityLinkRow entityType="file" title="Invoice.pdf" variant="full" mode="view" />,
