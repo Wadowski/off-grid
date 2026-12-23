@@ -1687,7 +1687,14 @@ export const en = {
   },
   food: {
     mealDetails: {
+      back: "Meal planner",
       edit: "Edit or branch",
+      servings_one: "{{count}} serving",
+      servings_other: "{{count}} servings",
+      loadFailed: "The meal could not be loaded.",
+      kcal: "kcal",
+      ingredientsHeading: "Ingredients",
+      stepsHeading: "Steps",
       nutritionHeading: "Nutrition per serving",
       noNutrition: "No nutrition data yet",
       partial: "Partial",

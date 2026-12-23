@@ -144,6 +144,7 @@ export const tokensStylesheet = [
   `.og-select-field { transition: background-color var(--og-motion-duration-fast) var(--og-motion-ease-standard), box-shadow var(--og-motion-duration-fast) var(--og-motion-ease-standard); }`,
   `.og-select-field:focus-within { box-shadow: var(--og-elevation-focus); }`,
   `.og-divided-row + .og-divided-row { border-top: 1px solid var(--og-color-surface-2); }`,
+  `html:has(.og-phone-action-bar) { scroll-padding-bottom: 9rem; }`,
   `.og-checkbox-label { background: var(--og-color-surface-low); transition: background-color var(--og-motion-duration-fast) var(--og-motion-ease-standard); }`,
   `.og-select-chevron { display: inline-flex; transition: transform var(--og-motion-duration-base) var(--og-motion-ease-standard); }`,
   `.og-select-field-frame:focus-within .og-select-chevron { transform: rotate(180deg); }`,
