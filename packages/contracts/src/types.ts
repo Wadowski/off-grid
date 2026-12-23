@@ -3,6 +3,11 @@
 
 import type { z } from "zod";
 import type {
+  createFoodMealRequestSchema,
+  foodMealSearchQuerySchema,
+  publishFoodMealVersionRequestSchema,
+} from "./food-meal-schemas.js";
+import type {
   createFoodIngredientRequestSchema,
   foodIngredientSearchQuerySchema,
   updateFoodIngredientRequestSchema,
@@ -11,7 +16,6 @@ import type {
   addFoodMealPlanItemRequestSchema,
   moveFoodMealPlanItemRequestSchema,
 } from "./food-meal-plan-schemas.js";
-import type { foodMealSearchQuerySchema } from "./food-meal-schemas.js";
 import type { listTypeSchema } from "./list-type-schema.js";
 import type { createListCalendarEventRequestSchema } from "./create-list-calendar-event-request-schema.js";
 import type { createListShareRequestSchema } from "./create-list-share-request-schema.js";
@@ -167,6 +171,8 @@ export type SetListItemCheckedRequest = z.input<typeof setListItemCheckedRequest
 export type CreateFoodIngredientRequest = z.input<typeof createFoodIngredientRequestSchema>;
 export type UpdateFoodIngredientRequest = z.input<typeof updateFoodIngredientRequestSchema>;
 export type FoodIngredientSearchQuery = z.input<typeof foodIngredientSearchQuerySchema>;
+export type CreateFoodMealRequest = z.input<typeof createFoodMealRequestSchema>;
+export type PublishFoodMealVersionRequest = z.input<typeof publishFoodMealVersionRequestSchema>;
 
 export type AddFoodMealPlanItemRequest = z.input<typeof addFoodMealPlanItemRequestSchema>;
 export type MoveFoodMealPlanItemRequest = z.input<typeof moveFoodMealPlanItemRequestSchema>;

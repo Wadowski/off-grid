@@ -13,6 +13,26 @@ await i18n.init({
     en: {
       translation: {
         skeleton: { loading: "Loading…" },
+        food: {
+          mealStepRow: {
+            stepLabel: "Step {{number}}",
+            earlyPrep: "Early prep",
+            leadTime: "{{hours}} h ahead",
+          },
+          mealIngredientLine: {
+            name: "Ingredient",
+            quantity: "Quantity",
+            unit: "Unit",
+            remove: "Remove",
+            removeLabel: "Remove ingredient",
+          },
+          mealVersions: {
+            heading: "Version history",
+            version: "Version {{number}}",
+            current: "Current",
+            empty: "No versions yet",
+          },
+        },
         role: { label: "Role" },
         toast: { dismiss: "Dismiss", regionLabel: "Notifications" },
         toastTest: {

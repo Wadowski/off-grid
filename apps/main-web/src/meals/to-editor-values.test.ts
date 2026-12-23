@@ -1,0 +1,48 @@
+// SPDX-FileCopyrightText: 2026 Dominik Wadowski
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+import { describe, expect, it } from "vitest";
+import type { FoodIngredient } from "../food/types.js";
+import { toEditorValues } from "./to-editor-values.js";
+
+const oatsId = "7f1c2d3e-0000-4000-8000-000000000001";
+
+const ingredientsById = new Map([
+  [oatsId, { id: oatsId, name: "Oats", unit: "g" } as unknown as FoodIngredient],
+]);
+
+const version = {
+  title: "Porridge",
+  description: null,
+  servings: 2,
+  ingredients: [{ ingredientId: oatsId, quantity: 80, optional: false }],
+  steps: [
+    { instruction: "Cook the oats", prepLeadTimeMinutes: null, prepLabel: null },
+    { instruction: "Marinate", prepLeadTimeMinutes: 120, prepLabel: "Soak" },
+  ],
+};
+
+describe("toEditorValues", () => {
+  it("copies the title, servings and an empty description", () => {
+    const values = toEditorValues(version, ingredientsById);
+
+    expect(values).toMatchObject({ title: "Porridge", description: "", servings: 2 });
+  });
+
+  it("shows each ingredient line in its stored unit", () => {
+    const values = toEditorValues(version, ingredientsById);
+
+    expect(values.ingredients).toEqual([
+      { ingredientId: oatsId, displayQuantity: 80, displayUnitCode: "g", optional: false },
+    ]);
+  });
+
+  it("turns a stored lead time back into hours for the prep fields", () => {
+    const values = toEditorValues(version, ingredientsById);
+
+    expect(values.steps).toEqual([
+      { instruction: "Cook the oats" },
+      { instruction: "Marinate", prep: { leadTimeHours: 2, prepLabel: "Soak" } },
+    ]);
+  });
+});
