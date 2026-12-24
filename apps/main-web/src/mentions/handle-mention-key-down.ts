@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { MentionPickerControls, RawKeyDownEvent } from "../types.js";
+import type { MentionPickerControls, MentionKeyEvent } from "./types.js";
 
 export const handleMentionKeyDown = (
-  event: RawKeyDownEvent,
+  event: MentionKeyEvent,
   picker: MentionPickerControls,
 ): boolean => {
   if (event.key === "Escape" && picker.isOpen) {

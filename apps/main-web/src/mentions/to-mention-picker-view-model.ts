@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { MentionPickerViewModel } from "@offgrid/ui";
-import type { MentionPickerView } from "../../../../../../notes/types.js";
+import type { MentionPickerView } from "./types.js";
 
 export const toMentionPickerViewModel = (view: MentionPickerView): MentionPickerViewModel =>
   view.kind === "list"

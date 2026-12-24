@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { MentionPickerView, MentionQuery, NoteMentionables } from "../types.js";
+import type { MentionPickerView, MentionQuery, Mentionables } from "./types.js";
 import { filterMentionPeople } from "./filter-mention-people.js";
 import { isSharedDisplayName } from "./is-shared-display-name.js";
 
@@ -9,7 +9,7 @@ const CLOSED: MentionPickerView = { kind: "closed" };
 
 export const toMentionPickerView = (
   query: MentionQuery | null,
-  mentionables: NoteMentionables,
+  mentionables: Mentionables,
   enabled: boolean,
 ): MentionPickerView => {
   if (!enabled || query === null || mentionables.status === "failed") {

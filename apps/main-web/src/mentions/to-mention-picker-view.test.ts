@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { describe, expect, it } from "vitest";
-import type { MentionQuery, NoteMentionables } from "../types.js";
+import type { MentionQuery, Mentionables } from "./types.js";
 import { toMentionPickerView } from "./to-mention-picker-view.js";
 
 const QUERY: MentionQuery = { start: 0, caret: 1, query: "" };
-const ready = (people: NoteMentionables["people"]): NoteMentionables => ({
+const ready = (people: Mentionables["people"]): Mentionables => ({
   status: "ready",
   people,
 });

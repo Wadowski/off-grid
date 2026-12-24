@@ -8,7 +8,7 @@ import type {
   MentionPickerControls,
   MentionQuery,
   UseMentionPickerOptions,
-} from "../types.js";
+} from "./types.js";
 import { applyMentionPick } from "./apply-mention-pick.js";
 import { findMentionQuery } from "./find-mention-query.js";
 import { toMentionPickerView } from "./to-mention-picker-view.js";

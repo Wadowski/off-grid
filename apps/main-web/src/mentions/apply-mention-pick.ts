@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { MentionQuery, TextChangeResult } from "../types.js";
+import type { TextChangeResult } from "../notes/types.js";
+import type { MentionQuery } from "./types.js";
 
 export const applyMentionPick = (
   content: string,

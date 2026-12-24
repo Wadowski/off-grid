@@ -3,7 +3,7 @@
 
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { TextChangeResult } from "../types.js";
+import type { TextChangeResult } from "../notes/types.js";
 import { useMentionPicker } from "./use-mention-picker.js";
 
 const BEN = { userId: "ben", displayName: "Ben" };

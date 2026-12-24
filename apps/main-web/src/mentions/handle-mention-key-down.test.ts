@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { describe, expect, it, vi } from "vitest";
-import type { MentionPickerControls } from "../types.js";
+import type { MentionPickerControls } from "./types.js";
 import { handleMentionKeyDown } from "./handle-mention-key-down.js";
 
 const keyEvent = (key: string) => ({

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { MentionSegment } from "../types.js";
+import type { MentionSegment } from "./types.js";
 import { isMentionBoundary } from "./is-mention-boundary.js";
 import { matchedNameAt } from "./matched-name-at.js";
 import { unambiguousMentionNames } from "./unambiguous-mention-names.js";

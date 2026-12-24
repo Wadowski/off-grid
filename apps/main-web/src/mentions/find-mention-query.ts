@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { MENTION_QUERY_MAX_LENGTH } from "../constants.js";
-import type { MentionQuery } from "../types.js";
-import { findLineStart } from "./find-line-start.js";
+import { MENTION_QUERY_MAX_LENGTH } from "./constants.js";
+import type { MentionQuery } from "./types.js";
+import { findLineStart } from "../notes/editor/find-line-start.js";
 import { isMentionBoundary } from "./is-mention-boundary.js";
-import { maskCode } from "./mask-code.js";
+import { maskCode } from "../notes/editor/mask-code.js";
 
 const AT = "@";
 
