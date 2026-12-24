@@ -36,6 +36,6 @@ export const trashListRowCompactStyle: CSSProperties = {
 
 export const trashListRowCompactTextStyle: CSSProperties = {
   display: "grid",
-  flex: 1,
+  flex: "1 1 8rem",
   minWidth: 0,
 };
