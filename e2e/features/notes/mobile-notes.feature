@@ -102,6 +102,7 @@ Feature: The phone notes screens with the folders and the folder list
 
   Scenario: The folder list shows a pinned note first with its checklist progress
     Given I am signed in as "Anna Kowalska", a regular member
+    And Anna prefers the list view
     And Anna has a personal folder "Recipes"
     And Anna has a pinned personal note "Lasagne" in the folder "Recipes" with three to-dos, two of them done
     And Anna has a personal note "Soup" in the folder "Recipes"

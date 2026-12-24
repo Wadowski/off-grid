@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Text } from "@offgrid/ui";
+import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatTodoDueDate } from "../../../../notes/format-todo-due-date.js";
@@ -83,14 +83,15 @@ export const TodoFlagControl = ({
             <>
               <Button
                 type="button"
-                variant="secondary"
+                variant="selected"
+                size="icon"
                 aria-pressed="true"
                 aria-label={t("notes.todo.flag.remove")}
                 disabled={disabled || saving}
                 onClick={() => void remove()}
                 data-testid="todo-flag-button"
               >
-                <Text variant="action" textId="notes.todo.flag.marked" />
+                <MaterialIcon name="flag" size="20px" color="currentColor" />
               </Button>
               <Button
                 type="button"
@@ -113,12 +114,14 @@ export const TodoFlagControl = ({
           ) : (
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
+              size="icon"
+              ariaLabelTextId="notes.todo.flag.mark"
               disabled={disabled || saving}
               onClick={() => setDialog("mark")}
               data-testid="todo-flag-button"
             >
-              <Text variant="action" textId="notes.todo.flag.mark" />
+              <MaterialIcon name="flag" size="20px" color="currentColor" />
             </Button>
           )}
         </>

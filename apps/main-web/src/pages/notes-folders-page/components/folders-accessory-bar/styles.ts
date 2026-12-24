@@ -18,3 +18,13 @@ export const foldersAccessoryBarStyle: CSSProperties = {
   background: cssVar("color-surface"),
   boxShadow: tokens.elevation[2],
 };
+
+export const foldersAccessoryNewFolderStyle: CSSProperties = {
+  flexShrink: 0,
+  whiteSpace: "nowrap",
+};
+
+export const foldersAccessoryComposeStyle: CSSProperties = {
+  flex: 1,
+  minWidth: 0,
+};

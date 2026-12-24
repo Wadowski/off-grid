@@ -496,7 +496,7 @@ Then(
   async ({ page }, title: string, restore: string, purge: string) => {
     const row = trashRowOf(page, title);
     await expect(row.getByTestId("trash-note-restore")).toHaveText(restore);
-    await expect(row.getByTestId("trash-note-purge")).toHaveText(purge);
+    await expect(row.getByTestId("trash-note-purge")).toHaveAccessibleName(purge);
   },
 );
 

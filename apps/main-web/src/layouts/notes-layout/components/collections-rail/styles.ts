@@ -21,3 +21,9 @@ export const collectionsRailSectionsStyle: CSSProperties = {
   gap: tokens.space[4],
   minWidth: 0,
 };
+
+export const collectionsRailSmartViewsStyle: CSSProperties = {
+  display: "grid",
+  gap: tokens.space[1],
+  minWidth: 0,
+};

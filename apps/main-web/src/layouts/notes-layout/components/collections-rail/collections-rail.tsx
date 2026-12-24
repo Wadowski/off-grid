@@ -21,7 +21,11 @@ import { OwnerSection } from "./components/owner-section/owner-section.js";
 import { RailLink } from "./components/rail-link/rail-link.js";
 import { SharedWithMeSection } from "./components/shared-with-me-section/shared-with-me-section.js";
 import { TagCloud } from "./components/tag-cloud/tag-cloud.js";
-import { collectionsRailSectionsStyle, collectionsRailStyle } from "./styles.js";
+import {
+  collectionsRailSectionsStyle,
+  collectionsRailSmartViewsStyle,
+  collectionsRailStyle,
+} from "./styles.js";
 import type { CollectionsRailProps } from "./types.js";
 
 export const CollectionsRail = ({
@@ -41,42 +45,44 @@ export const CollectionsRail = ({
 
   const renderSections = () => (
     <div style={collectionsRailSectionsStyle}>
-      <RailLink
-        to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_ALL })}
-        icon="description"
-        selected={isPersonalView(SMART_VIEW_ALL)}
-        count={personal.counts.all}
-        testId="rail-all-notes"
-      >
-        <Text variant="body" element="span" textId="notes.rail.allNotes" />
-      </RailLink>
-      <RailLink
-        to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_PINNED })}
-        icon="push_pin"
-        selected={isPersonalView(SMART_VIEW_PINNED)}
-        count={personal.counts.pinned}
-        testId="rail-pinned"
-      >
-        <Text variant="body" element="span" textId="notes.rail.pinned" />
-      </RailLink>
-      <RailLink
-        to={toNotesPath({ owner: TODO_OWNER, folder: SMART_VIEW_ALL })}
-        icon="checklist"
-        selected={selection.owner === TODO_OWNER}
-        count={toTodoCount(rail.owners)}
-        testId="rail-todo"
-      >
-        <Text variant="body" element="span" textId="notes.rail.todo" />
-      </RailLink>
-      <RailLink
-        to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_ARCHIVED })}
-        icon="archive"
-        selected={isPersonalView(SMART_VIEW_ARCHIVED)}
-        count={personal.counts.archived}
-        testId="rail-archived"
-      >
-        <Text variant="body" element="span" textId="notes.rail.archived" />
-      </RailLink>
+      <div style={collectionsRailSmartViewsStyle}>
+        <RailLink
+          to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_ALL })}
+          icon="description"
+          selected={isPersonalView(SMART_VIEW_ALL)}
+          count={personal.counts.all}
+          testId="rail-all-notes"
+        >
+          <Text variant="body" element="span" textId="notes.rail.allNotes" />
+        </RailLink>
+        <RailLink
+          to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_PINNED })}
+          icon="push_pin"
+          selected={isPersonalView(SMART_VIEW_PINNED)}
+          count={personal.counts.pinned}
+          testId="rail-pinned"
+        >
+          <Text variant="body" element="span" textId="notes.rail.pinned" />
+        </RailLink>
+        <RailLink
+          to={toNotesPath({ owner: TODO_OWNER, folder: SMART_VIEW_ALL })}
+          icon="checklist"
+          selected={selection.owner === TODO_OWNER}
+          count={toTodoCount(rail.owners)}
+          testId="rail-todo"
+        >
+          <Text variant="body" element="span" textId="notes.rail.todo" />
+        </RailLink>
+        <RailLink
+          to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_ARCHIVED })}
+          icon="archive"
+          selected={isPersonalView(SMART_VIEW_ARCHIVED)}
+          count={personal.counts.archived}
+          testId="rail-archived"
+        >
+          <Text variant="body" element="span" textId="notes.rail.archived" />
+        </RailLink>
+      </div>
       <OwnerSection
         owner={PERSONAL_OWNER}
         heading={<Text variant="label" element="span" textId="notes.rail.personal" />}
