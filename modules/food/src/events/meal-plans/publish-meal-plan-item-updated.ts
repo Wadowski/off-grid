@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { mealPlanItemUpdatedV1 } from "@offgrid/contracts";
+import { mealPlanItemUpdatedV2 } from "@offgrid/contracts";
 import { rawSqlExecutor, type ModuleTransaction } from "@offgrid/db";
 import { publishOwnedEvent } from "@offgrid/event-bus";
 import type { MealPlanItemRecord } from "../../types.js";
-import { toMealPlanItemPayload } from "./to-meal-plan-item-payload.js";
+import { toMealPlanItemPayloadV2 } from "./to-meal-plan-item-payload-v2.js";
 
 export const publishMealPlanItemUpdated = (
   tx: ModuleTransaction,
@@ -14,7 +14,7 @@ export const publishMealPlanItemUpdated = (
 ): Promise<number> =>
   publishOwnedEvent(
     rawSqlExecutor(tx),
-    mealPlanItemUpdatedV1,
+    mealPlanItemUpdatedV2,
     { userId: actorUserId, familyId: null, sourceVersion: item.version },
-    toMealPlanItemPayload(item),
+    toMealPlanItemPayloadV2(item),
   );

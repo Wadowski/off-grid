@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { z } from "zod";
+import { EVENT_TITLE_MAX_LENGTH } from "./constants.js";
 
-export const eventTitleSchema = z.string().trim().min(1).max(200);
+export const eventTitleSchema = z.string().trim().min(1).max(EVENT_TITLE_MAX_LENGTH);
 
 export const eventLocationSchema = z.string().trim().min(1).max(200);
 

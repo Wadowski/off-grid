@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { z } from "zod";
+import { MAX_STEPS_PER_VERSION } from "./constants.js";
 import { foodMealVersionNutritionSchema } from "./food-meal-nutrition-schemas.js";
 import { foodIngredientIdSchema } from "./food-ingredient-schemas.js";
 import { foodMealTypeCodesSchema } from "./food-meal-type-schemas.js";
@@ -11,8 +12,6 @@ import { timestampSchema } from "./timestamp-schema.js";
 import { uuidSchema } from "./uuid-schema.js";
 
 const MAX_INGREDIENTS_PER_VERSION = 200;
-
-const MAX_STEPS_PER_VERSION = 100;
 
 const MAX_IMAGES_PER_VERSION = 20;
 

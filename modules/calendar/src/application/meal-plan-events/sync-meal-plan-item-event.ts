@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { zonedLocalToInstant } from "@offgrid/contracts";
 import { withUserContext, type ModuleTransaction } from "@offgrid/db";
+import { slotStartingAt } from "../../domain/scheduling/slot-starting-at.js";
 import { DEFAULT_TIME_ZONE } from "../../domain/time-zone.js";
 import { MEAL_PLAN_MEAL_SUB_KEY, MEAL_PLAN_SOURCE_TYPE } from "../../domain/meal-plan-source.js";
 import { MEAL_PLAN_MODULE } from "../../domain/meal-plan-calendar.js";
@@ -15,11 +16,13 @@ import { findSourceLink } from "../../infrastructure/source-links/find-source-li
 import { writeSourceLink } from "../../infrastructure/source-links/write-source-link.js";
 import { findTimeZone } from "../../infrastructure/time-zones/find-time-zone.js";
 import { mealPlanEventTitle } from "../../domain/meal-plan-event-title.js";
-import type { MealPlanItemEventInput } from "./meal-plan-item-event-input.js";
+import type { MealPlanItemEventInput } from "../../types.js";
+import { syncMealPlanPrepEvents } from "./sync-meal-plan-prep-events.js";
 
 export const syncMealPlanItemEvent = async (
   tx: ModuleTransaction,
   input: MealPlanItemEventInput,
+  now: Date = new Date(),
 ): Promise<void> => {
   await withUserContext(tx, input.userId);
   const calendarId = await findManagedCalendarId(tx, input.userId, MEAL_PLAN_MODULE);
@@ -33,7 +36,7 @@ export const syncMealPlanItemEvent = async (
     userId: input.userId,
   };
   const existing = await findSourceLink(tx, key);
-  if (existing !== null && existing.sourceVersion > input.sourceVersion) {
+  if (existing !== null && existing.sourceVersion >= input.sourceVersion) {
     return;
   }
   const timeZone = (await findTimeZone(tx, input.userId)) ?? DEFAULT_TIME_ZONE;
@@ -41,7 +44,7 @@ export const syncMealPlanItemEvent = async (
   if (startsAt === undefined) {
     throw new Error("Meal plan item has an invalid date or start time.");
   }
-  const endsAt = new Date(startsAt.getTime() + input.durationMinutes * 60_000);
+  const { endsAt } = slotStartingAt(startsAt, input.durationMinutes);
   const title = mealPlanEventTitle(input.foodType, input.title);
 
   const current = existing === null ? null : await findEvent(tx, existing.eventId);
@@ -75,4 +78,23 @@ export const syncMealPlanItemEvent = async (
     sourceVersion: input.sourceVersion,
     timeOverridden: false,
   });
+
+  if (input.prep !== undefined) {
+    await syncMealPlanPrepEvents(
+      tx,
+      {
+        userId: input.userId,
+        calendarId,
+        itemId: input.itemId,
+        sourceVersion: input.sourceVersion,
+        foodType: input.foodType,
+        mealTitle: input.title,
+        mealStartsAt: startsAt,
+        mealVersionId: input.prep.mealVersionId,
+        timeZone,
+        now,
+      },
+      input.prep.steps,
+    );
+  }
 };

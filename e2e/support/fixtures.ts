@@ -68,6 +68,7 @@ export type ScenarioWorld = {
   foodMealIds?: string[];
   foodMealIngredientId?: string;
   foodPlanItem?: { id: string; date: string };
+  foodPrepLabel?: string;
   notificationId?: string;
   notificationList?: NotificationList;
   newAccountEmail?: string;

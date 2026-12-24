@@ -3,21 +3,20 @@
 
 import { randomUUID } from "node:crypto";
 import { withUserContext, type ModuleTransaction } from "@offgrid/db";
+import { PREP_SUB_KEY_PREFIX } from "../../constants.js";
 import { MEAL_PLAN_MODULE } from "../../domain/meal-plan-calendar.js";
 import { MEAL_PLAN_SOURCE_TYPE } from "../../domain/meal-plan-source.js";
 import { insertEvent } from "../../infrastructure/calendar-events/insert-event.js";
 import { findEventIds } from "../../infrastructure/calendar-events/find-event-ids.js";
 import { findManagedCalendarId } from "../../infrastructure/calendars/find-managed-calendar.js";
 import { findSourceLinksOfUser } from "../../infrastructure/source-links/find-source-links.js";
+import { insertStartReminder } from "../../infrastructure/reminders/insert-start-reminder.js";
 import { writeSourceLink } from "../../infrastructure/source-links/write-source-link.js";
 
-// Recreates a meal event the user deleted, in the user's current Meal plan calendar. Returns how
-// many events were recreated. A user without that calendar gets nothing: there is nowhere to put
-// the event. Links whose planned meal is gone are removed by the item removal event, so they are
-// not handled here.
 export const reconcileMealPlanEvents = async (
   tx: ModuleTransaction,
   userId: string,
+  now: Date = new Date(),
 ): Promise<number> => {
   await withUserContext(tx, userId);
   const calendarId = await findManagedCalendarId(tx, userId, MEAL_PLAN_MODULE);
@@ -49,6 +48,13 @@ export const reconcileMealPlanEvents = async (
       startsAt: link.startsAt,
       endsAt: link.endsAt,
     });
+    if (link.subKey.startsWith(PREP_SUB_KEY_PREFIX)) {
+      await insertStartReminder(
+        tx,
+        { eventId, userId, startsAt: link.startsAt },
+        link.startsAt <= now ? now : null,
+      );
+    }
     await writeSourceLink(tx, { ...link, eventId, calendarId });
     recreated += 1;
   }

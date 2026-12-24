@@ -34,6 +34,10 @@ export const MEAL_PLAN_ITEM_INCLUDE = {
   mealVersion: {
     include: {
       translations: true,
+      steps: {
+        where: { prepLeadTimeMinutes: { not: null } },
+        orderBy: { sortOrder: "asc" as const },
+      },
       meal: {
         select: {
           archivedAt: true,

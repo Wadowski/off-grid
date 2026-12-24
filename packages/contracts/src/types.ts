@@ -18,6 +18,7 @@ import type {
   moveFoodMealPlanItemRequestSchema,
 } from "./food-meal-plan-schemas.js";
 import type { listTypeSchema } from "./list-type-schema.js";
+import type { mealPlanItemEventPayloadV2Schema } from "./meal-plan-item-event-payload-v2-schema.js";
 import type { createListCalendarEventRequestSchema } from "./create-list-calendar-event-request-schema.js";
 import type { createListShareRequestSchema } from "./create-list-share-request-schema.js";
 import type { updateListShareRequestSchema } from "./update-list-share-request-schema.js";
@@ -182,3 +183,7 @@ export type FoodMealSearchQuery = z.input<typeof foodMealSearchQuerySchema>;
 export type ListItemSuggestion = z.infer<typeof listItemSuggestionSchema>;
 
 export type CoverMediaType = (typeof COVER_MEDIA_TYPES)[number];
+
+export type MealPlanItemPrepStep = z.infer<
+  typeof mealPlanItemEventPayloadV2Schema
+>["prepSteps"][number];

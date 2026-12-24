@@ -26,6 +26,9 @@ const row: MealPlanItemRow = {
     title: "Porridge",
     servings: 2,
     translations: [{ locale: "pl", title: "Owsianka" }],
+    steps: [
+      { sortOrder: 2, durationMinutes: null, prepLeadTimeMinutes: 240, prepLabel: "Soak oats" },
+    ],
     meal: {
       archivedAt: null,
       currentVersion: { versionNumber: 2 },
@@ -51,6 +54,7 @@ describe("toMealPlanItemRecord", () => {
       latestVersionNumber: 2,
       baseTitle: "Porridge",
       translations: [{ locale: "pl", title: "Owsianka" }],
+      prepSteps: [{ position: 2, label: "Soak oats", leadTimeMinutes: 240, durationMinutes: null }],
       version: 3,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,

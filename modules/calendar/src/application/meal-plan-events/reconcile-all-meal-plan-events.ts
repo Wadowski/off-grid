@@ -8,9 +8,10 @@ import { reconcileMealPlanEvents } from "./reconcile-meal-plan-events.js";
 
 const USER_PAGE_SIZE = 100;
 
-// Runs the repair for every user that has meal-plan links, one user per transaction, so one
-// failing user does not stop the others. Returns the number of events recreated.
-export const reconcileAllMealPlanEvents = async (db: ModuleDatabase): Promise<number> => {
+export const reconcileAllMealPlanEvents = async (
+  db: ModuleDatabase,
+  now: Date = new Date(),
+): Promise<number> => {
   let recreated = 0;
   let after: string | null = null;
   for (;;) {
@@ -25,7 +26,7 @@ export const reconcileAllMealPlanEvents = async (db: ModuleDatabase): Promise<nu
       return recreated;
     }
     for (const userId of userIds) {
-      recreated += await db.$transaction((tx) => reconcileMealPlanEvents(tx, userId));
+      recreated += await db.$transaction((tx) => reconcileMealPlanEvents(tx, userId, now));
     }
     after = userIds[userIds.length - 1] ?? null;
     if (userIds.length < USER_PAGE_SIZE) {

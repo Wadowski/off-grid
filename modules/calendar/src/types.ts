@@ -3,8 +3,16 @@
 
 import type { ModuleDatabase } from "@offgrid/db";
 import type { CurrentUserId } from "@offgrid/http";
-import type { CALENDAR_COLORS } from "@offgrid/contracts";
-import type { EventBus } from "@offgrid/event-bus";
+import type {
+  CALENDAR_COLORS,
+  MealPlanItemPrepStep,
+  mealPlanItemCreatedV1,
+  mealPlanItemCreatedV2,
+  mealPlanItemRemovedV1,
+  mealPlanItemUpdatedV1,
+  mealPlanItemUpdatedV2,
+} from "@offgrid/contracts";
+import type { EventBus, EventOf } from "@offgrid/event-bus";
 import type { Logger } from "@offgrid/observability";
 
 export interface CalendarSubscriberContext {
@@ -159,3 +167,54 @@ export interface EventSearchPage {
   readonly records: CalendarViewEventRecord[];
   readonly next: EventSearchCursor | null;
 }
+
+export interface MealPlanItemEventInput {
+  readonly userId: string;
+  readonly sourceVersion: number;
+  readonly itemId: string;
+  readonly date: string;
+  readonly foodType: string;
+  readonly startTime: string;
+  readonly durationMinutes: number;
+  readonly title: string;
+  readonly prep?: {
+    readonly mealVersionId: string;
+    readonly steps: readonly MealPlanItemPrepStep[];
+  };
+}
+
+export interface EventSlot {
+  readonly startsAt: Date;
+  readonly endsAt: Date;
+}
+
+export interface MealPlanPrepContext {
+  readonly userId: string;
+  readonly calendarId: string;
+  readonly itemId: string;
+  readonly sourceVersion: number;
+  readonly foodType: string;
+  readonly mealTitle: string;
+  readonly mealStartsAt: Date;
+  readonly mealVersionId: string;
+  readonly timeZone: string;
+  readonly now: Date;
+}
+
+export interface StartReminder {
+  readonly eventId: string;
+  readonly userId: string;
+  readonly startsAt: Date;
+}
+
+export interface RescheduleOptions {
+  readonly now: Date;
+  readonly notifyPastStart: boolean;
+}
+
+export type MealPlanItemEvent =
+  | EventOf<typeof mealPlanItemCreatedV1>
+  | EventOf<typeof mealPlanItemUpdatedV1>
+  | EventOf<typeof mealPlanItemCreatedV2>
+  | EventOf<typeof mealPlanItemUpdatedV2>
+  | EventOf<typeof mealPlanItemRemovedV1>;

@@ -51,6 +51,22 @@ Decision record: [ADR 0028](../../docs/adr/0028-calendar-event-time-and-versions
 
 Decision record: [ADR 0029](../../docs/adr/0029-event-guest-access.md).
 
+## Meal plan events
+
+`src/events/meal-plan` subscribes to the food module's plan item events and keeps events in the person's Meal plan calendar ([ADR 0067](../../docs/adr/0067-system-created-calendars.md)). Each planned meal has one meal event at the planned time, in the owner's zone (UTC when unset).
+
+Each prep step of the pinned meal version that has a lead time has one more event, titled `<label> for <food type>: <meal title>` and cut to 200 characters ([ADR 0080](../../docs/adr/0080-meal-plan-prep-events.md)).
+
+- It starts at the meal start minus the lead time, and lasts the step duration, or 15 minutes when none is set.
+- A start from 22:00 up to 07:00 local time moves, so the event ends at 22:00 before. The meal event does not move.
+- It has a reminder at its start. When the start has passed as the event is created or retimed, the title begins with "Start now: " and the reminder fires at the next tick.
+- A changed plan item adds, moves or deletes prep events, and a removed one deletes them all. The same or an older source version changes nothing.
+- The nightly reconcile job recreates a deleted event. A recreated prep event whose start has passed does not notify again.
+
+The `v1` created and updated events carry no prep steps, so they only keep the meal event.
+
+All plan item events go to one subscription, `calendar-meal-plan-events-from-items`, so a removal is never applied before an earlier creation or update. It starts at the beginning of the retained outbox, where events already applied to an item that still exists change nothing. A removed item can briefly get its events back until its removal is read again. The three earlier subscriber names stay registered and do nothing, so their cursors keep moving and the outbox can be pruned.
+
 ## Views
 
 `GET /calendar/views/:view?date=YYYY-MM-DD`, with `view` one of `agenda`, `day`, `week` or `month`, in `src/http/views/`. The use case is `src/application/views/list-calendar-view.ts`. `date` is required, because the server cannot know the caller's local today without a zone.
