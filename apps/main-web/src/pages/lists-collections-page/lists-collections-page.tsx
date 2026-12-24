@@ -17,7 +17,7 @@ import { listsCollectionsPageStyle } from "./styles.js";
 
 export const ListsCollectionsPage = () => {
   const { rail, families, shared } = useOutletContext<ListsOutletContext>();
-  const collectionCount = 3 + families.length;
+  const collectionCount = 4 + families.length;
 
   const renderBody = () => {
     if (rail.status === "loading") {

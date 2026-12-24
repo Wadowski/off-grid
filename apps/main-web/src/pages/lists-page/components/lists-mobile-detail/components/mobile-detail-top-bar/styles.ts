@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 
 export const mobileDetailTopBarStyle: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr)",
+  gridTemplateColumns: "auto minmax(0, 1fr)",
   alignItems: "center",
   gap: tokens.space[2],
   padding: `${tokens.space[3]} ${tokens.space[4]} ${tokens.space[7]}`,
@@ -17,11 +17,10 @@ export const mobileDetailTopBarStyle: CSSProperties = {
 export const mobileDetailBackStyle: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
-  justifySelf: "start",
-  gap: tokens.space[1],
+  justifyContent: "center",
   minHeight: "2.75rem",
+  minWidth: "2.75rem",
   marginLeft: `calc(${tokens.space[2]} * -1)`,
-  paddingRight: tokens.space[2],
   color: cssVar("color-primary"),
   fontWeight: cssVar("font-weight-medium"),
   textDecoration: "none",
@@ -30,7 +29,6 @@ export const mobileDetailBackStyle: CSSProperties = {
 export const mobileDetailTitleStyle: CSSProperties = {
   display: "block",
   minWidth: 0,
-  textAlign: "center",
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",

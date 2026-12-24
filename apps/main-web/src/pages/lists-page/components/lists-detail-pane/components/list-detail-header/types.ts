@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ListType } from "@offgrid/contracts";
-import type { ReactNode } from "react";
 
 export type ListDetailHeaderProps = {
   readonly title: string;
   readonly listType: ListType;
-  readonly action?: ReactNode;
+  readonly spaceName: string | null;
+  readonly doneCount: number;
+  readonly totalCount: number;
 };

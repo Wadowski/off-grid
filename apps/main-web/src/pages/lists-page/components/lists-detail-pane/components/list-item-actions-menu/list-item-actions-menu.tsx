@@ -3,14 +3,21 @@
 
 import { Menu } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
+import { toMarkAsActions } from "../../../../../../lists/items/to-mark-as-actions.js";
 import type { ListItemActionsMenuProps } from "./types.js";
 
-export const ListItemActionsMenu = ({ item, onEditText, onTrash }: ListItemActionsMenuProps) => {
+export const ListItemActionsMenu = ({
+  item,
+  onStatus,
+  onEditText,
+  onTrash,
+}: ListItemActionsMenuProps) => {
   const { t } = useTranslation();
   return (
     <Menu
       label={t("lists.items.actions.label", { text: item.text })}
       items={[
+        ...toMarkAsActions(item, onStatus, "list-item-status-option"),
         {
           id: "edit-text",
           textId: "lists.items.actions.editText",

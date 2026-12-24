@@ -12,7 +12,7 @@ export const segmentedControlStyle = (
 ): CSSProperties =>
   ({
     position: "relative",
-    display: size === "default" ? "flex" : "inline-flex",
+    display: size === "default" || size === "tall" ? "flex" : "inline-flex",
     padding: cssVar("space-1"),
     gap: cssVar("space-1"),
     borderRadius: cssVar("radius-full"),
@@ -59,6 +59,10 @@ export const segmentedOptionTouchStyle: CSSProperties = {
   width: "2.75rem",
   height: "2.75rem",
   padding: 0,
+};
+
+export const segmentedOptionTallStyle: CSSProperties = {
+  minHeight: "2.75rem",
 };
 
 export const segmentedOptionSelectedStyle: CSSProperties = {

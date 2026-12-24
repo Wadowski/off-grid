@@ -8,9 +8,13 @@ export const Checkbox = ({
   label,
   variant = "checkbox",
   labelClassName,
+  appearance = "filled",
   ...rest
 }: CheckboxProps) => (
-  <label style={checkboxLabelStyle} className={labelClassName ?? "og-checkbox-label"}>
+  <label
+    style={checkboxLabelStyle}
+    className={labelClassName ?? (appearance === "plain" ? undefined : "og-checkbox-label")}
+  >
     <input
       type="checkbox"
       role={variant === "switch" ? "switch" : undefined}

@@ -7,7 +7,7 @@ Feature: The phone lists screens with the collections, the list and the list det
   On a phone the lists page opens on the Collections screen, which lists the
   personal, shopping and family lists with their counts, the shared lists and
   the trash. A collection opens its lists. A list opens its items, where a
-  person checks items off, changes their status and assignee, and adds items.
+  person checks items off, assigns them, opens their actions and adds items.
 
   @screen:lists-mobile-collections
   Scenario: The Collections screen lists the collections with their counts
@@ -56,13 +56,12 @@ Feature: The phone lists screens with the collections, the list and the list det
     Then the item "Dishes" is done
 
  
-  Scenario: Choosing Bought from the status sheet marks the item bought
+  Scenario: Marking an item bought from the item actions
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
     When Anna opens the list "Groceries" on a phone
-    And Anna opens the status sheet of the item "Milk"
-    Then the status sheet shows "To buy" as the current status
-    When Anna chooses "Bought" in the status sheet
+    And Anna opens the actions of the item "Milk"
+    And Anna chooses to mark the item as bought
     Then the item "Milk" is bought
 
  
@@ -84,13 +83,13 @@ Feature: The phone lists screens with the collections, the list and the list det
     And the add field is focused and empty
 
  
-  Scenario: A view-only sharee sees no checkbox actions, status control or add field
+  Scenario: A view-only sharee sees no checkbox actions, item actions or add field
     Given I am signed in as "Ben Kowalski", a regular member
     And Ben belongs to a family of his own
     And Anna has shared the list "Groceries" with Ben as view only with the item "Milk"
     When Ben opens the list "Groceries" on a phone
     Then the item "Milk" has no checkbox action
-    And the item "Milk" has no status control
+    And the item "Milk" has no actions
     And the list detail shows no add field
 
   @screen:lists-mobile-trash
@@ -117,12 +116,12 @@ Feature: The phone lists screens with the collections, the list and the list det
     Then the list detail shows a loading skeleton
 
   @a11y
-  Scenario: The status sheet is reachable by keyboard and its options are announced
+  Scenario: The item actions are reachable by keyboard and are announced
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
     When Anna opens the list "Groceries" on a phone
-    And Anna opens the status sheet of the item "Milk" with the keyboard
-    Then the status sheet options are announced to assistive technology
+    And Anna opens the actions of the item "Milk" with the keyboard
+    Then the item actions are announced to assistive technology
 
   @a11y @wip
   Scenario: The list detail has no accessibility violations in light and dark themes

@@ -8,7 +8,7 @@ import { CALENDAR_PROBLEM_TEXT_IDS } from "../../../../lists/constants.js";
 import { useEntityLinkItems } from "../../../../relations/use-entity-link-items.js";
 import { ListEventButton } from "../list-event-button/list-event-button.js";
 import { ListEventDialog } from "../list-event-dialog/list-event-dialog.js";
-import { listEventMessageStyle, listEventSectionStyle } from "./styles.js";
+import { listEventBarStyle, listEventMessageStyle, listEventSectionStyle } from "./styles.js";
 import type { ListEventSectionProps } from "./types.js";
 
 export const ListEventSection = ({
@@ -16,7 +16,7 @@ export const ListEventSection = ({
   listTitle,
   listFamilyId,
   canCreate,
-  showCreateButton,
+  compact,
   creation,
 }: ListEventSectionProps) => {
   const links = useEntityLinkItems(
@@ -27,7 +27,7 @@ export const ListEventSection = ({
     subscribeEventsChanged,
   );
   const events = links.items.filter((item) => item.entityType === "calendar-event");
-  const variant = showCreateButton ? "compact" : "full";
+  const variant = compact ? "compact" : "full";
 
   const nothingToShow =
     links.status === "loading" || (links.status === "ready" && events.length === 0);
@@ -46,7 +46,7 @@ export const ListEventSection = ({
     if (events.length > 0) {
       return <EntityLinkList items={events} variant={variant} mode="view" />;
     }
-    if (showCreateButton) {
+    if (compact) {
       return null;
     }
     return (
@@ -59,7 +59,10 @@ export const ListEventSection = ({
 
   return (
     <>
-      <section style={listEventSectionStyle} data-testid="list-event-section">
+      <section
+        style={compact ? listEventSectionStyle : listEventBarStyle}
+        data-testid="list-event-section"
+      >
         {renderLinks()}
         {creation.calendarProblem === null ? null : (
           <Text
@@ -68,10 +71,10 @@ export const ListEventSection = ({
             textId={CALENDAR_PROBLEM_TEXT_IDS[creation.calendarProblem]}
           />
         )}
-        {showCreateButton && canCreate ? (
+        {canCreate ? (
           <ListEventButton
-            variant="ghost"
-            fullWidth
+            variant={compact ? "ghost" : "primary"}
+            fullWidth={compact}
             isPreparing={creation.isPreparing}
             onCreate={creation.start}
           />

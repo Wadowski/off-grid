@@ -17,7 +17,7 @@ const renderRow = (overrides: Parameters<typeof buildListItem>[0] = {}, readOnly
     onEditText: vi.fn(),
     onTrash: vi.fn(),
   };
-  const onOpenStatus = vi.fn();
+  const onOpenActions = vi.fn();
   const onOpenAssignee = vi.fn();
   render(
     <ul>
@@ -26,12 +26,14 @@ const renderRow = (overrides: Parameters<typeof buildListItem>[0] = {}, readOnly
         readOnly={readOnly}
         assignees={ASSIGNEES}
         handlers={handlers}
-        onOpenStatus={onOpenStatus}
+        isEditing={false}
+        onStopEditing={vi.fn()}
+        onOpenActions={onOpenActions}
         onOpenAssignee={onOpenAssignee}
       />
     </ul>,
   );
-  return { item, handlers, onOpenStatus, onOpenAssignee };
+  return { item, handlers, onOpenActions, onOpenAssignee };
 };
 
 describe("MobileItemRow", () => {
@@ -43,12 +45,12 @@ describe("MobileItemRow", () => {
     expect(handlers.onToggle).toHaveBeenCalledWith(item, true);
   });
 
-  it("opens the status sheet from the status control", () => {
-    const { item, onOpenStatus } = renderRow();
+  it("opens the item actions from the row", () => {
+    const { item, onOpenActions } = renderRow();
 
-    fireEvent.click(screen.getByTestId("list-item-status"));
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Milk" }));
 
-    expect(onOpenStatus).toHaveBeenCalledWith(item);
+    expect(onOpenActions).toHaveBeenCalledWith(item);
   });
 
   it("opens the assignee sheet from the assignee control", () => {
@@ -63,7 +65,7 @@ describe("MobileItemRow", () => {
     renderRow({}, true);
 
     expect(screen.getByTestId("list-item-checkbox")).toBeDisabled();
-    expect(screen.queryByTestId("list-item-status")).toBeNull();
+    expect(screen.queryByTestId("list-item-actions")).toBeNull();
     expect(screen.queryByTestId("list-item-assignee")).toBeNull();
   });
 });

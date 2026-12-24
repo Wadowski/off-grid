@@ -2,19 +2,20 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { MenuAction } from "@offgrid/ui";
-import type { ListItemAssigneeOption } from "../../../../../../lists/items/types.js";
+import type { ListItemAssigneeOption } from "./types.js";
 
-export const toAssigneeSheetActions = (
+export const toAssigneeActions = (
   assignees: readonly ListItemAssigneeOption[],
   currentAssigneeUserId: string | null,
   onSelect: (assigneeUserId: string | null) => void,
+  testIdPrefix: string,
 ): MenuAction[] => [
   {
     id: "unassigned",
     textId: "lists.items.assignee.none",
     icon: currentAssigneeUserId === null ? "check" : "person_off",
     tone: "default",
-    testId: "mobile-assignee-option-unassigned",
+    testId: `${testIdPrefix}-unassigned`,
     onSelect: () => onSelect(null),
   },
   ...assignees.map((assignee) => ({
@@ -22,7 +23,7 @@ export const toAssigneeSheetActions = (
     label: assignee.label,
     icon: assignee.value === currentAssigneeUserId ? "check" : "person",
     tone: "default" as const,
-    testId: `mobile-assignee-option-${assignee.value}`,
+    testId: `${testIdPrefix}-${assignee.value}`,
     onSelect: () => onSelect(assignee.value),
   })),
 ];

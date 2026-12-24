@@ -16,8 +16,9 @@ import { ListsListEnd } from "../lists-list-pane/components/lists-list-end/lists
 import { ListsListError } from "../lists-list-pane/components/lists-list-error/lists-list-error.js";
 import { ListsListSkeleton } from "../lists-list-pane/components/lists-list-skeleton/lists-list-skeleton.js";
 import { LISTS_TRASH_ROW_LABELS, LISTS_TRASH_ROW_TEST_IDS } from "./constants.js";
+import type { ListsTrashListProps } from "./types.js";
 
-export const ListsTrashList = () => {
+export const ListsTrashList = ({ showTitle = true }: ListsTrashListProps) => {
   const { t, i18n } = useTranslation();
   const { rail } = useOutletContext<ListsOutletContext>();
   const request = useMemo(() => toListQuery("trash", "", "updated"), []);
@@ -63,8 +64,8 @@ export const ListsTrashList = () => {
   };
 
   return (
-    <ListPane label={t("lists.list.label")} testId="lists-trash-list">
-      <Text variant="subheading" textId="lists.rail.trash" />
+    <ListPane label={t("lists.list.label")} testId="lists-trash-list" frame="plain">
+      {showTitle ? <Text variant="subheading" textId="lists.rail.trash" /> : null}
       {renderBody()}
     </ListPane>
   );

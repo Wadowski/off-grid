@@ -117,7 +117,7 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
   };
 
   return (
-    <ListPane label={t("notes.list.label")} testId="notes-list-pane" variant="plain">
+    <ListPane label={t("notes.list.label")} testId="notes-list-pane" frame="plain">
       <NotesListHeader
         title={title}
         action={

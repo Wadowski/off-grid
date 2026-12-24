@@ -4,10 +4,10 @@
 import { listPanePlainStyle, listPaneStyle } from "./styles.js";
 import type { ListPaneProps } from "./types.js";
 
-export const ListPane = ({ label, testId, variant = "framed", children }: ListPaneProps) => (
+export const ListPane = ({ label, testId, frame = "panel", children }: ListPaneProps) => (
   <div
     role="region"
-    style={variant === "plain" ? listPanePlainStyle : listPaneStyle}
+    style={frame === "plain" ? listPanePlainStyle : listPaneStyle}
     aria-label={label}
     data-testid={testId}
   >

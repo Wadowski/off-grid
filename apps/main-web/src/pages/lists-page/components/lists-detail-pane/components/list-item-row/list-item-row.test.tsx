@@ -29,12 +29,12 @@ describe("ListItemRow", () => {
     );
   });
 
-  it("shows no checkbox change, status or menus for a read-only item", () => {
+  it("shows no checkbox change or menus for a read-only item", () => {
     const rowHandlers = handlers();
     render(<ListItemRow item={buildListItem()} readOnly assignees={[]} handlers={rowHandlers} />);
 
     expect(screen.getByTestId("list-item-checkbox")).toBeDisabled();
     expect(screen.queryByTestId("list-item-actions")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("list-item-status")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("list-item-assignee")).not.toBeInTheDocument();
   });
 });

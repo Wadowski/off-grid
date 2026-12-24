@@ -29,7 +29,7 @@ type TextIdGroupLabel = {
   readonly label?: never;
 };
 
-export type SegmentedControlSize = "default" | "compact" | "touch";
+export type SegmentedControlSize = "default" | "compact" | "touch" | "tall";
 
 export type SegmentedControlProps<Value extends string> = (StaticGroupLabel | TextIdGroupLabel) & {
   readonly options: readonly SegmentedControlOption<Value>[];

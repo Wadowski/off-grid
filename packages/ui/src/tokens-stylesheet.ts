@@ -146,6 +146,7 @@ export const tokensStylesheet = [
   `.og-divided-row + .og-divided-row { border-top: 1px solid var(--og-color-surface-2); }`,
   `html:has(.og-phone-action-bar) { scroll-padding-bottom: 9rem; }`,
   `.og-switch-row { min-height: 2.75rem; }`,
+  `.og-meta-list > * + *::before { content: "\\00b7"; margin-inline-end: var(--og-space-2); }`,
   `.og-checkbox-label { background: var(--og-color-surface-low); transition: background-color var(--og-motion-duration-fast) var(--og-motion-ease-standard); }`,
   `.og-select-chevron { display: inline-flex; transition: transform var(--og-motion-duration-base) var(--og-motion-ease-standard); }`,
   `.og-select-field-frame:focus-within .og-select-chevron { transform: rotate(180deg); }`,

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import {
-  EmptyState,
+  CompactEmptyState,
   FolderRow,
   FolderSection,
   FoldersError,
@@ -58,14 +58,7 @@ export const CollectionsSharedSection = ({ shared }: CollectionsSharedSectionPro
         />
       ))}
       empty={
-        <EmptyState
-          testId="lists-shared-empty"
-          titleTextId="lists.empty.shared.title"
-          hintTextId="lists.empty.shared.body"
-          hintVariant="body"
-          iconName="group"
-          role="status"
-        />
+        <CompactEmptyState testId="lists-shared-empty" titleTextId="lists.empty.shared.title" />
       }
       testId="lists-collections-section-shared"
     />
