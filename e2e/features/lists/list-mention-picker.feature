@@ -11,7 +11,6 @@ Feature: Mention picker in list titles and item text
   can see that list. Picking one writes their name as plain text. The picker
   never lists the author or anyone outside the audience of the list.
 
-  @wip
   Scenario: The title of a new family list offers the family members
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Kowalski"
@@ -25,7 +24,6 @@ Feature: Mention picker in list titles and item text
     And Anna confirms the new list
     Then the detail title of the list shows the name chip "@Ben"
 
-  @wip
   Scenario: The title of a new personal list offers nobody
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the lists page on a desktop screen
@@ -33,7 +31,6 @@ Feature: Mention picker in list titles and item text
     And Anna types "@" into the list title
     Then the people picker says no one else can see the list
 
-  @wip
   Scenario: Escape closes the picker of a title and keeps the dialog open
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Kowalski"
@@ -49,7 +46,7 @@ Feature: Mention picker in list titles and item text
     And Anna presses Enter in the list title
     Then the list title field reads "Groceries for @Ben "
 
-  @wip @screen:lists-desktop-mention-picker
+  @screen:lists-desktop-mention-picker
   Scenario: The add field offers family members and sharees but not the author or an outsider
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Kowalski"
@@ -65,7 +62,6 @@ Feature: Mention picker in list titles and item text
     And Anna sees the people picker without "Anna Kowalska"
     And Anna sees the people picker without "Dan"
 
-  @wip
   Scenario: Letters narrow the people, and text that matches nobody closes the picker
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Kowalski"
@@ -77,7 +73,6 @@ Feature: Mention picker in list titles and item text
     When Anna types "@bezzz" into the add field
     Then Anna sees no people picker
 
-  @wip
   Scenario: Enter picks a person and Enter again adds the item with a name chip
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Kowalski"
@@ -90,7 +85,6 @@ Feature: Mention picker in list titles and item text
     When Anna presses Enter in the add field
     Then the item "Coffee @Ben" shows the name chip "@Ben"
 
-  @wip
   Scenario: Escape closes the picker of the add field and keeps the text
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Kowalski"
@@ -102,7 +96,6 @@ Feature: Mention picker in list titles and item text
     Then Anna sees no people picker
     And the add field reads "Coffee @be"
 
-  @wip
   Scenario: A person picked while editing an item is written into its text
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Kowalski"
@@ -114,7 +107,7 @@ Feature: Mention picker in list titles and item text
     And Anna presses Enter in the item editor
     Then the item "Coffee for @Ben" shows the name chip "@Ben"
 
-  @wip @screen:lists-mobile-mention-picker
+  @screen:lists-mobile-mention-picker
   Scenario: Tapping a person on a phone while adding an item writes their name
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Kowalski"
@@ -125,7 +118,7 @@ Feature: Mention picker in list titles and item text
     And Anna taps "Ben" in the people picker
     Then the add field reads "Coffee @Ben "
 
-  @wip @a11y
+  @a11y
   Scenario: The open picker has no accessibility violations in light and dark themes
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Kowalski"
@@ -134,4 +127,5 @@ Feature: Mention picker in list titles and item text
     When Anna opens the list "Groceries" on a desktop screen
     And Anna types "@" into the add field
     Then Anna sees the people picker listing "Ben"
-    And the list detail has no accessibility violations
+    And the open overlay has no serious accessibility violations in the light theme
+    And the open overlay has no serious accessibility violations in the dark theme

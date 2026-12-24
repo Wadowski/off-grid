@@ -10,7 +10,6 @@ Feature: Creating and renaming lists on the lists screens
   A person creates a list from the lists page and gives it a title, a type and
   a space. A person who may change a list renames it from its detail.
 
-  @wip
   Scenario: A list created from a family view belongs to the family and opens
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna belongs to the family "Kowalski" with a general list "Chores"
@@ -19,7 +18,7 @@ Feature: Creating and renaming lists on the lists screens
     Then the detail of the list "Camping" is open
     And the list card for "Camping" shows the label "Kowalski"
 
-  @wip @screen:lists-mobile-create
+  @screen:lists-mobile-create
   Scenario: On a phone I create a list
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the lists page on a phone
@@ -29,7 +28,6 @@ Feature: Creating and renaming lists on the lists screens
     And Anna confirms the new list
     Then the phone detail of the list "Groceries" is open
 
-  @wip
   Scenario: I rename a list
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal general list "Books" without items
@@ -38,7 +36,7 @@ Feature: Creating and renaming lists on the lists screens
     Then the list detail has the title "Books to read"
     And the lists pane shows a card titled "Books to read"
 
-  @wip @screen:lists-mobile-rename
+  @screen:lists-mobile-rename
   Scenario: On a phone I rename a list
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
@@ -48,7 +46,6 @@ Feature: Creating and renaming lists on the lists screens
     And Anna confirms the new name
     Then the phone detail of the list "Weekly groceries" is open
 
-  @wip
   Scenario: A person with view access is not offered rename
     Given I am signed in as "Ben Kowalski", a regular member
     And Ben belongs to a family of his own
@@ -56,7 +53,7 @@ Feature: Creating and renaming lists on the lists screens
     When Ben opens the list "Groceries" on a phone
     Then Ben is not offered to rename the list
 
-  @wip @a11y @screen:lists-desktop-create
+  @a11y @screen:lists-desktop-create
   Scenario: The new list dialog has no accessibility violations in light and dark themes
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the lists page on a desktop screen
