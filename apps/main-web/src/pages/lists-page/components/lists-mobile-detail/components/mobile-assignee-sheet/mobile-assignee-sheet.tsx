@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { MobileActionSheet } from "../mobile-action-sheet/mobile-action-sheet.js";
+import { ActionSheet } from "@offgrid/ui";
 import { toAssigneeActions } from "../../../../../../lists/items/to-assignee-actions.js";
 import type { MobileAssigneeSheetProps } from "./types.js";
 
@@ -11,7 +11,7 @@ export const MobileAssigneeSheet = ({
   onSelect,
   onClose,
 }: MobileAssigneeSheetProps) => (
-  <MobileActionSheet
+  <ActionSheet
     title="lists.mobile.assigneeSheetTitle"
     titleValues={{ text: item.text }}
     items={toAssigneeActions(

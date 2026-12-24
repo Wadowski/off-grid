@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { ActionSheet } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { MobileActionSheet } from "../mobile-action-sheet/mobile-action-sheet.js";
 import { toItemSheetActions } from "./to-item-sheet-actions.js";
 import type { MobileItemSheetProps } from "./types.js";
 
@@ -22,7 +22,7 @@ export const MobileItemSheet = ({
       : t("lists.mobile.assignedAction", { name: assignee.label });
 
   return (
-    <MobileActionSheet
+    <ActionSheet
       title="lists.mobile.itemSheetTitle"
       titleValues={{ text: item.text }}
       items={toItemSheetActions(item, assignLabel, handlers, onAssign, onEdit)}
