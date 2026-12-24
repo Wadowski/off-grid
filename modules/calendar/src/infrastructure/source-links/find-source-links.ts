@@ -3,6 +3,7 @@
 
 import type { ModuleTransaction } from "@offgrid/db";
 import type { SourceLinkKey, SourceLinkRecord } from "./source-link-types.js";
+import { toSourceLinkRecord } from "./to-source-link-record.js";
 
 export const findSourceLink = async (
   tx: ModuleTransaction,
@@ -16,22 +17,7 @@ export const findSourceLink = async (
       userId: key.userId,
     },
   });
-  if (row === null) {
-    return null;
-  }
-  return {
-    sourceType: row.sourceType,
-    sourceId: row.sourceId,
-    subKey: row.subKey,
-    userId: row.userId,
-    eventId: row.eventId,
-    calendarId: row.calendarId,
-    title: row.title,
-    startsAt: row.startsAt,
-    endsAt: row.endsAt,
-    sourceVersion: row.sourceVersion,
-    timeOverridden: row.timeOverridden,
-  };
+  return row === null ? null : toSourceLinkRecord(row);
 };
 
 export const findSourceLinksOfSource = async (
@@ -41,19 +27,7 @@ export const findSourceLinksOfSource = async (
   const rows = await tx.calendarSourceLink.findMany({
     where: { sourceType: source.sourceType, sourceId: source.sourceId, userId: source.userId },
   });
-  return rows.map((row) => ({
-    sourceType: row.sourceType,
-    sourceId: row.sourceId,
-    subKey: row.subKey,
-    userId: row.userId,
-    eventId: row.eventId,
-    calendarId: row.calendarId,
-    title: row.title,
-    startsAt: row.startsAt,
-    endsAt: row.endsAt,
-    sourceVersion: row.sourceVersion,
-    timeOverridden: row.timeOverridden,
-  }));
+  return rows.map(toSourceLinkRecord);
 };
 
 export const findSourceLinksOfUser = async (
@@ -63,17 +37,5 @@ export const findSourceLinksOfUser = async (
   const rows = await tx.calendarSourceLink.findMany({
     where: { sourceType: scope.sourceType, userId: scope.userId },
   });
-  return rows.map((row) => ({
-    sourceType: row.sourceType,
-    sourceId: row.sourceId,
-    subKey: row.subKey,
-    userId: row.userId,
-    eventId: row.eventId,
-    calendarId: row.calendarId,
-    title: row.title,
-    startsAt: row.startsAt,
-    endsAt: row.endsAt,
-    sourceVersion: row.sourceVersion,
-    timeOverridden: row.timeOverridden,
-  }));
+  return rows.map(toSourceLinkRecord);
 };

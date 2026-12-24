@@ -31,6 +31,8 @@ Migrations live in [packages/db/prisma/migrations](../../packages/db/prisma/migr
 - The end may not be before the start, after the merge with stored values. A refusal answers 400 `VALIDATION_FAILED` with a fixed message, never the title.
 - A PATCH may send only one bound. The other bound comes from the stored event. Sending the other kind of timing switches the event to that kind. Sending both kinds in one request answers 400.
 - `location` and `description` accept `null` to clear the field. Omitting the field keeps it.
+- A calendar that the system manages refuses new events and events moved into it with 409 `SYSTEM_CALENDAR`. An event of the meal plan cannot be deleted or moved to another calendar (409 `SYSTEM_CALENDAR`), or made an all-day event (400 `VALIDATION_FAILED`).
+- `GET /events/:id` returns `plannedMeal: { itemId, date }` for a meal or prep event, to its owner only.
 - A PATCH with `calendarId` moves the event only to a calendar of the same owner. A different owner answers 409 `EVENT_MOVE_OWNER_MISMATCH` and nothing is written. A target calendar the caller cannot see answers 404.
 - Create, update, move and delete publish their event in the same transaction as the change, so a rollback leaves no row and no outbox row.
 - `reminderOffsetsMinutes` on create and PATCH sets the caller's own reminders: up to 5 distinct whole offsets from 0 to 40320 minutes. `[]` clears them, and omitting it keeps them. The response carries the caller's offsets (`reminderOffsetsMinutes`). A PATCH that sends only `reminderOffsetsMinutes` changes no event field and publishes nothing, so a guest may use it for their own reminders.
@@ -62,6 +64,8 @@ Each prep step of the pinned meal version that has a lead time has one more even
 - It has a reminder at its start. When the start has passed as the event is created or retimed, the title begins with "Start now: " and the reminder fires at the next tick.
 - A changed plan item adds, moves or deletes prep events, and a removed one deletes them all. The same or an older source version changes nothing.
 - The nightly reconcile job recreates a deleted event. A recreated prep event whose start has passed does not notify again.
+
+A person may move a meal or prep event ([ADR 0081](../../docs/adr/0081-moving-meal-plan-events.md)). The food data does not change. A changed start or end is kept on the source link with `time_overridden`, so later plan updates and the reconcile job use it, while the title and the planned date still follow the plan. Moving a meal event does not move its prep events. Removing the planned meal deletes moved events too.
 
 The `v1` created and updated events carry no prep steps, so they only keep the meal event.
 

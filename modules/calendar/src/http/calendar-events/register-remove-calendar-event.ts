@@ -6,6 +6,7 @@ import { sendError, sendReadOutcome, sendValidationFailed, withUser } from "@off
 import type { FastifyInstance } from "fastify";
 import { removeCalendarEvent } from "../../application/calendar-events/remove-calendar-event.js";
 import { EventGuestWriteDeniedError } from "../../application/errors/event-guest-write-denied-error.js";
+import { SystemCalendarEventError } from "../../application/errors/system-calendar-event-error.js";
 import type { CalendarRouteContext } from "../../types.js";
 import { GUEST_WRITE_DENIED_MESSAGE } from "./guest-write-denied-message.js";
 
@@ -26,6 +27,9 @@ export const registerRemoveCalendarEvent = (
       } catch (error) {
         if (error instanceof EventGuestWriteDeniedError) {
           return sendError(reply, 403, "FORBIDDEN", GUEST_WRITE_DENIED_MESSAGE);
+        }
+        if (error instanceof SystemCalendarEventError) {
+          return sendError(reply, 409, "SYSTEM_CALENDAR", error.message);
         }
         throw error;
       }

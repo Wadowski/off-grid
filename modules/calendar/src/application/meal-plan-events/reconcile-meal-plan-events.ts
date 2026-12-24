@@ -10,6 +10,7 @@ import { insertEvent } from "../../infrastructure/calendar-events/insert-event.j
 import { findEventIds } from "../../infrastructure/calendar-events/find-event-ids.js";
 import { findManagedCalendarId } from "../../infrastructure/calendars/find-managed-calendar.js";
 import { findSourceLinksOfUser } from "../../infrastructure/source-links/find-source-links.js";
+import { lockSourceLinks } from "../../infrastructure/source-links/lock-source-links.js";
 import { insertStartReminder } from "../../infrastructure/reminders/insert-start-reminder.js";
 import { writeSourceLink } from "../../infrastructure/source-links/write-source-link.js";
 
@@ -23,6 +24,7 @@ export const reconcileMealPlanEvents = async (
   if (calendarId === null) {
     return 0;
   }
+  await lockSourceLinks(tx, { sourceType: MEAL_PLAN_SOURCE_TYPE, userId });
   const links = await findSourceLinksOfUser(tx, { sourceType: MEAL_PLAN_SOURCE_TYPE, userId });
   const existingIds = new Set(
     await findEventIds(

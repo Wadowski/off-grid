@@ -26,6 +26,7 @@ export const createEventPort = async (
     case 403:
       return { outcome: "forbidden" };
     case 400:
+    case 409:
       return { outcome: "invalid" };
     default:
       throw new Error(`calendar event creation answered ${response.statusCode}`);

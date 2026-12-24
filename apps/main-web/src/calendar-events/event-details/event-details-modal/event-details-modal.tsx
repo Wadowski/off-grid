@@ -85,7 +85,7 @@ export const EventDetailsModal = ({
             layout="dialog"
           />
         )}
-        {editable && (
+        {editable && event.plannedMeal === undefined && (
           <div style={eventDialogFooterStyle}>
             <Button type="button" variant="ghost" onClick={onDelete}>
               <Text variant="error" textId="calendar.eventDetails.delete" />

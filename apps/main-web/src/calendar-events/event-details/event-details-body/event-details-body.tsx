@@ -18,6 +18,7 @@ import { useEventGuests } from "../../guests/use-event-guests.js";
 import { useGuestCandidates } from "../../guests/use-guest-candidates.js";
 import { EventLinksSection } from "../../event-links/components/event-links-section/event-links-section.js";
 import { useEventLinkItems } from "../../event-links/use-event-link-items.js";
+import { PlannedMealCard } from "../components/planned-meal-card/planned-meal-card.js";
 import { GuestReminders } from "../components/guest-reminders/guest-reminders.js";
 import { GuestsSkeleton } from "../../guests/components/guests-skeleton/guests-skeleton.js";
 import { bodyStyleOf } from "../body-style-of.js";
@@ -65,6 +66,7 @@ export const EventDetailsBody = ({
           <Text variant="body" value={timeLine} />
         </div>
       </div>
+      {event.plannedMeal !== undefined && <PlannedMealCard plannedMeal={event.plannedMeal} />}
       {event.location !== null && (
         <div style={detailsCardStyle}>
           <div style={detailsRowStyle}>

@@ -240,6 +240,11 @@ export const en = {
       loadFailed: "We could not load this event.",
       readOnly: "You can view this event. Only its owner or family editors can change it.",
       notes: "Notes",
+      plannedMeal: {
+        heading: "Planned meal",
+        summary: "{{foodType}} · {{day}} · {{time}}",
+        openInPlanner: "Open in planner",
+      },
       links: {
         heading: "Linked items",
         empty: "No linked items yet",

@@ -16,4 +16,5 @@ export interface SourceLinkRecord extends SourceLinkKey {
   readonly endsAt: Date;
   readonly sourceVersion: number;
   readonly timeOverridden: boolean;
+  readonly plannedDate: string | null;
 }
