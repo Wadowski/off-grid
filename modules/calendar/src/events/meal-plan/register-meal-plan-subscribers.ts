@@ -4,9 +4,12 @@
 import {
   mealPlanItemCreatedV1,
   mealPlanItemCreatedV2,
+  mealPlanItemCreatedV3,
   mealPlanItemRemovedV1,
+  mealPlanItemRemovedV2,
   mealPlanItemUpdatedV1,
   mealPlanItemUpdatedV2,
+  mealPlanItemUpdatedV3,
 } from "@offgrid/contracts";
 import { MEAL_PLAN_SUBSCRIBER } from "../../constants.js";
 import type { CalendarSubscriberContext } from "../../types.js";
@@ -22,6 +25,9 @@ export const registerMealPlanSubscribers = (context: CalendarSubscriberContext):
       mealPlanItemCreatedV2,
       mealPlanItemUpdatedV2,
       mealPlanItemRemovedV1,
+      mealPlanItemCreatedV3,
+      mealPlanItemUpdatedV3,
+      mealPlanItemRemovedV2,
     ],
     runAs: "calendar",
     handler: (event) => applyMealPlanItemEvent(context.db, event),

@@ -8,9 +8,12 @@ import type {
   MealPlanItemPrepStep,
   mealPlanItemCreatedV1,
   mealPlanItemCreatedV2,
+  mealPlanItemCreatedV3,
   mealPlanItemRemovedV1,
+  mealPlanItemRemovedV2,
   mealPlanItemUpdatedV1,
   mealPlanItemUpdatedV2,
+  mealPlanItemUpdatedV3,
 } from "@offgrid/contracts";
 import type { EventBus, EventOf } from "@offgrid/event-bus";
 import type { Logger } from "@offgrid/observability";
@@ -217,4 +220,7 @@ export type MealPlanItemEvent =
   | EventOf<typeof mealPlanItemUpdatedV1>
   | EventOf<typeof mealPlanItemCreatedV2>
   | EventOf<typeof mealPlanItemUpdatedV2>
-  | EventOf<typeof mealPlanItemRemovedV1>;
+  | EventOf<typeof mealPlanItemRemovedV1>
+  | EventOf<typeof mealPlanItemCreatedV3>
+  | EventOf<typeof mealPlanItemUpdatedV3>
+  | EventOf<typeof mealPlanItemRemovedV2>;

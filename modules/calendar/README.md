@@ -65,6 +65,8 @@ Each prep step of the pinned meal version that has a lead time has one more even
 
 The `v1` created and updated events carry no prep steps, so they only keep the meal event.
 
+The `v3` created and updated events and the `v2` removed event also carry assignee ids, which the calendar does not use. A family item's event names no user, so it creates nothing here.
+
 All plan item events go to one subscription, `calendar-meal-plan-events-from-items`, so a removal is never applied before an earlier creation or update. It starts at the beginning of the retained outbox, where events already applied to an item that still exists change nothing. A removed item can briefly get its events back until its removal is read again. The three earlier subscriber names stay registered and do nothing, so their cursors keep moving and the outbox can be pruned.
 
 ## Views
