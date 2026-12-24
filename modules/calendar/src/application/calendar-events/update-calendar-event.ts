@@ -16,14 +16,18 @@ import { findCalendar } from "../../infrastructure/calendars/find-calendar.js";
 import { findEvent } from "../../infrastructure/calendar-events/find-event.js";
 import { findEventGuest } from "../../infrastructure/event-guests/find-event-guest.js";
 import { updateEvent } from "../../infrastructure/calendar-events/update-event.js";
+import { findSourceLinkOfEvent, lockSourceLinks } from "../../infrastructure/source-links/index.js";
 import { findOwnReminderOffsets } from "../../infrastructure/reminders/find-own-reminder-offsets.js";
 import { replaceEventReminders } from "../../infrastructure/reminders/replace-event-reminders.js";
 import { findTimeZone } from "../../infrastructure/time-zones/find-time-zone.js";
 import type { CalendarEventRecord, CalendarOutcome } from "../../types.js";
 import { toEventView, type CalendarEventView } from "./event-view.js";
+import { keepMovedTime } from "./keep-moved-time.js";
 
 export type UpdateCalendarEventOutcome =
-  CalendarOutcome<CalendarEventView> | { readonly outcome: "invalid-window" };
+  | CalendarOutcome<CalendarEventView>
+  | { readonly outcome: "invalid-window" }
+  | { readonly outcome: "all-day-refused" };
 
 interface WindowChange {
   readonly isAllDay?: boolean;
@@ -40,6 +44,7 @@ export const updateCalendarEvent = (
 ): Promise<UpdateCalendarEventOutcome> =>
   db.$transaction(async (tx) => {
     await withUserContext(tx, userId);
+    await lockSourceLinks(tx, { eventId });
     const current = await findEvent(tx, eventId);
     if (current === null) {
       return { outcome: "not-found" };
@@ -57,6 +62,10 @@ export const updateCalendarEvent = (
     if (window === null) {
       return { outcome: "invalid-window" };
     }
+    const link = await findSourceLinkOfEvent(tx, eventId);
+    if (link !== null && window.isAllDay === true) {
+      return { outcome: "all-day-refused" };
+    }
     const record = await updateEvent(tx, eventId, {
       title: input.title,
       location: input.location,
@@ -64,6 +73,9 @@ export const updateCalendarEvent = (
       calendarId,
       ...window,
     });
+    if (link !== null) {
+      await keepMovedTime(tx, link, current, record);
+    }
     if (input.reminderOffsetsMinutes !== undefined || Object.keys(window).length > 0) {
       await replaceEventReminders(tx, {
         eventId: record.eventId,

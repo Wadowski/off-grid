@@ -7,6 +7,7 @@ import { startCalendarTestDatabase } from "../../../test/start-calendar-test-dat
 import type { CalendarTestDatabase } from "../../../test/types.js";
 import { runReminderTick } from "../../workers/reminder-dispatch/run-reminder-tick.js";
 import type { MealPlanItemEventInput } from "../../types.js";
+import { updateCalendarEvent } from "../calendar-events/update-calendar-event.js";
 import { createMealPlanCalendar } from "../calendars/create-meal-plan-calendar.js";
 import { reconcileAllMealPlanEvents } from "./reconcile-all-meal-plan-events.js";
 import { removeMealPlanItemEvents } from "./remove-meal-plan-item-events.js";
@@ -204,5 +205,131 @@ describe("meal plan prep events", { timeout: 60_000 }, () => {
       "2030-02-28T21:45:00.000Z",
       "2030-03-01T06:30:00.000Z",
     ]);
+  });
+
+  const eventIdOf = async (title: string) => {
+    const { rows } = await db.admin.query<{ event_id: string }>(
+      "SELECT event_id FROM calendar.calendar_event WHERE title = $1",
+      [title],
+    );
+    return rows[0]?.event_id ?? "";
+  };
+
+  const patch = async (title: string, changes: Parameters<typeof updateCalendarEvent>[3]) =>
+    updateCalendarEvent(db.db, userId, await eventIdOf(title), changes, beforeEverything);
+
+  const move = (title: string, startsAt: string, endsAt: string) =>
+    patch(title, { startsAt, endsAt });
+
+  const moveMeal = () =>
+    move("Dinner: Fish pie", "2030-03-01T19:30:00.000Z", "2030-03-01T20:00:00.000Z");
+
+  const movePrep = () =>
+    move("Thaw fish for dinner: Fish pie", "2030-03-01T12:00:00.000Z", "2030-03-01T12:15:00.000Z");
+
+  const links = async () => {
+    const { rows } = await db.admin.query<{
+      sub_key: string;
+      starts_at: Date;
+      time_overridden: boolean;
+      planned_date: string;
+    }>(
+      "SELECT sub_key, starts_at, time_overridden, planned_date::text FROM calendar.source_link ORDER BY sub_key",
+    );
+    return rows.map((row) => [
+      row.sub_key === "meal" ? "meal" : "prep",
+      row.starts_at.toISOString(),
+      row.time_overridden,
+      row.planned_date,
+    ]);
+  };
+
+  const movedMealEvent = [
+    "Dinner: Fish pie",
+    "2030-03-01T19:30:00.000Z",
+    "2030-03-01T20:00:00.000Z",
+  ];
+  const movedPrepEvent = [
+    "Thaw fish for dinner: Fish pie",
+    "2030-03-01T12:00:00.000Z",
+    "2030-03-01T12:15:00.000Z",
+  ];
+
+  it("stores a moved time on the source link of that event only", async () => {
+    await sync();
+    await moveMeal();
+
+    expect(await events()).toEqual([prepEvent, movedMealEvent]);
+    expect(await links()).toEqual([
+      ["meal", "2030-03-01T19:30:00.000Z", true, "2030-03-01"],
+      ["prep", "2030-03-01T16:00:00.000Z", false, "2030-03-01"],
+    ]);
+  });
+
+  it("does not override the time for unchanged times or other fields", async () => {
+    await sync();
+    await patch("Dinner: Fish pie", {
+      startsAt: "2030-03-01T18:00:00.000Z",
+      endsAt: "2030-03-01T18:30:00.000Z",
+    });
+    await patch("Dinner: Fish pie", { location: "Kitchen", reminderOffsetsMinutes: [10] });
+
+    expect((await links()).map(([, , isOverridden]) => isOverridden)).toEqual([false, false]);
+  });
+
+  it("keeps a moved meal time when the planned meal moves to another day", async () => {
+    await sync();
+    await moveMeal();
+    await sync({ sourceVersion: 2, date: "2030-03-04", foodType: "lunch", startTime: "13:00" });
+
+    expect(await events()).toEqual([
+      ["Lunch: Fish pie", "2030-03-01T19:30:00.000Z", "2030-03-01T20:00:00.000Z"],
+      ["Thaw fish for lunch: Fish pie", "2030-03-04T11:00:00.000Z", "2030-03-04T11:15:00.000Z"],
+    ]);
+    expect((await links()).map(([, , , plannedDate]) => plannedDate)).toEqual([
+      "2030-03-04",
+      "2030-03-04",
+    ]);
+  });
+
+  it("keeps a moved prep time and does not remind again", async () => {
+    await sync();
+    await movePrep();
+    await tick("2030-03-01T12:00:00.000Z");
+    await sync({ sourceVersion: 2, startTime: "19:00" }, new Date("2030-03-01T12:30:00.000Z"));
+
+    expect(await events()).toEqual([
+      movedPrepEvent,
+      ["Dinner: Fish pie", "2030-03-01T19:00:00.000Z", "2030-03-01T19:30:00.000Z"],
+    ]);
+    expect(await reminders()).toEqual([["2030-03-01T12:00:00.000Z", 0, false]]);
+    expect(await tick("2030-03-01T12:31:00.000Z")).toBe(0);
+  });
+
+  it("removes moved events with the planned meal", async () => {
+    await sync();
+    await moveMeal();
+    await movePrep();
+    await db.db.$transaction((tx) => removeMealPlanItemEvents(tx, { userId, itemId }));
+
+    expect(await events()).toEqual([]);
+    expect(await links()).toEqual([]);
+  });
+
+  it("recreates a deleted moved event at the moved time", async () => {
+    await sync();
+    await moveMeal();
+    await db.admin.query("DELETE FROM calendar.calendar_event WHERE title = 'Dinner: Fish pie'");
+
+    expect(await reconcileAllMealPlanEvents(db.db, beforeEverything)).toBe(1);
+    expect(await events()).toEqual([prepEvent, movedMealEvent]);
+  });
+
+  it("refuses to make a meal event an all-day event", async () => {
+    await sync();
+
+    expect(await patch("Dinner: Fish pie", { startDate: "2030-03-01" })).toEqual({
+      outcome: "all-day-refused",
+    });
   });
 });

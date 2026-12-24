@@ -22,3 +22,7 @@ export interface SourceLinkRecord extends SourceLinkKey {
   readonly timeOverridden: boolean;
   readonly plannedDate: string | null;
 }
+
+export type SourceLinkFilter =
+  | { readonly eventId: string }
+  | { readonly sourceType: string; readonly userId: string; readonly sourceId?: string };

@@ -7,6 +7,7 @@ import { deleteEvents } from "../../infrastructure/calendar-events/delete-events
 import {
   deleteSourceLinks,
   findSourceLinksOfSource,
+  lockSourceLinks,
 } from "../../infrastructure/source-links/index.js";
 
 export const removeMealPlanItemEvents = async (
@@ -14,6 +15,11 @@ export const removeMealPlanItemEvents = async (
   input: { readonly userId: string; readonly itemId: string },
 ): Promise<void> => {
   await withUserContext(tx, input.userId);
+  await lockSourceLinks(tx, {
+    sourceType: MEAL_PLAN_SOURCE_TYPE,
+    sourceId: input.itemId,
+    userId: input.userId,
+  });
   const links = await findSourceLinksOfSource(tx, {
     sourceType: MEAL_PLAN_SOURCE_TYPE,
     sourceId: input.itemId,

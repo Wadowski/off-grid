@@ -20,6 +20,7 @@ import { rescheduleOwnReminders } from "../../infrastructure/reminders/reschedul
 import type { SourceLinkRecord } from "../../infrastructure/source-links/index.js";
 import { writeSourceLink } from "../../infrastructure/source-links/write-source-link.js";
 import type { MealPlanPrepContext } from "../../types.js";
+import { effectiveSlot } from "./effective-slot.js";
 import { mealPlanPrepSubKey } from "./meal-plan-prep-sub-key.js";
 
 export const syncMealPlanPrepStepEvent = async (
@@ -30,13 +31,17 @@ export const syncMealPlanPrepStepEvent = async (
 ): Promise<void> => {
   const { userId, calendarId, now } = context;
   const rawStart = new Date(context.mealStartsAt.getTime() - step.leadTimeMinutes * MINUTE_MS);
-  const { startsAt, endsAt } = applySleepWindow(
-    rawStart,
-    step.durationMinutes || DEFAULT_PREP_DURATION_MINUTES,
-    context.timeZone,
+  const { startsAt, endsAt } = effectiveSlot(
+    link,
+    applySleepWindow(
+      rawStart,
+      step.durationMinutes || DEFAULT_PREP_DURATION_MINUTES,
+      context.timeZone,
+    ),
   );
+  const isOverridden = link?.timeOverridden === true;
   const current = link === undefined ? null : await findEvent(tx, link.eventId);
-  const isNewStart = link?.startsAt.getTime() !== startsAt.getTime();
+  const isNewStart = !isOverridden && link?.startsAt.getTime() !== startsAt.getTime();
   const isEventOffStart = current !== null && current.startsAt.getTime() !== startsAt.getTime();
   const hasStartPassed = startsAt <= now;
   const title = mealPlanPrepTitle({
@@ -45,7 +50,8 @@ export const syncMealPlanPrepStepEvent = async (
     mealTitle: context.mealTitle,
     isOverdue: isNewStart
       ? hasStartPassed
-      : link?.title.startsWith(OVERDUE_PREP_TITLE_PREFIX) === true,
+      : link?.title.startsWith(OVERDUE_PREP_TITLE_PREFIX) === true &&
+        (!isOverridden || hasStartPassed),
   });
   const eventId = current?.eventId ?? randomUUID();
 
@@ -93,7 +99,7 @@ export const syncMealPlanPrepStepEvent = async (
     startsAt,
     endsAt,
     sourceVersion: context.sourceVersion,
-    timeOverridden: false,
+    timeOverridden: isOverridden,
     plannedDate: context.plannedDate,
   });
 };

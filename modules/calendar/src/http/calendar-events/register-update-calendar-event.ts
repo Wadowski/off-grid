@@ -16,6 +16,7 @@ import { GUEST_WRITE_DENIED_MESSAGE } from "./guest-write-denied-message.js";
 import { toCalendarEvent } from "./to-calendar-event.js";
 
 const WINDOW_MESSAGE = "The event must not end before it starts";
+const ALL_DAY_MESSAGE = "An event of the meal plan cannot be an all-day event";
 
 export const registerUpdateCalendarEvent = (
   api: FastifyInstance,
@@ -57,6 +58,9 @@ export const registerUpdateCalendarEvent = (
       }
       if (outcome.outcome === "invalid-window") {
         return sendError(reply, 400, "VALIDATION_FAILED", WINDOW_MESSAGE);
+      }
+      if (outcome.outcome === "all-day-refused") {
+        return sendError(reply, 400, "VALIDATION_FAILED", ALL_DAY_MESSAGE);
       }
       if (outcome.outcome !== "found") {
         return sendNotFound(reply);
