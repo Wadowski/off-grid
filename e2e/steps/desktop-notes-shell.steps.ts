@@ -30,7 +30,6 @@ const EDITOR_FIT_TEST_IDS = [
   "note-editor-pane",
   "formatting-toolbar",
   "todo-flag-button",
-  "backlinks-chip",
   "note-editor-actions-trigger",
 ];
 const ANNA = "Anna";

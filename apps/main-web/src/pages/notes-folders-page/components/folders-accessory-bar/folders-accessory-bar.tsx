@@ -17,13 +17,13 @@ export const FoldersAccessoryBar = ({
     </Button>
     <Button
       variant="primary"
-      size="icon"
-      ariaLabelTextId="notes.mobile.compose"
+      fullWidth
       state={composing ? "loading" : "idle"}
       onClick={onCompose}
       data-testid="folders-compose"
     >
-      <MaterialIcon name="edit_square" size="22px" color="currentColor" />
+      <MaterialIcon name="edit_square" size="20px" color="currentColor" />
+      <Text variant="action" textId="notes.list.newNote" />
     </Button>
   </div>
 );

@@ -12,7 +12,6 @@ export type OwnerSectionProps = {
   readonly collections: OwnerCollections;
   readonly selection: NoteSelection;
   readonly treeLabel: string;
-  readonly showSmartViews: boolean;
   readonly onSelectFolder: (folderId: string) => void;
   readonly onRetry: () => void;
   readonly testId: string;

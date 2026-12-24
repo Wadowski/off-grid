@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { ListPane, ListPaneCardList } from "@offgrid/ui";
+import { ListPane, ListPaneCardList, Text } from "@offgrid/ui";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOutletContext } from "react-router-dom";
@@ -10,6 +10,8 @@ import { NOTES_LIST_FILTER_DEBOUNCE_MS, PERSONAL_OWNER } from "../../../../notes
 import { readNotesListSortPreference } from "../../../../notes/read-notes-list-sort-preference.js";
 import { toNoteListQuery } from "../../../../notes/to-note-list-query.js";
 import { toNoteCardLabel } from "../../../../notes/to-note-card-label.js";
+import { toFolderName } from "../../../../notes/to-folder-name.js";
+import { toFolderTitleTextId } from "../../../../notes/to-folder-title-text-id.js";
 import { toNotesPath } from "../../../../notes/to-notes-path.js";
 import { useNotesChanged } from "../../../../notes/use-notes-changed.js";
 import { useComposeNote } from "../../../../notes/use-compose-note.js";
@@ -60,6 +62,15 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
       families,
     );
 
+  const titleTextId = toFolderTitleTextId(selection.folder);
+  const folderName = toFolderName(selection.folder, rail.owners[selection.owner]?.folders ?? []);
+  const title =
+    titleTextId === null ? (
+      <Text variant="heading" value={folderName ?? ""} />
+    ) : (
+      <Text variant="heading" textId={titleTextId} />
+    );
+
   const renderBody = () => {
     if (list.status === "loading") {
       return <NotesListSkeleton />;
@@ -106,12 +117,15 @@ export const NotesListPane = ({ selection }: NotesListPaneProps) => {
   };
 
   return (
-    <ListPane label={t("notes.list.label")} testId="notes-list-pane">
-      <NewNoteButton
-        composing={compose.status === "saving"}
-        onCompose={() => void compose.compose()}
-      />
+    <ListPane label={t("notes.list.label")} testId="notes-list-pane" variant="plain">
       <NotesListHeader
+        title={title}
+        action={
+          <NewNoteButton
+            composing={compose.status === "saving"}
+            onCompose={() => void compose.compose()}
+          />
+        }
         filterValue={filterInput}
         onFilterChange={setFilterInput}
         sort={sort}

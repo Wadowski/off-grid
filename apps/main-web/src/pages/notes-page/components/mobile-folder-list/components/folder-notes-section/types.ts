@@ -3,7 +3,7 @@
 
 import type { NoteListItem, NoteOwner, NoteViewMode } from "../../../../../../notes/types.js";
 
-export type RecentNotesSectionProps = {
+export type FolderNotesSectionProps = {
   readonly owner: NoteOwner;
   readonly folder: string;
   readonly notes: readonly NoteListItem[];

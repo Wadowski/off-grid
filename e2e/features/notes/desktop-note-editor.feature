@@ -142,13 +142,20 @@ Feature: Desktop note editor
     And Anna selects "Wooden" and presses the bold button
     Then the saved note "Gift ideas" has the content "**Wooden** spoon"
 
-  Scenario: A toolbar press in Preview switches to Raw and applies the format
+  Scenario: The formatting toolbar is offered only while writing the markdown source
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna writes a personal note "Gift ideas" with the content "Wooden spoon"
     When Anna opens the note "Gift ideas" in the editor
+    Then Anna sees no formatting toolbar
+    When Anna switches the note to Raw
+    Then Anna sees the formatting toolbar
+
+  Scenario: Toolbar task list turns the line into a task
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna writes a personal note "Gift ideas" with the content "Wooden spoon"
+    When Anna opens the note "Gift ideas" in Raw
     And Anna presses the task list button in the toolbar
-    Then Anna sees the markdown source "- [ ] Wooden spoon"
-    And the saved note "Gift ideas" has the content "- [ ] Wooden spoon"
+    Then the saved note "Gift ideas" has the content "- [ ] Wooden spoon"
 
   Scenario: Cmd or Ctrl plus K inserts a link template
     Given I am signed in as "Anna Kowalska", a regular member

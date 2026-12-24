@@ -20,3 +20,14 @@ export const listPaneStyle: CSSProperties = {
   background: cssVar("color-surface"),
   color: cssVar("color-fg"),
 };
+
+export const listPanePlainStyle: CSSProperties = {
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  alignContent: "start",
+  gap: tokens.space[3],
+  minWidth: 0,
+  maxHeight: "100%",
+  overflowY: "auto",
+  color: cssVar("color-fg"),
+};

@@ -26,8 +26,6 @@ import {
   NOTES_SEARCH_DEBOUNCE_MS,
   NOTES_ROUTE_ROOT,
   NOTES_SEARCH_MAX_LENGTH,
-  SMART_VIEW_ARCHIVED,
-  SMART_VIEW_PINNED,
   SMART_VIEW_TRASH,
 } from "../../../../notes/constants.js";
 import { useDebouncedValue } from "../../../../notes/use-debounced-value.js";
@@ -43,8 +41,7 @@ import { toNotesPath } from "../../../../notes/to-notes-path.js";
 import type { NoteSortOption, NotesOutletContext } from "../../../../notes/types.js";
 import { PHONE_TAB_BAR_HEIGHT } from "../../../../constants.js";
 import { renderMobileListLink } from "../../render-mobile-list-link.js";
-import { PinnedSection } from "./components/pinned-section/pinned-section.js";
-import { RecentNotesSection } from "./components/recent-notes-section/recent-notes-section.js";
+import { FolderNotesSection } from "./components/folder-notes-section/folder-notes-section.js";
 import {
   mobileFolderListAccessoryLabels,
   mobileFolderListAccessoryTestIds,
@@ -82,8 +79,6 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
   const [searchParams] = useSearchParams();
   const { owner, folder } = selection;
   const isTrash = folder === SMART_VIEW_TRASH;
-  const isArchive = folder === SMART_VIEW_ARCHIVED;
-  const isPinnedView = folder === SMART_VIEW_PINNED;
   const [searchText, setSearchText] = useState(() => searchParams.get("q") ?? "");
   const debouncedSearch = useDebouncedValue(searchText, NOTES_SEARCH_DEBOUNCE_MS);
   const [sortOption, setSortOption] = useState<NoteSortOption>(DEFAULT_NOTE_SORT_OPTION);
@@ -177,22 +172,15 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
       );
     }
     return (
-      <>
-        {isArchive || isTrash || pinned.length === 0 ? null : (
-          <PinnedSection owner={owner} folder={folder} notes={pinned} />
-        )}
-        {isPinnedView || recent.length === 0 ? null : (
-          <RecentNotesSection
-            owner={owner}
-            folder={folder}
-            notes={recent}
-            viewMode={viewMode}
-            hasMore={notes.hasMore}
-            loadingMore={notes.loadingMore}
-            onLoadMore={notes.loadMore}
-          />
-        )}
-      </>
+      <FolderNotesSection
+        owner={owner}
+        folder={folder}
+        notes={[...pinned, ...recent]}
+        viewMode={viewMode}
+        hasMore={notes.hasMore}
+        loadingMore={notes.loadingMore}
+        onLoadMore={notes.loadMore}
+      />
     );
   };
 
@@ -281,6 +269,7 @@ export const MobileFolderList = ({ selection }: MobileFolderListProps) => {
         composable={!isTrash}
         composing={compose.status === "saving"}
         bottomOffset={PHONE_TAB_BAR_HEIGHT}
+        composeTextId="notes.list.newNote"
         onCompose={() => void compose.compose()}
       />
       {filtersOpen ? (

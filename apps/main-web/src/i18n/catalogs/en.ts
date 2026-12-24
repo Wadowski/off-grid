@@ -1468,8 +1468,6 @@ export const en = {
       region: "To-do notes",
     },
     links: {
-      chip_one: "{{count}} backlink",
-      chip_other: "{{count}} backlinks",
       heading: "Linked items",
       empty: "Nothing is linked to this note yet.",
       loadFailed: "Could not load the links.",
@@ -1478,6 +1476,7 @@ export const en = {
     editor: {
       label: "Note editor",
       empty: "Select a note to read it",
+      edited: "Edited {{time}}",
       breadcrumbRoot: "Collections",
       back: "Back to {{folder}}",
       modeLabel: "Note view",
@@ -1616,6 +1615,7 @@ export const en = {
       notesCount_one: "{{count}} Note",
       notesCount_other: "{{count}} Notes",
       compose: "New note",
+      collections: "Collections",
       subfolders: "Folders",
     },
   },

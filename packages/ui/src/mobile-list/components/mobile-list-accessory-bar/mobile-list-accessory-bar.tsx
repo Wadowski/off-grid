@@ -14,22 +14,27 @@ export const MobileListAccessoryBar = ({
   composable,
   composing,
   bottomOffset,
+  composeTextId,
   onCompose,
 }: MobileListAccessoryBarProps) => (
   <div style={mobileListAccessoryBarStyle(bottomOffset)} data-testid={testIds.bar}>
-    <div aria-live="polite" data-testid={testIds.count}>
-      <Text variant="caption" textId={labels.count} values={{ count }} />
-    </div>
+    {composeTextId === undefined ? (
+      <div aria-live="polite" data-testid={testIds.count}>
+        <Text variant="caption" textId={labels.count} values={{ count }} />
+      </div>
+    ) : null}
     {composable ? (
       <Button
         variant="primary"
-        size="icon"
-        ariaLabelTextId={labels.compose}
+        size={composeTextId === undefined ? "icon" : "medium"}
+        fullWidth={composeTextId !== undefined}
+        ariaLabelTextId={composeTextId === undefined ? labels.compose : undefined}
         state={composing ? "loading" : "idle"}
         onClick={onCompose}
         data-testid={testIds.compose}
       >
         <MaterialIcon name="edit_square" size="22px" color="currentColor" />
+        {composeTextId === undefined ? null : <Text variant="action" textId={composeTextId} />}
       </Button>
     ) : null}
   </div>

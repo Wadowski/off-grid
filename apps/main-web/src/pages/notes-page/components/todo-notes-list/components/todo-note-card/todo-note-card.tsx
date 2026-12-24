@@ -1,7 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, MobileListChecklistProgress, ProgressBar, Tag, Text } from "@offgrid/ui";
+import {
+  Button,
+  cssVar,
+  IconTile,
+  MaterialIcon,
+  MobileListChecklistProgress,
+  ProgressBar,
+  Tag,
+  Text,
+} from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { formatNoteTimestamp } from "../../../../../../notes/format-note-timestamp.js";
@@ -11,10 +20,12 @@ import { toLocalCalendarDay } from "../../../../../../notes/to-local-calendar-da
 import { toTodoDueLabel } from "../../../../../../notes/to-todo-due-label.js";
 import { toTodoProgress } from "../../../../../../notes/to-todo-progress.js";
 import {
+  todoNoteCardDueStyle,
   todoNoteCardLabelStyle,
   todoNoteCardMetaStyle,
   todoNoteCardProgressStyle,
   todoNoteCardStyle,
+  todoNoteCardTileSize,
   todoNoteCardTitleStyle,
   todoNoteCardTopRowStyle,
 } from "./styles.js";
@@ -37,6 +48,13 @@ export const TodoNoteCard = ({ item, label, to, phone, onMarkDone }: TodoNoteCar
     <li>
       <article style={todoNoteCardStyle} data-testid="todo-note-card" data-note-id={item.id}>
         <div style={todoNoteCardTopRowStyle}>
+          <IconTile
+            size={todoNoteCardTileSize}
+            background={cssVar("color-accent-soft")}
+            color={cssVar("color-accent")}
+          >
+            <MaterialIcon name="checklist" size="18px" color="currentColor" />
+          </IconTile>
           <span style={todoNoteCardLabelStyle}>
             {label === null ? (
               <Text variant="caption" textId="notes.rail.personal" data-testid="todo-note-owner" />
@@ -53,18 +71,21 @@ export const TodoNoteCard = ({ item, label, to, phone, onMarkDone }: TodoNoteCar
             <Text variant="subheading" value={item.title} />
           )}
         </Link>
-        {dueLabel.kind === "none" ? (
-          <Text variant="caption" textId="notes.todo.due.none" data-testid="todo-note-due" />
-        ) : dueLabel.kind === "today" ? (
-          <Text variant="caption" textId="notes.todo.due.today" data-testid="todo-note-due" />
-        ) : (
-          <Text
-            variant="caption"
-            textId={dueLabel.kind === "overdue" ? "notes.todo.due.overdue" : "notes.todo.due.on"}
-            values={{ date: dueDate }}
-            data-testid="todo-note-due"
-          />
-        )}
+        <div style={todoNoteCardDueStyle(dueLabel.kind === "overdue")}>
+          <MaterialIcon name="event" size="16px" color="currentColor" />
+          {dueLabel.kind === "none" ? (
+            <Text variant="caption" textId="notes.todo.due.none" data-testid="todo-note-due" />
+          ) : dueLabel.kind === "today" ? (
+            <Text variant="caption" textId="notes.todo.due.today" data-testid="todo-note-due" />
+          ) : (
+            <Text
+              variant="caption"
+              textId={dueLabel.kind === "overdue" ? "notes.todo.due.overdue" : "notes.todo.due.on"}
+              values={{ date: dueDate }}
+              data-testid="todo-note-due"
+            />
+          )}
+        </div>
         {phone ? (
           <MobileListChecklistProgress
             labelTextId="notes.mobile.todoProgress"

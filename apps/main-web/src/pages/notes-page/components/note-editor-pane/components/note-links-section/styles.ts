@@ -8,9 +8,8 @@ export const noteLinksSectionStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   gap: tokens.space[2],
-  padding: tokens.space[4],
-  borderRadius: tokens.radius.lg,
-  background: cssVar("color-surface-low"),
+  paddingTop: tokens.space[3],
+  borderTop: `1px solid ${cssVar("color-line")}`,
 };
 
 export const noteLinksHeadingStyle: CSSProperties = {

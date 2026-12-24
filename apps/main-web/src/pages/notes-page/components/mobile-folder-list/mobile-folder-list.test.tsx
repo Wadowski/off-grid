@@ -94,7 +94,7 @@ describe("MobileFolderList", () => {
     );
   });
 
-  it("shows the pinned section and recent notes with a progress pill for to-dos", async () => {
+  it("lists pinned notes first with their checklist progress", async () => {
     window.localStorage.setItem(NOTES_VIEW_PREFERENCE_KEY, JSON.stringify("list"));
     vi.mocked(listFolderNotes).mockResolvedValue({
       items: [note({ id: "n-1", pinned: true }), note({ id: "n-2", title: "" })],
@@ -102,11 +102,10 @@ describe("MobileFolderList", () => {
       total: 2,
     } as never);
     renderList();
-    expect(await screen.findByTestId("pinned-section")).toBeTruthy();
-    expect(screen.getByTestId("checklist-progress-pill").textContent).toContain(
-      "2 of 3 items done",
-    );
-    expect(screen.getByTestId("recent-notes-section").textContent).toContain("Untitled note");
+    expect(await screen.findByTestId("note-progress-n-1")).toHaveTextContent("2 of 3 items done");
+    const rows = screen.getAllByTestId(/^note-row-/);
+    expect(rows[0]).toHaveAttribute("data-testid", "note-row-n-1");
+    expect(rows[1]).toHaveTextContent("Untitled");
   });
 
   it("shows the failed state with a Retry action", async () => {

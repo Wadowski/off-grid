@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import {
-  CollectionCards,
   EmptyState,
   FolderRow,
   FolderSection,
@@ -113,15 +112,6 @@ export const NotesFoldersPage = () => {
         heading={<Text variant="label" textId="notes.mobile.more" />}
         rows={[
           <FolderRow
-            key={SMART_VIEW_ARCHIVED}
-            to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_ARCHIVED })}
-            icon="archive"
-            label={<Text variant="action" textId="notes.rail.archived" />}
-            count={personal.counts.archived}
-            testId="folders-row-archived"
-            renderLink={renderMobileListLink}
-          />,
-          <FolderRow
             key={SMART_VIEW_TRASH}
             to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_TRASH })}
             icon="delete"
@@ -136,31 +126,43 @@ export const NotesFoldersPage = () => {
     </>
   );
 
-  const collectionCards = [
-    {
-      key: "all",
-      to: toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_ALL }),
-      icon: "description",
-      count: personal.counts.all,
-      label: <Text variant="action" textId="notes.rail.allNotes" />,
-      testId: "collection-card-all",
-    },
-    {
-      key: "pinned",
-      to: toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_PINNED }),
-      icon: "push_pin",
-      count: personal.counts.pinned,
-      label: <Text variant="action" textId="notes.rail.pinned" />,
-      testId: "collection-card-pinned",
-    },
-    {
-      key: "todo",
-      to: toNotesPath({ owner: TODO_OWNER, folder: SMART_VIEW_ALL }),
-      icon: "checklist",
-      count: toTodoCount(rail.owners),
-      label: <Text variant="action" textId="notes.rail.todo" />,
-      testId: "collection-card-todo",
-    },
+  const collectionRows = [
+    <FolderRow
+      key="all"
+      to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_ALL })}
+      icon="description"
+      label={<Text variant="action" textId="notes.rail.allNotes" />}
+      count={personal.counts.all}
+      testId="collection-card-all"
+      renderLink={renderMobileListLink}
+    />,
+    <FolderRow
+      key="pinned"
+      to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_PINNED })}
+      icon="push_pin"
+      label={<Text variant="action" textId="notes.rail.pinned" />}
+      count={personal.counts.pinned}
+      testId="collection-card-pinned"
+      renderLink={renderMobileListLink}
+    />,
+    <FolderRow
+      key="todo"
+      to={toNotesPath({ owner: TODO_OWNER, folder: SMART_VIEW_ALL })}
+      icon="checklist"
+      label={<Text variant="action" textId="notes.rail.todo" />}
+      count={toTodoCount(rail.owners)}
+      testId="collection-card-todo"
+      renderLink={renderMobileListLink}
+    />,
+    <FolderRow
+      key="archived"
+      to={toNotesPath({ owner: PERSONAL_OWNER, folder: SMART_VIEW_ARCHIVED })}
+      icon="archive"
+      label={<Text variant="action" textId="notes.rail.archived" />}
+      count={personal.counts.archived}
+      testId="folders-row-archived"
+      renderLink={renderMobileListLink}
+    />,
   ];
 
   const renderBody = () => {
@@ -180,7 +182,11 @@ export const NotesFoldersPage = () => {
     }
     return (
       <>
-        <CollectionCards cards={collectionCards} renderLink={renderMobileListLink} />
+        <FolderSection
+          heading={<Text variant="label" textId="notes.mobile.collections" />}
+          rows={collectionRows}
+          testId="folders-section-collections"
+        />
         {renderOwners()}
       </>
     );

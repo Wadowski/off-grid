@@ -1,29 +1,33 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { MobileListRow } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { toShortDate } from "../../../../../../notes/to-short-date.js";
+import { toNoteCardValues } from "../../../../../../notes/to-note-card-values.js";
 import { toNotesPath } from "../../../../../../notes/to-notes-path.js";
 import { NoteItemActions } from "../../../note-item-actions/note-item-actions.js";
-import { renderMobileListLink } from "../../../../render-mobile-list-link.js";
+import { NoteSummaryCard } from "../../../note-summary-card/note-summary-card.js";
+import { toNoteRowTestIds } from "./to-note-row-test-ids.js";
 import type { NoteRowProps } from "./types.js";
-
-const MAX_VISIBLE_TAGS = 2;
 
 export const NoteRow = ({ owner, folder, note }: NoteRowProps) => {
   const { i18n } = useTranslation();
+  const values = toNoteCardValues(note);
   return (
-    <MobileListRow
-      labels={{ untitled: "notes.mobile.untitled" }}
-      testIds={{ row: `note-row-${note.id}`, date: `note-date-${note.id}` }}
+    <NoteSummaryCard
+      testIds={toNoteRowTestIds(note.id)}
       to={toNotesPath({ owner, folder, noteId: note.id })}
+      selected={false}
+      label={null}
+      timeLabel={toShortDate(note.updatedAt, i18n.language)}
       title={note.title}
-      dateLabel={toShortDate(note.updatedAt, i18n.language)}
+      untitled={values.untitled}
       excerpt={note.excerpt}
-      tags={note.tags.slice(0, MAX_VISIBLE_TAGS)}
-      shared={note.shared}
-      renderLink={renderMobileListLink}
+      pinned={values.pinned}
+      progress={values.progress}
+      progressTextId="notes.mobile.todoProgress"
+      tags={note.tags}
+      shared={values.shared}
       actions={
         <NoteItemActions
           note={note}

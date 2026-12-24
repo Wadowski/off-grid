@@ -73,14 +73,6 @@ When(/^Anna opens the note "([^"]*)" on her phone$/, async ({ page, world }, tit
 });
 
 When(
-  /^Anna chooses the backlinks chip of the note "([^"]*)"$/,
-  async ({ page, world }, noteTitle: string) => {
-    storedNoteOf(world, noteTitle);
-    await page.getByTestId("backlinks-chip").click();
-  },
-);
-
-When(
   /^Anna removes the link between the note "([^"]*)" and the (?:file|event) "([^"]*)"$/,
   async ({ page, world }, noteTitle: string, targetTitle: string) => {
     await signInThroughUi(page, accountOf(world, "Anna"));
@@ -105,9 +97,9 @@ When(
 );
 
 Then(
-  /^the note "([^"]*)" shows (\d+) backlinks$/,
+  /^the note "([^"]*)" shows (\d+) linked items$/,
   async ({ page }, _title: string, count: string) => {
-    await expect(page.getByTestId("backlinks-chip")).toContainText(`${count} backlinks`, {
+    await expect(linksSectionOf(page).getByTestId("entity-link-row")).toHaveCount(Number(count), {
       timeout: LOAD_TIMEOUT_MS,
     });
   },
@@ -155,15 +147,6 @@ Then(
       expectLeftEdgeAligned(rowBox.x, listBox.x);
       expectSpansWidthOf(rowBox.width, listBox.width);
     }
-  },
-);
-
-Then(
-  /^Anna sees the linked items of the note "([^"]*)" with the heading focused$/,
-  async ({ page, world }, noteTitle: string) => {
-    storedNoteOf(world, noteTitle);
-    await expect(linksSectionOf(page)).toBeVisible();
-    await expect(page.locator("#note-links-heading")).toBeFocused();
   },
 );
 
@@ -228,5 +211,13 @@ Then(
     await expect(linksSectionOf(page).getByTestId("note-links-empty")).toBeVisible({
       timeout: LOAD_TIMEOUT_MS,
     });
+  },
+);
+
+Then(
+  /^Anna sees "([^"]*)" in the linked items of the note "([^"]*)"$/,
+  async ({ page, world }, targetTitle: string, noteTitle: string) => {
+    storedNoteOf(world, noteTitle);
+    await expect(linksSectionOf(page)).toContainText(targetTitle, { timeout: LOAD_TIMEOUT_MS });
   },
 );

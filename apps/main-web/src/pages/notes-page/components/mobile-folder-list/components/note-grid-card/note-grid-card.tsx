@@ -35,6 +35,7 @@ export const NoteGridCard = ({ owner, folder, note }: NoteGridCardProps) => {
       }
       dateLabel={toShortDate(note.updatedAt, i18n.language)}
       shared={note.shared}
+      pinned={note.pinned}
       renderLink={renderMobileListLink}
       actions={
         <NoteItemActions

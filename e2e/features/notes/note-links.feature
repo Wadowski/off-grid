@@ -51,7 +51,7 @@ Feature: Links from notes to files and events
     And Anna has linked the note "Trip plan" to the file "Flight.pdf"
     And Anna has linked the note "Trip plan" to the event "Flight"
     When Anna opens the note "Trip plan"
-    Then the note "Trip plan" shows 2 backlinks
+    Then the note "Trip plan" shows 2 linked items
 
   Scenario: I remove a link from a note
     Given Anna is signed in
@@ -110,15 +110,14 @@ Feature: Links from notes to files and events
     Then the link picker does not list the note "Trip plan"
 
   @ui @a11y @screen:notes-desktop-editor-links
-  Scenario: A person opens the linked items from the backlinks chip
+  Scenario: A note shows its linked items under its content
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     And Anna has a personal note "Trip plan"
     And Anna has an event "Flight" in a family calendar of "Home"
     And Anna has linked the note "Trip plan" to the event "Flight"
     When Anna opens the note "Trip plan"
-    And Anna chooses the backlinks chip of the note "Trip plan"
-    Then Anna sees the linked items of the note "Trip plan" with the heading focused
+    Then Anna sees "Flight" in the linked items of the note "Trip plan"
 
   @ui @screen:notes-desktop-editor-links
   Scenario: A person with view access sees no remove action on a shared note

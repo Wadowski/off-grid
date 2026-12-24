@@ -6,7 +6,7 @@ Feature: The phone notes screens with the folders and the folder list
 
   On a phone the notes page opens on the Folders screen, which lists the personal and
   family folders with their counts and the smart views. A folder opens its folder list,
-  with the pinned notes, the recent notes, search, sort, tags and a compose button.
+  with its notes, pinned ones first, search, sort, tags and a compose button.
 
   @screen:notes-mobile-folders
   Scenario: The Folders screen lists the personal and family folders with their counts
@@ -26,12 +26,12 @@ Feature: The phone notes screens with the folders and the folder list
     When Anna taps New folder in the empty state under "Personal"
     Then the New folder dialog is open
 
-  Scenario: The Folders screen shows the All Notes and Pinned cards with their counts
+  Scenario: The Folders screen shows the All Notes and Pinned rows with their counts
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal note "Lasagne" that is pinned
     When Anna opens the notes page on a phone
-    Then the Folders screen shows the All Notes card with a count of 1
-    And the Folders screen shows the Pinned card with a count of 1
+    Then the Folders screen shows the All Notes row with a count of 1
+    And the Folders screen shows the Pinned row with a count of 1
 
   Scenario: The Folders screen shows the Archived row
     Given I am signed in as "Anna Kowalska", a regular member
@@ -84,11 +84,6 @@ Feature: The phone notes screens with the folders and the folder list
     When Anna opens the folder "Recipes" on a tablet
     Then the folder list action bar rests at the bottom of the visible area
 
-  Scenario: On a tablet the Folders screen cards use the full width in more than two columns
-    Given I am signed in as "Anna Kowalska", a regular member
-    When Anna opens the notes page on a tablet
-    Then the Folders screen collection cards are laid out in more than two columns
-
   Scenario: Opening a folder shows its folder list with the title, count and owner
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes" with two notes
@@ -105,7 +100,7 @@ Feature: The phone notes screens with the folders and the folder list
     And Anna goes back to the Folders screen
     Then the Folders screen is shown
 
-  Scenario: The folder list shows a pinned note with its checklist progress
+  Scenario: The folder list shows a pinned note first with its checklist progress
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal folder "Recipes"
     And Anna has a pinned personal note "Lasagne" in the folder "Recipes" with three to-dos, two of them done
@@ -113,8 +108,7 @@ Feature: The phone notes screens with the folders and the folder list
     When Anna opens the notes page on a phone
     And Anna opens the folder "Recipes" on the Folders screen
     Then the folder list shows the pinned note "Lasagne" with the progress "2 of 3 items done"
-    And the recent notes list shows "Soup"
-    And the recent notes list does not show "Lasagne"
+    And the folder list shows "Lasagne" before "Soup"
 
   Scenario: Searching in a folder shows only the matching notes
     Given I am signed in as "Anna Kowalska", a regular member

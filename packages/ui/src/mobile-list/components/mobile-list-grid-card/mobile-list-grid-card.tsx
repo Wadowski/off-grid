@@ -17,6 +17,7 @@ export const MobileListGridCard = ({
   progress,
   dateLabel,
   shared,
+  pinned = false,
   actions,
   renderLink,
 }: MobileListGridCardProps) => (
@@ -31,6 +32,7 @@ export const MobileListGridCard = ({
           {progress}
           <div style={mobileListGridCardFooterStyle}>
             <Text variant="caption" value={dateLabel} />
+            {pinned ? <MaterialIcon name="push_pin" size="16px" color="currentColor" /> : null}
             {shared ? <MaterialIcon name="group" size="16px" color="currentColor" /> : null}
           </div>
         </>

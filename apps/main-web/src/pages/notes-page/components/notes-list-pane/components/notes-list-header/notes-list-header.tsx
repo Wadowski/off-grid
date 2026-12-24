@@ -1,14 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { ListPaneHeader } from "@offgrid/ui";
+import { cssVar, MaterialIcon, Select, Text, TextField, VisuallyHidden } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { NOTES_LIST_SORT_OPTIONS } from "../../../../../../notes/constants.js";
 import { notesListSortValueSchema } from "../../../../../../notes/notes-list-sort-preference-schema.js";
-import { NOTES_LIST_HEADER_LABELS, NOTES_LIST_HEADER_TEST_IDS } from "./constants.js";
+import {
+  notesListHeaderFilterStyle,
+  notesListHeaderStyle,
+  notesListHeaderTitleRowStyle,
+  notesListHeaderTitleStyle,
+  notesListHeaderToolsStyle,
+} from "./styles.js";
 import type { NotesListHeaderProps } from "./types.js";
 
 export const NotesListHeader = ({
+  title,
+  action,
   filterValue,
   onFilterChange,
   sort,
@@ -26,18 +34,47 @@ export const NotesListHeader = ({
   };
 
   return (
-    <ListPaneHeader
-      labels={NOTES_LIST_HEADER_LABELS}
-      testIds={NOTES_LIST_HEADER_TEST_IDS}
-      filterPlaceholder={t("notes.list.filterPlaceholder")}
-      filterValue={filterValue}
-      onFilterChange={onFilterChange}
-      sort={sort}
-      sortOptions={NOTES_LIST_SORT_OPTIONS}
-      onSortChange={changeSort}
-      sortDisabled={sortDisabled}
-      count={count}
-      countKind={countKind}
-    />
+    <div style={notesListHeaderStyle}>
+      <div style={notesListHeaderTitleRowStyle}>
+        <div style={notesListHeaderTitleStyle}>
+          {title}
+          {count === null ? null : (
+            <Text
+              variant="caption"
+              textId={countKind === "items" ? "notes.list.itemCount" : "notes.list.resultCount"}
+              values={{ count }}
+              aria-live="polite"
+              data-testid="notes-list-count"
+            />
+          )}
+        </div>
+        {action}
+      </div>
+      <div style={notesListHeaderToolsStyle}>
+        <div style={notesListHeaderFilterStyle}>
+          <TextField
+            type="search"
+            label={
+              <VisuallyHidden>
+                <Text variant="caption" textId="notes.list.filterLabel" />
+              </VisuallyHidden>
+            }
+            placeholder={t("notes.list.filterPlaceholder")}
+            value={filterValue}
+            onChange={(event) => onFilterChange(event.target.value)}
+            leading={<MaterialIcon name="filter_list" size="18px" color={cssVar("color-muted")} />}
+            data-testid="notes-list-filter"
+          />
+        </div>
+        <Select
+          labelTextId="notes.list.sortLabel"
+          value={sort}
+          disabled={sortDisabled}
+          onChange={(event) => changeSort(event.target.value)}
+          options={NOTES_LIST_SORT_OPTIONS}
+          data-testid="notes-list-sort"
+        />
+      </div>
+    </div>
   );
 };

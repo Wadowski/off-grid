@@ -6,5 +6,6 @@ import type { ReactNode } from "react";
 export type ListPaneProps = {
   readonly label: string;
   readonly testId: string;
+  readonly variant?: "framed" | "plain";
   readonly children: ReactNode;
 };

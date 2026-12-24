@@ -18,6 +18,7 @@ export type MobileListGridCardProps = {
   readonly progress: ReactNode;
   readonly dateLabel: string;
   readonly shared: boolean;
+  readonly pinned?: boolean;
   readonly actions: ReactNode;
   readonly renderLink: MobileListRenderLink;
 };
