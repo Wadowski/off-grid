@@ -19,6 +19,7 @@ A person may want to do a meal or a prep step at another time than the plan says
 
 ## Consequences
 
+- A time that a person changed before this release is not marked as moved, so the next plan update still replaces it.
 - There is no way to return a moved event to the planned time.
 - When a planned meal moves to another day, a moved event stays where the person put it, and its details show the new planned date.
 - A plan update that pins another meal version replaces the prep events, so a moved time of an old step is dropped with it.

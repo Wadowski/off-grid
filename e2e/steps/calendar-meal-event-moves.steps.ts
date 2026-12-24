@@ -61,6 +61,38 @@ When(
   },
 );
 
+Given(
+  "the person has renamed the event {string} to {string}",
+  async ({ world }, title: string, newTitle: string) => {
+    const event = await mealPlanEvent(world, title);
+    const response = await changeEvent(world.api, personOf(world, "food").session, event.id, {
+      title: newTitle,
+    });
+    expect(response.status()).toBe(200);
+  },
+);
+
+When(
+  "the person tries to make the event {string} an all-day event",
+  async ({ world }, title: string) => {
+    const event = await mealPlanEvent(world, title);
+    const date = event.startsAt.slice(0, 10);
+    await recordResponse(
+      world,
+      await changeEvent(world.api, personOf(world, "food").session, event.id, {
+        isAllDay: true,
+        startDate: date,
+        endDate: date,
+      }),
+    );
+  },
+);
+
+Then("the person is told the event cannot be an all-day event", ({ world }) => {
+  expect(world.response?.status).toBe(400);
+  expect(world.response?.body).toMatchObject({ code: "VALIDATION_FAILED" });
+});
+
 Then("the planned meal is still at {string} on its day", async ({ world }, time: string) => {
   const item = knownPlanItem(world);
   const response = await world.api.get(`${PLANS_PATH}?from=${item.date}&to=${item.date}`, {

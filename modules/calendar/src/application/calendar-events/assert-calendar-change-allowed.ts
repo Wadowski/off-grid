@@ -13,6 +13,9 @@ export const assertCalendarChangeAllowed = (
   if (target.calendarId === current.calendarId) {
     return;
   }
+  if (target.calendarId === link?.calendarId) {
+    return;
+  }
   if (link !== null) {
     throw new SystemCalendarEventError("An event of the meal plan cannot move to another calendar");
   }

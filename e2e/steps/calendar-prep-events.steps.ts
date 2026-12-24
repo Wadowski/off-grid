@@ -128,6 +128,28 @@ When(
   },
 );
 
+When(
+  "the person moves the planned meal to the day {int} days from today",
+  async ({ world }, days: number) => {
+    const item = knownPlanItem(world);
+    const headers = bearer(personOf(world, "food"));
+    const listed = await world.api.get(`${PLANS_PATH}?from=${item.date}&to=${item.date}`, {
+      headers,
+    });
+    const { plans } = (await listed.json()) as FoodPlanListBody;
+    const version = plans
+      .flatMap((plan) => plan.items)
+      .find((candidate) => candidate.id === item.id)?.version;
+    const date = dayFromToday(days);
+    const response = await world.api.post(`${PLANS_PATH}/${item.date}/items/${item.id}/move`, {
+      headers,
+      data: { version, date },
+    });
+    expect(response.status()).toBe(200);
+    world.foodPlanItem = { id: item.id, date };
+  },
+);
+
 When("the person changes the planned meal time to {string}", async ({ world }, time: string) => {
   const item = knownPlanItem(world);
   const headers = bearer(personOf(world, "food"));
@@ -156,6 +178,13 @@ Then(
   "the person's {string} calendar has the event {string} at {string} on the day of the meal",
   async ({ world }, calendar: string, title: string, time: string) => {
     await expectEvent(world, calendar, title, `${knownPlanItem(world).date}T${time}:00Z`);
+  },
+);
+
+Then(
+  "the person's {string} calendar has the event {string} at {string} {int} days from today",
+  async ({ world }, calendar: string, title: string, time: string, days: number) => {
+    await expectEvent(world, calendar, title, `${dayFromToday(days)}T${time}:00Z`);
   },
 );
 

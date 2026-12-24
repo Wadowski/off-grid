@@ -3,9 +3,10 @@
 
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { applyMigration } from "../test/apply-migration.js";
+import { applyMigrationsBefore } from "../test/apply-migrations-before.js";
 import { startTestDatabase } from "../test/start-test-database.js";
 import type { TestDatabase } from "../test/types.js";
-import { loadMigrations, PRISMA_MIGRATIONS_DIRECTORY } from "./index.js";
 
 const MIGRATION_NAME = "20261205000000_calendar_family_default";
 const BACKFILL_SQL = `INSERT INTO calendar.calendar (calendar_id, family_id, name, color, is_default)
@@ -27,26 +28,6 @@ const defaultCalendarCount = async (db: TestDatabase, familyId: string) => {
   return rows[0]?.n;
 };
 
-const applyMigrationsBefore = async (db: TestDatabase) => {
-  await db.migrator.query(
-    "CREATE TABLE IF NOT EXISTS public._prisma_migrations (migration_name varchar(255) PRIMARY KEY, checksum varchar(64) NOT NULL, finished_at timestamptz, started_at timestamptz NOT NULL DEFAULT now())",
-  );
-  const migrations = await loadMigrations(PRISMA_MIGRATIONS_DIRECTORY);
-  for (const migration of migrations) {
-    if (migration.name === MIGRATION_NAME) {
-      return;
-    }
-    await db.migrator.query(migration.sql);
-  }
-};
-
-const applyNewMigration = async (db: TestDatabase) => {
-  const [migration] = (await loadMigrations(PRISMA_MIGRATIONS_DIRECTORY)).filter(
-    (candidate) => candidate.name === MIGRATION_NAME,
-  );
-  await db.migrator.query(migration?.sql ?? "");
-};
-
 describe("calendar family default migration", { timeout: 120_000 }, () => {
   let db: TestDatabase;
 
@@ -59,7 +40,7 @@ describe("calendar family default migration", { timeout: 120_000 }, () => {
   });
 
   it("gives every existing family with a member one default family calendar and nothing else", async () => {
-    await applyMigrationsBefore(db);
+    await applyMigrationsBefore(db, MIGRATION_NAME);
     const familyWithOneMember = randomUUID();
     const familyWithTwoMembers = randomUUID();
     const familyWithOnlyRemovedMembers = randomUUID();
@@ -74,7 +55,7 @@ describe("calendar family default migration", { timeout: 120_000 }, () => {
       [randomUUID(), familyWithExistingCalendar],
     );
 
-    await applyNewMigration(db);
+    await applyMigration(db, MIGRATION_NAME);
 
     expect(await defaultCalendarCount(db, familyWithOneMember)).toBe(1);
     expect(await defaultCalendarCount(db, familyWithTwoMembers)).toBe(1);

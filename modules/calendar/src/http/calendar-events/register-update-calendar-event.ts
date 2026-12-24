@@ -12,12 +12,10 @@ import { updateCalendarEvent } from "../../application/calendar-events/update-ca
 import { EventGuestWriteDeniedError } from "../../application/errors/event-guest-write-denied-error.js";
 import { EventMoveOwnerMismatchError } from "../../application/errors/event-move-owner-mismatch-error.js";
 import { SystemCalendarEventError } from "../../application/errors/system-calendar-event-error.js";
+import { EVENT_WINDOW_MESSAGE, MEAL_PLAN_ALL_DAY_MESSAGE } from "../../constants.js";
 import type { CalendarRouteContext } from "../../types.js";
 import { GUEST_WRITE_DENIED_MESSAGE } from "./guest-write-denied-message.js";
 import { toCalendarEvent } from "./to-calendar-event.js";
-
-const WINDOW_MESSAGE = "The event must not end before it starts";
-const ALL_DAY_MESSAGE = "An event of the meal plan cannot be an all-day event";
 
 export const registerUpdateCalendarEvent = (
   api: FastifyInstance,
@@ -61,10 +59,10 @@ export const registerUpdateCalendarEvent = (
         throw error;
       }
       if (outcome.outcome === "invalid-window") {
-        return sendError(reply, 400, "VALIDATION_FAILED", WINDOW_MESSAGE);
+        return sendError(reply, 400, "VALIDATION_FAILED", EVENT_WINDOW_MESSAGE);
       }
       if (outcome.outcome === "all-day-refused") {
-        return sendError(reply, 400, "VALIDATION_FAILED", ALL_DAY_MESSAGE);
+        return sendError(reply, 400, "VALIDATION_FAILED", MEAL_PLAN_ALL_DAY_MESSAGE);
       }
       if (outcome.outcome !== "found") {
         return sendNotFound(reply);

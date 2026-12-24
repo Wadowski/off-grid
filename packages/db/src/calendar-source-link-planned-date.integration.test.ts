@@ -3,28 +3,12 @@
 
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { applyMigration } from "../test/apply-migration.js";
+import { applyMigrationsBefore } from "../test/apply-migrations-before.js";
 import { startTestDatabase } from "../test/start-test-database.js";
 import type { TestDatabase } from "../test/types.js";
-import { loadMigrations, PRISMA_MIGRATIONS_DIRECTORY } from "./index.js";
 
 const MIGRATION_NAME = "20270102000000_calendar_source_link_planned_date";
-
-const applyMigrationsBefore = async (db: TestDatabase) => {
-  const migrations = await loadMigrations(PRISMA_MIGRATIONS_DIRECTORY);
-  for (const migration of migrations) {
-    if (migration.name === MIGRATION_NAME) {
-      return;
-    }
-    await db.migrator.query(migration.sql);
-  }
-};
-
-const applyNewMigration = async (db: TestDatabase) => {
-  const [migration] = (await loadMigrations(PRISMA_MIGRATIONS_DIRECTORY)).filter(
-    (candidate) => candidate.name === MIGRATION_NAME,
-  );
-  await db.migrator.query(migration?.sql ?? "");
-};
 
 const seedLink = (
   db: TestDatabase,
@@ -57,7 +41,7 @@ describe("calendar source link planned date migration", { timeout: 120_000 }, ()
   });
 
   it("gives meal and prep links the local day of their meal", async () => {
-    await applyMigrationsBefore(db);
+    await applyMigrationsBefore(db, MIGRATION_NAME);
     const userInAuckland = randomUUID();
     const userWithoutZone = randomUUID();
     const aucklandSource = randomUUID();
@@ -85,7 +69,7 @@ describe("calendar source link planned date migration", { timeout: 120_000 }, ()
       startsAt: "2026-03-01T19:00:00Z",
     });
 
-    await applyNewMigration(db);
+    await applyMigration(db, MIGRATION_NAME);
 
     expect(await plannedDatesOf(db, aucklandSource)).toEqual([
       { sub_key: "meal", planned_date: "2026-03-02" },

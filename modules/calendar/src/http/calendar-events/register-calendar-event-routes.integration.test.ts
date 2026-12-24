@@ -294,6 +294,20 @@ describe("calendar event routes", { timeout: 60_000 }, () => {
       );
     });
 
+    it("lets a generated event that was moved out before move back", async () => {
+      const { calendarId, eventId } = await setUpPlannedMeal();
+      const work = await insertCalendar({ userId: anna }, "Work");
+      await db.admin.query(
+        "UPDATE calendar.calendar_event SET calendar_id = $1 WHERE event_id = $2",
+        [work, eventId],
+      );
+
+      const response = await request("PATCH", `/events/${eventId}`, anna, { calendarId });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json().calendarId).toBe(calendarId);
+    });
+
     it("shows the planned meal to the owner of the event only", async () => {
       const { eventId } = await setUpPlannedMeal();
       await db.admin.query(
