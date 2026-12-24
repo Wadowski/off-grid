@@ -12,6 +12,7 @@ import {
   mobileItemTextStyle,
 } from "./styles.js";
 import type { MobileItemRowProps } from "./types.js";
+import { MentionedText } from "../../../../../../mentions/components/mentioned-text/mentioned-text.js";
 
 export const MobileItemRow = ({
   item,
@@ -59,7 +60,9 @@ export const MobileItemRow = ({
           onChange={(event) => handlers.onToggle(item, event.target.checked)}
           label={
             <span style={item.checked ? mobileItemDoneTextStyle : undefined}>
-              <Text variant="body" value={item.text} />
+              <Text variant="body">
+                <MentionedText text={item.text} mentions={item.mentions} />
+              </Text>
             </span>
           }
         />

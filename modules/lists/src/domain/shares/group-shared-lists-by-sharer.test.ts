@@ -9,6 +9,7 @@ const entry = (overrides: Partial<SharedListEntry>): SharedListEntry => ({
   sharedByDisplayName: "Ben",
   listId: "list-1",
   title: "Groceries",
+  mentions: [],
   listType: "shopping",
   archived: false,
   accessType: "view",

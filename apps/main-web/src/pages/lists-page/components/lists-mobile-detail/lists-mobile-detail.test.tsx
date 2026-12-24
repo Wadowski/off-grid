@@ -50,7 +50,7 @@ vi.mock("../list-event-section/list-event-section.js", () => ({
 const shoppingDetail = (listType: string) => ({
   resource: {
     status: "ready",
-    list: { id: "l1", title: "Groceries", listType, ownerFamilyId: null },
+    list: { id: "l1", title: "Groceries", mentions: [], listType, ownerFamilyId: null },
   },
 });
 

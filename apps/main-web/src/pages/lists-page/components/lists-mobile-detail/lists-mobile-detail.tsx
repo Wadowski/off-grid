@@ -30,6 +30,7 @@ import {
   mobileDetailScreenStyle,
 } from "./styles.js";
 import type { ListsMobileDetailProps, MobileDetailSheet, MobileDetailTab } from "./types.js";
+import { MentionedText } from "../../../../mentions/components/mentioned-text/mentioned-text.js";
 
 export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
   const screen = useListDetailScreen(listId);
@@ -74,7 +75,9 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
     list === null || list.title.length === 0 ? (
       <Text variant="heading" textId="lists.list.untitled" />
     ) : (
-      <Text variant="heading" value={list.title} />
+      <Text variant="heading">
+        <MentionedText text={list.title} mentions={list.mentions} />
+      </Text>
     );
 
   const showsLinks = tab === "links";

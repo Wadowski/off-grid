@@ -2911,6 +2911,10 @@ export interface components {
                 lists: {
                     id: string;
                     title: string;
+                    mentions: {
+                        userId: string;
+                        displayName: string;
+                    }[];
                     listType: "general" | "shopping";
                     archived: boolean;
                     accessType: "view" | "edit";

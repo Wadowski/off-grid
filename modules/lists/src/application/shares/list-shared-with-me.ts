@@ -6,6 +6,7 @@ import { findDirectoryEntries } from "../../infrastructure/shares/find-directory
 import { findLiveListsByIds } from "../../infrastructure/shares/find-live-lists-by-ids.js";
 import { findListShareRowsForPerson } from "../../infrastructure/shares/find-list-share-rows-for-person.js";
 import type { ListsActor, SharedListsGroup } from "../../types.js";
+import { readListMentions } from "../mentions/read-list-mentions.js";
 import { runAsActor } from "../run-as-actor.js";
 import { toSharedListEntries } from "./to-shared-list-entries.js";
 
@@ -23,5 +24,11 @@ export const listSharedWithMe = (
       tx,
       shares.map((share) => share.sharedByUserId),
     );
-    return groupSharedListsBySharer(toSharedListEntries(shares, lists, sharers));
+    const mentionsByListId = await readListMentions(
+      tx,
+      lists.map((list) => list.listId),
+    );
+    return groupSharedListsBySharer(
+      toSharedListEntries(shares, lists, sharers, mentionsByListId),
+    );
   });

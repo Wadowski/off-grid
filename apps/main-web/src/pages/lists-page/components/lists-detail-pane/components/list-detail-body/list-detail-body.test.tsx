@@ -35,7 +35,7 @@ const buildScreen = (listType: string, canCreateEvent: boolean) => ({
   detail: {
     resource: {
       status: "ready",
-      list: { id: "l1", title: "Groceries", listType, ownerFamilyId: null },
+      list: { id: "l1", title: "Groceries", mentions: [], listType, ownerFamilyId: null },
     },
   },
   items: { state: { status: "ready", items: [], notice: "none" } },

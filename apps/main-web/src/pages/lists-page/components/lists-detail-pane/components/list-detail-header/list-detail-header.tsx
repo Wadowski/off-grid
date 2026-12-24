@@ -11,9 +11,11 @@ import {
   listDetailTitleRowStyle,
 } from "./styles.js";
 import type { ListDetailHeaderProps } from "./types.js";
+import { MentionedText } from "../../../../../../mentions/components/mentioned-text/mentioned-text.js";
 
 export const ListDetailHeader = ({
   title,
+  mentions,
   listType,
   spaceName,
   doneCount,
@@ -37,7 +39,9 @@ export const ListDetailHeader = ({
         {title.length === 0 ? (
           <Text variant="heading" textId="lists.list.untitled" />
         ) : (
-          <Text variant="heading" value={title} />
+          <Text variant="heading">
+            <MentionedText text={title} mentions={mentions} />
+          </Text>
         )}
         <div className="og-meta-list" style={listDetailMetaStyle}>
           <Text

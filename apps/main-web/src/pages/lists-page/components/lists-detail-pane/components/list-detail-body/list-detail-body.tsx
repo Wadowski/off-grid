@@ -77,6 +77,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
       {loadedList === null ? null : (
         <ListDetailHeader
           title={loadedList.title}
+          mentions={loadedList.mentions}
           listType={loadedList.listType}
           spaceName={
             families.find((family) => family.id === loadedList.ownerFamilyId)?.name ?? null
