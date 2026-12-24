@@ -4,8 +4,6 @@
 import type { ListType } from "@offgrid/contracts";
 import type { SegmentedControlOption } from "@offgrid/ui";
 
-export const LIST_NAME_MAX_LENGTH = 200;
-
 export const PERSONAL_PLACE_VALUE = "";
 
 export const LIST_TYPE_OPTIONS: readonly SegmentedControlOption<ListType>[] = [

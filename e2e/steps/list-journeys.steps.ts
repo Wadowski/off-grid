@@ -4,38 +4,23 @@
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { familyIdNamed } from "../support/factories/calendar-events.js";
-import { ensureSignedIn } from "../support/ensure-signed-in.js";
 import { test } from "../support/fixtures.js";
-import { ADD_FIELD_NAME, itemRowOf, openListDetail, openListsPage } from "../support/list-pages.js";
-import { openListsAs } from "../support/open-lists-as.js";
+import { openListsAs } from "../support/list-browsers/open-lists-as.js";
+import { addFieldOf } from "../support/list-pages/add-field-of.js";
+import { checkboxOf } from "../support/list-pages/checkbox-of.js";
+import { itemRowOf } from "../support/list-pages/item-row-of.js";
+import { openListDetail } from "../support/list-pages/open-list-detail.js";
+import { createListInWeb } from "../support/list-ui/create-list-in-web.js";
 
 const { When } = createBdd(test);
 
 When(
   /^Anna creates the family shopping list "([^"]*)" for "([^"]*)" in the web app$/,
   async ({ page, world }, title: string, family: string) => {
-    await ensureSignedIn(page, world);
-    await openListsPage(page);
-    await page.getByTestId("lists-new-list").click();
-    await page.getByTestId("new-list-name").fill(title);
-    await page.getByTestId("segmented-option-shopping").click();
-    await page.getByTestId("new-list-where").selectOption({ label: family });
-    const created = page.waitForResponse(
-      (response) =>
-        response.request().method() === "POST" && new URL(response.url()).pathname === "/api/lists",
-    );
-    await page.getByTestId("new-list-submit").click();
-    const response = await created;
-    expect(response.status(), `${title} could not be created`).toBe(201);
-    const { id } = (await response.json()) as { id: string };
+    const familyId = familyIdNamed(world, family);
+    const id = await createListInWeb(page, world, title, "shopping", familyId);
     world.lists ??= { lists: {} };
-    world.lists.lists[title] = {
-      id,
-      title,
-      ownerName: "Anna",
-      familyId: familyIdNamed(world, family),
-      familyName: family,
-    };
+    world.lists.lists[title] = { id, title, ownerName: "Anna", familyId, familyName: family };
     await expect(page.getByTestId("list-detail-header")).toContainText(title);
   },
 );
@@ -43,7 +28,7 @@ When(
 When(
   /^Anna adds "([^"]*)" and "([^"]*)" to the open list$/,
   async ({ page }, first: string, second: string) => {
-    const field = page.getByRole("combobox", { name: ADD_FIELD_NAME });
+    const field = addFieldOf(page);
     for (const text of [first, second]) {
       await field.fill(text);
       await field.press("Enter");
@@ -61,14 +46,7 @@ When(
       throw new Error("No list was set up for this scenario.");
     }
     await openListDetail(page, world, list.title);
-    await itemRowOf(page, text).getByRole("checkbox").check();
+    await checkboxOf(page, text).check();
     await expect(itemRowOf(page, text)).toHaveAttribute("data-status", "bought");
   },
 );
-
-When(/^Anna restores the list "([^"]*)" in the web app$/, async ({ page }, title: string) => {
-  await openListsPage(page, "/lists/trash");
-  const row = page.getByTestId("trash-list-row").filter({ hasText: title });
-  await row.getByTestId("trash-list-restore").click();
-  await expect(row).toHaveCount(0);
-});

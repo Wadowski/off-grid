@@ -1,68 +1,28 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { sessionOf } from "../support/factories/calendar-events.js";
 import { checkListItemAs } from "../support/factories/lists.js";
 import { ensureSignedIn } from "../support/ensure-signed-in.js";
-import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { test } from "../support/fixtures.js";
 import { listedItemOf } from "../support/list-items-of.js";
-import { itemRowOf, openListDetail, refocus } from "../support/list-pages.js";
-import {
-  openShareDialog,
-  revealShareTarget,
-  shareDialogOf,
-  shareListWith,
-  shareRowOf,
-} from "../support/list-share-ui.js";
-import { closeOpenedPages, openListsAs, pageOpenedFor } from "../support/open-lists-as.js";
+import { closeOpenedPages } from "../support/list-browsers/close-opened-pages.js";
+import { openListsAs } from "../support/list-browsers/open-lists-as.js";
+import { pageOpenedFor } from "../support/list-browsers/page-opened-for.js";
+import { itemRowOf } from "../support/list-pages/item-row-of.js";
+import { openListDetail } from "../support/list-pages/open-list-detail.js";
+import { refocus } from "../support/list-pages/refocus.js";
+import { openShareDialogFor } from "../support/list-share/open-share-dialog-for.js";
+import { shareDialogOf } from "../support/list-share/share-dialog-of.js";
+import { shareListWith } from "../support/list-share/share-list-with.js";
+import { shareRowOf } from "../support/list-share/share-row-of.js";
+import { revealShareTarget } from "../support/share-targets/reveal-share-target.js";
+import { tabTo } from "../support/tab-to.js";
+import { userIdOf } from "../support/user-id-of.js";
 
 const { Given, When, Then, After } = createBdd(test);
-
-const MAX_TABS = 40;
-
-const userIdOf = async (world: ScenarioWorld, who: string): Promise<string> =>
-  (await sessionOf(world, who)).userId;
-
-const openShareDialogFor = async (
-  page: Page,
-  world: ScenarioWorld,
-  title: string,
-): Promise<void> => {
-  await ensureSignedIn(page, world);
-  await openListDetail(page, world, title);
-  await openShareDialog(page);
-};
-
-const tabUntilFocused = async (page: Page, testId: string, userId?: string): Promise<void> => {
-  const selector =
-    userId === undefined
-      ? `[data-testid="${testId}"]`
-      : `[data-testid="${testId}"][data-user-id="${userId}"]`;
-  const target = shareDialogOf(page).locator(selector);
-  for (let pressed = 0; pressed < MAX_TABS; pressed++) {
-    if (await target.evaluate((element) => element === element.ownerDocument.activeElement)) {
-      return;
-    }
-    await page.keyboard.press("Tab");
-  }
-  throw new Error(`The keyboard never reached ${testId}.`);
-};
-
-const expectSharedUnder = async (
-  world: ScenarioWorld,
-  title: string,
-  sharer: string,
-): Promise<void> => {
-  const page = pageOpenedFor(world, "Ben");
-  await expect(
-    page
-      .getByTestId("lists-shared-sharer")
-      .filter({ hasText: sharer })
-      .getByRole("link", { name: new RegExp(title) }),
-  ).toBeVisible();
-};
 
 Then(
   /^the item "([^"]*)" is (bought|to buy) for Anna$/,
@@ -91,10 +51,10 @@ Then("Ben is told he cannot change this list", async ({ browser, world }) => {
 });
 
 When(
-  /^Anna shares the list "([^"]*)" with Ben for viewing$/,
-  async ({ page, world }, title: string) => {
+  /^Anna shares the list "([^"]*)" with Ben for (viewing|editing)$/,
+  async ({ page, world }, title: string, level: string) => {
     await openShareDialogFor(page, world, title);
-    await shareListWith(page, await userIdOf(world, "Ben"));
+    await shareListWith(page, await userIdOf(world, "Ben"), level === "editing" ? "edit" : "view");
   },
 );
 
@@ -131,6 +91,8 @@ Then(
   /^Anna no longer sees Ben with access to the list "([^"]*)"$/,
   async ({ page, world }, title: string) => {
     await expect(page.getByTestId("list-detail-header")).toContainText(title);
+    await expect(shareDialogOf(page)).toBeVisible();
+    await expect(shareDialogOf(page)).toContainText("Not shared with anyone yet.");
     await expect(shareRowOf(page, await userIdOf(world, "Ben"))).toHaveCount(0);
   },
 );
@@ -148,26 +110,14 @@ When(
 
 Then("Anna can add Ben for viewing from the dialog", async ({ page, world }) => {
   const benId = await userIdOf(world, "Ben");
-  const search = shareDialogOf(page).locator('input[name="share-person-search"]');
-  await expect(search).toBeVisible();
-  for (let pressed = 0; pressed < MAX_TABS; pressed++) {
-    if (await search.evaluate((element) => element === element.ownerDocument.activeElement)) {
-      break;
-    }
-    await page.keyboard.press("Tab");
-  }
-  await expect(search).toBeFocused();
+  const dialog = shareDialogOf(page);
+  const search = dialog.locator('input[name="share-person-search"]');
+  await tabTo(search);
   await page.keyboard.type("Ben");
-  await revealShareTarget(page, benId);
-  await tabUntilFocused(page, "share-target-option", benId);
+  const option = await revealShareTarget(dialog, benId);
+  await tabTo(option);
   await page.keyboard.press("Enter");
-  const share = shareDialogOf(page).getByRole("button", { name: "Share", exact: true });
-  for (let pressed = 0; pressed < MAX_TABS; pressed++) {
-    if (await share.evaluate((element) => element === element.ownerDocument.activeElement)) {
-      break;
-    }
-    await page.keyboard.press("Tab");
-  }
+  await tabTo(dialog.getByRole("button", { name: "Share", exact: true }));
   await page.keyboard.press("Enter");
   await expect(shareRowOf(page, benId)).toBeVisible();
 });
@@ -187,7 +137,12 @@ When("Ben returns to his shared lists", async ({ world }) => {
 Then(
   /^Ben sees the list "([^"]*)" under (\w+)$/,
   async ({ world }, title: string, sharer: string) => {
-    await expectSharedUnder(world, title, sharer);
+    await expect(
+      pageOpenedFor(world, "Ben")
+        .getByTestId("lists-shared-sharer")
+        .filter({ hasText: sharer })
+        .getByRole("link", { name: new RegExp(title) }),
+    ).toBeVisible();
   },
 );
 

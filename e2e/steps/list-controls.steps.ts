@@ -1,40 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { sessionOf } from "../support/factories/calendar-events.js";
-import { shareListAs } from "../support/factories/lists.js";
 import { DESKTOP_VIEWPORT, PHONE_VIEWPORT } from "../support/event-links-ui.js";
-import { test, type ScenarioWorld } from "../support/fixtures.js";
-import { openListDetail } from "../support/list-pages.js";
-import { openShareDialog, shareDialogOf } from "../support/list-share-ui.js";
-import { ownSessionOf } from "../support/own-session.js";
-import { webBaseUrl } from "../support/stack.js";
-import { storedListNamed } from "../support/stored-list-named.js";
+import { test } from "../support/fixtures.js";
+import { itemRowOf } from "../support/list-pages/item-row-of.js";
+import { openListDetail } from "../support/list-pages/open-list-detail.js";
+import { openShareDialogFor } from "../support/list-share/open-share-dialog-for.js";
+import { shareDialogOf } from "../support/list-share/share-dialog-of.js";
+import { openNewListDialog } from "../support/list-ui/open-new-list-dialog.js";
+import { shareListForViewing } from "../support/share-list-for-viewing.js";
 
 const { Given, When, Then } = createBdd(test);
-
-const openNewListDialog = async (
-  page: Page,
-  path: string,
-  viewport: { width: number; height: number },
-): Promise<void> => {
-  await page.setViewportSize(viewport);
-  await page.goto(`${webBaseUrl()}${path}`);
-  await page.getByTestId("lists-new-list").click();
-  await expect(page.getByTestId("new-list-dialog")).toBeVisible();
-};
-
-const openShareDialogOfList = async (
-  page: Page,
-  world: ScenarioWorld,
-  title: string,
-  viewport: { width: number; height: number },
-): Promise<void> => {
-  await openListDetail(page, world, title, viewport);
-  await openShareDialog(page);
-};
 
 When("Anna opens the new list dialog on a desktop screen", async ({ page }) => {
   await openNewListDialog(page, "/lists/all", DESKTOP_VIEWPORT);
@@ -68,7 +46,6 @@ When(
   async ({ page }, title: string) => {
     await page.getByTestId("new-list-name").fill(title);
     await page.getByTestId("new-list-cancel").click();
-    await page.getByRole("button", { name: "Discard" }).click();
     await expect(page.getByTestId("new-list-dialog")).toHaveCount(0);
   },
 );
@@ -102,22 +79,7 @@ Then("the list actions offer to move the list to the trash", async ({ page }) =>
 });
 
 Given(/^Ben has shared the list "([^"]*)" with Anna as view$/, async ({ world }, title: string) => {
-  const owner = await sessionOf(world, "Ben");
-  const recipient =
-    world.ownAccount === undefined ? await sessionOf(world, "Anna") : await ownSessionOf(world);
-  const listId = storedListNamed(world, title).id;
-  await expect
-    .poll(
-      async () =>
-        (
-          await shareListAs(world.api, owner, listId, {
-            sharedWithUserId: recipient.userId,
-            accessType: "view",
-          })
-        ).status,
-      { message: `Ben could not share ${title} with Anna`, timeout: 20_000 },
-    )
-    .toBe(201);
+  await shareListForViewing(world, "Ben", title, "Anna");
 });
 
 Then("Anna sees that the list is view only", async ({ page }) => {
@@ -130,19 +92,29 @@ Then("Anna has no actions to share or delete the list", async ({ page }) => {
 });
 
 When(
-  /^Anna opens the share dialog of the list "([^"]*)" on a desktop screen$/,
+  /^Anna opens the share dialog for the list "([^"]*)" on a desktop screen$/,
   async ({ page, world }, title: string) => {
-    await openShareDialogOfList(page, world, title, DESKTOP_VIEWPORT);
+    await openShareDialogFor(page, world, title, DESKTOP_VIEWPORT);
   },
 );
 
 When(
-  /^Anna opens the share dialog of the list "([^"]*)" on a phone$/,
+  /^Anna opens the share dialog for the list "([^"]*)" on a phone$/,
   async ({ page, world }, title: string) => {
-    await openShareDialogOfList(page, world, title, PHONE_VIEWPORT);
+    await openShareDialogFor(page, world, title, PHONE_VIEWPORT);
   },
 );
 
 Then("the list share dialog says that the list is not shared yet", async ({ page }) => {
   await expect(shareDialogOf(page)).toContainText("Not shared with anyone yet.");
+});
+
+Then(/^Anna has no way to assign the item "([^"]*)"$/, async ({ page }, text: string) => {
+  await expect(itemRowOf(page, text)).toBeVisible();
+  await expect(itemRowOf(page, text).getByTestId("list-item-assignee")).toHaveCount(0);
+});
+
+When("Anna chooses to move the list to the trash from the list actions", async ({ page }) => {
+  await page.getByTestId("list-action-trash").click();
+  await expect(page.getByTestId("delete-list-dialog")).toBeVisible();
 });

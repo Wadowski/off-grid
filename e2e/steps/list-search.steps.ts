@@ -10,7 +10,6 @@ import {
   archiveListAs,
   createListAs,
   removeListShareAs,
-  shareListAs,
   trashListAs,
   trashListItemAs,
 } from "../support/factories/lists.js";
@@ -21,6 +20,7 @@ import type { ListScopeName, ListTypeName } from "../support/factories/types.js"
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import type { KnownList, ListsScenario } from "./types.js";
 import { signInThroughUi } from "../support/web-session.js";
+import { shareListForViewing } from "../support/share-list-for-viewing.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -263,24 +263,6 @@ Given(/^Anna has moved the item "([^"]*)" to the trash$/, async ({ world }, text
   const trashed = await trashListItemAs(world.api, session, knownItemNamed(world, text));
   expectStatus(trashed, 200, `${text} could not be moved to the trash`);
 });
-
-const shareListForViewing = async (
-  world: ScenarioWorld,
-  owner: string,
-  title: string,
-  target: string,
-): Promise<void> => {
-  const session = await sessionOf(world, owner);
-  const listId = knownListNamed(world, title).id;
-  const sharedWithUserId = target === "Anna" ? annaUserIdOf(world) : target;
-  await expect(async () => {
-    const shared = await shareListAs(world.api, session, listId, {
-      sharedWithUserId,
-      accessType: "view",
-    });
-    expectStatus(shared, 201, `${title} could not be shared`);
-  }).toPass({ timeout: 20_000 });
-};
 
 Given(
   /^Ben has shared the list "([^"]*)" with Anna for viewing$/,

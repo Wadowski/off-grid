@@ -66,6 +66,8 @@ export type ListDetailResource =
   | { readonly status: "ready"; readonly list: ListDetail }
   | { readonly status: "failed" };
 
+export type ListOwner = Pick<ListDetail, "ownerUserId" | "ownerFamilyId">;
+
 export type ListAccess = {
   readonly readOnly: boolean;
   readonly isResolved: boolean;

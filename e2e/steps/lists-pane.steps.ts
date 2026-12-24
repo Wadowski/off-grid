@@ -22,7 +22,7 @@ import { ownSessionOf } from "../support/own-session.js";
 import { captureScreen, screenOptionsFor } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
 import { ensureSignedIn } from "../support/ensure-signed-in.js";
-import { openListsPage } from "../support/list-pages.js";
+import { openListsPage } from "../support/list-pages/open-lists-page.js";
 
 const { Given, When, Then } = createBdd(test);
 

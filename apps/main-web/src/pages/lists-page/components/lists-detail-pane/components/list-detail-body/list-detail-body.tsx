@@ -5,6 +5,7 @@ import { useOutletContext } from "react-router-dom";
 import { toMemberListFamilyId } from "../../../../../../lists/calendar-event/to-member-list-family-id.js";
 import { useListEventCreation } from "../../../../../../lists/calendar-event/use-list-event-creation.js";
 import { useListLinks } from "../../../../../../lists/links/use-list-links.js";
+import { toFamilyName } from "../../../../../../lists/to-family-name.js";
 import type { ListsOutletContext } from "../../../../../../lists/types.js";
 import { ListHeaderActions } from "../../../list-header-actions/list-header-actions.js";
 import { ListEventSection } from "../../../list-event-section/list-event-section.js";
@@ -37,8 +38,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
   const eventCreation = useListEventCreation(listId);
   const loadedList = detail.resource.status === "ready" ? detail.resource.list : null;
   const readyList = isReady ? loadedList : null;
-  const spaceName =
-    families.find((family) => family.id === loadedList?.ownerFamilyId)?.name ?? null;
+  const spaceName = toFamilyName(families, loadedList?.ownerFamilyId ?? null);
   const shoppingList = readyList?.listType === "shopping" ? readyList : null;
   const links = useListLinks(
     readyList?.id,

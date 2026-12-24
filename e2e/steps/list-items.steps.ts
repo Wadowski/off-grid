@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { sessionOf } from "../support/factories/calendar-events.js";
 import type { JsonResponse, Session } from "../support/factories/instance-admin.js";
@@ -17,6 +17,8 @@ import { ownSessionOf } from "../support/own-session.js";
 import { webBaseUrl } from "../support/stack.js";
 import { listedItemOf } from "../support/list-items-of.js";
 import { ensureSignedIn } from "../support/ensure-signed-in.js";
+import { checkboxOf } from "../support/list-pages/checkbox-of.js";
+import { itemRowOf } from "../support/list-pages/item-row-of.js";
 import { storedListNamed } from "../support/stored-list-named.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -131,14 +133,6 @@ const openListWithItemAs = async (
   }
   throw new Error(`No list of this scenario has the item ${text}.`);
 };
-
-const itemRowOf = (page: Page, text: string): Locator =>
-  page
-    .locator('[data-testid="list-item-row"], [data-testid="mobile-item-row"]')
-    .filter({ hasText: text });
-
-const checkboxOf = (page: Page, text: string): Locator =>
-  itemRowOf(page, text).getByRole("checkbox");
 
 const selectPhoneTabHoldingDoneState = async (page: Page, done: boolean): Promise<void> => {
   const detail = page.getByTestId("lists-mobile-detail");

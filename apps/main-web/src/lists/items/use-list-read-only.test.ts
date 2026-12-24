@@ -10,6 +10,12 @@ const shared = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("../../list-shares/use-list-shared-with-me.js", () => ({
   useListSharedWithMe: () => shared.value,
 }));
+vi.mock("../../session/use-session.js", () => ({
+  useSession: () => ({ status: "signedIn", user: { id: "me" } }),
+}));
+vi.mock("react-router-dom", () => ({
+  useOutletContext: () => ({ families: [{ id: "home", name: "Home" }] }),
+}));
 
 const groups = [
   {
@@ -20,23 +26,23 @@ const groups = [
   },
 ];
 
+const someoneElses = { ownerUserId: "other", ownerFamilyId: null };
+const mine = { ownerUserId: "me", ownerFamilyId: null };
+const ourFamilys = { ownerUserId: null, ownerFamilyId: "home" };
+
 describe("useListReadOnly", () => {
-  it("is unresolved until the shared lists have loaded once", () => {
+  it("is unresolved for someone else's list until the shared lists have loaded", () => {
     shared.value = { hasLoaded: false, groups: [] };
 
-    const { result } = renderHook(() => useListReadOnly("l1"));
+    const { result } = renderHook(() => useListReadOnly("l1", someoneElses));
 
-    expect(result.current).toEqual({
-      readOnly: false,
-      isResolved: false,
-      canManage: false,
-    });
+    expect(result.current).toEqual({ readOnly: false, isResolved: false, canManage: false });
   });
 
   it("is read-only for a list shared for viewing", () => {
     shared.value = { hasLoaded: true, groups };
 
-    const { result } = renderHook(() => useListReadOnly("l1"));
+    const { result } = renderHook(() => useListReadOnly("l1", someoneElses));
 
     expect(result.current).toEqual({ readOnly: true, isResolved: true, canManage: false });
   });
@@ -44,16 +50,32 @@ describe("useListReadOnly", () => {
   it("lets an edit sharee change items but not manage the list", () => {
     shared.value = { hasLoaded: true, groups };
 
-    const { result } = renderHook(() => useListReadOnly("l2"));
+    const { result } = renderHook(() => useListReadOnly("l2", someoneElses));
 
     expect(result.current).toEqual({ readOnly: false, isResolved: true, canManage: false });
   });
 
-  it("lets the owner or a family member manage a list nobody shared with them", () => {
+  it("lets a family member manage the family list even when it is also shared with them", () => {
     shared.value = { hasLoaded: true, groups };
 
-    const { result } = renderHook(() => useListReadOnly("l3"));
+    const { result } = renderHook(() => useListReadOnly("l1", ourFamilys));
 
-    expect(result.current.canManage).toBe(true);
+    expect(result.current).toEqual({ readOnly: false, isResolved: true, canManage: true });
+  });
+
+  it("lets the owner manage their list when the shared lists cannot be loaded", () => {
+    shared.value = { hasLoaded: false, groups: [] };
+
+    const { result } = renderHook(() => useListReadOnly("l3", mine));
+
+    expect(result.current).toEqual({ readOnly: false, isResolved: true, canManage: true });
+  });
+
+  it("offers no management while the list is loading", () => {
+    shared.value = { hasLoaded: true, groups };
+
+    const { result } = renderHook(() => useListReadOnly("l3", null));
+
+    expect(result.current.canManage).toBe(false);
   });
 });

@@ -78,6 +78,23 @@ describe("ListShareDialog", () => {
     );
   });
 
+  it("shares the list for editing when that level is chosen first", async () => {
+    renderDialog();
+    const results = await screen.findByTestId("share-target-results");
+
+    fireEvent.click(within(results).getByRole("button", { name: /Cara/ }));
+    fireEvent.click(screen.getByTestId("segmented-option-edit"));
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+
+    await waitFor(() =>
+      expect(webListsClient.shareList).toHaveBeenCalledWith(
+        "l1",
+        { sharedWithUserId: "cara", accessType: "edit" },
+        undefined,
+      ),
+    );
+  });
+
   it("explains a refused change with the list wording", async () => {
     vi.mocked(webListsClient.listListShares).mockResolvedValue(SHARES as never);
     vi.mocked(webListsClient.removeListShare).mockRejectedValue(

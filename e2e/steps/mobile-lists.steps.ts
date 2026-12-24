@@ -147,6 +147,7 @@ Given(
       items: [first, second],
       familyId: null,
       scope: "personal",
+      owner: await sessionOf(world, ANNA),
     });
   },
 );

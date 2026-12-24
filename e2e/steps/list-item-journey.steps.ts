@@ -1,51 +1,23 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { sessionOf } from "../support/factories/calendar-events.js";
 import { ensureSignedIn } from "../support/ensure-signed-in.js";
-import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { test } from "../support/fixtures.js";
 import { listedItemOf } from "../support/list-items-of.js";
-import { ADD_FIELD_NAME, itemRowOf, openListDetail, refocus } from "../support/list-pages.js";
-import { openListsAs, pageOpenedFor } from "../support/open-lists-as.js";
+import { openListsAs } from "../support/list-browsers/open-lists-as.js";
+import { addFieldOf } from "../support/list-pages/add-field-of.js";
+import { checkboxOf } from "../support/list-pages/checkbox-of.js";
+import { itemRowOf } from "../support/list-pages/item-row-of.js";
+import { openListDetail } from "../support/list-pages/open-list-detail.js";
+import { refocus } from "../support/list-pages/refocus.js";
+import { assignToBen } from "../support/list-ui/assign-to-ben.js";
+import { expectAssignedToBen } from "../support/list-ui/expect-assigned-to-ben.js";
+import { tabTo } from "../support/tab-to.js";
 
 const { Given, When, Then } = createBdd(test);
-
-const MAX_TABS = 60;
-
-const checkboxOf = (page: Page, text: string): Locator =>
-  itemRowOf(page, text).getByRole("checkbox");
-
-const addFieldOf = (page: Page): Locator => page.getByRole("combobox", { name: ADD_FIELD_NAME });
-
-const tabTo = async (page: Page, target: Locator): Promise<void> => {
-  await expect(target).toBeVisible();
-  for (let pressed = 0; pressed < MAX_TABS; pressed++) {
-    if (await target.evaluate((element) => element === element.ownerDocument.activeElement)) {
-      return;
-    }
-    await page.keyboard.press("Tab");
-  }
-  throw new Error("The keyboard never reached the control.");
-};
-
-const assignToBen = async (page: Page, world: ScenarioWorld, text: string): Promise<void> => {
-  const ben = await sessionOf(world, "Ben");
-  await itemRowOf(page, text).getByTestId("list-item-assignee").click();
-  await page.getByTestId(`list-item-assignee-option-${ben.userId}`).click();
-  await expect(itemRowOf(page, text).getByTestId("list-item-assignee")).toHaveAttribute(
-    "aria-label",
-    /Assigned to Ben/,
-  );
-};
-
-const expectAssignedToBen = async (page: Page, text: string): Promise<void> => {
-  await expect(itemRowOf(page, text).getByTestId("list-item-assignee")).toHaveAttribute(
-    "aria-label",
-    /Assigned to Ben/,
-  );
-};
 
 Given(/^Anna has opened the list "([^"]*)"$/, async ({ page, world }, title: string) => {
   await ensureSignedIn(page, world);
@@ -55,7 +27,7 @@ Given(/^Anna has opened the list "([^"]*)"$/, async ({ page, world }, title: str
 When(
   /^Anna moves to the checkbox of the item "([^"]*)" with the keyboard$/,
   async ({ page }, text: string) => {
-    await tabTo(page, checkboxOf(page, text));
+    await tabTo(checkboxOf(page, text));
   },
 );
 
@@ -135,5 +107,5 @@ Then(/^Ben sees the item "([^"]*)" assigned to Ben$/, async ({ browser, world },
   const page = await openListsAs(browser, world, "Ben");
   const { list } = await listedItemOf(world, await sessionOf(world, "Ben"), text);
   await openListDetail(page, world, list.title);
-  await expectAssignedToBen(pageOpenedFor(world, "Ben"), text);
+  await expectAssignedToBen(page, text);
 });

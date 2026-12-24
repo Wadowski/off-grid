@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { LIST_TITLE_MAX_LENGTH } from "@offgrid/contracts";
 import { Button, SegmentedControl, Select, Text, TextField } from "@offgrid/ui";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { LIST_NAME_MAX_LENGTH, LIST_TYPE_OPTIONS, PERSONAL_PLACE_VALUE } from "./constants.js";
+import { LIST_TYPE_OPTIONS, PERSONAL_PLACE_VALUE } from "./constants.js";
 import { listFormActionsStyle, listFormGroupStyle, listFormStyle } from "./styles.js";
 import type { ListFormProps } from "./types.js";
 
@@ -49,7 +50,7 @@ export const ListForm = ({
         data-testid="new-list-name"
         name="name"
         autoFocus
-        maxLength={LIST_NAME_MAX_LENGTH}
+        maxLength={LIST_TITLE_MAX_LENGTH}
         value={name}
         placeholder={t("lists.create.namePlaceholder")}
         label={<Text variant="label" textId="lists.create.nameLabel" />}

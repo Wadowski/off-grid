@@ -32,6 +32,6 @@ Feature: Journeys through lists
     And Ben has one unread inbox item about a mention by Anna in a list
     When Anna assigns the item "@Ben, buy the good coffee" to Ben
     And Anna deletes the list "Groceries"
-    And Anna restores the list "Groceries" in the web app
+    And Anna restores the list "Groceries"
     Then Anna sees the item "@Ben, buy the good coffee" assigned to Ben
     And Ben has one unread inbox item about a mention by Anna in a list

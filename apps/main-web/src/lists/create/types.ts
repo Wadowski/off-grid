@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ListType } from "@offgrid/contracts";
+import type { webListsClient } from "../../api/web-api-client.js";
 
 export type CreateListStatus = "idle" | "saving" | "failed";
 
@@ -16,8 +17,7 @@ export type NewListInput = {
   readonly familyId: string | null;
 };
 
-export type CreatedList = {
-  readonly id: string;
-  readonly listType: ListType;
-  readonly ownerFamilyId: string | null;
-};
+export type CreatedList = Pick<
+  Awaited<ReturnType<typeof webListsClient.createList>>,
+  "id" | "listType" | "ownerFamilyId"
+>;

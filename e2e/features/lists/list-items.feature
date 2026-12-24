@@ -99,4 +99,5 @@ Feature: Items on a list
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk" marked as bought and the item "Bread" to buy
     When Anna opens the list "Groceries"
-    Then the lists page has no accessibility violations in the light and dark themes
+    Then Anna sees the item "Bread" to buy
+    And the lists page has no accessibility violations in the light and dark themes

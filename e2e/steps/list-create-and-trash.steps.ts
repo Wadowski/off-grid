@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { sessionOf } from "../support/factories/calendar-events.js";
 import {
@@ -11,35 +11,20 @@ import {
   trashListItemAs,
 } from "../support/factories/lists.js";
 import { ensureSignedIn } from "../support/ensure-signed-in.js";
-import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { test } from "../support/fixtures.js";
 import { listedItemOf } from "../support/list-items-of.js";
-import { cardTitled, itemRowOf, openListDetail, openListsPage } from "../support/list-pages.js";
-import { openListsAs, pageOpenedFor } from "../support/open-lists-as.js";
+import { openListsAs } from "../support/list-browsers/open-lists-as.js";
+import { pageOpenedFor } from "../support/list-browsers/page-opened-for.js";
+import { cardTitled } from "../support/list-pages/card-titled.js";
+import { itemRowOf } from "../support/list-pages/item-row-of.js";
+import { openListDetail } from "../support/list-pages/open-list-detail.js";
+import { openListsPage } from "../support/list-pages/open-lists-page.js";
+import { createListInWeb } from "../support/list-ui/create-list-in-web.js";
 import { storedListNamed } from "../support/stored-list-named.js";
 
 const { Given, When, Then } = createBdd(test);
 
 const TYPE_LABELS = { general: "General", shopping: "Shopping" } as const;
-
-const createListInWeb = async (
-  page: Page,
-  world: ScenarioWorld,
-  title: string,
-  listType: keyof typeof TYPE_LABELS,
-): Promise<void> => {
-  await ensureSignedIn(page, world);
-  await openListsPage(page);
-  await page.getByTestId("lists-new-list").click();
-  await page.getByTestId("new-list-name").fill(title);
-  await page.getByTestId(`segmented-option-${listType}`).click();
-  const created = page.waitForResponse(
-    (response) =>
-      response.request().method() === "POST" && new URL(response.url()).pathname === "/api/lists",
-  );
-  await page.getByTestId("new-list-submit").click();
-  expect((await created).status(), `${title} could not be created`).toBe(201);
-  await expect(page.getByTestId("new-list-dialog")).toHaveCount(0);
-};
 
 When(/^Anna creates a general list "([^"]*)"$/, async ({ page, world }, title: string) => {
   await createListInWeb(page, world, title, "general");
@@ -123,6 +108,11 @@ Then(
       list.familyId,
     );
     expect(listed.status).toBe(200);
+    const { items } = listed.body as { items: { text: string }[] };
+    expect(items.map((item) => item.text)).not.toContain(text);
+    await expect(
+      page.locator('[data-testid="list-item-row"], [data-testid="mobile-item-row"]').first(),
+    ).toBeVisible();
     await expect(itemRowOf(page, text)).toHaveCount(0);
   },
 );
