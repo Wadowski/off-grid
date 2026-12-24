@@ -94,6 +94,17 @@ describe("MobileFolderList", () => {
     );
   });
 
+  it("labels a family note with its family name instead of Personal", async () => {
+    window.localStorage.setItem(NOTES_VIEW_PREFERENCE_KEY, JSON.stringify("list"));
+    vi.mocked(listFolderNotes).mockResolvedValue({
+      items: [note({ id: "n-1", ownerFamilyId: "family-1" })],
+      nextCursor: null,
+      total: 1,
+    } as never);
+    renderList();
+    expect(await screen.findByTestId("note-label-n-1")).not.toHaveTextContent("Personal");
+  });
+
   it("lists pinned notes first with their checklist progress", async () => {
     window.localStorage.setItem(NOTES_VIEW_PREFERENCE_KEY, JSON.stringify("list"));
     vi.mocked(listFolderNotes).mockResolvedValue({

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { NoteSummaryCardTestIds } from "../../../note-summary-card/types.js";
+import type { ListCardTestIds } from "@offgrid/ui";
 
-export const toNoteRowTestIds = (noteId: string): NoteSummaryCardTestIds => ({
+export const toNoteRowTestIds = (noteId: string): ListCardTestIds => ({
   card: `note-row-${noteId}`,
   label: `note-label-${noteId}`,
   time: `note-date-${noteId}`,

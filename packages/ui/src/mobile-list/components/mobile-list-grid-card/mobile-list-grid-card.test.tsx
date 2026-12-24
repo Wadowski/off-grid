@@ -38,4 +38,10 @@ describe("MobileListGridCard", () => {
     expect(card.querySelector('[data-icon="group"]')).not.toBeNull();
     expect(screen.getByRole("button", { name: "Actions" })).toBeInTheDocument();
   });
+
+  it("marks a pinned card with a pin", () => {
+    renderWithI18n(<MobileListGridCard {...props({ pinned: true })} />);
+
+    expect(screen.getByTestId("card-1").querySelector('[data-icon="push_pin"]')).not.toBeNull();
+  });
 });

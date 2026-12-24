@@ -94,6 +94,7 @@ describe("ListCard", () => {
 
     expect(screen.getByTestId("list-card")).toHaveAttribute("aria-current", "true");
     expect(screen.getByTestId("list-card-progress")).toHaveTextContent("1 of 4 done");
+    expect(document.querySelector('[data-icon="push_pin"]')).not.toBeNull();
     expect(screen.getByTestId("list-card-tags")).toHaveTextContent("#dinner");
     expect(screen.getByTestId("list-card-shared")).toHaveTextContent("Shared");
   });

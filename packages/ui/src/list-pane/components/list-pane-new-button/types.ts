@@ -8,4 +8,5 @@ export type ListPaneNewButtonProps = {
   readonly onClick: () => void;
   readonly labelTextId: ParseKeys;
   readonly testId: string;
+  readonly fullWidth?: boolean;
 };

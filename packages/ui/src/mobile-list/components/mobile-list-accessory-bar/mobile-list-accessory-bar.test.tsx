@@ -32,6 +32,13 @@ describe("MobileListAccessoryBar", () => {
     expect(onCompose).toHaveBeenCalledTimes(1);
   });
 
+  it("shows a labelled compose button and still announces the count", () => {
+    renderWithI18n(<MobileListAccessoryBar {...props({ composeTextId: "test.newItem" })} />);
+
+    expect(screen.getByRole("button", { name: "New item" })).toBeInTheDocument();
+    expect(screen.getByTestId("count")).toHaveAttribute("aria-live", "polite");
+  });
+
   it("hides the compose button when the list cannot take new items", () => {
     renderWithI18n(<MobileListAccessoryBar {...props({ composable: false })} />);
 

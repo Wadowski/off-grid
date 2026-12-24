@@ -47,6 +47,19 @@ describe("ListPaneHeader", () => {
     expect(screen.getByRole("combobox", { name: "Sort" })).toBeDisabled();
   });
 
+  it("shows the given title and action above the filter when a heading is passed", () => {
+    renderWithI18n(
+      <ListPaneHeader
+        {...props({ heading: { title: "All Notes", action: <button type="button">Add</button> } })}
+      />,
+    );
+
+    expect(screen.getByText("All Notes")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Sort" })).toBeEnabled();
+    expect(screen.getByTestId("list-count")).toHaveTextContent("28 items");
+  });
+
   it("hides the count while it is not known", () => {
     renderWithI18n(<ListPaneHeader {...props({ count: null })} />);
 

@@ -5,51 +5,38 @@ import { cssVar } from "../../../css-var.js";
 import { tokens } from "../../../tokens.js";
 import type { CSSProperties } from "react";
 
-export const listCardStyle = (selected: boolean): CSSProperties => ({
+export const listCardTileSize = "2rem";
+
+export const listCardItemStyle: CSSProperties = {
   position: "relative",
-  display: "grid",
-  gap: tokens.space[1],
+  listStyle: "none",
+};
+
+export const listCardStyle = (selected: boolean): CSSProperties => ({
+  display: "flex",
+  alignItems: "start",
+  gap: tokens.space[3],
   boxSizing: "border-box",
   minWidth: 0,
-  padding: `${tokens.space[2]} ${tokens.space[3]}`,
-  paddingLeft: selected ? tokens.space[4] : tokens.space[3],
-  borderRadius: tokens.radius.md,
-  border: `1px solid ${selected ? cssVar("color-accent") : cssVar("color-line")}`,
-  background: selected ? cssVar("color-surface-high") : cssVar("color-surface-low"),
+  padding: tokens.space[3],
+  borderRadius: tokens.radius.lg,
+  border: `1px solid ${selected ? cssVar("color-primary") : cssVar("color-line")}`,
+  background: selected ? cssVar("color-accent-soft") : cssVar("color-surface"),
   color: cssVar("color-fg"),
   textDecoration: "none",
 });
 
-export const listCardAccentStyle: CSSProperties = {
-  position: "absolute",
-  left: 0,
-  top: 0,
-  bottom: 0,
-  width: "3px",
-  borderRadius: tokens.radius.sm,
-  background: cssVar("color-accent"),
-};
-
-export const listCardTopRowStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: tokens.space[2],
-  minWidth: 0,
-};
-
-export const listCardLabelStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
+export const listCardBodyStyle: CSSProperties = {
+  display: "grid",
+  flex: 1,
+  gridTemplateColumns: "minmax(0, 1fr)",
   gap: tokens.space[1],
   minWidth: 0,
-  overflow: "hidden",
-  color: cssVar("color-muted"),
 };
 
-export const listCardTimeStyle: CSSProperties = {
-  flexShrink: 0,
-  color: cssVar("color-muted"),
+export const listCardTitleRowStyle: CSSProperties = {
+  minWidth: 0,
+  paddingRight: "2.5rem",
 };
 
 export const listCardExcerptStyle: CSSProperties = {
@@ -64,18 +51,20 @@ export const listCardMetaStyle: CSSProperties = {
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",
+  justifyContent: "space-between",
   gap: tokens.space[1],
   minWidth: 0,
+  color: cssVar("color-muted"),
+};
+
+export const listCardTimeStyle: CSSProperties = {
+  flexShrink: 0,
 };
 
 export const listCardProgressStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[1],
   minWidth: 0,
-};
-
-export const listCardItemStyle: CSSProperties = {
-  position: "relative",
 };
 
 export const listCardActionsStyle: CSSProperties = {

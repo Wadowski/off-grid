@@ -42,7 +42,7 @@ Feature: Links from notes to files and events
     When Anna opens the links of the file "Flight.pdf"
     Then Anna sees the note "Trip plan" in the links of the file "Flight.pdf"
 
-  Scenario: A note shows how many links point to it
+  Scenario: A note lists every item linked to it
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     And Anna has a personal note "Trip plan"

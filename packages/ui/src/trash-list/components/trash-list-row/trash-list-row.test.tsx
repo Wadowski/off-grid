@@ -46,6 +46,12 @@ describe("TrashListRow", () => {
     expect(screen.getByTestId("trash-purge")).toBeDisabled();
   });
 
+  it("names the icon-only purge button when the row has an icon", () => {
+    renderWithI18n(<TrashListRow {...props({ icon: "description" })} />);
+
+    expect(screen.getByTestId("trash-purge")).toHaveAccessibleName("Load more");
+  });
+
   it("shows no purge action when no purge handler is given", () => {
     renderWithI18n(<TrashListRow {...props({ onPurge: undefined })} />);
 

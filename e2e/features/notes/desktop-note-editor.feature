@@ -132,7 +132,8 @@ Feature: Desktop note editor
     And Anna shares the note "Gift ideas" with Ben Nowak for viewing
     When Ben opens the note "Gift ideas" in the editor
     Then Ben sees the title "Gift ideas" as read-only text
-    And Ben sees no formatting toolbar
+    When Ben switches the note to Raw
+    Then Ben sees no formatting toolbar
     And Ben sees the caption "You can read this note but not edit it."
 
   Scenario: Toolbar bold wraps the selected text

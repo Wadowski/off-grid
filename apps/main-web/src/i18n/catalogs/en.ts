@@ -1450,7 +1450,6 @@ export const en = {
       done: "Mark done",
       flag: {
         mark: "Mark as to-do",
-        marked: "To-do",
         remove: "Remove from to-do",
         dueChip: "Due {{date}}",
         addDate: "Add end date",
@@ -1607,10 +1606,6 @@ export const en = {
       sortCreatedAsc: "Oldest created",
       viewGrid: "Grid view",
       viewList: "List view",
-      pinnedSection: "Pinned",
-      pinnedCount_one: "{{count}} note",
-      pinnedCount_other: "{{count}} notes",
-      recentSection: "Notes (recent)",
       moreCount: "{{count}} more",
       todoProgress: "{{done}} of {{total}} items done",
       shared: "Shared",
