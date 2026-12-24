@@ -16,11 +16,16 @@ import { findCalendar } from "../../infrastructure/calendars/find-calendar.js";
 import { findEvent } from "../../infrastructure/calendar-events/find-event.js";
 import { findEventGuest } from "../../infrastructure/event-guests/find-event-guest.js";
 import { updateEvent } from "../../infrastructure/calendar-events/update-event.js";
-import { findSourceLinkOfEvent, lockSourceLinks } from "../../infrastructure/source-links/index.js";
+import {
+  findSourceLinkOfEvent,
+  lockSourceLinks,
+  type SourceLinkRecord,
+} from "../../infrastructure/source-links/index.js";
 import { findOwnReminderOffsets } from "../../infrastructure/reminders/find-own-reminder-offsets.js";
 import { replaceEventReminders } from "../../infrastructure/reminders/replace-event-reminders.js";
 import { findTimeZone } from "../../infrastructure/time-zones/find-time-zone.js";
 import type { CalendarEventRecord, CalendarOutcome } from "../../types.js";
+import { assertCalendarChangeAllowed } from "./assert-calendar-change-allowed.js";
 import { toEventView, type CalendarEventView } from "./event-view.js";
 import { keepMovedTime } from "./keep-moved-time.js";
 
@@ -53,7 +58,8 @@ export const updateCalendarEvent = (
       return setOwnReminders(tx, current, userId, input.reminderOffsetsMinutes ?? [], now);
     }
     await assertNotGuestWrite(tx, current, userId);
-    const calendarId = await resolveTargetCalendar(tx, current, input.calendarId);
+    const link = await findSourceLinkOfEvent(tx, eventId);
+    const calendarId = await resolveTargetCalendar(tx, current, link, input.calendarId);
     if (calendarId === "not-found") {
       return { outcome: "not-found" };
     }
@@ -62,7 +68,6 @@ export const updateCalendarEvent = (
     if (window === null) {
       return { outcome: "invalid-window" };
     }
-    const link = await findSourceLinkOfEvent(tx, eventId);
     if (link !== null && window.isAllDay === true) {
       return { outcome: "all-day-refused" };
     }
@@ -131,6 +136,7 @@ const setOwnReminders = async (
 const resolveTargetCalendar = async (
   tx: ModuleTransaction,
   current: CalendarEventRecord,
+  link: SourceLinkRecord | null,
   requested: string | undefined,
 ): Promise<string | undefined | "not-found"> => {
   if (requested === undefined) {
@@ -140,6 +146,7 @@ const resolveTargetCalendar = async (
   if (target === null) {
     return "not-found";
   }
+  assertCalendarChangeAllowed(link, current, target);
   if (target.familyId !== current.familyId || target.userId !== current.userId) {
     throw new EventMoveOwnerMismatchError();
   }

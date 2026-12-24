@@ -141,6 +141,7 @@ export const calendarOpenApiPaths = {
         "404": errorResponse(
           "NOT_FOUND: the calendar does not exist or the person cannot access it.",
         ),
+        "409": errorResponse("SYSTEM_CALENDAR: the system manages the events of this calendar."),
       },
     },
   },

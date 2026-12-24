@@ -386,6 +386,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "SYSTEM_CALENDAR: the system manages the events of this calendar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }

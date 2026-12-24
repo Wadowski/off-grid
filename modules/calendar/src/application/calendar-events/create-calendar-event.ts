@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import type { NewCalendarEventInput } from "@offgrid/contracts";
 import { withUserContext, type ModuleDatabase } from "@offgrid/db";
+import { SystemCalendarEventError } from "../errors/system-calendar-event-error.js";
 import { allDayBounds } from "../../domain/all-day-bounds.js";
 import { DEFAULT_TIME_ZONE } from "../../domain/time-zone.js";
 import { publishCalendarEventCreated } from "../../events/calendar-events/publish-calendar-event-created.js";
@@ -27,6 +28,9 @@ export const createCalendarEvent = (
     const calendar = await findCalendar(tx, calendarId);
     if (calendar === null) {
       return { outcome: "not-found" };
+    }
+    if (calendar.managedByModule !== null) {
+      throw new SystemCalendarEventError("Events cannot be added to a calendar the system manages");
     }
     const timeZone = (await findTimeZone(tx, userId)) ?? DEFAULT_TIME_ZONE;
     const window = input.isAllDay

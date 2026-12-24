@@ -11,6 +11,7 @@ import type { FastifyInstance } from "fastify";
 import { updateCalendarEvent } from "../../application/calendar-events/update-calendar-event.js";
 import { EventGuestWriteDeniedError } from "../../application/errors/event-guest-write-denied-error.js";
 import { EventMoveOwnerMismatchError } from "../../application/errors/event-move-owner-mismatch-error.js";
+import { SystemCalendarEventError } from "../../application/errors/system-calendar-event-error.js";
 import type { CalendarRouteContext } from "../../types.js";
 import { GUEST_WRITE_DENIED_MESSAGE } from "./guest-write-denied-message.js";
 import { toCalendarEvent } from "./to-calendar-event.js";
@@ -53,6 +54,9 @@ export const registerUpdateCalendarEvent = (
             "EVENT_MOVE_OWNER_MISMATCH",
             "An event can only move to a calendar with the same owner",
           );
+        }
+        if (error instanceof SystemCalendarEventError) {
+          return sendError(reply, 409, "SYSTEM_CALENDAR", error.message);
         }
         throw error;
       }

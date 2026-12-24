@@ -6,9 +6,10 @@ import {
   calendarParamsSchema,
   createCalendarEventRequestSchema,
 } from "@offgrid/contracts";
-import { sendNotFound, sendValidationFailed, withUser } from "@offgrid/http";
+import { sendError, sendNotFound, sendValidationFailed, withUser } from "@offgrid/http";
 import type { FastifyInstance } from "fastify";
 import { createCalendarEvent } from "../../application/calendar-events/create-calendar-event.js";
+import { SystemCalendarEventError } from "../../application/errors/system-calendar-event-error.js";
 import type { CalendarRouteContext } from "../../types.js";
 import { toCalendarEvent } from "./to-calendar-event.js";
 
@@ -27,13 +28,21 @@ export const registerCreateCalendarEvent = (
       if (!body.success) {
         return sendValidationFailed(reply, body.error);
       }
-      const outcome = await createCalendarEvent(
-        context.db,
-        userId,
-        params.data.id,
-        body.data,
-        new Date(),
-      );
+      let outcome;
+      try {
+        outcome = await createCalendarEvent(
+          context.db,
+          userId,
+          params.data.id,
+          body.data,
+          new Date(),
+        );
+      } catch (error) {
+        if (error instanceof SystemCalendarEventError) {
+          return sendError(reply, 409, "SYSTEM_CALENDAR", error.message);
+        }
+        throw error;
+      }
       if (outcome.outcome !== "found") {
         return sendNotFound(reply);
       }
