@@ -12,8 +12,7 @@ export const useListDetailScreen = (listId: string) => {
   const detail = useListDetail(listId);
   const items = useListItems(listId);
   const actions = useListItemActions(listId, items);
-  const familyId =
-    detail.resource.status === "ready" ? detail.resource.list.ownerFamilyId : null;
+  const familyId = detail.resource.status === "ready" ? detail.resource.list.ownerFamilyId : null;
   const assignees = useListAssignees(listId, familyId);
   const { readOnly, isResolved, canManage } = useListReadOnly(listId);
   const canCreateEvent = isResolved && !readOnly;
