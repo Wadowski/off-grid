@@ -1,10 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-# Decisions: ADR 0066 section 1 (a list has one owner; a personal list is visible
-# to its owner only) and section 2 (list types general and shopping, with their
-# statuses).
-
 @module:lists
 Feature: Creating lists
 

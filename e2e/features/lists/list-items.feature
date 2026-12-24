@@ -1,10 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-# Decisions: ADR 0066 section 2 (item status comes from the lookup table of the
-# list type; checked is derived from status; check and uncheck are version
-# checked) and section 6 (a stale change is refused with a conflict).
-
 @module:lists
 Feature: Items on a list
 
@@ -100,3 +96,10 @@ Feature: Items on a list
     When Anna opens the shared list "Groceries"
     Then Anna sees the item "Milk" without a checkbox
     And Anna sees no add field on the list "Groceries"
+
+  @wip @a11y
+  Scenario: The list detail with items has no accessibility violations in light and dark themes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal shopping list "Groceries" with the item "Milk" marked as bought and the item "Bread" to buy
+    When Anna opens the list "Groceries"
+    Then the lists page has no accessibility violations in the light and dark themes

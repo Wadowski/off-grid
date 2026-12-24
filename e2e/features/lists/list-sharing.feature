@@ -1,14 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-# Decisions: ADR 0066 section 5 (a share has level view or edit, one active
-# user at a time; view reads, edit also changes items; neither level can trash,
-# archive, share or change the list type) and section 1 (a family list is
-# visible to and writable by every member; a list that is not visible is not
-# found). Sharing uses the insert check and the display-name picker of ADR 0068,
-# which amends ADR 0066 section 5; shares publish no events. The scenarios stay
-# @wip until the web app and items exist (OG-278, OG-269).
-
 @module:lists
 Feature: Sharing lists
 

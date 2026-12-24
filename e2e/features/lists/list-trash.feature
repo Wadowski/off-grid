@@ -1,11 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-# Decisions: ADR 0066 section 7 (deleting a list moves it to trash and hides its
-# items through the list; restoring clears the trash mark; permanent deletion
-# removes the list for good) and section 7 retention (trashed lists stay for the
-# retention period).
-
 @module:lists
 Feature: Trash for lists
 

@@ -19,7 +19,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     And the Collections screen lists the Personal collection
     And the Collections screen lists the Trash row
 
- 
+
   Scenario: Opening a collection shows its lists with a link back to the collections
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
@@ -37,7 +37,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     Then the list detail shows the item "Milk"
     And the list detail toggle shows "To buy · 2" and "Bought · 0"
 
- 
+
   Scenario: Tapping the checkbox of a shopping item marks it bought and again marks it to buy
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
@@ -47,7 +47,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     When Anna taps the checkbox of the item "Milk"
     Then the item "Milk" is to buy
 
- 
+
   Scenario: Tapping the checkbox of a general item marks it done
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal general list "Chores" with the item "Dishes"
@@ -55,7 +55,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     And Anna taps the checkbox of the item "Dishes"
     Then the item "Dishes" is done
 
- 
+
   Scenario: Marking an item bought from the item actions
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
@@ -64,7 +64,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     And Anna chooses to mark the item as bought
     Then the item "Milk" is bought
 
- 
+
   Scenario: Anna assigns an item to Ben from the item row
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk" shared with Ben for editing
@@ -73,7 +73,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     And Anna assigns the item "Milk" to "Ben Kowalski"
     Then the item "Milk" is assigned to "Ben Kowalski"
 
- 
+
   Scenario: Adding an item with Enter keeps the field focused and empty
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
@@ -82,7 +82,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     Then Anna sees the item "Eggs" on the list "Groceries"
     And the add field is focused and empty
 
- 
+
   Scenario: A view-only sharee sees no checkbox actions, item actions or add field
     Given I am signed in as "Ben Kowalski", a regular member
     And Ben belongs to a family of his own
@@ -131,3 +131,12 @@ Feature: The phone lists screens with the collections, the list and the list det
     Then the list detail has no accessibility violations
     When Anna opens the list "Groceries" on a phone in the dark theme
     Then the list detail has no accessibility violations
+
+  @wip @a11y
+  Scenario: The Collections and collection screens have no accessibility violations in light and dark themes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal shopping list "Groceries" with the item "Milk"
+    When Anna opens the lists page on a phone
+    Then the lists page has no accessibility violations in the light and dark themes
+    When Anna opens the Shopping collection
+    Then the lists page has no accessibility violations in the light and dark themes

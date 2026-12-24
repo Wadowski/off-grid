@@ -1,9 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-# Decisions: ADR 0066 section 3 (an item has at most one assignee, chosen
-# from the people who can see the list; assignment does not notify).
-
 @module:lists
 Feature: Assigning items
 
