@@ -6,7 +6,6 @@ import type { ListEventCreation, ListLinks } from "../../../../lists/types.js";
 export type ListEventSectionProps = {
   readonly listId: string;
   readonly listTitle: string;
-  readonly listFamilyId: string | null;
   readonly canCreate: boolean;
   readonly showCreateButton: boolean;
   readonly creation: ListEventCreation;

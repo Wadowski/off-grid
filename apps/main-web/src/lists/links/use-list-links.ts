@@ -4,7 +4,7 @@
 import { familyIdSchema } from "@offgrid/contracts";
 import type { EntityLinkMode } from "@offgrid/ui";
 import { subscribeEventsChanged } from "../../calendar-events/subscribe-events-changed.js";
-import { toLinkedIds } from "../../relations/to-linked-ids.js";
+import { toLinkedIdsByType } from "../../relations/to-linked-ids-by-type.js";
 import { useEntityLinkItems } from "../../relations/use-entity-link-items.js";
 import type { ListLinks } from "../types.js";
 
@@ -24,10 +24,6 @@ export const useListLinks = (
   return {
     ...links,
     familyId: linkFamilyId,
-    linkedIdsByType: {
-      "calendar-event": toLinkedIds(links.links, "calendar-event"),
-      file: toLinkedIds(links.links, "file"),
-      note: toLinkedIds(links.links, "note"),
-    },
+    linkedIdsByType: toLinkedIdsByType(links.links),
   };
 };

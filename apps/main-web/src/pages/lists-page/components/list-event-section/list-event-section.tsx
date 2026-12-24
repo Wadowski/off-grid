@@ -12,7 +12,6 @@ import type { ListEventSectionProps } from "./types.js";
 export const ListEventSection = ({
   listId,
   listTitle,
-  listFamilyId,
   canCreate,
   showCreateButton,
   creation,
@@ -73,7 +72,7 @@ export const ListEventSection = ({
         <ListEventDialog
           listId={listId}
           listTitle={listTitle}
-          listFamilyId={listFamilyId}
+          listFamilyId={links.familyId}
           onClose={() => {
             creation.stop();
             links.reload();

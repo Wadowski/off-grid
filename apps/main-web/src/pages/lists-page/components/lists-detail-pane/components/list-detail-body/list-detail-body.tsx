@@ -93,7 +93,6 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
           key={shoppingList.id}
           listId={shoppingList.id}
           listTitle={shoppingList.title}
-          listFamilyId={links.familyId}
           canCreate={canCreateEvent}
           showCreateButton={false}
           creation={eventCreation}

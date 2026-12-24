@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button } from "@offgrid/ui";
+import { Button, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { toListTabTextIds } from "../../to-list-tab-text-ids.js";
 import { optionLabelStyle, trackStyle } from "./styles.js";
@@ -18,9 +18,13 @@ export const MobileItemViewToggle = ({
   const { t } = useTranslation();
   const textIds = toListTabTextIds(listType);
   const options = [
-    { value: "open", text: t(textIds.open), count: openCount },
-    { value: "done", text: t(textIds.done), count: doneCount },
-    { value: "links", text: t("lists.links.tab"), count: linkCount },
+    { value: "open", textId: textIds.open, count: openCount },
+    { value: "done", textId: textIds.done, count: doneCount },
+    {
+      value: "links",
+      textId: linkCount === null ? "lists.links.tab" : "lists.mobile.tabs.links",
+      count: linkCount,
+    },
   ] as const;
 
   return (
@@ -37,9 +41,13 @@ export const MobileItemViewToggle = ({
             data-testid={`segmented-option-${option.value}`}
             onClick={() => onChange(option.value)}
           >
-            <span style={optionLabelStyle}>
-              {option.count === null ? option.text : `${option.text} · ${option.count}`}
-            </span>
+            <Text
+              variant="action"
+              element="span"
+              style={optionLabelStyle}
+              textId={option.textId}
+              values={option.count === null ? undefined : { count: option.count }}
+            />
           </Button>
         );
       })}

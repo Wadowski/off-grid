@@ -40,7 +40,7 @@ const creation = (overrides: Partial<ListEventCreation> = {}): ListEventCreation
 const Location = () => <div data-testid="location">{useLocation().pathname}</div>;
 
 const SectionWithLinks = (props: Omit<ListEventSectionProps, "links">) => (
-  <ListEventSection {...props} links={useListLinks(props.listId, props.listFamilyId, "view")} />
+  <ListEventSection {...props} links={useListLinks(props.listId, null, "view")} />
 );
 
 const renderSection = (
@@ -63,7 +63,6 @@ const renderSection = (
               <SectionWithLinks
                 listId="l1"
                 listTitle="Groceries"
-                listFamilyId={null}
                 canCreate
                 showCreateButton={false}
                 creation={creation()}

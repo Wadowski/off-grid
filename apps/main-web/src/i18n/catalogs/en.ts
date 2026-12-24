@@ -1157,6 +1157,13 @@ export const en = {
       back: "Lists",
       itemsToggleLabel: "Show items",
       openTab: "{{label}} · {{count}}",
+      tabs: {
+        toBuy: "To buy · {{count}}",
+        bought: "Bought · {{count}}",
+        open: "Open · {{count}}",
+        done: "Done · {{count}}",
+        links: "Links · {{count}}",
+      },
       statusSheetTitle: "Status of {{text}}",
       assigneeSheetTitle: "Assign {{text}}",
       collectionsLoadFailed: "Could not load collections",

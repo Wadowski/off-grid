@@ -153,7 +153,6 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
             key={list.id}
             listId={list.id}
             listTitle={list.title}
-            listFamilyId={links.familyId}
             canCreate={canCreateEvent}
             showCreateButton
             creation={eventCreation}

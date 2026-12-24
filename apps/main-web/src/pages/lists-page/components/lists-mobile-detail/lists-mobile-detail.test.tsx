@@ -14,9 +14,10 @@ const screenState = vi.hoisted(() => ({
   value: {} as Record<string, unknown>,
 }));
 
-const linksState = vi.hoisted(() => ({
-  value: { status: "ready", items: [], familyId: null } as Record<string, unknown>,
-}));
+const linksState = vi.hoisted(() => {
+  const initial: Record<string, unknown> = { status: "ready", items: [], familyId: null };
+  return { initial, value: initial };
+});
 
 vi.mock("../../../../lists/items/use-list-detail-screen.js", () => ({
   useListDetailScreen: () => screenState.value,
@@ -97,6 +98,7 @@ const renderAt = () =>
 describe("ListsMobileDetail", () => {
   afterEach(() => {
     cleanup();
+    linksState.value = linksState.initial;
   });
 
   it("shows the list title, the back link to its view and the open items", () => {
