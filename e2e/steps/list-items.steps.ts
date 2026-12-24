@@ -115,6 +115,19 @@ const openListAs = async (page: Page, world: ScenarioWorld, title: string): Prom
   await openListPathAs(page, `${webBaseUrl()}${LIST_PATH_PREFIX}/${encodeURIComponent(list.id)}`);
 };
 
+const markPageAsNotReloaded = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    Object.assign(window, { openedWithoutReload: true });
+  });
+
+const isStillTheOpenedPage = (page: Page): Promise<boolean> =>
+  page.evaluate(() => "openedWithoutReload" in window);
+
+const returnToWindow = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    window.dispatchEvent(new Event("focus"));
+  });
+
 const openListWithItemAs = async (
   page: Page,
   world: ScenarioWorld,
@@ -260,6 +273,7 @@ When(/^Anna opens the list "([^"]*)"$/, async ({ page, world }, title: string) =
 Given(/^Anna has opened the list "([^"]*)"$/, async ({ page, world }, title: string) => {
   await openListAs(page, world, title);
   await expect(page.getByRole("combobox", { name: "Add an item" })).toBeVisible();
+  await markPageAsNotReloaded(page);
 });
 
 When(
@@ -292,21 +306,37 @@ When(/^Anna checks the item "([^"]*)"$/, async ({ page, world }, text: string) =
   await checkboxOf(page, text).check();
 });
 
+const checkWithSeenVersion = async (
+  world: ScenarioWorld,
+  item: ListItemRowBody,
+  seenVersion: number,
+  familyId: string | null,
+): Promise<JsonResponse> =>
+  checkListItemAs(world.api, await sessionOf(world, BEN), item.id, seenVersion, familyId);
+
+const checkCurrentVersion = async (
+  world: ScenarioWorld,
+  item: ListItemRowBody,
+  familyId: string | null,
+): Promise<JsonResponse> => {
+  const checked = await checkWithSeenVersion(world, item, item.version, familyId);
+  expectStatus(checked, 200, `Ben could not mark ${item.text} as bought`);
+  return checked;
+};
+
 When(/^Ben marks the item "([^"]*)" as bought$/, async ({ world }, text: string) => {
   const list = Object.values(listsOf(world).lists).find((stored) => stored.familyId !== null);
   if (list === undefined) {
     throw new Error("No family list is set up for this scenario.");
   }
-  const staleVersion = seenVersionsOf(world).get(text);
-  if (staleVersion === undefined) {
-    throw new Error(`Ben has not opened the item ${text} in this scenario.`);
-  }
   const ben = await sessionOf(world, BEN);
   const item = itemNamed(await itemsOf(world, ben, list.id, list.familyId), text);
-  conflictReplies.set(
-    world,
-    await checkListItemAs(world.api, ben, item.id, staleVersion, list.familyId),
-  );
+  const seenVersion = seenVersionsOf(world).get(text);
+  if (seenVersion === undefined) {
+    await checkCurrentVersion(world, item, list.familyId);
+    return;
+  }
+  conflictReplies.set(world, await checkWithSeenVersion(world, item, seenVersion, list.familyId));
 });
 
 Then(
@@ -321,6 +351,23 @@ Then(
 
 Then(/^Anna sees the item "([^"]*)" as bought$/, async ({ page }, text: string) => {
   await expect(itemRowOf(page, text)).toHaveAttribute("data-status", "bought");
+});
+
+Then(
+  /^Anna sees the item "([^"]*)" as bought without reloading the page$/,
+  async ({ page }, text: string) => {
+    await expect(async () => {
+      await returnToWindow(page);
+      await expect(itemRowOf(page, text)).toHaveAttribute("data-status", "bought", {
+        timeout: 1_000,
+      });
+    }).toPass({ timeout: 15_000 });
+    expect(await isStillTheOpenedPage(page), "The page must not have been reloaded").toBe(true);
+  },
+);
+
+Then("Anna is told the list was changed by someone else", async ({ page }) => {
+  await expect(page.getByTestId("list-item-changed-notice")).toBeVisible();
 });
 
 Then(/^Anna sees the item "([^"]*)" to buy$/, async ({ page }, text: string) => {

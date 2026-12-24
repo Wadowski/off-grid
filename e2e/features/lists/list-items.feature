@@ -77,7 +77,6 @@ Feature: Items on a list
     Then Anna sees the item "Eggs" on the list "Groceries"
     And the add field is focused and empty
 
-  @wip
   Scenario: A change made by Ben appears for Anna without a reload
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
