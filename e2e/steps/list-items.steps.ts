@@ -13,6 +13,7 @@ import {
   shareListAs,
 } from "../support/factories/lists.js";
 import type { ListItemRowBody, ListsWorld } from "../support/factories/types.js";
+import { joinFamilyWithInvitation } from "../support/family-sessions.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -227,6 +228,22 @@ Given(
     expectStatus(open, 201, `Anna could not add ${openText}`);
   },
 );
+
+Given(/^Ben has joined Anna's family "([^"]*)"$/, async ({ world }, name: string) => {
+  const owner = await ownSessionOf(world);
+  const response = await world.api.get("/api/families", {
+    headers: { authorization: `Bearer ${owner.accessToken}` },
+    failOnStatusCode: false,
+  });
+  expect(response.status(), "Anna's families could not be read").toBe(200);
+  const { families } = (await response.json()) as { families: { id: string; name: string }[] };
+  const family = families.find((candidate) => candidate.name === name);
+  if (family === undefined) {
+    throw new Error(`Anna has no family named ${name}.`);
+  }
+  world.families.push({ id: family.id, name: family.name });
+  await joinFamilyWithInvitation(world.api, owner, await sessionOf(world, BEN), family.id);
+});
 
 Given(/^Anna and Ben have both opened the item "([^"]*)"$/, async ({ world }, text: string) => {
   const list = Object.values(listsOf(world).lists).find((stored) => stored.familyId !== null);

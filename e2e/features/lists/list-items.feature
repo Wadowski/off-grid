@@ -79,7 +79,7 @@ Feature: Items on a list
 
   Scenario: A change made by Ben appears for Anna without a reload
     Given I am signed in as "Anna Kowalska", a regular member
-    And Anna and Ben are both members of the family "Home"
+    And Ben has joined Anna's family "Home"
     And Anna has a family shopping list "Groceries" in the family "Home" with the item "Milk"
     And Anna has opened the list "Groceries"
     When Ben marks the item "Milk" as bought
