@@ -68,3 +68,9 @@ export type UseMentionPickerOptions = {
   readonly textareaRef: RefObject<HTMLInputElement | HTMLTextAreaElement | null>;
   readonly commitTextResult: (result: TextChangeResult) => void;
 };
+
+export type UseMentionInputOptions = {
+  readonly value: string;
+  readonly onChange: (value: string) => void;
+  readonly mentionables: MentionablesWithRefresh;
+};
