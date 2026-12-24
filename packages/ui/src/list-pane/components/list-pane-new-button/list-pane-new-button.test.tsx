@@ -24,6 +24,20 @@ describe("ListPaneNewButton", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it("takes only the width of its label when full width is turned off", () => {
+    renderWithI18n(
+      <ListPaneNewButton
+        composing={false}
+        onClick={vi.fn()}
+        labelTextId="test.newItem"
+        testId="list-new"
+        fullWidth={false}
+      />,
+    );
+
+    expect(screen.getByTestId("list-new")).not.toHaveStyle({ width: "100%" });
+  });
+
   it("is busy while an item is being created", () => {
     renderWithI18n(
       <ListPaneNewButton

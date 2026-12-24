@@ -19,9 +19,9 @@ export const MobileListAccessoryBar = ({
   onCompose,
 }: MobileListAccessoryBarProps) => {
   const countRegion = (
-    <div aria-live="polite" data-testid={testIds.count}>
+    <span aria-live="polite" data-testid={testIds.count}>
       <Text variant="caption" textId={labels.count} values={{ count }} />
-    </div>
+    </span>
   );
   return (
     <div style={mobileListAccessoryBarStyle(bottomOffset)} data-testid={testIds.bar}>

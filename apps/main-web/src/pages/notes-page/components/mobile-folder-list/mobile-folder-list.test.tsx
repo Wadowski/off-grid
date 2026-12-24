@@ -52,12 +52,12 @@ const context: NotesOutletContext = {
   openNewFolder: vi.fn(),
 };
 
-const renderList = (folder = "all") =>
+const renderList = (folder = "all", outletContext: NotesOutletContext = context) =>
   render(
     <MemoryRouter initialEntries={[`/notes/personal/${folder}`]}>
       <ToastProvider placement="bottom-start">
         <Routes>
-          <Route path="/notes" element={<Outlet context={context} />}>
+          <Route path="/notes" element={<Outlet context={outletContext} />}>
             <Route
               path={`personal/${folder}`}
               element={
@@ -101,8 +101,11 @@ describe("MobileFolderList", () => {
       nextCursor: null,
       total: 1,
     } as never);
-    renderList();
-    expect(await screen.findByTestId("note-label-n-1")).not.toHaveTextContent("Personal");
+    renderList("all", {
+      ...context,
+      families: [{ id: "family-1", name: "Home" }],
+    } as NotesOutletContext);
+    expect(await screen.findByTestId("note-label-n-1")).toHaveTextContent("Home");
   });
 
   it("lists pinned notes first with their checklist progress", async () => {
