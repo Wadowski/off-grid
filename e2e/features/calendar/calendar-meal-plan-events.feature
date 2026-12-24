@@ -25,14 +25,6 @@ Feature: Meal plan calendar events
     When the person removes the planned meal
     Then the person's "Meal plan" calendar has no events on "2026-03-01"
 
-  Scenario: The reconcile job restores a deleted meal event
-    Given a signed-in person
-    And the person has created the meal "Porridge"
-    And the person has planned the meal for "2026-03-01" as "lunch"
-    And the person has deleted the event "Lunch: Porridge" from the "Meal plan" calendar
-    When the nightly reconcile job runs
-    Then the person's "Meal plan" calendar has one event "Lunch: Porridge" on "2026-03-01"
-
   Scenario: Another person's planned meal does not create events in this person's calendar
     Given a signed-in person "Anna"
     And a signed-in person "Ben"

@@ -2286,6 +2286,10 @@ export interface components {
                 calendarName: string;
                 calendarColor: "blue" | "teal" | "green" | "amber" | "rose" | "violet";
                 reminderOffsetsMinutes?: number[];
+                plannedMeal?: {
+                    itemId: string;
+                    date: string;
+                };
             }[];
             nextCursor: string | null;
         };
@@ -3158,6 +3162,10 @@ export interface components {
                 calendarName?: string;
                 calendarColor?: "blue" | "teal" | "green" | "amber" | "rose" | "violet";
                 reminderOffsetsMinutes?: number[];
+                plannedMeal?: {
+                    itemId: string;
+                    date: string;
+                };
             };
             link: {
                 id: string;
@@ -3438,6 +3446,14 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

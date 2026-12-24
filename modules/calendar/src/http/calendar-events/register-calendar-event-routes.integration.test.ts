@@ -8,6 +8,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { createCalendarTestApp } from "../../../test/create-calendar-test-app.js";
 import { startCalendarTestDatabase } from "../../../test/start-calendar-test-database.js";
 import type { CalendarTestDatabase } from "../../../test/types.js";
+import { createMealPlanCalendar } from "../../application/calendars/create-meal-plan-calendar.js";
+import { syncMealPlanItemEvent } from "../../application/meal-plan-events/sync-meal-plan-item-event.js";
 import { applyFamilyMembership } from "../../events/family-membership/apply-family-membership.js";
 
 const PRIVATE_TITLE = "Private dinner with the doctor";
@@ -239,6 +241,99 @@ describe("calendar event routes", { timeout: 60_000 }, () => {
       });
 
       expect(response.statusCode).toBe(400);
+    });
+  });
+
+  describe("events of the meal plan", () => {
+    const itemId = randomUUID();
+
+    const setUpPlannedMeal = async () => {
+      await db.db.$transaction((tx) => createMealPlanCalendar(tx, anna));
+      await db.db.$transaction((tx) =>
+        syncMealPlanItemEvent(tx, {
+          userId: anna,
+          sourceVersion: 1,
+          itemId,
+          date: "2026-11-20",
+          foodType: "dinner",
+          startTime: "18:00",
+          durationMinutes: 30,
+          title: "Fish pie",
+        }),
+      );
+      const { rows } = await db.admin.query<{ calendar_id: string; event_id: string }>(
+        "SELECT calendar_id, event_id FROM calendar.source_link WHERE source_id = $1",
+        [itemId],
+      );
+      return { calendarId: rows[0]?.calendar_id ?? "", eventId: rows[0]?.event_id ?? "" };
+    };
+
+    const expectSystemCalendar = (response: { statusCode: number; json: () => unknown }) => {
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toMatchObject({ code: "SYSTEM_CALENDAR" });
+    };
+
+    it("refuses an event created in or moved into the calendar", async () => {
+      const { calendarId } = await setUpPlannedMeal();
+      const work = await insertCalendar({ userId: anna }, "Work");
+      const eventId = await createEvent(anna, work);
+
+      expectSystemCalendar(
+        await request("POST", `/calendars/${calendarId}/events`, anna, timedBody),
+      );
+      expectSystemCalendar(await request("PATCH", `/events/${eventId}`, anna, { calendarId }));
+    });
+
+    it("refuses to delete a generated event or move it away", async () => {
+      const { eventId } = await setUpPlannedMeal();
+      const work = await insertCalendar({ userId: anna }, "Work");
+
+      expectSystemCalendar(await request("DELETE", `/events/${eventId}`, anna));
+      expectSystemCalendar(
+        await request("PATCH", `/events/${eventId}`, anna, { calendarId: work }),
+      );
+    });
+
+    it("lets a generated event that was moved out before move back", async () => {
+      const { calendarId, eventId } = await setUpPlannedMeal();
+      const work = await insertCalendar({ userId: anna }, "Work");
+      await db.admin.query(
+        "UPDATE calendar.calendar_event SET calendar_id = $1 WHERE event_id = $2",
+        [work, eventId],
+      );
+
+      const response = await request("PATCH", `/events/${eventId}`, anna, { calendarId });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json().calendarId).toBe(calendarId);
+    });
+
+    it("shows the planned meal to the owner of the event only", async () => {
+      const { eventId } = await setUpPlannedMeal();
+      await db.admin.query(
+        "INSERT INTO calendar.event_guest (event_id, guest_user_id, user_id) VALUES ($1, $2, $3)",
+        [eventId, ben, anna],
+      );
+
+      const own = await request("GET", `/events/${eventId}`, anna);
+      const guest = await request("GET", `/events/${eventId}`, ben);
+
+      expect(own.json().plannedMeal).toEqual({ itemId, date: "2026-11-20" });
+      expect(guest.statusCode).toBe(200);
+      expect(guest.json()).not.toHaveProperty("plannedMeal");
+    });
+
+    it("refuses to make a generated event an all-day event", async () => {
+      const { eventId } = await setUpPlannedMeal();
+
+      const response = await request("PATCH", `/events/${eventId}`, anna, {
+        isAllDay: true,
+        startDate: "2026-11-20",
+        endDate: "2026-11-20",
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe("VALIDATION_FAILED");
     });
   });
 });

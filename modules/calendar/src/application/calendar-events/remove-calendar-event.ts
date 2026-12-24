@@ -3,9 +3,11 @@
 
 import { withUserContext, type ModuleDatabase } from "@offgrid/db";
 import { assertNotGuestWrite } from "../event-guests/assert-not-guest-write.js";
+import { SystemCalendarEventError } from "../errors/system-calendar-event-error.js";
 import { publishCalendarEventRemoved } from "../../events/calendar-events/publish-calendar-event-removed.js";
 import { deleteEvents } from "../../infrastructure/calendar-events/delete-events.js";
 import { findEvent } from "../../infrastructure/calendar-events/find-event.js";
+import { findSourceLinkOfEvent } from "../../infrastructure/source-links/find-source-link-of-event.js";
 import type { CalendarOutcome } from "../../types.js";
 
 export const removeCalendarEvent = (
@@ -20,6 +22,9 @@ export const removeCalendarEvent = (
       return { outcome: "not-found" };
     }
     await assertNotGuestWrite(tx, record, userId);
+    if ((await findSourceLinkOfEvent(tx, record.eventId)) !== null) {
+      throw new SystemCalendarEventError("An event of the meal plan cannot be deleted");
+    }
     await deleteEvents(tx, [record.eventId]);
     await publishCalendarEventRemoved(
       tx,

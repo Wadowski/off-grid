@@ -309,6 +309,7 @@ model CalendarSourceLink {
   endsAt         DateTime @map("ends_at") @db.Timestamptz(6)
   sourceVersion  Int      @map("source_version")
   timeOverridden Boolean  @default(false) @map("time_overridden")
+  plannedDate    DateTime? @map("planned_date") @db.Date
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
 

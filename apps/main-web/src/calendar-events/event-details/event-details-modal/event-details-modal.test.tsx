@@ -92,6 +92,21 @@ describe("EventDetailsModal", () => {
     expect(screen.getByRole("button", { name: "Delete event" })).toBeInTheDocument();
   });
 
+  it("offers editing but no delete control for a meal plan event", () => {
+    renderModal(
+      <EventDetailsModal
+        event={{ ...EVENT, plannedMeal: { itemId: EVENT_ID, date: "2026-11-16" } }}
+        status="ready"
+        timeZone="UTC"
+        {...handlers()}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Edit Event" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete event" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("event-details-planned-meal")).toBeInTheDocument();
+  });
+
   it("keeps the dialog padding around its cards", () => {
     renderModal(<EventDetailsModal event={EVENT} status="ready" timeZone="UTC" {...handlers()} />);
 

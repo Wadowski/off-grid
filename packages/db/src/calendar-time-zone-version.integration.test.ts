@@ -3,11 +3,12 @@
 
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { applyMigration } from "../test/apply-migration.js";
+import { applyMigrationsBefore } from "../test/apply-migrations-before.js";
 import { startTestDatabase } from "../test/start-test-database.js";
 import type { TestDatabase } from "../test/types.js";
-import { loadMigrations, PRISMA_MIGRATIONS_DIRECTORY } from "./index.js";
 
-const MIGRATION_NAME = "20270102000100_calendar_time_zone_version";
+const MIGRATION_NAME = "20270103000100_calendar_time_zone_version";
 
 describe("calendar time zone version migration", { timeout: 120_000 }, () => {
   let db: TestDatabase;
@@ -22,20 +23,13 @@ describe("calendar time zone version migration", { timeout: 120_000 }, () => {
 
   it("starts a time zone that was set before at version 1", async () => {
     const userId = randomUUID();
-    const migrations = await loadMigrations(PRISMA_MIGRATIONS_DIRECTORY);
-    const added = migrations.findIndex((migration) => migration.name === MIGRATION_NAME);
-    await db.migrator.query(
-      "CREATE TABLE IF NOT EXISTS public._prisma_migrations (migration_name varchar(255) PRIMARY KEY, checksum varchar(64) NOT NULL, finished_at timestamptz, started_at timestamptz NOT NULL DEFAULT now())",
-    );
-    for (const migration of migrations.slice(0, added)) {
-      await db.migrator.query(migration.sql);
-    }
+    await applyMigrationsBefore(db, MIGRATION_NAME);
     await db.migrator.query(
       "INSERT INTO calendar.user_time_zone (user_id, time_zone) VALUES ($1, 'Europe/Warsaw')",
       [userId],
     );
 
-    await db.migrator.query(migrations[added]?.sql ?? "");
+    await applyMigration(db, MIGRATION_NAME);
 
     const { rows } = await db.admin.query(
       "SELECT time_zone, version FROM calendar.user_time_zone WHERE user_id = $1",

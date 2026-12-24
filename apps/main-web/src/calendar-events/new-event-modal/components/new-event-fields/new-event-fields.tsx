@@ -36,6 +36,7 @@ export const NewEventFields = ({
   linksField,
   saving,
   reminderSubmitAttempt,
+  allDayLocked,
   update,
   onRemindersChange,
 }: NewEventFieldsProps) => {
@@ -84,6 +85,7 @@ export const NewEventFields = ({
             variant="switch"
             label={<Text variant="label" textId="calendar.eventModal.allDay" />}
             checked={values.isAllDay}
+            disabled={allDayLocked}
             onChange={(event) => update("isAllDay", event.target.checked)}
           />
         </div>

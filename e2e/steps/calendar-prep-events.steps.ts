@@ -1,22 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { calendarEventListSchema } from "@offgrid/contracts";
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { ensureOats } from "../support/ensure-oats.js";
 import { eventually } from "../support/eventually.js";
 import { waitForOwnNotifications } from "../support/factories/notifications.js";
-import { eventBodyOf, listEventsOf, readEvent } from "../support/factories/calendar-events.js";
-import { listCalendars } from "../support/factories/calendar.js";
+import { eventBodyOf, readEvent } from "../support/factories/calendar-events.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { bearer, knownMeal, MEALS_PATH, personOf } from "../support/food-meal-helpers.js";
 import { knownPlanItem, PLANS_PATH } from "../support/food-meal-plan-helpers.js";
+import { calendarIdNamed, eventsIn, MEAL_PLAN_CALENDAR } from "../support/meal-plan-calendar.js";
 import type { FoodMealBody, FoodPlanItemBody, FoodPlanListBody } from "../support/types.js";
 
 const { Given, When, Then } = createBdd(test);
 
-const MEAL_PLAN_CALENDAR = "Meal plan";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DELIVERY_TIMEOUT_MS = 10_000;
 const REMINDER_TIMEOUT_MS = 45_000;
@@ -27,27 +25,6 @@ const dayFromToday = (days: number): string =>
 
 const dayBefore = (date: string): string =>
   new Date(Date.parse(`${date}T00:00:00Z`) - DAY_MS).toISOString().slice(0, 10);
-
-const calendarIdNamed = async (world: ScenarioWorld, name: string): Promise<string> => {
-  const calendars = await listCalendars(world.api, personOf(world, "food").session);
-  const found = calendars.find((calendar) => calendar.name === name);
-  if (found === undefined) {
-    throw new Error(`The calendar "${name}" is not there yet.`);
-  }
-  return found.id;
-};
-
-const eventsIn = async (
-  world: ScenarioWorld,
-  calendarName: string,
-): Promise<{ id: string; title: string; startsAt: string }[]> => {
-  const calendarId = await calendarIdNamed(world, calendarName);
-  const response = await listEventsOf(world.api, personOf(world, "food").session, calendarId);
-  const { events } = calendarEventListSchema.parse(await response.json());
-  return events.flatMap((event) =>
-    event.isAllDay ? [] : [{ id: event.id, title: event.title, startsAt: event.startsAt }],
-  );
-};
 
 const createMealWithPrepStep = async (
   world: ScenarioWorld,
@@ -151,6 +128,28 @@ When(
   },
 );
 
+When(
+  "the person moves the planned meal to the day {int} days from today",
+  async ({ world }, days: number) => {
+    const item = knownPlanItem(world);
+    const headers = bearer(personOf(world, "food"));
+    const listed = await world.api.get(`${PLANS_PATH}?from=${item.date}&to=${item.date}`, {
+      headers,
+    });
+    const { plans } = (await listed.json()) as FoodPlanListBody;
+    const version = plans
+      .flatMap((plan) => plan.items)
+      .find((candidate) => candidate.id === item.id)?.version;
+    const date = dayFromToday(days);
+    const response = await world.api.post(`${PLANS_PATH}/${item.date}/items/${item.id}/move`, {
+      headers,
+      data: { version, date },
+    });
+    expect(response.status()).toBe(200);
+    world.foodPlanItem = { id: item.id, date };
+  },
+);
+
 When("the person changes the planned meal time to {string}", async ({ world }, time: string) => {
   const item = knownPlanItem(world);
   const headers = bearer(personOf(world, "food"));
@@ -179,6 +178,13 @@ Then(
   "the person's {string} calendar has the event {string} at {string} on the day of the meal",
   async ({ world }, calendar: string, title: string, time: string) => {
     await expectEvent(world, calendar, title, `${knownPlanItem(world).date}T${time}:00Z`);
+  },
+);
+
+Then(
+  "the person's {string} calendar has the event {string} at {string} {int} days from today",
+  async ({ world }, calendar: string, title: string, time: string, days: number) => {
+    await expectEvent(world, calendar, title, `${dayFromToday(days)}T${time}:00Z`);
   },
 );
 
