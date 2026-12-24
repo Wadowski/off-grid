@@ -238,6 +238,22 @@ describe("food family meal plan routes", { timeout: 60_000 }, () => {
     expect(change.statusCode).toBe(404);
   });
 
+  it("publishes nothing when the change is rolled back", async () => {
+    await addFamilyItem();
+    const [created] = await published();
+    await db.admin.query(
+      "ALTER TABLE food.meal_plan_item_assignee ADD CONSTRAINT no_one CHECK (servings IS NULL)",
+    );
+
+    const failed = await addFamilyItem(admin, {
+      assignees: [{ userId: member, servings: 2 }],
+    });
+    await db.admin.query("ALTER TABLE food.meal_plan_item_assignee DROP CONSTRAINT no_one");
+
+    expect(failed.statusCode).toBe(500);
+    expect(await published()).toEqual([created]);
+  });
+
   it("lets only an admin set who can edit, for members of the family", async () => {
     const byMember = await call("PUT", `/food/meal-plan-access/${admin}`, member, {
       access: "view",
