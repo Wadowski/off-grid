@@ -171,3 +171,8 @@ export interface MealPlanItemEventInput {
   readonly title: string;
   readonly prepSteps?: readonly MealPlanItemPrepStep[];
 }
+
+export interface EventSlot {
+  readonly startsAt: Date;
+  readonly endsAt: Date;
+}
