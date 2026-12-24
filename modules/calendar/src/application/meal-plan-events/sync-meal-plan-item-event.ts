@@ -15,7 +15,7 @@ import { findSourceLink } from "../../infrastructure/source-links/find-source-li
 import { writeSourceLink } from "../../infrastructure/source-links/write-source-link.js";
 import { findTimeZone } from "../../infrastructure/time-zones/find-time-zone.js";
 import { mealPlanEventTitle } from "../../domain/meal-plan-event-title.js";
-import type { MealPlanItemEventInput } from "./meal-plan-item-event-input.js";
+import type { MealPlanItemEventInput } from "../../types.js";
 
 export const syncMealPlanItemEvent = async (
   tx: ModuleTransaction,

@@ -3,7 +3,7 @@
 
 import type { ModuleDatabase } from "@offgrid/db";
 import type { CurrentUserId } from "@offgrid/http";
-import type { CALENDAR_COLORS } from "@offgrid/contracts";
+import type { CALENDAR_COLORS, MealPlanItemPrepStep } from "@offgrid/contracts";
 import type { EventBus } from "@offgrid/event-bus";
 import type { Logger } from "@offgrid/observability";
 
@@ -158,4 +158,16 @@ export type EventSearchWindow = Pick<EventSearchCriteria, "title" | "endsAfter" 
 export interface EventSearchPage {
   readonly records: CalendarViewEventRecord[];
   readonly next: EventSearchCursor | null;
+}
+
+export interface MealPlanItemEventInput {
+  readonly userId: string;
+  readonly sourceVersion: number;
+  readonly itemId: string;
+  readonly date: string;
+  readonly foodType: string;
+  readonly startTime: string;
+  readonly durationMinutes: number;
+  readonly title: string;
+  readonly prepSteps?: readonly MealPlanItemPrepStep[];
 }

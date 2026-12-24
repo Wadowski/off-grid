@@ -7,6 +7,7 @@ import type {
   moveFoodMealPlanItemRequestSchema,
   setFoodMealPlanNotesRequestSchema,
   updateFoodMealPlanItemRequestSchema,
+  MealPlanItemPrepStep,
 } from "@offgrid/contracts";
 import type { ModuleDatabase } from "@offgrid/db";
 import type { CurrentUserId } from "@offgrid/http";
@@ -333,6 +334,13 @@ export interface MealPlanVersionTranslationRow {
   readonly title: string;
 }
 
+export interface MealPlanStepRow {
+  readonly sortOrder: number;
+  readonly durationMinutes: number | null;
+  readonly prepLeadTimeMinutes: number | null;
+  readonly prepLabel: string | null;
+}
+
 export interface MealPlanItemVersionRow {
   readonly id: string;
   readonly mealId: string;
@@ -344,6 +352,10 @@ export interface MealPlanItemVersionRow {
     readonly archivedAt: Date | null;
     readonly currentVersion: { readonly versionNumber: number };
   };
+}
+
+export interface MealPlanPinnedVersionRow extends MealPlanItemVersionRow {
+  readonly steps: readonly MealPlanStepRow[];
 }
 
 export interface MealPlanItemRow {
@@ -360,7 +372,7 @@ export interface MealPlanItemRow {
   readonly createdAt: Date;
   readonly updatedAt: Date;
   readonly plan: { readonly planDate: Date };
-  readonly mealVersion: MealPlanItemVersionRow;
+  readonly mealVersion: MealPlanPinnedVersionRow;
 }
 
 export interface MealPlanRow {
@@ -387,6 +399,7 @@ export interface MealPlanItemRecord {
   readonly latestVersionNumber: number;
   readonly baseTitle: string;
   readonly translations: readonly MealPlanVersionTranslationRow[];
+  readonly prepSteps: readonly MealPlanItemPrepStep[];
   readonly version: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;

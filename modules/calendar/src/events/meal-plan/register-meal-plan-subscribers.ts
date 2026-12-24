@@ -3,8 +3,10 @@
 
 import {
   mealPlanItemCreatedV1,
+  mealPlanItemCreatedV2,
   mealPlanItemRemovedV1,
   mealPlanItemUpdatedV1,
+  mealPlanItemUpdatedV2,
 } from "@offgrid/contracts";
 import { removeMealPlanItemEvents } from "../../application/meal-plan-events/remove-meal-plan-item-events.js";
 import { syncMealPlanItemEvent } from "../../application/meal-plan-events/sync-meal-plan-item-event.js";
@@ -14,6 +16,8 @@ export const registerMealPlanSubscribers = (context: CalendarSubscriberContext):
   for (const [name, event] of [
     ["calendar-meal-plan-event-from-item-created", mealPlanItemCreatedV1],
     ["calendar-meal-plan-event-from-item-updated", mealPlanItemUpdatedV1],
+    ["calendar-meal-plan-events-from-item-created-v2", mealPlanItemCreatedV2],
+    ["calendar-meal-plan-events-from-item-updated-v2", mealPlanItemUpdatedV2],
   ] as const) {
     context.eventBus.subscribe({
       name,
@@ -34,6 +38,7 @@ export const registerMealPlanSubscribers = (context: CalendarSubscriberContext):
             startTime: delivery.payload.startTime,
             durationMinutes: delivery.payload.durationMinutes,
             title: delivery.payload.title,
+            prepSteps: "prepSteps" in delivery.payload ? delivery.payload.prepSteps : undefined,
           }),
         );
       },

@@ -9,6 +9,7 @@ import type {
   MealPlanItemRow,
   MealPlanItemStatus,
 } from "../../types.js";
+import { toMealPlanPrepSteps } from "./to-meal-plan-prep-steps.js";
 
 export const toMealPlanItemRecord = (row: MealPlanItemRow): MealPlanItemRecord => ({
   id: row.id,
@@ -26,6 +27,7 @@ export const toMealPlanItemRecord = (row: MealPlanItemRow): MealPlanItemRecord =
   latestVersionNumber: row.mealVersion.meal.currentVersion.versionNumber,
   baseTitle: row.mealVersion.title,
   translations: row.mealVersion.translations,
+  prepSteps: toMealPlanPrepSteps(row.mealVersion.steps),
   version: row.version,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
