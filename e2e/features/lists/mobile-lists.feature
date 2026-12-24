@@ -83,7 +83,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     And the add field is focused and empty
 
  
-  Scenario: A view-only sharee sees no checkbox actions, status control or add field
+  Scenario: A view-only sharee sees no checkbox actions, item actions or add field
     Given I am signed in as "Ben Kowalski", a regular member
     And Ben belongs to a family of his own
     And Anna has shared the list "Groceries" with Ben as view only with the item "Milk"

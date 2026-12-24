@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { CompactEmptyState } from "../compact-empty-state/compact-empty-state.js";
 import { cssVar } from "../css-var.js";
 import { EmptyState } from "../empty-state/empty-state.js";
 import { RailError } from "../collections-rail/rail-error.js";
@@ -8,7 +9,7 @@ import { RailSection } from "../collections-rail/rail-section.js";
 import { Text } from "../text/text.js";
 import { SharedSectionSkeleton } from "./components/shared-section-skeleton/shared-section-skeleton.js";
 import { SharerGroup } from "./components/sharer-group/sharer-group.js";
-import { sharedSectionCompactEmptyStyle, sharedSectionGroupsStyle } from "./styles.js";
+import { sharedSectionGroupsStyle } from "./styles.js";
 import type { SharedWithMeSectionProps } from "./types.js";
 
 export const SharedWithMeSection = ({
@@ -36,9 +37,7 @@ export const SharedWithMeSection = ({
       <RailError onRetry={onRetry} testId={testIds.error} messageTextId={labels.loadFailed} />
     ) : null}
     {status === "ready" && groups.length === 0 && compactEmpty ? (
-      <div style={sharedSectionCompactEmptyStyle} data-testid={testIds.empty} role="status">
-        <Text variant="caption" textId={labels.emptyTitle} />
-      </div>
+      <CompactEmptyState testId={testIds.empty} titleTextId={labels.emptyTitle} />
     ) : null}
     {status === "ready" && groups.length === 0 && !compactEmpty ? (
       <EmptyState

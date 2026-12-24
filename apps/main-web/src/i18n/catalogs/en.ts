@@ -1243,7 +1243,6 @@ export const en = {
       doneProgress: "{{done}} of {{total}} done",
       dismiss: "Dismiss",
       assignee: {
-        label: "Assigned to",
         none: "Unassigned",
         assign: "Assign {{text}}",
         change: "Assigned to {{name}}, change assignee of {{text}}",
