@@ -29,6 +29,9 @@ describe("ListItemAddField", () => {
       items: SUGGESTIONS,
       nextCursor: null,
     });
+    vi.spyOn(webListsClient, "listListMentionables").mockResolvedValue({
+      users: [{ userId: "ben", displayName: "Ben" }] as never,
+    });
   });
 
   afterEach(() => vi.restoreAllMocks());
@@ -206,6 +209,20 @@ describe("ListItemAddField", () => {
     await act(async () => finishAdd(true));
 
     expect(field().value).toBe("Flour");
+  });
+
+  it("offers people instead of suggestions while an @ is being typed", async () => {
+    const onAdd = vi.fn(async () => true);
+    renderField(onAdd);
+    await openSuggestions();
+
+    fireEvent.change(field(), { target: { value: "oat @be" } });
+    await screen.findByRole("listbox", { name: "People who can see this list" });
+    expect(screen.queryByRole("listbox", { name: "From other Shopping lists" })).toBeNull();
+    press("Enter");
+
+    await waitFor(() => expect(field().value).toBe("oat @Ben "));
+    expect(onAdd).not.toHaveBeenCalled();
   });
 
   it("ignores Enter while a character is being composed", async () => {

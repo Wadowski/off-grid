@@ -30,6 +30,8 @@ export const MobileItemRow = ({
     return (
       <li data-testid="mobile-item-row" data-item-id={item.id} style={mobileItemEditingRowStyle}>
         <ListItemTextEditor
+          listId={item.listId}
+          placement="phone"
           initialText={item.text}
           onCancel={onStopEditing}
           onSave={(text) => {

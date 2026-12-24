@@ -16,6 +16,8 @@ export const ListItemRow = ({ item, readOnly, assignees, handlers }: ListItemRow
     return (
       <li data-testid="list-item-row" data-item-id={item.id} style={listItemRowStyle}>
         <ListItemTextEditor
+          listId={item.listId}
+          placement="desktop"
           initialText={item.text}
           onCancel={() => setIsEditing(false)}
           onSave={(text) => {
