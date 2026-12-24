@@ -5,7 +5,7 @@
 # to its owner only) and section 2 (list types general and shopping, with their
 # statuses).
 
-@module:lists
+@module:lists @ui
 Feature: Creating lists
 
   A person creates a list for themselves or for their family. A list has a

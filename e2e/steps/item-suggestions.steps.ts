@@ -6,6 +6,7 @@ import { createBdd } from "playwright-bdd";
 import { accountOf } from "../support/event-links-ui.js";
 import { sessionOf } from "../support/factories/calendar-events.js";
 import { listListItemsAs } from "../support/factories/lists.js";
+import { addFieldOf } from "../support/list-screens.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { captureScreen } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -16,7 +17,6 @@ const { When, Then } = createBdd(test);
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 };
 const PHONE_VIEWPORT = { width: 375, height: 812 };
 const SUGGESTIONS_ROUTE = /\/api\/lists\/[^/]+\/item-suggestions/;
-const ADD_FIELD_NAME = "Add an item";
 const SCREEN_TAG = "@screen:";
 
 const storedListNamed = (world: ScenarioWorld, title: string) => {
@@ -26,8 +26,6 @@ const storedListNamed = (world: ScenarioWorld, title: string) => {
   }
   return stored;
 };
-
-const addFieldOf = (page: Page): Locator => page.getByRole("combobox", { name: ADD_FIELD_NAME });
 
 const suggestionsOf = (page: Page): Locator => page.getByTestId("list-item-suggestions");
 

@@ -6,7 +6,7 @@ import type { ScenarioWorld } from "./fixtures.js";
 import { webBaseUrl } from "./stack.js";
 import { storedListNamed } from "./stored-list-named.js";
 
-export const DESKTOP_VIEWPORT = { width: 1440, height: 900 };
+const DESKTOP_VIEWPORT = { width: 1440, height: 900 };
 
 export const listPathOf = (world: ScenarioWorld, title: string): string => {
   const stored = storedListNamed(world, title);
@@ -31,3 +31,6 @@ export const startNewList = async (page: Page): Promise<void> => {
 
 export const listTitleField = (page: Page): Locator =>
   page.getByTestId("new-list-title").or(page.getByTestId("rename-list-title"));
+
+export const addFieldOf = (page: Page): Locator =>
+  page.getByRole("combobox", { name: "Add an item" });

@@ -6,16 +6,12 @@ import { createBdd } from "playwright-bdd";
 import { sessionOf } from "../support/factories/calendar-events.js";
 import { bearer } from "../support/family-sessions.js";
 import { test } from "../support/fixtures.js";
-import { listTitleField } from "../support/list-screens.js";
+import { addFieldOf, listCardTitled, listTitleField } from "../support/list-screens.js";
+import { CHIP_TEST_ID, PICKER_TEST_ID } from "../support/mention-test-ids.js";
 import { storedListNamed } from "../support/stored-list-named.js";
 import { MEMBER_READY_INTERVAL_MS, MEMBER_READY_TIMEOUT_MS } from "../support/timing.js";
 
 const { Given, When, Then } = createBdd(test);
-
-const CHIP_TEST_ID = "mention-chip";
-const PICKER_TEST_ID = "mention-picker";
-
-const addFieldOf = (page: Page): Locator => page.getByRole("combobox", { name: "Add an item" });
 
 const editorOf = (page: Page): Locator => page.getByTestId("list-item-text-editor");
 
@@ -66,6 +62,14 @@ When("Anna types {string} into the add field", async ({ page }, text: string) =>
   await typeInto(page, addFieldOf(page), text);
 });
 
+When("Anna presses ArrowDown in the add field", async ({ page }) => {
+  await addFieldOf(page).press("ArrowDown");
+});
+
+When("Anna presses Tab in the add field", async ({ page }) => {
+  await addFieldOf(page).press("Tab");
+});
+
 When("Anna presses Escape in the add field", async ({ page }) => {
   await addFieldOf(page).press("Escape");
 });
@@ -110,7 +114,36 @@ Then(
   /^the item "([^"]*)" shows the name chip "([^"]*)"$/,
   async ({ page }, item: string, chip: string) => {
     await expect(
-      page.getByTestId("list-item-row").filter({ hasText: item }).getByTestId(CHIP_TEST_ID),
+      page
+        .getByTestId("list-item-row")
+        .or(page.getByTestId("mobile-item-row"))
+        .filter({ hasText: item })
+        .getByTestId(CHIP_TEST_ID),
+    ).toHaveText(chip);
+  },
+);
+
+Then(
+  "the phone top bar of the list shows the name chip {string}",
+  async ({ page }, chip: string) => {
+    await expect(page.getByTestId("lists-mobile-header").getByTestId(CHIP_TEST_ID)).toHaveText(
+      chip,
+    );
+  },
+);
+
+Then(
+  /^the card of the list "([^"]*)" shows the name chip "([^"]*)"$/,
+  async ({ page }, title: string, chip: string) => {
+    await expect(listCardTitled(page, title).getByTestId(CHIP_TEST_ID)).toHaveText(chip);
+  },
+);
+
+Then(
+  /^the shared card of the list "([^"]*)" shows the name chip "([^"]*)"$/,
+  async ({ page }, title: string, chip: string) => {
+    await expect(
+      page.getByTestId("shared-list-card").filter({ hasText: title }).getByTestId(CHIP_TEST_ID),
     ).toHaveText(chip);
   },
 );

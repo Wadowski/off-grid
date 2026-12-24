@@ -12,6 +12,7 @@ import {
   listListItemsAs,
 } from "../support/factories/lists.js";
 import type { ListItemRowBody, ListsWorld } from "../support/factories/types.js";
+import { addFieldOf } from "../support/list-screens.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -232,7 +233,7 @@ When(
   /^Anna types the item "([^"]*)" into the list "([^"]*)" and presses Enter$/,
   async ({ page, world }, text: string, title: string) => {
     await openListAs(page, world, title);
-    const field = page.getByRole("combobox", { name: "Add an item" });
+    const field = addFieldOf(page);
     await field.fill(text);
     await field.press("Enter");
   },

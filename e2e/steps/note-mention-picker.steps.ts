@@ -6,6 +6,7 @@ import { createBdd } from "playwright-bdd";
 import { headersFor } from "../support/factories/notes.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { membershipDiagnosis } from "../support/membership-diagnosis.js";
+import { CHIP_TEST_ID, PICKER_TEST_ID } from "../support/mention-test-ids.js";
 import { test } from "../support/fixtures.js";
 import { registerAccount, STRONG_PASSWORD, uniqueEmail } from "../support/factories/identity.js";
 import { signInWith, type Session } from "../support/factories/instance-admin.js";
@@ -15,9 +16,6 @@ const { Given, Then, When } = createBdd(test);
 
 const RAW_EDITOR_TEST_ID = "note-raw-editor";
 
-// Joins Ben to the family Anna herself belongs to. The shared "both members" step can create a
-// second family with the same name, because the account setup's own "Home" is not registered in
-// the scenario, so the note and the join could land in different families.
 Given(
   /^Anna and Ben are both members of Anna's family "([^"]*)"$/,
   async ({ world }, family: string) => {
@@ -41,9 +39,7 @@ Given(
     await joinFamilyWithInvitation(world.api, anna, signedIn.session, familyId);
   },
 );
-const PICKER_TEST_ID = "mention-picker";
 const PREVIEW_TEST_ID = "markdown-preview";
-const CHIP_TEST_ID = "mention-chip";
 
 const pickerOption = (page: Page, name: string): Locator =>
   page.getByRole("option", { name, exact: true });
@@ -89,8 +85,6 @@ Given(
     if (note === undefined) {
       throw new Error(`The note ${title} was not set up in this scenario.`);
     }
-    // The scenario's own time limit is 30 seconds, which would cut the readiness wait below
-    // short. Extend this scenario's limit so the wait can run to its own limit.
     test.info().setTimeout(180_000);
     const session = await ownSessionOf(world);
     try {
@@ -130,15 +124,10 @@ Given(
               .join(" ");
             return `${name} not listed; the list has: ${body.users.map((user) => user.displayName).join(", ") || "nobody"}; the share directory for "${name}" returned ${directory.status()}: ${directoryNames.join(", ") || "nobody"}; the note ${noteResponse.status()} expected family ${note.familyId}: ${familyFields || "no family fields"}`;
           },
-          // The mention list reads the family-membership projection, which the event bus fills
-          // after the join. On the shared CI stack that catch-up took longer than 30 seconds in
-          // the picker scenarios, so the wait allows up to two minutes. The assertion is unchanged.
           { timeout: 120_000, intervals: [500] },
         )
         .toBe(true);
     } catch (error) {
-      // Keep the readiness failure and add what the database holds for this family, so the
-      // log shows whether the membership event reached the notes projection.
       const diagnosis = await membershipDiagnosis(note.familyId ?? "").catch(
         (diagnosisError: unknown) => `membership diagnosis failed: ${String(diagnosisError)}`,
       );

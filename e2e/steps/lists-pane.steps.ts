@@ -18,6 +18,7 @@ import type { JsonResponse } from "../support/factories/instance-admin.js";
 import type { ListsWorld, ListTypeName } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
+import { listCardTitled } from "../support/list-screens.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { captureScreen, screenOptionsFor } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -103,11 +104,6 @@ const railLinkOf = (page: Page, world: ScenarioWorld, name: string): Locator => 
   const fixedTestId = FIXED_RAIL_TEST_IDS[name];
   return rail.getByTestId(fixedTestId ?? `rail-family-${familyIdNamed(world, name)}`);
 };
-
-const cardTitled = (page: Page, title: string): Locator =>
-  page.getByTestId("list-card").filter({
-    has: page.getByTestId("list-card-title").filter({ hasText: new RegExp(`^${title}$`) }),
-  });
 
 const paneOf = (page: Page): Locator =>
   page.locator('[data-testid="lists-list-pane"], [data-testid="lists-trash-list"]');
@@ -238,7 +234,7 @@ When(/^Anna opens the "([^"]*)" collection$/, async ({ page, world }, name: stri
 });
 
 When(/^Anna opens the card "([^"]*)"$/, async ({ page }, title: string) => {
-  await cardTitled(page, title).click();
+  await listCardTitled(page, title).click();
 });
 
 When(/^Anna filters the lists by "([^"]*)"$/, async ({ page }, text: string) => {
@@ -272,7 +268,7 @@ When(/^Anna restores the list "([^"]*)"$/, async ({ page }, title: string) => {
 When(
   /^Anna opens the card "([^"]*)" with the keyboard$/,
   async ({ page, world }, title: string) => {
-    const card = cardTitled(page, title);
+    const card = listCardTitled(page, title);
     await page.getByTestId("lists-list-filter").focus();
     for (let step = 0; step < MAX_KEYBOARD_STEPS; step += 1) {
       if (await isFocusedOn(card)) {
@@ -289,7 +285,7 @@ When(
 Then(
   /^the lists pane shows a card for "([^"]*)" with the type "([^"]*)", the label "([^"]*)" and "([^"]*)"$/,
   async ({ page, $tags }, title: string, type: string, label: string, excerpt: string) => {
-    const card = cardTitled(page, title);
+    const card = listCardTitled(page, title);
     await expect(card.getByTestId("list-card-type")).toHaveText(type);
     await expect(card.getByTestId("list-card-label")).toHaveText(label);
     await expect(card.getByTestId("list-card-excerpt")).toHaveText(excerpt);
@@ -312,33 +308,33 @@ Then("the list card shows the time it was last updated", async ({ page }) => {
 Then(
   /^the list card for "([^"]*)" shows the label "([^"]*)"$/,
   async ({ page }, title: string, label: string) => {
-    await expect(cardTitled(page, title).getByTestId("list-card-label")).toHaveText(label);
+    await expect(listCardTitled(page, title).getByTestId("list-card-label")).toHaveText(label);
   },
 );
 
 Then(
   /^the list card for "([^"]*)" shows the sharing indicator "([^"]*)"$/,
   async ({ page }, title: string, indicator: string) => {
-    await expect(cardTitled(page, title).getByTestId("list-card-shared")).toHaveText(indicator);
+    await expect(listCardTitled(page, title).getByTestId("list-card-shared")).toHaveText(indicator);
   },
 );
 
 Then(
   /^the list card for "([^"]*)" does not show a sharing indicator$/,
   async ({ page }, title: string) => {
-    await expect(cardTitled(page, title).getByTestId("list-card-shared")).toHaveCount(0);
+    await expect(listCardTitled(page, title).getByTestId("list-card-shared")).toHaveCount(0);
   },
 );
 
 Then(
   /^the list card for "([^"]*)" shows "([^"]*)"$/,
   async ({ page }, title: string, text: string) => {
-    await expect(cardTitled(page, title).getByTestId("list-card-excerpt")).toHaveText(text);
+    await expect(listCardTitled(page, title).getByTestId("list-card-excerpt")).toHaveText(text);
   },
 );
 
 Then(/^the list card for "([^"]*)" shows no progress$/, async ({ page }, title: string) => {
-  await expect(cardTitled(page, title).getByTestId("list-card-progress")).toHaveCount(0);
+  await expect(listCardTitled(page, title).getByTestId("list-card-progress")).toHaveCount(0);
 });
 
 Then(/^the lists rail shows (.+)$/, async ({ page, world }, entries: string) => {
@@ -350,12 +346,12 @@ Then(/^the lists rail shows (.+)$/, async ({ page, world }, entries: string) => 
 });
 
 Then(/^the lists pane shows a card for "([^"]*)"$/, async ({ page }, title: string) => {
-  await expect(cardTitled(page, title)).toBeVisible();
+  await expect(listCardTitled(page, title)).toBeVisible();
 });
 
 Then(/^the lists pane shows no card for "([^"]*)"$/, async ({ page }, title: string) => {
   await expect(paneOf(page)).toBeVisible();
-  await expect(cardTitled(page, title)).toHaveCount(0);
+  await expect(listCardTitled(page, title)).toHaveCount(0);
 });
 
 Then(
@@ -391,7 +387,7 @@ Then(/^the lists sort control shows "([^"]*)"$/, async ({ page }, option: string
 });
 
 Then(/^the card "([^"]*)" is marked as current$/, async ({ page, $tags }, title: string) => {
-  await expect(cardTitled(page, title)).toHaveAttribute("aria-current", /.+/);
+  await expect(listCardTitled(page, title)).toHaveAttribute("aria-current", /.+/);
   await captureTaggedScreen(page, $tags);
 });
 
