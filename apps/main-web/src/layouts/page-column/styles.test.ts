@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { appsPageStyle } from "../../pages/apps-page/styles.js";
-import { calendarsPageStyle } from "../../pages/calendars-page/styles.js";
+import { calendarsPageStyle } from "../../pages/calendars-page/components/calendars-panel/styles.js";
 import { familiesPageStyle } from "../../pages/families-page/styles.js";
 import { familyManagerPageStyle } from "../../pages/family-manager-page/styles.js";
 import { notificationsPageStyle } from "../../pages/notifications-page/styles.js";

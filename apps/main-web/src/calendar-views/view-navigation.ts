@@ -33,9 +33,6 @@ export const parseDateParam = (value: string | null): string | null => {
     : null;
 };
 
-export const requestDateFor = (view: CalendarViewKind, date: string): string =>
-  view === "agenda" ? mondayOf(date) : date;
-
 const MONTH_YEAR = new Intl.DateTimeFormat("en-US", {
   month: "long",
   year: "numeric",

@@ -59,7 +59,7 @@ export const CalendarLayout = () => {
           />
         </CalendarSidebar>
       )}
-      <div style={calendarLayoutContentStyle}>
+      <div style={calendarLayoutContentStyle(narrow)}>
         <Outlet context={layoutContext} />
       </div>
     </div>

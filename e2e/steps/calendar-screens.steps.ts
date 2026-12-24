@@ -257,3 +257,20 @@ When(
 Then("no serious accessibility violations are found", ({ world }) => {
   expect(world.accessibilityViolations ?? ["not checked"]).toEqual([]);
 });
+
+When(
+  "I open the edit screen for the calendar {string} at a desktop width of 1280 pixels",
+  async ({ page }, name: string) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openCalendars(page);
+    await openEditScreenNamed(page, name);
+  },
+);
+
+Then(
+  "I see the calendars list with {string} beside the edit form",
+  async ({ page }, name: string) => {
+    await expect(rowNamed(page, name)).toBeVisible();
+    await expect(page.getByPlaceholder(NAME_PLACEHOLDER)).toHaveValue(name);
+  },
+);

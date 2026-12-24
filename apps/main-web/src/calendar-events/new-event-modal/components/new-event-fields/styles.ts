@@ -8,18 +8,12 @@ export const newEventTitleCardStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   gap: tokens.space[1],
-  padding: `${tokens.space[2]} ${tokens.space[3]}`,
-  borderRadius: tokens.radius.lg,
-  background: cssVar("color-surface-low"),
 };
 
 export const newEventGroupStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   gap: tokens.space[3],
-  padding: tokens.space[3],
-  borderRadius: tokens.radius.lg,
-  background: cssVar("color-surface-low"),
 };
 
 export const newEventGroupHeadStyle: CSSProperties = {
@@ -39,9 +33,9 @@ export const newEventGroupTitleStyle: CSSProperties = {
 };
 
 export const newEventTimesStyle: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(11rem, 1fr))",
-  gap: tokens.space[3],
+  display: "flex",
+  flexDirection: "column",
+  gap: tokens.space[2],
 };
 
 export const newEventZoneStyle: CSSProperties = {

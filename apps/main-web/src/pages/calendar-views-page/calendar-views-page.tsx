@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, MaterialIcon, Text } from "@offgrid/ui";
+import { Button, MaterialIcon, Text, VisuallyHidden } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useRouteMotionNavigate } from "../../route-transitions/use-route-motion-navigate.js";
@@ -18,6 +18,7 @@ import { parseDateParam, periodLabel, shiftDate } from "../../calendar-views/vie
 import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
 import { toAsyncResource } from "../../async-resource/to-async-resource.js";
 import { useCalendarLayout } from "../../layouts/calendar-layout/calendar-layout-context.js";
+import { useIsCompact } from "../../media/use-is-compact.js";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
 import { useSession } from "../../session/use-session.js";
@@ -26,6 +27,7 @@ import { AgendaList } from "./components/agenda-list/agenda-list.js";
 import { CalendarMultiSelect } from "./components/calendar-multi-select/calendar-multi-select.js";
 import { CalendarViewSkeleton } from "./components/calendar-view-skeleton/calendar-view-skeleton.js";
 import { DateNavigator } from "./components/date-navigator/date-navigator.js";
+import { DaySidePanel } from "./components/day-side-panel/day-side-panel.js";
 import { DayTimeline } from "./components/day-timeline/day-timeline.js";
 import { MonthGrid } from "./components/month-grid/month-grid.js";
 import { MonthGridDesktop } from "./components/month-grid-desktop/month-grid-desktop.js";
@@ -37,6 +39,8 @@ import {
   calendarViewBodyStyle,
   calendarViewsBleedStyle,
   calendarViewsDayCommandStyle,
+  calendarViewsDaySplitStyle,
+  calendarViewsDesktopHeaderStyle,
   calendarViewsFillSectionStyle,
   calendarViewsFilterStyle,
   calendarViewsFooterButtonStyle,
@@ -61,6 +65,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
   const layout = useCalendarLayout();
   const session = useSession();
   const narrow = useIsNarrow();
+  const compact = useIsCompact();
   const phone = useMediaQuery(PHONE_CHROME_MEDIA_QUERY);
   const [searchParams, setSearchParams] = useSearchParams();
   const date = parseDateParam(searchParams.get("date")) ?? localDateOf(new Date());
@@ -89,12 +94,11 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
 
   const bleedStyle = view === "week" || view === "day" ? calendarViewsBleedStyle(phone) : undefined;
   const desktopDay = view === "day" && !narrow;
-  const desktopWeek = view === "week" && !narrow;
   const viewTabs = <ViewTabs value={view} onChange={goToView} />;
 
   const viewBody = (
     <>
-      {view === "agenda" && <AgendaList events={selectedEvents} timeZone={timeZone} />}
+      {view === "agenda" && <AgendaList days={visibleDays} todayDate={today} timeZone={timeZone} />}
       {view === "month" &&
         (phone ? (
           <MonthGrid
@@ -115,7 +119,7 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
           />
         ))}
       {view === "week" && (
-        <div style={desktopWeek ? calendarViewsFillSectionStyle : bleedStyle}>
+        <div style={narrow ? bleedStyle : calendarViewsFillSectionStyle}>
           <WeekGrid
             days={visibleDays}
             selectedDate={date}
@@ -127,8 +131,20 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
         </div>
       )}
       {view === "day" && (
-        <div style={desktopDay ? calendarViewsFillSectionStyle : bleedStyle}>
-          <DayTimeline events={selectedEvents} date={date} timeZone={timeZone} now={new Date()} />
+        <div style={desktopDay ? calendarViewsDaySplitStyle : bleedStyle}>
+          <div style={desktopDay ? calendarViewsFillSectionStyle : undefined}>
+            <DayTimeline events={selectedEvents} date={date} timeZone={timeZone} now={new Date()} />
+          </div>
+          {desktopDay && !compact && (
+            <DaySidePanel
+              date={date}
+              todayDate={today}
+              events={selectedEvents}
+              hidden={layout.hidden}
+              timeZone={timeZone}
+              now={new Date()}
+            />
+          )}
         </div>
       )}
     </>
@@ -136,39 +152,45 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
 
   return (
     <EventOpenContext.Provider value={openEvent}>
-      <section
-        className={PAGE_CLASS}
-        style={calendarViewsPageStyle(phone, desktopDay, desktopWeek)}
-      >
-        <header style={calendarViewsHeaderStyle}>
-          <div style={calendarViewsTitleStyle}>
-            <Text variant="heading" textId="calendar.heading" />
-            {narrow && (
-              <Button
-                variant="ghost"
-                aria-label={t("calendar.mobileViews.manageCalendars")}
-                onClick={() => navigate("/calendar/calendars")}
-              >
-                <MaterialIcon name="edit_calendar" size="24px" color="currentColor" />
-              </Button>
-            )}
-          </div>
-          <div style={calendarViewsFilterStyle(narrow)}>
-            <CalendarMultiSelect
-              calendars={layout.calendars.calendars}
-              hidden={layout.hidden}
-              onChange={layout.setHidden}
-            />
-          </div>
-          {!narrow && viewTabs}
-        </header>
-        {narrow && <div style={calendarViewsTabsRowStyle}>{viewTabs}</div>}
-        {desktopDay ? (
-          <div data-testid="day-command-row" style={calendarViewsDayCommandStyle}>
-            <DateNavigator label={formatDayHeading(date)} {...navigatorHandlers} />
-          </div>
+      <section className={PAGE_CLASS} style={calendarViewsPageStyle(phone, narrow)}>
+        {narrow ? (
+          <>
+            <header style={calendarViewsHeaderStyle}>
+              <div style={calendarViewsTitleStyle}>
+                <Text variant="heading" textId="calendar.heading" />
+                <Button
+                  variant="ghost"
+                  aria-label={t("calendar.mobileViews.manageCalendars")}
+                  onClick={() => navigate("/calendar/calendars")}
+                >
+                  <MaterialIcon name="edit_calendar" size="24px" color="currentColor" />
+                </Button>
+              </div>
+              <div style={calendarViewsFilterStyle}>
+                <CalendarMultiSelect
+                  calendars={layout.calendars.calendars}
+                  hidden={layout.hidden}
+                  onChange={layout.setHidden}
+                />
+              </div>
+            </header>
+            <div style={calendarViewsTabsRowStyle}>{viewTabs}</div>
+            <DateNavigator label={periodLabel(view, date)} {...navigatorHandlers} />
+          </>
         ) : (
-          <DateNavigator label={periodLabel(view, date)} {...navigatorHandlers} />
+          <header style={calendarViewsDesktopHeaderStyle}>
+            <VisuallyHidden>
+              <Text variant="heading" textId="calendar.heading" />
+            </VisuallyHidden>
+            {desktopDay ? (
+              <div data-testid="day-command-row" style={calendarViewsDayCommandStyle}>
+                <DateNavigator label={formatDayHeading(date)} {...navigatorHandlers} />
+              </div>
+            ) : (
+              <DateNavigator label={periodLabel(view, date)} {...navigatorHandlers} />
+            )}
+            {viewTabs}
+          </header>
         )}
         {status === "failed" && (
           <div role="alert" style={calendarViewsStatusStyle}>
@@ -194,19 +216,25 @@ export const CalendarViewsPage = ({ view }: CalendarViewsPageProps) => {
             skeleton={<CalendarViewSkeleton view={view} phone={phone} narrow={narrow} />}
             errorTextId="calendar.mobileViews.loadFailed"
             onRetry={retry}
-            fill={desktopDay || desktopWeek}
+            fill={!narrow}
           >
-            {() => <div style={calendarViewBodyStyle(desktopDay || desktopWeek)}>{viewBody}</div>}
+            {() => <div style={calendarViewBodyStyle(narrow, view)}>{viewBody}</div>}
           </AsyncResourceView>
         )}
-        <div data-testid="calendar-views-footer" style={calendarViewsFooterStyle(phone)}>
-          <div style={calendarViewsFooterButtonStyle}>
-            <Button variant="primary" onClick={openNewEvent}>
-              <MaterialIcon name="add" size="20px" color="currentColor" />
-              <Text variant="action" textId="calendar.mobileViews.newEvent" />
-            </Button>
+        {narrow && (
+          <div data-testid="calendar-views-footer" style={calendarViewsFooterStyle(phone)}>
+            <div style={calendarViewsFooterButtonStyle}>
+              <Button
+                variant="primary"
+                size="icon"
+                aria-label={t("calendar.mobileViews.newEvent")}
+                onClick={openNewEvent}
+              >
+                <MaterialIcon name="add" size="28px" color="currentColor" />
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
       </section>
     </EventOpenContext.Provider>
   );

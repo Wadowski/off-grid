@@ -3,7 +3,7 @@
 
 import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
-import { familiesPageStyle } from "../families-page/styles.js";
+import { familiesPageStyle } from "../../../families-page/styles.js";
 
 export const calendarsPageStyle: CSSProperties = {
   ...familiesPageStyle,

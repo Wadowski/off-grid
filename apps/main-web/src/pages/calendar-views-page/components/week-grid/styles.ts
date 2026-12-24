@@ -227,8 +227,8 @@ export const weekDetailedBlockStyle = (
   ...weekBlockStyle(topPx, heightPx, column, columnCount, accent.background),
   display: "flex",
   flexDirection: "column",
-  gap: tokens.space[1],
-  padding: tokens.space[2],
+  gap: 0,
+  padding: "2px",
   background: `${accent.background}33`,
   borderLeft: `3px solid ${accent.background}`,
   borderRadius: cssVar("radius-md"),
@@ -250,7 +250,7 @@ export const weekDetailedShortBlockStyle = (
   display: "flex",
   flexDirection: "column",
   justifyContent: "center",
-  padding: "2px 6px",
+  padding: "2px",
   background: `${accent.background}33`,
   borderLeft: `3px solid ${accent.background}`,
   borderRadius: cssVar("radius-md"),
@@ -268,7 +268,7 @@ export const weekDetailedShortTitleStyle: CSSProperties = {
 };
 
 export const weekDetailedShortRangeStyle: CSSProperties = {
-  fontFamily: cssVar("font-family-mono"),
+  fontVariantNumeric: "tabular-nums",
   fontSize: tokens.font.size["label-sm"],
   lineHeight: tokens.font.lineHeight["label-sm"],
   overflow: "hidden",
@@ -277,31 +277,34 @@ export const weekDetailedShortRangeStyle: CSSProperties = {
 };
 
 export const weekDetailedTitleStyle: CSSProperties = {
-  fontSize: tokens.font.size["body-md"],
-  lineHeight: tokens.font.lineHeight["body-md"],
+  display: "-webkit-box",
+  WebkitBoxOrient: "vertical",
+  WebkitLineClamp: 2,
+  flexShrink: 0,
+  fontSize: tokens.font.size["label-md"],
+  lineHeight: 1.2,
   fontWeight: cssVar("font-weight-semibold"),
   overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
+  overflowWrap: "anywhere",
 };
 
 export const weekDetailedRangeStyle: CSSProperties = {
-  fontFamily: cssVar("font-family-mono"),
+  flexShrink: 0,
+  fontVariantNumeric: "tabular-nums",
   fontSize: tokens.font.size["label-sm"],
-  lineHeight: tokens.font.lineHeight["label-sm"],
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
+  lineHeight: 1.2,
 };
 
 export const weekLocationChipStyle = (accent: WeekAccent): CSSProperties => ({
   alignSelf: "flex-start",
+  flexShrink: 0,
   maxWidth: "100%",
-  padding: `0 ${tokens.space[2]}`,
+  padding: `0 ${tokens.space[1]}`,
   borderRadius: cssVar("radius-full"),
   background: `${accent.background}66`,
   color: accent.color,
-  fontSize: tokens.font.size["label-md"],
+  fontSize: tokens.font.size["label-sm"],
+  lineHeight: 1.2,
   fontWeight: cssVar("font-weight-semibold"),
   overflow: "hidden",
   textOverflow: "ellipsis",

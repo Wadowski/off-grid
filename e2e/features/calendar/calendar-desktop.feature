@@ -186,11 +186,11 @@ Feature: Desktop calendar sidebar and agenda
     Then the page has no horizontal scroll
 
   @ui
-  Scenario: The desktop week grid reaches the bottom of the window above the New Event bar
+  Scenario: The desktop week grid reaches the bottom of the window
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"
     When I open the week view for 2026-11-18 at a desktop width of 1280 pixels
-    Then the week grid fills the window down to the New Event bar
+    Then the week grid fills the window down to the bottom
 
   @ui
   Scenario: The desktop week view does not scroll the page vertically with an all-day event
@@ -232,9 +232,26 @@ Feature: Desktop calendar sidebar and agenda
     When I open the week view for 2026-11-18 at a desktop width of 1280 pixels
     Then the event "Early start" is in view in the week grid
 
-  Scenario: Anna sees the empty state on a day with no events at desktop width
+  Scenario: Anna sees the empty state when no events are coming up at desktop width
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"
     When I open the agenda view for 2026-11-18 at a desktop width of 1280 pixels
-    Then I see the agenda empty state "No events for this day"
+    Then I see the agenda empty state "No upcoming events"
     And I see the text "Use New Event to add one."
+
+  Scenario: Anna sees the coming days in the agenda, grouped by day
+    Given I am a user with a family named "The Smiths"
+    And I have a personal calendar named "Work" with the color "blue"
+    And the event "Standup" is in "Work" from 2026-11-18 09:00 to 09:30 in UTC
+    And the event "Board review" is in "Work" from 2026-11-20 10:00 to 11:00 in UTC
+    And the event "Kickoff" is in "Work" from 2026-11-16 10:00 to 11:00 in UTC
+    When I open the agenda view for 2026-11-18 at a desktop width of 1280 pixels
+    Then I do not see the event "Kickoff" in the agenda
+    And I see the event "Standup" under 2026-11-18 in the agenda
+    And I see the event "Board review" under 2026-11-20 in the agenda
+
+  Scenario: The desktop calendar offers New event once, in the sidebar
+    Given I am a user with a family named "The Smiths"
+    When I open the agenda view for 2026-11-18 at a desktop width of 1280 pixels
+    Then the calendar sidebar offers "New event"
+    And there is no floating New Event action

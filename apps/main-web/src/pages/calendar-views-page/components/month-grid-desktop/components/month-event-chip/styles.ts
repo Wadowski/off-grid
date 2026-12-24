@@ -15,7 +15,7 @@ export const monthEventChipStyle = (color: string): CSSProperties => ({
   display: "block",
   maxWidth: "100%",
   minWidth: 0,
-  padding: `2px ${tokens.space[2]}`,
+  padding: `2px ${tokens.space[1]}`,
   borderLeft: `4px solid ${color}`,
   borderRadius: cssVar("radius-md"),
   background: calendarTintBackground(color),
@@ -41,4 +41,19 @@ export const monthEventChipButtonStyle: CSSProperties = {
   font: "inherit",
   textAlign: "left",
   cursor: "pointer",
+};
+
+export const monthEventChipTitleStyle: CSSProperties = {
+  fontSize: "inherit",
+  lineHeight: "inherit",
+  letterSpacing: "inherit",
+  fontWeight: "inherit",
+  color: "inherit",
+};
+
+export const monthEventChipTimeStyle: CSSProperties = {
+  ...monthEventChipTitleStyle,
+  marginRight: tokens.space[1],
+  fontVariantNumeric: "tabular-nums",
+  color: cssVar("color-muted"),
 };
