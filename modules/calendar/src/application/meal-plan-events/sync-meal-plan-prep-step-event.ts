@@ -94,5 +94,6 @@ export const syncMealPlanPrepStepEvent = async (
     endsAt,
     sourceVersion: context.sourceVersion,
     timeOverridden: false,
+    plannedDate: context.plannedDate,
   });
 };

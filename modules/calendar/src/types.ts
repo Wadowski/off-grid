@@ -196,6 +196,7 @@ export interface MealPlanPrepContext {
   readonly foodType: string;
   readonly mealTitle: string;
   readonly mealStartsAt: Date;
+  readonly plannedDate: string;
   readonly mealVersionId: string;
   readonly timeZone: string;
   readonly now: Date;

@@ -77,6 +77,7 @@ export const syncMealPlanItemEvent = async (
     endsAt,
     sourceVersion: input.sourceVersion,
     timeOverridden: false,
+    plannedDate: input.date,
   });
 
   if (input.prep !== undefined) {
@@ -90,6 +91,7 @@ export const syncMealPlanItemEvent = async (
         foodType: input.foodType,
         mealTitle: input.title,
         mealStartsAt: startsAt,
+        plannedDate: input.date,
         mealVersionId: input.prep.mealVersionId,
         timeZone,
         now,
