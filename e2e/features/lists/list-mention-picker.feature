@@ -1,0 +1,137 @@
+# SPDX-FileCopyrightText: 2026 Dominik Wadowski
+# SPDX-License-Identifier: FSL-1.1-ALv2
+
+# Decisions: ADR 0057 (plain-text mentions and the audience), ADR 0066 section 4
+# (a mention never grants access) and ADR 0081 (the list mentionables endpoint).
+
+@module:lists @ui
+Feature: Mention picker in list titles and item text
+
+  While a person writes a list title or an item, typing @ offers the people who
+  can see that list. Picking one writes their name as plain text. The picker
+  never lists the author or anyone outside the audience of the list.
+
+  @wip
+  Scenario: The title of a new family list offers the family members
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a family shopping list "Groceries" in the family "Kowalski"
+    When Anna opens the lists of the family "Kowalski" on a desktop screen
+    And Anna starts a new list
+    And Anna types "Ask @" into the list title
+    Then Anna sees the people picker listing "Ben"
+    And Anna sees the people picker without "Anna Kowalska"
+    When Anna taps "Ben" in the people picker
+    And Anna confirms the new list
+    Then the detail title of the list shows the name chip "@Ben"
+
+  @wip
+  Scenario: The title of a new personal list offers nobody
+    Given I am signed in as "Anna Kowalska", a regular member
+    When Anna opens the lists page on a desktop screen
+    And Anna starts a new list
+    And Anna types "@" into the list title
+    Then the people picker says no one else can see the list
+
+  @wip
+  Scenario: Escape closes the picker of a title and keeps the dialog open
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a family shopping list "Groceries" in the family "Kowalski"
+    And the people who can see the list "Groceries" include "Ben"
+    When Anna opens the list "Groceries" on a desktop screen
+    And Anna starts renaming the list
+    And Anna types "Groceries for @be" into the list title
+    And Anna presses Escape in the list title
+    Then Anna sees no people picker
+    And the list title field reads "Groceries for @be"
+    When Anna types "Groceries for @be" into the list title
+    And Anna presses Enter in the list title
+    Then the list title field reads "Groceries for @Ben "
+
+  @wip @screen:lists-desktop-mention-picker
+  Scenario: The add field offers family members and sharees but not the author or an outsider
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Cara belongs to a family of her own
+    And Dan belongs to a family of his own
+    And Anna has a family shopping list "Groceries" in the family "Kowalski"
+    And Anna has shared the list "Groceries" with Cara for viewing
+    And the people who can see the list "Groceries" include "Ben"
+    When Anna opens the list "Groceries" on a desktop screen
+    And Anna types "@" into the add field
+    Then Anna sees the people picker listing "Ben"
+    And Anna sees the people picker listing "Cara"
+    And Anna sees the people picker without "Anna Kowalska"
+    And Anna sees the people picker without "Dan"
+
+  @wip
+  Scenario: Letters narrow the people, and text that matches nobody closes the picker
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a family shopping list "Groceries" in the family "Kowalski"
+    And the people who can see the list "Groceries" include "Ben"
+    When Anna opens the list "Groceries" on a desktop screen
+    And Anna types "@be" into the add field
+    Then Anna sees the people picker listing "Ben"
+    When Anna types "@bezzz" into the add field
+    Then Anna sees no people picker
+
+  @wip
+  Scenario: Enter picks a person and Enter again adds the item with a name chip
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a family shopping list "Groceries" in the family "Kowalski"
+    And the people who can see the list "Groceries" include "Ben"
+    When Anna opens the list "Groceries" on a desktop screen
+    And Anna types "Coffee @be" into the add field
+    And Anna presses Enter in the add field
+    Then the add field reads "Coffee @Ben "
+    When Anna presses Enter in the add field
+    Then the item "Coffee @Ben" shows the name chip "@Ben"
+
+  @wip
+  Scenario: Escape closes the picker of the add field and keeps the text
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a family shopping list "Groceries" in the family "Kowalski"
+    And the people who can see the list "Groceries" include "Ben"
+    When Anna opens the list "Groceries" on a desktop screen
+    And Anna types "Coffee @be" into the add field
+    And Anna presses Escape in the add field
+    Then Anna sees no people picker
+    And the add field reads "Coffee @be"
+
+  @wip
+  Scenario: A person picked while editing an item is written into its text
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a family shopping list "Groceries" in the family "Kowalski" with the item "Coffee"
+    And the people who can see the list "Groceries" include "Ben"
+    When Anna opens the list "Groceries" on a desktop screen
+    And Anna edits the item "Coffee" and types "Coffee for @"
+    And Anna taps "Ben" in the people picker
+    And Anna presses Enter in the item editor
+    Then the item "Coffee for @Ben" shows the name chip "@Ben"
+
+  @wip @screen:lists-mobile-mention-picker
+  Scenario: Tapping a person on a phone while adding an item writes their name
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a family shopping list "Groceries" in the family "Kowalski"
+    And the people who can see the list "Groceries" include "Ben"
+    When Anna opens the list "Groceries" on a phone
+    And Anna types "Coffee @" into the add field
+    And Anna taps "Ben" in the people picker
+    Then the add field reads "Coffee @Ben "
+
+  @wip @a11y
+  Scenario: The open picker has no accessibility violations in light and dark themes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna and Ben are both members of the family "Kowalski"
+    And Anna has a family shopping list "Groceries" in the family "Kowalski"
+    And the people who can see the list "Groceries" include "Ben"
+    When Anna opens the list "Groceries" on a desktop screen
+    And Anna types "@" into the add field
+    Then Anna sees the people picker listing "Ben"
+    And the list detail has no accessibility violations
