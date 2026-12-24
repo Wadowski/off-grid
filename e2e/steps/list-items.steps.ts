@@ -335,37 +335,26 @@ When(/^Anna checks the item "([^"]*)"$/, async ({ page, world }, text: string) =
   await checkboxOf(page, text).check();
 });
 
-const checkWithSeenVersion = async (
-  world: ScenarioWorld,
-  item: ListItemRowBody,
-  seenVersion: number,
-  familyId: string | null,
-): Promise<JsonResponse> =>
-  checkListItemAs(world.api, await sessionOf(world, BEN), item.id, seenVersion, familyId);
-
-const checkCurrentVersion = async (
-  world: ScenarioWorld,
-  item: ListItemRowBody,
-  familyId: string | null,
-): Promise<JsonResponse> => {
-  const checked = await checkWithSeenVersion(world, item, item.version, familyId);
-  expectStatus(checked, 200, `Ben could not mark ${item.text} as bought`);
-  return checked;
-};
-
 When(/^Ben marks the item "([^"]*)" as bought$/, async ({ world }, text: string) => {
   const list = Object.values(listsOf(world).lists).find((stored) => stored.familyId !== null);
   if (list === undefined) {
     throw new Error("No family list is set up for this scenario.");
   }
   const ben = await sessionOf(world, BEN);
-  const item = itemNamed(await itemsOf(world, ben, list.id, list.familyId), text);
+  const item = itemNamed(await pollItemsOf(world, BEN, ben, list.id, list.familyId), text);
   const seenVersion = seenVersionsOf(world).get(text);
+  const reply = await checkListItemAs(
+    world.api,
+    ben,
+    item.id,
+    seenVersion ?? item.version,
+    list.familyId,
+  );
   if (seenVersion === undefined) {
-    await checkCurrentVersion(world, item, list.familyId);
+    expectStatus(reply, 200, `Ben could not mark ${item.text} as bought`);
     return;
   }
-  conflictReplies.set(world, await checkWithSeenVersion(world, item, seenVersion, list.familyId));
+  conflictReplies.set(world, reply);
 });
 
 Then(
@@ -447,10 +436,6 @@ Then(/^the item "([^"]*)" is checked$/, async ({ page }, text: string) => {
 
 Then(/^the item "([^"]*)" is not checked$/, async ({ page }, text: string) => {
   await expect(checkboxOf(page, text)).not.toBeChecked();
-});
-
-Then(/^the checkbox of the item "([^"]*)" is checked$/, async ({ page }, text: string) => {
-  await expect(checkboxOf(page, text)).toBeChecked();
 });
 
 Then("Anna cannot check the item {string}", async ({ page }, text: string) => {

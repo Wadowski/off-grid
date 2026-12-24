@@ -67,7 +67,7 @@ Feature: Items on a list
     When Anna moves to the checkbox of the item "Milk" with the keyboard
     And Anna presses Space on the checkbox of the item "Milk"
     Then the item "Milk" is bought
-    And the checkbox of the item "Milk" is checked
+    And the item "Milk" is checked
 
   Scenario: Adding an item with Enter keeps the add field focused and empty
     Given I am signed in as "Anna Kowalska", a regular member
