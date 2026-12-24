@@ -26,7 +26,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
     actions,
     assignees,
     readOnly,
-    canCreateEvent,
+    canEdit,
     groups,
     isLoading,
     isFailed,
@@ -42,7 +42,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
   const links = useListLinks(
     readyList?.id,
     toMemberListFamilyId(readyList?.ownerFamilyId ?? null, families),
-    canCreateEvent ? "edit" : "view",
+    canEdit ? "edit" : "view",
   );
 
   const renderContent = () => {
@@ -84,7 +84,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
           }
           doneCount={groups.done.length}
           totalCount={items.state.items.length}
-          onRename={canCreateEvent ? () => setRenaming(true) : undefined}
+          onRename={canEdit ? () => setRenaming(true) : undefined}
         />
       )}
       {items.state.notice === "none" ? null : (
@@ -104,19 +104,14 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
           key={shoppingList.id}
           listId={shoppingList.id}
           listTitle={shoppingList.title}
-          canCreate={canCreateEvent}
+          canCreate={canEdit}
           compact={false}
           creation={eventCreation}
           links={links}
         />
       )}
       {readyList === null ? null : (
-        <ListLinksSection
-          listId={readyList.id}
-          links={links}
-          variant="full"
-          canEdit={canCreateEvent}
-        />
+        <ListLinksSection listId={readyList.id} links={links} variant="full" canEdit={canEdit} />
       )}
       {renaming && loadedList !== null ? (
         <RenameListDialog

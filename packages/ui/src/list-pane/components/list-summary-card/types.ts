@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ParseKeys } from "i18next";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { ListCardLinkRenderProps, ListCardProgress } from "../list-card/types.js";
 
 export type ListSummaryCardTestIds = {
@@ -19,7 +19,7 @@ export type ListSummaryCardProps = {
   readonly selected: boolean;
   readonly icon: string;
   readonly title: string;
-  readonly titleContent?: ReactNode;
+  readonly titleContent?: ReactElement;
   readonly untitledTextId: ParseKeys;
   readonly meta: ReactNode;
   readonly timeLabel: string;

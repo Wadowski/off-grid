@@ -3,7 +3,7 @@
 
 import type { TextEdit } from "../types.js";
 import { findLineEnd } from "./find-line-end.js";
-import { findLineStart } from "./find-line-start.js";
+import { findLineStart } from "../../text-editing/find-line-start.js";
 
 export const toggleLinePrefix = (edit: TextEdit, prefix: string): TextEdit => {
   const { text, selectionStart: start, selectionEnd: end } = edit;

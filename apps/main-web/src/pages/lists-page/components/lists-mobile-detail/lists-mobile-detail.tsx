@@ -44,7 +44,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
     actions,
     assignees,
     readOnly,
-    canCreateEvent,
+    canEdit,
     groups,
     isLoading,
     isFailed,
@@ -59,7 +59,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
   const links = useListLinks(
     readyList?.id,
     toMemberListFamilyId(readyList?.ownerFamilyId ?? null, families),
-    canCreateEvent ? "edit" : "view",
+    canEdit ? "edit" : "view",
   );
   const familyName = families.find((family) => family.id === list?.ownerFamilyId)?.name;
 
@@ -118,12 +118,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
           onChange={setTab}
         />
         {showsLinks ? (
-          <ListLinksSection
-            listId={listId}
-            links={links}
-            variant="compact"
-            canEdit={canCreateEvent}
-          />
+          <ListLinksSection listId={listId} links={links} variant="compact" canEdit={canEdit} />
         ) : (
           renderItems()
         )}
@@ -164,9 +159,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
         title={renderTitle()}
         backTo={toListsPath({ view })}
         trailing={
-          canCreateEvent && list !== null ? (
-            <ListRenameButton onClick={() => setRenaming(true)} />
-          ) : null
+          canEdit && list !== null ? <ListRenameButton onClick={() => setRenaming(true)} /> : null
         }
       />
       <div style={mobileDetailBodyStyle}>
@@ -188,7 +181,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
             key={list.id}
             listId={list.id}
             listTitle={list.title}
-            canCreate={canCreateEvent}
+            canCreate={canEdit}
             compact
             creation={eventCreation}
             links={links}

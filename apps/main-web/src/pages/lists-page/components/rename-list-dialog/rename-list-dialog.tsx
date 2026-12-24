@@ -10,9 +10,9 @@ import { ListTitleForm } from "../../../../forms/list-form/list-title-form.js";
 import { useListMentionables } from "../../../../lists/mentions/use-list-mentionables.js";
 import { useRenameList } from "../../../../lists/use-rename-list.js";
 import {
-  createListDialogContentStyle,
-  createListDialogStyle,
-} from "../create-list-dialog/styles.js";
+  newFolderDialogContentStyle as renameListDialogContentStyle,
+  newFolderDialogStyle as renameListDialogStyle,
+} from "../../../../forms/new-folder-dialog/styles.js";
 import type { RenameListDialogProps } from "./types.js";
 
 export const RenameListDialog = ({ list, onChanged, onClose }: RenameListDialogProps) => {
@@ -35,12 +35,12 @@ export const RenameListDialog = ({ list, onChanged, onClose }: RenameListDialogP
       <Dialog
         dialogRef={dialogRef}
         labelledBy="rename-list-heading"
-        style={createListDialogStyle}
+        style={renameListDialogStyle}
         onClose={onClose}
         onDismissRequest={requestClose}
         testId="rename-list-dialog"
       >
-        <div style={createListDialogContentStyle}>
+        <div style={renameListDialogContentStyle}>
           <Text variant="subheading" textId="lists.rename.heading" id="rename-list-heading" />
           <ListTitleForm
             copy={RENAME_LIST_FORM_COPY}

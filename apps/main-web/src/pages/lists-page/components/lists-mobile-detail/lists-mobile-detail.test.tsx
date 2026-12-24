@@ -73,7 +73,7 @@ const buildScreen = (overrides: Record<string, unknown> = {}) => {
     },
     assignees: [],
     readOnly: false,
-    canCreateEvent: true,
+    canEdit: true,
     groups: { open: items, done: [] },
     isLoading: false,
     isFailed: false,
@@ -250,7 +250,7 @@ describe("ListsMobileDetail", () => {
   });
 
   it("lets nobody create from the card without confirmed edit access", () => {
-    screenState.value = buildScreen({ canCreateEvent: false });
+    screenState.value = buildScreen({ canEdit: false });
 
     renderAt();
 

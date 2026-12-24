@@ -8,7 +8,7 @@ import { useMediaQuery } from "../../../../media/use-media-query.js";
 import { ListMentionPicker } from "../../../../mentions/components/list-mention-picker/list-mention-picker.js";
 import { useMentionInput } from "../../../../mentions/use-mention-input.js";
 import { listFormFieldStyle } from "../../styles.js";
-import type { ListTitleFieldProps } from "../../types.js";
+import type { ListTitleFieldProps } from "./types.js";
 
 export const ListTitleField = ({
   testId,

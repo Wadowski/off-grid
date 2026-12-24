@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useEffect, useRef, useState } from "react";
+import { MENTIONABLES_LOADING } from "./constants.js";
 import { fetchMentionables } from "./fetch-mentionables.js";
 import { isMentionablesStale } from "./is-mentionables-stale.js";
 import type { LoadMentionPeople, Mentionables } from "./types.js";
 
-const LOADING: Mentionables = { status: "loading", people: [] };
-
 export const useMentionables = (loadPeople: LoadMentionPeople, key: string) => {
-  const [mentionables, setMentionables] = useState<Mentionables>(LOADING);
+  const [mentionables, setMentionables] = useState<Mentionables>(MENTIONABLES_LOADING);
   const loadedAtRef = useRef<number | null>(null);
   const requestRef = useRef(0);
 
@@ -27,7 +26,7 @@ export const useMentionables = (loadPeople: LoadMentionPeople, key: string) => {
 
   useEffect(() => {
     loadedAtRef.current = null;
-    setMentionables(LOADING);
+    setMentionables(MENTIONABLES_LOADING);
     load();
     return () => {
       requestRef.current += 1;

@@ -3,9 +3,9 @@
 
 import { MENTION_QUERY_MAX_LENGTH } from "./constants.js";
 import type { MentionQuery } from "./types.js";
-import { findLineStart } from "../notes/editor/find-line-start.js";
+import { findLineStart } from "../text-editing/find-line-start.js";
 import { isMentionBoundary } from "./is-mention-boundary.js";
-import { maskCode } from "../notes/editor/mask-code.js";
+import { maskCode } from "../text-editing/mask-code.js";
 
 const AT = "@";
 

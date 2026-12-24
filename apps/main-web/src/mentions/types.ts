@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { RefObject } from "react";
-import type { TextChangeResult } from "../notes/types.js";
+import type { TextChangeResult } from "../text-editing/types.js";
 
 export type MentionKeyEvent = {
   readonly key: string;

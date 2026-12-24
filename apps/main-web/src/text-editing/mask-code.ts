@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { Fence } from "../types.js";
+import type { Fence } from "./types.js";
 import { blankOf } from "./blank-of.js";
 import { closesFence, openFence } from "./is-fence-line.js";
 import { maskInlineCode } from "./mask-inline-code.js";

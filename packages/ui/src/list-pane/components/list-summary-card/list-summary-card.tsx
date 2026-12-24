@@ -1,13 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { TEXT_VARIANT_ELEMENTS } from "../../../constants.js";
 import { cssVar } from "../../../css-var.js";
 import { IconTile } from "../../../icon-tile/icon-tile.js";
 import { MaterialIcon } from "../../../material-icon/material-icon.js";
 import { ProgressBar } from "../../../progress-bar/progress-bar.js";
 import { Tag } from "../../../tag/tag.js";
-import { textVariantStyles } from "../../../text/styles.js";
 import { Text } from "../../../text/text.js";
 import {
   listSummaryCardBodyStyle,
@@ -19,8 +17,6 @@ import {
   listSummaryCardTitleRowStyle,
 } from "./styles.js";
 import type { ListSummaryCardProps } from "./types.js";
-
-const TitleElement = TEXT_VARIANT_ELEMENTS.subheading;
 
 export const ListSummaryCard = ({
   testIds,
@@ -53,9 +49,9 @@ export const ListSummaryCard = ({
           <span style={listSummaryCardBodyStyle}>
             <span style={listSummaryCardTitleRowStyle}>
               {titleContent !== undefined ? (
-                <TitleElement style={textVariantStyles.subheading} data-testid={testIds.title}>
+                <Text variant="subheading" data-testid={testIds.title}>
                   {titleContent}
-                </TitleElement>
+                </Text>
               ) : title.trim().length === 0 ? (
                 <Text variant="subheading" textId={untitledTextId} data-testid={testIds.title} />
               ) : (

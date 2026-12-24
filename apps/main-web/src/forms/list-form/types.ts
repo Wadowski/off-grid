@@ -31,14 +31,6 @@ export type ListTitleFormProps = {
   readonly onDirtyChange: (dirty: boolean) => void;
 };
 
-export type ListTitleFieldProps = {
-  readonly testId: string;
-  readonly value: string;
-  readonly errorTextId: "lists.create.titleRequired" | "lists.create.titleTooLong" | undefined;
-  readonly mentionables: MentionablesWithRefresh;
-  readonly onChange: (value: string) => void;
-};
-
 export type ListTypeFieldProps = {
   readonly value: ListType;
   readonly onChange: (value: ListType) => void;

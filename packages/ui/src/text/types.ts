@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ParseKeys } from "i18next";
-import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactElement } from "react";
 
 export type TextVariant =
   | "brand"
@@ -35,7 +35,7 @@ type DynamicTextContent = {
 };
 
 type ComposedTextContent = {
-  readonly children: ReactNode;
+  readonly children: ReactElement | readonly ReactElement[];
   readonly textId?: never;
   readonly value?: never;
   readonly values?: never;

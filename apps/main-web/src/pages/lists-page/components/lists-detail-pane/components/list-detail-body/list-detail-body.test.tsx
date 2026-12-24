@@ -31,7 +31,7 @@ vi.mock("../../../list-event-section/list-event-section.js", () => ({
   ),
 }));
 
-const buildScreen = (listType: string, canCreateEvent: boolean) => ({
+const buildScreen = (listType: string, canEdit: boolean) => ({
   detail: {
     resource: {
       status: "ready",
@@ -41,8 +41,8 @@ const buildScreen = (listType: string, canCreateEvent: boolean) => ({
   items: { state: { status: "ready", items: [], notice: "none" } },
   actions: { add: vi.fn() },
   assignees: [],
-  readOnly: !canCreateEvent,
-  canCreateEvent,
+  readOnly: !canEdit,
+  canEdit,
   groups: { open: [], done: [] },
   isLoading: false,
   isFailed: false,

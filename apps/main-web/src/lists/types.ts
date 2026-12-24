@@ -3,6 +3,7 @@
 
 import type { ListListQuery, ListType } from "@offgrid/contracts";
 import type { webListsClient } from "../api/web-api-client.js";
+import type { ListDetail } from "./items/types.js";
 import type { AsyncStatus } from "../async-resource/types.js";
 import type { useListSharedWithMe } from "../list-shares/use-list-shared-with-me.js";
 import type { FamilySummary } from "../types.js";
@@ -129,7 +130,4 @@ export type NewList = NewListDefaults & {
   readonly title: string;
 };
 
-export type CreatedList = {
-  readonly listType: ListType;
-  readonly ownerFamilyId: string | null;
-};
+export type CreatedList = Pick<ListDetail, "listType" | "ownerFamilyId">;

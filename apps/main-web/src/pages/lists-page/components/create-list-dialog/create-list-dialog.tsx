@@ -11,7 +11,10 @@ import { NEW_LIST_FORM_COPY } from "../../../../forms/list-form/constants.js";
 import { ListTitleForm } from "../../../../forms/list-form/list-title-form.js";
 import { useNewListMentionables } from "../../../../lists/mentions/use-new-list-mentionables.js";
 import { useCreateList } from "../../../../lists/use-create-list.js";
-import { createListDialogContentStyle, createListDialogStyle } from "./styles.js";
+import {
+  newFolderDialogContentStyle as createListDialogContentStyle,
+  newFolderDialogStyle as createListDialogStyle,
+} from "../../../../forms/new-folder-dialog/styles.js";
 import type { CreateListDialogProps } from "./types.js";
 
 export const CreateListDialog = ({
