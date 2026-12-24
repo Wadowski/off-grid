@@ -95,3 +95,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0078](0078-list-item-order-and-live-updates.md)                    | List items: order by position with a done group, and live refresh on the list detail             | Accepted                  |
 | [0079](0079-meal-covers-shared-through-files-publication-table.md)  | Meal covers are shared with the whole server through a files publication table                   | Accepted                  |
 | [0080](0080-meal-plan-prep-events.md)                               | Meal plan prep events, the plan item event v2 and the sleep window                               | Accepted                  |
+| [0081](0081-moving-meal-plan-events.md)                             | Moving meal and prep events keeps the meal plan unchanged                                        | Accepted                  |
