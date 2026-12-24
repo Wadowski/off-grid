@@ -103,7 +103,7 @@ Then(
   /^Anna is asked to confirm removing the link to "([^"]*)"$/,
   async ({ page, $tags }, otherEnd: string) => {
     await expect(confirmationOf(page)).toContainText(otherEnd);
-    await expect(confirmationOf(page)).toContainText("The file and the event are not deleted.");
+    await expect(confirmationOf(page)).toContainText("Neither item is deleted.");
     await captureScreen(page, screenNameFor(page.url(), $tags), FEATURE, () => settleMotion(page));
   },
 );

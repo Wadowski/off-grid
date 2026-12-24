@@ -810,7 +810,7 @@ export const en = {
       menuLabel: "Link actions for {{title}}",
       action: "Remove link",
       title: "Remove link?",
-      body: "{{title}} will no longer be linked here. The file and the event are not deleted.",
+      body: "{{title}} will no longer be linked here. Neither item is deleted.",
       cancel: "Cancel",
       confirm: "Remove link",
       errors: { failed: "The link could not be removed. Try again." },
