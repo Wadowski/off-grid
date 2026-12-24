@@ -19,6 +19,7 @@ export type ListSummaryCardProps = {
   readonly selected: boolean;
   readonly icon: string;
   readonly title: string;
+  readonly titleContent?: ReactNode;
   readonly untitledTextId: ParseKeys;
   readonly meta: ReactNode;
   readonly timeLabel: string;
