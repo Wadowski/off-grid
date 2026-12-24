@@ -7,7 +7,9 @@ import { buildListItem } from "./test/list-item-fixtures.js";
 import { useListDetailScreen } from "./use-list-detail-screen.js";
 
 const subject = vi.hoisted(() => ({
-  detail: { resource: { status: "ready" } } as { resource: { status: string } },
+  detail: { resource: { status: "ready", list: { ownerFamilyId: null } } } as {
+    resource: { status: string; list?: { ownerFamilyId: string | null } };
+  },
   items: { state: { status: "ready", items: [] as unknown[] } },
   readOnly: false,
   isResolved: true,
@@ -25,7 +27,7 @@ vi.mock("./use-list-read-only.js", () => ({
 
 describe("useListDetailScreen", () => {
   it("is ready once the list and its items have loaded", () => {
-    subject.detail = { resource: { status: "ready" } };
+    subject.detail = { resource: { status: "ready", list: { ownerFamilyId: null } } };
     subject.items = { state: { status: "ready", items: [] } };
 
     const { result } = renderHook(() => useListDetailScreen("l1"));
@@ -36,7 +38,7 @@ describe("useListDetailScreen", () => {
   });
 
   it("is loading while either the list or its items are loading", () => {
-    subject.detail = { resource: { status: "ready" } };
+    subject.detail = { resource: { status: "ready", list: { ownerFamilyId: null } } };
     subject.items = { state: { status: "loading", items: [] } };
 
     const { result } = renderHook(() => useListDetailScreen("l1"));
@@ -68,7 +70,7 @@ describe("useListDetailScreen", () => {
   });
 
   it("groups the items into open and done", () => {
-    subject.detail = { resource: { status: "ready" } };
+    subject.detail = { resource: { status: "ready", list: { ownerFamilyId: null } } };
     subject.items = {
       state: {
         status: "ready",
