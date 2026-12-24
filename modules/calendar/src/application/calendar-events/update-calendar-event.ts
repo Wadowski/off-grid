@@ -89,7 +89,9 @@ export const updateCalendarEvent = (
         now,
       });
     }
-    await publishCalendarEventUpdated(tx, record);
+    if (link === null) {
+      await publishCalendarEventUpdated(tx, record);
+    }
     return {
       outcome: "found",
       value: {

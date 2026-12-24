@@ -10,6 +10,7 @@ A person may want to do a meal or a prep step at another time than the plan says
 ## Decision
 
 - Moving an event is a calendar change only. No event is published to the food module and no food data changes.
+- A change to an event with a source link publishes no `calendar.event.updated`. Generated events are never announced as created, so an update alone would be a version gap that halts the consumer.
 - A change of the start or end of an event with a source link sets `time_overridden` and stores the new times on the link, in the same transaction.
 - A later plan update keeps an overridden start and end, also when the planned meal moves to another day. It still updates the title. Removing the planned meal deletes overridden events too.
 - A meal event and its prep events are moved one by one. Prep times keep following the planned meal time, not the moved meal event.

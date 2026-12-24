@@ -266,6 +266,15 @@ describe("meal plan prep events", { timeout: 60_000 }, () => {
     ]);
   });
 
+  it("publishes nothing when a meal plan event is changed", async () => {
+    await sync();
+    await moveMeal();
+    await movePrep();
+
+    const { rows } = await db.admin.query("SELECT 1 FROM outbox.event");
+    expect(rows).toEqual([]);
+  });
+
   it("does not override the time for unchanged times or other fields", async () => {
     await sync();
     await patch("Dinner: Fish pie", {
