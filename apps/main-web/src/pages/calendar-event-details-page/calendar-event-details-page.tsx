@@ -87,7 +87,11 @@ export const CalendarEventDetailsPage = () => {
 
   const editing =
     mode === "edit" && event !== undefined
-      ? { eventId, initialValues: eventToFormValues(event, timeZone) }
+      ? {
+          eventId,
+          initialValues: eventToFormValues(event, timeZone),
+          isMealPlanEvent: event.plannedMeal !== undefined,
+        }
       : undefined;
 
   const details =

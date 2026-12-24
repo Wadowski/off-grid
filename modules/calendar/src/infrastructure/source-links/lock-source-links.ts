@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleTransaction } from "@offgrid/db";
-import type { SourceLinkFilter } from "./source-link-types.js";
+import type { SourceLinkFilter } from "../../types.js";
 
 export const lockSourceLinks = async (
   tx: ModuleTransaction,

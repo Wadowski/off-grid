@@ -56,12 +56,14 @@ export const EventDetailsPage = ({
             <MaterialIcon name="edit" size="18px" color="currentColor" />
             <Text variant="action" textId="calendar.eventDetails.edit" />
           </Button>
-          <Button type="button" variant="secondary" onClick={onDelete}>
-            <MaterialIcon name="delete" size="18px" color={cssVar("color-danger")} />
-            <VisuallyHidden>
-              <Text variant="error" textId="calendar.eventDetails.delete" />
-            </VisuallyHidden>
-          </Button>
+          {event.plannedMeal === undefined && (
+            <Button type="button" variant="secondary" onClick={onDelete}>
+              <MaterialIcon name="delete" size="18px" color={cssVar("color-danger")} />
+              <VisuallyHidden>
+                <Text variant="error" textId="calendar.eventDetails.delete" />
+              </VisuallyHidden>
+            </Button>
+          )}
         </div>
       )}
     </section>

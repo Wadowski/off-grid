@@ -14,6 +14,7 @@ import type {
 } from "@offgrid/contracts";
 import type { EventBus, EventOf } from "@offgrid/event-bus";
 import type { Logger } from "@offgrid/observability";
+import type { SourceLinkRecord } from "./infrastructure/source-links/source-link-types.js";
 
 export interface CalendarSubscriberContext {
   readonly eventBus: EventBus;
@@ -224,3 +225,11 @@ export type MealPlanItemEvent =
   | EventOf<typeof mealPlanItemCreatedV2>
   | EventOf<typeof mealPlanItemUpdatedV2>
   | EventOf<typeof mealPlanItemRemovedV1>;
+
+export interface SourceLinkRow extends Omit<SourceLinkRecord, "plannedDate"> {
+  readonly plannedDate: Date | null;
+}
+
+export type SourceLinkFilter =
+  | { readonly eventId: string }
+  | { readonly sourceType: string; readonly userId: string; readonly sourceId?: string };

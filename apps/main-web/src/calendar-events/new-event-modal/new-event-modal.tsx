@@ -8,7 +8,7 @@ import { DiscardChangesDialog } from "../../forms/discard-changes-dialog/discard
 import { useDiscardGuard } from "../../forms/discard-changes-dialog/use-discard-guard.js";
 import { hasUnsavedEventChanges } from "./has-unsaved-event-changes.js";
 import { calendarAccentColor, calendarTintBackground } from "../../calendars/calendar-accents.js";
-import { toWritableCalendars } from "../../calendars/to-writable-calendars.js";
+import { toPickerCalendars } from "./to-picker-calendars.js";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { webCalendarClient } from "../../api/web-api-client.js";
 import { useSession } from "../../session/use-session.js";
@@ -80,11 +80,7 @@ export const NewEventModal = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const narrow = useIsNarrow();
   const session = useSession();
-  const editedCalendarId = editing?.initialValues.calendarId;
-  const writableCalendars = toWritableCalendars(calendars);
-  const offeredCalendars = calendars.filter(
-    (calendar) => calendar.id === editedCalendarId || writableCalendars.includes(calendar),
-  );
+  const offeredCalendars = toPickerCalendars(calendars, editing);
   const defaultCalendarId =
     offeredCalendars.find((calendar) => calendar.id === initialCalendarId)?.id ??
     offeredCalendars[0]?.id ??
@@ -504,6 +500,7 @@ export const NewEventModal = ({
               linksField={linksSection}
               saving={saving}
               reminderSubmitAttempt={reminderSubmitAttempt}
+              allDayLocked={editing?.isMealPlanEvent === true}
               update={update}
               onRemindersChange={changeReminders}
             />

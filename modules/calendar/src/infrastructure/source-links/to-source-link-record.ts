@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { SourceLinkRecord, SourceLinkRow } from "./source-link-types.js";
+import type { SourceLinkRow } from "../../types.js";
+import type { SourceLinkRecord } from "./source-link-types.js";
 
 export const toSourceLinkRecord = (row: SourceLinkRow): SourceLinkRecord => ({
   sourceType: row.sourceType,

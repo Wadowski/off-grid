@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ModuleTransaction } from "@offgrid/db";
-import {
-  overrideSourceLinkTime,
-  type SourceLinkRecord,
-} from "../../infrastructure/source-links/index.js";
+import { overrideSourceLinkTime } from "../../infrastructure/source-links/index.js";
+import type { SourceLinkRecord } from "../../infrastructure/source-links/source-link-types.js";
 import type { EventSlot } from "../../types.js";
 
 export const keepMovedTime = async (

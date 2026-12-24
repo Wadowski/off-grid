@@ -8,10 +8,6 @@ export interface SourceLinkKey {
   readonly userId: string;
 }
 
-export interface SourceLinkRow extends Omit<SourceLinkRecord, "plannedDate"> {
-  readonly plannedDate: Date | null;
-}
-
 export interface SourceLinkRecord extends SourceLinkKey {
   readonly eventId: string;
   readonly calendarId: string;
@@ -22,7 +18,3 @@ export interface SourceLinkRecord extends SourceLinkKey {
   readonly timeOverridden: boolean;
   readonly plannedDate: string | null;
 }
-
-export type SourceLinkFilter =
-  | { readonly eventId: string }
-  | { readonly sourceType: string; readonly userId: string; readonly sourceId?: string };

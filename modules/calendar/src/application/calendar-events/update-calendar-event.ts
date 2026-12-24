@@ -16,11 +16,8 @@ import { findCalendar } from "../../infrastructure/calendars/find-calendar.js";
 import { findEvent } from "../../infrastructure/calendar-events/find-event.js";
 import { findEventGuest } from "../../infrastructure/event-guests/find-event-guest.js";
 import { updateEvent } from "../../infrastructure/calendar-events/update-event.js";
-import {
-  findSourceLinkOfEvent,
-  lockSourceLinks,
-  type SourceLinkRecord,
-} from "../../infrastructure/source-links/index.js";
+import { findSourceLinkOfEvent, lockSourceLinks } from "../../infrastructure/source-links/index.js";
+import type { SourceLinkRecord } from "../../infrastructure/source-links/source-link-types.js";
 import { findOwnReminderOffsets } from "../../infrastructure/reminders/find-own-reminder-offsets.js";
 import { replaceEventReminders } from "../../infrastructure/reminders/replace-event-reminders.js";
 import { findTimeZone } from "../../infrastructure/time-zones/find-time-zone.js";
