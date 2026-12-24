@@ -85,4 +85,4 @@ Feature: Moving meal and prep events
     And the person has planned the meal in 10 days as "dinner" at "18:00"
     When the person opens the details of the event "Dinner: Fish pie"
     Then the details show the planned meal "Fish pie"
-    And the person can open the planner on the day of the meal
+    And the person can open the planner on the day of the meal "Fish pie"

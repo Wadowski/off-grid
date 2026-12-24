@@ -19,7 +19,7 @@ import type { FoodPlanListBody } from "../support/types.js";
 
 const { Given, When, Then } = createBdd(test);
 
-const FEATURE = "calendar-meal-event-moves";
+const FEATURE = "Moving meal and prep events";
 const DELIVERY_TIMEOUT_MS = 10_000;
 
 const mealPlanEvent = (world: ScenarioWorld, title: string) =>
@@ -144,7 +144,11 @@ Then("the details show the planned meal {string}", async ({ page }, title: strin
   await captureScreen(page, "details with planned meal", FEATURE);
 });
 
-Then("the person can open the planner on the day of the meal", async ({ page, world }) => {
-  await page.getByTestId("event-details-open-planner").click();
-  await expect(page).toHaveURL(new RegExp(`/meals/planner\\?date=${knownPlanItem(world).date}$`));
-});
+Then(
+  "the person can open the planner on the day of the meal {string}",
+  async ({ page, world }, title: string) => {
+    await page.getByTestId("event-details-open-planner").click();
+    await expect(page).toHaveURL(new RegExp(`/meals/planner\\?date=${knownPlanItem(world).date}$`));
+    await expect(page.getByTestId("meal-planner-week")).toContainText(title);
+  },
+);
