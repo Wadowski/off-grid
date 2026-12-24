@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { ListEventCreation } from "../../../../lists/types.js";
+import type { ListEventCreation, ListLinks } from "../../../../lists/types.js";
 
 export type ListEventSectionProps = {
   readonly listId: string;
@@ -10,4 +10,5 @@ export type ListEventSectionProps = {
   readonly canCreate: boolean;
   readonly showCreateButton: boolean;
   readonly creation: ListEventCreation;
+  readonly links: ListLinks;
 };

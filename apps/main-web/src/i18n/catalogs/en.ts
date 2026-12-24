@@ -1140,6 +1140,13 @@ export const en = {
       calendarsFailed: "We could not load your calendars.",
       noCalendar: "There is no calendar you can add this event to.",
     },
+    links: {
+      heading: "Linked items",
+      tab: "Links",
+      empty: "No linked items yet",
+      loadFailed: "Could not load the links.",
+      retry: "Try again",
+    },
     mobile: {
       collectionsTitle: "Lists",
       collectionsCount_one: "{{count}} collection",

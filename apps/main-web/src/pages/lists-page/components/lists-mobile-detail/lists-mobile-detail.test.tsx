@@ -13,8 +13,16 @@ const screenState = vi.hoisted(() => ({
   value: {} as Record<string, unknown>,
 }));
 
+const linksState = vi.hoisted(() => ({
+  value: { status: "ready", items: [], familyId: null } as Record<string, unknown>,
+}));
+
 vi.mock("../../../../lists/items/use-list-detail-screen.js", () => ({
   useListDetailScreen: () => screenState.value,
+}));
+
+vi.mock("../../../../lists/links/use-list-links.js", () => ({
+  useListLinks: () => linksState.value,
 }));
 
 vi.mock("../list-event-section/list-event-section.js", () => ({

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { toMemberListFamilyId } from "../../../../lists/calendar-event/to-member-list-family-id.js";
 import { useListEventCreation } from "../../../../lists/calendar-event/use-list-event-creation.js";
+import { useListLinks } from "../../../../lists/links/use-list-links.js";
 import type { ListsOutletContext } from "../../../../lists/types.js";
 import { ListEventSection } from "../list-event-section/list-event-section.js";
 import { toListsPath } from "../../../../lists/to-lists-path.js";
@@ -43,6 +44,12 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
   const listType = list?.listType ?? "general";
   const families = useOutletContext<ListsOutletContext | undefined>()?.families ?? [];
   const eventCreation = useListEventCreation(listId);
+  const readyList = isReady ? list : null;
+  const links = useListLinks(
+    readyList?.id,
+    toMemberListFamilyId(readyList?.ownerFamilyId ?? null, families),
+    canCreateEvent ? "edit" : "view",
+  );
 
   const handlers: ListItemHandlers = {
     onToggle: (item, checked) => void actions.setChecked(item, checked),
@@ -127,10 +134,11 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
             key={list.id}
             listId={list.id}
             listTitle={list.title}
-            listFamilyId={toMemberListFamilyId(list.ownerFamilyId, families)}
+            listFamilyId={links.familyId}
             canCreate={canCreateEvent}
             showCreateButton
             creation={eventCreation}
+            links={links}
           />
         ) : null}
         {isReady && !readOnly && list !== null ? (

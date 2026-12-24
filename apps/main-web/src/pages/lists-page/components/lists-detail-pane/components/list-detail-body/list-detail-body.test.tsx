@@ -4,6 +4,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ListEventSectionProps } from "../../../list-event-section/types.js";
+import type { ListLinksSectionProps } from "../../../list-links-section/types.js";
 import { ListDetailBody } from "./list-detail-body.js";
 
 const screenState = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
@@ -11,6 +12,14 @@ const screenState = vi.hoisted(() => ({ value: {} as Record<string, unknown> }))
 vi.mock("react-router-dom", () => ({ useOutletContext: () => undefined }));
 vi.mock("../../../../../../lists/items/use-list-detail-screen.js", () => ({
   useListDetailScreen: () => screenState.value,
+}));
+vi.mock("../../../../../../lists/links/use-list-links.js", () => ({
+  useListLinks: () => ({ familyId: null }),
+}));
+vi.mock("../../../list-links-section/list-links-section.js", () => ({
+  ListLinksSection: (props: ListLinksSectionProps) => (
+    <div data-testid="list-links-section" data-can-edit={props.canEdit} />
+  ),
 }));
 vi.mock("../../../list-event-section/list-event-section.js", () => ({
   ListEventSection: (props: ListEventSectionProps) => (
@@ -65,5 +74,18 @@ describe("ListDetailBody", () => {
 
     expect(screen.queryByTestId("list-create-event")).toBeNull();
     expect(screen.getByTestId("list-event-section")).toBeInTheDocument();
+  });
+
+  it("shows the linked items on every list, editable only with edit access", () => {
+    screenState.value = buildScreen("general", true);
+    render(<ListDetailBody listId="l1" />);
+
+    expect(screen.getByTestId("list-links-section")).toHaveAttribute("data-can-edit", "true");
+    cleanup();
+
+    screenState.value = buildScreen("shopping", false);
+    render(<ListDetailBody listId="l1" />);
+
+    expect(screen.getByTestId("list-links-section")).toHaveAttribute("data-can-edit", "false");
   });
 });
