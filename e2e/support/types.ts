@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ListItemBody, StoredList } from "./factories/types.js";
+
 export type PageColumnMeasurement = {
   readonly path: string;
   readonly columnCount: number;

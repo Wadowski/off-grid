@@ -61,7 +61,6 @@ export const ShareAddSection = ({ labels, search, sharing }: ShareAddSectionProp
           options={levelOptions}
           value={level}
           onChange={setLevel}
-          size="compact"
         />
         <Button
           type="button"
