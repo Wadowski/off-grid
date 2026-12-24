@@ -22,7 +22,7 @@ Owner: module team (lists)
 
 ## In the web app
 
-On desktop and phone a person creates a personal or family list (general or shopping). The owner of a list, or a member of its family, also shares it with one person for viewing or editing, and moves it to the trash after a confirmation. A list is restored from the Trash view. A person who can only view a list sees "View only" and cannot check, add, assign, share or delete. On a family list, every family member and share recipient can be chosen as assignee. The web app treats a list that nobody shared with the person as one they may manage; the server enforces the access rules below.
+On desktop and phone a person creates a personal or family list (general or shopping). The owner of a list, or a member of its family, also shares it with one person for viewing or editing, and moves it to the trash after a confirmation. A list is restored from the Trash view. A person who can only view a list sees "View only" and cannot check, add, assign, share or delete. On a family list, every family member and share recipient can be chosen as assignee. The web app lets a person manage a personal list they own, or a list of a family they belong to, even when it is also shared with them; the server enforces the access rules below.
 
 The journeys are covered in `e2e/features/lists/`, including `list-journeys.feature` and `list-controls-screens.feature`.
 
