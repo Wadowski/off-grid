@@ -44,9 +44,7 @@ describe("RemoveLinkDialog", () => {
 
     expect(screen.getByRole("dialog", { name: "Remove link?" })).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Dentist will no longer be linked here. The file and the event are not deleted.",
-      ),
+      screen.getByText("Dentist will no longer be linked here. Neither item is deleted."),
     ).toBeInTheDocument();
   });
 

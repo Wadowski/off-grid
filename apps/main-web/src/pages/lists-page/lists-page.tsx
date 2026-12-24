@@ -24,7 +24,9 @@ export const ListsPage = () => {
 
   const renderPhoneScreen = () => {
     if (selection.listId !== null) {
-      return <ListsMobileDetail listId={selection.listId} view={selection.view} />;
+      return (
+        <ListsMobileDetail key={selection.listId} listId={selection.listId} view={selection.view} />
+      );
     }
     if (view?.kind === "shared") {
       return <ListsMobileShared view={selection.view} sharerId={view.id} />;

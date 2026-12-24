@@ -8,7 +8,7 @@ export type ListsMobileDetailProps = {
   readonly view: string;
 };
 
-export type MobileDetailTab = "open" | "done";
+export type MobileDetailTab = "open" | "done" | "links";
 
 export type MobileDetailSheet =
   | { readonly kind: "actions"; readonly item: ListItem }

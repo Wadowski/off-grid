@@ -7,14 +7,34 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildListItem } from "../../../../lists/items/test/list-item-fixtures.js";
 import type { ListEventSectionProps } from "../list-event-section/types.js";
+import type { ListLinksSectionProps } from "../list-links-section/types.js";
 import { ListsMobileDetail } from "./lists-mobile-detail.js";
 
 const screenState = vi.hoisted(() => ({
   value: {} as Record<string, unknown>,
 }));
 
+const linksState = vi.hoisted(() => {
+  const initial: Record<string, unknown> = { status: "ready", items: [], familyId: null };
+  return { initial, value: initial };
+});
+
 vi.mock("../../../../lists/items/use-list-detail-screen.js", () => ({
   useListDetailScreen: () => screenState.value,
+}));
+
+vi.mock("../../../../lists/links/use-list-links.js", () => ({
+  useListLinks: () => linksState.value,
+}));
+
+vi.mock("../list-links-section/list-links-section.js", () => ({
+  ListLinksSection: (props: ListLinksSectionProps) => (
+    <div
+      data-testid="list-links-section"
+      data-variant={props.variant}
+      data-can-edit={props.canEdit}
+    />
+  ),
 }));
 
 vi.mock("../list-event-section/list-event-section.js", () => ({
@@ -78,6 +98,7 @@ const renderAt = () =>
 describe("ListsMobileDetail", () => {
   afterEach(() => {
     cleanup();
+    linksState.value = linksState.initial;
   });
 
   it("shows the list title, the back link to its view and the open items", () => {
@@ -234,6 +255,40 @@ describe("ListsMobileDetail", () => {
     renderAt();
 
     expect(screen.getByTestId("list-event-section")).toHaveAttribute("data-can-create", "false");
+  });
+
+  it("shows the linked items instead of the items and the add field on the Links tab", () => {
+    screenState.value = buildScreen();
+
+    renderAt();
+    expect(screen.queryByTestId("list-links-section")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("segmented-option-links"));
+
+    const section = screen.getByTestId("list-links-section");
+    expect(section).toHaveAttribute("data-variant", "compact");
+    expect(section).toHaveAttribute("data-can-edit", "true");
+    expect(screen.queryByTestId("mobile-item-rows")).toBeNull();
+    expect(screen.queryByTestId("list-item-add-field")).toBeNull();
+    expect(screen.queryByTestId("list-event-section")).toBeNull();
+  });
+
+  it("offers the Links tab on a list without items and counts the links", () => {
+    const empty = buildScreen();
+    empty.items.state.items = [];
+    empty.groups = { open: [], done: [] };
+    screenState.value = empty;
+    linksState.value = { status: "ready", items: [{}, {}], familyId: null };
+
+    renderAt();
+
+    expect(screen.getByTestId("segmented-option-links")).toHaveTextContent("Links · 2");
+    expect(screen.getByTestId("list-items-empty")).toBeVisible();
+    linksState.value = { status: "loading", items: [], familyId: null };
+    cleanup();
+    renderAt();
+
+    expect(screen.getByTestId("segmented-option-links")).toHaveTextContent(/^Links$/);
   });
 
   it("has no accessibility violations", async () => {

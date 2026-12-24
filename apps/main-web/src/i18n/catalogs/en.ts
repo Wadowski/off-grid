@@ -810,7 +810,7 @@ export const en = {
       menuLabel: "Link actions for {{title}}",
       action: "Remove link",
       title: "Remove link?",
-      body: "{{title}} will no longer be linked here. The file and the event are not deleted.",
+      body: "{{title}} will no longer be linked here. Neither item is deleted.",
       cancel: "Cancel",
       confirm: "Remove link",
       errors: { failed: "The link could not be removed. Try again." },
@@ -1139,6 +1139,13 @@ export const en = {
       loadFailed: "We could not load the linked events.",
       calendarsFailed: "We could not load your calendars.",
       noCalendar: "There is no calendar you can add this event to.",
+    },
+    links: {
+      heading: "Linked items",
+      tab: "Links",
+      empty: "No linked items yet",
+      loadFailed: "Could not load the links.",
+      retry: "Try again",
     },
     mobile: {
       collectionsTitle: "Lists",

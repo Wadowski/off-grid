@@ -6,6 +6,7 @@ import axe from "axe-core";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { webRelationsClient } from "../../../../api/web-api-client.js";
+import { useListLinks } from "../../../../lists/links/use-list-links.js";
 import type { ListEventCreation } from "../../../../lists/types.js";
 import { ListEventSection } from "./list-event-section.js";
 import type { ListEventSectionProps } from "./types.js";
@@ -38,6 +39,10 @@ const creation = (overrides: Partial<ListEventCreation> = {}): ListEventCreation
 
 const Location = () => <div data-testid="location">{useLocation().pathname}</div>;
 
+const SectionWithLinks = (props: Omit<ListEventSectionProps, "links">) => (
+  <ListEventSection {...props} links={useListLinks(props.listId, null, "view")} />
+);
+
 const renderSection = (
   links: readonly ReturnType<typeof link>[] | Error | undefined,
   overrides: Partial<ListEventSectionProps> = {},
@@ -55,10 +60,9 @@ const renderSection = (
           path="*"
           element={
             <>
-              <ListEventSection
+              <SectionWithLinks
                 listId="l1"
                 listTitle="Groceries"
-                listFamilyId={null}
                 canCreate
                 compact={false}
                 creation={creation()}

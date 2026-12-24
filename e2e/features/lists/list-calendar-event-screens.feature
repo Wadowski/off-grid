@@ -52,13 +52,13 @@ Feature: Planning a shopping trip from a shopping list
     Then the event form keeps the title "Weekly shop" and says it could not save
 
   @screen:lists-desktop-event-linked
-  Scenario: A created event is shown on the list with no way to remove it
+  Scenario: A created event is shown in the event card with no way to remove it
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the items "Milk" and "Bread"
     When Anna opens the list "Groceries" on a desktop
     And Anna creates the event "Weekly shop" from the list
     Then the list shows the linked event "Weekly shop"
-    And the list offers no way to remove the event "Weekly shop"
+    And the event card offers no way to remove the event "Weekly shop"
 
   Scenario: A created event opens from the list
     Given I am signed in as "Anna Kowalska", a regular member

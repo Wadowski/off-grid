@@ -6,8 +6,10 @@ import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { toMemberListFamilyId } from "../../../../lists/calendar-event/to-member-list-family-id.js";
 import { useListEventCreation } from "../../../../lists/calendar-event/use-list-event-creation.js";
+import { useListLinks } from "../../../../lists/links/use-list-links.js";
 import type { ListsOutletContext } from "../../../../lists/types.js";
 import { ListEventSection } from "../list-event-section/list-event-section.js";
+import { ListLinksSection } from "../list-links-section/list-links-section.js";
 import { toListsPath } from "../../../../lists/to-lists-path.js";
 import { useListDetailScreen } from "../../../../lists/items/use-list-detail-screen.js";
 import type { ListItemHandlers } from "../lists-detail-pane/components/list-item-rows/types.js";
@@ -49,6 +51,12 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
   const listType = list?.listType ?? "general";
   const families = useOutletContext<ListsOutletContext | undefined>()?.families ?? [];
   const eventCreation = useListEventCreation(listId);
+  const readyList = isReady ? list : null;
+  const links = useListLinks(
+    readyList?.id,
+    toMemberListFamilyId(readyList?.ownerFamilyId ?? null, families),
+    canCreateEvent ? "edit" : "view",
+  );
   const familyName = families.find((family) => family.id === list?.ownerFamilyId)?.name;
 
   const handlers: ListItemHandlers = {
@@ -66,15 +74,32 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
       <Text variant="heading" value={list.title} />
     );
 
+  const showsLinks = tab === "links";
+
+  const renderItems = () => {
+    if (items.state.items.length === 0) {
+      return <ListDetailStatus status="empty" onRetry={retryAll} />;
+    }
+    return (
+      <MobileItemRows
+        items={tab === "done" ? groups.done : groups.open}
+        readOnly={readOnly}
+        assignees={assignees}
+        handlers={handlers}
+        editingItemId={editingItemId}
+        onStopEditing={() => setEditingItemId(null)}
+        onOpenActions={(item) => setSheet({ kind: "actions", item })}
+        onOpenAssignee={(item) => setSheet({ kind: "assignee", item })}
+      />
+    );
+  };
+
   const renderContent = () => {
     if (isLoading) {
       return <ListDetailStatus status="loading" onRetry={retryAll} />;
     }
     if (isFailed) {
       return <ListDetailStatus status="failed" onRetry={retryAll} />;
-    }
-    if (items.state.items.length === 0) {
-      return <ListDetailStatus status="empty" onRetry={retryAll} />;
     }
     return (
       <>
@@ -83,18 +108,19 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
           tab={tab}
           openCount={groups.open.length}
           doneCount={groups.done.length}
+          linkCount={links.status === "ready" ? links.items.length : null}
           onChange={setTab}
         />
-        <MobileItemRows
-          items={tab === "open" ? groups.open : groups.done}
-          readOnly={readOnly}
-          assignees={assignees}
-          handlers={handlers}
-          editingItemId={editingItemId}
-          onStopEditing={() => setEditingItemId(null)}
-          onOpenActions={(item) => setSheet({ kind: "actions", item })}
-          onOpenAssignee={(item) => setSheet({ kind: "assignee", item })}
-        />
+        {showsLinks ? (
+          <ListLinksSection
+            listId={listId}
+            links={links}
+            variant="compact"
+            canEdit={canCreateEvent}
+          />
+        ) : (
+          renderItems()
+        )}
       </>
     );
   };
@@ -143,19 +169,19 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
           <ListItemNotice notice={items.state.notice} onDismiss={items.dismissNotice} />
         )}
         {renderContent()}
-        {isReady && list?.listType === "shopping" ? (
+        {isReady && !showsLinks && list?.listType === "shopping" ? (
           <ListEventSection
             key={list.id}
             listId={list.id}
             listTitle={list.title}
-            listFamilyId={toMemberListFamilyId(list.ownerFamilyId, families)}
             canCreate={canCreateEvent}
             compact
             creation={eventCreation}
+            links={links}
           />
         ) : null}
       </div>
-      {isReady && !readOnly && list !== null ? (
+      {isReady && !showsLinks && !readOnly && list !== null ? (
         <div style={mobileDetailAddBarStyle}>
           <MobileItemAddField
             key={`add-item-${listId}`}

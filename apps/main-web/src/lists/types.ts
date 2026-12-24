@@ -6,6 +6,9 @@ import type { webListsClient } from "../api/web-api-client.js";
 import type { AsyncStatus } from "../async-resource/types.js";
 import type { useListSharedWithMe } from "../list-shares/use-list-shared-with-me.js";
 import type { FamilySummary } from "../types.js";
+import type { Drive } from "../files/types.js";
+import type { LinkedIdsByType } from "../link-picker/types.js";
+import type { EntityLinkItemsState } from "../relations/types.js";
 
 export type ListsSortValue = "updated" | "created" | "title";
 
@@ -110,4 +113,9 @@ export type ListEventCreation = {
   readonly stop: () => void;
   readonly reportCalendarProblem: (problem: CalendarProblem) => void;
   readonly setIsPreparing: (isPreparing: boolean) => void;
+};
+
+export type ListLinks = EntityLinkItemsState & {
+  readonly familyId: Drive["familyId"];
+  readonly linkedIdsByType: LinkedIdsByType;
 };

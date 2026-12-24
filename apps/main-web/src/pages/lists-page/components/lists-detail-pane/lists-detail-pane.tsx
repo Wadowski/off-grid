@@ -20,7 +20,7 @@ export const ListsDetailPane = ({ listId }: ListsDetailPaneProps) => {
       {listId === null ? (
         <Text variant="caption" textId="lists.list.detailPlaceholder" />
       ) : (
-        <ListDetailBody listId={listId} />
+        <ListDetailBody key={listId} listId={listId} />
       )}
     </div>
   );

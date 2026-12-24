@@ -4,8 +4,10 @@
 import { useOutletContext } from "react-router-dom";
 import { toMemberListFamilyId } from "../../../../../../lists/calendar-event/to-member-list-family-id.js";
 import { useListEventCreation } from "../../../../../../lists/calendar-event/use-list-event-creation.js";
+import { useListLinks } from "../../../../../../lists/links/use-list-links.js";
 import type { ListsOutletContext } from "../../../../../../lists/types.js";
 import { ListEventSection } from "../../../list-event-section/list-event-section.js";
+import { ListLinksSection } from "../../../list-links-section/list-links-section.js";
 import { useListDetailScreen } from "../../../../../../lists/items/use-list-detail-screen.js";
 import { ListDetailHeader } from "../list-detail-header/list-detail-header.js";
 import { ListDetailStatus } from "../list-detail-status/list-detail-status.js";
@@ -32,7 +34,13 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
   const families = useOutletContext<ListsOutletContext | undefined>()?.families ?? [];
   const eventCreation = useListEventCreation(listId);
   const loadedList = detail.resource.status === "ready" ? detail.resource.list : null;
-  const shoppingList = isReady && loadedList?.listType === "shopping" ? loadedList : null;
+  const readyList = isReady ? loadedList : null;
+  const shoppingList = readyList?.listType === "shopping" ? readyList : null;
+  const links = useListLinks(
+    readyList?.id,
+    toMemberListFamilyId(readyList?.ownerFamilyId ?? null, families),
+    canCreateEvent ? "edit" : "view",
+  );
 
   const renderContent = () => {
     if (isLoading) {
@@ -91,10 +99,18 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
           key={shoppingList.id}
           listId={shoppingList.id}
           listTitle={shoppingList.title}
-          listFamilyId={toMemberListFamilyId(shoppingList.ownerFamilyId, families)}
           canCreate={canCreateEvent}
           compact={false}
           creation={eventCreation}
+          links={links}
+        />
+      )}
+      {readyList === null ? null : (
+        <ListLinksSection
+          listId={readyList.id}
+          links={links}
+          variant="full"
+          canEdit={canCreateEvent}
         />
       )}
     </section>

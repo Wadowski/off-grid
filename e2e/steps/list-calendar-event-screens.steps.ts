@@ -183,10 +183,13 @@ Then(/^the list shows the linked event "([^"]*)"$/, async ({ page }, title: stri
   await expect(linkedEventRow(page, title)).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
 });
 
-Then(/^the list offers no way to remove the event "([^"]*)"$/, async ({ page }, title: string) => {
-  await expect(linkedEventRow(page, title)).toBeVisible();
-  await expect(eventCardOf(page).getByTestId("entity-link-menu-trigger")).toHaveCount(0);
-});
+Then(
+  /^the event card offers no way to remove the event "([^"]*)"$/,
+  async ({ page }, title: string) => {
+    await expect(linkedEventRow(page, title)).toBeVisible();
+    await expect(eventCardOf(page).getByTestId("entity-link-menu-trigger")).toHaveCount(0);
+  },
+);
 
 Then(/^the calendar event "([^"]*)" is open$/, async ({ page }, title: string) => {
   await expect(page.getByTestId("event-details-modal")).toContainText(title, {

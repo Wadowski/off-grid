@@ -11,10 +11,12 @@ export const MobileItemViewToggle = ({
   tab,
   openCount,
   doneCount,
+  linkCount,
   onChange,
 }: MobileItemViewToggleProps) => {
   const { t } = useTranslation();
   const textIds = toListTabTextIds(listType);
+  const linksLabel = t("lists.links.tab");
 
   return (
     <SegmentedControl
@@ -30,6 +32,13 @@ export const MobileItemViewToggle = ({
         {
           value: "done",
           label: t("lists.mobile.openTab", { label: t(textIds.done), count: doneCount }),
+        },
+        {
+          value: "links",
+          label:
+            linkCount === null
+              ? linksLabel
+              : t("lists.mobile.openTab", { label: linksLabel, count: linkCount }),
         },
       ]}
     />

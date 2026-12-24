@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { RemoveLinkConfirmation } from "../../../../files/components/remove-link-confirmation/remove-link-confirmation.js";
 import type { RemoveLinkTarget } from "../../../../files/types.js";
 import { toEntityLinkItems } from "../../../../relations/to-entity-link-items.js";
-import { toLinkedIds } from "../../../../relations/to-linked-ids.js";
+import { toLinkedIdsByType } from "../../../../relations/to-linked-ids-by-type.js";
 import { FileLinksEmpty } from "../file-links-empty/file-links-empty.js";
 import { LinkAction } from "../../../../link-picker/components/link-action/link-action.js";
 import { toLinkTargetTypes } from "../../../../link-picker/to-link-target-types.js";
@@ -59,11 +59,7 @@ export const FileLinks = ({
         subject={{ type: "file", id: fileId }}
         targetTypes={toLinkTargetTypes("file")}
         familyId={familyId}
-        linkedIdsByType={{
-          "calendar-event": toLinkedIds(links.links, "calendar-event"),
-          file: toLinkedIds(links.links, "file"),
-          note: toLinkedIds(links.links, "note"),
-        }}
+        linkedIdsByType={toLinkedIdsByType(links.links)}
         onLinked={() => void links.refreshQuietly()}
       />
     );

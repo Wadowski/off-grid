@@ -3,9 +3,7 @@
 
 import { EntityLinkList, EntityLinkListSkeleton, Text } from "@offgrid/ui";
 import { AsyncResourceFailed } from "../../../../async-resource/async-resource-failed/async-resource-failed.js";
-import { subscribeEventsChanged } from "../../../../calendar-events/subscribe-events-changed.js";
 import { CALENDAR_PROBLEM_TEXT_IDS } from "../../../../lists/constants.js";
-import { useEntityLinkItems } from "../../../../relations/use-entity-link-items.js";
 import { ListEventButton } from "../list-event-button/list-event-button.js";
 import { ListEventDialog } from "../list-event-dialog/list-event-dialog.js";
 import { listEventBarStyle, listEventMessageStyle, listEventSectionStyle } from "./styles.js";
@@ -14,18 +12,11 @@ import type { ListEventSectionProps } from "./types.js";
 export const ListEventSection = ({
   listId,
   listTitle,
-  listFamilyId,
   canCreate,
   compact,
   creation,
+  links,
 }: ListEventSectionProps) => {
-  const links = useEntityLinkItems(
-    "list",
-    listId,
-    listFamilyId ?? undefined,
-    "view",
-    subscribeEventsChanged,
-  );
   const events = links.items.filter((item) => item.entityType === "calendar-event");
   const variant = compact ? "compact" : "full";
 
@@ -84,7 +75,7 @@ export const ListEventSection = ({
         <ListEventDialog
           listId={listId}
           listTitle={listTitle}
-          listFamilyId={listFamilyId}
+          listFamilyId={links.familyId}
           onClose={() => {
             creation.stop();
             links.reload();
