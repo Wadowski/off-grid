@@ -8,19 +8,18 @@ Feature: The controls to create, trash and share lists
   lists page, on a desktop screen and on a phone. A person who can only view a
   list sees that, and has none of these controls.
 
-  @wip @screen:lists-desktop-new
+  @screen:lists-desktop-new
   Scenario: The new list dialog on a desktop screen
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the new list dialog on a desktop screen
     Then the new list dialog asks for a name, a type and a place
 
-  @wip @screen:lists-mobile-new
+  @screen:lists-mobile-new
   Scenario: The new list dialog on a phone
     Given I am signed in as "Anna Kowalska", a regular member
     When Anna opens the new list dialog on a phone
     Then the new list dialog asks for a name, a type and a place
 
-  @wip
   Scenario: A list without a name is not created
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has opened the new list dialog
@@ -28,28 +27,27 @@ Feature: The controls to create, trash and share lists
     Then Anna is asked to enter a name for the list
     And Anna has no lists
 
-  @wip
   Scenario: Cancelling the new list dialog creates nothing
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has opened the new list dialog
     When Anna types the name "Groceries" and cancels the new list dialog
     Then Anna has no lists
 
-  @wip @screen:lists-desktop-trash-confirm
+  @screen:lists-desktop-trash-confirm
   Scenario: Moving a list to the trash asks for confirmation
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
     When Anna chooses to move the list "Groceries" to the trash
     Then Anna is asked to confirm moving the list to the trash
 
-  @wip @screen:lists-mobile-actions
+  @screen:lists-mobile-actions
   Scenario: The list actions on a phone offer the trash
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
     When Anna opens the list actions of "Groceries" on a phone
     Then the list actions offer to move the list to the trash
 
-  @wip @screen:lists-desktop-view-only
+  @screen:lists-desktop-view-only
   Scenario: A view sharee sees that the list is view only and has no list actions
     Given I am signed in as "Anna Kowalska", a regular member
     And Ben has a personal shopping list "Groceries" with the item "Milk"
@@ -58,21 +56,21 @@ Feature: The controls to create, trash and share lists
     Then Anna sees that the list is view only
     And Anna has no actions to share or delete the list
 
-  @wip @screen:lists-desktop-share
+  @screen:lists-desktop-share
   Scenario: The list share dialog on a desktop screen
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
     When Anna opens the share dialog of the list "Groceries" on a desktop screen
     Then the list share dialog says that the list is not shared yet
 
-  @wip @screen:lists-mobile-share
+  @screen:lists-mobile-share
   Scenario: The list share dialog on a phone
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
     When Anna opens the share dialog of the list "Groceries" on a phone
     Then the list share dialog says that the list is not shared yet
 
-  @wip @a11y
+  @a11y
   Scenario: The list dialogs have no accessibility violations in light and dark themes
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"

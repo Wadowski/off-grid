@@ -7,7 +7,6 @@ Feature: Assigning items
   A person assigns an item on a family list to one family member, so that
   everybody sees who is taking care of it.
 
-  @wip
   Scenario: I assign an item to a family member
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -16,7 +15,6 @@ Feature: Assigning items
     Then Anna sees the item "Milk" assigned to Ben
     And Ben sees the item "Milk" assigned to Ben
 
-  @wip
   Scenario: An assignment does not send a notice
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"

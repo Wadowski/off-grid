@@ -15,6 +15,8 @@ import type { ListItemRowBody, ListsWorld } from "../support/factories/types.js"
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { webBaseUrl } from "../support/stack.js";
+import { listedItemOf } from "../support/list-items-of.js";
+import { ensureSignedIn } from "../support/ensure-signed-in.js";
 import { storedListNamed } from "../support/stored-list-named.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -258,25 +260,19 @@ When(/^Anna checks the item "([^"]*)"$/, async ({ page, world }, text: string) =
 });
 
 When(/^Ben marks the item "([^"]*)" as bought$/, async ({ world }, text: string) => {
-  const list = Object.values(listsOf(world).lists).find((stored) => stored.familyId !== null);
-  if (list === undefined) {
-    throw new Error("No family list is set up for this scenario.");
-  }
-  const staleVersion = seenVersionsOf(world).get(text);
-  if (staleVersion === undefined) {
-    throw new Error(`Ben has not opened the item ${text} in this scenario.`);
-  }
   const ben = await sessionOf(world, BEN);
-  const item = itemNamed(await itemsOf(world, ben, list.id, list.familyId), text);
+  const { list, item } = await listedItemOf(world, ben, text);
+  const version = seenVersionsOf(world).get(text) ?? item.version;
   conflictReplies.set(
     world,
-    await checkListItemAs(world.api, ben, item.id, staleVersion, list.familyId),
+    await checkListItemAs(world.api, ben, item.id, version, list.familyId),
   );
 });
 
 Then(
   /^Anna sees the item "([^"]*)" on the list "([^"]*)"$/,
   async ({ page, world }, text: string, title: string) => {
+    await ensureSignedIn(page, world);
     if (!page.url().includes(storedListNamed(world, title).id)) {
       await openListAs(page, world, title);
     }

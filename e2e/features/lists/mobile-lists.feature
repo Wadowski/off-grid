@@ -123,7 +123,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     And Anna opens the actions of the item "Milk" with the keyboard
     Then the item actions are announced to assistive technology
 
-  @a11y @wip
+  @a11y
   Scenario: The list detail has no accessibility violations in light and dark themes
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
@@ -132,7 +132,7 @@ Feature: The phone lists screens with the collections, the list and the list det
     When Anna opens the list "Groceries" on a phone in the dark theme
     Then the list detail has no accessibility violations
 
-  @wip @a11y
+  @a11y
   Scenario: The Collections and collection screens have no accessibility violations in light and dark themes
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"

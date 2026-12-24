@@ -59,7 +59,7 @@ Feature: Items on a list
     And Anna sees the item "Bread" to buy
     And Anna sees the done group below the open items
 
-  @wip @a11y
+  @a11y
   Scenario: I check an item with the keyboard
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
@@ -69,7 +69,6 @@ Feature: Items on a list
     Then the item "Milk" is bought
     And the checkbox of the item "Milk" is checked
 
-  @wip
   Scenario: Adding an item with Enter keeps the add field focused and empty
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
@@ -78,7 +77,6 @@ Feature: Items on a list
     Then Anna sees the item "Eggs" on the list "Groceries"
     And the add field is empty and focused
 
-  @wip
   Scenario: A change made by Ben appears for Anna without a reload
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna and Ben are both members of the family "Home"
@@ -88,7 +86,6 @@ Feature: Items on a list
     Then Anna sees the item "Milk" as bought without reloading the page
     And Anna is told the list was changed by someone else
 
-  @wip
   Scenario: A view sharee cannot check or add items
     Given I am signed in as "Anna Kowalska", a regular member
     And Ben has a personal shopping list "Groceries" with the item "Milk"
@@ -97,7 +94,7 @@ Feature: Items on a list
     Then Anna sees the item "Milk" without a checkbox
     And Anna sees no add field on the list "Groceries"
 
-  @wip @a11y
+  @a11y
   Scenario: The list detail with items has no accessibility violations in light and dark themes
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk" marked as bought and the item "Bread" to buy

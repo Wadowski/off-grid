@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { ListItemBody, StoredList } from "./factories/types.js";
 export type PageColumnMeasurement = {
   readonly path: string;
   readonly columnCount: number;
@@ -121,3 +122,8 @@ export type FoodKey = "food" | "foodOther";
 export type DiscoveryMeal = { id: string; title: string };
 
 export type CoverPhoto = { id: string; name: string };
+
+export type ListedItem = {
+  readonly list: StoredList;
+  readonly item: ListItemBody & { readonly text: string; readonly status: string };
+};
