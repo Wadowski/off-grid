@@ -24,6 +24,7 @@ const DESKTOP_HEIGHT = 900;
 const LIST_PATH_PREFIX = "/lists/all";
 const ANNA = "Anna";
 const BEN = "Ben";
+const KEYBOARD_TAB_LIMIT = 100;
 
 const bodyOf = (response: JsonResponse): unknown => response.body;
 
@@ -138,6 +139,20 @@ const itemRowOf = (page: Page, text: string): Locator =>
 const checkboxOf = (page: Page, text: string): Locator =>
   itemRowOf(page, text).getByRole("checkbox");
 
+const isFocused = (locator: Locator): Promise<boolean> =>
+  locator.evaluate((element) => element === document.activeElement);
+
+const tabToCheckboxOf = async (page: Page, text: string): Promise<void> => {
+  const checkbox = checkboxOf(page, text);
+  for (let press = 0; press < KEYBOARD_TAB_LIMIT; press++) {
+    if (await isFocused(checkbox)) {
+      return;
+    }
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`The keyboard could not reach the checkbox of the item ${text}.`);
+};
+
 const selectPhoneTabHoldingDoneState = async (page: Page, done: boolean): Promise<void> => {
   const detail = page.getByTestId("lists-mobile-detail");
   if ((await detail.count()) === 0) {
@@ -242,6 +257,26 @@ When(/^Anna opens the list "([^"]*)"$/, async ({ page, world }, title: string) =
   await openListAs(page, world, title);
 });
 
+Given(/^Anna has opened the list "([^"]*)"$/, async ({ page, world }, title: string) => {
+  await openListAs(page, world, title);
+  await expect(page.getByRole("combobox", { name: "Add an item" })).toBeVisible();
+});
+
+When(
+  /^Anna moves to the checkbox of the item "([^"]*)" with the keyboard$/,
+  async ({ page }, text: string) => {
+    await tabToCheckboxOf(page, text);
+  },
+);
+
+When(
+  /^Anna presses Space on the checkbox of the item "([^"]*)"$/,
+  async ({ page }, text: string) => {
+    await expect(checkboxOf(page, text)).toBeFocused();
+    await page.keyboard.press("Space");
+  },
+);
+
 When(/^Anna marks the item "([^"]*)" as bought$/, async ({ page, world }, text: string) => {
   await openListWithItemAs(page, world, text);
   await checkboxOf(page, text).check();
@@ -336,6 +371,10 @@ Then(/^the item "([^"]*)" is checked$/, async ({ page }, text: string) => {
 
 Then(/^the item "([^"]*)" is not checked$/, async ({ page }, text: string) => {
   await expect(checkboxOf(page, text)).not.toBeChecked();
+});
+
+Then(/^the checkbox of the item "([^"]*)" is checked$/, async ({ page }, text: string) => {
+  await expect(checkboxOf(page, text)).toBeChecked();
 });
 
 Then(/^Ben is told the item was changed by someone else$/, async ({ world }) => {

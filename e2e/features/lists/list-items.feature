@@ -1,10 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-# Decisions: ADR 0066 section 2 (item status comes from the lookup table of the
-# list type; checked is derived from status; check and uncheck are version
-# checked) and section 6 (a stale change is refused with a conflict).
-
 @module:lists
 Feature: Items on a list
 
@@ -63,7 +59,7 @@ Feature: Items on a list
     And Anna sees the item "Bread" to buy
     And Anna sees the done group below the open items
 
-  @wip @a11y
+  @a11y
   Scenario: I check an item with the keyboard
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries" with the item "Milk"
@@ -73,14 +69,13 @@ Feature: Items on a list
     Then the item "Milk" is bought
     And the checkbox of the item "Milk" is checked
 
-  @wip
   Scenario: Adding an item with Enter keeps the add field focused and empty
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
     And Anna has opened the list "Groceries"
-    When Anna types "Eggs" in the add field and presses Enter
+    When Anna types the item "Eggs" into the add field and presses Enter
     Then Anna sees the item "Eggs" on the list "Groceries"
-    And the add field is empty and focused
+    And the add field is focused and empty
 
   @wip
   Scenario: A change made by Ben appears for Anna without a reload
