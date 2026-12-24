@@ -7,12 +7,13 @@ import type { ListAccess } from "./types.js";
 
 export const useListReadOnly = (listId: string | null): ListAccess => {
   const shared = useListSharedWithMe();
-  const readOnly = useMemo(
-    () =>
-      shared.groups.some((group) =>
-        group.lists.some((list) => list.id === listId && list.accessType === "view"),
-      ),
+  const received = useMemo(
+    () => shared.groups.flatMap((group) => group.lists).find((list) => list.id === listId),
     [listId, shared.groups],
   );
-  return { readOnly, isResolved: shared.hasLoaded };
+  return {
+    readOnly: received?.accessType === "view",
+    isResolved: shared.hasLoaded,
+    canManage: shared.hasLoaded && received === undefined,
+  };
 };

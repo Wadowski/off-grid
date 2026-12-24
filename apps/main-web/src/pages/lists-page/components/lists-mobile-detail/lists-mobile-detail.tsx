@@ -8,6 +8,7 @@ import { toMemberListFamilyId } from "../../../../lists/calendar-event/to-member
 import { useListEventCreation } from "../../../../lists/calendar-event/use-list-event-creation.js";
 import { useListLinks } from "../../../../lists/links/use-list-links.js";
 import type { ListsOutletContext } from "../../../../lists/types.js";
+import { ListHeaderActions } from "../list-header-actions/list-header-actions.js";
 import { ListEventSection } from "../list-event-section/list-event-section.js";
 import { ListLinksSection } from "../list-links-section/list-links-section.js";
 import { toListsPath } from "../../../../lists/to-lists-path.js";
@@ -41,6 +42,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
     assignees,
     readOnly,
     canCreateEvent,
+    canManage,
     groups,
     isLoading,
     isFailed,
@@ -154,7 +156,11 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
 
   return (
     <section style={mobileDetailScreenStyle} data-testid="lists-mobile-detail">
-      <MobileDetailTopBar title={renderTitle()} backTo={toListsPath({ view })} />
+      <MobileDetailTopBar
+        title={renderTitle()}
+        backTo={toListsPath({ view })}
+        actions={canManage ? <ListHeaderActions listId={listId} /> : null}
+      />
       <div style={mobileDetailBodyStyle}>
         {list === null ? null : (
           <div className="og-meta-list" style={mobileDetailMetaStyle}>

@@ -11,7 +11,7 @@ import {
 } from "./styles.js";
 import type { MobileDetailTopBarProps } from "./types.js";
 
-export const MobileDetailTopBar = ({ title, backTo }: MobileDetailTopBarProps) => (
+export const MobileDetailTopBar = ({ title, backTo, actions }: MobileDetailTopBarProps) => (
   <header style={mobileDetailTopBarStyle} data-testid={LISTS_MOBILE_HEADER_TEST_IDS.header}>
     {renderMobileListLink(backTo, {
       style: mobileDetailBackStyle,
@@ -26,5 +26,6 @@ export const MobileDetailTopBar = ({ title, backTo }: MobileDetailTopBarProps) =
       ),
     })}
     <div style={mobileDetailTitleStyle}>{title}</div>
+    {actions}
   </header>
 );

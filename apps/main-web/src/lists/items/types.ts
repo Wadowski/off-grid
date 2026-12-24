@@ -69,6 +69,7 @@ export type ListDetailResource =
 export type ListAccess = {
   readonly readOnly: boolean;
   readonly isResolved: boolean;
+  readonly canManage: boolean;
 };
 
 export type MobileListTabTextIds = {

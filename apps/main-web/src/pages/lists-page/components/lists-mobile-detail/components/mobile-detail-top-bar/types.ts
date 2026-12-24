@@ -6,4 +6,5 @@ import type { ReactNode } from "react";
 export type MobileDetailTopBarProps = {
   readonly title: ReactNode;
   readonly backTo: string;
+  readonly actions?: ReactNode;
 };

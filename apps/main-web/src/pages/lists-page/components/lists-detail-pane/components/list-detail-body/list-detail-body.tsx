@@ -6,6 +6,7 @@ import { toMemberListFamilyId } from "../../../../../../lists/calendar-event/to-
 import { useListEventCreation } from "../../../../../../lists/calendar-event/use-list-event-creation.js";
 import { useListLinks } from "../../../../../../lists/links/use-list-links.js";
 import type { ListsOutletContext } from "../../../../../../lists/types.js";
+import { ListHeaderActions } from "../../../list-header-actions/list-header-actions.js";
 import { ListEventSection } from "../../../list-event-section/list-event-section.js";
 import { ListLinksSection } from "../../../list-links-section/list-links-section.js";
 import { useListDetailScreen } from "../../../../../../lists/items/use-list-detail-screen.js";
@@ -25,6 +26,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
     assignees,
     readOnly,
     canCreateEvent,
+    canManage,
     groups,
     isLoading,
     isFailed,
@@ -80,6 +82,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
           }
           doneCount={groups.done.length}
           totalCount={items.state.items.length}
+          actions={canManage ? <ListHeaderActions listId={listId} /> : null}
         />
       )}
       {items.state.notice === "none" ? null : (

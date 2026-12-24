@@ -17,6 +17,7 @@ export const ListDetailHeader = ({
   spaceName,
   doneCount,
   totalCount,
+  actions,
 }: ListDetailHeaderProps) => (
   <header data-testid="list-detail-header" style={listDetailHeaderStyle}>
     <div style={listDetailTitleRowStyle}>
@@ -45,6 +46,7 @@ export const ListDetailHeader = ({
           {spaceName === null ? null : <Text variant="caption" value={spaceName} />}
         </div>
       </div>
+      {actions}
     </div>
     {totalCount === 0 ? null : (
       <ListDetailProgress listType={listType} doneCount={doneCount} totalCount={totalCount} />
