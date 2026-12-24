@@ -80,7 +80,9 @@ describe("GET /lists/:id/mentionables route", { timeout: 60_000 }, () => {
     });
 
   const namesIn = (body: string): string[] =>
-    (JSON.parse(body) as { users: { displayName: string }[] }).users.map((user) => user.displayName);
+    (JSON.parse(body) as { users: { displayName: string }[] }).users.map(
+      (user) => user.displayName,
+    );
 
   it("answers the owner of a personal list with the sharees and not the owner", async () => {
     const response = await get(await createPersonalList(), owner);

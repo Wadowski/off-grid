@@ -28,7 +28,5 @@ export const listSharedWithMe = (
       tx,
       lists.map((list) => list.listId),
     );
-    return groupSharedListsBySharer(
-      toSharedListEntries(shares, lists, sharers, mentionsByListId),
-    );
+    return groupSharedListsBySharer(toSharedListEntries(shares, lists, sharers, mentionsByListId));
   });
