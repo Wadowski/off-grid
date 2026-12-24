@@ -12,7 +12,8 @@ export const insertMealPlanItem = async (
     data: {
       id: item.id,
       mealPlanId: item.mealPlanId,
-      userId: item.userId,
+      userId: item.owner.userId,
+      familyId: item.owner.familyId,
       mealVersionId: item.mealVersionId,
       foodType: item.foodType,
       startTime: item.startTime,

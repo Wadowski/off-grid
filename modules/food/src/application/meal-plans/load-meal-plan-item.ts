@@ -4,16 +4,22 @@
 import type { ModuleTransaction } from "@offgrid/db";
 import { findMealPlanItem } from "../../infrastructure/meal-plans/find-meal-plan-item.js";
 import { parsePlanDate } from "../../domain/meal-plans/parse-plan-date.js";
-import type { MealPlanItemRow } from "../../types.js";
+import type { MealPlanActor, MealPlanItemRow } from "../../types.js";
 import { MealPlanItemNotFoundError } from "../errors/meal-plan-item-not-found-error.js";
+import { ownersVisibleTo } from "./owners-visible-to.js";
 
 export const loadMealPlanItem = async (
   tx: ModuleTransaction,
-  userId: string,
+  actor: MealPlanActor,
   date: string,
   itemId: string,
 ): Promise<MealPlanItemRow> => {
-  const item = await findMealPlanItem(tx, userId, parsePlanDate(date), itemId);
+  const item = await findMealPlanItem(
+    tx,
+    ownersVisibleTo(actor, "all"),
+    parsePlanDate(date),
+    itemId,
+  );
   if (item === null) {
     throw new MealPlanItemNotFoundError();
   }

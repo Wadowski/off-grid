@@ -20,7 +20,12 @@ export const registerRemoveFoodMealPlanItem = (
         return sendValidationFailed(reply, params.error);
       }
       try {
-        await removeMealPlanItem(context.db, userId, params.data.date, params.data.itemId);
+        await removeMealPlanItem(
+          context.db,
+          { userId, familyId: context.currentFamilyId(request) },
+          params.data.date,
+          params.data.itemId,
+        );
         return reply.code(204).send();
       } catch (error) {
         return sendMealPlanError(reply, error);

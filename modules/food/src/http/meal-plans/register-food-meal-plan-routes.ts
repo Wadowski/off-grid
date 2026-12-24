@@ -7,6 +7,7 @@ import { registerAddFoodMealPlanItem } from "./register-add-food-meal-plan-item.
 import { registerListFoodMealPlans } from "./register-list-food-meal-plans.js";
 import { registerMoveFoodMealPlanItem } from "./register-move-food-meal-plan-item.js";
 import { registerRemoveFoodMealPlanItem } from "./register-remove-food-meal-plan-item.js";
+import { registerSetFoodMealPlanItemAssignees } from "./register-set-food-meal-plan-item-assignees.js";
 import { registerSetFoodMealPlanNotes } from "./register-set-food-meal-plan-notes.js";
 import { registerUpdateFoodMealPlanItem } from "./register-update-food-meal-plan-item.js";
 
@@ -20,4 +21,5 @@ export const registerFoodMealPlanRoutes = (
   registerMoveFoodMealPlanItem(api, context);
   registerRemoveFoodMealPlanItem(api, context);
   registerSetFoodMealPlanNotes(api, context);
+  registerSetFoodMealPlanItemAssignees(api, context);
 };

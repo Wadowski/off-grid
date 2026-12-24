@@ -30,7 +30,12 @@ export const registerAddFoodMealPlanItem = (
         return sendValidationFailed(reply, body.error);
       }
       try {
-        const item = await addMealPlanItem(context.db, userId, params.data.date, body.data);
+        const item = await addMealPlanItem(
+          context.db,
+          { userId, familyId: context.currentFamilyId(request) },
+          params.data.date,
+          body.data,
+        );
         const locale = parseRequestedLocale(request.headers["accept-language"]);
         return reply
           .code(201)

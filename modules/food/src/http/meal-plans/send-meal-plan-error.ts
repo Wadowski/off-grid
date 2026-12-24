@@ -4,6 +4,11 @@
 import { sendError, sendNotFound } from "@offgrid/http";
 import type { FastifyReply } from "fastify";
 import { MealNotFoundError } from "../../application/errors/meal-not-found-error.js";
+import { MealPlanAssigneeUnknownError } from "../../application/errors/meal-plan-assignee-unknown-error.js";
+import { MealPlanFamilyRequiredError } from "../../application/errors/meal-plan-family-required-error.js";
+import { MealPlanForbiddenError } from "../../application/errors/meal-plan-forbidden-error.js";
+import { MealPlanMemberNotFoundError } from "../../application/errors/meal-plan-member-not-found-error.js";
+import { MealPlanPersonalAssigneesError } from "../../application/errors/meal-plan-personal-assignees-error.js";
 import { MealPlanItemNotFoundError } from "../../application/errors/meal-plan-item-not-found-error.js";
 import { MealPlanMealArchivedError } from "../../application/errors/meal-plan-meal-archived-error.js";
 import { MealPlanNotFoundError } from "../../application/errors/meal-plan-not-found-error.js";
@@ -15,9 +20,20 @@ export const sendMealPlanError = (reply: FastifyReply, error: unknown) => {
   if (
     error instanceof MealNotFoundError ||
     error instanceof MealPlanNotFoundError ||
-    error instanceof MealPlanItemNotFoundError
+    error instanceof MealPlanItemNotFoundError ||
+    error instanceof MealPlanMemberNotFoundError
   ) {
     return sendNotFound(reply);
+  }
+  if (error instanceof MealPlanForbiddenError) {
+    return sendError(reply, 403, "FORBIDDEN", error.message);
+  }
+  if (
+    error instanceof MealPlanAssigneeUnknownError ||
+    error instanceof MealPlanFamilyRequiredError ||
+    error instanceof MealPlanPersonalAssigneesError
+  ) {
+    return sendError(reply, 400, "VALIDATION_FAILED", error.message);
   }
   if (error instanceof MealPlanRevisionConflictError) {
     return reply.code(409).send({

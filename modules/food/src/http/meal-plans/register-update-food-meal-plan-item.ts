@@ -32,7 +32,7 @@ export const registerUpdateFoodMealPlanItem = (
       try {
         const item = await updateMealPlanItem(
           context.db,
-          userId,
+          { userId, familyId: context.currentFamilyId(request) },
           params.data.date,
           params.data.itemId,
           body.data,
