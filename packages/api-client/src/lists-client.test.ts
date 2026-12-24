@@ -326,7 +326,11 @@ const storedList = {
 
 describe("createListsClient createList", () => {
   it("posts the list with the family header for a family list", async () => {
-    const { lists, transport } = listsWith({ ...storedList, ownerUserId: null, ownerFamilyId: FAMILY_ID });
+    const { lists, transport } = listsWith({
+      ...storedList,
+      ownerUserId: null,
+      ownerFamilyId: FAMILY_ID,
+    });
 
     await lists.createList(
       { scope: "family", title: "Groceries", listType: "shopping" },
