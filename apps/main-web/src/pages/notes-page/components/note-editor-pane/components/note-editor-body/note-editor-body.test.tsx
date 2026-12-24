@@ -69,15 +69,20 @@ const renderBody = (overrides: Partial<NoteEditorBodyProps> = {}) => {
 };
 
 describe("NoteEditorBody", () => {
-  it("keeps the desktop header and a floating toolbar on desktop", () => {
+  it("offers no toolbar while the note is shown rendered", () => {
     renderBody();
+    expect(screen.queryByTestId("formatting-toolbar")).not.toBeInTheDocument();
+  });
+
+  it("keeps the desktop header and a sticky toolbar above the raw source on desktop", () => {
+    renderBody({ initialMode: "raw" });
     expect(screen.getByTestId("editor-header")).toBeInTheDocument();
     expect(screen.queryByTestId("mobile-editor-header")).not.toBeInTheDocument();
     expect(screen.getByTestId("formatting-toolbar")).toHaveStyle({ position: "sticky" });
   });
 
   it("renders the phone top bar with the back link and a docked toolbar on a phone", () => {
-    renderBody({ phone: true });
+    renderBody({ phone: true, initialMode: "raw" });
     expect(screen.getByTestId("mobile-editor-header")).toBeInTheDocument();
     expect(screen.queryByTestId("editor-header")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to Recipes" })).toBeInTheDocument();
@@ -107,7 +112,7 @@ const TabBarHarness = ({ children }: { children: ReactNode }) => {
 };
 
 const renderPhoneEditor = () =>
-  render(<TabBarHarness>{bodyOf(propsOf({ phone: true }))}</TabBarHarness>);
+  render(<TabBarHarness>{bodyOf(propsOf({ phone: true, initialMode: "raw" }))}</TabBarHarness>);
 
 describe("NoteEditorBody phone tab bar", () => {
   beforeEach(() => {

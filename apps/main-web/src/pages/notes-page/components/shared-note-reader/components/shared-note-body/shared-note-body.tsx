@@ -3,10 +3,8 @@
 
 import { Text } from "@offgrid/ui";
 import { useIsNarrow } from "../../../../../../media/use-is-narrow.js";
-import { revealLinkedItems } from "../../../../../../notes/links/reveal-linked-items.js";
 import { useNoteLinkItems } from "../../../../../../notes/links/use-note-link-items.js";
 import { AccessLabel } from "../../../access-label/access-label.js";
-import { BacklinksChip } from "../../../note-editor-pane/components/backlinks-chip/backlinks-chip.js";
 import { NoteLinksSection } from "../../../note-editor-pane/components/note-links-section/note-links-section.js";
 import {
   sharedNoteBodyContentStyle,
@@ -18,7 +16,6 @@ import type { SharedNoteBodyProps } from "./types.js";
 export const SharedNoteBody = ({ note, sharerName }: SharedNoteBodyProps) => {
   const links = useNoteLinkItems(note.id, null, "view");
   const isNarrow = useIsNarrow();
-  const linkCount = links.status === "ready" ? links.items.length : 0;
   return (
     <article style={sharedNoteBodyContentStyle}>
       <header style={sharedNoteBodyHeaderStyle}>
@@ -26,7 +23,6 @@ export const SharedNoteBody = ({ note, sharerName }: SharedNoteBodyProps) => {
           <Text variant="caption" textId="notes.shared.sharedBy" values={{ name: sharerName }} />
         )}
         <AccessLabel canEdit={note.access !== "view"} />
-        <BacklinksChip count={linkCount} onActivate={revealLinkedItems} />
       </header>
       {note.title.length === 0 ? (
         <Text variant="heading" textId="notes.mobile.untitled" data-testid="note-title" />

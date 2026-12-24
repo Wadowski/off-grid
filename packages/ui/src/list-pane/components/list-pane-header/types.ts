@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { ParseKeys } from "i18next";
+import type { ReactNode } from "react";
 import type { SelectOption } from "../../../select/types.js";
 
 export type ListPaneHeaderLabels = {
@@ -19,7 +20,13 @@ export type ListPaneHeaderTestIds = {
 
 export type ListPaneCountKind = "items" | "results";
 
+export type ListPaneHeading = {
+  readonly title: ReactNode;
+  readonly action: ReactNode;
+};
+
 export type ListPaneHeaderProps = {
+  readonly heading?: ListPaneHeading;
   readonly labels: ListPaneHeaderLabels;
   readonly testIds: ListPaneHeaderTestIds;
   readonly filterPlaceholder: string;

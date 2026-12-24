@@ -10,5 +10,6 @@ export const NewNoteButton = ({ composing, onCompose }: NewNoteButtonProps) => (
     onClick={onCompose}
     labelTextId="notes.list.newNote"
     testId="notes-list-new-note"
+    fullWidth={false}
   />
 );

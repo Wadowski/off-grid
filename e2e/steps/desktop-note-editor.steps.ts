@@ -575,6 +575,21 @@ Then(/^Ben sees the title "([^"]*)" as read-only text$/, async ({ page, world },
   await expect((await personPage(page, world, "Ben")).getByTestId("note-title")).toHaveText(title);
 });
 
+Then("Anna sees no formatting toolbar", async ({ page }) => {
+  await expect(page.getByTestId("note-raw-editor")).toHaveCount(0);
+  await expect(page.getByTestId("formatting-toolbar")).toHaveCount(0);
+});
+
+Then("Anna sees the formatting toolbar", async ({ page }) => {
+  await expect(page.getByTestId("formatting-toolbar")).toBeVisible();
+});
+
+When("Ben switches the note to Raw", async ({ page, world }) => {
+  const ben = await personPage(page, world, "Ben");
+  await switchMode(ben, "raw");
+  await expect(ben.getByTestId("note-raw-editor")).toBeVisible();
+});
+
 Then("Ben sees no formatting toolbar", async ({ page, world }) => {
   await expect(
     (await personPage(page, world, "Ben")).getByTestId("formatting-toolbar"),

@@ -3,24 +3,22 @@
 
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
+import { HEADER_HEIGHT } from "../../../../../../layouts/app-shell/constants.js";
 
 export const formattingToolbarStyle: CSSProperties = {
   position: "sticky",
-  bottom: tokens.space[3],
-  justifySelf: "center",
+  top: HEADER_HEIGHT,
+  zIndex: 10,
   display: "flex",
   flexWrap: "nowrap",
   alignItems: "center",
   gap: tokens.space[1],
-  width: "max-content",
-  maxWidth: "100%",
   minWidth: 0,
+  maxWidth: "100%",
   overflowX: "auto",
-  padding: tokens.space[1],
-  borderRadius: cssVar("radius-sm"),
-  border: `1px solid ${cssVar("color-line")}`,
-  background: cssVar("color-surface-high"),
-  boxShadow: cssVar("elevation-2"),
+  padding: `${tokens.space[1]} 0`,
+  borderBottom: `1px solid ${cssVar("color-line")}`,
+  background: cssVar("color-surface"),
 };
 
 export const formattingToolbarDockedStyle = (dockedBottom: string): CSSProperties => ({

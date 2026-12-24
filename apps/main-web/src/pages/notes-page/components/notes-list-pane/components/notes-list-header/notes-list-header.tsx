@@ -9,6 +9,8 @@ import { NOTES_LIST_HEADER_LABELS, NOTES_LIST_HEADER_TEST_IDS } from "./constant
 import type { NotesListHeaderProps } from "./types.js";
 
 export const NotesListHeader = ({
+  title,
+  action,
   filterValue,
   onFilterChange,
   sort,
@@ -27,6 +29,7 @@ export const NotesListHeader = ({
 
   return (
     <ListPaneHeader
+      heading={{ title, action }}
       labels={NOTES_LIST_HEADER_LABELS}
       testIds={NOTES_LIST_HEADER_TEST_IDS}
       filterPlaceholder={t("notes.list.filterPlaceholder")}

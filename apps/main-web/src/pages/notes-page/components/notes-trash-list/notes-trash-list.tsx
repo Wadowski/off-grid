@@ -70,6 +70,7 @@ export const NotesTrashList = ({ owner }: NotesTrashListProps) => {
             title: note.title,
             deletedLabel: toShortDate(note.deletedAt ?? note.updatedAt, i18n.language),
           }))}
+          icon="description"
           busy={action.status === "saving"}
           onRestore={(id) => {
             const note = findTrashNote(id);

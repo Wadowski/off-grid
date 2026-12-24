@@ -21,6 +21,7 @@ export type TrashListRowProps = {
   readonly testIds: TrashListRowTestIds;
   readonly title: string;
   readonly deletedLabel: string;
+  readonly icon?: string;
   readonly busy: boolean;
   readonly onRestore: () => void;
   readonly onPurge?: () => void;

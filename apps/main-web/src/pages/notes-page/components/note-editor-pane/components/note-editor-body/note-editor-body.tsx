@@ -12,11 +12,9 @@ import { useKeyboardInset } from "../../../../../../notes/editor/use-keyboard-in
 import { useMentionPicker } from "../../../../../../notes/editor/use-mention-picker.js";
 import { useNoteFormatting } from "../../../../../../notes/editor/use-note-formatting.js";
 import { useNoteMentionables } from "../../../../../../notes/editor/use-note-mentionables.js";
-import { revealLinkedItems } from "../../../../../../notes/links/reveal-linked-items.js";
 import { useNoteLinkItems } from "../../../../../../notes/links/use-note-link-items.js";
 import { canShareNote } from "../../../../../../notes/shares/can-share-note.js";
 import { useNoteShares } from "../../../../../../notes/shares/use-note-shares.js";
-import { BacklinksChip } from "../backlinks-chip/backlinks-chip.js";
 import { ConflictNotice } from "../conflict-notice/conflict-notice.js";
 import { EditorFooter } from "../editor-footer/editor-footer.js";
 import { EditorHeader } from "../editor-header/editor-header.js";
@@ -24,9 +22,9 @@ import { FormattingToolbar } from "../formatting-toolbar/formatting-toolbar.js";
 import { MarkdownPreview } from "../markdown-preview/markdown-preview.js";
 import { MentionPicker } from "../mention-picker/mention-picker.js";
 import { MobileEditorHeader } from "../mobile-editor-header/mobile-editor-header.js";
-import { NoteMetaLine } from "../note-meta-line/note-meta-line.js";
 import { NoteEditorActions } from "../note-editor-actions/note-editor-actions.js";
 import { NoteLinksSection } from "../note-links-section/note-links-section.js";
+import { NoteTitleBlock } from "../note-title-block/note-title-block.js";
 import { NoteShareDialog } from "../note-share-dialog/note-share-dialog.js";
 import { NoteTitleField } from "../note-title-field/note-title-field.js";
 import { RawEditor } from "../raw-editor/raw-editor.js";
@@ -69,7 +67,7 @@ export const NoteEditorBody = ({
   onKeepCopy,
 }: NoteEditorBodyProps) => {
   const formatting = useNoteFormatting(draft.content, onSetContent, initialMode);
-  const toolbarVisible = readOnly === false;
+  const toolbarVisible = readOnly === false && formatting.mode === "raw";
   const canManage = canShareNote(note.access, isFamily) && note.deletedAt === null;
   const [shareOpen, setShareOpen] = useState(false);
   const shareFamilyId = familyId ?? undefined;
@@ -78,8 +76,7 @@ export const NoteEditorBody = ({
   const linksMode = readOnly === false ? "edit" : "view";
   const links = useNoteLinkItems(noteId, familyId, linksMode);
   const isNarrow = useIsNarrow();
-  const linkCount = links.status === "ready" ? links.items.length : 0;
-  const keyboardInset = useKeyboardInset(phone && toolbarVisible);
+  const keyboardInset = useKeyboardInset(phone && readOnly === false);
   const keyboardOpen = keyboardInset > 0;
   useHidePhoneTabBar(keyboardOpen);
   const visibleSaveStatus = readOnly ? null : saveStatus;
@@ -160,7 +157,6 @@ export const NoteEditorBody = ({
           trailing={
             <>
               {shareButton}
-              <BacklinksChip count={linkCount} onActivate={revealLinkedItems} />
               {readOnly ? null : (
                 <NoteEditorActions
                   note={note}
@@ -178,22 +174,32 @@ export const NoteEditorBody = ({
         <ConflictNotice onReload={onReload} onKeepCopy={onKeepCopy} />
       ) : null}
       {readOnly ? <Text variant="caption" textId="notes.editor.readOnly" /> : null}
+      <NoteTitleBlock
+        isFamily={isFamily}
+        ownerLabel={ownerLabel}
+        updatedAt={note.updatedAt}
+        pinned={note.pinned}
+        sharedChip={
+          canManage && sharing.shares.length > 0 ? (
+            <SharedChip onClick={() => setShareOpen(true)} />
+          ) : null
+        }
+        title={
+          <NoteTitleField
+            title={draft.title}
+            readOnly={readOnly || formatting.mode === "preview"}
+            onChange={onSetTitle}
+            onBlur={onFlush}
+          />
+        }
+      />
+      {toolbarVisible && !phone ? (
+        <FormattingToolbar
+          onFormat={formatting.applyToolbarFormat}
+          onLink={formatting.insertLink}
+        />
+      ) : null}
       <div style={noteEditorStackStyle}>
-        <NoteMetaLine
-          isFamily={isFamily}
-          ownerLabel={ownerLabel}
-          trailing={
-            canManage && sharing.shares.length > 0 ? (
-              <SharedChip onClick={() => setShareOpen(true)} />
-            ) : null
-          }
-        />
-        <NoteTitleField
-          title={draft.title}
-          readOnly={readOnly || formatting.mode === "preview"}
-          onChange={onSetTitle}
-          onBlur={onFlush}
-        />
         {formatting.mode === "preview" ? (
           <MarkdownPreview
             content={draft.content}
@@ -223,12 +229,6 @@ export const NoteEditorBody = ({
             />
           </div>
         )}
-        {toolbarVisible && !phone ? (
-          <FormattingToolbar
-            onFormat={formatting.applyToolbarFormat}
-            onLink={formatting.insertLink}
-          />
-        ) : null}
       </div>
       {toolbarVisible && phone ? (
         <FormattingToolbar

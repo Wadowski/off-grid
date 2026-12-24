@@ -18,6 +18,7 @@ export type MobileListAccessoryBarProps = {
   readonly labels: MobileListAccessoryBarLabels;
   readonly testIds: MobileListAccessoryBarTestIds;
   readonly count: number;
+  readonly composeTextId?: ParseKeys;
   readonly composable: boolean;
   readonly composing: boolean;
   readonly bottomOffset: string;

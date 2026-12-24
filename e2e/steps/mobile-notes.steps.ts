@@ -21,7 +21,6 @@ const SCREEN_TAG = "@screen:";
 const PHONE_VIEWPORT = { width: 375, height: 812 };
 const TABLET_VIEWPORT = { width: 760, height: 1180 };
 const RESTING_BAR_MAX_GAP_PX = 48;
-const COLLECTION_CARD_SELECTOR = '[data-testid^="collection-card-"]';
 const PERSONAL_OWNER = "personal";
 const ANNA = "Anna";
 const ALL_NOTES_NAME = "All Notes";
@@ -494,7 +493,7 @@ Then(
 );
 
 Then(
-  /^the Folders screen shows the (All Notes|Pinned) card with a count of (\d+)$/,
+  /^the Folders screen shows the (All Notes|Pinned) row with a count of (\d+)$/,
   async ({ page }, name: string, count: string) => {
     const card = page.getByTestId(CARD_TEST_IDS[name] ?? "");
     await expect(card).toBeVisible();
@@ -517,21 +516,11 @@ Then(/^the folder list subtitle reads "([^"]*)"$/, async ({ page }, subtitle: st
 Then(
   /^the folder list shows the pinned note "([^"]*)" with the progress "([^"]*)"$/,
   async ({ page }, title: string, progress: string) => {
-    const pinned = page.getByTestId("pinned-section");
+    const pinned = noteRowsOf(page).first();
     await expect(pinned).toContainText(title);
     await expect(pinned).toContainText(progress);
   },
 );
-
-Then(/^the recent notes list shows "([^"]*)"$/, async ({ page }, title: string) => {
-  await expect(page.getByTestId("recent-notes-section")).toContainText(title);
-});
-
-Then(/^the recent notes list does not show "([^"]*)"$/, async ({ page }, title: string) => {
-  const recent = page.getByTestId("recent-notes-section");
-  await expect(recent).toBeVisible();
-  await expect(recent).not.toContainText(title);
-});
 
 Then(/^the folder list shows only the note "([^"]*)"$/, async ({ page, $tags }, title: string) => {
   const rows = noteRowsOf(page);
@@ -671,21 +660,6 @@ Then("the folder list action bar rests at the bottom of the visible area", async
     "the folder list action bar",
   );
 });
-
-Then(
-  "the Folders screen collection cards are laid out in more than two columns",
-  async ({ page }) => {
-    await expect(page.getByTestId(CARD_TEST_IDS["All Notes"] ?? "")).toBeVisible();
-    const cards = await page.locator(COLLECTION_CARD_SELECTOR).all();
-    const cardLefts = await Promise.all(
-      cards.map(async (card) => (await boxEdgesOf(card, "a Folders screen collection card")).left),
-    );
-    const columnLefts = new Set(cardLefts.map((left) => Math.round(left)));
-    expect(columnLefts.size, "the collection cards do not spread over the width").toBeGreaterThan(
-      2,
-    );
-  },
-);
 
 Then("the Folders screen has no accessibility violations", async ({ page }) => {
   expect(await blockingViolationDescriptions(page)).toEqual([]);

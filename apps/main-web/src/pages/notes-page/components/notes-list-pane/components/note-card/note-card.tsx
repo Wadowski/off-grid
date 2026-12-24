@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { ListCard, type ListCardProgress } from "@offgrid/ui";
+import { ListCard } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { NoteItemActions } from "../../../note-item-actions/note-item-actions.js";
@@ -13,17 +13,10 @@ import type { NoteCardProps } from "./types.js";
 export const NoteCard = ({ item, label, to, owner, folder, selected }: NoteCardProps) => {
   const { t, i18n } = useTranslation();
   const values = toNoteCardValues(item);
-  const progress: ListCardProgress | null =
+  const progress =
     values.progress === null
       ? null
-      : {
-          done: values.progress.done,
-          total: values.progress.total,
-          label: t("notes.list.progress", {
-            done: values.progress.done,
-            total: values.progress.total,
-          }),
-        };
+      : { ...values.progress, label: t("notes.list.progress", values.progress) };
   const timeLabel = formatNoteTimestamp(
     values.updatedAt,
     new Date(),

@@ -11,10 +11,11 @@ export const ListPaneNewButton = ({
   onClick,
   labelTextId,
   testId,
+  fullWidth = true,
 }: ListPaneNewButtonProps) => (
   <Button
     variant="primary"
-    fullWidth
+    fullWidth={fullWidth}
     state={composing ? "loading" : "idle"}
     onClick={onClick}
     data-testid={testId}

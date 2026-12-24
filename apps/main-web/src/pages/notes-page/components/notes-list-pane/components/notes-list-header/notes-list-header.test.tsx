@@ -7,6 +7,8 @@ import { NotesListHeader } from "./notes-list-header.js";
 import type { NotesListHeaderProps } from "./types.js";
 
 const props = (overrides: Partial<NotesListHeaderProps> = {}): NotesListHeaderProps => ({
+  title: "All Notes",
+  action: null,
   filterValue: "",
   onFilterChange: vi.fn(),
   sort: "updated",

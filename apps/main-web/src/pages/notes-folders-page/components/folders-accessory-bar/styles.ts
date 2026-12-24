@@ -14,7 +14,17 @@ export const foldersAccessoryBarStyle: CSSProperties = {
   justifyContent: "space-between",
   gap: tokens.space[3],
   padding: `${tokens.space[2]} ${tokens.space[3]}`,
-  borderRadius: tokens.radius.full,
+  borderRadius: tokens.radius.lg,
   background: cssVar("color-surface"),
   boxShadow: tokens.elevation[2],
+};
+
+export const foldersAccessoryNewFolderStyle: CSSProperties = {
+  flexShrink: 0,
+  whiteSpace: "nowrap",
+};
+
+export const foldersAccessoryComposeStyle: CSSProperties = {
+  flex: 1,
+  minWidth: 0,
 };

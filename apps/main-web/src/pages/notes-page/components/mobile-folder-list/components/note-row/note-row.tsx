@@ -1,29 +1,48 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { MobileListRow } from "@offgrid/ui";
+import { ListCard } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
+import { Link, useOutletContext } from "react-router-dom";
+import { PERSONAL_OWNER } from "../../../../../../notes/constants.js";
+import { toNoteCardLabel } from "../../../../../../notes/to-note-card-label.js";
+import type { NotesOutletContext } from "../../../../../../notes/types.js";
 import { toShortDate } from "../../../../../../notes/to-short-date.js";
+import { toNoteCardValues } from "../../../../../../notes/to-note-card-values.js";
 import { toNotesPath } from "../../../../../../notes/to-notes-path.js";
 import { NoteItemActions } from "../../../note-item-actions/note-item-actions.js";
-import { renderMobileListLink } from "../../../../render-mobile-list-link.js";
+import { NOTE_ROW_LABELS } from "./constants.js";
+import { toNoteRowTestIds } from "./to-note-row-test-ids.js";
 import type { NoteRowProps } from "./types.js";
 
-const MAX_VISIBLE_TAGS = 2;
-
 export const NoteRow = ({ owner, folder, note }: NoteRowProps) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { rail, families } = useOutletContext<NotesOutletContext>();
+  const values = toNoteCardValues(note);
+  const progress =
+    values.progress === null
+      ? null
+      : { ...values.progress, label: t("notes.mobile.todoProgress", values.progress) };
+  const label = toNoteCardLabel(
+    note,
+    rail.owners[note.ownerFamilyId ?? PERSONAL_OWNER]?.folders ?? [],
+    families,
+  );
   return (
-    <MobileListRow
-      labels={{ untitled: "notes.mobile.untitled" }}
-      testIds={{ row: `note-row-${note.id}`, date: `note-date-${note.id}` }}
+    <ListCard
+      labels={NOTE_ROW_LABELS}
+      testIds={toNoteRowTestIds(note.id)}
       to={toNotesPath({ owner, folder, noteId: note.id })}
+      selected={false}
+      label={label}
+      timeLabel={toShortDate(note.updatedAt, i18n.language)}
       title={note.title}
-      dateLabel={toShortDate(note.updatedAt, i18n.language)}
+      untitled={values.untitled}
       excerpt={note.excerpt}
-      tags={note.tags.slice(0, MAX_VISIBLE_TAGS)}
-      shared={note.shared}
-      renderLink={renderMobileListLink}
+      pinned={values.pinned}
+      progress={progress}
+      tags={note.tags}
+      shared={values.shared}
       actions={
         <NoteItemActions
           note={note}
@@ -34,6 +53,7 @@ export const NoteRow = ({ owner, folder, note }: NoteRowProps) => {
           triggerTestId={`note-item-actions-${note.id}`}
         />
       }
+      renderLink={(to, linkProps) => <Link to={to} {...linkProps} />}
     />
   );
 };

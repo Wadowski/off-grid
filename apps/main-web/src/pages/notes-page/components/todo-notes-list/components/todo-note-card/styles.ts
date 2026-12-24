@@ -4,26 +4,36 @@
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
+export const todoNoteCardTileSize = "2rem";
+
 export const todoNoteCardStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[2],
   minWidth: 0,
-  padding: `${tokens.space[2]} ${tokens.space[3]}`,
-  borderRadius: tokens.radius.md,
+  padding: tokens.space[3],
+  borderRadius: tokens.radius.lg,
   border: `1px solid ${cssVar("color-line")}`,
-  background: cssVar("color-surface-low"),
+  background: cssVar("color-surface"),
   color: cssVar("color-fg"),
 };
+
+export const todoNoteCardDueStyle = (overdue: boolean): CSSProperties => ({
+  display: "flex",
+  alignItems: "center",
+  gap: tokens.space[1],
+  color: overdue ? cssVar("color-danger") : cssVar("color-muted"),
+  fontWeight: overdue ? 600 : 400,
+});
 
 export const todoNoteCardTopRowStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
-  justifyContent: "space-between",
   gap: tokens.space[2],
   minWidth: 0,
 };
 
 export const todoNoteCardLabelStyle: CSSProperties = {
+  flex: 1,
   minWidth: 0,
   overflow: "hidden",
   color: cssVar("color-muted"),

@@ -1450,7 +1450,6 @@ export const en = {
       done: "Mark done",
       flag: {
         mark: "Mark as to-do",
-        marked: "To-do",
         remove: "Remove from to-do",
         dueChip: "Due {{date}}",
         addDate: "Add end date",
@@ -1478,8 +1477,6 @@ export const en = {
       region: "To-do notes",
     },
     links: {
-      chip_one: "{{count}} backlink",
-      chip_other: "{{count}} backlinks",
       heading: "Linked items",
       empty: "Nothing is linked to this note yet.",
       loadFailed: "Could not load the links.",
@@ -1488,6 +1485,7 @@ export const en = {
     editor: {
       label: "Note editor",
       empty: "Select a note to read it",
+      edited: "Edited {{time}}",
       breadcrumbRoot: "Collections",
       back: "Back to {{folder}}",
       modeLabel: "Note view",
@@ -1608,10 +1606,6 @@ export const en = {
       sortCreatedAsc: "Oldest created",
       viewGrid: "Grid view",
       viewList: "List view",
-      pinnedSection: "Pinned",
-      pinnedCount_one: "{{count}} note",
-      pinnedCount_other: "{{count}} notes",
-      recentSection: "Notes (recent)",
       moreCount: "{{count}} more",
       todoProgress: "{{done}} of {{total}} items done",
       shared: "Shared",
@@ -1626,6 +1620,7 @@ export const en = {
       notesCount_one: "{{count}} Note",
       notesCount_other: "{{count}} Notes",
       compose: "New note",
+      collections: "Collections",
       subfolders: "Folders",
     },
   },

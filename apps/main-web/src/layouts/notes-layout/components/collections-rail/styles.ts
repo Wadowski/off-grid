@@ -9,10 +9,7 @@ export const collectionsRailStyle: CSSProperties = {
   alignContent: "start",
   gap: tokens.space[4],
   boxSizing: "border-box",
-  padding: tokens.space[4],
-  borderRadius: tokens.radius.lg,
-  border: `1px solid ${cssVar("color-line")}`,
-  background: cssVar("color-surface"),
+  padding: `0 ${tokens.space[1]}`,
   color: cssVar("color-fg"),
   minWidth: 0,
   maxHeight: "100%",
@@ -22,5 +19,11 @@ export const collectionsRailStyle: CSSProperties = {
 export const collectionsRailSectionsStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[4],
+  minWidth: 0,
+};
+
+export const collectionsRailSmartViewsStyle: CSSProperties = {
+  display: "grid",
+  gap: tokens.space[1],
   minWidth: 0,
 };

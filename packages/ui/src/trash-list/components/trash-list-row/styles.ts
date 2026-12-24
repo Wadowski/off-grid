@@ -19,3 +19,23 @@ export const trashListRowActionsStyle: CSSProperties = {
   flexWrap: "wrap",
   gap: tokens.space[2],
 };
+
+export const trashListRowTileSize = "2rem";
+
+export const trashListRowCompactStyle: CSSProperties = {
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: tokens.space[3],
+  minWidth: 0,
+  padding: tokens.space[3],
+  borderRadius: tokens.radius.lg,
+  border: `1px solid ${cssVar("color-line")}`,
+  background: cssVar("color-surface"),
+};
+
+export const trashListRowCompactTextStyle: CSSProperties = {
+  display: "grid",
+  flex: "1 1 8rem",
+  minWidth: 0,
+};

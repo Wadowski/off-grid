@@ -17,7 +17,7 @@ export const RailLink = ({ icon, selected, count, children, testId, renderLink }
         <MaterialIcon
           name={icon}
           size="18px"
-          color={selected ? cssVar("color-accent-fg") : cssVar("color-muted")}
+          color={selected ? cssVar("color-accent") : cssVar("color-muted")}
         />
         <span style={railLinkLabelStyle}>{children}</span>
         {count === undefined ? null : <CountPill count={count} selected={selected} />}
