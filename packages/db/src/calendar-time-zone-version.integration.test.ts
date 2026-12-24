@@ -24,6 +24,9 @@ describe("calendar time zone version migration", { timeout: 120_000 }, () => {
     const userId = randomUUID();
     const migrations = await loadMigrations(PRISMA_MIGRATIONS_DIRECTORY);
     const added = migrations.findIndex((migration) => migration.name === MIGRATION_NAME);
+    await db.migrator.query(
+      "CREATE TABLE IF NOT EXISTS public._prisma_migrations (migration_name varchar(255) PRIMARY KEY, checksum varchar(64) NOT NULL, finished_at timestamptz, started_at timestamptz NOT NULL DEFAULT now())",
+    );
     for (const migration of migrations.slice(0, added)) {
       await db.migrator.query(migration.sql);
     }
