@@ -7,7 +7,7 @@ Feature: Linked items on a list
   A person links a list to notes, files and calendar events from the list, sees
   the link on both ends and can remove it from either one.
 
-  @wip @screen:lists-desktop-links-empty @screen-desktop-only
+  @screen:lists-desktop-links-empty @screen-desktop-only
   Scenario: A list with no links offers to link an entity
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -17,7 +17,7 @@ Feature: Linked items on a list
     Then the linked items of the list are empty
     And the list offers to link an entity
 
-  @wip @screen:lists-desktop-links-picker @screen-desktop-only
+  @screen:lists-desktop-links-picker @screen-desktop-only
   Scenario: The picker of a list offers events, notes and files
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -27,7 +27,7 @@ Feature: Linked items on a list
     And Anna opens the link picker of the list
     Then the link picker of the list offers events, notes and files
 
-  @wip @screen:lists-desktop-links @screen-desktop-only
+  @screen:lists-desktop-links @screen-desktop-only
   Scenario: I link a note from the list
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -36,9 +36,9 @@ Feature: Linked items on a list
     And Anna has a personal note "Holiday menu"
     When Anna opens the linked items of the list "Groceries" on a desktop
     And Anna links the "Note" "Holiday menu" in the link picker of the list
-    Then the linked items of the list show "Holiday menu" as a "Note"
+    Then the linked items of the list show "Holiday menu" with the type "Note"
 
-  @wip
+
   Scenario: I link a file from the list
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -46,9 +46,9 @@ Feature: Linked items on a list
     And Anna has a file "Recipe.pdf" in the family drive of "Home"
     When Anna opens the linked items of the list "Groceries" on a desktop
     And Anna links the "File" "Recipe.pdf" in the link picker of the list
-    Then the linked items of the list show "Recipe.pdf" as a "File"
+    Then the linked items of the list show "Recipe.pdf" with the type "File"
 
-  @wip
+
   Scenario: I link an event from the list
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -56,20 +56,21 @@ Feature: Linked items on a list
     And Anna has an event "Dinner party" in a family calendar of "Home"
     When Anna opens the linked items of the list "Groceries" on a desktop
     And Anna links the "Event" "Dinner party" in the link picker of the list
-    Then the linked items of the list show "Dinner party" as a "Event"
+    Then the linked items of the list show "Dinner party" with the type "Event"
 
-  @wip @screen:lists-mobile-links
+  @screen:lists-mobile-links
   Scenario: On a phone I link a note from the Links tab
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     And Anna has a personal shopping list "Groceries"
+    And the list "Groceries" holds the items "Milk" and "Bread"
     And Anna has a personal note "Holiday menu"
     When Anna opens the Links tab of the list "Groceries" on a phone
     Then the linked items of the list are empty
     When Anna links the "Note" "Holiday menu" in the link picker of the list
-    Then the linked items of the list show "Holiday menu" as a "Note"
+    Then the linked items of the list show "Holiday menu" with the type "Note"
 
-  @wip
+
   Scenario: I remove a link from the list
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -81,7 +82,7 @@ Feature: Linked items on a list
     Then the linked items of the list are empty
     And Anna sees no list "Groceries" in the links of the note "Holiday menu"
 
-  @wip
+
   Scenario: Removing a linked event from the list clears it from the event card
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -92,7 +93,7 @@ Feature: Linked items on a list
     And Anna removes "Dinner party" from the linked items of the list
     Then the event card of the list no longer shows "Dinner party"
 
-  @wip
+
   Scenario: I remove the link to a list from a note
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -102,7 +103,7 @@ Feature: Linked items on a list
     When Anna removes the list "Groceries" from the links of the note page "Holiday menu"
     Then Anna sees no note "Holiday menu" in the links of the list "Groceries"
 
-  @wip
+
   Scenario: I remove the link to a list from a file
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -112,7 +113,7 @@ Feature: Linked items on a list
     When Anna removes the list "Groceries" from the links of the file page "Recipe.pdf"
     Then Anna sees no file "Recipe.pdf" in the links of the list "Groceries"
 
-  @wip
+
   Scenario: I remove the link to a list from an event
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -122,7 +123,7 @@ Feature: Linked items on a list
     When Anna removes the list "Groceries" from the links of the event form "Dinner party"
     Then Anna sees no event "Dinner party" in the links of the list "Groceries"
 
-  @wip
+
   Scenario: A linked list opens from a note
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -132,7 +133,7 @@ Feature: Linked items on a list
     When Anna opens the list "Groceries" from the links of the note page "Holiday menu"
     Then the list "Groceries" is shown
 
-  @wip
+
   Scenario: A linked list opens from a file
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
@@ -142,7 +143,7 @@ Feature: Linked items on a list
     When Anna opens the list "Groceries" from the links of the file page "Recipe.pdf"
     Then the list "Groceries" is shown
 
-  @wip
+
   Scenario: A view-only sharee sees the links and cannot change them
     Given Anna is signed in
     And Ben belongs to a family of his own
@@ -152,10 +153,10 @@ Feature: Linked items on a list
     And Anna has shared the list "Groceries" with Ben for viewing
     And Anna has shared the note "Holiday menu" with Ben for viewing
     When Ben opens the linked items of Anna's list "Groceries" on a desktop
-    Then the linked items of the list show "Holiday menu" as a "Note"
+    Then the linked items of the list show "Holiday menu" with the type "Note"
     And the linked items of the list offer no changes
 
-  @wip @a11y
+  @a11y
   Scenario: A list with links has no accessibility violations in light and dark
     Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
