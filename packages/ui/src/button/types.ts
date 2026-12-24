@@ -4,9 +4,9 @@
 import type { ParseKeys } from "i18next";
 import type { ButtonHTMLAttributes, ElementType, Ref } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "dashed" | "selected";
 
-export type ButtonSize = "medium" | "small" | "icon";
+export type ButtonSize = "medium" | "small" | "icon" | "icon-small";
 
 export type ButtonAlign = "center" | "start";
 

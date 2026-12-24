@@ -4,22 +4,17 @@
 import { tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
-export const ingredientFiltersStyle: CSSProperties = {
+export const ingredientFiltersStyle = (phone: boolean): CSSProperties => ({
   display: "grid",
-  gap: tokens.space[4],
-};
+  gridTemplateColumns: phone ? "minmax(0, 1fr)" : "minmax(0, 20rem) minmax(0, 1fr)",
+  gap: phone ? tokens.space[3] : tokens.space[2],
+  alignItems: "start",
+});
 
-export const ingredientsHeaderStyle: CSSProperties = {
+export const categoryChipsStyle: CSSProperties = {
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",
-  justifyContent: "space-between",
-  gap: tokens.space[3],
-};
-
-export const ingredientFilterRowStyle: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 14rem), 1fr))",
-  gap: tokens.space[3],
-  alignItems: "end",
+  gap: tokens.space[2],
+  paddingTop: tokens.space[1],
 };

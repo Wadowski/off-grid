@@ -162,6 +162,9 @@ export const tokensStylesheet = [
   `.og-chip::before, .og-segmented-option::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: color-mix(in srgb, var(--og-color-fg) 8%, transparent); opacity: 0; pointer-events: none; transition: opacity var(--og-motion-duration-instant) var(--og-motion-ease-standard); }`,
   `.og-chip:not(:disabled):hover::before, .og-segmented-option:not(:disabled):hover::before { opacity: 1; }`,
   `.og-chip:not(:disabled):active, .og-segmented-option:not(:disabled):active { transform: scale(0.98); }`,
+  `.og-reveal-add { opacity: 0; transition: opacity var(--og-motion-duration-fast) var(--og-motion-ease-standard); }`,
+  `.og-reveal-host:hover .og-reveal-add, .og-reveal-add:focus-within { opacity: 1; }`,
+  `@media (hover: none) { .og-reveal-add { opacity: 1; } }`,
   `.og-dialog-sheet-handle { display: none; }`,
   `@media (max-width: 639px) {
   .og-text-field-shell { position: relative; display: flex; align-items: center; gap: var(--og-space-7); padding: var(--og-space-8) var(--og-space-3); border-radius: var(--og-radius-lg); background: var(--og-color-surface-2); box-shadow: var(--og-elevation-1), inset 0 0 0 1px var(--og-color-outline); }

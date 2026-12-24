@@ -38,4 +38,14 @@ describe("Radio", () => {
 
     expect(screen.getByRole("radio")).toHaveClass("og-radio");
   });
+
+  it("lets the content of a row fill the width and tints the checked row", () => {
+    render(<Radio row checked readOnly name="meal" value="a" label="Porridge" />);
+
+    const content = screen.getByText("Porridge");
+
+    expect(content).toHaveStyle({ flex: "1" });
+    expect(content.closest("label")).toHaveStyle({ alignItems: "center" });
+    expect(content.closest("label")?.style.background).toBe("var(--og-color-accent-soft)");
+  });
 });

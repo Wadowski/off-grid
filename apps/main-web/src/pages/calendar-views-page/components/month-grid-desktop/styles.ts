@@ -7,16 +7,14 @@ import type { CSSProperties } from "react";
 export const desktopMonthCardStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  gap: tokens.space[2],
-  padding: tokens.space[3],
-  maxHeight: "calc(100vh - 19rem)",
-  borderRadius: cssVar("radius-lg"),
-  background: cssVar("color-surface"),
-  boxShadow: cssVar("elevation-1"),
+  flex: 1,
+  minHeight: 0,
   overflow: "hidden",
 };
 
 export const desktopMonthScrollStyle: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
   flex: "1 1 auto",
   minHeight: 0,
   overflowY: "auto",
@@ -25,10 +23,8 @@ export const desktopMonthScrollStyle: CSSProperties = {
 export const desktopMonthWeekdayRowStyle: CSSProperties = {
   display: "grid",
   gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-  gap: tokens.space[1],
-  padding: `${tokens.space[2]} ${tokens.space[1]}`,
-  borderRadius: cssVar("radius-lg"),
-  background: cssVar("color-surface-low"),
+  padding: `${tokens.space[2]} 0`,
+  borderBottom: `1px solid ${cssVar("color-line")}`,
 };
 
 export const desktopMonthWeekdayCellStyle: CSSProperties = {
@@ -47,7 +43,10 @@ export const desktopMonthWeekendWeekdayStyle: CSSProperties = {
 export const desktopMonthDaysGridStyle: CSSProperties = {
   display: "grid",
   gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-  gap: "0.375rem",
+  gridAutoRows: "minmax(6.875rem, 1fr)",
+  flex: "1 0 auto",
+  gap: "1px",
+  background: cssVar("color-line"),
 };
 
 export const desktopMonthCellStyle = (
@@ -61,19 +60,10 @@ export const desktopMonthCellStyle = (
   justifyContent: "space-between",
   gap: tokens.space[1],
   minWidth: 0,
-  minHeight: "110px",
-  padding: tokens.space[2],
-  borderRadius: cssVar("radius-lg"),
+  padding: tokens.space[1],
   border: "none",
-  boxShadow:
-    today || selected
-      ? `inset 0 0 0 2px ${cssVar("color-primary")}, ${cssVar("elevation-1")}`
-      : inMonth
-        ? cssVar("elevation-1")
-        : "none",
-  background: inMonth
-    ? cssVar("color-surface")
-    : `color-mix(in srgb, ${cssVar("color-surface-low")} 50%, transparent)`,
+  boxShadow: today || selected ? `inset 0 0 0 2px ${cssVar("color-primary")}` : "none",
+  background: inMonth ? cssVar("color-surface") : cssVar("color-surface-low"),
   color: inMonth ? cssVar("color-fg") : cssVar("color-muted"),
   fontFamily: cssVar("font-family-base"),
   fontSize: cssVar("font-size-label-md"),

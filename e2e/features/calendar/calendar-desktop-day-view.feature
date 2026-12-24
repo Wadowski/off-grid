@@ -6,8 +6,8 @@ Feature: Desktop calendar day view
 
   On a desktop screen the day view opens with the full date above the
   timeline, beside the controls to move between days and the view
-  tabs. The calendar sidebar stays beside it, and New Event stays
-  in the bar at the bottom of the screen.
+  tabs. The calendar sidebar stays beside it, and a side column shows
+  what is next on that day and what follows the day after.
 
   @smoke
   Scenario: Anna sees the full date, the previous, Today and next controls and the view tabs at desktop width
@@ -53,13 +53,17 @@ Feature: Desktop calendar day view
     When I check the desktop day view for accessibility in light and dark theme
     Then no serious accessibility violations are found
 
-  Scenario: New Event stays in the fixed bar at the bottom of the desktop day view
-    Given I am a user with a family named "The Smiths"
-    When I open the day view for 2026-11-18 at a desktop width of 1280 pixels
-    Then the "New Event" action is fixed at the bottom of the screen
-
-  Scenario: The desktop day timeline reaches the bottom of the window above the New Event bar
+  Scenario: The desktop day timeline reaches the bottom of the window
     Given I am a user with a family named "The Smiths"
     And I have a personal calendar named "Work" with the color "blue"
     When I open the day view for 2026-11-18 at a desktop width of 1280 pixels
-    Then the day timeline fills the window down to the New Event bar
+    Then the day timeline fills the window down to the bottom
+
+  Scenario: Anna sees what is next and what follows the next day beside the timeline
+    Given I am a user with a family named "The Smiths"
+    And I have a personal calendar named "Work" with the color "blue"
+    And the event "Standup" is in "Work" from 2026-11-18 09:00 to 09:30 in UTC
+    And the event "Board review" is in "Work" from 2026-11-19 10:00 to 11:00 in UTC
+    When I open the day view for 2026-11-18 at a desktop width of 1280 pixels
+    Then I see "Standup" as next up beside the timeline
+    And I see "Board review" under the next day beside the timeline

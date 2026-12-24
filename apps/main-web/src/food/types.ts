@@ -65,6 +65,23 @@ export type IngredientErrorTextId =
 export type UnitChoiceTextIds = {
   readonly label: ParseKeys;
   readonly basis: ParseKeys;
+  readonly per: ParseKeys;
+  readonly energyPer: ParseKeys;
+};
+
+export type NamedCode = {
+  readonly code: string;
+  readonly name: string;
+};
+
+export type IngredientRowValues = {
+  readonly categoryName: string | undefined;
+  readonly unitChoice: UnitChoice;
+  readonly energy: string | undefined;
+  readonly protein: string | undefined;
+  readonly carbohydrates: string | undefined;
+  readonly fat: string | undefined;
+  readonly allergenNames: readonly string[];
 };
 
 export type FoodReferenceState = {
@@ -78,6 +95,7 @@ export type IngredientSearchState = {
   readonly status: AsyncStatus;
   readonly hasMore: boolean;
   readonly loadingMore: boolean;
+  readonly isCatalogEmpty: boolean;
   readonly loadMore: () => Promise<void>;
   readonly reload: () => Promise<void>;
 };
@@ -102,15 +120,31 @@ export type AddMealPlanItemInput = {
   servings?: number;
 };
 
-export type MealOption = { id: string; title: string };
+export type NutrientAmount = {
+  readonly code: string;
+  readonly amountPerServing: number;
+  readonly partial: boolean;
+};
+
+export type PlannedEnergy = Pick<NutrientAmount, "amountPerServing" | "partial">;
+
+export type EnergyByItem = Readonly<Record<string, PlannedEnergy | undefined>>;
+
+export type DayEnergy = { readonly amount: number; readonly partial: boolean };
+
+export type PlannerMeal = {
+  readonly id: string;
+  readonly title: string;
+  readonly servings: number;
+  readonly energy: PlannedEnergy | undefined;
+  readonly minutes: number | undefined;
+};
 
 export type MealPlanItemMove = { foodType?: PlanFoodType; date?: string };
 
 export type PrepStep = { prepLeadTimeMinutes: number | null; prepLabel: string | null };
 
 export type StepsByVersion = Readonly<Record<string, readonly PrepStep[]>>;
-
-export type PhoneMode = "day" | "week";
 
 export type FoodMealSearchResult = components["schemas"]["FoodMealList"]["meals"][number];
 
@@ -134,3 +168,10 @@ export type MealDiscoveryState = {
   readonly loadMore: () => Promise<void>;
   readonly reload: () => Promise<void>;
 };
+
+export type PlannerMealsResult = {
+  readonly meals: readonly PlannerMeal[];
+  readonly search: string;
+};
+
+export type PlanEntry = { date: string; startTime: string; servings: string };

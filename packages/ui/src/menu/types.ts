@@ -24,6 +24,7 @@ export type MenuProps = {
   readonly triggerRef?: RefObject<HTMLButtonElement | null>;
   readonly triggerContent?: ReactNode;
   readonly triggerIconOnly?: boolean;
+  readonly triggerSize?: "icon" | "icon-small";
 };
 
 export type MenuPlacement = "below" | "above";

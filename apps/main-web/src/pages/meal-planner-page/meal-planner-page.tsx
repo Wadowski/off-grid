@@ -1,287 +1,150 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, MaterialIcon, SegmentedControl, Text } from "@offgrid/ui";
-import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Text } from "@offgrid/ui";
+import { useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { AsyncResourceView } from "../../async-resource/async-resource-view/async-resource-view.js";
 import { toAsyncResource } from "../../async-resource/to-async-resource.js";
-import {
-  addMealPlanItem,
-  moveMealPlanItem,
-  removeMealPlanItem,
-  searchFoodMeals,
-} from "../../food/food-api.js";
-import { MEAL_DISCOVERY_PATH, PLANNER_FOOD_TYPES } from "../../food/constants.js";
+import { PLANNER_LIBRARY_PROBE_LIMIT, PLANNER_WIDE_MEDIA_QUERY } from "../../food/constants.js";
+import { addMealPlanItem, moveMealPlanItem, removeMealPlanItem } from "../../food/food-api.js";
 import { addPlanDays, toPlanDate, weekDates } from "../../food/meal-plan-week.js";
+import type { FoodMealPlanItem, MealPlanItemMove, PlanFoodType } from "../../food/types.js";
 import { useMealPlans } from "../../food/use-meal-plans.js";
 import { useOverduePrepLabels } from "../../food/use-overdue-prep-labels.js";
+import { usePlannedMealNutrition } from "../../food/use-planned-meal-nutrition.js";
+import { usePlannerMeals } from "../../food/use-planner-meals.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
-import type {
-  FoodMealPlanItem,
-  MealOption,
-  MealPlanItemMove,
-  PhoneMode,
-  PlanFoodType,
-} from "../../food/types.js";
-import type { PlannerDialog } from "./types.js";
-import { AddMealDialog } from "./components/add-meal-dialog.js";
-import { MovePlannedMealDialog } from "./components/move-planned-meal-dialog.js";
-import { PlannedMealCard } from "./components/planned-meal-card.js";
-import {
-  plannerAddRowStyle,
-  plannerAddLabelStyle,
-  plannerCellStyle,
-  plannerDayHeadingStyle,
-  plannerDayHeadingTodayStyle,
-  plannerDayStackStyle,
-  plannerHeaderStyle,
-  plannerMealMetaStyle,
-  plannerMealTitleStyle,
-  plannerNavStyle,
-  plannerPageStyle,
-  plannerRowLabelStyle,
-  plannerSectionStyle,
-  plannerSectionTitleStyle,
-  plannerTitleBlockStyle,
-  plannerTodayBadgeStyle,
-  plannerWeekGridStyle,
-  plannerWeekStripStyle,
-} from "./styles.js";
-
-const WIDE_QUERY = "(min-width: 900px)";
-
-const PLAN_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
-const initialAnchor = (requested: string | null): string =>
-  requested !== null && PLAN_DATE_PATTERN.test(requested) ? requested : toPlanDate(new Date());
-
-const useMealOptions = (): readonly MealOption[] => {
-  const [options, setOptions] = useState<readonly MealOption[]>([]);
-  useEffect(() => {
-    void searchFoodMeals({ limit: 100 }).then((list) =>
-      setOptions(list.meals.map((meal) => ({ id: meal.id, title: meal.currentVersion.title }))),
-    );
-  }, []);
-  return options;
-};
-
-const dayLabel = (date: string, style: "short" | "long") =>
-  new Date(`${date}T12:00:00Z`).toLocaleDateString(undefined, { weekday: style, timeZone: "UTC" });
-
-const dayNumber = (date: string) => date.slice(8, 10).replace(/^0/, "");
-
-const TodayBadge = () => (
-  <span style={plannerTodayBadgeStyle}>
-    <Text variant="body" textId="food.planner.todayBadge" />
-  </span>
-);
+import { useToast } from "../../toasts/use-toast.js";
+import { AddMealDialog } from "./components/add-meal-dialog/add-meal-dialog.js";
+import { DayView } from "./components/day-view/day-view.js";
+import { MovePlannedMealDialog } from "./components/move-planned-meal-dialog/move-planned-meal-dialog.js";
+import { NoMealsState } from "./components/no-meals-state/no-meals-state.js";
+import { PlannedMealActions } from "./components/planned-meal-actions/planned-meal-actions.js";
+import { PlannerHeader } from "./components/planner-header/planner-header.js";
+import { PlannerSkeleton } from "./components/planner-skeleton/planner-skeleton.js";
+import { WeekGrid } from "./components/week-grid/week-grid.js";
+import { initialPlannerDate } from "./initial-planner-date.js";
+import { plannerPageStyle } from "./styles.js";
+import type { AddMealValues, PlannerDialog } from "./types.js";
 
 export const MealPlannerPage = () => {
-  const isWide = useMediaQuery(WIDE_QUERY);
+  const wide = useMediaQuery(PLANNER_WIDE_MEDIA_QUERY);
+  const navigate = useNavigate();
+  const { showToast } = useToast();
   const [searchParams] = useSearchParams();
-  const [anchor, setAnchor] = useState(() => initialAnchor(searchParams.get("date")));
-  const [phoneMode, setPhoneMode] = useState<PhoneMode>("day");
+  const [anchor, setAnchor] = useState(() => initialPlannerDate(searchParams.get("date")));
   const [dialog, setDialog] = useState<PlannerDialog>(null);
-  const meals = useMealOptions();
   const days = weekDates(anchor);
-  const planner = useMealPlans({ from: days[0] ?? anchor, to: days[6] ?? anchor });
-  const overdueByItem = useOverduePrepLabels(planner.plans.flatMap((plan) => plan.items));
-  const itemsOn = (date: string): readonly FoodMealPlanItem[] =>
-    planner.plans.find((plan) => plan.date === date)?.items ?? [];
+  const from = days[0] ?? anchor;
+  const to = days[6] ?? anchor;
+  const planner = useMealPlans({ from, to });
+  const library = usePlannerMeals("", PLANNER_LIBRARY_PROBE_LIMIT);
+  const items = useMemo(() => planner.plans.flatMap((plan) => plan.items), [planner.plans]);
+  const overdueByItem = useOverduePrepLabels(items);
+  const energyByItem = usePlannedMealNutrition(items);
+  const itemsOn = (date: string) => items.filter((item) => item.date === date);
   const today = toPlanDate(new Date());
-  const step = isWide ? 7 : 1;
-  const stripDays = [-3, -2, -1, 0, 1, 2, 3].map((offset) => addPlanDays(anchor, offset));
+  const status = library.status === "loading" ? "loading" : planner.status;
+  const hasNoMeals =
+    status === "ready" &&
+    library.status === "ready" &&
+    library.meals.length === 0 &&
+    items.length === 0;
+  const closeDialog = () => setDialog(null);
+
+  const openAdd = (date: string, foodType: PlanFoodType) =>
+    setDialog({ kind: "add", date, foodType });
 
   const remove = async (item: FoodMealPlanItem) => {
-    await removeMealPlanItem(item.date, item.id);
-    await planner.reload();
+    try {
+      await removeMealPlanItem(item.date, item.id);
+      await planner.reload();
+    } catch {
+      showToast({ tone: "error", textId: "food.planner.removeFailed" });
+    }
+  };
+
+  const addMeal = async ({ date, ...input }: AddMealValues) => {
+    await addMealPlanItem(date, input);
+    void planner.reload();
   };
 
   const move = async (item: FoodMealPlanItem, change: MealPlanItemMove) => {
     await moveMealPlanItem(item, change);
-    setDialog(null);
-    await planner.reload();
+    void planner.reload();
   };
 
-  const addMeal = async (date: string, foodType: PlanFoodType, mealId: string) => {
-    await addMealPlanItem(date, { mealId, foodType });
-    setDialog(null);
-    await planner.reload();
+  const handlers = {
+    onView: (item: FoodMealPlanItem) => navigate(`/meals/${item.mealId}`),
+    onMove: (item: FoodMealPlanItem) => setDialog({ kind: "move", item }),
+    onRemove: (item: FoodMealPlanItem) => void remove(item),
   };
 
-  const renderDayAdd = (date: string) => (
-    <Button
-      variant="ghost"
-      size="small"
-      data-testid={`planner-add-${date}`}
-      onClick={() => setDialog({ kind: "add", date })}
-    >
-      <span style={plannerAddLabelStyle}>
-        <MaterialIcon name="add" size="1rem" color="currentColor" />
-        <Text variant="link" textId="food.planner.add" />
-      </span>
-    </Button>
-  );
-
-  const renderSection = (date: string, foodType: PlanFoodType) => {
-    const items = itemsOn(date).filter((item) => item.foodType === foodType);
-    return (
-      <section
-        key={`${date}-${foodType}`}
-        data-testid="meal-planner-day-column"
-        data-date={date}
-        style={plannerCellStyle}
-      >
-        <div style={plannerSectionTitleStyle}>
-          <Text variant="body" textId={`food.planner.foodTypes.${foodType}`} />
-        </div>
-        <div data-testid={`meal-planner-${foodType}-${date}`} style={plannerDayStackStyle}>
-          <ul style={{ display: "grid", gap: 8, padding: 0, margin: 0 }}>
-            {items.map((item) => (
-              <PlannedMealCard
-                key={item.id}
-                item={item}
-                overdue={overdueByItem[item.id] ?? []}
-                narrow={!isWide}
-                onMove={() => setDialog({ kind: "move", item })}
-                onRemove={() => void remove(item)}
-              />
-            ))}
-          </ul>
-        </div>
-      </section>
-    );
-  };
+  const views = { days, today, itemsOn, energyByItem, overdueByItem, onAdd: openAdd };
 
   return (
     <div style={plannerPageStyle}>
-      <div style={plannerHeaderStyle}>
-        <div style={plannerTitleBlockStyle}>
+      {hasNoMeals ? (
+        <>
           <Text variant="heading" textId="food.planner.heading" />
-          <span style={plannerMealMetaStyle}>
-            {days[0] ?? anchor} – {days[6] ?? anchor}
-          </span>
-        </div>
-        <div style={plannerNavStyle}>
-          <Button
-            as={Link}
-            to={MEAL_DISCOVERY_PATH}
-            variant="secondary"
-            size="small"
-            data-testid="planner-find-meals"
+          <NoMealsState />
+        </>
+      ) : (
+        <>
+          <PlannerHeader
+            wide={wide}
+            from={from}
+            to={to}
+            onStep={(step) => setAnchor(addPlanDays(anchor, step))}
+            onToday={() => setAnchor(today)}
+            onAdd={() => openAdd(days.includes(today) ? today : from, "breakfast")}
+          />
+          <AsyncResourceView
+            resource={toAsyncResource(status, planner.plans)}
+            skeleton={<PlannerSkeleton wide={wide} />}
+            errorTextId="food.planner.loadFailed"
+            onRetry={planner.reload}
           >
-            <span style={plannerAddLabelStyle}>
-              <MaterialIcon name="search" size="1rem" color="currentColor" />
-              <Text variant="action" textId="food.planner.findMeals" />
-            </span>
-          </Button>
-          <Button
-            variant="ghost"
-            size="small"
-            onClick={() => setAnchor(addPlanDays(anchor, -step))}
-          >
-            <Text variant="link" textId="food.planner.previous" />
-          </Button>
-          <Button variant="ghost" size="small" onClick={() => setAnchor(today)}>
-            <Text variant="link" textId="food.planner.today" />
-          </Button>
-          <Button variant="ghost" size="small" onClick={() => setAnchor(addPlanDays(anchor, step))}>
-            <Text variant="link" textId="food.planner.next" />
-          </Button>
-        </div>
-      </div>
-      <AsyncResourceView
-        resource={toAsyncResource(planner.status, planner.plans)}
-        skeleton={<Text variant="body" textId="food.planner.loading" />}
-        errorTextId="food.planner.loadFailed"
-        onRetry={planner.reload}
-      >
-        {() =>
-          isWide ? (
-            <div data-testid="meal-planner-week" style={plannerWeekGridStyle}>
-              <div />
-              {days.map((date) => (
-                <div
-                  key={date}
-                  style={date === today ? plannerDayHeadingTodayStyle : plannerDayHeadingStyle}
-                >
-                  {date === today ? <TodayBadge /> : null}
-                  <span style={plannerMealMetaStyle}>{dayLabel(date, "short")}</span>
-                  <span style={plannerMealTitleStyle}>{dayNumber(date)}</span>
-                  <div style={plannerAddRowStyle}>{renderDayAdd(date)}</div>
-                </div>
-              ))}
-              {PLANNER_FOOD_TYPES.map((foodType) => (
-                <div key={foodType} style={{ display: "contents" }}>
-                  <div style={plannerRowLabelStyle}>
-                    <Text variant="body" textId={`food.planner.foodTypes.${foodType}`} />
-                  </div>
-                  {days.map((date) => renderSection(date, foodType))}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div data-testid="meal-planner-day" style={plannerDayStackStyle}>
-              <SegmentedControl<PhoneMode>
-                labelTextId="food.planner.phoneMode"
-                value={phoneMode}
-                onChange={setPhoneMode}
-                options={[
-                  { value: "day", labelTextId: "food.planner.todaySchedule" },
-                  { value: "week", labelTextId: "food.planner.fullWeek" },
-                ]}
-              />
-              <div style={plannerWeekStripStyle}>
-                {stripDays.map((date) => (
-                  <Button
-                    key={date}
-                    variant={date === anchor ? "primary" : "ghost"}
-                    size="small"
-                    aria-pressed={date === anchor}
-                    onClick={() => setAnchor(date)}
-                  >
-                    <span style={plannerMealMetaStyle}>{dayLabel(date, "short")}</span>
-                    <span style={plannerMealTitleStyle}>{dayNumber(date)}</span>
-                    {date === today ? <TodayBadge /> : null}
-                  </Button>
-                ))}
-              </div>
-              {(phoneMode === "week" ? days : [anchor]).map((date) => (
-                <div key={date} style={plannerDayStackStyle}>
-                  <div style={plannerAddRowStyle}>{renderDayAdd(date)}</div>
-                  {phoneMode === "week" ? (
-                    <span style={plannerSectionTitleStyle}>
-                      {dayLabel(date, "long")} {dayNumber(date)}
-                    </span>
-                  ) : null}
-                  {phoneMode === "day" && itemsOn(date).length === 0 ? (
-                    <Text variant="body" textId="food.planner.noMeals" />
-                  ) : null}
-                  {PLANNER_FOOD_TYPES.map((foodType) => (
-                    <div key={foodType} style={plannerSectionStyle}>
-                      {renderSection(date, foodType)}
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-          )
-        }
-      </AsyncResourceView>
+            {() => (
+              <>
+                {wide ? (
+                  <WeekGrid {...views} {...handlers} />
+                ) : (
+                  <DayView
+                    {...views}
+                    selected={anchor}
+                    onSelect={setAnchor}
+                    onOpenActions={(item) => setDialog({ kind: "actions", item })}
+                  />
+                )}
+                {Object.values(energyByItem).some((energy) => energy?.partial) ? (
+                  <Text variant="caption" textId="food.discovery.partialNote" />
+                ) : null}
+              </>
+            )}
+          </AsyncResourceView>
+        </>
+      )}
       {dialog?.kind === "add" ? (
         <AddMealDialog
-          meals={meals}
-          onCancel={() => setDialog(null)}
-          onAdd={(mealId, foodType) => void addMeal(dialog.date, foodType, mealId)}
+          days={days}
+          initialDate={dialog.date}
+          initialFoodType={dialog.foodType}
+          onClose={closeDialog}
+          onAdd={addMeal}
         />
       ) : null}
       {dialog?.kind === "move" ? (
         <MovePlannedMealDialog
           item={dialog.item}
-          onCancel={() => setDialog(null)}
-          onSave={(change) => void move(dialog.item, change)}
+          days={days}
+          onClose={closeDialog}
+          onMove={(change) => move(dialog.item, change)}
         />
+      ) : null}
+      {dialog?.kind === "actions" ? (
+        <PlannedMealActions item={dialog.item} onClose={closeDialog} {...handlers} />
       ) : null}
     </div>
   );

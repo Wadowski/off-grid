@@ -8,9 +8,6 @@ export const guestsSectionStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   gap: tokens.space[2],
-  padding: tokens.space[4],
-  borderRadius: tokens.radius.lg,
-  background: cssVar("color-surface-low"),
 };
 
 export const guestRowsStyle: CSSProperties = {

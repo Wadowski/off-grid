@@ -1,15 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Select, Text, TextField } from "@offgrid/ui";
-import { Link } from "react-router-dom";
+import { FilterChip, Text, TextField, VisuallyHidden } from "@offgrid/ui";
+import { useTranslation } from "react-i18next";
+import { PHONE_CHROME_MEDIA_QUERY } from "../../../../constants.js";
 import { ALL_CATEGORIES_VALUE } from "../../../../food/constants.js";
-import type { FoodIngredientCategory } from "../../../../food/types.js";
-import {
-  ingredientFiltersStyle,
-  ingredientFilterRowStyle,
-  ingredientsHeaderStyle,
-} from "./styles.js";
+import { useMediaQuery } from "../../../../media/use-media-query.js";
+import { categoryChipsStyle, ingredientFiltersStyle } from "./styles.js";
 import type { IngredientFiltersProps } from "./types.js";
 
 export const IngredientFilters = ({
@@ -18,38 +15,51 @@ export const IngredientFilters = ({
   categories,
   onQueryChange,
   onCategoryChange,
-}: IngredientFiltersProps) => (
-  <div style={ingredientFiltersStyle}>
-    <div style={ingredientsHeaderStyle}>
-      <Text variant="heading" textId="food.ingredients.list.heading" />
-      <Button as={Link} to="/meals/ingredients/new" data-testid="ingredient-new">
-        <Text variant="action" textId="food.ingredients.list.newIngredient" />
-      </Button>
-    </div>
-    <div style={ingredientFilterRowStyle}>
+}: IngredientFiltersProps) => {
+  const { t } = useTranslation();
+  const phone = useMediaQuery(PHONE_CHROME_MEDIA_QUERY);
+  const chipSize = phone ? "large" : "medium";
+
+  return (
+    <div style={ingredientFiltersStyle(phone)}>
       <TextField
         type="search"
         data-testid="ingredient-search"
-        label={<Text variant="label" textId="food.ingredients.list.search" />}
+        label={
+          <VisuallyHidden>
+            <Text variant="label" textId="food.ingredients.list.search" />
+          </VisuallyHidden>
+        }
+        placeholder={t("food.ingredients.list.search")}
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
       />
-      <div>
-        <Text variant="label" textId="food.ingredients.list.category" />
-        <Select
-          data-testid="ingredient-category-filter"
-          labelTextId="food.ingredients.list.category"
-          value={categoryCode}
-          onChange={(event) => onCategoryChange(event.target.value)}
-          options={[
-            { value: ALL_CATEGORIES_VALUE, labelTextId: "food.ingredients.list.allCategories" },
-            ...categories.map((category: FoodIngredientCategory) => ({
-              value: category.code,
-              label: category.name,
-            })),
-          ]}
+      <div
+        role="group"
+        aria-label={t("food.ingredients.list.category")}
+        data-testid="ingredient-category-filter"
+        style={categoryChipsStyle}
+      >
+        <FilterChip
+          data-testid="category-chip-all"
+          size={chipSize}
+          showCheck
+          selected={categoryCode === ALL_CATEGORIES_VALUE}
+          onToggle={() => onCategoryChange(ALL_CATEGORIES_VALUE)}
+          label={<Text variant="label" textId="food.ingredients.list.allCategories" />}
         />
+        {categories.map((category) => (
+          <FilterChip
+            key={category.code}
+            data-testid={`category-chip-${category.code}`}
+            size={chipSize}
+            showCheck
+            selected={categoryCode === category.code}
+            onToggle={() => onCategoryChange(category.code)}
+            label={<Text variant="label" value={category.name} />}
+          />
+        ))}
       </div>
     </div>
-  </div>
-);
+  );
+};

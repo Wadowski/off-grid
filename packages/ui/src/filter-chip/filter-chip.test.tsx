@@ -78,4 +78,19 @@ describe("FilterChip", () => {
 
     expect(screen.getByRole("button", { name: "Family" })).toHaveClass("og-chip");
   });
+
+  it("marks a selected chip with a check when asked to", () => {
+    const { container } = render(<FilterChip label="Milk" selected onToggle={vi.fn()} showCheck />);
+
+    expect(container.querySelector('[data-icon="check"]')).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Milk" })).toBeInTheDocument();
+  });
+
+  it("shows no check on an unselected chip", () => {
+    const { container } = render(
+      <FilterChip label="Milk" selected={false} onToggle={vi.fn()} showCheck />,
+    );
+
+    expect(container.querySelector('[data-icon="check"]')).toBeNull();
+  });
 });

@@ -28,18 +28,47 @@ const event = (
 });
 
 describe("AgendaList", () => {
-  it("shows the empty state for an empty day", () => {
-    render(<AgendaList events={[]} timeZone="UTC" />);
+  it("shows the empty state when no day has events", () => {
+    render(<AgendaList days={[]} todayDate="2025-10-23" timeZone="UTC" />);
 
     const emptyState = screen.getByTestId("agenda-empty");
     expect(emptyState).toHaveAttribute("role", "status");
-    expect(within(emptyState).getByText("No events for this day")).toBeInTheDocument();
+    expect(within(emptyState).getByText("No upcoming events")).toBeInTheDocument();
     expect(within(emptyState).getByText("Use New Event to add one.")).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
+  it("groups the coming days under their own heading and skips days without events", () => {
+    render(
+      <AgendaList
+        days={[
+          { date: "2025-10-23", events: [event({ id: "a", title: "Dropoff" })] },
+          { date: "2025-10-24", events: [event({ id: "b", title: "Call" })] },
+          { date: "2025-10-25", events: [] },
+          { date: "2025-10-26", events: [event({ id: "c", title: "Picnic" })] },
+        ]}
+        todayDate="2025-10-23"
+        timeZone="UTC"
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Today" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Tomorrow" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sunday, October 26" })).toBeInTheDocument();
+    expect(screen.queryByTestId("agenda-day-2025-10-25")).not.toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("agenda-day-2025-10-24")).getByText("Call"),
+    ).toBeInTheDocument();
+  });
+
   it("shows no empty state when the day has events", () => {
-    render(<AgendaList events={[event({ id: "a", title: "Dropoff" })]} timeZone="UTC" />);
+    render(
+      <AgendaList
+        days={[{ date: "2025-10-23", events: [event({ id: "a", title: "Dropoff" })] }]}
+        todayDate="2025-10-23"
+        timeZone="UTC"
+      />,
+    );
 
     expect(screen.queryByTestId("agenda-empty")).not.toBeInTheDocument();
     expect(screen.getByRole("list")).toBeInTheDocument();
@@ -48,27 +77,33 @@ describe("AgendaList", () => {
   it("lists all-day events first and then timed events in time order", () => {
     render(
       <AgendaList
-        events={[
-          event({
-            id: "late",
-            title: "Late",
-            startsAt: "2025-10-23T13:00:00Z",
-            endsAt: "2025-10-23T14:00:00Z",
-          }),
-          event({
-            id: "allday",
-            title: "Trip",
-            isAllDay: true,
-            startsAt: "2025-10-23T00:00:00Z",
-            endsAt: "2025-10-24T00:00:00Z",
-          }),
-          event({
-            id: "early",
-            title: "Early",
-            startsAt: "2025-10-23T08:30:00Z",
-            endsAt: "2025-10-23T09:15:00Z",
-          }),
+        days={[
+          {
+            date: "2025-10-23",
+            events: [
+              event({
+                id: "late",
+                title: "Late",
+                startsAt: "2025-10-23T13:00:00Z",
+                endsAt: "2025-10-23T14:00:00Z",
+              }),
+              event({
+                id: "allday",
+                title: "Trip",
+                isAllDay: true,
+                startsAt: "2025-10-23T00:00:00Z",
+                endsAt: "2025-10-24T00:00:00Z",
+              }),
+              event({
+                id: "early",
+                title: "Early",
+                startsAt: "2025-10-23T08:30:00Z",
+                endsAt: "2025-10-23T09:15:00Z",
+              }),
+            ],
+          },
         ]}
+        todayDate="2025-10-23"
         timeZone="UTC"
       />,
     );
@@ -85,7 +120,13 @@ describe("AgendaList", () => {
   it("shows the start time, the duration and the end time of a timed event", () => {
     render(
       <AgendaList
-        events={[event({ id: "a", title: "Dropoff", location: "West Gate" })]}
+        days={[
+          {
+            date: "2025-10-23",
+            events: [event({ id: "a", title: "Dropoff", location: "West Gate" })],
+          },
+        ]}
+        todayDate="2025-10-23"
         timeZone="UTC"
       />,
     );
@@ -99,13 +140,19 @@ describe("AgendaList", () => {
   });
 
   it("shows the time in the caller's zone", () => {
-    render(<AgendaList events={[event({ id: "a", title: "Dropoff" })]} timeZone="Europe/Warsaw" />);
+    render(
+      <AgendaList
+        days={[{ date: "2025-10-23", events: [event({ id: "a", title: "Dropoff" })] }]}
+        todayDate="2025-10-23"
+        timeZone="Europe/Warsaw"
+      />,
+    );
 
     expect(within(screen.getByTestId("agenda-event-a")).getByText("10:30")).toBeInTheDocument();
   });
 
-  it("has no axe violations for an empty day", async () => {
-    const { container } = render(<AgendaList events={[]} timeZone="UTC" />);
+  it("has no axe violations when no day has events", async () => {
+    const { container } = render(<AgendaList days={[]} todayDate="2025-10-23" timeZone="UTC" />);
 
     const results = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
 
@@ -115,7 +162,13 @@ describe("AgendaList", () => {
   it("has no axe violations", async () => {
     const { container } = render(
       <AgendaList
-        events={[event({ id: "a", title: "Dropoff", location: "West Gate" })]}
+        days={[
+          {
+            date: "2025-10-23",
+            events: [event({ id: "a", title: "Dropoff", location: "West Gate" })],
+          },
+        ]}
+        todayDate="2025-10-23"
         timeZone="UTC"
       />,
     );

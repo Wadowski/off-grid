@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe("useCalendarView", () => {
-  it("loads the days of the view and asks for the Monday of the agenda week", async () => {
+  it("loads the days of the view and asks for the agenda from the selected day", async () => {
     const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () =>
       jsonResponse({ status: 200, body: EMPTY_AGENDA }),
     );
@@ -29,7 +29,7 @@ describe("useCalendarView", () => {
     await waitFor(() => expect(result.current.status).toBe("ready"));
     expect(result.current.days).toEqual(EMPTY_AGENDA.days);
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
-      "/calendar/views/agenda?date=2025-10-20",
+      "/calendar/views/agenda?date=2025-10-23",
     );
   });
 

@@ -11,9 +11,9 @@ import { toCreateIngredientRequest } from "../../food/to-create-ingredient-reque
 import { toIngredientErrorTextId } from "../../food/to-ingredient-error-text-id.js";
 import { useFoodReferenceData } from "../../food/use-food-reference-data.js";
 import type { IngredientErrorTextId, IngredientFormValues } from "../../food/types.js";
+import { IngredientFormHeader } from "../../forms/ingredient-form/components/ingredient-form-header/ingredient-form-header.js";
 import { IngredientForm } from "../../forms/ingredient-form/ingredient-form.js";
 import type { IngredientFormStatus } from "../../forms/ingredient-form/types.js";
-import { PageColumn } from "../../layouts/page-column/page-column.js";
 import { INGREDIENTS_PATH } from "../../food/constants.js";
 import { newIngredientPageStyle } from "./styles.js";
 
@@ -38,24 +38,30 @@ export const NewIngredientPage = () => {
   };
 
   return (
-    <PageColumn>
-      <div style={newIngredientPageStyle}>
-        <Text variant="heading" textId="food.ingredients.form.newHeading" />
-        {status === "failed" ? (
-          <AsyncResourceFailed errorTextId="food.ingredients.errors.loadFailed" onRetry={reload} />
-        ) : null}
-        {reference === undefined ? null : (
-          <IngredientForm
-            mode="create"
-            initialValues={EMPTY_INGREDIENT_FORM_VALUES}
-            reference={reference}
-            status={saveStatus}
-            errorTextId={errorTextId}
-            onSubmit={handleSubmit}
-            onLeave={() => navigate(INGREDIENTS_PATH)}
+    <div style={newIngredientPageStyle}>
+      {reference === undefined ? (
+        <>
+          <IngredientFormHeader
+            title={<Text variant="heading" textId="food.ingredients.form.newHeading" />}
           />
-        )}
-      </div>
-    </PageColumn>
+          {status === "failed" ? (
+            <AsyncResourceFailed
+              errorTextId="food.ingredients.errors.loadFailed"
+              onRetry={reload}
+            />
+          ) : null}
+        </>
+      ) : (
+        <IngredientForm
+          mode="create"
+          initialValues={EMPTY_INGREDIENT_FORM_VALUES}
+          reference={reference}
+          status={saveStatus}
+          errorTextId={errorTextId}
+          onSubmit={handleSubmit}
+          onLeave={() => navigate(INGREDIENTS_PATH)}
+        />
+      )}
+    </div>
   );
 };

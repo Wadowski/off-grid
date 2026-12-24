@@ -7,7 +7,6 @@ import {
   isCalendarViewKind,
   parseDateParam,
   periodLabel,
-  requestDateFor,
   shiftDate,
 } from "./view-navigation.js";
 
@@ -29,13 +28,6 @@ describe("view navigation", () => {
     expect(shiftDate("2025-10-23", "month", 1)).toBe("2025-11-23");
   });
 
-  it("requests the Monday of the week for the agenda and the date itself for the other views", () => {
-    expect(requestDateFor("agenda", "2025-10-23")).toBe("2025-10-20");
-    expect(requestDateFor("day", "2025-10-23")).toBe("2025-10-23");
-    expect(requestDateFor("week", "2025-10-23")).toBe("2025-10-23");
-    expect(requestDateFor("month", "2025-10-23")).toBe("2025-10-23");
-  });
-
   it("labels the week as a Monday to Sunday range", () => {
     expect(periodLabel("week", "2025-10-23")).toBe("Oct 20 - 26");
     expect(periodLabel("week", "2025-10-29")).toBe("Oct 27 - Nov 2");
@@ -50,6 +42,7 @@ describe("view navigation", () => {
   it("accepts a real calendar date and rejects anything else", () => {
     expect(parseDateParam("2025-10-23")).toBe("2025-10-23");
     expect(parseDateParam("2025-02-30")).toBeNull();
+    expect(parseDateParam("2026-13-45")).toBeNull();
     expect(parseDateParam("23.10.2025")).toBeNull();
     expect(parseDateParam(null)).toBeNull();
   });

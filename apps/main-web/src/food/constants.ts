@@ -22,8 +22,6 @@ export const NUTRIENT_DISPLAY_UNITS_BY_REFERENCE_UNIT = {
 
 export const ALL_CATEGORIES_VALUE = "";
 
-export const ADD_CATEGORY_VALUE = "__add-category__";
-
 export const DISPLAY_UNIT_LABELS: Readonly<Record<DisplayUnitCode | "kcal", string>> = {
   ug: "µg",
   mg: "mg",
@@ -62,3 +60,11 @@ export const EMPTY_DISCOVERY_FILTERS = {
 export const ADD_TO_PLAN_DATE_CHOICES = 5;
 
 export const ANY_PREP_TIME_CODE = "any";
+
+export const PLANNER_WIDE_MEDIA_QUERY = "(min-width: 900px)";
+
+export const PLANNER_MEAL_LIMIT = 100;
+
+export const PLANNER_LIBRARY_PROBE_LIMIT = 1;
+
+export const GRID_SKELETON_CELL_COUNT = 40;

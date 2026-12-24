@@ -7,7 +7,7 @@ import { calendarTintBackground } from "../../../../calendars/calendar-accents.j
 
 export const agendaRowStyle: CSSProperties = {
   display: "flex",
-  alignItems: "flex-start",
+  alignItems: "stretch",
   gap: tokens.space[2],
   minWidth: 0,
 };
@@ -16,10 +16,16 @@ export const agendaTimeColumnStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   alignItems: "flex-end",
+  justifyContent: "center",
   flexShrink: 0,
-  width: "3.5rem",
-  paddingTop: tokens.space[3],
+  width: "4.5rem",
   textAlign: "right",
+};
+
+export const agendaStartStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "baseline",
+  gap: tokens.space[1],
 };
 
 export const agendaClockStyle: CSSProperties = {
@@ -43,12 +49,12 @@ export const agendaCardStyle: CSSProperties = {
   flex: "1 1 0",
   minWidth: 0,
   display: "flex",
-  flexDirection: "column",
-  gap: tokens.space[1],
-  padding: tokens.space[3],
-  borderRadius: cssVar("radius-lg"),
-  background: cssVar("color-surface"),
-  boxShadow: cssVar("elevation-1"),
+  flexWrap: "wrap",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: `${tokens.space[1]} ${tokens.space[3]}`,
+  padding: `${tokens.space[2]} ${tokens.space[3]}`,
+  borderRadius: cssVar("radius-md"),
   overflow: "hidden",
 };
 
@@ -57,17 +63,9 @@ export const agendaAccentBarStyle = (color: string): CSSProperties => ({
   top: 0,
   bottom: 0,
   left: 0,
-  width: "6px",
+  width: "4px",
   background: color,
 });
-
-export const agendaCardHeaderStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: tokens.space[2],
-  minWidth: 0,
-  paddingLeft: tokens.space[1],
-};
 
 export const agendaCalendarPillStyle = (color: string): CSSProperties => ({
   maxWidth: "100%",
@@ -95,15 +93,14 @@ export const agendaDurationStyle: CSSProperties = {
 export const agendaCardBodyStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  gap: tokens.space[1],
+  flex: "1 1 10rem",
   paddingLeft: tokens.space[1],
   minWidth: 0,
 };
 
-export const agendaCardFooterStyle: CSSProperties = {
+export const agendaCardAsideStyle: CSSProperties = {
   display: "flex",
   alignItems: "center",
-  justifyContent: "space-between",
   gap: tokens.space[2],
   paddingLeft: tokens.space[1],
   minWidth: 0,

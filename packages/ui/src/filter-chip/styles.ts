@@ -3,6 +3,7 @@
 
 import type { CSSProperties } from "react";
 import { cssVar } from "../css-var.js";
+import type { FilterChipSize } from "./types.js";
 
 export const filterChipBaseStyle: CSSProperties = {
   display: "inline-flex",
@@ -40,4 +41,10 @@ export const filterChipDotStyle: CSSProperties = {
   height: "8px",
   flexShrink: 0,
   borderRadius: cssVar("radius-full"),
+};
+
+export const filterChipSizeStyles: Record<FilterChipSize, CSSProperties> = {
+  default: {},
+  medium: { minHeight: "2.25rem" },
+  large: { minHeight: "2.75rem" },
 };

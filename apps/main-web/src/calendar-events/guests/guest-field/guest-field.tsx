@@ -8,7 +8,7 @@ import { GuestName } from "../guest-name/guest-name.js";
 import { GuestsSkeleton } from "../components/guests-skeleton/guests-skeleton.js";
 import { guestNameOf } from "../guest-names.js";
 import { CandidateOptions } from "./components/candidate-options/candidate-options.js";
-import { guestChipStyle, guestChipsStyle, guestFieldStyle } from "./styles.js";
+import { guestChipStyle, guestChipsStyle, guestFieldStyle, guestHeadingStyle } from "./styles.js";
 import type { GuestFieldProps } from "./types.js";
 
 const nameOrUnknown = (name: string | undefined, unknownName: string): string =>
@@ -30,7 +30,7 @@ export const GuestField = ({
 
   return (
     <div data-testid="guest-field" style={guestFieldStyle}>
-      <div>
+      <div style={guestHeadingStyle}>
         <MaterialIcon name="group" size="18px" color={cssVar("color-primary")} />
         <Text variant="label" textId="calendar.guests.heading" />
         <Tag>

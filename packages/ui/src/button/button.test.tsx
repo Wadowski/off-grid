@@ -156,4 +156,15 @@ describe("Button", () => {
 
     expect(screen.getByTestId("button-live-status")).toHaveTextContent("Saving…");
   });
+
+  it("draws the dashed, selected and small icon forms", () => {
+    const { rerender } = render(<Button variant="dashed">Add</Button>);
+    expect(screen.getByRole("button").style.borderStyle).toBe("dashed");
+
+    rerender(<Button variant="selected">Add</Button>);
+    expect(screen.getByRole("button").style.background).toBe("var(--og-color-accent-soft)");
+
+    rerender(<Button size="icon-small">Add</Button>);
+    expect(screen.getByRole("button").style.minWidth).toBe("1.75rem");
+  });
 });

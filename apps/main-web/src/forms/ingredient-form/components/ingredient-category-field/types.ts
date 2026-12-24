@@ -8,5 +8,4 @@ export type IngredientCategoryFieldProps = {
   readonly value: string;
   readonly error?: IngredientErrorTextId;
   readonly onChange: (code: string) => void;
-  readonly onCategoryAdded: (category: FoodIngredientCategory) => void;
 };

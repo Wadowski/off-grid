@@ -13,7 +13,7 @@ import { calendarIdOf } from "../support/world-calendar-id.js";
 const { When, Then, Given } = createBdd(test);
 
 const DESKTOP_HEIGHT = 900;
-const NEW_EVENT_BAR_CLEARANCE_PX = 120;
+const BOTTOM_CLEARANCE_PX = 48;
 const SIDEBAR = "calendar-sidebar";
 const AGENDA_PATHS = ["/calendar", "/calendar/agenda"];
 
@@ -190,7 +190,7 @@ Then(
   },
 );
 
-Then("the week grid fills the window down to the New Event bar", async ({ page }) => {
+Then("the week grid fills the window down to the bottom", async ({ page }) => {
   const box = await page.getByTestId("week-grid").boundingBox();
   const viewport = page.viewportSize();
   if (box === null) {
@@ -199,7 +199,7 @@ Then("the week grid fills the window down to the New Event bar", async ({ page }
   if (viewport === null) {
     throw new Error("The viewport is not set.");
   }
-  expect(box.y + box.height).toBeGreaterThan(viewport.height - NEW_EVENT_BAR_CLEARANCE_PX);
+  expect(box.y + box.height).toBeGreaterThan(viewport.height - BOTTOM_CLEARANCE_PX);
 });
 
 Then("the page does not scroll vertically", async ({ page }) => {
@@ -253,4 +253,20 @@ Then(
 
 Then("the event {string} is in view in the week grid", async ({ page }, title: string) => {
   await expect(page.getByTestId("week-grid").getByText(title, { exact: true })).toBeInViewport();
+});
+
+Then(
+  "I see the event {string} under {word} in the agenda",
+  async ({ page }, title: string, date: string) => {
+    const day = page.getByTestId(`agenda-day-${date}`);
+    await expect(day.getByText(title, { exact: true })).toBeVisible();
+  },
+);
+
+Then("the calendar sidebar offers {string}", async ({ page }, name: string) => {
+  await expect(page.getByTestId(SIDEBAR).getByRole("button", { name, exact: true })).toBeVisible();
+});
+
+Then("there is no floating New Event action", async ({ page }) => {
+  await expect(page.getByTestId("calendar-views-footer")).toHaveCount(0);
 });
