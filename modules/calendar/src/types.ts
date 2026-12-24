@@ -124,6 +124,11 @@ export interface CalendarEventChanges {
   readonly endsAt?: Date;
 }
 
+export interface PlannedMeal {
+  readonly itemId: string;
+  readonly date: string;
+}
+
 export interface CalendarViewEventRecord extends CalendarEventRecord {
   readonly calendarName: string;
   readonly calendarColor: string;

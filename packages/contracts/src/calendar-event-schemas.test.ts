@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { calendarEventCreatedV1 } from "./calendar-event-created-v1.js";
+import { calendarEventSchema } from "./calendar-event-schema.js";
 import { calendarEventUpdatedV1 } from "./calendar-event-updated-v1.js";
 import { createCalendarEventRequestSchema } from "./create-calendar-event-request-schema.js";
 import { timeZoneSchema } from "./calendar-time-zone-schema.js";
@@ -14,6 +15,27 @@ const timed = {
   startsAt: "2026-11-20T09:00:00Z",
   endsAt: "2026-11-20T10:30:00+01:00",
 };
+
+describe("calendarEventSchema", () => {
+  const event = {
+    ...timed,
+    id: "6f9619ff-8b86-4d01-b42d-00c04fc964ff",
+    calendarId: "6f9619ff-8b86-4d01-b42d-00c04fc964fe",
+    location: null,
+    description: null,
+    startDate: null,
+    endDate: null,
+    readOnly: false,
+    endsAt: "2026-11-20T10:30:00Z",
+  };
+
+  it("accepts an event with and without a planned meal", () => {
+    const plannedMeal = { itemId: "6f9619ff-8b86-4d01-b42d-00c04fc964fd", date: "2026-11-20" };
+
+    expect(calendarEventSchema.parse(event).plannedMeal).toBeUndefined();
+    expect(calendarEventSchema.parse({ ...event, plannedMeal }).plannedMeal).toEqual(plannedMeal);
+  });
+});
 
 describe("createCalendarEventRequestSchema", () => {
   it("accepts a timed event with offsets", () => {

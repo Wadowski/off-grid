@@ -294,6 +294,21 @@ describe("calendar event routes", { timeout: 60_000 }, () => {
       );
     });
 
+    it("shows the planned meal to the owner of the event only", async () => {
+      const { eventId } = await setUpPlannedMeal();
+      await db.admin.query(
+        "INSERT INTO calendar.event_guest (event_id, guest_user_id, user_id) VALUES ($1, $2, $3)",
+        [eventId, ben, anna],
+      );
+
+      const own = await request("GET", `/events/${eventId}`, anna);
+      const guest = await request("GET", `/events/${eventId}`, ben);
+
+      expect(own.json().plannedMeal).toEqual({ itemId, date: "2026-11-20" });
+      expect(guest.statusCode).toBe(200);
+      expect(guest.json()).not.toHaveProperty("plannedMeal");
+    });
+
     it("refuses to make a generated event an all-day event", async () => {
       const { eventId } = await setUpPlannedMeal();
 

@@ -3,7 +3,7 @@
 
 import type { CalendarColor } from "@offgrid/contracts";
 import { lastDayOf, localDate } from "../../domain/all-day-bounds.js";
-import type { CalendarEventRecord } from "../../types.js";
+import type { CalendarEventRecord, PlannedMeal } from "../../types.js";
 
 export interface CalendarEventView extends CalendarEventRecord {
   readonly startDate: string | null;
@@ -12,6 +12,7 @@ export interface CalendarEventView extends CalendarEventRecord {
   readonly calendarName?: string;
   readonly calendarColor?: CalendarColor;
   readonly reminderOffsetsMinutes?: readonly number[];
+  readonly plannedMeal?: PlannedMeal;
 }
 
 export const toEventView = (
