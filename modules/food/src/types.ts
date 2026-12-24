@@ -10,6 +10,7 @@ import type {
   MealPlanItemPrepStep,
 } from "@offgrid/contracts";
 import type { ModuleDatabase } from "@offgrid/db";
+import type { EventBus } from "@offgrid/event-bus";
 import type { CurrentUserId } from "@offgrid/http";
 import type { z } from "zod";
 import type { ComputedMealVersionNutrition } from "./domain/nutrition/compute-meal-version-nutrition.js";
@@ -18,6 +19,17 @@ import type { FOOD_LOCALES } from "./constants.js";
 export interface FoodRouteContext {
   readonly db: ModuleDatabase;
   readonly currentUserId: CurrentUserId;
+}
+
+export interface FoodSubscriberContext {
+  readonly eventBus: EventBus;
+  readonly db: ModuleDatabase;
+}
+
+export interface UserTimeZoneChange {
+  readonly userId: string;
+  readonly timeZone: string;
+  readonly sourceVersion: number;
 }
 
 export interface FoodUnitRecord {

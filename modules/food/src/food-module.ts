@@ -14,7 +14,7 @@ import { registerListFoodIngredientCategories } from "./http/register-list-food-
 import { registerListFoodNutrients } from "./http/register-list-food-nutrients.js";
 import { registerListFoodUnits } from "./http/register-list-food-units.js";
 import { registerGetFoodMealVersionNutrition } from "./http/nutrition/register-get-food-meal-version-nutrition.js";
-import { registerNutritionSubscribers } from "./events/nutrition/register-nutrition-subscribers.js";
+import { registerFoodSubscribers } from "./events/register-food-subscribers.js";
 
 export const foodModule = {
   name: "food",
@@ -31,5 +31,5 @@ export const foodModule = {
     registerFoodMealPlanRoutes(api, context);
     registerGetFoodMealVersionNutrition(api, context);
   },
-  registerSubscribers: registerNutritionSubscribers,
+  registerSubscribers: registerFoodSubscribers,
 };

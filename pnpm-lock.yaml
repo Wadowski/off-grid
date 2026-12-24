@@ -163,6 +163,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  mysql2: '>=3.25.0'
+  parse5: '>=8.1.1'
   protobufjs: '>=7.6.1'
   effect: '>=3.22.1 <4'
   lodash: '>=4.18.1'
@@ -172,8 +174,6 @@ overrides:
   minimatch: '>=11.0.8'
   glob: '>=13.0.7'
   semver: '>=7.8.6'
-  mysql2: '>=3.25.0'
-  parse5: '>=8.1.1'
 
 importers:
 
@@ -583,9 +583,15 @@ importers:
       '@offgrid/event-bus':
         specifier: workspace:*
         version: link:../../packages/event-bus
+      '@offgrid/family-projection':
+        specifier: workspace:*
+        version: link:../../packages/family-projection
       '@offgrid/http':
         specifier: workspace:*
         version: link:../../packages/http
+      '@offgrid/user-projection':
+        specifier: workspace:*
+        version: link:../../packages/user-projection
       fastify:
         specifier: 5.12.7
         version: 5.12.7
@@ -593,6 +599,9 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@offgrid/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
       '@offgrid/test-db':
         specifier: workspace:*
         version: link:../../packages/test-db
