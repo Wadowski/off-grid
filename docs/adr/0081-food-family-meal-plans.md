@@ -19,7 +19,7 @@
 
 ## Consequences
 
-- On an upgraded install, existing members, admins included, are refused family plans until they are removed from the family and added again. A role change does not help. The outbox has already pruned their delivered membership events (7 days by default), a migration may not read another module's schema, and we do not build a re-publish mechanism. Other modules accept the same limit.
+- On an upgraded install, existing members, admins included, are refused family plans until they are removed from the family and added again. A role change alone does not help. The last admin cannot be removed, so a family with one admin must first make another member an admin, who then removes and adds them again. A family of one person has no way to do this and stays refused family plans. The outbox has already pruned their delivered membership events (7 days by default), a migration may not read another module's schema, and we do not build a re-publish mechanism. Other modules accept the same limit.
 - Projections are eventually consistent, so a member who has just joined may be refused for a few seconds.
 - Time zones set before this change have no event, so food has none for those users until they set it again. A missing row means unknown.
 - The calendar ignores family item events until OG-349, which also re-publishes items on a membership change.

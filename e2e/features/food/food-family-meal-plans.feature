@@ -20,6 +20,7 @@ Feature: Family meal plans
   Scenario: A family meal stays out of a person's own plan by default
     When the person plans the meal for the family on "2026-03-01" as "dinner"
     Then the person has nothing in their own plan of "2026-03-01"
+    And the other person sees "Porridge" in the family plan of "2026-03-01"
 
   Scenario: A person and their family each have a plan on the same day
     Given the person has planned the meal for "2026-03-01" as "lunch"
@@ -53,7 +54,7 @@ Feature: Family meal plans
     Then the family meal of "2026-03-01" is eaten by everyone
 
   Scenario: A member who can only view reads the family plan but cannot change it
-    Given the person plans the meal for the family on "2026-03-01" as "dinner"
+    Given the person has planned the family meal for "2026-03-01" as "dinner"
     And the person lets the other person only view the family plan
     When the other person plans the meal for the family on "2026-03-02" as "lunch"
     Then it is refused with "FORBIDDEN"
@@ -62,7 +63,7 @@ Feature: Family meal plans
     And the other person sees "Porridge" in the family plan of "2026-03-01"
 
   Scenario: A person who left the family cannot read or change the plan
-    Given the person plans the meal for the family on "2026-03-01" as "dinner"
+    Given the person has planned the family meal for "2026-03-01" as "dinner"
     And the other person has left the family
     When the other person asks for the family plan of "2026-03-01"
     Then it is refused with "FORBIDDEN"

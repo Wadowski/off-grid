@@ -15,6 +15,7 @@ import {
 } from "../support/food-family-meal-plan-helpers.js";
 import { knownPlanItem, PLANS_PATH, planBearer } from "../support/food-meal-plan-helpers.js";
 import { knownMeal, personOf, recordResponse } from "../support/food-meal-helpers.js";
+import { eventually } from "../support/eventually.js";
 import { joinFamilyWithInvitation, leaveFamily } from "../support/family-sessions.js";
 import { test } from "../support/fixtures.js";
 import type { FoodPlanListBody } from "../support/types.js";
@@ -28,6 +29,14 @@ Given("the two people are in one family", async ({ world }) => {
   await joinFamilyWithInvitation(world.api, admin, joiner, familyIdOf(world));
   await waitForFamilyMembers(world, "foodOther", 2);
 });
+
+Given(
+  "the person has planned the family meal for {string} as {string}",
+  async ({ world }, date: string, foodType: string) => {
+    await planFamilyMeal(world, "food", date, foodType);
+    expect(world.response?.status).toBe(201);
+  },
+);
 
 When(
   "the person plans the meal for the family on {string} as {string}",
@@ -69,12 +78,17 @@ When("the person changes the family meal to be eaten by the person", async ({ wo
 
 Given("the person lets the other person only view the family plan", async ({ world }) => {
   const userId = personOf(world, "foodOther").session.userId;
-  const response = await world.api.put(`${ACCESS_PATH}/${userId}`, {
-    headers: familyHeaders(world, "food"),
-    data: { access: "view" },
-    failOnStatusCode: false,
-  });
-  expect(response.status()).toBe(200);
+  await eventually(
+    async () => {
+      const response = await world.api.put(`${ACCESS_PATH}/${userId}`, {
+        headers: familyHeaders(world, "food"),
+        data: { access: "view" },
+        failOnStatusCode: false,
+      });
+      expect(response.status()).toBe(200);
+    },
+    { timeout: 15_000 },
+  );
 });
 
 Given("the other person has left the family", async ({ world }) => {
