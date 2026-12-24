@@ -10,7 +10,9 @@ export const MobileItemRows = ({
   readOnly,
   assignees,
   handlers,
-  onOpenStatus,
+  editingItemId,
+  onStopEditing,
+  onOpenActions,
   onOpenAssignee,
 }: MobileItemRowsProps) => (
   <ul role="list" data-testid="mobile-item-rows" style={mobileItemRowsStyle}>
@@ -21,7 +23,9 @@ export const MobileItemRows = ({
         readOnly={readOnly}
         assignees={assignees}
         handlers={handlers}
-        onOpenStatus={onOpenStatus}
+        isEditing={item.id === editingItemId}
+        onStopEditing={onStopEditing}
+        onOpenActions={onOpenActions}
         onOpenAssignee={onOpenAssignee}
       />
     ))}

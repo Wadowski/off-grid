@@ -20,3 +20,10 @@ export const listPaneStyle: CSSProperties = {
   background: cssVar("color-surface"),
   color: cssVar("color-fg"),
 };
+
+export const listPanePlainStyle: CSSProperties = {
+  ...listPaneStyle,
+  padding: 0,
+  border: 0,
+  background: "transparent",
+};

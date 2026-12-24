@@ -3,12 +3,14 @@
 
 import { Button, Text, TextField, VisuallyHidden } from "@offgrid/ui";
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useItemAddField } from "../../../../../../lists/suggestions/use-item-add-field.js";
 import { ListItemSuggestions } from "../../../list-item-suggestions/list-item-suggestions.js";
-import { addTypedLabelStyle, frameStyle, labelStyle } from "./styles.js";
+import { addTypedLabelStyle, frameStyle } from "./styles.js";
 import type { MobileItemAddFieldProps } from "./types.js";
 
 export const MobileItemAddField = (props: MobileItemAddFieldProps) => {
+  const { t } = useTranslation();
   const { text, isTooLong, inputProps, picker, handleBlur, addTyped } = useItemAddField(props);
   const [focused, setFocused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -20,9 +22,6 @@ export const MobileItemAddField = (props: MobileItemAddFieldProps) => {
 
   return (
     <div ref={containerRef} onBlur={handleBlur}>
-      <div style={labelStyle}>
-        <Text variant="label" textId="lists.items.addLabel" />
-      </div>
       <div
         style={frameStyle(focused)}
         onFocus={() => setFocused(true)}
@@ -35,6 +34,7 @@ export const MobileItemAddField = (props: MobileItemAddFieldProps) => {
               <Text variant="label" textId="lists.items.addLabel" />
             </VisuallyHidden>
           }
+          placeholder={t("lists.items.addLabel")}
           error={isTooLong ? <Text variant="error" textId="lists.items.addTooLong" /> : undefined}
           {...inputProps}
         />

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ListEventSectionProps } from "../../../list-event-section/types.js";
 import type { ListLinksSectionProps } from "../../../list-links-section/types.js";
@@ -23,7 +23,11 @@ vi.mock("../../../list-links-section/list-links-section.js", () => ({
 }));
 vi.mock("../../../list-event-section/list-event-section.js", () => ({
   ListEventSection: (props: ListEventSectionProps) => (
-    <div data-testid="list-event-section" data-creating={props.creation.isCreating} />
+    <div
+      data-testid="list-event-section"
+      data-creating={props.creation.isCreating}
+      data-can-create={props.canCreate}
+    />
   ),
 }));
 
@@ -51,13 +55,11 @@ describe("ListDetailBody", () => {
     cleanup();
   });
 
-  it("starts the event form from the header button of a shopping list", () => {
+  it("lets an editor create a calendar event from a shopping list", () => {
     screenState.value = buildScreen("shopping", true);
     render(<ListDetailBody listId="l1" />);
 
-    fireEvent.click(screen.getByTestId("list-create-event"));
-
-    expect(screen.getByTestId("list-event-section")).toHaveAttribute("data-creating", "true");
+    expect(screen.getByTestId("list-event-section")).toHaveAttribute("data-can-create", "true");
   });
 
   it("offers no calendar event on a general list", () => {
@@ -68,12 +70,11 @@ describe("ListDetailBody", () => {
     expect(screen.queryByTestId("list-event-section")).toBeNull();
   });
 
-  it("shows no header button without confirmed edit access", () => {
+  it("offers no event creation without confirmed edit access", () => {
     screenState.value = buildScreen("shopping", false);
     render(<ListDetailBody listId="l1" />);
 
-    expect(screen.queryByTestId("list-create-event")).toBeNull();
-    expect(screen.getByTestId("list-event-section")).toBeInTheDocument();
+    expect(screen.getByTestId("list-event-section")).toHaveAttribute("data-can-create", "false");
   });
 
   it("shows the linked items on every list, editable only with edit access", () => {

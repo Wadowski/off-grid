@@ -23,7 +23,7 @@ import { ListsListHeader } from "./components/lists-list-header/lists-list-heade
 import { ListsListSkeleton } from "./components/lists-list-skeleton/lists-list-skeleton.js";
 import type { ListsListPaneProps } from "./types.js";
 
-export const ListsListPane = ({ selection }: ListsListPaneProps) => {
+export const ListsListPane = ({ selection, title }: ListsListPaneProps) => {
   const { t } = useTranslation();
   const { rail, families } = useOutletContext<ListsOutletContext>();
   const [filterInput, setFilterInput] = useState("");
@@ -85,7 +85,8 @@ export const ListsListPane = ({ selection }: ListsListPaneProps) => {
   };
 
   return (
-    <ListPane label={t("lists.list.label")} testId="lists-list-pane">
+    <ListPane label={t("lists.list.label")} testId="lists-list-pane" frame="plain">
+      {title}
       <ListsListHeader
         filterValue={filterInput}
         onFilterChange={setFilterInput}

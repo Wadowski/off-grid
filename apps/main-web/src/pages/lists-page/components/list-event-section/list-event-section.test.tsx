@@ -64,7 +64,7 @@ const renderSection = (
                 listId="l1"
                 listTitle="Groceries"
                 canCreate
-                showCreateButton={false}
+                compact={false}
                 creation={creation()}
                 {...overrides}
               />
@@ -93,7 +93,15 @@ describe("ListEventSection", () => {
     renderSection([]);
 
     expect(await screen.findByText("Plan a shopping trip")).toBeInTheDocument();
-    expect(screen.queryByTestId("list-create-event")).toBeNull();
+  });
+
+  it("starts the event form from the desktop bar", () => {
+    const start = vi.fn();
+    renderSection([], { creation: creation({ start }) });
+
+    fireEvent.click(screen.getByTestId("list-create-event"));
+
+    expect(start).toHaveBeenCalled();
   });
 
   it("lists only events, opens one and offers no way to remove it", async () => {
@@ -140,14 +148,14 @@ describe("ListEventSection", () => {
 
   it("offers the create button on a phone, with and without events", async () => {
     const start = vi.fn();
-    renderSection([], { showCreateButton: true, creation: creation({ start }) });
+    renderSection([], { compact: true, creation: creation({ start }) });
     await screen.findByTestId("list-create-event");
     fireEvent.click(screen.getByTestId("list-create-event"));
     expect(start).toHaveBeenCalled();
     expect(screen.queryByText("Plan a shopping trip")).toBeNull();
     cleanup();
 
-    renderSection([link("calendar-event", "Weekly shop")], { showCreateButton: true });
+    renderSection([link("calendar-event", "Weekly shop")], { compact: true });
 
     expect(await screen.findByText("Weekly shop")).toBeInTheDocument();
     expect(screen.getByTestId("list-create-event")).toBeInTheDocument();
@@ -156,7 +164,7 @@ describe("ListEventSection", () => {
   it("shows a view-only person the linked event and no create button", async () => {
     renderSection([link("calendar-event", "Weekly shop")], {
       canCreate: false,
-      showCreateButton: true,
+      compact: true,
     });
 
     expect(await screen.findByText("Weekly shop")).toBeInTheDocument();
@@ -178,7 +186,7 @@ describe("ListEventSection", () => {
   });
 
   it("offers a view-only person a retry when the links cannot load", async () => {
-    renderSection(new Error("down"), { canCreate: false, showCreateButton: true });
+    renderSection(new Error("down"), { canCreate: false, compact: true });
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "We could not load the linked events.",
@@ -201,7 +209,7 @@ describe("ListEventSection", () => {
 
   it("has no accessibility violations with a linked event", async () => {
     const { container } = renderSection([link("calendar-event", "Weekly shop")], {
-      showCreateButton: true,
+      compact: true,
     });
     await screen.findByText("Weekly shop");
 

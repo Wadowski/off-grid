@@ -138,9 +138,6 @@ const itemRowOf = (page: Page, text: string): Locator =>
 const checkboxOf = (page: Page, text: string): Locator =>
   itemRowOf(page, text).getByRole("checkbox");
 
-const statusOf = (page: Page, text: string): Locator =>
-  itemRowOf(page, text).getByTestId("list-item-status");
-
 const selectPhoneTabHoldingDoneState = async (page: Page, done: boolean): Promise<void> => {
   const detail = page.getByTestId("lists-mobile-detail");
   if ((await detail.count()) === 0) {
@@ -288,12 +285,21 @@ Then(
 );
 
 Then(/^Anna sees the item "([^"]*)" as bought$/, async ({ page }, text: string) => {
-  await expect(statusOf(page, text)).toHaveText("Bought");
+  await expect(itemRowOf(page, text)).toHaveAttribute("data-status", "bought");
 });
 
 Then(/^Anna sees the item "([^"]*)" to buy$/, async ({ page }, text: string) => {
-  await expect(statusOf(page, text)).toHaveText("To buy");
+  await expect(itemRowOf(page, text)).toHaveAttribute("data-status", "to_buy");
 });
+
+When(
+  "Anna chooses to mark the item {string} as bought from its actions",
+  async ({ page, world }, text: string) => {
+    await openListWithItemAs(page, world, text);
+    await itemRowOf(page, text).getByTestId("list-item-actions").click();
+    await page.getByTestId("list-item-status-option-bought").click();
+  },
+);
 
 Then(/^Anna sees the done group below the open items$/, async ({ page }) => {
   const doneGroup = page.getByTestId("list-item-done-group");
@@ -311,17 +317,17 @@ Then(/^Anna sees the done group below the open items$/, async ({ page }) => {
 
 Then(/^the item "([^"]*)" is to buy$/, async ({ page }, text: string) => {
   await selectPhoneTabHoldingDoneState(page, false);
-  await expect(statusOf(page, text)).toHaveText("To buy");
+  await expect(itemRowOf(page, text)).toHaveAttribute("data-status", "to_buy");
 });
 
 Then(/^the item "([^"]*)" is bought$/, async ({ page }, text: string) => {
   await selectPhoneTabHoldingDoneState(page, true);
-  await expect(statusOf(page, text)).toHaveText("Bought");
+  await expect(itemRowOf(page, text)).toHaveAttribute("data-status", "bought");
 });
 
 Then(/^the item "([^"]*)" is done$/, async ({ page }, text: string) => {
   await selectPhoneTabHoldingDoneState(page, true);
-  await expect(statusOf(page, text)).toHaveText("Done");
+  await expect(itemRowOf(page, text)).toHaveAttribute("data-status", "done");
 });
 
 Then(/^the item "([^"]*)" is checked$/, async ({ page }, text: string) => {

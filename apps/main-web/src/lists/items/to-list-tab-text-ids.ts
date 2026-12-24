@@ -6,5 +6,5 @@ import type { MobileListTabTextIds } from "./types.js";
 
 export const toListTabTextIds = (listType: ListType): MobileListTabTextIds =>
   listType === "shopping"
-    ? { open: "lists.mobile.tabs.toBuy", done: "lists.mobile.tabs.bought" }
-    : { open: "lists.mobile.tabs.open", done: "lists.mobile.tabs.done" };
+    ? { open: "lists.items.status.toBuy", done: "lists.items.status.bought" }
+    : { open: "lists.items.status.open", done: "lists.items.status.done" };

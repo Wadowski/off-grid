@@ -3,7 +3,7 @@
 
 import type { ListItem, ListItemAssigneeOption } from "../../../../../../lists/items/types.js";
 
-export type ListItemAssigneeSelectProps = {
+export type ListItemAssigneeMenuProps = {
   readonly item: ListItem;
   readonly assignees: readonly ListItemAssigneeOption[];
   readonly onSelect: (assigneeUserId: string | null) => void;

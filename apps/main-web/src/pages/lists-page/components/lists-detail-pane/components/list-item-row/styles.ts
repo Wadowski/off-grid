@@ -6,10 +6,11 @@ import type { CSSProperties } from "react";
 
 export const listItemRowStyle: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "minmax(0, 1fr) auto auto auto",
+  gridTemplateColumns: "minmax(0, 1fr) auto auto",
   alignItems: "center",
   gap: tokens.space[2],
-  padding: tokens.space[2],
+  minHeight: "2.75rem",
+  padding: `0 ${tokens.space[1]}`,
   borderBottom: `1px solid ${cssVar("color-line")}`,
 };
 

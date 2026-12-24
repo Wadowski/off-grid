@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Text } from "@offgrid/ui";
+import { SegmentedControl } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
-import { toListTabTextIds } from "../../to-list-tab-text-ids.js";
-import { optionLabelStyle, trackStyle } from "./styles.js";
+import { toListTabTextIds } from "../../../../../../lists/items/to-list-tab-text-ids.js";
 import type { MobileItemViewToggleProps } from "./types.js";
 
 export const MobileItemViewToggle = ({
@@ -17,40 +16,31 @@ export const MobileItemViewToggle = ({
 }: MobileItemViewToggleProps) => {
   const { t } = useTranslation();
   const textIds = toListTabTextIds(listType);
-  const options = [
-    { value: "open", textId: textIds.open, count: openCount },
-    { value: "done", textId: textIds.done, count: doneCount },
-    {
-      value: "links",
-      textId: linkCount === null ? "lists.links.tab" : "lists.mobile.tabs.links",
-      count: linkCount,
-    },
-  ] as const;
+  const linksLabel = t("lists.links.tab");
 
   return (
-    <div role="group" aria-label={t("lists.mobile.itemsToggleLabel")} style={trackStyle}>
-      {options.map((option) => {
-        const selected = option.value === tab;
-        return (
-          <Button
-            key={option.value}
-            variant={selected ? "secondary" : "ghost"}
-            size="icon"
-            fullWidth
-            aria-pressed={selected}
-            data-testid={`segmented-option-${option.value}`}
-            onClick={() => onChange(option.value)}
-          >
-            <Text
-              variant="action"
-              element="span"
-              style={optionLabelStyle}
-              textId={option.textId}
-              values={option.count === null ? undefined : { count: option.count }}
-            />
-          </Button>
-        );
-      })}
-    </div>
+    <SegmentedControl
+      labelTextId="lists.mobile.itemsToggleLabel"
+      size="tall"
+      value={tab}
+      onChange={onChange}
+      options={[
+        {
+          value: "open",
+          label: t("lists.mobile.openTab", { label: t(textIds.open), count: openCount }),
+        },
+        {
+          value: "done",
+          label: t("lists.mobile.openTab", { label: t(textIds.done), count: doneCount }),
+        },
+        {
+          value: "links",
+          label:
+            linkCount === null
+              ? linksLabel
+              : t("lists.mobile.openTab", { label: linksLabel, count: linkCount }),
+        },
+      ]}
+    />
   );
 };

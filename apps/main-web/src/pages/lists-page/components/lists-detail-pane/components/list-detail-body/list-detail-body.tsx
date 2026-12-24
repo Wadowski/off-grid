@@ -6,7 +6,6 @@ import { toMemberListFamilyId } from "../../../../../../lists/calendar-event/to-
 import { useListEventCreation } from "../../../../../../lists/calendar-event/use-list-event-creation.js";
 import { useListLinks } from "../../../../../../lists/links/use-list-links.js";
 import type { ListsOutletContext } from "../../../../../../lists/types.js";
-import { ListEventButton } from "../../../list-event-button/list-event-button.js";
 import { ListEventSection } from "../../../list-event-section/list-event-section.js";
 import { ListLinksSection } from "../../../list-links-section/list-links-section.js";
 import { useListDetailScreen } from "../../../../../../lists/items/use-list-detail-screen.js";
@@ -34,7 +33,8 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
   } = useListDetailScreen(listId);
   const families = useOutletContext<ListsOutletContext | undefined>()?.families ?? [];
   const eventCreation = useListEventCreation(listId);
-  const readyList = isReady && detail.resource.status === "ready" ? detail.resource.list : null;
+  const loadedList = detail.resource.status === "ready" ? detail.resource.list : null;
+  const readyList = isReady ? loadedList : null;
   const shoppingList = readyList?.listType === "shopping" ? readyList : null;
   const links = useListLinks(
     readyList?.id,
@@ -54,6 +54,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
     }
     return (
       <ListItemRows
+        listType={loadedList?.listType ?? "general"}
         groups={groups}
         readOnly={readOnly}
         assignees={assignees}
@@ -70,44 +71,40 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
 
   return (
     <section data-testid="list-detail-body" style={listDetailBodyStyle}>
-      {detail.resource.status === "ready" ? (
+      {loadedList === null ? null : (
         <ListDetailHeader
-          title={detail.resource.list.title}
-          listType={detail.resource.list.listType}
-          action={
-            shoppingList === null || !canCreateEvent ? undefined : (
-              <ListEventButton
-                variant="primary"
-                isPreparing={eventCreation.isPreparing}
-                onCreate={eventCreation.start}
-              />
-            )
+          title={loadedList.title}
+          listType={loadedList.listType}
+          spaceName={
+            families.find((family) => family.id === loadedList.ownerFamilyId)?.name ?? null
           }
+          doneCount={groups.done.length}
+          totalCount={items.state.items.length}
         />
-      ) : null}
+      )}
       {items.state.notice === "none" ? null : (
         <ListItemNotice notice={items.state.notice} onDismiss={items.dismissNotice} />
       )}
+      {isReady && !readOnly && loadedList !== null ? (
+        <ListItemAddField
+          key={`add-item-${listId}`}
+          listId={listId}
+          listType={loadedList.listType}
+          onAdd={actions.add}
+        />
+      ) : null}
+      {renderContent()}
       {shoppingList === null ? null : (
         <ListEventSection
           key={shoppingList.id}
           listId={shoppingList.id}
           listTitle={shoppingList.title}
           canCreate={canCreateEvent}
-          showCreateButton={false}
+          compact={false}
           creation={eventCreation}
           links={links}
         />
       )}
-      {renderContent()}
-      {isReady && !readOnly && detail.resource.status === "ready" ? (
-        <ListItemAddField
-          key={`add-item-${listId}`}
-          listId={listId}
-          listType={detail.resource.list.listType}
-          onAdd={actions.add}
-        />
-      ) : null}
       {readyList === null ? null : (
         <ListLinksSection
           listId={readyList.id}

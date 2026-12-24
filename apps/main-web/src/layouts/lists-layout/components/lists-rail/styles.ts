@@ -9,10 +9,6 @@ export const listsRailStyle: CSSProperties = {
   alignContent: "start",
   gap: tokens.space[4],
   boxSizing: "border-box",
-  padding: tokens.space[4],
-  borderRadius: tokens.radius.lg,
-  border: `1px solid ${cssVar("color-line")}`,
-  background: cssVar("color-surface"),
   color: cssVar("color-fg"),
   minWidth: 0,
   maxHeight: "100%",
@@ -23,4 +19,16 @@ export const listsRailSectionsStyle: CSSProperties = {
   display: "grid",
   gap: tokens.space[2],
   minWidth: 0,
+};
+
+export const listsRailSubheadingStyle: CSSProperties = {
+  padding: `${tokens.space[8]} ${tokens.space[2]} 0`,
+  color: cssVar("color-muted"),
+};
+
+export const listsRailDividerStyle: CSSProperties = {
+  width: "100%",
+  margin: 0,
+  border: 0,
+  borderTop: `1px solid ${cssVar("color-line")}`,
 };

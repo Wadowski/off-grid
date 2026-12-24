@@ -6,7 +6,12 @@ import { useTranslation } from "react-i18next";
 import { LISTS_FAMILY_VIEW_PREFIX } from "../../../../lists/constants.js";
 import { ListsRailLink } from "./components/lists-rail-link/lists-rail-link.js";
 import { ListsSharedWithMeSection } from "./components/lists-shared-with-me-section/lists-shared-with-me-section.js";
-import { listsRailSectionsStyle, listsRailStyle } from "./styles.js";
+import {
+  listsRailDividerStyle,
+  listsRailSectionsStyle,
+  listsRailStyle,
+  listsRailSubheadingStyle,
+} from "./styles.js";
 import type { ListsRailProps } from "./types.js";
 
 export const ListsRail = ({ families, rail, shared, selection }: ListsRailProps) => {
@@ -44,6 +49,9 @@ export const ListsRail = ({ families, rail, shared, selection }: ListsRailProps)
       >
         <Text variant="body" element="span" textId="lists.rail.shopping" />
       </ListsRailLink>
+      <div style={listsRailSubheadingStyle}>
+        <Text variant="label" textId="lists.rail.spaces" />
+      </div>
       <ListsRailLink
         view="personal"
         icon="person"
@@ -69,6 +77,7 @@ export const ListsRail = ({ families, rail, shared, selection }: ListsRailProps)
         );
       })}
       <ListsSharedWithMeSection shared={shared} selectedListId={selection.listId} />
+      <hr style={listsRailDividerStyle} />
       <ListsRailLink
         view="trash"
         icon="delete"
