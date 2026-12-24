@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:calendar @wip
+@module:calendar
 Feature: Meal plan prep events
 
   Scenario: A prep step gets its own event before the meal
