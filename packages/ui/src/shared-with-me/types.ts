@@ -37,6 +37,7 @@ export type SharedWithMeTestIds = {
 export type SharedWithMeRenderItem = (sharedByUserId: string, item: SharedWithMeItem) => ReactNode;
 
 export type SharedWithMeSectionProps = {
+  readonly compactEmpty?: boolean;
   readonly labels: SharedWithMeLabels;
   readonly testIds: SharedWithMeTestIds;
   readonly status: SharedWithMeStatus;

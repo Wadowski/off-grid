@@ -5,6 +5,7 @@ import type { ListItem } from "../../../../../../lists/items/types.js";
 
 export type ListItemActionsMenuProps = {
   readonly item: ListItem;
+  readonly onStatus: (status: string) => void;
   readonly onEditText: () => void;
   readonly onTrash: () => void;
 };

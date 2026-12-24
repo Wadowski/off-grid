@@ -3,10 +3,8 @@
 
 import { Checkbox, Text } from "@offgrid/ui";
 import { useState } from "react";
-import { toStatusTextId } from "../../../../../../lists/items/to-status-text-id.js";
 import { ListItemActionsMenu } from "../list-item-actions-menu/list-item-actions-menu.js";
-import { ListItemAssigneeSelect } from "../list-item-assignee-select/list-item-assignee-select.js";
-import { ListItemStatusMenu } from "../list-item-status-menu/list-item-status-menu.js";
+import { ListItemAssigneeMenu } from "../list-item-assignee-menu/list-item-assignee-menu.js";
 import { ListItemTextEditor } from "../list-item-text-editor/list-item-text-editor.js";
 import { listItemDoneTextStyle, listItemRowStyle } from "./styles.js";
 import type { ListItemRowProps } from "./types.js";
@@ -30,9 +28,15 @@ export const ListItemRow = ({ item, readOnly, assignees, handlers }: ListItemRow
   }
 
   return (
-    <li data-testid="list-item-row" data-item-id={item.id} style={listItemRowStyle}>
+    <li
+      data-testid="list-item-row"
+      data-item-id={item.id}
+      data-status={item.status}
+      style={listItemRowStyle}
+    >
       <Checkbox
         data-testid="list-item-checkbox"
+        appearance="plain"
         checked={item.checked}
         disabled={readOnly}
         onChange={(event) => handlers.onToggle(item, event.target.checked)}
@@ -42,13 +46,8 @@ export const ListItemRow = ({ item, readOnly, assignees, handlers }: ListItemRow
           </span>
         }
       />
-      {readOnly ? (
-        <Text variant="caption" textId={toStatusTextId(item.status)} />
-      ) : (
-        <ListItemStatusMenu item={item} onSelect={(status) => handlers.onStatus(item, status)} />
-      )}
       {readOnly ? null : (
-        <ListItemAssigneeSelect
+        <ListItemAssigneeMenu
           item={item}
           assignees={assignees}
           onSelect={(assigneeUserId) => handlers.onAssignee(item, assigneeUserId)}
@@ -57,6 +56,7 @@ export const ListItemRow = ({ item, readOnly, assignees, handlers }: ListItemRow
       {readOnly ? null : (
         <ListItemActionsMenu
           item={item}
+          onStatus={(status) => handlers.onStatus(item, status)}
           onEditText={() => setIsEditing(true)}
           onTrash={() => handlers.onTrash(item)}
         />

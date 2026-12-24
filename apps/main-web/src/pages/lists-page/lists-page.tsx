@@ -14,6 +14,7 @@ import { ListsMobileShared } from "./components/lists-mobile-shared/lists-mobile
 import { ListsMobileTrash } from "./components/lists-mobile-trash/lists-mobile-trash.js";
 import { ListsSharedPane } from "./components/lists-shared-pane/lists-shared-pane.js";
 import { ListsTrashList } from "./components/lists-trash-list/lists-trash-list.js";
+import { ListsViewTitle } from "./components/lists-view-title/lists-view-title.js";
 
 export const ListsPage = () => {
   const params = useParams();
@@ -52,7 +53,13 @@ export const ListsPage = () => {
     if (view?.kind === "trash") {
       return <ListsTrashList />;
     }
-    return <ListsListPane key={selection.view} selection={selection} />;
+    return (
+      <ListsListPane
+        key={selection.view}
+        selection={selection}
+        title={<ListsViewTitle view={selection.view} />}
+      />
+    );
   };
 
   return (

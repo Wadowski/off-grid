@@ -9,6 +9,8 @@ export type MobileItemRowsProps = {
   readonly readOnly: boolean;
   readonly assignees: readonly ListItemAssigneeOption[];
   readonly handlers: ListItemHandlers;
-  readonly onOpenStatus: (item: ListItem) => void;
+  readonly editingItemId: string | null;
+  readonly onStopEditing: () => void;
+  readonly onOpenActions: (item: ListItem) => void;
   readonly onOpenAssignee: (item: ListItem) => void;
 };

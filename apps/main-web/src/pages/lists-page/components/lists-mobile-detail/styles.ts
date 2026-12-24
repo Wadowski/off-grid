@@ -8,6 +8,8 @@ export const mobileDetailScreenStyle: CSSProperties = {
   display: "grid",
   alignContent: "start",
   minWidth: 0,
+  gridTemplateRows: "auto 1fr auto",
+  minHeight: "100%",
   background: cssVar("color-bg"),
 };
 
@@ -17,4 +19,17 @@ export const mobileDetailBodyStyle: CSSProperties = {
   alignContent: "start",
   minWidth: 0,
   padding: tokens.space[4],
+};
+
+export const mobileDetailMetaStyle: CSSProperties = {
+  display: "flex",
+  flexWrap: "wrap",
+  columnGap: tokens.space[2],
+  color: cssVar("color-muted"),
+};
+
+export const mobileDetailAddBarStyle: CSSProperties = {
+  padding: `${tokens.space[8]} ${tokens.space[4]}`,
+  borderTop: `1px solid ${cssVar("color-line")}`,
+  background: cssVar("color-surface"),
 };

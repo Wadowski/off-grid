@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { CompactEmptyState } from "../compact-empty-state/compact-empty-state.js";
 import { cssVar } from "../css-var.js";
 import { EmptyState } from "../empty-state/empty-state.js";
 import { RailError } from "../collections-rail/rail-error.js";
@@ -19,6 +20,7 @@ export const SharedWithMeSection = ({
   count,
   onRetry,
   renderItem,
+  compactEmpty = false,
 }: SharedWithMeSectionProps) => (
   <RailSection
     icon="group"
@@ -34,7 +36,10 @@ export const SharedWithMeSection = ({
     {status === "failed" ? (
       <RailError onRetry={onRetry} testId={testIds.error} messageTextId={labels.loadFailed} />
     ) : null}
-    {status === "ready" && groups.length === 0 ? (
+    {status === "ready" && groups.length === 0 && compactEmpty ? (
+      <CompactEmptyState testId={testIds.empty} titleTextId={labels.emptyTitle} />
+    ) : null}
+    {status === "ready" && groups.length === 0 && !compactEmpty ? (
       <EmptyState
         testId={testIds.empty}
         titleTextId={labels.emptyTitle}

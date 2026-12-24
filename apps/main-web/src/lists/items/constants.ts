@@ -13,9 +13,9 @@ export const EMPTY_LIST_ITEMS_STATE: ListItemsState = {
   notice: "none",
 };
 
-export const LIST_ITEM_STATUS_TEXT_IDS = {
-  open: "lists.items.status.open",
-  done: "lists.items.status.done",
-  to_buy: "lists.items.status.toBuy",
-  bought: "lists.items.status.bought",
+export const LIST_ITEM_MARK_AS_TEXT_IDS = {
+  open: "lists.items.markAs.open",
+  done: "lists.items.markAs.done",
+  to_buy: "lists.items.markAs.toBuy",
+  bought: "lists.items.markAs.bought",
 } as const;

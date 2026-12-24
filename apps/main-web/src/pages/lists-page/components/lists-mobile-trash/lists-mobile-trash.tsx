@@ -10,6 +10,6 @@ export const ListsMobileTrash = () => (
     title={<Text variant="heading" textId="lists.rail.trash" />}
     testId="lists-mobile-trash"
   >
-    <ListsTrashList />
+    <ListsTrashList showTitle={false} />
   </ListsMobileScreen>
 );
