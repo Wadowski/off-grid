@@ -16,10 +16,12 @@ import { writeSourceLink } from "../../infrastructure/source-links/write-source-
 import { findTimeZone } from "../../infrastructure/time-zones/find-time-zone.js";
 import { mealPlanEventTitle } from "../../domain/meal-plan-event-title.js";
 import type { MealPlanItemEventInput } from "../../types.js";
+import { syncMealPlanPrepEvents } from "./sync-meal-plan-prep-events.js";
 
 export const syncMealPlanItemEvent = async (
   tx: ModuleTransaction,
   input: MealPlanItemEventInput,
+  now: Date = new Date(),
 ): Promise<void> => {
   await withUserContext(tx, input.userId);
   const calendarId = await findManagedCalendarId(tx, input.userId, MEAL_PLAN_MODULE);
@@ -75,4 +77,23 @@ export const syncMealPlanItemEvent = async (
     sourceVersion: input.sourceVersion,
     timeOverridden: false,
   });
+
+  if (input.prep !== undefined) {
+    await syncMealPlanPrepEvents(
+      tx,
+      {
+        userId: input.userId,
+        calendarId,
+        itemId: input.itemId,
+        sourceVersion: input.sourceVersion,
+        foodType: input.foodType,
+        mealTitle: input.title,
+        mealStartsAt: startsAt,
+        mealVersionId: input.prep.mealVersionId,
+        timeZone,
+        now,
+      },
+      input.prep.steps,
+    );
+  }
 };

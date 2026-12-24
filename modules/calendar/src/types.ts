@@ -169,10 +169,32 @@ export interface MealPlanItemEventInput {
   readonly startTime: string;
   readonly durationMinutes: number;
   readonly title: string;
-  readonly prepSteps?: readonly MealPlanItemPrepStep[];
+  readonly prep?: {
+    readonly mealVersionId: string;
+    readonly steps: readonly MealPlanItemPrepStep[];
+  };
 }
 
 export interface EventSlot {
   readonly startsAt: Date;
   readonly endsAt: Date;
+}
+
+export interface MealPlanPrepContext {
+  readonly userId: string;
+  readonly calendarId: string;
+  readonly itemId: string;
+  readonly sourceVersion: number;
+  readonly foodType: string;
+  readonly mealTitle: string;
+  readonly mealStartsAt: Date;
+  readonly mealVersionId: string;
+  readonly timeZone: string;
+  readonly now: Date;
+}
+
+export interface StartReminder {
+  readonly eventId: string;
+  readonly userId: string;
+  readonly startsAt: Date;
 }

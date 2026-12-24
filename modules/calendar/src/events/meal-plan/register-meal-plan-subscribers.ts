@@ -38,7 +38,13 @@ export const registerMealPlanSubscribers = (context: CalendarSubscriberContext):
             startTime: delivery.payload.startTime,
             durationMinutes: delivery.payload.durationMinutes,
             title: delivery.payload.title,
-            prepSteps: "prepSteps" in delivery.payload ? delivery.payload.prepSteps : undefined,
+            prep:
+              "prepSteps" in delivery.payload
+                ? {
+                    mealVersionId: delivery.payload.mealVersionId,
+                    steps: delivery.payload.prepSteps,
+                  }
+                : undefined,
           }),
         );
       },
