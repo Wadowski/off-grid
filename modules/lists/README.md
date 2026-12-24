@@ -45,11 +45,13 @@ Under `src/`, the standard layout of [modules/README.md](../README.md) applies.
 
 Row-level security is the second wall. A personal list is visible to its owner only. A family list is visible to the members of its family, through the `lists.family_membership` projection fed by family events. A list is also visible to a sharee while it is live (`list_sharee_read`). A sharee with `edit` may update it, and the guard trigger `lists.guard_list_update` lets them change only the title and the version. The purge runs in a transaction that sets `app.lists_trash_purge`, and the purge policies only allow it on trashed rows.
 
-The first wall is `packages/access-control`. `resolveListAccess` gives the owner of a personal list and the members of its family `manage`, a sharee the access of the share (`view` or `edit`), and everyone else nothing (not found). Reads need `view`, the title needs `edit`, and archive, trash, restore and share need `manage`. A `view` or `edit` sharee who tries a forbidden action gets 403 `FORBIDDEN`. A share can be changed or removed by its sharer, by the owner of a personal list, or by a family admin of a family list (`lists.family_member_role`); a sharee can always remove their own share.
+The first wall is `packages/access-control`. `resolveListAccess` gives the owner of a personal list and the members of its family `manage`, a sharee the access of the share (`view` or `edit`), and everyone else nothing (not found). Reads need `view`, the title needs `edit`, and archive, trash, restore and share need `manage`. A `view` or `edit` sharee who tries a forbidden action gets 403 `FORBIDDEN`. On items, adding, checking and changing need `edit`, and trashing and restoring an item need `manage`. A share can be changed or removed by its sharer, by the owner of a personal list, or by a family admin of a family list (`lists.family_member_role`); a sharee can always remove their own share.
 
 An item's assignee must be able to see the list: the owner of a personal list, a member of the family of a family list, or a person the list is shared with (ADR 0066 section 3). Removing a share does not clear the assignments of that person yet.
 
 Migration `20261224000000_lists_item_sharee_read` (from OG-272) adds `item_sharee_read`, so a sharee can read the items of a shared list (same test as `list_sharee_read`).
+
+Migration `20270102000000_lists_item_sharee_edit` lets an `edit` sharee add and change the live items of the shared list (`item_sharee_insert`, `item_sharee_edit`) and write their mentions. The guard trigger `lists.guard_item_update` limits a sharee to the text, status, assignee and version, so a sharee cannot trash, restore or move an item.
 
 Migrations `20261223000000_lists_family_member_role`, `20261223000100_lists_sharing` and `20261223000200_lists_user_directory` add the tables and the policies. `lists.can_insert_list_share(list_id, target)` is the only `SECURITY DEFINER` function of the module (ADR 0068). It is owned by `offgrid_migrator`, has `search_path = lists, pg_temp`, is `STABLE`, takes two ids and returns a boolean, and is granted to `offgrid_app` alone. It returns true only for the owner of a personal list or a member of the family that owns a family list, when the target is neither the caller nor a member of that family. The insert policy on `lists.list_access` calls it. `lists.user_directory` is a read-only copy of display names, fed by `user-created-v1` and `user-profile-updated-v1`, for the share picker. When a member leaves a family, `lists-sharer-left-family` deletes the shares that person made on that family's lists, in a context that only allows family rows.
 
@@ -59,7 +61,6 @@ A title or item text names a person as `@Display Name` (ADR 0057 rules, shared w
 
 ## Not built yet
 
-- Items and their statuses (OG-269). Item-level checks and the "a view share cannot check an item" test belong to OG-269, which must use `resolveListAccess`.
 - The web mention picker and chips (OG-284), a mentionables endpoint for lists, and notices for shares (see ADR 0068). Mentions in list titles and item text are stored and notified (OG-283, ADR 0066 section 4).
 - Recurring events, guests and linking items from the calendar event flow. A failed removal after a failed link leaves the event in the calendar (ADR 0073).
 - Renaming, archiving and permanently deleting a list, and reordering items, have no web controls.

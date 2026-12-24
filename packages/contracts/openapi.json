@@ -8112,6 +8112,16 @@
               }
             }
           },
+          "403": {
+            "description": "FORBIDDEN: the list is visible to the person, but the action needs more access than they have.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "NOT_FOUND: the list does not exist or the person cannot see it.",
             "content": {
@@ -8193,6 +8203,16 @@
               }
             }
           },
+          "403": {
+            "description": "FORBIDDEN: the list is visible to the person, but the action needs more access than they have.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "NOT_FOUND: the list does not exist or the person cannot see it.",
             "content": {
@@ -8227,7 +8247,7 @@
       },
       "delete": {
         "operationId": "trashListItem",
-        "summary": "Move a live item to the trash",
+        "summary": "Move a live item to the trash, for the owner or a member of the owning family",
         "parameters": [
           {
             "name": "itemId",
@@ -8264,6 +8284,16 @@
           },
           "401": {
             "description": "UNAUTHENTICATED: the request has no signed-in person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the list is visible to the person, but the action needs more access than they have.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8335,6 +8365,16 @@
           },
           "401": {
             "description": "UNAUTHENTICATED: the request has no signed-in person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the list is visible to the person, but the action needs more access than they have.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8432,6 +8472,16 @@
               }
             }
           },
+          "403": {
+            "description": "FORBIDDEN: the list is visible to the person, but the action needs more access than they have.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "NOT_FOUND: the list does not exist or the person cannot see it.",
             "content": {
@@ -8468,7 +8518,7 @@
     "/lists/items/{itemId}/restore": {
       "post": {
         "operationId": "restoreListItem",
-        "summary": "Restore a trashed item whose list is live",
+        "summary": "Restore a trashed item whose list is live, for the owner or a member of the owning family",
         "parameters": [
           {
             "name": "itemId",
@@ -8505,6 +8555,16 @@
           },
           "401": {
             "description": "UNAUTHENTICATED: the request has no signed-in person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the list is visible to the person, but the action needs more access than they have.",
             "content": {
               "application/json": {
                 "schema": {

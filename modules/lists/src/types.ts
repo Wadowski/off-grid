@@ -333,9 +333,12 @@ export interface ListItemRecord extends ListOwner {
   readonly updatedAt: Date;
 }
 
+export type ListAccessRefusal =
+  { readonly outcome: "not-found" } | { readonly outcome: "forbidden" };
+
 export type ListItemOutcome<Value> =
   | { readonly outcome: "found"; readonly value: Value }
-  | { readonly outcome: "not-found" }
+  | ListAccessRefusal
   | { readonly outcome: "invalid"; readonly reason: "status" | "assignee" };
 
 export interface ListSearchQuery {

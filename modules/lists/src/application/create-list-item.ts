@@ -14,6 +14,7 @@ import { nextListItemPosition } from "../infrastructure/items/next-list-item-pos
 import { toListItemRecord } from "../infrastructure/items/to-list-item-record.js";
 import { findListRow } from "../infrastructure/lists/find-list-row.js";
 import type { CreateListItemInput, ListItemOutcome, ListItemRecord, ListsActor } from "../types.js";
+import { refuseListAccess } from "./access/refuse-list-access.js";
 import { runAsActor } from "./run-as-actor.js";
 import { syncItemTextMentions } from "./mentions/sync-item-text-mentions.js";
 import { readMentionsOfItem } from "./mentions/read-mentions-of-item.js";
@@ -28,6 +29,10 @@ export const createListItem = (
     const list = await findListRow(tx, listId);
     if (list === null || list.deletedAt !== null) {
       return { outcome: "not-found" };
+    }
+    const refusal = await refuseListAccess(tx, list, actor.userId, "edit");
+    if (refusal !== null) {
+      return refusal;
     }
     const status =
       input.status === undefined

@@ -26,7 +26,7 @@ Feature: Journeys through lists
     And Ben is refused when he tries to change the item "Milk"
 
   Scenario: A deleted list comes back with its assignment and mention
-    Given I am signed in as "Anna Kowalska", a regular member
+    Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     And Anna has a family shopping list "Groceries" in the family "Home" with the item "@Ben, buy the good coffee"
     And Ben has one unread inbox item about a mention by Anna in a list

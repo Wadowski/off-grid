@@ -116,27 +116,60 @@ describe("lists item sharee read migration", { timeout: 120_000 }, () => {
     expect(rows).toEqual([]);
   });
 
-  it("gives even an edit sharee no write access through this policy", async () => {
+  const setupShared = async (accessType: "view" | "edit") => {
     const owner = randomUUID();
     const sharee = randomUUID();
     const listId = await insertList(owner);
-    await share(listId, owner, sharee, "edit");
+    await share(listId, owner, sharee, accessType);
     const itemId = await insertItem(listId, owner, "Milk");
+    return { owner, sharee, listId, itemId };
+  };
 
-    const updated = await queryAs(
+  const addItemAs = (userId: string, listId: string, ownerId: string) =>
+    queryAs(
       app,
-      sharee,
-      "UPDATE lists.item SET text = 'Changed' WHERE item_id = $1 RETURNING item_id",
-      [itemId],
-    );
-    const deleted = await queryAs(
-      app,
-      sharee,
-      "DELETE FROM lists.item WHERE item_id = $1 RETURNING item_id",
-      [itemId],
+      userId,
+      `INSERT INTO lists.item (item_id, list_id, list_type, user_id, text, normalized_text, status, created_by_user_id, updated_by_user_id)
+       VALUES ($1, $2, 'general', $3, 'Eggs', 'eggs', 'open', $4, $4)`,
+      [randomUUID(), listId, ownerId, userId],
     );
 
-    expect(updated).toEqual([]);
-    expect(deleted).toEqual([]);
+  const changeItemAs = (userId: string, itemId: string) =>
+    queryAs(
+      app,
+      userId,
+      "UPDATE lists.item SET text = 'Changed', version = version + 1 WHERE item_id = $1 RETURNING item_id",
+      [itemId],
+    );
+
+  const deleteItemAs = (userId: string, itemId: string) =>
+    queryAs(app, userId, "DELETE FROM lists.item WHERE item_id = $1 RETURNING item_id", [itemId]);
+
+  it("gives a view sharee no write access", async () => {
+    const { owner, sharee, listId, itemId } = await setupShared("view");
+
+    await expect(addItemAs(sharee, listId, owner)).rejects.toThrow();
+    expect(await changeItemAs(sharee, itemId)).toEqual([]);
+    expect(await deleteItemAs(sharee, itemId)).toEqual([]);
+  });
+
+  it("lets an edit sharee add and change items but not delete them", async () => {
+    const { owner, sharee, listId, itemId } = await setupShared("edit");
+
+    await addItemAs(sharee, listId, owner);
+    expect(await changeItemAs(sharee, itemId)).toEqual([{ item_id: itemId }]);
+    expect(await deleteItemAs(sharee, itemId)).toEqual([]);
+  });
+
+  it("refuses an edit sharee who trashes an item or moves it to another owner", async () => {
+    const { sharee, itemId } = await setupShared("edit");
+    const changeAs = (assignment: string, ...values: string[]) =>
+      queryAs(app, sharee, `UPDATE lists.item SET ${assignment} WHERE item_id = $1`, [
+        itemId,
+        ...values,
+      ]);
+
+    await expect(changeAs("deleted_at = now()")).rejects.toThrow();
+    await expect(changeAs("user_id = $2", sharee)).rejects.toThrow();
   });
 });

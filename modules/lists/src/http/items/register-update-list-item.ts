@@ -6,7 +6,7 @@ import {
   listItemParamsSchema,
   updateListItemRequestSchema,
 } from "@offgrid/contracts";
-import { sendNotFound, sendValidationFailed, withUser } from "@offgrid/http";
+import { sendAccessDenied, sendNotFound, sendValidationFailed, withUser } from "@offgrid/http";
 import type { FastifyInstance } from "fastify";
 import { updateListItem } from "../../application/update-list-item.js";
 import { VersionConflictError } from "../../application/errors/version-conflict-error.js";
@@ -37,6 +37,9 @@ export const registerUpdateListItem = (api: FastifyInstance, context: ListsRoute
         );
         if (outcome.outcome === "not-found") {
           return sendNotFound(reply);
+        }
+        if (outcome.outcome === "forbidden") {
+          return sendAccessDenied(reply);
         }
         if (outcome.outcome === "invalid") {
           return sendInvalidListItem(reply, outcome.reason);

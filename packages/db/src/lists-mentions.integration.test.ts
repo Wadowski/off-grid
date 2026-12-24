@@ -197,11 +197,11 @@ describe("lists mentions migration", { timeout: 120_000 }, () => {
     ).rejects.toThrow();
   });
 
-  it("refuses an item mention write from an edit sharee", async () => {
+  it("refuses an item mention write from a view sharee", async () => {
     await expect(
       insertAsUser(
         app,
-        sharedEditorId,
+        sharedViewerId,
         "INSERT INTO lists.item_mention (item_id, mentioned_user_id, family_id, user_id) VALUES ($1, $2, $3, NULL)",
         [familyItemId, mentionedId, familyId],
       ),
@@ -221,6 +221,23 @@ describe("lists mentions migration", { timeout: 120_000 }, () => {
       [familyItemId],
     );
     expect(rows.length).toBe(1);
+  });
+
+  it("lets an edit sharee record an item mention", async () => {
+    const editorMentionedId = randomUUID();
+
+    await insertAsUser(
+      app,
+      sharedEditorId,
+      "INSERT INTO lists.item_mention (item_id, mentioned_user_id, family_id, user_id) VALUES ($1, $2, $3, NULL)",
+      [familyItemId, editorMentionedId, familyId],
+    );
+
+    const rows = await db.admin.query(
+      "SELECT 1 FROM lists.item_mention WHERE item_id = $1 AND mentioned_user_id = $2",
+      [familyItemId, editorMentionedId],
+    );
+    expect(rows.rowCount).toBe(1);
   });
 
   it("lets the owner of a personal list record a title mention", async () => {
