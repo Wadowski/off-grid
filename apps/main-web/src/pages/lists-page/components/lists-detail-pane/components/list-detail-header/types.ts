@@ -10,5 +10,6 @@ export type ListDetailHeaderProps = {
   readonly spaceName: string | null;
   readonly doneCount: number;
   readonly totalCount: number;
+  readonly viewOnly?: boolean;
   readonly actions?: ReactNode;
 };

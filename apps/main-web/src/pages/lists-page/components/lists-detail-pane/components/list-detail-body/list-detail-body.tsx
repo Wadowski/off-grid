@@ -37,6 +37,8 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
   const eventCreation = useListEventCreation(listId);
   const loadedList = detail.resource.status === "ready" ? detail.resource.list : null;
   const readyList = isReady ? loadedList : null;
+  const spaceName =
+    families.find((family) => family.id === loadedList?.ownerFamilyId)?.name ?? null;
   const shoppingList = readyList?.listType === "shopping" ? readyList : null;
   const links = useListLinks(
     readyList?.id,
@@ -77,12 +79,19 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
         <ListDetailHeader
           title={loadedList.title}
           listType={loadedList.listType}
-          spaceName={
-            families.find((family) => family.id === loadedList.ownerFamilyId)?.name ?? null
-          }
+          spaceName={spaceName}
+          viewOnly={readOnly}
           doneCount={groups.done.length}
           totalCount={items.state.items.length}
-          actions={canManage ? <ListHeaderActions listId={listId} /> : null}
+          actions={
+            canManage ? (
+              <ListHeaderActions
+                listId={listId}
+                ownerFamilyId={loadedList.ownerFamilyId}
+                ownerName={spaceName}
+              />
+            ) : null
+          }
         />
       )}
       {items.state.notice === "none" ? null : (

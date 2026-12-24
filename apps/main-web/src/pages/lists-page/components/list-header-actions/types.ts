@@ -3,4 +3,6 @@
 
 export type ListHeaderActionsProps = {
   readonly listId: string;
+  readonly ownerFamilyId: string | null;
+  readonly ownerName: string | null;
 };

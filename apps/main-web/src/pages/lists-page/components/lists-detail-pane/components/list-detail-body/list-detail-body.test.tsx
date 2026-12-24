@@ -77,6 +77,14 @@ describe("ListDetailBody", () => {
     expect(screen.getByTestId("list-event-section")).toHaveAttribute("data-can-create", "false");
   });
 
+  it("tells a view sharee that the list is view only", () => {
+    screenState.value = buildScreen("general", false);
+    render(<ListDetailBody listId="l1" />);
+
+    expect(screen.getByTestId("list-detail-header")).toHaveTextContent("View only");
+    expect(screen.queryByTestId("list-header-actions")).toBeNull();
+  });
+
   it("shows the linked items on every list, editable only with edit access", () => {
     screenState.value = buildScreen("general", true);
     render(<ListDetailBody listId="l1" />);

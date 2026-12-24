@@ -26,7 +26,10 @@ const renderActions = () =>
   render(
     <MemoryRouter initialEntries={["/lists/shopping/l1"]}>
       <Routes>
-        <Route path="/lists/:view/:listId" element={<ListHeaderActions listId="l1" />} />
+        <Route
+          path="/lists/:view/:listId"
+          element={<ListHeaderActions listId="l1" ownerFamilyId={null} ownerName={null} />}
+        />
         <Route path="/lists/:view" element={<div data-testid="collection" />} />
       </Routes>
     </MemoryRouter>,

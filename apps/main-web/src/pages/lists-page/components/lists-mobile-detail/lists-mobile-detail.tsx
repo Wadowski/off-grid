@@ -159,7 +159,15 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
       <MobileDetailTopBar
         title={renderTitle()}
         backTo={toListsPath({ view })}
-        actions={canManage ? <ListHeaderActions listId={listId} /> : null}
+        actions={
+          canManage && list !== null ? (
+            <ListHeaderActions
+              listId={listId}
+              ownerFamilyId={list.ownerFamilyId}
+              ownerName={familyName ?? null}
+            />
+          ) : null
+        }
       />
       <div style={mobileDetailBodyStyle}>
         {list === null ? null : (
@@ -169,6 +177,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
               textId={listType === "shopping" ? "lists.rail.shopping" : "lists.rail.general"}
             />
             {familyName === undefined ? null : <Text variant="caption" value={familyName} />}
+            {readOnly ? <Text variant="caption" textId="lists.shared.viewOnly" /> : null}
           </div>
         )}
         {items.state.notice === "none" ? null : (

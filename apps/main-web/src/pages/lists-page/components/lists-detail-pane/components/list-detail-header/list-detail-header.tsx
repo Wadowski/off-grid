@@ -17,6 +17,7 @@ export const ListDetailHeader = ({
   spaceName,
   doneCount,
   totalCount,
+  viewOnly = false,
   actions,
 }: ListDetailHeaderProps) => (
   <header data-testid="list-detail-header" style={listDetailHeaderStyle}>
@@ -44,6 +45,7 @@ export const ListDetailHeader = ({
             textId={listType === "shopping" ? "lists.rail.shopping" : "lists.rail.general"}
           />
           {spaceName === null ? null : <Text variant="caption" value={spaceName} />}
+          {viewOnly ? <Text variant="caption" textId="lists.shared.viewOnly" /> : null}
         </div>
       </div>
       {actions}
