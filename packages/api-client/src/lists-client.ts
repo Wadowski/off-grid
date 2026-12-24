@@ -4,6 +4,7 @@
 import type {
   CreateListCalendarEventRequest,
   CreateListItemRequest,
+  CreateListRequest,
   CreateListShareRequest,
   ListListQuery,
   ListSearchQuery,
@@ -62,6 +63,21 @@ export const createListsClient = (client: ApiClient) => ({
         undefined,
         familyHeaders(familyId),
         signal,
+      ),
+    ),
+
+  createList: async (input: CreateListRequest, familyId?: string) =>
+    listSchema.parse(
+      await client.request("POST", listsRoutes.lists, input, familyHeaders(familyId)),
+    ),
+
+  trashList: async (listId: string, familyId?: string) =>
+    listSchema.parse(
+      await client.request(
+        "DELETE",
+        listRoute(listId, listsRoutes.list),
+        undefined,
+        familyHeaders(familyId),
       ),
     ),
 

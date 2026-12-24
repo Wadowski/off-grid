@@ -309,3 +309,52 @@ describe("createListsClient getList", () => {
     expect(new Headers(init?.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
   });
 });
+
+const NEW_LIST = {
+  id: LIST_ID,
+  ownerUserId: null,
+  ownerFamilyId: FAMILY_ID,
+  title: "Groceries",
+  listType: "shopping",
+  archived: false,
+  deletedAt: null,
+  version: 1,
+  createdAt: "2026-12-18T10:00:00.000Z",
+  updatedAt: "2026-12-18T10:00:00.000Z",
+  mentions: [],
+};
+
+describe("createListsClient createList", () => {
+  it("creates a family list with the chosen family header", async () => {
+    const { lists, transport } = listsWith(NEW_LIST);
+
+    const created = await lists.createList(
+      { scope: "family", title: "Groceries", listType: "shopping" },
+      FAMILY_ID,
+    );
+
+    expect(created.title).toBe("Groceries");
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists`);
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      scope: "family",
+      title: "Groceries",
+      listType: "shopping",
+    });
+    expect(new Headers(init?.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
+  });
+});
+
+describe("createListsClient trashList", () => {
+  it("deletes the list and returns the trashed list", async () => {
+    const { lists, transport } = listsWith({ ...NEW_LIST, deletedAt: "2026-12-19T10:00:00.000Z" });
+
+    const trashed = await lists.trashList(LIST_ID);
+
+    expect(trashed.deletedAt).not.toBeNull();
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists/${LIST_ID}`);
+    expect(init?.method).toBe("DELETE");
+  });
+});
