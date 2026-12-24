@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:calendar @wip
+@module:calendar
 Feature: Moving meal and prep events
 
   Scenario: Moving a meal event leaves the meal plan and the prep event unchanged
