@@ -6,7 +6,12 @@ import type { MealPlanOwner } from "../../types.js";
 export const toMealPlanOwner = (row: {
   readonly userId: string | null;
   readonly familyId: string | null;
-}): MealPlanOwner =>
-  row.familyId === null
-    ? { userId: row.userId as string, familyId: null }
-    : { userId: null, familyId: row.familyId };
+}): MealPlanOwner => {
+  if (row.familyId !== null) {
+    return { userId: null, familyId: row.familyId };
+  }
+  if (row.userId === null) {
+    throw new Error("A meal plan row has no owner.");
+  }
+  return { userId: row.userId, familyId: null };
+};

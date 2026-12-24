@@ -4,8 +4,9 @@
 import { z } from "zod";
 import { displayNameSchema } from "./display-name-schema.js";
 import { uuidSchema } from "./uuid-schema.js";
+import { viewEditAccessSchema } from "./view-edit-access-schema.js";
 
-export const foodMealPlanAccessTypeSchema = z.enum(["view", "edit"]);
+export const foodMealPlanAccessTypeSchema = viewEditAccessSchema;
 
 export const foodMealPlanAccessParamsSchema = z.strictObject({ userId: uuidSchema });
 

@@ -10,6 +10,7 @@ export { migrateDeploy } from "./migrate-deploy.js";
 export { PRISMA_MIGRATIONS_DIRECTORY } from "./prisma-migrations-directory.js";
 export { rawSqlExecutor } from "./raw-sql-executor.js";
 export { setPgFamilyContext } from "./set-pg-family-context.js";
+export { runAsActorContext } from "./run-as-actor-context.js";
 export { setPgUserContext } from "./set-pg-user-context.js";
 export { withFamilyContext } from "./with-family-context.js";
 export { withFilesStorageSweepContext } from "./with-files-storage-sweep-context.js";
@@ -24,4 +25,10 @@ export { withListsFormerMemberCleanupContext } from "./with-lists-former-member-
 export { withNotesTrashPurgeContext } from "./with-notes-trash-purge-context.js";
 export { withInvitationCodeHashContext } from "./with-invitation-code-hash-context.js";
 export { withUserContext } from "./with-user-context.js";
-export type { DatabaseTarget, Migration, ModuleDatabase, ModuleTransaction } from "./types.js";
+export type {
+  ActorContext,
+  DatabaseTarget,
+  Migration,
+  ModuleDatabase,
+  ModuleTransaction,
+} from "./types.js";

@@ -199,6 +199,9 @@ export const foodMealPlanOpenApiPaths = {
         "200": { description: "", content: jsonContent("FoodMealPlanAccessList") },
         "400": familyRequired,
         "401": unauthenticated,
+        "403": errorResponse(
+          "FORBIDDEN: the caller is not a member of the active family as far as food knows.",
+        ),
       },
     },
   },

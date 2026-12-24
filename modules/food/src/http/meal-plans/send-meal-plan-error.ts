@@ -3,6 +3,7 @@
 
 import { sendError, sendNotFound } from "@offgrid/http";
 import type { FastifyReply } from "fastify";
+import { MealPlanAdminRequiredError } from "../../application/errors/meal-plan-admin-required-error.js";
 import { MealNotFoundError } from "../../application/errors/meal-not-found-error.js";
 import { MealPlanAssigneeUnknownError } from "../../application/errors/meal-plan-assignee-unknown-error.js";
 import { MealPlanFamilyRequiredError } from "../../application/errors/meal-plan-family-required-error.js";
@@ -25,7 +26,7 @@ export const sendMealPlanError = (reply: FastifyReply, error: unknown) => {
   ) {
     return sendNotFound(reply);
   }
-  if (error instanceof MealPlanForbiddenError) {
+  if (error instanceof MealPlanForbiddenError || error instanceof MealPlanAdminRequiredError) {
     return sendError(reply, 403, "FORBIDDEN", error.message);
   }
   if (

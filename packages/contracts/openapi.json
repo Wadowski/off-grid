@@ -4887,6 +4887,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "FORBIDDEN: the caller is not a member of the active family as far as food knows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }

@@ -151,6 +151,20 @@ describe("food family member subscribers", { timeout: 60_000 }, () => {
     });
   });
 
+  it("takes the name from a rename when the account event is gone", async () => {
+    await publishRename("Sam Jones", 2);
+
+    await deliver();
+
+    expect(await rowOf("user_directory")).toMatchObject({
+      display_name: "Sam Jones",
+      avatar_file_id: null,
+      source_version: 2,
+    });
+    const { rows } = await db.admin.query("SELECT event_type FROM outbox.dead_letter");
+    expect(rows).toEqual([]);
+  });
+
   it("keeps an avatar when the name changes", async () => {
     const avatarFileId = randomUUID();
     await publishAccount("Sam Smith");

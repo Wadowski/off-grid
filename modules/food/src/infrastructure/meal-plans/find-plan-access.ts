@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { foodMealPlanAccessTypeSchema } from "@offgrid/contracts";
 import type { ModuleDatabase, ModuleTransaction } from "@offgrid/db";
-import type { MealPlanAccessType, MealPlanMembership } from "../../types.js";
+import type { MealPlanMembership } from "../../types.js";
 
 export const findPlanAccess = async (
   db: ModuleDatabase | ModuleTransaction,
@@ -24,6 +25,6 @@ export const findPlanAccess = async (
   return {
     isMember: membership?.isMember ?? false,
     isAdmin: role?.isAdmin ?? false,
-    accessType: (access?.accessType as MealPlanAccessType | undefined) ?? null,
+    accessType: access === null ? null : foodMealPlanAccessTypeSchema.parse(access.accessType),
   };
 };

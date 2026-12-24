@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { runAsActorContext } from "@offgrid/db";
 import type { ModuleDatabase } from "@offgrid/db";
 import { parsePlanDate } from "../../domain/meal-plans/parse-plan-date.js";
 import { parseTimeOfDay } from "../../domain/meal-plans/parse-time-of-day.js";
@@ -14,7 +15,6 @@ import type {
   MoveMealPlanItemRequest,
 } from "../../types.js";
 import { toMealPlanOwner } from "../../infrastructure/meal-plans/to-meal-plan-owner.js";
-import { runAsFamilyActor } from "../run-as-family-actor.js";
 import { findOrCreateMealPlan } from "./find-or-create-meal-plan.js";
 import { loadMealPlanItem } from "./load-meal-plan-item.js";
 import { requireEditAccess } from "./require-edit-access.js";
@@ -28,7 +28,7 @@ export const moveMealPlanItem = (
   itemId: string,
   request: MoveMealPlanItemRequest,
 ): Promise<MealPlanItemRecord> =>
-  runAsFamilyActor(db, actor, async (tx) => {
+  runAsActorContext(db, actor, async (tx) => {
     const item = await loadMealPlanItem(tx, actor, date, itemId);
     await requireEditAccess(tx, actor, toMealPlanOwner(item));
     const changesDate = request.date !== undefined && request.date !== date;

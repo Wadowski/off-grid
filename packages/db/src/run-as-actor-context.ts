@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { withFamilyContext, withUserContext } from "@offgrid/db";
-import type { ModuleDatabase, ModuleTransaction } from "@offgrid/db";
-import type { MealPlanActor } from "../types.js";
+import type { ActorContext, ModuleDatabase, ModuleTransaction } from "./types.js";
+import { withFamilyContext } from "./with-family-context.js";
+import { withUserContext } from "./with-user-context.js";
 
-export const runAsFamilyActor = <Value>(
+export const runAsActorContext = <Value>(
   db: ModuleDatabase,
-  actor: MealPlanActor,
+  actor: ActorContext,
   run: (tx: ModuleTransaction) => Promise<Value>,
 ): Promise<Value> =>
   db.$transaction(async (tx) => {

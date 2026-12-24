@@ -11,6 +11,7 @@ import type { FastifyInstance } from "fastify";
 import { setMealPlanAccess } from "../../application/meal-plan-access/set-meal-plan-access.js";
 import type { FoodRouteContext } from "../../types.js";
 import { sendMealPlanError } from "../meal-plans/send-meal-plan-error.js";
+import { toMealPlanActor } from "../meal-plans/to-meal-plan-actor.js";
 
 export const registerSetFoodMealPlanAccess = (
   api: FastifyInstance,
@@ -30,7 +31,7 @@ export const registerSetFoodMealPlanAccess = (
       try {
         const member = await setMealPlanAccess(
           context.db,
-          { userId, familyId: context.currentFamilyId(request) },
+          toMealPlanActor(context, request, userId),
           params.data.userId,
           body.data.access,
         );

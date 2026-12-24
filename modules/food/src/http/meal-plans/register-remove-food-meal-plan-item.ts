@@ -7,6 +7,7 @@ import type { FastifyInstance } from "fastify";
 import { removeMealPlanItem } from "../../application/meal-plans/remove-meal-plan-item.js";
 import type { FoodRouteContext } from "../../types.js";
 import { sendMealPlanError } from "./send-meal-plan-error.js";
+import { toMealPlanActor } from "./to-meal-plan-actor.js";
 
 export const registerRemoveFoodMealPlanItem = (
   api: FastifyInstance,
@@ -22,7 +23,7 @@ export const registerRemoveFoodMealPlanItem = (
       try {
         await removeMealPlanItem(
           context.db,
-          { userId, familyId: context.currentFamilyId(request) },
+          toMealPlanActor(context, request, userId),
           params.data.date,
           params.data.itemId,
         );

@@ -8,6 +8,9 @@ import type {
   setFoodMealPlanNotesRequestSchema,
   setFoodMealPlanItemAssigneesRequestSchema,
   foodMealPlanAccessTypeSchema,
+  foodMealPlanAssigneeInputsSchema,
+  foodMealPlanAssigneeSchema,
+  foodMealPlanMemberAccessSchema,
   foodMealPlanScopeFilterSchema,
   foodMealPlanScopeSchema,
   updateFoodMealPlanItemRequestSchema,
@@ -50,27 +53,16 @@ export interface MealPlanMembership {
   readonly accessType: MealPlanAccessType | null;
 }
 
-export interface MealPlanMemberAccess {
-  readonly userId: string;
-  readonly displayName: string | null;
-  readonly access: MealPlanAccessType;
-}
+export type MealPlanMemberAccess = z.infer<typeof foodMealPlanMemberAccessSchema>;
 
-export interface MealPlanAssigneeInput {
-  readonly userId: string;
-  readonly servings?: number | undefined;
-}
+export type MealPlanAssigneeInput = z.infer<typeof foodMealPlanAssigneeInputsSchema>[number];
 
 export interface MealPlanAssigneeRow {
   readonly memberUserId: string;
   readonly servings: { toNumber(): number } | null;
 }
 
-export interface MealPlanAssigneeRecord {
-  readonly userId: string;
-  readonly displayName: string | null;
-  readonly servings: number | null;
-}
+export type MealPlanAssigneeRecord = z.infer<typeof foodMealPlanAssigneeSchema>;
 
 export interface MealPlanAudience {
   readonly memberIds: readonly string[];

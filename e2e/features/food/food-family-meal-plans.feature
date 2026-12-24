@@ -17,6 +17,10 @@ Feature: Family meal plans
     When the person plans the meal for the family on "2026-03-01" as "dinner"
     Then the other person sees "Porridge" in the family plan of "2026-03-01"
 
+  Scenario: A family meal stays out of a person's own plan by default
+    When the person plans the meal for the family on "2026-03-01" as "dinner"
+    Then the person has nothing in their own plan of "2026-03-01"
+
   Scenario: A person and their family each have a plan on the same day
     Given the person has planned the meal for "2026-03-01" as "lunch"
     When the person plans the meal for the family on "2026-03-01" as "dinner"
@@ -26,8 +30,21 @@ Feature: Family meal plans
     When the person plans the meal for the family on "2026-03-01" as "dinner" for the other person
     Then the family meal of "2026-03-01" is eaten by the other person only
 
+  Scenario: A member gives one person their own number of servings
+    When the person plans the meal for the family on "2026-03-01" as "dinner" with 2.5 servings for the other person
+    Then the family meal of "2026-03-01" gives the other person 2.5 servings
+
+  Scenario: A person outside the family cannot be chosen to eat a meal
+    Given the other person has left the family
+    When the person plans the meal for the family on "2026-03-01" as "dinner" for the other person
+    Then it is refused with "VALIDATION_FAILED"
+
+  Scenario: A personal meal has no chosen members
+    When the person plans a meal only for themselves on "2026-03-01" as "dinner" for the other person
+    Then it is refused with "VALIDATION_FAILED"
+
   Scenario: A member changes who eats a meal
-    Given the person has planned the meal for the family on "2026-03-01" as "dinner" for the other person
+    Given the person plans the meal for the family on "2026-03-01" as "dinner" for the other person
     When the person changes the family meal to be eaten by the person
     Then the family meal of "2026-03-01" is eaten by the person only
 
@@ -36,14 +53,18 @@ Feature: Family meal plans
     Then the family meal of "2026-03-01" is eaten by everyone
 
   Scenario: A member who can only view reads the family plan but cannot change it
-    Given the person has planned the meal for the family on "2026-03-01" as "dinner"
+    Given the person plans the meal for the family on "2026-03-01" as "dinner"
     And the person lets the other person only view the family plan
-    When the other person plans a meal for the family on "2026-03-02" as "lunch"
+    When the other person plans the meal for the family on "2026-03-02" as "lunch"
+    Then it is refused with "FORBIDDEN"
+    When the other person removes the family meal of "2026-03-01"
     Then it is refused with "FORBIDDEN"
     And the other person sees "Porridge" in the family plan of "2026-03-01"
 
-  Scenario: A person outside the family cannot read the plan
-    Given the person has planned the meal for the family on "2026-03-01" as "dinner"
+  Scenario: A person who left the family cannot read or change the plan
+    Given the person plans the meal for the family on "2026-03-01" as "dinner"
     And the other person has left the family
     When the other person asks for the family plan of "2026-03-01"
+    Then it is refused with "FORBIDDEN"
+    When the other person plans the meal for the family on "2026-03-02" as "lunch"
     Then it is refused with "FORBIDDEN"

@@ -6,13 +6,12 @@ import {
   familyMemberRoleSubscriptionOf,
   familyMembershipSubscriptionOf,
 } from "@offgrid/family-projection";
-import { moduleUserNameSubscriptionsOf } from "@offgrid/user-projection";
+import { userNameSubscriptionsOf } from "@offgrid/user-projection";
 import type { FoodSubscriberContext } from "../../types.js";
+import { applyFoodUserNameChange } from "./apply-food-user-name-change.js";
 import { familyMemberRoleHandler } from "./family-member-role-handler.js";
 import { familyMembershipHandler } from "./family-membership-handler.js";
-import { findUserDirectorySourceVersion } from "./find-user-directory-source-version.js";
 import { userTimeZoneHandler } from "./user-time-zone-handler.js";
-import { writeUserDirectoryEntry } from "./write-user-directory-entry.js";
 
 export const registerFamilyMemberSubscribers = (context: FoodSubscriberContext): void => {
   context.eventBus.subscribeToEvents({
@@ -23,12 +22,12 @@ export const registerFamilyMemberSubscribers = (context: FoodSubscriberContext):
     ...familyMemberRoleSubscriptionOf("food"),
     handler: (event) => familyMemberRoleHandler(context.db, event),
   });
-  const { created, profileUpdated } = moduleUserNameSubscriptionsOf(
-    "food-user-directory",
-    "food",
-    context.db,
-    { findSourceVersion: findUserDirectorySourceVersion, write: writeUserDirectoryEntry },
-  );
+  const { created, profileUpdated } = userNameSubscriptionsOf({
+    prefix: "food-user-directory",
+    runAs: "food",
+    onFailure: "halt",
+    handle: (change) => context.db.$transaction((tx) => applyFoodUserNameChange(tx, change)),
+  });
   context.eventBus.subscribe(created);
   context.eventBus.subscribe(profileUpdated);
   context.eventBus.subscribe({

@@ -19,7 +19,7 @@
 
 ## Consequences
 
-- The delivered events that the outbox has already pruned (7 days by default) cannot reach the new food subscribers on an existing install. Members who joined before the upgrade may be missing from the food projections, and family plans stay closed to them until a membership event for them arrives. Other modules accept the same limit, and a migration may not read another module's schema.
+- On an upgraded install, existing members, admins included, are refused family plans until they are removed from the family and added again. A role change does not help. The outbox has already pruned their delivered membership events (7 days by default), a migration may not read another module's schema, and we do not build a re-publish mechanism. Other modules accept the same limit.
 - Projections are eventually consistent, so a member who has just joined may be refused for a few seconds.
 - Time zones set before this change have no event, so food has none for those users until they set it again. A missing row means unknown.
 - The calendar ignores family item events until OG-349, which also re-publishes items on a membership change.

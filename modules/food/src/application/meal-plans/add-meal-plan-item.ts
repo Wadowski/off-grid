@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { randomUUID } from "node:crypto";
+import { runAsActorContext } from "@offgrid/db";
 import type { ModuleDatabase } from "@offgrid/db";
 import { defaultFoodTypeSlot } from "../../domain/meal-plans/default-food-type-slot.js";
 import { parsePlanDate } from "../../domain/meal-plans/parse-plan-date.js";
@@ -10,7 +11,6 @@ import { publishMealPlanItemCreated } from "../../events/meal-plans/publish-meal
 import { insertMealPlanItem } from "../../infrastructure/meal-plans/insert-meal-plan-item.js";
 import { replaceMealPlanItemAssignees } from "../../infrastructure/meal-plans/replace-meal-plan-item-assignees.js";
 import type { AddMealPlanItemRequest, MealPlanActor, MealPlanItemRecord } from "../../types.js";
-import { runAsFamilyActor } from "../run-as-family-actor.js";
 import { findOrCreateMealPlan } from "./find-or-create-meal-plan.js";
 import { readMealPlanItemRecord } from "./read-meal-plan-item-record.js";
 import { requireEditAccess } from "./require-edit-access.js";
@@ -24,7 +24,7 @@ export const addMealPlanItem = (
   date: string,
   request: AddMealPlanItemRequest,
 ): Promise<MealPlanItemRecord> =>
-  runAsFamilyActor(db, actor, async (tx) => {
+  runAsActorContext(db, actor, async (tx) => {
     const owner = resolveMealPlanOwner(actor, request.scope ?? "personal");
     await requireEditAccess(tx, actor, owner);
     const assigned =

@@ -3,63 +3,31 @@
 
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { eventually } from "../support/eventually.js";
+import { createFamilyAs } from "../support/factories/files.js";
 import {
+  ACCESS_PATH,
   askForFamilyPlan,
   familyHeaders,
   familyIdOf,
   familyItemsOn,
   planFamilyMeal,
+  waitForFamilyMembers,
 } from "../support/food-family-meal-plan-helpers.js";
 import { knownPlanItem, PLANS_PATH, planBearer } from "../support/food-meal-plan-helpers.js";
-import { personOf, recordResponse } from "../support/food-meal-helpers.js";
+import { knownMeal, personOf, recordResponse } from "../support/food-meal-helpers.js";
 import { joinFamilyWithInvitation, leaveFamily } from "../support/family-sessions.js";
 import { test } from "../support/fixtures.js";
 import type { FoodPlanListBody } from "../support/types.js";
 
 const { Given, When, Then } = createBdd(test);
 
-const ACCESS_PATH = "/api/food/meal-plan-access";
-
 Given("the two people are in one family", async ({ world }) => {
   const admin = personOf(world, "food").session;
   const joiner = personOf(world, "foodOther").session;
-  const created = await world.api.post("/api/families", {
-    headers: { authorization: `Bearer ${admin.accessToken}` },
-    data: { name: "Meal family" },
-    failOnStatusCode: false,
-  });
-  expect(created.status()).toBe(201);
-  world.families.push((await created.json()) as { id: string; name: string });
+  world.families.push(await createFamilyAs(world.api, admin, "Meal family"));
   await joinFamilyWithInvitation(world.api, admin, joiner, familyIdOf(world));
-  await eventually(
-    async () => {
-      const response = await world.api.get(ACCESS_PATH, {
-        headers: familyHeaders(world, "foodOther"),
-        failOnStatusCode: false,
-      });
-      expect(response.status()).toBe(200);
-      expect(((await response.json()) as { members: unknown[] }).members).toHaveLength(2);
-    },
-    { timeout: 15_000 },
-  );
+  await waitForFamilyMembers(world, "foodOther", 2);
 });
-
-Given(
-  "the person has planned the meal for the family on {string} as {string}",
-  async ({ world }, date: string, foodType: string) => {
-    await planFamilyMeal(world, "food", date, foodType);
-    expect(world.response?.status).toBe(201);
-  },
-);
-
-Given(
-  "the person has planned the meal for the family on {string} as {string} for the other person",
-  async ({ world }, date: string, foodType: string) => {
-    await planFamilyMeal(world, "food", date, foodType, "foodOther");
-    expect(world.response?.status).toBe(201);
-  },
-);
 
 When(
   "the person plans the meal for the family on {string} as {string}",
@@ -76,7 +44,7 @@ When(
 );
 
 When(
-  "the other person plans a meal for the family on {string} as {string}",
+  "the other person plans the meal for the family on {string} as {string}",
   async ({ world }, date: string, foodType: string) => {
     await planFamilyMeal(world, "foodOther", date, foodType);
   },
@@ -111,6 +79,7 @@ Given("the person lets the other person only view the family plan", async ({ wor
 
 Given("the other person has left the family", async ({ world }) => {
   await leaveFamily(world.api, personOf(world, "foodOther").session, familyIdOf(world));
+  await waitForFamilyMembers(world, "food", 1);
 });
 
 When("the other person asks for the family plan of {string}", async ({ world }, date: string) => {
@@ -170,3 +139,59 @@ Then("the family meal of {string} is eaten by everyone", async ({ world }, date:
 
   expect(item).toMatchObject({ everyone: true, assignees: [] });
 });
+
+When(
+  "the person plans the meal for the family on {string} as {string} with {float} servings for the other person",
+  async ({ world }, date: string, foodType: string, servings: number) => {
+    await planFamilyMeal(world, "food", date, foodType, "foodOther", servings);
+  },
+);
+
+When(
+  "the person plans a meal only for themselves on {string} as {string} for the other person",
+  async ({ world }, date: string, foodType: string) => {
+    await recordResponse(
+      world,
+      await world.api.post(`${PLANS_PATH}/${date}/items`, {
+        headers: familyHeaders(world, "food"),
+        data: {
+          mealId: knownMeal(world).id,
+          foodType,
+          assignees: [{ userId: personOf(world, "foodOther").session.userId }],
+        },
+        failOnStatusCode: false,
+      }),
+    );
+  },
+);
+
+When("the other person removes the family meal of {string}", async ({ world }, date: string) => {
+  const item = knownPlanItem(world);
+  await recordResponse(
+    world,
+    await world.api.delete(`${PLANS_PATH}/${date}/items/${item.id}`, {
+      headers: familyHeaders(world, "foodOther"),
+      failOnStatusCode: false,
+    }),
+  );
+});
+
+Then("the person has nothing in their own plan of {string}", async ({ world }, date: string) => {
+  const response = await world.api.get(`${PLANS_PATH}?from=${date}&to=${date}`, {
+    headers: familyHeaders(world, "food"),
+  });
+  const { plans } = (await response.json()) as FoodPlanListBody;
+
+  expect(plans).toEqual([]);
+});
+
+Then(
+  "the family meal of {string} gives the other person {float} servings",
+  async ({ world }, date: string, servings: number) => {
+    const [item] = await familyItemsOn(world, "food", date);
+
+    expect(item?.assignees).toMatchObject([
+      { userId: personOf(world, "foodOther").session.userId, servings },
+    ]);
+  },
+);
