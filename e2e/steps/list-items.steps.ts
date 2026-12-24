@@ -10,6 +10,7 @@ import {
   checkListItemAs,
   createListAs,
   listListItemsAs,
+  shareListAs,
 } from "../support/factories/lists.js";
 import type { ListItemRowBody, ListsWorld } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
@@ -22,6 +23,7 @@ const { Given, When, Then } = createBdd(test);
 const DESKTOP_WIDTH = 1440;
 const DESKTOP_HEIGHT = 900;
 const LIST_PATH_PREFIX = "/lists/all";
+const SHARED_LIST_PATH_PREFIX = "/lists/shared-";
 const ANNA = "Anna";
 const BEN = "Ben";
 const KEYBOARD_TAB_LIMIT = 100;
@@ -276,6 +278,33 @@ Given(/^Anna has opened the list "([^"]*)"$/, async ({ page, world }, title: str
   await markPageAsNotReloaded(page);
 });
 
+Given(/^Ben has shared the list "([^"]*)" with Anna as view$/, async ({ world }, title: string) => {
+  const owner = await sessionOf(world, BEN);
+  const recipient = await ownSessionOf(world);
+  const list = storedListNamed(world, title);
+  await expect
+    .poll(
+      async () =>
+        (
+          await shareListAs(world.api, owner, list.id, {
+            sharedWithUserId: recipient.userId,
+            accessType: "view",
+          })
+        ).status,
+      { message: `Ben could not share ${title} with Anna`, timeout: 20_000 },
+    )
+    .toBe(201);
+});
+
+When(/^Anna opens the shared list "([^"]*)"$/, async ({ page, world }, title: string) => {
+  const owner = await sessionOf(world, BEN);
+  const list = storedListNamed(world, title);
+  await openListPathAs(
+    page,
+    `${webBaseUrl()}${SHARED_LIST_PATH_PREFIX}${owner.userId}/${encodeURIComponent(list.id)}`,
+  );
+});
+
 When(
   /^Anna moves to the checkbox of the item "([^"]*)" with the keyboard$/,
   async ({ page }, text: string) => {
@@ -422,6 +451,10 @@ Then(/^the item "([^"]*)" is not checked$/, async ({ page }, text: string) => {
 
 Then(/^the checkbox of the item "([^"]*)" is checked$/, async ({ page }, text: string) => {
   await expect(checkboxOf(page, text)).toBeChecked();
+});
+
+Then("Anna cannot check the item {string}", async ({ page }, text: string) => {
+  await expect(checkboxOf(page, text)).toBeDisabled();
 });
 
 Then(/^Ben is told the item was changed by someone else$/, async ({ world }) => {

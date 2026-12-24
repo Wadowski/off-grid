@@ -86,11 +86,10 @@ Feature: Items on a list
     Then Anna sees the item "Milk" as bought without reloading the page
     And Anna is told the list was changed by someone else
 
-  @wip
   Scenario: A view sharee cannot check or add items
     Given I am signed in as "Anna Kowalska", a regular member
     And Ben has a personal shopping list "Groceries" with the item "Milk"
     And Ben has shared the list "Groceries" with Anna as view
     When Anna opens the shared list "Groceries"
-    Then Anna sees the item "Milk" without a checkbox
-    And Anna sees no add field on the list "Groceries"
+    Then Anna cannot check the item "Milk"
+    And the list detail shows no add field
