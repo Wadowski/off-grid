@@ -113,7 +113,12 @@ Then("Anna can add Ben for viewing from the dialog", async ({ page, world }) => 
   const dialog = shareDialogOf(page);
   const search = dialog.locator('input[name="share-person-search"]');
   await tabTo(search);
+  const searched = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return url.pathname.endsWith("/share-targets") && url.searchParams.get("query") === "Ben";
+  });
   await page.keyboard.type("Ben");
+  expect((await searched).ok()).toBe(true);
   const option = await revealShareTarget(dialog, benId);
   await tabTo(option);
   await page.keyboard.press("Enter");
