@@ -4,9 +4,7 @@
 import { ListPane, Text, TrashListBody } from "@offgrid/ui";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useOutletContext } from "react-router-dom";
 import { toListQuery } from "../../../../lists/to-list-query.js";
-import type { ListsOutletContext } from "../../../../lists/types.js";
 import { useListsChanged } from "../../../../lists/use-lists-changed.js";
 import { useListsList } from "../../../../lists/use-lists-list.js";
 import { useRestoreList } from "../../../../lists/use-restore-list.js";
@@ -20,14 +18,12 @@ import type { ListsTrashListProps } from "./types.js";
 
 export const ListsTrashList = ({ showTitle = true }: ListsTrashListProps) => {
   const { t, i18n } = useTranslation();
-  const { rail } = useOutletContext<ListsOutletContext>();
   const request = useMemo(() => toListQuery("trash", "", "updated"), []);
   const trash = useListsList(request);
   const action = useRestoreList();
 
   useListsChanged(() => {
     void trash.refreshQuietly();
-    void rail.refresh();
   });
 
   const renderBody = () => {

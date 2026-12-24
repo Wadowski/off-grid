@@ -21,11 +21,12 @@ import { ListsListEnd } from "./components/lists-list-end/lists-list-end.js";
 import { ListsListError } from "./components/lists-list-error/lists-list-error.js";
 import { ListsListHeader } from "./components/lists-list-header/lists-list-header.js";
 import { ListsListSkeleton } from "./components/lists-list-skeleton/lists-list-skeleton.js";
+import { NewListButton } from "../new-list-button/new-list-button.js";
 import type { ListsListPaneProps } from "./types.js";
 
 export const ListsListPane = ({ selection, title }: ListsListPaneProps) => {
   const { t } = useTranslation();
-  const { rail, families } = useOutletContext<ListsOutletContext>();
+  const { families } = useOutletContext<ListsOutletContext>();
   const [filterInput, setFilterInput] = useState("");
   const filterText = useDebouncedValue(filterInput, LISTS_LIST_FILTER_DEBOUNCE_MS);
   const [sort, setSort] = useState<ListsSortValue>(readListsSortPreference);
@@ -38,7 +39,6 @@ export const ListsListPane = ({ selection, title }: ListsListPaneProps) => {
 
   useListsChanged(() => {
     void list.refreshQuietly();
-    void rail.refresh();
   });
 
   const changeSort = (value: ListsSortValue) => {
@@ -86,8 +86,12 @@ export const ListsListPane = ({ selection, title }: ListsListPaneProps) => {
 
   return (
     <ListPane label={t("lists.list.label")} testId="lists-list-pane" frame="plain">
-      {title}
       <ListsListHeader
+        heading={
+          title === undefined
+            ? undefined
+            : { title, action: <NewListButton view={selection.view} /> }
+        }
         filterValue={filterInput}
         onFilterChange={setFilterInput}
         sort={sort}

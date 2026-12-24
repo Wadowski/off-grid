@@ -10,10 +10,8 @@ import { ListsListPane } from "./lists-list-pane.js";
 
 vi.mock("../../../../lists/use-lists-list.js", () => ({ useListsList: vi.fn() }));
 
-const refreshRail = vi.fn();
-
 const context = {
-  rail: { status: "ready", counts: {}, refresh: refreshRail, retry: vi.fn() },
+  rail: { status: "ready", counts: {}, refresh: vi.fn(), retry: vi.fn() },
   families: [{ id: "f1", name: "Kowalski" }],
   shared: { status: "ready", groups: [] },
 } as unknown as ListsOutletContext;

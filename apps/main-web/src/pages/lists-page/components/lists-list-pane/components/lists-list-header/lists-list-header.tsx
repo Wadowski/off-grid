@@ -9,6 +9,7 @@ import { LISTS_LIST_HEADER_LABELS, LISTS_LIST_HEADER_TEST_IDS } from "./constant
 import type { ListsListHeaderProps } from "./types.js";
 
 export const ListsListHeader = ({
+  heading,
   filterValue,
   onFilterChange,
   sort,
@@ -27,6 +28,7 @@ export const ListsListHeader = ({
 
   return (
     <ListPaneHeader
+      heading={heading}
       labels={LISTS_LIST_HEADER_LABELS}
       testIds={LISTS_LIST_HEADER_TEST_IDS}
       filterPlaceholder={t("lists.list.filterPlaceholder")}
