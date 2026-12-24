@@ -60,10 +60,12 @@ Each prep step of the pinned meal version that has a lead time has one more even
 - It starts at the meal start minus the lead time, and lasts the step duration, or 15 minutes when none is set.
 - A start from 22:00 up to 07:00 local time moves, so the event ends at 22:00 before. The meal event does not move.
 - It has a reminder at its start. When the start has passed as the event is created or retimed, the title begins with "Start now: " and the reminder fires at the next tick.
-- A changed plan item adds, moves or deletes prep events, and a removed one deletes them all. An older source version changes nothing.
+- A changed plan item adds, moves or deletes prep events, and a removed one deletes them all. The same or an older source version changes nothing.
 - The nightly reconcile job recreates a deleted event. A recreated prep event whose start has passed does not notify again.
 
 The `v1` created and updated events carry no prep steps, so they only keep the meal event.
+
+All plan item events go to one subscription, `calendar-meal-plan-events-from-items`, so a removal is never applied before an earlier creation or update. It starts at the beginning of the retained outbox, where events already applied change nothing. The three earlier subscriber names stay registered and do nothing, so their cursors keep moving and the outbox can be pruned.
 
 ## Views
 

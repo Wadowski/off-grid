@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { zonedLocalToInstant } from "@offgrid/contracts";
 import { withUserContext, type ModuleTransaction } from "@offgrid/db";
+import { slotStartingAt } from "../../domain/scheduling/slot-starting-at.js";
 import { DEFAULT_TIME_ZONE } from "../../domain/time-zone.js";
 import { MEAL_PLAN_MEAL_SUB_KEY, MEAL_PLAN_SOURCE_TYPE } from "../../domain/meal-plan-source.js";
 import { MEAL_PLAN_MODULE } from "../../domain/meal-plan-calendar.js";
@@ -35,7 +36,7 @@ export const syncMealPlanItemEvent = async (
     userId: input.userId,
   };
   const existing = await findSourceLink(tx, key);
-  if (existing !== null && existing.sourceVersion > input.sourceVersion) {
+  if (existing !== null && existing.sourceVersion >= input.sourceVersion) {
     return;
   }
   const timeZone = (await findTimeZone(tx, input.userId)) ?? DEFAULT_TIME_ZONE;
@@ -43,7 +44,7 @@ export const syncMealPlanItemEvent = async (
   if (startsAt === undefined) {
     throw new Error("Meal plan item has an invalid date or start time.");
   }
-  const endsAt = new Date(startsAt.getTime() + input.durationMinutes * 60_000);
+  const { endsAt } = slotStartingAt(startsAt, input.durationMinutes);
   const title = mealPlanEventTitle(input.foodType, input.title);
 
   const current = existing === null ? null : await findEvent(tx, existing.eventId);

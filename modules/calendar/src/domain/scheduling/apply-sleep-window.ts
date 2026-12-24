@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { SLEEP_WINDOW_ENDS_AT, SLEEP_WINDOW_STARTS_AT } from "../../constants.js";
+import { MINUTE_MS, SLEEP_WINDOW_ENDS_AT, SLEEP_WINDOW_STARTS_AT } from "../../constants.js";
 import type { EventSlot } from "../../types.js";
 import { isInSleepWindow } from "./is-in-sleep-window.js";
 import { latestLocalTimeAtOrBefore } from "./latest-local-time-at-or-before.js";
@@ -16,7 +16,7 @@ export const applySleepWindow = (
     return slotStartingAt(rawStart, durationMinutes);
   }
   const bedtime = latestLocalTimeAtOrBefore(rawStart, SLEEP_WINDOW_STARTS_AT, timeZone);
-  const startEndingAtBedtime = new Date(bedtime.getTime() - durationMinutes * 60_000);
+  const startEndingAtBedtime = new Date(bedtime.getTime() - durationMinutes * MINUTE_MS);
   const startsAt = isInSleepWindow(startEndingAtBedtime, timeZone)
     ? latestLocalTimeAtOrBefore(startEndingAtBedtime, SLEEP_WINDOW_ENDS_AT, timeZone)
     : startEndingAtBedtime;

@@ -9,6 +9,14 @@ Feature: Meal plan prep events
     And the person has created the meal "Fish pie" with the prep step "Thaw fish" 2 hours ahead
     When the person plans the meal in 10 days as "dinner" at "18:00"
     Then the person's "Meal plan" calendar has the event "Thaw fish for dinner: Fish pie" at "16:00" on the day of the meal
+    And the event "Thaw fish for dinner: Fish pie" reminds the person when it starts
+
+  Scenario: The sleeping hours move the prep event and leave the meal where it was planned
+    Given a signed-in person
+    And the person has created the meal "Porridge" with the prep step "Soak oats" 2 hours ahead
+    When the person plans the meal in 10 days as "breakfast" at "06:30"
+    Then the person's "Meal plan" calendar has the event "Soak oats for breakfast: Porridge" at "21:45" on the day before the meal
+    And the person's "Meal plan" calendar has the event "Breakfast: Porridge" at "06:30" on the day of the meal
 
   Scenario: A prep step that would fall in the sleeping hours moves to the evening before
     Given a signed-in person
@@ -35,7 +43,7 @@ Feature: Meal plan prep events
     And the person has created the meal "Fish pie" with the prep step "Thaw fish" 2 hours ahead
     And the person has planned the meal in 10 days as "dinner" at "18:00"
     When the person removes the planned meal
-    Then the person's "Meal plan" calendar has no prep events
+    Then the person's "Meal plan" calendar is empty
 
   Scenario: A meal logged in the past still gets its prep event and a notification
     Given a signed-in person

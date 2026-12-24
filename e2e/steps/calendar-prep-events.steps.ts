@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { calendarEventListSchema, calendarListSchema } from "@offgrid/contracts";
+import { calendarEventListSchema } from "@offgrid/contracts";
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { ensureOats } from "../support/ensure-oats.js";
 import { eventually } from "../support/eventually.js";
 import { waitForOwnNotifications } from "../support/factories/notifications.js";
-import { listEventsOf } from "../support/factories/calendar-events.js";
+import { eventBodyOf, listEventsOf, readEvent } from "../support/factories/calendar-events.js";
+import { listCalendars } from "../support/factories/calendar.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { bearer, knownMeal, MEALS_PATH, personOf } from "../support/food-meal-helpers.js";
 import { knownPlanItem, PLANS_PATH } from "../support/food-meal-plan-helpers.js";
@@ -28,10 +29,7 @@ const dayBefore = (date: string): string =>
   new Date(Date.parse(`${date}T00:00:00Z`) - DAY_MS).toISOString().slice(0, 10);
 
 const calendarIdNamed = async (world: ScenarioWorld, name: string): Promise<string> => {
-  const response = await world.api.get("/api/calendars", {
-    headers: bearer(personOf(world, "food")),
-  });
-  const { calendars } = calendarListSchema.parse(await response.json());
+  const calendars = await listCalendars(world.api, personOf(world, "food").session);
   const found = calendars.find((calendar) => calendar.name === name);
   if (found === undefined) {
     throw new Error(`The calendar "${name}" is not there yet.`);
@@ -42,12 +40,12 @@ const calendarIdNamed = async (world: ScenarioWorld, name: string): Promise<stri
 const eventsIn = async (
   world: ScenarioWorld,
   calendarName: string,
-): Promise<{ title: string; startsAt: string }[]> => {
+): Promise<{ id: string; title: string; startsAt: string }[]> => {
   const calendarId = await calendarIdNamed(world, calendarName);
   const response = await listEventsOf(world.api, personOf(world, "food").session, calendarId);
   const { events } = calendarEventListSchema.parse(await response.json());
   return events.flatMap((event) =>
-    event.isAllDay ? [] : [{ title: event.title, startsAt: event.startsAt }],
+    event.isAllDay ? [] : [{ id: event.id, title: event.title, startsAt: event.startsAt }],
   );
 };
 
@@ -72,6 +70,7 @@ const createMealWithPrepStep = async (
   expect(response.status()).toBe(201);
   const meal = (await response.json()) as FoodMealBody;
   world.foodMeal = { id: meal.id, versionNumber: meal.currentVersionNumber };
+  world.foodPrepLabel = prepLabel;
 };
 
 const planMealOn = async (
@@ -127,11 +126,13 @@ Given(
   "the person has planned the meal in {int} days as {string} at {string}",
   async ({ world }, days: number, foodType: string, startTime: string) => {
     await planMealOn(world, dayFromToday(days), foodType, startTime);
+    const prepTitleStart = `${world.foodPrepLabel} for ${foodType}:`;
     await eventually(
-      async () => expect(await eventsIn(world, MEAL_PLAN_CALENDAR)).toHaveLength(2),
-      {
-        timeout: DELIVERY_TIMEOUT_MS,
+      async () => {
+        const titles = (await eventsIn(world, MEAL_PLAN_CALENDAR)).map((event) => event.title);
+        expect(titles.filter((title) => title.startsWith(prepTitleStart))).toHaveLength(1);
       },
+      { timeout: DELIVERY_TIMEOUT_MS },
     );
   },
 );
@@ -193,7 +194,7 @@ Then(
   },
 );
 
-Then("the person's {string} calendar has no prep events", async ({ world }, calendar: string) => {
+Then("the person's {string} calendar is empty", async ({ world }, calendar: string) => {
   await eventually(async () => expect(await eventsIn(world, calendar)).toEqual([]), {
     timeout: DELIVERY_TIMEOUT_MS,
   });
@@ -207,4 +208,12 @@ Then("the person gets an event reminder notification", async ({ world, $testInfo
     (list) => list.notifications.some((notification) => notification.type === "event-reminder"),
     REMINDER_TIMEOUT_MS,
   );
+});
+
+Then("the event {string} reminds the person when it starts", async ({ world }, title: string) => {
+  const event = (await eventsIn(world, MEAL_PLAN_CALENDAR)).find(
+    (candidate) => candidate.title === title,
+  );
+  const response = await readEvent(world.api, personOf(world, "food").session, event?.id ?? "");
+  expect((await eventBodyOf(response)).reminderOffsetsMinutes).toEqual([0]);
 });

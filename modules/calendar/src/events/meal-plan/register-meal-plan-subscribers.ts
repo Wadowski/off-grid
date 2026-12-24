@@ -8,60 +8,23 @@ import {
   mealPlanItemUpdatedV1,
   mealPlanItemUpdatedV2,
 } from "@offgrid/contracts";
-import { removeMealPlanItemEvents } from "../../application/meal-plan-events/remove-meal-plan-item-events.js";
-import { syncMealPlanItemEvent } from "../../application/meal-plan-events/sync-meal-plan-item-event.js";
+import { MEAL_PLAN_SUBSCRIBER } from "../../constants.js";
 import type { CalendarSubscriberContext } from "../../types.js";
+import { applyMealPlanItemEvent } from "./apply-meal-plan-item-event.js";
+import { registerRetiredMealPlanSubscribers } from "./register-retired-meal-plan-subscribers.js";
 
 export const registerMealPlanSubscribers = (context: CalendarSubscriberContext): void => {
-  for (const [name, event] of [
-    ["calendar-meal-plan-event-from-item-created", mealPlanItemCreatedV1],
-    ["calendar-meal-plan-event-from-item-updated", mealPlanItemUpdatedV1],
-    ["calendar-meal-plan-events-from-item-created-v2", mealPlanItemCreatedV2],
-    ["calendar-meal-plan-events-from-item-updated-v2", mealPlanItemUpdatedV2],
-  ] as const) {
-    context.eventBus.subscribe({
-      name,
-      event,
-      runAs: "calendar",
-      handler: async (delivery) => {
-        const userId = delivery.userId;
-        if (userId === null) {
-          return;
-        }
-        await context.db.$transaction((tx) =>
-          syncMealPlanItemEvent(tx, {
-            userId,
-            sourceVersion: delivery.sourceVersion,
-            itemId: delivery.payload.itemId,
-            date: delivery.payload.date,
-            foodType: delivery.payload.foodType,
-            startTime: delivery.payload.startTime,
-            durationMinutes: delivery.payload.durationMinutes,
-            title: delivery.payload.title,
-            prep:
-              "prepSteps" in delivery.payload
-                ? {
-                    mealVersionId: delivery.payload.mealVersionId,
-                    steps: delivery.payload.prepSteps,
-                  }
-                : undefined,
-          }),
-        );
-      },
-    });
-  }
-  context.eventBus.subscribe({
-    name: "calendar-meal-plan-event-removed-from-item",
-    event: mealPlanItemRemovedV1,
+  context.eventBus.subscribeToEvents({
+    name: MEAL_PLAN_SUBSCRIBER,
+    events: [
+      mealPlanItemCreatedV1,
+      mealPlanItemUpdatedV1,
+      mealPlanItemCreatedV2,
+      mealPlanItemUpdatedV2,
+      mealPlanItemRemovedV1,
+    ],
     runAs: "calendar",
-    handler: async (delivery) => {
-      const userId = delivery.userId;
-      if (userId === null) {
-        return;
-      }
-      await context.db.$transaction((tx) =>
-        removeMealPlanItemEvents(tx, { userId, itemId: delivery.payload.itemId }),
-      );
-    },
+    handler: (event) => applyMealPlanItemEvent(context.db, event),
   });
+  registerRetiredMealPlanSubscribers(context);
 };

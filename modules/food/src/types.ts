@@ -334,12 +334,10 @@ export interface MealPlanVersionTranslationRow {
   readonly title: string;
 }
 
-export interface MealPlanStepRow {
-  readonly sortOrder: number;
-  readonly durationMinutes: number | null;
-  readonly prepLeadTimeMinutes: number | null;
-  readonly prepLabel: string | null;
-}
+export type MealPlanStepRow = Pick<
+  MealStep,
+  "durationMinutes" | "prepLeadTimeMinutes" | "prepLabel"
+> & { readonly sortOrder: number };
 
 export interface MealPlanItemVersionRow {
   readonly id: string;

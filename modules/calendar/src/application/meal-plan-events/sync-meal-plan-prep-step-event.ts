@@ -4,7 +4,11 @@
 import { randomUUID } from "node:crypto";
 import type { MealPlanItemPrepStep } from "@offgrid/contracts";
 import type { ModuleTransaction } from "@offgrid/db";
-import { DEFAULT_PREP_DURATION_MINUTES, OVERDUE_PREP_TITLE_PREFIX } from "../../constants.js";
+import {
+  DEFAULT_PREP_DURATION_MINUTES,
+  MINUTE_MS,
+  OVERDUE_PREP_TITLE_PREFIX,
+} from "../../constants.js";
 import { mealPlanPrepTitle } from "../../domain/meal-plan-prep-title.js";
 import { MEAL_PLAN_SOURCE_TYPE } from "../../domain/meal-plan-source.js";
 import { applySleepWindow } from "../../domain/scheduling/apply-sleep-window.js";
@@ -25,20 +29,22 @@ export const syncMealPlanPrepStepEvent = async (
   link: SourceLinkRecord | undefined,
 ): Promise<void> => {
   const { userId, calendarId, now } = context;
-  const rawStart = new Date(context.mealStartsAt.getTime() - step.leadTimeMinutes * 60_000);
+  const rawStart = new Date(context.mealStartsAt.getTime() - step.leadTimeMinutes * MINUTE_MS);
   const { startsAt, endsAt } = applySleepWindow(
     rawStart,
     step.durationMinutes || DEFAULT_PREP_DURATION_MINUTES,
     context.timeZone,
   );
   const current = link === undefined ? null : await findEvent(tx, link.eventId);
-  const isRescheduled = current?.startsAt.getTime() !== startsAt.getTime();
+  const isNewStart = link?.startsAt.getTime() !== startsAt.getTime();
+  const isEventOffStart = current !== null && current.startsAt.getTime() !== startsAt.getTime();
+  const hasStartPassed = startsAt <= now;
   const title = mealPlanPrepTitle({
     prepLabel: step.label,
     foodType: context.foodType,
     mealTitle: context.mealTitle,
-    isOverdue: isRescheduled
-      ? startsAt <= now
+    isOverdue: isNewStart
+      ? hasStartPassed
       : link?.title.startsWith(OVERDUE_PREP_TITLE_PREFIX) === true,
   });
   const eventId = current?.eventId ?? randomUUID();
@@ -56,15 +62,23 @@ export const syncMealPlanPrepStepEvent = async (
       startsAt,
       endsAt,
     });
-    await insertStartReminder(tx, { eventId, userId, startsAt }, null);
+    await insertStartReminder(
+      tx,
+      { eventId, userId, startsAt },
+      !isNewStart && hasStartPassed ? now : null,
+    );
   } else if (
-    isRescheduled ||
+    isEventOffStart ||
     current.title !== title ||
     current.endsAt.getTime() !== endsAt.getTime()
   ) {
     await updateEventForSource(tx, { eventId, title, startsAt, endsAt });
-    if (isRescheduled) {
-      await rescheduleOwnReminders(tx, { eventId, userId, startsAt }, now);
+    if (isEventOffStart) {
+      await rescheduleOwnReminders(
+        tx,
+        { eventId, userId, startsAt },
+        { now, notifyPastStart: isNewStart },
+      );
     }
   }
 

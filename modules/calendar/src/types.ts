@@ -3,8 +3,16 @@
 
 import type { ModuleDatabase } from "@offgrid/db";
 import type { CurrentUserId } from "@offgrid/http";
-import type { CALENDAR_COLORS, MealPlanItemPrepStep } from "@offgrid/contracts";
-import type { EventBus } from "@offgrid/event-bus";
+import type {
+  CALENDAR_COLORS,
+  MealPlanItemPrepStep,
+  mealPlanItemCreatedV1,
+  mealPlanItemCreatedV2,
+  mealPlanItemRemovedV1,
+  mealPlanItemUpdatedV1,
+  mealPlanItemUpdatedV2,
+} from "@offgrid/contracts";
+import type { EventBus, EventOf } from "@offgrid/event-bus";
 import type { Logger } from "@offgrid/observability";
 
 export interface CalendarSubscriberContext {
@@ -198,3 +206,15 @@ export interface StartReminder {
   readonly userId: string;
   readonly startsAt: Date;
 }
+
+export interface RescheduleOptions {
+  readonly now: Date;
+  readonly notifyPastStart: boolean;
+}
+
+export type MealPlanItemEvent =
+  | EventOf<typeof mealPlanItemCreatedV1>
+  | EventOf<typeof mealPlanItemUpdatedV1>
+  | EventOf<typeof mealPlanItemCreatedV2>
+  | EventOf<typeof mealPlanItemUpdatedV2>
+  | EventOf<typeof mealPlanItemRemovedV1>;

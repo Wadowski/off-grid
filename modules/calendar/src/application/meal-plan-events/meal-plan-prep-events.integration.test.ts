@@ -165,24 +165,36 @@ describe("meal plan prep events", { timeout: 60_000 }, () => {
     expect(await tick("2030-04-01T00:01:00Z")).toBe(0);
   });
 
+  it("does not notify again when a deleted prep event comes back with the next update", async () => {
+    await sync({}, new Date("2030-03-01T17:00:00Z"));
+    expect(await tick("2030-03-01T17:00:30Z")).toBe(1);
+    await db.admin.query("DELETE FROM calendar.event_reminder");
+    await db.admin.query("DELETE FROM calendar.calendar_event WHERE title LIKE '%Thaw%'");
+
+    await sync({ sourceVersion: 2 }, new Date("2030-03-01T17:10:00Z"));
+
+    expect((await events())[0]?.[0]).toBe("Start now: Thaw fish for dinner: Fish pie");
+    expect(await tick("2030-03-01T17:10:30Z")).toBe(0);
+  });
+
   it("restores a deleted prep event and its reminder", async () => {
     await sync();
     await db.admin.query("DELETE FROM calendar.event_reminder");
     await db.admin.query("DELETE FROM calendar.calendar_event WHERE title LIKE '%Thaw%'");
 
-    expect(await reconcileAllMealPlanEvents(db.db)).toBe(1);
+    expect(await reconcileAllMealPlanEvents(db.db, beforeEverything)).toBe(1);
     expect(await events()).toEqual([prepEvent, mealEvent]);
     expect(await reminders()).toEqual([["2030-03-01T16:00:00.000Z", 0, false]]);
   });
 
   it("does not notify again for a restored prep event in the past", async () => {
-    await sync({ date: "2026-03-01" });
+    await sync();
     await db.admin.query("DELETE FROM calendar.event_reminder");
     await db.admin.query("DELETE FROM calendar.calendar_event WHERE title LIKE '%Thaw%'");
 
-    await reconcileAllMealPlanEvents(db.db);
+    await reconcileAllMealPlanEvents(db.db, new Date("2030-03-02T00:00:00Z"));
 
-    expect(await reminders()).toEqual([["2026-03-01T16:00:00.000Z", 0, true]]);
+    expect(await reminders()).toEqual([["2030-03-01T16:00:00.000Z", 0, true]]);
   });
 
   it("moves only the prep event out of the sleep window", async () => {

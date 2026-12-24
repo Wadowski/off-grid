@@ -10,6 +10,7 @@ A meal step can carry an early-prep lead time, such as soaking oats 4 hours befo
 ## Decision
 
 - We will publish `meal-plan-item-created-v2` and `meal-plan-item-updated-v2`, which add `prepSteps`: the position, label, lead time and duration of each step of the pinned meal version that has a lead time. Instruction text is not sent. `meal-plan-item-removed-v1` stays. The calendar keeps its v1 subscribers, which create the meal event only, so rows written before an upgrade are still delivered.
+- The calendar applies all plan item events through one subscription, so they keep their order. It reads the retained outbox from the start and ignores a source version it has already applied. The earlier subscriber names stay registered as no-ops, because pruning waits for every stored cursor.
 - Food publishes facts only. All scheduling is in the calendar module.
 - A prep event starts at the meal start minus the lead time, and lasts the step duration, or 15 minutes when none is set.
 - The sleep window is 22:00 to 07:00 in the person's local time. A prep event that would start inside it ends at 22:00 before the window, so the lead time only grows. A step longer than the waking day starts at 07:00 at or before that point instead. The window does not move meal events, since the person chose the meal time.
