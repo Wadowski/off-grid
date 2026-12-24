@@ -11,6 +11,7 @@ import {
 import { createEventBus, publishOwnedEvent, withTransaction } from "@offgrid/event-bus";
 import { createMemoryErrorSink } from "@offgrid/observability";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { MEAL_PLAN_SUBSCRIBER, RETIRED_MEAL_PLAN_SUBSCRIBERS } from "../../constants.js";
 import { startCalendarTestDatabase } from "../../../test/start-calendar-test-database.js";
 import type { CalendarTestDatabase } from "../../../test/types.js";
 import { createMealPlanCalendar } from "../../application/calendars/create-meal-plan-calendar.js";
@@ -129,8 +130,15 @@ describe("meal plan subscriber", { timeout: 60_000 }, () => {
     await deliver();
 
     const { rows } = await db.admin.query(
-      "SELECT DISTINCT last_sequence FROM outbox.subscriber_cursor",
+      `SELECT subscriber,
+              last_sequence = (SELECT max(sequence) FROM outbox.event) AS "isCaughtUp"
+         FROM outbox.subscriber_cursor
+        ORDER BY subscriber`,
     );
-    expect(rows).toHaveLength(1);
+    expect(rows).toEqual(
+      [MEAL_PLAN_SUBSCRIBER, ...RETIRED_MEAL_PLAN_SUBSCRIBERS.map(({ name }) => name)]
+        .sort()
+        .map((subscriber) => ({ subscriber, isCaughtUp: true })),
+    );
   });
 });
