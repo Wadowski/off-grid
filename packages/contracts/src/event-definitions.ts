@@ -17,6 +17,8 @@ import { mealArchivedV1 } from "./meal-archived-v1.js";
 import { mealPlanItemRemovedV1 } from "./meal-plan-item-removed-v1.js";
 import { mealPlanItemCreatedV1 } from "./meal-plan-item-created-v1.js";
 import { mealPlanItemUpdatedV1 } from "./meal-plan-item-updated-v1.js";
+import { mealPlanItemCreatedV2 } from "./meal-plan-item-created-v2.js";
+import { mealPlanItemUpdatedV2 } from "./meal-plan-item-updated-v2.js";
 import { mealCreatedV1 } from "./meal-created-v1.js";
 import { mealTypesChangedV1 } from "./meal-types-changed-v1.js";
 import { mealVersionPublishedV1 } from "./meal-version-published-v1.js";
@@ -95,5 +97,7 @@ export const eventDefinitions: readonly AnyEventDefinition[] = [
   mealPlanItemCreatedV1,
   mealPlanItemUpdatedV1,
   mealPlanItemRemovedV1,
+  mealPlanItemCreatedV2,
+  mealPlanItemUpdatedV2,
   mealTypesChangedV1,
 ];

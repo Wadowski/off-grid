@@ -7,6 +7,8 @@ export const SECOND_MS = 1000;
 
 export const COVER_MEDIA_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"] as const;
 
+export const MAX_STEPS_PER_VERSION = 100;
+
 export const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export const TIME_PATTERN = /^(\d{2}):(\d{2})$/;
