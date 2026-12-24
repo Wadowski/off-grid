@@ -9,5 +9,6 @@ export type MobileItemViewToggleProps = {
   readonly tab: MobileDetailTab;
   readonly openCount: number;
   readonly doneCount: number;
+  readonly linkCount: number | null;
   readonly onChange: (tab: MobileDetailTab) => void;
 };

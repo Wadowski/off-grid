@@ -9,6 +9,7 @@ import { useListEventCreation } from "../../../../lists/calendar-event/use-list-
 import { useListLinks } from "../../../../lists/links/use-list-links.js";
 import type { ListsOutletContext } from "../../../../lists/types.js";
 import { ListEventSection } from "../list-event-section/list-event-section.js";
+import { ListLinksSection } from "../list-links-section/list-links-section.js";
 import { toListsPath } from "../../../../lists/to-lists-path.js";
 import { useListDetailScreen } from "../../../../lists/items/use-list-detail-screen.js";
 import type { ListItemHandlers } from "../lists-detail-pane/components/list-item-rows/types.js";
@@ -66,15 +67,30 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
       <Text variant="heading" value={list.title} />
     );
 
+  const showsLinks = tab === "links";
+
+  const renderItems = () => {
+    if (items.state.items.length === 0) {
+      return <ListDetailStatus status="empty" onRetry={retryAll} />;
+    }
+    return (
+      <MobileItemRows
+        items={tab === "done" ? groups.done : groups.open}
+        readOnly={readOnly}
+        assignees={assignees}
+        handlers={handlers}
+        onOpenStatus={(item) => setSheet({ kind: "status", item })}
+        onOpenAssignee={(item) => setSheet({ kind: "assignee", item })}
+      />
+    );
+  };
+
   const renderContent = () => {
     if (isLoading) {
       return <ListDetailStatus status="loading" onRetry={retryAll} />;
     }
     if (isFailed) {
       return <ListDetailStatus status="failed" onRetry={retryAll} />;
-    }
-    if (items.state.items.length === 0) {
-      return <ListDetailStatus status="empty" onRetry={retryAll} />;
     }
     return (
       <>
@@ -83,16 +99,19 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
           tab={tab}
           openCount={groups.open.length}
           doneCount={groups.done.length}
+          linkCount={links.status === "ready" ? links.items.length : null}
           onChange={setTab}
         />
-        <MobileItemRows
-          items={tab === "open" ? groups.open : groups.done}
-          readOnly={readOnly}
-          assignees={assignees}
-          handlers={handlers}
-          onOpenStatus={(item) => setSheet({ kind: "status", item })}
-          onOpenAssignee={(item) => setSheet({ kind: "assignee", item })}
-        />
+        {showsLinks ? (
+          <ListLinksSection
+            listId={listId}
+            links={links}
+            variant="compact"
+            canEdit={canCreateEvent}
+          />
+        ) : (
+          renderItems()
+        )}
       </>
     );
   };
@@ -129,7 +148,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
           <ListItemNotice notice={items.state.notice} onDismiss={items.dismissNotice} />
         )}
         {renderContent()}
-        {isReady && list?.listType === "shopping" ? (
+        {isReady && !showsLinks && list?.listType === "shopping" ? (
           <ListEventSection
             key={list.id}
             listId={list.id}
@@ -141,7 +160,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
             links={links}
           />
         ) : null}
-        {isReady && !readOnly && list !== null ? (
+        {isReady && !showsLinks && !readOnly && list !== null ? (
           <MobileItemAddField
             key={`add-item-${listId}`}
             listId={listId}
