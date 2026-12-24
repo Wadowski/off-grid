@@ -55,6 +55,20 @@ describe("ListDetailBody", () => {
     cleanup();
   });
 
+  it("offers rename to a person who may edit the list", () => {
+    screenState.value = buildScreen("general", true);
+    render(<ListDetailBody listId="l1" />);
+
+    expect(screen.getByRole("button", { name: "Rename list" })).toBeInTheDocument();
+  });
+
+  it("offers no rename to a person who may only view the list", () => {
+    screenState.value = buildScreen("general", false);
+    render(<ListDetailBody listId="l1" />);
+
+    expect(screen.queryByRole("button", { name: "Rename list" })).toBeNull();
+  });
+
   it("lets an editor create a calendar event from a shopping list", () => {
     screenState.value = buildScreen("shopping", true);
     render(<ListDetailBody listId="l1" />);

@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { webListsClient } from "../../api/web-api-client.js";
-import type { ListDetailResource } from "./types.js";
+import type { ListDetail, ListDetailResource } from "./types.js";
 
 export const useListDetail = (listId: string | null) => {
   const [resource, setResource] = useState<ListDetailResource>({ status: "loading" });
@@ -31,5 +31,10 @@ export const useListDetail = (listId: string | null) => {
     void load();
   }, [load]);
 
-  return { resource, retry: load };
+  const applyList = useCallback((list: ListDetail): void => {
+    latestRequest.current += 1;
+    setResource({ status: "ready", list });
+  }, []);
+
+  return { resource, retry: load, applyList };
 };

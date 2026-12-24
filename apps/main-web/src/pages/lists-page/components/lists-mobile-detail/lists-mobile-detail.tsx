@@ -10,6 +10,8 @@ import { useListLinks } from "../../../../lists/links/use-list-links.js";
 import type { ListsOutletContext } from "../../../../lists/types.js";
 import { ListEventSection } from "../list-event-section/list-event-section.js";
 import { ListLinksSection } from "../list-links-section/list-links-section.js";
+import { ListRenameButton } from "../list-rename-button/list-rename-button.js";
+import { RenameListDialog } from "../rename-list-dialog/rename-list-dialog.js";
 import { toListsPath } from "../../../../lists/to-lists-path.js";
 import { useListDetailScreen } from "../../../../lists/items/use-list-detail-screen.js";
 import type { ListItemHandlers } from "../lists-detail-pane/components/list-item-rows/types.js";
@@ -34,6 +36,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [tab, setTab] = useState<MobileDetailTab>("open");
   const [sheet, setSheet] = useState<MobileDetailSheet | null>(null);
+  const [renaming, setRenaming] = useState(false);
   const {
     detail,
     items,
@@ -154,7 +157,15 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
 
   return (
     <section style={mobileDetailScreenStyle} data-testid="lists-mobile-detail">
-      <MobileDetailTopBar title={renderTitle()} backTo={toListsPath({ view })} />
+      <MobileDetailTopBar
+        title={renderTitle()}
+        backTo={toListsPath({ view })}
+        trailing={
+          canCreateEvent && list !== null ? (
+            <ListRenameButton onClick={() => setRenaming(true)} />
+          ) : null
+        }
+      />
       <div style={mobileDetailBodyStyle}>
         {list === null ? null : (
           <div className="og-meta-list" style={mobileDetailMetaStyle}>
@@ -192,6 +203,13 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
         </div>
       ) : null}
       {renderSheet()}
+      {renaming && list !== null ? (
+        <RenameListDialog
+          list={list}
+          onChanged={detail.applyList}
+          onClose={() => setRenaming(false)}
+        />
+      ) : null}
     </section>
   );
 };

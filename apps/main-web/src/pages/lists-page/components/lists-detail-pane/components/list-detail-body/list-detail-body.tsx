@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { toMemberListFamilyId } from "../../../../../../lists/calendar-event/to-member-list-family-id.js";
 import { useListEventCreation } from "../../../../../../lists/calendar-event/use-list-event-creation.js";
@@ -8,6 +9,7 @@ import { useListLinks } from "../../../../../../lists/links/use-list-links.js";
 import type { ListsOutletContext } from "../../../../../../lists/types.js";
 import { ListEventSection } from "../../../list-event-section/list-event-section.js";
 import { ListLinksSection } from "../../../list-links-section/list-links-section.js";
+import { RenameListDialog } from "../../../rename-list-dialog/rename-list-dialog.js";
 import { useListDetailScreen } from "../../../../../../lists/items/use-list-detail-screen.js";
 import { ListDetailHeader } from "../list-detail-header/list-detail-header.js";
 import { ListDetailStatus } from "../list-detail-status/list-detail-status.js";
@@ -33,6 +35,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
   } = useListDetailScreen(listId);
   const families = useOutletContext<ListsOutletContext | undefined>()?.families ?? [];
   const eventCreation = useListEventCreation(listId);
+  const [renaming, setRenaming] = useState(false);
   const loadedList = detail.resource.status === "ready" ? detail.resource.list : null;
   const readyList = isReady ? loadedList : null;
   const shoppingList = readyList?.listType === "shopping" ? readyList : null;
@@ -80,6 +83,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
           }
           doneCount={groups.done.length}
           totalCount={items.state.items.length}
+          onRename={canCreateEvent ? () => setRenaming(true) : undefined}
         />
       )}
       {items.state.notice === "none" ? null : (
@@ -113,6 +117,13 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
           canEdit={canCreateEvent}
         />
       )}
+      {renaming && loadedList !== null ? (
+        <RenameListDialog
+          list={loadedList}
+          onChanged={detail.applyList}
+          onClose={() => setRenaming(false)}
+        />
+      ) : null}
     </section>
   );
 };
