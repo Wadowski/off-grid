@@ -17,6 +17,9 @@ import type {
   addFoodMealPlanItemRequestSchema,
   moveFoodMealPlanItemRequestSchema,
 } from "./food-meal-plan-schemas.js";
+import type { setFoodMealPlanItemAssigneesRequestSchema } from "./food-meal-plan-assignee-schemas.js";
+import type { setFoodMealPlanAccessRequestSchema } from "./food-meal-plan-access-schemas.js";
+import type { foodMealPlanScopeFilterSchema } from "./food-meal-plan-scope-schemas.js";
 import type { listTypeSchema } from "./list-type-schema.js";
 import type { mealPlanItemEventPayloadV2Schema } from "./meal-plan-item-event-payload-v2-schema.js";
 import type { createListCalendarEventRequestSchema } from "./create-list-calendar-event-request-schema.js";
@@ -179,6 +182,11 @@ export type PublishFoodMealVersionRequest = z.input<typeof publishFoodMealVersio
 
 export type AddFoodMealPlanItemRequest = z.input<typeof addFoodMealPlanItemRequestSchema>;
 export type MoveFoodMealPlanItemRequest = z.input<typeof moveFoodMealPlanItemRequestSchema>;
+export type SetFoodMealPlanItemAssigneesRequest = z.input<
+  typeof setFoodMealPlanItemAssigneesRequestSchema
+>;
+export type SetFoodMealPlanAccessRequest = z.input<typeof setFoodMealPlanAccessRequestSchema>;
+export type FoodMealPlanScopeFilter = z.infer<typeof foodMealPlanScopeFilterSchema>;
 export type FoodMealSearchQuery = z.input<typeof foodMealSearchQuerySchema>;
 export type ListItemSuggestion = z.infer<typeof listItemSuggestionSchema>;
 

@@ -738,6 +738,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/food/meal-plans/{date}/items/{itemId}/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setFoodMealPlanItemAssignees"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/food/meal-plan-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listFoodMealPlanAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/food/meal-plan-access/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setFoodMealPlanAccess"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/food/meal-plans/{date}": {
         parameters: {
             query?: never;
@@ -1925,6 +1973,8 @@ export interface components {
         };
         FoodMealPlan: {
             date: string;
+            scope: "personal" | "family";
+            canEdit: boolean;
             notes: string | null;
             version: number;
             items: {
@@ -1945,11 +1995,19 @@ export interface components {
                 version: number;
                 createdAt: string;
                 updatedAt: string;
+                everyone: boolean;
+                assignees: {
+                    userId: string;
+                    displayName: string | null;
+                    servings: number | null;
+                }[];
             }[];
         };
         FoodMealPlanList: {
             plans: {
                 date: string;
+                scope: "personal" | "family";
+                canEdit: boolean;
                 notes: string | null;
                 version: number;
                 items: {
@@ -1970,6 +2028,12 @@ export interface components {
                     version: number;
                     createdAt: string;
                     updatedAt: string;
+                    everyone: boolean;
+                    assignees: {
+                        userId: string;
+                        displayName: string | null;
+                        servings: number | null;
+                    }[];
                 }[];
             }[];
         };
@@ -1991,8 +2055,15 @@ export interface components {
             version: number;
             createdAt: string;
             updatedAt: string;
+            everyone: boolean;
+            assignees: {
+                userId: string;
+                displayName: string | null;
+                servings: number | null;
+            }[];
         };
         AddFoodMealPlanItemRequest: {
+            scope?: "personal" | "family";
             mealId: string;
             versionNumber?: number;
             foodType: "breakfast" | "lunch" | "dinner" | "snack";
@@ -2000,6 +2071,10 @@ export interface components {
             durationMinutes?: number;
             servings?: number;
             notes?: string;
+            assignees?: {
+                userId: string;
+                servings?: number;
+            }[];
         };
         UpdateFoodMealPlanItemRequest: {
             version: number;
@@ -2017,8 +2092,31 @@ export interface components {
             date?: string;
         };
         SetFoodMealPlanNotesRequest: {
+            scope?: "personal" | "family";
             version: number;
             notes: string | null;
+        };
+        SetFoodMealPlanItemAssigneesRequest: {
+            version: number;
+            assignees: {
+                userId: string;
+                servings?: number;
+            }[];
+        };
+        FoodMealPlanAccessList: {
+            members: {
+                userId: string;
+                displayName: string | null;
+                access: "view" | "edit";
+            }[];
+        };
+        FoodMealPlanMemberAccess: {
+            userId: string;
+            displayName: string | null;
+            access: "view" | "edit";
+        };
+        SetFoodMealPlanAccessRequest: {
+            access: "view" | "edit";
         };
         FoodMealType: {
             code: string;
@@ -5723,6 +5821,7 @@ export interface operations {
             query: {
                 from: string;
                 to: string;
+                scope?: "mine" | "family" | "all";
             };
             header?: {
                 "Accept-Language"?: string;
@@ -5799,6 +5898,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5851,6 +5958,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5896,6 +6011,14 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5963,6 +6086,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5972,6 +6103,166 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    setFoodMealPlanItemAssignees: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Accept-Language"?: string;
+            };
+            path: {
+                date: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetFoodMealPlanItemAssigneesRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMealPlanItem"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listFoodMealPlanAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMealPlanAccessList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    setFoodMealPlanAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetFoodMealPlanAccessRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMealPlanMemberAccess"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6013,6 +6304,14 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

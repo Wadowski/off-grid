@@ -9,6 +9,8 @@ export const COVER_MEDIA_TYPES = ["image/png", "image/jpeg", "image/gif", "image
 
 export const MAX_STEPS_PER_VERSION = 100;
 
+export const MAX_MEAL_PLAN_ASSIGNEES = 50;
+
 export const EVENT_TITLE_MAX_LENGTH = 200;
 
 export const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;

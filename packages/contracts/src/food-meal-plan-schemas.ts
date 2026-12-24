@@ -2,6 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { z } from "zod";
+import {
+  foodMealPlanAssigneeInputsSchema,
+  foodMealPlanAssigneeSchema,
+} from "./food-meal-plan-assignee-schemas.js";
+import {
+  foodMealPlanScopeFilterSchema,
+  foodMealPlanScopeSchema,
+} from "./food-meal-plan-scope-schemas.js";
 import { foodMealIdSchema } from "./food-meal-schemas.js";
 import { foodPlanDateSchema } from "./food-plan-date-schema.js";
 import { foodPlanDayCount } from "./food-plan-day-count.js";
@@ -35,7 +43,11 @@ export const foodMealPlanItemParamsSchema = z.strictObject({
 });
 
 export const foodMealPlanRangeQuerySchema = z
-  .strictObject({ from: foodPlanDateSchema, to: foodPlanDateSchema })
+  .strictObject({
+    from: foodPlanDateSchema,
+    to: foodPlanDateSchema,
+    scope: foodMealPlanScopeFilterSchema.optional(),
+  })
   .superRefine((range, context) => {
     if (range.from > range.to) {
       context.addIssue({ code: "custom", path: ["to"], message: "to is before from." });
@@ -48,15 +60,22 @@ export const foodMealPlanRangeQuerySchema = z
     }
   });
 
-export const addFoodMealPlanItemRequestSchema = z.strictObject({
-  mealId: foodMealIdSchema,
-  versionNumber: versionNumberSchema.optional(),
-  foodType: foodPlanTypeSchema,
-  startTime: foodPlanStartTimeSchema.optional(),
-  durationMinutes: durationSchema.optional(),
-  servings: servingsSchema.optional(),
-  notes: itemNotesSchema.optional(),
-});
+export const addFoodMealPlanItemRequestSchema = z
+  .strictObject({
+    scope: foodMealPlanScopeSchema.optional(),
+    mealId: foodMealIdSchema,
+    versionNumber: versionNumberSchema.optional(),
+    foodType: foodPlanTypeSchema,
+    startTime: foodPlanStartTimeSchema.optional(),
+    durationMinutes: durationSchema.optional(),
+    servings: servingsSchema.optional(),
+    notes: itemNotesSchema.optional(),
+    assignees: foodMealPlanAssigneeInputsSchema.optional(),
+  })
+  .refine((body) => body.scope === "family" || body.assignees === undefined, {
+    path: ["assignees"],
+    message: "A personal item has only its owner.",
+  });
 
 export const updateFoodMealPlanItemRequestSchema = z
   .strictObject({
@@ -88,11 +107,12 @@ export const moveFoodMealPlanItemRequestSchema = z
   );
 
 export const setFoodMealPlanNotesRequestSchema = z.strictObject({
+  scope: foodMealPlanScopeSchema.optional(),
   version: itemVersionSchema,
   notes: planNotesSchema.nullable(),
 });
 
-export const foodMealPlanItemSchema = z.strictObject({
+export const foodMealPlanItemStateSchema = z.strictObject({
   id: uuidSchema,
   date: foodPlanDateSchema,
   foodType: foodPlanTypeSchema,
@@ -112,8 +132,15 @@ export const foodMealPlanItemSchema = z.strictObject({
   updatedAt: timestampSchema,
 });
 
+export const foodMealPlanItemSchema = foodMealPlanItemStateSchema.extend({
+  everyone: z.boolean(),
+  assignees: z.array(foodMealPlanAssigneeSchema),
+});
+
 export const foodMealPlanSchema = z.strictObject({
   date: foodPlanDateSchema,
+  scope: foodMealPlanScopeSchema,
+  canEdit: z.boolean(),
   notes: z.string().min(1).max(2000).nullable(),
   version: itemVersionSchema,
   items: z.array(foodMealPlanItemSchema),

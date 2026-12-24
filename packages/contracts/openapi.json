@@ -4280,7 +4280,7 @@
     "/food/meal-plans": {
       "get": {
         "operationId": "listFoodMealPlans",
-        "description": "Returns the caller's plans with their items for the inclusive date range, ordered by date, then by start time. Only plans that exist are returned. Each item keeps its pinned meal version and says whether a newer version exists.",
+        "description": "Returns the plans of the chosen scope with their items for the inclusive date range, ordered by date, personal before family, items by start time. Only plans that exist are returned. A date can appear once per scope. Each item keeps its pinned meal version and says whether a newer version exists.",
         "parameters": [
           {
             "name": "from",
@@ -4300,6 +4300,20 @@
             "schema": {
               "type": "string",
               "format": "date"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "description": "mine (default) returns the caller's own plans, family the active family's plans and needs an active family, all returns both.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mine",
+                "family",
+                "all"
+              ]
             }
           },
           {
@@ -4349,7 +4363,7 @@
     "/food/meal-plans/{date}/items": {
       "post": {
         "operationId": "addFoodMealPlanItem",
-        "description": "Adds a meal version to the caller's plan for the date, creating the plan on first use. The version defaults to the meal's current version. The start time and duration default from the food type. The item is pinned to that version.",
+        "description": "Adds a meal version to the caller's plan or, with scope family, to the active family's plan for the date, creating the plan on first use. Only a family item takes assignees, and a family item with none is for everyone. The version defaults to the meal's current version. The start time and duration default from the food type. The item is pinned to that version.",
         "parameters": [
           {
             "name": "date",
@@ -4404,6 +4418,16 @@
           },
           "401": {
             "description": "UNAUTHENTICATED: no valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the caller can only view the meal plan of the active family.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4510,6 +4534,16 @@
               }
             }
           },
+          "403": {
+            "description": "FORBIDDEN: the caller can only view the meal plan of the active family.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "NOT_FOUND: the plan, the item, the meal or the meal version does not exist for the caller. Other people's plans and items look the same.",
             "content": {
@@ -4534,7 +4568,7 @@
       },
       "delete": {
         "operationId": "removeFoodMealPlanItem",
-        "description": "Removes an item from the caller's plan.",
+        "description": "Removes an item from a plan of the caller or of the active family.",
         "parameters": [
           {
             "name": "date",
@@ -4572,6 +4606,16 @@
           },
           "401": {
             "description": "UNAUTHENTICATED: no valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the caller can only view the meal plan of the active family.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4668,6 +4712,16 @@
               }
             }
           },
+          "403": {
+            "description": "FORBIDDEN: the caller can only view the meal plan of the active family.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "NOT_FOUND: the plan, the item, the meal or the meal version does not exist for the caller. Other people's plans and items look the same.",
             "content": {
@@ -4691,10 +4745,235 @@
         }
       }
     },
+    "/food/meal-plans/{date}/items/{itemId}/assignees": {
+      "put": {
+        "operationId": "setFoodMealPlanItemAssignees",
+        "description": "Replaces who eats a family item. An empty list means everyone. The item's version must be sent. A personal item takes no assignees.",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "description": "The plan date, YYYY-MM-DD.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Preferred language. Supported: en, pl. Falls back to the version's own text.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFoodMealPlanItemAssigneesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodMealPlanItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: a path value, query value or body does not match the request schema, the range is longer than 62 days, or the meal version is unknown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the caller can only view the meal plan of the active family.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the plan, the item, the meal or the meal version does not exist for the caller. Other people's plans and items look the same.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT: version is not the current version of the item or the plan, and the body carries currentVersion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/food/meal-plan-access": {
+      "get": {
+        "operationId": "listFoodMealPlanAccess",
+        "description": "Returns the members of the active family and whether each can edit or only view its meal plan.",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodMealPlanAccessList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: the request needs an active family, named with the x-offgrid-family-id header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/food/meal-plan-access/{userId}": {
+      "put": {
+        "operationId": "setFoodMealPlanAccess",
+        "description": "Lets a member of the active family edit or only view its meal plan.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFoodMealPlanAccessRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodMealPlanMemberAccess"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: the request needs an active family, named with the x-offgrid-family-id header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: only a family admin can change who can edit the meal plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the user is not a member of the active family.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/food/meal-plans/{date}": {
       "patch": {
         "operationId": "setFoodMealPlanNotes",
-        "description": "Sets or clears the notes of the caller's plan for the date.",
+        "description": "Sets or clears the notes of the plan for the date: the caller's own plan, or with scope family the active family's.",
         "parameters": [
           {
             "name": "date",
@@ -4740,6 +5019,16 @@
           },
           "401": {
             "description": "UNAUTHENTICATED: no valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the caller can only view the meal plan of the active family.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11888,6 +12177,16 @@
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "family"
+            ]
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
           "notes": {
             "anyOf": [
               {
@@ -12004,6 +12303,53 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "everyone": {
+                  "type": "boolean"
+                },
+                "assignees": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "userId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "displayName": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "servings": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 1000,
+                            "multipleOf": 0.01
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "userId",
+                      "displayName",
+                      "servings"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
@@ -12023,7 +12369,9 @@
                 "title",
                 "version",
                 "createdAt",
-                "updatedAt"
+                "updatedAt",
+                "everyone",
+                "assignees"
               ],
               "additionalProperties": false
             }
@@ -12031,6 +12379,8 @@
         },
         "required": [
           "date",
+          "scope",
+          "canEdit",
           "notes",
           "version",
           "items"
@@ -12049,6 +12399,16 @@
                 "date": {
                   "type": "string",
                   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "personal",
+                    "family"
+                  ]
+                },
+                "canEdit": {
+                  "type": "boolean"
                 },
                 "notes": {
                   "anyOf": [
@@ -12166,6 +12526,53 @@
                         "type": "string",
                         "format": "date-time",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "everyone": {
+                        "type": "boolean"
+                      },
+                      "assignees": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "userId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "displayName": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "servings": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 1000,
+                                  "multipleOf": 0.01
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "userId",
+                            "displayName",
+                            "servings"
+                          ],
+                          "additionalProperties": false
+                        }
                       }
                     },
                     "required": [
@@ -12185,7 +12592,9 @@
                       "title",
                       "version",
                       "createdAt",
-                      "updatedAt"
+                      "updatedAt",
+                      "everyone",
+                      "assignees"
                     ],
                     "additionalProperties": false
                   }
@@ -12193,6 +12602,8 @@
               },
               "required": [
                 "date",
+                "scope",
+                "canEdit",
                 "notes",
                 "version",
                 "items"
@@ -12304,6 +12715,53 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "everyone": {
+            "type": "boolean"
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "displayName": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "servings": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1000,
+                      "multipleOf": 0.01
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "userId",
+                "displayName",
+                "servings"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -12323,7 +12781,9 @@
           "title",
           "version",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "everyone",
+          "assignees"
         ],
         "additionalProperties": false
       },
@@ -12331,6 +12791,13 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "family"
+            ]
+          },
           "mealId": {
             "type": "string",
             "format": "uuid",
@@ -12368,6 +12835,30 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 500
+          },
+          "assignees": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "servings": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000,
+                  "multipleOf": 0.01
+                }
+              },
+              "required": [
+                "userId"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -12466,6 +12957,13 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "family"
+            ]
+          },
           "version": {
             "type": "integer",
             "minimum": 1,
@@ -12487,6 +12985,147 @@
         "required": [
           "version",
           "notes"
+        ],
+        "additionalProperties": false
+      },
+      "SetFoodMealPlanItemAssigneesRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "assignees": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "servings": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000,
+                  "multipleOf": 0.01
+                }
+              },
+              "required": [
+                "userId"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "version",
+          "assignees"
+        ],
+        "additionalProperties": false
+      },
+      "FoodMealPlanAccessList": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "displayName": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "access": {
+                  "type": "string",
+                  "enum": [
+                    "view",
+                    "edit"
+                  ]
+                }
+              },
+              "required": [
+                "userId",
+                "displayName",
+                "access"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "members"
+        ],
+        "additionalProperties": false
+      },
+      "FoodMealPlanMemberAccess": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "displayName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "view",
+              "edit"
+            ]
+          }
+        },
+        "required": [
+          "userId",
+          "displayName",
+          "access"
+        ],
+        "additionalProperties": false
+      },
+      "SetFoodMealPlanAccessRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string",
+            "enum": [
+              "view",
+              "edit"
+            ]
+          }
+        },
+        "required": [
+          "access"
         ],
         "additionalProperties": false
       },

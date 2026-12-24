@@ -156,11 +156,22 @@ describe("createFoodClient meal plans", () => {
     version: 1,
     createdAt: NOW,
     updatedAt: NOW,
+    everyone: false,
+    assignees: [],
   };
 
   it("lists the plans of a range and parses them", async () => {
     const { food, transport } = foodWith({
-      plans: [{ date: "2026-03-01", notes: null, version: 1, items: [item] }],
+      plans: [
+        {
+          date: "2026-03-01",
+          scope: "personal",
+          canEdit: true,
+          notes: null,
+          version: 1,
+          items: [item],
+        },
+      ],
     });
 
     const list = await food.listMealPlans({ from: "2026-03-01", to: "2026-03-07" });
