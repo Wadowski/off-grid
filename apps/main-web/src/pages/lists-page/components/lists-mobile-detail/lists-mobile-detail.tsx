@@ -10,6 +10,8 @@ import { useListLinks } from "../../../../lists/links/use-list-links.js";
 import type { ListsOutletContext } from "../../../../lists/types.js";
 import { ListEventSection } from "../list-event-section/list-event-section.js";
 import { ListLinksSection } from "../list-links-section/list-links-section.js";
+import { ListRenameButton } from "../list-rename-button/list-rename-button.js";
+import { RenameListDialog } from "../rename-list-dialog/rename-list-dialog.js";
 import { toListsPath } from "../../../../lists/to-lists-path.js";
 import { useListDetailScreen } from "../../../../lists/items/use-list-detail-screen.js";
 import type { ListItemHandlers } from "../lists-detail-pane/components/list-item-rows/types.js";
@@ -28,19 +30,21 @@ import {
   mobileDetailScreenStyle,
 } from "./styles.js";
 import type { ListsMobileDetailProps, MobileDetailSheet, MobileDetailTab } from "./types.js";
+import { MentionedText } from "../../../../mentions/components/mentioned-text/mentioned-text.js";
 
 export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
   const screen = useListDetailScreen(listId);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [tab, setTab] = useState<MobileDetailTab>("open");
   const [sheet, setSheet] = useState<MobileDetailSheet | null>(null);
+  const [renaming, setRenaming] = useState(false);
   const {
     detail,
     items,
     actions,
     assignees,
     readOnly,
-    canCreateEvent,
+    canEdit,
     groups,
     isLoading,
     isFailed,
@@ -55,7 +59,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
   const links = useListLinks(
     readyList?.id,
     toMemberListFamilyId(readyList?.ownerFamilyId ?? null, families),
-    canCreateEvent ? "edit" : "view",
+    canEdit ? "edit" : "view",
   );
   const familyName = families.find((family) => family.id === list?.ownerFamilyId)?.name;
 
@@ -71,7 +75,9 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
     list === null || list.title.length === 0 ? (
       <Text variant="heading" textId="lists.list.untitled" />
     ) : (
-      <Text variant="heading" value={list.title} />
+      <Text variant="heading">
+        <MentionedText text={list.title} mentions={list.mentions} />
+      </Text>
     );
 
   const showsLinks = tab === "links";
@@ -112,12 +118,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
           onChange={setTab}
         />
         {showsLinks ? (
-          <ListLinksSection
-            listId={listId}
-            links={links}
-            variant="compact"
-            canEdit={canCreateEvent}
-          />
+          <ListLinksSection listId={listId} links={links} variant="compact" canEdit={canEdit} />
         ) : (
           renderItems()
         )}
@@ -154,7 +155,13 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
 
   return (
     <section style={mobileDetailScreenStyle} data-testid="lists-mobile-detail">
-      <MobileDetailTopBar title={renderTitle()} backTo={toListsPath({ view })} />
+      <MobileDetailTopBar
+        title={renderTitle()}
+        backTo={toListsPath({ view })}
+        trailing={
+          canEdit && list !== null ? <ListRenameButton onClick={() => setRenaming(true)} /> : null
+        }
+      />
       <div style={mobileDetailBodyStyle}>
         {list === null ? null : (
           <div className="og-meta-list" style={mobileDetailMetaStyle}>
@@ -174,7 +181,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
             key={list.id}
             listId={list.id}
             listTitle={list.title}
-            canCreate={canCreateEvent}
+            canCreate={canEdit}
             compact
             creation={eventCreation}
             links={links}
@@ -192,6 +199,13 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
         </div>
       ) : null}
       {renderSheet()}
+      {renaming && list !== null ? (
+        <RenameListDialog
+          list={list}
+          onChanged={detail.applyList}
+          onClose={() => setRenaming(false)}
+        />
+      ) : null}
     </section>
   );
 };

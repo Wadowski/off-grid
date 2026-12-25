@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { MentionPickerView } from "../../../../../../notes/types.js";
+import type { MentionPickerView } from "../../../../../../mentions/types.js";
 
 export type MentionPickerPlacement = "desktop" | "phone";
 

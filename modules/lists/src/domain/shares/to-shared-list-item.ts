@@ -6,6 +6,7 @@ import type { SharedListEntry, SharedListItem } from "../../types.js";
 export const toSharedListItem = (entry: SharedListEntry): SharedListItem => ({
   id: entry.listId,
   title: entry.title,
+  mentions: entry.mentions,
   listType: entry.listType,
   archived: entry.archived,
   accessType: entry.accessType,

@@ -5,6 +5,8 @@ import type { ParseKeys } from "i18next";
 
 export type MentionPickerPlacement = "desktop" | "phone";
 
+export type MentionPickerAnchor = "editor" | "field" | "flow";
+
 export type MentionPickerItem = {
   readonly key: string;
   readonly label: string;
@@ -38,6 +40,7 @@ export type MentionPickerProps = {
   readonly labelId: string;
   readonly activeIndex: number;
   readonly placement: MentionPickerPlacement;
-  readonly bottomOffset: string;
+  readonly bottomOffset?: string;
+  readonly anchor?: MentionPickerAnchor;
   readonly onPick: (index: number) => void;
 };

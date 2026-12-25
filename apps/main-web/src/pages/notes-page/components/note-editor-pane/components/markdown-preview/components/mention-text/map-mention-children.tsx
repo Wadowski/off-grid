@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Children, Fragment, type ReactNode } from "react";
-import { splitMentions } from "../../../../../../../../notes/editor/split-mentions.js";
-import { MentionChip } from "../mention-chip/mention-chip.js";
+import { splitMentions } from "../../../../../../../../mentions/split-mentions.js";
+import { MentionChip } from "../../../../../../../../mentions/components/mention-chip/mention-chip.js";
 
 export const mapMentionChildren = (children: ReactNode, names: readonly string[]): ReactNode => {
   if (names.length === 0) {

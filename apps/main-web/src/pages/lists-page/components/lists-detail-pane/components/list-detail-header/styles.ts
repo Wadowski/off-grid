@@ -19,6 +19,7 @@ export const listDetailTitleRowStyle: CSSProperties = {
 
 export const listDetailHeadingStyle: CSSProperties = {
   display: "grid",
+  flex: 1,
   minWidth: 0,
   overflowWrap: "anywhere",
 };

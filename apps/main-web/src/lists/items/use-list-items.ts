@@ -6,7 +6,7 @@ import { webListsClient } from "../../api/web-api-client.js";
 import { useSharedFallbackRefresh } from "../../shares/use-shared-fallback-refresh.js";
 import { applyListItemChange } from "./apply-list-item-change.js";
 import { EMPTY_LIST_ITEMS_STATE } from "./constants.js";
-import { isListItemConflict } from "./is-list-item-conflict.js";
+import { isListVersionConflict } from "../is-list-version-conflict.js";
 import { mergeListItemPage } from "./merge-list-item-page.js";
 import { removeListItem } from "./remove-list-item.js";
 import type { ListItem, ListItemsState, ListItemWriteOutcome } from "./types.js";
@@ -98,7 +98,7 @@ export const useListItems = (listId: string | null) => {
         return "saved";
       } catch (error) {
         const remaining = endWrite(itemId);
-        if (isListItemConflict(error)) {
+        if (isListVersionConflict(error)) {
           await load();
           setState((current) => ({ ...current, notice: "conflict" }));
           return "conflict";

@@ -6,6 +6,7 @@ import { startListsTestDatabase } from "../../../test/start-lists-test-database.
 import type { ListsTestDatabase } from "../../../test/types.js";
 import { truncateOutbox } from "../../../test/truncate-outbox.js";
 import { createList } from "../create-list.js";
+import { updateList } from "../update-list.js";
 import { listSharedWithMe } from "./list-shared-with-me.js";
 import { listListShares } from "./list-list-shares.js";
 import { listListShareTargets } from "./list-share-targets.js";
@@ -146,6 +147,19 @@ describe(
           lists: [{ id: list.id, title: "Groceries", accessType: "view" }],
         },
       ]);
+    });
+
+    it("returns the stored mentions of a shared list", async () => {
+      const list = await createPersonalList();
+      await shareList(db.db, ownerActor, list.id, { sharedWithUserId: sharee, accessType: "view" });
+      await updateList(db.db, ownerActor, list.id, {
+        title: "Trip with @Sharee",
+        expectedVersion: list.version,
+      });
+
+      const groups = await listSharedWithMe(db.db, shareeActor);
+
+      expect(groups[0]?.lists[0]?.mentions).toEqual([{ userId: sharee, displayName: "Sharee" }]);
     });
 
     it("hides a trashed list from the sharee and from the shared-with-me list", async () => {

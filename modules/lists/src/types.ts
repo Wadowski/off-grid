@@ -209,6 +209,7 @@ export interface SharedListEntry {
   readonly sharedByDisplayName: string;
   readonly listId: string;
   readonly title: string;
+  readonly mentions: readonly MentionCandidate[];
   readonly listType: ListType;
   readonly archived: boolean;
   readonly accessType: ListShareAccess;
@@ -225,6 +226,7 @@ export interface SharedListsGroup {
 export interface SharedListItem {
   readonly id: string;
   readonly title: string;
+  readonly mentions: readonly MentionCandidate[];
   readonly listType: ListType;
   readonly archived: boolean;
   readonly accessType: ListShareAccess;

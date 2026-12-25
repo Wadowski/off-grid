@@ -22,6 +22,7 @@ const sharedListsGroupListContent = jsonContent("SharedListsGroupList");
 const listSearchPageContent = jsonContent("ListSearchPage");
 const listCalendarEventContent = jsonContent("ListCalendarEvent");
 const listPageContent = jsonContent("ListPage");
+const listMentionableListContent = jsonContent("ListMentionableList");
 const listContent = jsonContent("List");
 const listCountsContent = jsonContent("ListCounts");
 const listItemContent = jsonContent("ListItem");
@@ -300,6 +301,23 @@ export const listsOpenApiPaths = {
         "200": { description: "The restored item.", content: listItemContent },
         "400": validationFailed,
         "401": unauthenticated,
+        "404": notFound,
+      },
+    },
+  },
+  [toOpenApiPath(listsRoutes.listMentionables)]: {
+    get: {
+      operationId: "listListMentionables",
+      summary: "List the people who can be mentioned in a list the signed-in person can edit",
+      parameters: [listIdParameter],
+      responses: {
+        "200": {
+          description: "The display names of the people who can see the list, without the caller.",
+          content: listMentionableListContent,
+        },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "403": forbidden,
         "404": notFound,
       },
     },

@@ -50,7 +50,7 @@ vi.mock("../list-event-section/list-event-section.js", () => ({
 const shoppingDetail = (listType: string) => ({
   resource: {
     status: "ready",
-    list: { id: "l1", title: "Groceries", listType, ownerFamilyId: null },
+    list: { id: "l1", title: "Groceries", mentions: [], listType, ownerFamilyId: null },
   },
 });
 
@@ -73,7 +73,7 @@ const buildScreen = (overrides: Record<string, unknown> = {}) => {
     },
     assignees: [],
     readOnly: false,
-    canCreateEvent: true,
+    canEdit: true,
     groups: { open: items, done: [] },
     isLoading: false,
     isFailed: false,
@@ -250,7 +250,7 @@ describe("ListsMobileDetail", () => {
   });
 
   it("lets nobody create from the card without confirmed edit access", () => {
-    screenState.value = buildScreen({ canCreateEvent: false });
+    screenState.value = buildScreen({ canEdit: false });
 
     renderAt();
 

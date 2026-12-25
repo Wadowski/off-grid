@@ -3,7 +3,7 @@
 
 import { MentionPicker as MentionPickerView } from "@offgrid/ui";
 import { mentionPickerLabels, mentionPickerTestIds } from "./constants.js";
-import { toMentionPickerViewModel } from "./to-mention-picker-view-model.js";
+import { toMentionPickerViewModel } from "../../../../../../mentions/to-mention-picker-view-model.js";
 import type { MentionPickerProps } from "./types.js";
 
 export const MentionPicker = ({

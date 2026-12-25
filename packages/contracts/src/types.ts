@@ -30,6 +30,8 @@ import type { listListQuerySchema } from "./list-list-query-schema.js";
 import type { listSearchQuerySchema } from "./list-search-query-schema.js";
 import type { listItemSuggestionListQuerySchema } from "./list-item-suggestion-list-query-schema.js";
 import type { createListItemRequestSchema } from "./create-list-item-request-schema.js";
+import type { createListRequestSchema } from "./create-list-request-schema.js";
+import type { updateListRequestSchema } from "./update-list-request-schema.js";
 import type { updateListItemRequestSchema } from "./update-list-item-request-schema.js";
 import type { setListItemCheckedRequestSchema } from "./set-list-item-checked-request-schema.js";
 import type { notificationCategorySchema } from "./notification-category-schema.js";
@@ -170,6 +172,8 @@ export type ListShareTargetListQuery = z.input<typeof listShareTargetListQuerySc
 export type ListListQuery = z.input<typeof listListQuerySchema>;
 export type ListSearchQuery = z.input<typeof listSearchQuerySchema>;
 export type ListItemSuggestionListQuery = z.input<typeof listItemSuggestionListQuerySchema>;
+export type CreateListRequest = z.input<typeof createListRequestSchema>;
+export type UpdateListRequest = z.input<typeof updateListRequestSchema>;
 export type CreateListItemRequest = z.input<typeof createListItemRequestSchema>;
 export type UpdateListItemRequest = z.input<typeof updateListItemRequestSchema>;
 export type SetListItemCheckedRequest = z.input<typeof setListItemCheckedRequestSchema>;

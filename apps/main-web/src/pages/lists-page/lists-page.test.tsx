@@ -34,6 +34,7 @@ const context = {
           {
             id: "l1",
             title: "Camping",
+            mentions: [],
             listType: "general",
             archived: false,
             accessType: "view",

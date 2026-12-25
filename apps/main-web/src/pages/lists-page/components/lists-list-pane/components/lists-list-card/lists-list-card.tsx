@@ -8,6 +8,7 @@ import { formatNoteTimestamp } from "../../../../../../notes/format-note-timesta
 import { toListCardValues } from "../../../../../../lists/to-list-card-values.js";
 import { LISTS_LIST_CARD_TEST_IDS, LIST_TYPE_LABEL_TEXT_IDS } from "./constants.js";
 import type { ListsListCardProps } from "./types.js";
+import { MentionedText } from "../../../../../../mentions/components/mentioned-text/mentioned-text.js";
 
 export const ListsListCard = ({ item, label, to, selected }: ListsListCardProps) => {
   const { t, i18n } = useTranslation();
@@ -34,6 +35,11 @@ export const ListsListCard = ({ item, label, to, selected }: ListsListCardProps)
       selected={selected}
       icon={item.listType === "shopping" ? "shopping_cart" : "checklist"}
       title={item.title}
+      titleContent={
+        item.mentions.length === 0 ? undefined : (
+          <MentionedText text={item.title} mentions={item.mentions} />
+        )
+      }
       untitledTextId="lists.list.untitled"
       meta={
         <>

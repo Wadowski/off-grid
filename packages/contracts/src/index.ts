@@ -339,6 +339,7 @@ export * from "./list-item-updated-v1.js";
 export * from "./list-mention-added-payload-schema.js";
 export * from "./list-mention-added-v1.js";
 export * from "./list-mention-schema.js";
+export * from "./list-mentionable-list-schema.js";
 export * from "./normalize-list-item-text.js";
 export * from "./set-list-item-checked-request-schema.js";
 export * from "./update-list-item-request-schema.js";

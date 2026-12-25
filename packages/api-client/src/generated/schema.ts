@@ -1426,6 +1426,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lists/{id}/mentionables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listListMentionables"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lists/{id}/calendar-event": {
         parameters: {
             query?: never;
@@ -2950,6 +2966,12 @@ export interface components {
         UpdateNoteShareRequest: {
             accessType: "view" | "edit";
         };
+        ListMentionableList: {
+            users: {
+                userId: string;
+                displayName: string;
+            }[];
+        };
         ListShare: {
             listId: string;
             sharedWithUserId: string;
@@ -2991,6 +3013,10 @@ export interface components {
                 lists: {
                     id: string;
                     title: string;
+                    mentions: {
+                        userId: string;
+                        displayName: string;
+                    }[];
                     listType: "general" | "shopping";
                     archived: boolean;
                     accessType: "view" | "edit";
@@ -8997,6 +9023,59 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listListMentionables: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListMentionableList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
