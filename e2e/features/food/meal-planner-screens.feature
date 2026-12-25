@@ -292,7 +292,7 @@ Feature: Meal planner screens
     And the person removes the planned meal "Planner oats" from "2026-03-04" using only the keyboard
     Then the week view does not show "Planner oats" on "2026-03-04"
 
-  @ui @wip
+  @ui
   Scenario: A person switches between their own plan, the family plan and both
     Given a signed-in person
     And there is a meal "Planner oats" to find
@@ -310,7 +310,7 @@ Feature: Meal planner screens
     Then the week view shows "Planner soup" in the "dinner" row on "2026-03-02"
     And the week view does not show "Planner oats" on "2026-03-02"
 
-  @ui @wip @screen:meal-planner-family-week
+  @ui @screen:meal-planner-family-week
   Scenario: A person sees who eats each meal of the week
     Given a signed-in person
     And there is a meal "Planner oats" to find
@@ -323,7 +323,7 @@ Feature: Meal planner screens
     And the meal on "2026-03-02" at "dinner" is marked "Everyone"
     And the meal on "2026-03-03" at "lunch" shows that "Piotr" eats it
 
-  @ui @wip
+  @ui
   Scenario: A person sees who eats each meal of a day on a phone
     Given a signed-in person
     And there is a meal "Planner oats" to find
@@ -334,7 +334,7 @@ Feature: Meal planner screens
     Then the meal on "2026-03-02" at "breakfast" is marked "Only you"
     And the meal on "2026-03-02" at "dinner" is marked "Everyone"
 
-  @ui @wip @screen:meal-planner-family-assign
+  @ui @screen:meal-planner-family-assign
   Scenario: A person chooses who eats a family meal
     Given a signed-in person
     And there is a meal "Planner oats" to find
@@ -344,7 +344,7 @@ Feature: Meal planner screens
     And the person chooses "Piotr" to eat 0.5 servings
     Then the family meal is ready to be added
 
-  @ui @wip
+  @ui
   Scenario: A person plans a family meal for two members with their own servings
     Given a signed-in person
     And there is a meal "Planner oats" to find
@@ -357,7 +357,7 @@ Feature: Meal planner screens
     Then the meal on "2026-03-03" at "dinner" shows that "Piotr" eats it
     And the family meal on "2026-03-03" is planned for "Food" with 2 and "Piotr" with 0.5 servings
 
-  @ui @wip
+  @ui
   Scenario: A family meal with no one chosen is for everyone
     Given a signed-in person
     And there is a meal "Planner oats" to find
@@ -367,7 +367,7 @@ Feature: Meal planner screens
     And the person adds the family meal
     Then the meal on "2026-03-03" at "lunch" is marked "Everyone"
 
-  @ui @wip @screen:meal-planner-family-read-only
+  @ui @screen:meal-planner-family-read-only
   Scenario: A person who may only view sees the family plan without changing it
     Given a signed-in person
     And there is a meal "Planner oats" to find
@@ -380,7 +380,7 @@ Feature: Meal planner screens
     And no meal can be added to the week
     And the only action offered for "Planner oats" on "2026-03-02" is to view it
 
-  @ui @wip
+  @ui
   Scenario: A person who may only view sees the family plan on a phone
     Given a signed-in person
     And there is a meal "Planner oats" to find
@@ -392,7 +392,7 @@ Feature: Meal planner screens
     Then the planner says the family plan can only be viewed
     And the day view offers no meal to add
 
-  @ui @wip
+  @ui
   Scenario: A person who may only view the family plan still plans for themselves
     Given a signed-in person
     And there is a meal "Planner oats" to find
@@ -402,7 +402,7 @@ Feature: Meal planner screens
     And the person adds "Planner oats" to "2026-03-03" as "lunch"
     Then the meal on "2026-03-03" at "lunch" is marked "Only you"
 
-  @ui @a11y @wip
+  @ui @a11y
   Scenario: A person plans a family meal using only the keyboard
     Given a signed-in person
     And there is a meal "Planner oats" to find
