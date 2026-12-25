@@ -68,3 +68,17 @@ export const PLANNER_MEAL_LIMIT = 100;
 export const PLANNER_LIBRARY_PROBE_LIMIT = 1;
 
 export const GRID_SKELETON_CELL_COUNT = 40;
+
+export const PLANNER_PATH = "/meals/planner";
+
+export const NUTRITION_PATH = "/meals/planner/nutrition";
+
+export const ENERGY_CODE = "energy";
+
+export const SALT_CODE = "salt";
+
+export const MACRO_TILE_CODES = [
+  { code: "carbohydrates", detailCode: "sugars" },
+  { code: "protein", detailCode: "fiber" },
+  { code: "fat", detailCode: "saturated_fat" },
+] as const;

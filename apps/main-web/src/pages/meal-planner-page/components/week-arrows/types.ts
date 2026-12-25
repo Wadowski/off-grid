@@ -5,5 +5,7 @@ export type WeekArrowsProps = {
   readonly from: string;
   readonly to: string;
   readonly spread: boolean;
+  readonly period?: "day" | "week";
+  readonly touch?: boolean;
   readonly onStep: (days: number) => void;
 };

@@ -8,3 +8,4 @@ export { IngredientsPage } from "../../pages/ingredients-page/ingredients-page.j
 export { NewIngredientPage } from "../../pages/new-ingredient-page/new-ingredient-page.js";
 export { MealPlannerPage } from "../../pages/meal-planner-page/meal-planner-page.js";
 export { MealDiscoveryPage } from "../../pages/meal-discovery-page/meal-discovery-page.js";
+export { NutritionPage } from "../../pages/nutrition-page/nutrition-page.js";
