@@ -46,7 +46,9 @@ const item = {
 };
 
 const plansOf = (...items: readonly object[]) => ({
-  plans: [{ date: "2026-03-02", notes: null, version: 1, items }],
+  plans: [
+    { date: "2026-03-02", scope: "personal", canEdit: true, notes: null, version: 1, items },
+  ],
 });
 
 const libraryMeal = {

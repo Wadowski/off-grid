@@ -110,6 +110,16 @@ export type FoodMealPlan = components["schemas"]["FoodMealPlanList"]["plans"][nu
 
 export type FoodMealPlanItem = FoodMealPlan["items"][number];
 
+export type PlanScope = FoodMealPlan["scope"];
+
+export type PlannerItem = FoodMealPlanItem & Pick<FoodMealPlan, "scope" | "canEdit">;
+
+export type MealPlanMember = components["schemas"]["FoodMealPlanAccessList"]["members"][number];
+
+export type AssigneeSelection = Readonly<Record<string, string>>;
+
+export type AssigneeRequest = { userId: string; servings?: number };
+
 export type PlanFoodType = (typeof PLANNER_FOOD_TYPES)[number];
 
 export type AddMealPlanItemInput = {
@@ -118,6 +128,8 @@ export type AddMealPlanItemInput = {
   versionNumber?: number;
   startTime?: string;
   servings?: number;
+  scope?: PlanScope;
+  assignees?: AssigneeRequest[];
 };
 
 export type NutrientAmount = {

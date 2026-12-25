@@ -29,6 +29,6 @@ export type PlannerViewProps = PlannedMealHandlers & {
   readonly onAdd: (date: string, foodType: PlanFoodType) => void;
 };
 
-export type AddMealValues = Required<Omit<AddMealPlanItemInput, "versionNumber">> & {
+export type AddMealValues = Required<Omit<AddMealPlanItemInput, "versionNumber" | "scope" | "assignees">> & {
   date: string;
 };

@@ -9,6 +9,7 @@ import { toAsyncResource } from "../../async-resource/to-async-resource.js";
 import { PLANNER_LIBRARY_PROBE_LIMIT, PLANNER_WIDE_MEDIA_QUERY } from "../../food/constants.js";
 import { addMealPlanItem, moveMealPlanItem, removeMealPlanItem } from "../../food/food-api.js";
 import { addPlanDays, toPlanDate, weekDates } from "../../food/meal-plan-week.js";
+import { toPlannerItems } from "../../food/to-planner-items.js";
 import type { FoodMealPlanItem, MealPlanItemMove, PlanFoodType } from "../../food/types.js";
 import { useMealPlans } from "../../food/use-meal-plans.js";
 import { useOverduePrepLabels } from "../../food/use-overdue-prep-labels.js";
@@ -40,7 +41,7 @@ export const MealPlannerPage = () => {
   const to = days[6] ?? anchor;
   const planner = useMealPlans({ from, to });
   const library = usePlannerMeals("", PLANNER_LIBRARY_PROBE_LIMIT);
-  const items = useMemo(() => planner.plans.flatMap((plan) => plan.items), [planner.plans]);
+  const items = useMemo(() => toPlannerItems(planner.plans), [planner.plans]);
   const overdueByItem = useOverduePrepLabels(items);
   const energyByItem = usePlannedMealNutrition(items);
   const itemsOn = (date: string) => items.filter((item) => item.date === date);
