@@ -5,7 +5,7 @@ import { FOOD_PLAN_DEFAULT_START_TIMES } from "@offgrid/contracts";
 import { Button, Dialog, MaterialIcon, SegmentedControl, Text } from "@offgrid/ui";
 import { useRef, useState } from "react";
 import { isPlanEntryComplete } from "../../../../food/is-plan-entry-complete.js";
-import type { PlanFoodType, PlannerMeal } from "../../../../food/types.js";
+import type { PlanFoodType, PlanScope, PlannerMeal } from "../../../../food/types.js";
 import { usePlannerMeals } from "../../../../food/use-planner-meals.js";
 import { useIsNarrow } from "../../../../media/use-is-narrow.js";
 import {
@@ -16,15 +16,18 @@ import {
 import { PLANNER_FOOD_TYPES } from "../../../../food/constants.js";
 import { useDialogSubmit } from "../../use-dialog-submit.js";
 import { AddMealFields } from "../add-meal-fields/add-meal-fields.js";
+import { AssigneePicker } from "../assignee-picker/assignee-picker.js";
 import { DialogActions } from "../dialog-actions/dialog-actions.js";
 import { MealPicker } from "../meal-picker/meal-picker.js";
 import { titleRowStyle } from "./styles.js";
 import type { AddMealDialogProps } from "./types.js";
+import { useFamilyPlanChoice } from "./use-family-plan-choice.js";
 
 export const AddMealDialog = ({
   days,
   initialDate,
   initialFoodType,
+  family,
   onClose,
   onAdd,
 }: AddMealDialogProps) => {
@@ -36,17 +39,28 @@ export const AddMealDialog = ({
   const [meal, setMeal] = useState<PlannerMeal | undefined>(undefined);
   const [chosenStartTime, setChosenStartTime] = useState<string | undefined>(undefined);
   const [chosenServings, setChosenServings] = useState<string | undefined>(undefined);
+  const { planChoice, chosenFamily, target, setTarget, selection, choose, assignees, blocked } =
+    useFamilyPlanChoice(family);
   const library = usePlannerMeals(query);
   const mealId = meal?.id ?? "";
   const startTime = chosenStartTime ?? FOOD_PLAN_DEFAULT_START_TIMES[foodType];
   const servings = chosenServings ?? String(meal?.servings ?? 1);
   const close = () => dialogRef.current?.close();
-  const incomplete = meal === undefined || !isPlanEntryComplete({ date, startTime, servings });
+  const forFamily = chosenFamily !== undefined;
+  const incomplete =
+    meal === undefined ||
+    blocked ||
+    !isPlanEntryComplete({ date, startTime, ...(forFamily ? {} : { servings }) });
+  const entry = { date, foodType, mealId, startTime };
   const { saving, failed, send } = useDialogSubmit(
-    () => onAdd({ date, foodType, mealId, startTime, servings: Number(servings) }),
+    () =>
+      onAdd(
+        forFamily
+          ? { ...entry, scope: "family", ...(assignees?.length ? { assignees } : {}) }
+          : { ...entry, scope: "personal", servings: Number(servings) },
+      ),
     close,
   );
-
   return (
     <Dialog
       dialogRef={dialogRef}
@@ -73,6 +87,17 @@ export const AddMealDialog = ({
             </Button>
           )}
         </div>
+        {planChoice === undefined ? null : (
+          <SegmentedControl<PlanScope>
+            labelTextId="food.planner.plan"
+            value={target}
+            onChange={setTarget}
+            options={[
+              { value: "personal", labelTextId: "food.planner.planTarget.personal" },
+              { value: "family", labelTextId: "food.planner.planTarget.family" },
+            ]}
+          />
+        )}
         <SegmentedControl<PlanFoodType>
           labelTextId="food.planner.mealType"
           value={foodType}
@@ -96,10 +121,21 @@ export const AddMealDialog = ({
           date={date}
           startTime={startTime}
           servings={servings}
+          servingsShown={!forFamily}
           onDateChange={setDate}
           onStartTimeChange={setChosenStartTime}
           onServingsChange={setChosenServings}
         />
+        {chosenFamily === undefined ? null : (
+          <AssigneePicker
+            members={chosenFamily.members}
+            status={chosenFamily.membersStatus}
+            userId={chosenFamily.userId}
+            selection={selection}
+            onChange={choose}
+            onRetry={chosenFamily.reloadMembers}
+          />
+        )}
         {failed ? <Text variant="error" role="alert" textId="food.planner.addFailed" /> : null}
         <DialogActions
           narrow={narrow}

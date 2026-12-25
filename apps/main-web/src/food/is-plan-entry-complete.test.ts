@@ -7,6 +7,10 @@ import { isPlanEntryComplete } from "./is-plan-entry-complete.js";
 const entry = { date: "2026-03-02", startTime: "08:00", servings: "1" };
 
 describe("isPlanEntryComplete", () => {
+  it("needs no servings for an entry that has none of its own", () => {
+    expect(isPlanEntryComplete({ date: "2026-03-02", startTime: "08:00" })).toBe(true);
+  });
+
   it.each(["1", "1000"])("accepts %s servings", (servings) => {
     expect(isPlanEntryComplete({ ...entry, servings })).toBe(true);
   });

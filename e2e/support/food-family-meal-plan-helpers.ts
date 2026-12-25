@@ -41,6 +41,25 @@ export const waitForFamilyMembers = async (
   );
 };
 
+export const allowOnlyViewing = async (
+  world: ScenarioWorld,
+  adminKey: FoodKey,
+  memberKey: FoodKey,
+): Promise<void> => {
+  const userId = personOf(world, memberKey).session.userId;
+  await eventually(
+    async () => {
+      const response = await world.api.put(`${ACCESS_PATH}/${userId}`, {
+        headers: familyHeaders(world, adminKey),
+        data: { access: "view" },
+        failOnStatusCode: false,
+      });
+      expect(response.status()).toBe(200);
+    },
+    { timeout: 15_000 },
+  );
+};
+
 export const planFamilyMeal = async (
   world: ScenarioWorld,
   key: FoodKey,

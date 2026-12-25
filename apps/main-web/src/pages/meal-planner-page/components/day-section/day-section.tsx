@@ -5,6 +5,7 @@ import { FOOD_PLAN_DEFAULT_START_TIMES } from "@offgrid/contracts";
 import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { DayMealRow } from "../day-meal-row/day-meal-row.js";
 import {
+  nothingPlannedStyle,
   sectionAddLabelStyle,
   sectionAddStyle,
   sectionHeadingRowStyle,
@@ -22,6 +23,8 @@ export const DaySection = ({
   items,
   energyByItem,
   overdueByItem,
+  showAssignees,
+  addAllowed,
   onAdd,
   onOpenActions,
 }: DaySectionProps) => {
@@ -40,7 +43,7 @@ export const DaySection = ({
               textId={`food.planner.foodTypes.${foodType}`}
             />
           </h2>
-          {items.length === 0 ? null : (
+          {items.length === 0 || !addAllowed ? null : (
             <Button
               variant="ghost"
               size="icon-small"
@@ -60,7 +63,15 @@ export const DaySection = ({
         />
       </div>
       <div style={sectionStyle} data-testid={`meal-planner-${foodType}-${date}`}>
-        {items.length === 0 ? (
+        {items.length === 0 && !addAllowed ? (
+          <Text
+            variant="status"
+            element="span"
+            style={nothingPlannedStyle}
+            textId="food.planner.nothingPlanned"
+          />
+        ) : null}
+        {items.length === 0 && addAllowed ? (
           <div style={sectionAddStyle}>
             <Button
               variant="dashed"
@@ -74,7 +85,8 @@ export const DaySection = ({
               </span>
             </Button>
           </div>
-        ) : (
+        ) : null}
+        {items.length === 0 ? null : (
           <ul style={sectionListStyle}>
             {items.map((item) => (
               <DayMealRow
@@ -82,6 +94,7 @@ export const DaySection = ({
                 item={item}
                 energy={energyByItem[item.id]}
                 overdue={overdueByItem[item.id] ?? []}
+                showAssignees={showAssignees}
                 onOpenActions={onOpenActions}
               />
             ))}

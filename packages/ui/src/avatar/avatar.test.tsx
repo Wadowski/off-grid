@@ -17,4 +17,16 @@ describe("Avatar", () => {
 
     expect(screen.getByText("AS")).toHaveAttribute("aria-hidden", "true");
   });
+
+  it("is an image named by its label when the name is not shown beside it", () => {
+    render(<Avatar initials="AS" label="Anna Smith" />);
+
+    expect(screen.getByRole("img", { name: "Anna Smith" })).toHaveTextContent("AS");
+  });
+
+  it("stands out from a tinted background when outlined", () => {
+    render(<Avatar initials="OL" outlined />);
+
+    expect(screen.getByText("OL").style.border).toBe("1px solid var(--og-color-line)");
+  });
 });

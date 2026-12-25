@@ -6,12 +6,14 @@ import { Link } from "react-router-dom";
 import { MEAL_DISCOVERY_PATH } from "../../../../food/constants.js";
 import { PlannerViewToggle } from "../../../../layouts/planner-view-toggle/planner-view-toggle.js";
 import { WeekArrows } from "../../../../layouts/week-arrows/week-arrows.js";
+import { PlanScopeFilter } from "../plan-scope-filter/plan-scope-filter.js";
 import {
   buttonLabelStyle,
   headerActionsStyle,
   headerStackStyle,
   headerStyle,
   headerTitleRowStyle,
+  totalsNoteStyle,
 } from "./styles.js";
 import type { PlannerHeaderProps } from "./types.js";
 
@@ -20,6 +22,8 @@ export const PlannerHeader = ({
   from,
   to,
   date,
+  addAllowed,
+  scopeFilter,
   onStep,
   onToday,
   onAdd,
@@ -46,37 +50,73 @@ export const PlannerHeader = ({
     </Button>
   );
 
-  return wide ? (
-    <div style={headerStyle}>
-      <div>
-        <div style={headerTitleRowStyle}>
-          <Text variant="heading" textId="food.planner.heading" />
-          <PlannerViewToggle view="plan" date={date} wide={wide} />
-        </div>
-        <WeekArrows from={from} to={to} spread={false} onStep={onStep} />
-      </div>
-      <div style={headerActionsStyle}>
-        {todayButton}
-        {findMealsButton}
+  const actions = (
+    <div style={headerActionsStyle}>
+      {todayButton}
+      {findMealsButton}
+      {addAllowed ? (
         <Button size="small" onClick={onAdd} data-testid="planner-add">
           <span style={buttonLabelStyle}>
             <MaterialIcon name="add" size="1.125rem" color="currentColor" />
             <Text variant="action" element="span" textId="food.planner.addMeal" />
           </span>
         </Button>
-      </div>
+      ) : null}
     </div>
-  ) : (
+  );
+  const heading = <Text variant="heading" textId="food.planner.heading" />;
+  const viewToggle = <PlannerViewToggle view="plan" date={date} wide={wide} />;
+  const arrows = <WeekArrows from={from} to={to} spread={!wide} onStep={onStep} />;
+
+  if (!wide) {
+    return (
+      <div style={headerStackStyle}>
+        <div style={headerStyle}>
+          {heading}
+          <div style={headerActionsStyle}>
+            {findMealsButton}
+            {todayButton}
+          </div>
+        </div>
+        {viewToggle}
+        {arrows}
+        {scopeFilter === undefined ? null : <PlanScopeFilter {...scopeFilter} />}
+      </div>
+    );
+  }
+  const title = (
+    <div style={headerTitleRowStyle}>
+      {heading}
+      {viewToggle}
+    </div>
+  );
+  if (scopeFilter === undefined) {
+    return (
+      <div style={headerStyle}>
+        <div>
+          {title}
+          {arrows}
+        </div>
+        {actions}
+      </div>
+    );
+  }
+  return (
     <div style={headerStackStyle}>
       <div style={headerStyle}>
-        <Text variant="heading" textId="food.planner.heading" />
-        <div style={headerActionsStyle}>
-          {findMealsButton}
-          {todayButton}
-        </div>
+        {title}
+        {actions}
       </div>
-      <PlannerViewToggle view="plan" date={date} wide={wide} />
-      <WeekArrows from={from} to={to} spread onStep={onStep} />
+      <div style={headerStyle}>
+        {arrows}
+        <Text
+          variant="status"
+          element="span"
+          style={totalsNoteStyle}
+          textId="food.planner.totalsNote"
+        />
+        <PlanScopeFilter {...scopeFilter} />
+      </div>
     </div>
   );
 };

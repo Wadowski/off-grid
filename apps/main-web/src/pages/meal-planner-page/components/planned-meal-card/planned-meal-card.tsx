@@ -4,12 +4,19 @@
 import { Menu, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { toPlannedMealActions } from "../../to-planned-meal-actions.js";
+import { AssigneeAvatars } from "../assignee-avatars/assignee-avatars.js";
 import { EnergyText } from "../energy-text/energy-text.js";
 import { MealFlags } from "../meal-flags/meal-flags.js";
 import { cardMenuStyle, cardMetaStyle, cardStyle, cardTitleStyle } from "./styles.js";
 import type { PlannedMealCardProps } from "./types.js";
 
-export const PlannedMealCard = ({ item, energy, overdue, ...handlers }: PlannedMealCardProps) => {
+export const PlannedMealCard = ({
+  item,
+  energy,
+  overdue,
+  showAssignees,
+  ...handlers
+}: PlannedMealCardProps) => {
   const { t } = useTranslation();
 
   return (
@@ -31,6 +38,7 @@ export const PlannedMealCard = ({ item, energy, overdue, ...handlers }: PlannedM
           style={cardMetaStyle}
         />
       )}
+      {showAssignees ? <AssigneeAvatars item={item} /> : null}
       <MealFlags item={item} overdue={overdue} detailed={false} />
     </li>
   );

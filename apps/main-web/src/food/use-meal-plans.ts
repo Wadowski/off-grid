@@ -6,23 +6,23 @@ import type { AsyncStatus } from "../async-resource/types.js";
 import { listMealPlans } from "./food-api.js";
 import type { FoodMealPlan } from "./types.js";
 
-export const useMealPlans = (range: { from: string; to: string }) => {
-  const { from, to } = range;
+export const useMealPlans = (range: { from: string; to: string; familyId?: string | null }) => {
+  const { from, to, familyId = null } = range;
   const [plans, setPlans] = useState<readonly FoodMealPlan[]>([]);
   const [status, setStatus] = useState<AsyncStatus>("loading");
   const shownRange = useRef("");
   const latestRequest = useRef(0);
-  const currentRange = useRef({ from, to });
+  const currentRange = useRef({ from, to, familyId });
 
   const reload = useCallback(async () => {
     const request = ++latestRequest.current;
     const wanted = currentRange.current;
-    const requestedRange = `${wanted.from}:${wanted.to}`;
+    const requestedRange = `${wanted.familyId}:${wanted.from}:${wanted.to}`;
     if (shownRange.current !== requestedRange) {
       setStatus("loading");
     }
     try {
-      const list = await listMealPlans(wanted);
+      const list = await listMealPlans({ from: wanted.from, to: wanted.to });
       if (request === latestRequest.current) {
         shownRange.current = requestedRange;
         setPlans(list.plans);
@@ -37,9 +37,9 @@ export const useMealPlans = (range: { from: string; to: string }) => {
   }, []);
 
   useEffect(() => {
-    currentRange.current = { from, to };
+    currentRange.current = { from, to, familyId };
     void reload();
-  }, [from, to, reload]);
+  }, [from, to, familyId, reload]);
 
   return { plans, status, reload };
 };

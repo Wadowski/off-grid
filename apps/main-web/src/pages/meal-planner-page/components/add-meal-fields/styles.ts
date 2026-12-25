@@ -25,3 +25,8 @@ export const fullRowDayFieldStyle: CSSProperties = {
   ...dayFieldStyle,
   gridColumn: "1 / -1",
 };
+
+export const withoutServingsFieldsStyle: CSSProperties = {
+  ...fieldsStyle,
+  gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)",
+};

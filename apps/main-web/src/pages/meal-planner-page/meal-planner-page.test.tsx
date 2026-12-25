@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   removeMealPlanItem: vi.fn(),
   addMealPlanItem: vi.fn(),
   moveMealPlanItem: vi.fn(),
+  listMealPlanAccess: vi.fn(),
+  useSession: vi.fn(),
 }));
 
 vi.mock("../../food/food-api.js", () => ({
@@ -25,7 +27,10 @@ vi.mock("../../food/food-api.js", () => ({
   removeMealPlanItem: mocks.removeMealPlanItem,
   addMealPlanItem: mocks.addMealPlanItem,
   moveMealPlanItem: mocks.moveMealPlanItem,
+  listMealPlanAccess: mocks.listMealPlanAccess,
 }));
+
+vi.mock("../../session/use-session.js", () => ({ useSession: mocks.useSession }));
 
 const MEAL_ID = "9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 const ITEM_ID = "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
@@ -43,10 +48,29 @@ const item = {
   newerVersionAvailable: false,
   title: "Porridge",
   version: 1,
+  everyone: false,
+  assignees: [{ userId: "me", displayName: "Anna", servings: null }],
 };
 
+const familyItem = {
+  ...item,
+  id: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+  foodType: "dinner",
+  title: "Pizza",
+  assignees: [{ userId: "other", displayName: "Piotr", servings: null }],
+};
+
+const planOf = (scope: string, canEdit: boolean, ...items: readonly object[]) => ({
+  date: "2026-03-02",
+  scope,
+  canEdit,
+  notes: null,
+  version: 1,
+  items,
+});
+
 const plansOf = (...items: readonly object[]) => ({
-  plans: [{ date: "2026-03-02", notes: null, version: 1, items }],
+  plans: [{ date: "2026-03-02", scope: "personal", canEdit: true, notes: null, version: 1, items }],
 });
 
 const libraryMeal = {
@@ -78,6 +102,28 @@ const renderPlanner = (width = 1280) => {
 const slot = (foodType: string, date = "2026-03-02") =>
   screen.getByTestId(`meal-planner-${foodType}-${date}`);
 
+const signInToFamily = (access: "view" | "edit") => {
+  mocks.useSession.mockReturnValue({
+    status: "signedIn",
+    user: { id: "me" },
+    activeFamilyId: "family",
+  });
+  mocks.listMealPlanAccess.mockResolvedValue({
+    members: [
+      { userId: "me", displayName: "Anna", access },
+      { userId: "other", displayName: "Piotr", access: "edit" },
+    ],
+  });
+  mocks.listMealPlans.mockResolvedValue({
+    plans: [planOf("personal", true, item), planOf("family", access === "edit", familyItem)],
+  });
+};
+
+const showPlans = (name: string) =>
+  fireEvent.click(
+    within(screen.getByRole("group", { name: "Plans to show" })).getByRole("button", { name }),
+  );
+
 const openActionsOnPhone = async () => {
   fireEvent.click(await screen.findByTestId(`planner-menu-${ITEM_ID}`));
 };
@@ -91,6 +137,7 @@ describe("MealPlannerPage", () => {
       this.removeAttribute("open");
       this.dispatchEvent(new Event("close"));
     };
+    mocks.useSession.mockReturnValue({ status: "loading" });
     mocks.listMealPlans.mockResolvedValue(plansOf(item));
     mocks.searchFoodMeals.mockResolvedValue({ meals: [libraryMeal], nextCursor: null });
     mocks.getMealVersion.mockResolvedValue({ steps: [] });
@@ -160,6 +207,7 @@ describe("MealPlannerPage", () => {
         foodType: "lunch",
         mealId: MEAL_ID,
         startTime: "13:00",
+        scope: "personal",
         servings: 2,
       }),
     );
@@ -347,5 +395,196 @@ describe("MealPlannerPage", () => {
     fireEvent.click(screen.getByTestId("planner-move-cancel"));
 
     expect(screen.queryByTestId("planner-move-dialog")).not.toBeInTheDocument();
+  });
+
+  it("shows no plan filter and no assignee labels without a family", async () => {
+    renderPlanner();
+
+    await screen.findByTestId("meal-planner-week");
+
+    expect(screen.queryByRole("group", { name: "Plans to show" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Only you")).not.toBeInTheDocument();
+    expect(mocks.listMealPlanAccess).not.toHaveBeenCalled();
+  });
+
+  it("merges both plans by default and narrows them with the filter", async () => {
+    signInToFamily("edit");
+    renderPlanner();
+    await screen.findByTestId("meal-planner-week");
+
+    expect(slot("breakfast")).toHaveTextContent("Porridge");
+    expect(slot("breakfast")).toHaveTextContent("Only you");
+    expect(slot("dinner")).toHaveTextContent("Pizza");
+    expect(screen.getByRole("img", { name: "Piotr" })).toBeInTheDocument();
+
+    showPlans("Mine");
+    expect(slot("breakfast")).toHaveTextContent("Porridge");
+    expect(slot("dinner")).not.toHaveTextContent("Pizza");
+
+    showPlans("Family");
+    expect(slot("breakfast")).not.toHaveTextContent("Porridge");
+    expect(slot("dinner")).toHaveTextContent("Pizza");
+  });
+
+  it("counts only the meals the person eats in the day total of every scope", async () => {
+    signInToFamily("edit");
+    renderPlanner();
+    const total = () => screen.getByTestId("planner-day-total-2026-03-02");
+
+    await waitFor(() => expect(total()).toHaveTextContent("420 kcal"));
+    showPlans("Family");
+
+    expect(total()).toHaveTextContent("420 kcal");
+  });
+
+  const startAddingFamilyMeal = async () => {
+    fireEvent.click(await screen.findByTestId("planner-add-lunch-2026-03-03"));
+    const dialog = await screen.findByTestId("planner-add-dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Family plan" }));
+    fireEvent.click(await within(dialog).findByRole("radio", { name: /Porridge/ }));
+    return dialog;
+  };
+
+  it("adds a family meal for everyone without servings of its own", async () => {
+    signInToFamily("edit");
+    mocks.addMealPlanItem.mockResolvedValue(undefined);
+    renderPlanner();
+
+    const dialog = await startAddingFamilyMeal();
+    expect(within(dialog).queryByTestId("planner-add-servings")).not.toBeInTheDocument();
+    fireEvent.click(within(dialog).getByTestId("planner-add-save"));
+
+    await waitFor(() =>
+      expect(mocks.addMealPlanItem).toHaveBeenCalledWith("2026-03-03", {
+        foodType: "lunch",
+        mealId: MEAL_ID,
+        startTime: "13:00",
+        scope: "family",
+      }),
+    );
+  });
+
+  it("sends the chosen members and leaves out a cleared override", async () => {
+    signInToFamily("edit");
+    const anna = "9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+    mocks.listMealPlanAccess.mockResolvedValue({
+      members: [{ userId: anna, displayName: "Anna", access: "edit" }],
+    });
+    mocks.addMealPlanItem.mockResolvedValue(undefined);
+    renderPlanner();
+
+    const dialog = await startAddingFamilyMeal();
+    fireEvent.click(await within(dialog).findByRole("checkbox", { name: /Anna/ }));
+    fireEvent.change(within(dialog).getByRole("spinbutton", { name: "Servings for Anna" }), {
+      target: { value: "" },
+    });
+    fireEvent.click(within(dialog).getByTestId("planner-add-save"));
+
+    await waitFor(() =>
+      expect(mocks.addMealPlanItem).toHaveBeenCalledWith(
+        "2026-03-03",
+        expect.objectContaining({ assignees: [{ userId: anna }] }),
+      ),
+    );
+  });
+
+  it("cannot add a family meal while the members cannot be loaded", async () => {
+    signInToFamily("edit");
+    mocks.listMealPlanAccess.mockRejectedValue(new Error("refused"));
+    renderPlanner();
+
+    const dialog = await startAddingFamilyMeal();
+
+    expect(
+      await within(dialog).findByText("The family members could not be loaded."),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByTestId("planner-add-save")).toBeDisabled();
+  });
+
+  it("shows both plans again when the added meal would be hidden", async () => {
+    signInToFamily("edit");
+    mocks.addMealPlanItem.mockResolvedValue(undefined);
+    renderPlanner();
+    await screen.findByTestId("meal-planner-week");
+    showPlans("Mine");
+
+    const dialog = await startAddingFamilyMeal();
+    fireEvent.click(within(dialog).getByTestId("planner-add-save"));
+
+    await waitFor(() => expect(slot("dinner")).toHaveTextContent("Pizza"));
+  });
+
+  it("shows a view-only member the family plan without ways to add", async () => {
+    signInToFamily("view");
+    renderPlanner();
+    await screen.findByTestId("meal-planner-week");
+
+    showPlans("Family");
+
+    expect(screen.getByText(/You can view the family plan/).parentElement).toHaveAttribute(
+      "role",
+      "status",
+    );
+    expect(screen.queryByTestId("planner-add")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("planner-add-lunch-2026-03-03")).not.toBeInTheDocument();
+  });
+
+  it("lets a view-only member plan for themselves without a plan choice", async () => {
+    signInToFamily("view");
+    renderPlanner();
+
+    fireEvent.click(await screen.findByTestId("planner-add-lunch-2026-03-03"));
+
+    expect(await screen.findByTestId("planner-add-dialog")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Family plan" })).not.toBeInTheDocument();
+  });
+
+  it("offers a view-only member only to view a family meal on a phone", async () => {
+    signInToFamily("view");
+    renderPlanner(390);
+
+    fireEvent.click(await screen.findByTestId(`planner-menu-${familyItem.id}`));
+
+    expect(screen.getByTestId(`planner-view-${familyItem.id}`)).toBeInTheDocument();
+    expect(screen.queryByTestId(`planner-move-${familyItem.id}`)).not.toBeInTheDocument();
+    expect(screen.queryByTestId(`planner-remove-${familyItem.id}`)).not.toBeInTheDocument();
+  });
+
+  it("says nothing is planned on a phone when a view-only member cannot add", async () => {
+    signInToFamily("view");
+    renderPlanner(390);
+    await screen.findByTestId("meal-planner-day");
+
+    showPlans("Family");
+
+    expect(screen.getAllByText("Nothing planned")).toHaveLength(3);
+    expect(screen.queryByRole("button", { name: /^Add / })).not.toBeInTheDocument();
+  });
+
+  it("offers to retry under the family filter when the members cannot be loaded", async () => {
+    signInToFamily("edit");
+    mocks.listMealPlanAccess.mockRejectedValueOnce(new Error("refused"));
+    renderPlanner();
+    await screen.findByTestId("meal-planner-week");
+    showPlans("Family");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByTestId("planner-add")).toBeInTheDocument();
+  });
+
+  it("counts a meal for everyone and leaves out a meal the person does not eat", async () => {
+    signInToFamily("edit");
+    const forEveryone = { ...familyItem, everyone: true, assignees: [] };
+    const forOther = { ...familyItem, id: "3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f" };
+    mocks.listMealPlans.mockResolvedValue({
+      plans: [planOf("personal", true, item), planOf("family", true, forEveryone, forOther)],
+    });
+
+    renderPlanner();
+
+    await waitFor(() =>
+      expect(screen.getByTestId("planner-day-total-2026-03-02")).toHaveTextContent("840 kcal"),
+    );
   });
 });
