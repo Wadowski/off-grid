@@ -4,10 +4,18 @@
 import { avatarSolidStyle, avatarStyle } from "./styles.js";
 import type { AvatarProps } from "./types.js";
 
-export const Avatar = ({ initials, size = "2.5rem", tone = "soft" }: AvatarProps) => (
+export const Avatar = ({
+  initials,
+  size = "2.5rem",
+  label,
+  outlined = false,
+  tone = "soft",
+}: AvatarProps) => (
   <span
-    aria-hidden="true"
-    style={{ ...avatarStyle(size), ...(tone === "solid" ? avatarSolidStyle : {}) }}
+    role={label === undefined ? undefined : "img"}
+    aria-label={label}
+    aria-hidden={label === undefined ? true : undefined}
+    style={{ ...avatarStyle(size, outlined), ...(tone === "solid" ? avatarSolidStyle : {}) }}
   >
     {initials}
   </span>

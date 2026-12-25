@@ -41,6 +41,7 @@ export type EventBody = {
   startsAt: string;
   endsAt: string;
   reminderOffsetsMinutes?: number[];
+  plannedMeal?: { itemId: string; date: string };
 };
 
 export const CALENDAR_COLOR = "blue";

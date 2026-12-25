@@ -17,7 +17,7 @@ import {
   weekScrollStyle,
 } from "./styles.js";
 
-export const WeekGrid = ({ days, today, itemsOn, ...cellProps }: PlannerViewProps) => (
+export const WeekGrid = ({ days, today, itemsOn, myItemsOn, ...cellProps }: PlannerViewProps) => (
   <div style={weekScrollStyle}>
     <div style={weekGridStyle} data-testid="meal-planner-week">
       <div />
@@ -26,7 +26,7 @@ export const WeekGrid = ({ days, today, itemsOn, ...cellProps }: PlannerViewProp
           key={date}
           date={date}
           isToday={date === today}
-          energy={toDayEnergy(itemsOn(date), cellProps.energyByItem)}
+          energy={toDayEnergy(myItemsOn(date), cellProps.energyByItem)}
         />
       ))}
       {PLANNER_FOOD_TYPES.map((foodType) => (

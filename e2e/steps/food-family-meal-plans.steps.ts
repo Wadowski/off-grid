@@ -5,7 +5,7 @@ import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { createFamilyAs } from "../support/factories/files.js";
 import {
-  ACCESS_PATH,
+  allowOnlyViewing,
   askForFamilyPlan,
   changeFamilyMealEaters,
   familyHeaders,
@@ -16,7 +16,6 @@ import {
 } from "../support/food-family-meal-plan-helpers.js";
 import { knownPlanItem, PLANS_PATH, planBearer } from "../support/food-meal-plan-helpers.js";
 import { knownMeal, personOf, recordResponse } from "../support/food-meal-helpers.js";
-import { eventually } from "../support/eventually.js";
 import { joinFamilyWithInvitation, leaveFamily } from "../support/family-sessions.js";
 import { test } from "../support/fixtures.js";
 import type { FoodPlanListBody } from "../support/types.js";
@@ -65,18 +64,7 @@ When("the person changes the family meal to be eaten by the person", async ({ wo
 });
 
 Given("the person lets the other person only view the family plan", async ({ world }) => {
-  const userId = personOf(world, "foodOther").session.userId;
-  await eventually(
-    async () => {
-      const response = await world.api.put(`${ACCESS_PATH}/${userId}`, {
-        headers: familyHeaders(world, "food"),
-        data: { access: "view" },
-        failOnStatusCode: false,
-      });
-      expect(response.status()).toBe(200);
-    },
-    { timeout: 15_000 },
-  );
+  await allowOnlyViewing(world, "food", "foodOther");
 });
 
 Given("the other person has left the family", async ({ world }) => {

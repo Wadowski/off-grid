@@ -4,11 +4,15 @@
 import { calendarEventListSchema } from "@offgrid/contracts";
 import { listEventsOf } from "./factories/calendar-events.js";
 import { listCalendars } from "./factories/calendar.js";
+import { eventually } from "./eventually.js";
 import type { ScenarioWorld } from "./fixtures.js";
 import { personOf } from "./food-meal-helpers.js";
 import type { FoodKey } from "./types.js";
 
 export const MEAL_PLAN_CALENDAR = "Meal plan";
+export const DELIVERY_TIMEOUT_MS = 10_000;
+
+const CALENDAR_CREATION_TIMEOUT_MS = 10_000;
 
 export const calendarIdNamed = async (
   world: ScenarioWorld,
@@ -22,6 +26,13 @@ export const calendarIdNamed = async (
   }
   return found.id;
 };
+
+export const waitForCalendar = (
+  world: ScenarioWorld,
+  name: string,
+  key: FoodKey = "food",
+): Promise<string> =>
+  eventually(() => calendarIdNamed(world, name, key), { timeout: CALENDAR_CREATION_TIMEOUT_MS });
 
 export const eventsIn = async (
   world: ScenarioWorld,

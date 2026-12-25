@@ -21,6 +21,8 @@ export const WeekGridCell = ({
   items,
   energyByItem,
   overdueByItem,
+  showAssignees,
+  addAllowed,
   onAdd,
   ...handlers
 }: WeekGridCellProps) => {
@@ -46,21 +48,24 @@ export const WeekGridCell = ({
               item={item}
               energy={energyByItem[item.id]}
               overdue={overdueByItem[item.id] ?? []}
+              showAssignees={showAssignees}
               {...handlers}
             />
           ))}
         </ul>
-        <div className={items.length === 0 ? undefined : "og-reveal-add"} style={cellAddStyle}>
-          <Button
-            variant="dashed"
-            size="small"
-            aria-label={t("food.planner.addOn", values)}
-            data-testid={`planner-add-${foodType}-${date}`}
-            onClick={() => onAdd(date, foodType)}
-          >
-            <MaterialIcon name="add" size="1.125rem" color="currentColor" />
-          </Button>
-        </div>
+        {addAllowed ? (
+          <div className={items.length === 0 ? undefined : "og-reveal-add"} style={cellAddStyle}>
+            <Button
+              variant="dashed"
+              size="small"
+              aria-label={t("food.planner.addOn", values)}
+              data-testid={`planner-add-${foodType}-${date}`}
+              onClick={() => onAdd(date, foodType)}
+            >
+              <MaterialIcon name="add" size="1.125rem" color="currentColor" />
+            </Button>
+          </div>
+        ) : null}
       </div>
     </section>
   );

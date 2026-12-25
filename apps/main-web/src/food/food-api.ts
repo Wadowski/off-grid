@@ -49,7 +49,9 @@ export const archiveFoodIngredient = (ingredientId: string) =>
 export const createFoodCategory = (name: string) => webFoodClient.createCategory(name);
 
 export const listMealPlans = (range: { from: string; to: string }) =>
-  webFoodClient.listMealPlans(range);
+  webFoodClient.listMealPlans({ ...range, scope: "all" });
+
+export const listMealPlanAccess = () => webFoodClient.listMealPlanAccess();
 
 export const removeMealPlanItem = (date: string, itemId: string) =>
   webFoodClient.removeMealPlanItem(date, itemId);

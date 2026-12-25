@@ -5,4 +5,6 @@ import { servingsSchema } from "@offgrid/contracts";
 import type { PlanEntry } from "./types.js";
 
 export const isPlanEntryComplete = ({ date, startTime, servings }: PlanEntry): boolean =>
-  date !== "" && startTime !== "" && servingsSchema.safeParse(Number(servings)).success;
+  date !== "" &&
+  startTime !== "" &&
+  (servings === undefined || servingsSchema.safeParse(Number(servings)).success);

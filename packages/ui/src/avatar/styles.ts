@@ -4,7 +4,9 @@
 import type { CSSProperties } from "react";
 import { cssVar } from "../css-var.js";
 
-export const avatarStyle = (size: string): CSSProperties => ({
+export const avatarStyle = (size: string, outlined: boolean): CSSProperties => ({
+  boxSizing: "border-box",
+  border: outlined ? `1px solid ${cssVar("color-line")}` : undefined,
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
@@ -12,7 +14,7 @@ export const avatarStyle = (size: string): CSSProperties => ({
   width: size,
   height: size,
   borderRadius: cssVar("radius-full"),
-  background: cssVar("color-accent-soft"),
+  background: cssVar(outlined ? "color-surface" : "color-accent-soft"),
   color: cssVar("color-primary"),
   fontFamily: cssVar("font-family-heading"),
   fontSize: cssVar("font-size-label-md"),

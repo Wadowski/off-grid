@@ -3,12 +3,19 @@
 
 import { Button, cssVar, IconTile, MaterialIcon, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
+import { AssigneeAvatars } from "../assignee-avatars/assignee-avatars.js";
 import { EnergyText } from "../energy-text/energy-text.js";
 import { MealFlags } from "../meal-flags/meal-flags.js";
 import { rowBodyStyle, rowMetaStyle, rowStyle, rowTitleStyle } from "./styles.js";
 import type { DayMealRowProps } from "./types.js";
 
-export const DayMealRow = ({ item, energy, overdue, onOpenActions }: DayMealRowProps) => {
+export const DayMealRow = ({
+  item,
+  energy,
+  overdue,
+  showAssignees,
+  onOpenActions,
+}: DayMealRowProps) => {
   const { t } = useTranslation();
 
   return (
@@ -45,6 +52,7 @@ export const DayMealRow = ({ item, energy, overdue, onOpenActions }: DayMealRowP
         </span>
         <MealFlags item={item} overdue={overdue} detailed />
       </span>
+      {showAssignees ? <AssigneeAvatars item={item} /> : null}
       <Button
         variant="ghost"
         size="icon"
