@@ -193,15 +193,6 @@ export type NutritionBar = {
   readonly hasMeals: boolean;
 };
 
-export type NutritionTile = {
-  readonly code: string;
-  readonly name: string;
-  readonly total: NutritionAmount;
-  readonly average: NutritionAmount;
-  readonly detailName: string;
-  readonly detail: NutritionAmount;
-};
-
 export type NutritionRow = {
   readonly code: string;
   readonly name: string;
@@ -209,12 +200,15 @@ export type NutritionRow = {
   readonly average: NutritionAmount;
 };
 
-export type NutritionMealRow = {
-  readonly itemId: string;
-  readonly mealId: string;
-  readonly foodType: PlanFoodType;
-  readonly title: string;
-  readonly servings: number;
+export type NutritionTile = NutritionRow & {
+  readonly detailName: string;
+  readonly detail: NutritionAmount;
+};
+
+export type NutritionMealRow = Pick<
+  FoodMemberNutrition["days"][number]["meals"][number],
+  "itemId" | "mealId" | "foodType" | "title" | "servings"
+> & {
   readonly energy: NutritionAmount;
 };
 

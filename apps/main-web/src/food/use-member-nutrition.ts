@@ -21,14 +21,14 @@ export const useMemberNutrition = (member: string | undefined, from: string, to:
     try {
       const nutrition = await getMemberNutrition({ member, from, to });
       if (request === latestRequest.current) {
-        setLoaded({ key: `${member}:${from}:${to}`, nutrition });
+        setLoaded({ key: wantedKey, nutrition });
       }
     } catch {
       if (request === latestRequest.current) {
         setFailed(true);
       }
     }
-  }, [member, from, to]);
+  }, [member, from, to, wantedKey]);
 
   useEffect(() => {
     void reload();

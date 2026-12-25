@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Button, MaterialIcon, Text } from "@offgrid/ui";
-import { formatPlanDate } from "../../../../food/format-plan-date.js";
-import { formatWeekRange } from "../../../../food/format-week-range.js";
+import { formatPlanDate } from "../../food/format-plan-date.js";
+import { formatWeekRange } from "../../food/format-week-range.js";
 import { arrowsStyle, rangeStyle, spreadArrowsStyle } from "./styles.js";
 import type { WeekArrowsProps } from "./types.js";
 

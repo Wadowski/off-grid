@@ -3,8 +3,9 @@
 
 import { Button, Card, MaterialIcon, NutrientTable, Text } from "@offgrid/ui";
 import { useId, useState } from "react";
+import { MealCardHeading } from "../../../../layouts/meal-card-heading/meal-card-heading.js";
 import { NutritionAmountText } from "../nutrition-amount/nutrition-amount.js";
-import { microsHeadingRowStyle, microsHeadingStyle, microsToggleStyle } from "./styles.js";
+import { microsHeadingRowStyle, microsToggleStyle } from "./styles.js";
 import type { MicrosCardProps } from "./types.js";
 
 export const MicrosCard = ({ micros, period }: MicrosCardProps) => {
@@ -15,9 +16,7 @@ export const MicrosCard = ({ micros, period }: MicrosCardProps) => {
   return (
     <Card variant="outlined" labelledBy={headingId}>
       <div style={microsHeadingRowStyle}>
-        <h2 id={headingId} style={microsHeadingStyle}>
-          <Text variant="brand" element="span" textId="food.nutrition.micros" />
-        </h2>
+        <MealCardHeading id={headingId} textId="food.nutrition.micros" />
         <Button
           variant="ghost"
           size="small"

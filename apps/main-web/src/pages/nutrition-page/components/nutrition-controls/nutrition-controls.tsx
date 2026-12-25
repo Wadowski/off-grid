@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { SegmentedControl } from "@offgrid/ui";
-import { WeekArrows } from "../../../meal-planner-page/components/week-arrows/week-arrows.js";
+import { WeekArrows } from "../../../../layouts/week-arrows/week-arrows.js";
 import { MemberSwitcher } from "../member-switcher/member-switcher.js";
 import { centeredArrowsStyle, controlsRowStyle, controlsStackStyle } from "./styles.js";
 import type { NutritionControlsProps } from "./types.js";

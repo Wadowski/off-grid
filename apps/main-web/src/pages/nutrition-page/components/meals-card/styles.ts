@@ -4,10 +4,6 @@
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
-export const mealsHeadingStyle: CSSProperties = {
-  margin: 0,
-};
-
 export const mealsListStyle: CSSProperties = {
   margin: 0,
   padding: 0,

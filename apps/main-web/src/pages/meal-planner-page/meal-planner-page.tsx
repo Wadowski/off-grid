@@ -25,7 +25,7 @@ import { PlannedMealActions } from "./components/planned-meal-actions/planned-me
 import { PlannerHeader } from "./components/planner-header/planner-header.js";
 import { PlannerSkeleton } from "./components/planner-skeleton/planner-skeleton.js";
 import { WeekGrid } from "./components/week-grid/week-grid.js";
-import { initialPlannerDate } from "./initial-planner-date.js";
+import { initialPlannerDate } from "../../food/initial-planner-date.js";
 import { plannerPageStyle } from "./styles.js";
 import type { AddMealValues, PlannerDialog } from "./types.js";
 

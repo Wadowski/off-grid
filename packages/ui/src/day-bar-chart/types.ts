@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { ReactNode } from "react";
+
 export type DayBar = {
   readonly id: string;
-  readonly label: string;
-  readonly valueLabel: string;
+  readonly label: ReactNode;
+  readonly valueLabel: ReactNode;
   readonly accessibleName: string;
   readonly ratio: number;
   readonly striped: boolean;

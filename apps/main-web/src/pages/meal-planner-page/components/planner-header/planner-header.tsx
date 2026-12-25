@@ -5,7 +5,7 @@ import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { Link } from "react-router-dom";
 import { MEAL_DISCOVERY_PATH } from "../../../../food/constants.js";
 import { PlannerViewToggle } from "../../../../layouts/planner-view-toggle/planner-view-toggle.js";
-import { WeekArrows } from "../week-arrows/week-arrows.js";
+import { WeekArrows } from "../../../../layouts/week-arrows/week-arrows.js";
 import {
   buttonLabelStyle,
   headerActionsStyle,

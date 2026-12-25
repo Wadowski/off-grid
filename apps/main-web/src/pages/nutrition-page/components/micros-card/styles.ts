@@ -11,10 +11,6 @@ export const microsHeadingRowStyle: CSSProperties = {
   gap: tokens.space[2],
 };
 
-export const microsHeadingStyle: CSSProperties = {
-  margin: 0,
-};
-
 export const microsToggleStyle: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",

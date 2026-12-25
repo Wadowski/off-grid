@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 export type TagCardProps = {
   readonly headingTextId: ParseKeys;
+  readonly testId: string;
   readonly emptyTextId: ParseKeys;
   readonly tags: readonly { readonly id: string; readonly content: ReactNode }[];
 };

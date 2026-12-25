@@ -155,6 +155,24 @@ describe("NutritionPage", () => {
     expect(screen.getByRole("button", { name: "Next day" })).toBeInTheDocument();
   });
 
+  it("tells a day without an energy value apart from a day without meals", async () => {
+    mocks.getMemberNutrition.mockImplementation(async (query) => {
+      const nutrition = nutritionOf(query);
+      return {
+        ...nutrition,
+        days: nutrition.days.map((day) => ({ ...day, nutrients: [] })),
+        totals: [],
+      };
+    });
+    renderPage();
+
+    expect(
+      await screen.findByRole("button", { name: "Mon 2: no energy value. Show day" }),
+    ).toHaveTextContent("?");
+    expect(screen.getByText("? No energy value.")).toBeInTheDocument();
+    expect(screen.queryByText("* Striped: partial total.")).not.toBeInTheDocument();
+  });
+
   it("hides and shows the micronutrients", async () => {
     renderPage();
     await total();

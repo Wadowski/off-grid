@@ -3,13 +3,13 @@
 
 import { Card, MaterialIcon, Tag, Text } from "@offgrid/ui";
 import { useId } from "react";
+import { MealCardHeading } from "../../../../layouts/meal-card-heading/meal-card-heading.js";
 import { NutritionAmountText } from "../nutrition-amount/nutrition-amount.js";
 import { EnergyCaption } from "./components/energy-caption/energy-caption.js";
 import { EnergyChart } from "./components/energy-chart/energy-chart.js";
 import {
   energyChipStyle,
   energyHeadingRowStyle,
-  energyHeadingStyle,
   energyMutedStyle,
   energyTotalRowStyle,
   energyTotalStyle,
@@ -23,9 +23,7 @@ export const EnergyCard = (props: EnergyCardProps) => {
   return (
     <Card variant="outlined" labelledBy={headingId}>
       <div style={energyHeadingRowStyle}>
-        <h2 id={headingId} style={energyHeadingStyle}>
-          <Text variant="brand" element="span" textId="food.nutrition.energy" />
-        </h2>
+        <MealCardHeading id={headingId} textId="food.nutrition.energy" />
         {view.energy.partial ? (
           <Tag tone="warn" data-testid="nutrition-energy-partial">
             <span style={energyChipStyle}>

@@ -25,6 +25,7 @@ export const NutritionReport = (props: NutritionReportProps) => {
       <div style={reportColumnStyle}>
         <MicrosCard micros={view.micros} period={period} />
         <TagCard
+          testId="nutrition-allergens"
           headingTextId="food.nutrition.allergens"
           emptyTextId="food.nutrition.noAllergens"
           tags={view.allergens.map((name) => ({
@@ -33,6 +34,7 @@ export const NutritionReport = (props: NutritionReportProps) => {
           }))}
         />
         <TagCard
+          testId="nutrition-diet-types"
           headingTextId="food.nutrition.dietTypes"
           emptyTextId="food.nutrition.noDietTypes"
           tags={view.dietTypes.map((dietType) => ({

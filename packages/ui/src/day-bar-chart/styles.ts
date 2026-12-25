@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { CSSProperties } from "react";
+import { MAX_BAR_HEIGHT_REM } from "../constants.js";
 import { cssVar } from "../css-var.js";
 import type { DayBarChartSize } from "./types.js";
-
-const MAX_BAR_HEIGHT_REM: Record<DayBarChartSize, number> = { default: 7.5, compact: 6 };
 
 export const dayBarChartStyle: CSSProperties = {
   display: "grid",
@@ -49,4 +48,5 @@ export const dayBarStyle = (
   height: `${MAX_BAR_HEIGHT_REM[size] * ratio}rem`,
   borderRadius: `${cssVar("radius-md")} ${cssVar("radius-md")} 0 0`,
   background: striped ? stripes : cssVar("color-accent"),
+  ...(ratio === 0 ? { background: cssVar("color-line") } : {}),
 });

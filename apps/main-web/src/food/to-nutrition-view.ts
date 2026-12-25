@@ -4,8 +4,9 @@
 import { toReferenceNames } from "../meals/to-reference-names.js";
 import { ENERGY_CODE, MACRO_TILE_CODES, SALT_CODE } from "./constants.js";
 import { formatNutritionNumber } from "./format-nutrition-number.js";
-import { toNutritionAmount } from "./to-nutrition-amount.js";
 import { toNutritionBars } from "./to-nutrition-bars.js";
+import { toNutritionMealRow } from "./to-nutrition-meal-row.js";
+import { toNutritionRow } from "./to-nutrition-row.js";
 import type { FoodMemberNutrition, FoodReferenceData, NutritionView } from "./types.js";
 
 export const toNutritionView = (
@@ -13,18 +14,14 @@ export const toNutritionView = (
   reference: FoodReferenceData,
 ): NutritionView => {
   const { totals, daysWithMeals } = nutrition;
-  const nutrientOf = (code: string) =>
-    reference.nutrients.find((nutrient) => nutrient.code === code);
-  const nameOf = (code: string) => nutrientOf(code)?.name ?? code;
-  const totalOf = (code: string) => toNutritionAmount(totals, code, nutrientOf(code)?.unit);
-  const averageOf = (code: string) =>
-    toNutritionAmount(totals, code, nutrientOf(code)?.unit, daysWithMeals);
   const energy = totals.find((total) => total.code === ENERGY_CODE);
+  const energyRow = toNutritionRow(ENERGY_CODE, nutrition, reference);
+  const energyUnit = reference.nutrients.find((nutrient) => nutrient.code === ENERGY_CODE)?.unit;
   const microCodes = reference.nutrients
     .filter((nutrient) => nutrient.group === "micro")
     .map((nutrient) => nutrient.code);
   return {
-    energy: totalOf(ENERGY_CODE),
+    energy: energyRow.total,
     averageEnergy:
       energy === undefined || daysWithMeals === 0
         ? undefined
@@ -32,35 +29,16 @@ export const toNutritionView = (
     daysWithMeals,
     mealCount: nutrition.mealCount,
     bars: toNutritionBars(nutrition.days),
-    tiles: MACRO_TILE_CODES.map(({ code, detailCode }) => ({
-      code,
-      name: nameOf(code),
-      total: totalOf(code),
-      average: averageOf(code),
-      detailName: nameOf(detailCode),
-      detail: totalOf(detailCode),
-    })),
-    micros: [SALT_CODE, ...microCodes].map((code) => ({
-      code,
-      name: nameOf(code),
-      total: totalOf(code),
-      average: averageOf(code),
-    })),
-    meals: (nutrition.days[0]?.meals ?? []).map((meal) => ({
-      itemId: meal.itemId,
-      mealId: meal.mealId,
-      foodType: meal.foodType,
-      title: meal.title,
-      servings: meal.servings,
-      energy:
-        meal.energy === null
-          ? { text: undefined, partial: false }
-          : toNutritionAmount(
-              [{ code: ENERGY_CODE, ...meal.energy }],
-              ENERGY_CODE,
-              nutrientOf(ENERGY_CODE)?.unit,
-            ),
-    })),
+    tiles: MACRO_TILE_CODES.map(({ code, detailCode }) => {
+      const detail = toNutritionRow(detailCode, nutrition, reference);
+      return {
+        ...toNutritionRow(code, nutrition, reference),
+        detailName: detail.name,
+        detail: detail.total,
+      };
+    }),
+    micros: [SALT_CODE, ...microCodes].map((code) => toNutritionRow(code, nutrition, reference)),
+    meals: (nutrition.days[0]?.meals ?? []).map((meal) => toNutritionMealRow(meal, energyUnit)),
     partialMeals: nutrition.partialMeals,
     allergens: toReferenceNames(reference.allergens, nutrition.allergenCodes),
     dietTypes: nutrition.dietTypes.map(({ code, mealCount }) => ({

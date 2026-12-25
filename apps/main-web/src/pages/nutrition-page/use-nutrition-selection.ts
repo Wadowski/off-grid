@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useSearchParams } from "react-router-dom";
-import { initialPlannerDate } from "../meal-planner-page/initial-planner-date.js";
+import { initialPlannerDate } from "../../food/initial-planner-date.js";
 import type { NutritionSelection, NutritionSelectionChange } from "./types.js";
 
 export const useNutritionSelection = () => {

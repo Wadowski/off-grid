@@ -4,10 +4,6 @@
 import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
-export const tagCardHeadingStyle: CSSProperties = {
-  margin: 0,
-};
-
 export const tagCardTagsStyle: CSSProperties = {
   display: "flex",
   flexWrap: "wrap",

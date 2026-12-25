@@ -3,13 +3,13 @@
 
 import { Card, Text } from "@offgrid/ui";
 import { useId } from "react";
+import { MealCardHeading } from "../../../../layouts/meal-card-heading/meal-card-heading.js";
 import { Link } from "react-router-dom";
 import { NutritionAmountText } from "../nutrition-amount/nutrition-amount.js";
 import {
   mealEnergyStyle,
   mealRowStyle,
   mealServingsStyle,
-  mealsHeadingStyle,
   mealsListStyle,
   mealTitleStyle,
   mealTypeStyle,
@@ -21,9 +21,7 @@ export const MealsCard = ({ meals, wide }: MealsCardProps) => {
 
   return (
     <Card variant="outlined" labelledBy={headingId}>
-      <h2 id={headingId} style={mealsHeadingStyle}>
-        <Text variant="brand" element="span" textId="food.nutrition.meals" />
-      </h2>
+      <MealCardHeading id={headingId} textId="food.nutrition.meals" />
       <ul style={mealsListStyle}>
         {meals.map((meal) => (
           <li key={meal.itemId} style={mealRowStyle} data-testid={`nutrition-meal-${meal.itemId}`}>

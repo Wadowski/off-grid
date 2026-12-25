@@ -4,12 +4,15 @@
 import { DayBarChart, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { formatWeekdayDay } from "../../../../../../food/format-weekday-day.js";
+import { NutritionAmountText } from "../../../nutrition-amount/nutrition-amount.js";
+import { inheritTypeStyle } from "../../../nutrition-amount/styles.js";
 import { energyMutedStyle } from "../../styles.js";
 import type { EnergyChartProps } from "../../types.js";
 
 export const EnergyChart = ({ bars, wide, onOpenDay }: EnergyChartProps) => {
   const { t } = useTranslation();
-  const unknown = t("food.nutrition.unknown");
+  const striped = bars.some((bar) => bar.partial);
+  const withoutEnergy = bars.some((bar) => bar.hasMeals && bar.valueText === undefined);
 
   return (
     <>
@@ -18,7 +21,7 @@ export const EnergyChart = ({ bars, wide, onOpenDay }: EnergyChartProps) => {
         onSelect={onOpenDay}
         bars={bars.map((bar) => {
           const label = formatWeekdayDay(bar.date, "short");
-          const values = { day: label, energy: bar.valueText ?? unknown };
+          const values = { day: label, energy: bar.valueText ?? "" };
           let accessibleName: string = t("food.nutrition.barNoMeals", values);
           if (bar.hasMeals) {
             accessibleName =
@@ -28,15 +31,31 @@ export const EnergyChart = ({ bars, wide, onOpenDay }: EnergyChartProps) => {
           }
           return {
             id: bar.date,
-            label,
-            valueLabel: `${values.energy}${bar.partial ? "*" : ""}`,
+            label: <Text variant="caption" element="span" value={label} style={inheritTypeStyle} />,
+            valueLabel:
+              bar.hasMeals && bar.valueText === undefined ? (
+                <Text
+                  variant="caption"
+                  element="span"
+                  textId="food.nutrition.noEnergyMark"
+                  style={inheritTypeStyle}
+                />
+              ) : (
+                <NutritionAmountText amount={{ text: bar.valueText, partial: bar.partial }} />
+              ),
             accessibleName,
             ratio: bar.ratio,
             striped: bar.partial,
           };
         })}
       />
-      <Text variant="caption" textId="food.nutrition.legend" style={energyMutedStyle} />
+      {striped ? (
+        <Text variant="caption" textId="food.nutrition.legendStriped" style={energyMutedStyle} />
+      ) : null}
+      <Text variant="caption" textId="food.nutrition.legendNoMeals" style={energyMutedStyle} />
+      {withoutEnergy ? (
+        <Text variant="caption" textId="food.nutrition.legendNoEnergy" style={energyMutedStyle} />
+      ) : null}
     </>
   );
 };

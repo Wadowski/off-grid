@@ -18,7 +18,7 @@ export const NutritionAmountText = ({ amount }: NutritionAmountTextProps) => {
   }
   return (
     <>
-      {amount.text}
+      <Text variant="body" element="span" value={amount.text} style={inheritTypeStyle} />
       {amount.partial ? (
         <>
           <span aria-hidden="true">*</span>

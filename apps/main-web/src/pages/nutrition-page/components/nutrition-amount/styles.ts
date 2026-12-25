@@ -6,4 +6,5 @@ import type { CSSProperties } from "react";
 export const inheritTypeStyle: CSSProperties = {
   font: "inherit",
   letterSpacing: "inherit",
+  lineHeight: "inherit",
 };

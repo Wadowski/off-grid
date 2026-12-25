@@ -14,11 +14,7 @@ export const PartialBanner = ({ meals }: PartialBannerProps) => {
   const values = { meal: first.title, day: formatWeekdayDay(first.date, "short") };
 
   return (
-    <div
-      role="status"
-      style={{ ...partialBannerStyle, background: cssVar("color-surface-low") }}
-      data-testid="nutrition-partial-banner"
-    >
+    <div role="status" style={partialBannerStyle} data-testid="nutrition-partial-banner">
       <MaterialIcon name="info" size="1.125rem" color={cssVar("color-warn")} />
       {rest.length === 0 ? (
         <Text variant="status" textId="food.nutrition.partialBanner" values={values} />

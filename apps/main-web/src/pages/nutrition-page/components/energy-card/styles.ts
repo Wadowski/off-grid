@@ -11,10 +11,6 @@ export const energyHeadingRowStyle: CSSProperties = {
   gap: tokens.space[2],
 };
 
-export const energyHeadingStyle: CSSProperties = {
-  margin: 0,
-};
-
 export const energyChipStyle: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
