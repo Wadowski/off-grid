@@ -4,11 +4,26 @@
 import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { Link } from "react-router-dom";
 import { MEAL_DISCOVERY_PATH } from "../../../../food/constants.js";
-import { WeekArrows } from "../week-arrows/week-arrows.js";
-import { buttonLabelStyle, headerActionsStyle, headerStackStyle, headerStyle } from "./styles.js";
+import { PlannerViewToggle } from "../../../../layouts/planner-view-toggle/planner-view-toggle.js";
+import { WeekArrows } from "../../../../layouts/week-arrows/week-arrows.js";
+import {
+  buttonLabelStyle,
+  headerActionsStyle,
+  headerStackStyle,
+  headerStyle,
+  headerTitleRowStyle,
+} from "./styles.js";
 import type { PlannerHeaderProps } from "./types.js";
 
-export const PlannerHeader = ({ wide, from, to, onStep, onToday, onAdd }: PlannerHeaderProps) => {
+export const PlannerHeader = ({
+  wide,
+  from,
+  to,
+  date,
+  onStep,
+  onToday,
+  onAdd,
+}: PlannerHeaderProps) => {
   const todayButton = (
     <Button variant="secondary" size="small" onClick={onToday}>
       <span style={buttonLabelStyle}>
@@ -34,7 +49,10 @@ export const PlannerHeader = ({ wide, from, to, onStep, onToday, onAdd }: Planne
   return wide ? (
     <div style={headerStyle}>
       <div>
-        <Text variant="heading" textId="food.planner.heading" />
+        <div style={headerTitleRowStyle}>
+          <Text variant="heading" textId="food.planner.heading" />
+          <PlannerViewToggle view="plan" date={date} wide={wide} />
+        </div>
         <WeekArrows from={from} to={to} spread={false} onStep={onStep} />
       </div>
       <div style={headerActionsStyle}>
@@ -57,6 +75,7 @@ export const PlannerHeader = ({ wide, from, to, onStep, onToday, onAdd }: Planne
           {todayButton}
         </div>
       </div>
+      <PlannerViewToggle view="plan" date={date} wide={wide} />
       <WeekArrows from={from} to={to} spread onStep={onStep} />
     </div>
   );

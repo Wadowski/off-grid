@@ -325,3 +325,39 @@ describe("createFoodClient getMealVersion", () => {
     expect(String(transport.mock.calls[0][0])).toBe(`${BASE_URL}/food/meals/${MEAL_ID}/versions/2`);
   });
 });
+
+describe("createFoodClient getMemberNutrition", () => {
+  const nutrition = {
+    member: CREATOR_ID,
+    days: [{ date: "2026-03-02", nutrients: [], meals: [] }],
+    totals: [],
+    daysWithMeals: 0,
+    mealCount: 0,
+    partialMeals: [],
+    allergenCodes: [],
+    dietTypes: [],
+  };
+
+  it("asks for the member and the range and parses the totals", async () => {
+    const { food, transport } = foodWith(nutrition);
+
+    const result = await food.getMemberNutrition({
+      member: CREATOR_ID,
+      from: "2026-03-02",
+      to: "2026-03-02",
+    });
+
+    expect(result.days).toHaveLength(1);
+    expect(String(transport.mock.calls[0]?.[0])).toBe(
+      `${BASE_URL}/food/nutrition?member=${CREATOR_ID}&from=2026-03-02&to=2026-03-02`,
+    );
+  });
+
+  it("refuses totals that do not match the schema", async () => {
+    const { food } = foodWith({ ...nutrition, mealCount: -1 });
+
+    await expect(
+      food.getMemberNutrition({ member: CREATOR_ID, from: "2026-03-02", to: "2026-03-02" }),
+    ).rejects.toThrow();
+  });
+});

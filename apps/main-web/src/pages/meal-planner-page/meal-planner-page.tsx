@@ -14,6 +14,7 @@ import { useMealPlans } from "../../food/use-meal-plans.js";
 import { useOverduePrepLabels } from "../../food/use-overdue-prep-labels.js";
 import { usePlannedMealNutrition } from "../../food/use-planned-meal-nutrition.js";
 import { usePlannerMeals } from "../../food/use-planner-meals.js";
+import { PlannerViewToggle } from "../../layouts/planner-view-toggle/planner-view-toggle.js";
 import { useMediaQuery } from "../../media/use-media-query.js";
 import { useToast } from "../../toasts/use-toast.js";
 import { AddMealDialog } from "./components/add-meal-dialog/add-meal-dialog.js";
@@ -24,7 +25,7 @@ import { PlannedMealActions } from "./components/planned-meal-actions/planned-me
 import { PlannerHeader } from "./components/planner-header/planner-header.js";
 import { PlannerSkeleton } from "./components/planner-skeleton/planner-skeleton.js";
 import { WeekGrid } from "./components/week-grid/week-grid.js";
-import { initialPlannerDate } from "./initial-planner-date.js";
+import { initialPlannerDate } from "../../food/initial-planner-date.js";
 import { plannerPageStyle } from "./styles.js";
 import type { AddMealValues, PlannerDialog } from "./types.js";
 
@@ -88,6 +89,7 @@ export const MealPlannerPage = () => {
       {hasNoMeals ? (
         <>
           <Text variant="heading" textId="food.planner.heading" />
+          <PlannerViewToggle view="plan" date={anchor} wide={wide} />
           <NoMealsState />
         </>
       ) : (
@@ -96,6 +98,7 @@ export const MealPlannerPage = () => {
             wide={wide}
             from={from}
             to={to}
+            date={anchor}
             onStep={(step) => setAnchor(addPlanDays(anchor, step))}
             onToday={() => setAnchor(today)}
             onAdd={() => openAdd(days.includes(today) ? today : from, "breakfast")}
