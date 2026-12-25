@@ -8,10 +8,11 @@ import { eventually } from "../support/eventually.js";
 import { waitForOwnNotifications } from "../support/factories/notifications.js";
 import { eventBodyOf, readEvent } from "../support/factories/calendar-events.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
-import { bearer, knownMeal, MEALS_PATH, personOf } from "../support/food-meal-helpers.js";
+import { bearer, knownMeal, personOf } from "../support/food-meal-helpers.js";
 import { knownPlanItem, PLANS_PATH } from "../support/food-meal-plan-helpers.js";
-import { calendarIdNamed, eventsIn, MEAL_PLAN_CALENDAR } from "../support/meal-plan-calendar.js";
-import type { FoodMealBody, FoodPlanItemBody, FoodPlanListBody } from "../support/types.js";
+import { eventsIn, MEAL_PLAN_CALENDAR } from "../support/meal-plan-calendar.js";
+import { createMealWithPrepStep } from "../support/meal-with-prep-step.js";
+import type { FoodPlanItemBody, FoodPlanListBody } from "../support/types.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -26,29 +27,18 @@ const dayFromToday = (days: number): string =>
 const dayBefore = (date: string): string =>
   new Date(Date.parse(`${date}T00:00:00Z`) - DAY_MS).toISOString().slice(0, 10);
 
-const createMealWithPrepStep = async (
+const createOatMealWithPrepStep = async (
   world: ScenarioWorld,
   title: string,
   prepLabel: string,
   prepLeadTimeMinutes: number,
-): Promise<void> => {
-  await eventually(() => calendarIdNamed(world, MEAL_PLAN_CALENDAR), {
-    timeout: DELIVERY_TIMEOUT_MS,
+): Promise<void> =>
+  createMealWithPrepStep(world, {
+    title,
+    prepLabel,
+    prepLeadTimeMinutes,
+    ingredientIds: [await ensureOats(world)],
   });
-  const response = await world.api.post(MEALS_PATH, {
-    headers: bearer(personOf(world, "food")),
-    data: {
-      title,
-      servings: 2,
-      ingredients: [{ ingredientId: await ensureOats(world), quantity: 50 }],
-      steps: [{ instruction: prepLabel, prepLabel, prepLeadTimeMinutes }],
-    },
-  });
-  expect(response.status()).toBe(201);
-  const meal = (await response.json()) as FoodMealBody;
-  world.foodMeal = { id: meal.id, versionNumber: meal.currentVersionNumber };
-  world.foodPrepLabel = prepLabel;
-};
 
 const planMealOn = async (
   world: ScenarioWorld,
@@ -88,14 +78,14 @@ const expectEvent = async (
 Given(
   "the person has created the meal {string} with the prep step {string} {int} hours ahead",
   async ({ world }, title: string, prepLabel: string, hours: number) => {
-    await createMealWithPrepStep(world, title, prepLabel, hours * 60);
+    await createOatMealWithPrepStep(world, title, prepLabel, hours * 60);
   },
 );
 
 Given(
   "the person has created the meal {string} with the prep step {string} {int} days ahead",
   async ({ world }, title: string, prepLabel: string, days: number) => {
-    await createMealWithPrepStep(world, title, prepLabel, days * 24 * 60);
+    await createOatMealWithPrepStep(world, title, prepLabel, days * 24 * 60);
   },
 );
 
