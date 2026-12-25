@@ -18,6 +18,7 @@ import { openShareDialogFor } from "../support/list-share/open-share-dialog-for.
 import { shareDialogOf } from "../support/list-share/share-dialog-of.js";
 import { shareListWith } from "../support/list-share/share-list-with.js";
 import { shareRowOf } from "../support/list-share/share-row-of.js";
+import { waitUntilListedAsTarget } from "../support/list-share/wait-until-listed-as-target.js";
 import { revealShareTarget } from "../support/share-targets/reveal-share-target.js";
 import { tabTo } from "../support/tab-to.js";
 import { userIdOf } from "../support/user-id-of.js";
@@ -53,6 +54,7 @@ Then("Ben is told he cannot change this list", async ({ browser, world }) => {
 When(
   /^Anna shares the list "([^"]*)" with Ben for (viewing|editing)$/,
   async ({ page, world }, title: string, level: string) => {
+    await waitUntilListedAsTarget(world, "Anna", "Ben");
     await openShareDialogFor(page, world, title);
     await shareListWith(page, await userIdOf(world, "Ben"), level === "editing" ? "edit" : "view");
   },
@@ -100,6 +102,7 @@ Then(
 When(
   /^Anna opens the share dialog for the list "([^"]*)" and uses only the keyboard$/,
   async ({ page, world }, title: string) => {
+    await waitUntilListedAsTarget(world, "Anna", "Ben");
     await ensureSignedIn(page, world);
     await openListDetail(page, world, title);
     await page.getByTestId("list-share-button").focus();
