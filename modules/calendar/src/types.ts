@@ -209,6 +209,8 @@ export interface FamilyMealPlanItemRemovalInput {
 
 export type SourceKey = Pick<SourceLinkKey, "sourceType" | "sourceId">;
 
+export type UserSourceKey = Pick<SourceLinkKey, "sourceType" | "sourceId" | "userId">;
+
 export interface SourceAudienceRecord extends SourceKey {
   readonly familyId: string;
   readonly userIds: readonly string[];

@@ -9,11 +9,11 @@ import {
   lockSourceLinks,
   type SourceLinkRecord,
 } from "../../infrastructure/source-links/index.js";
-import type { SourceKey } from "../../types.js";
+import type { UserSourceKey } from "../../types.js";
 
 export const removeSourceEvents = async (
   tx: ModuleTransaction,
-  source: SourceKey & { readonly userId: string },
+  source: UserSourceKey,
   isRemovable: (link: SourceLinkRecord) => boolean,
 ): Promise<void> => {
   await withUserContext(tx, source.userId);
