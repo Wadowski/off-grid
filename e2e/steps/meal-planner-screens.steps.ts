@@ -522,7 +522,7 @@ Given("the two people are in a family run by the other person", async ({ world }
 Given(
   "the person has planned the family meal for {string} as {string} for the other person only",
   async ({ world }, date: string, foodType: string) => {
-    await planFamilyMeal(world, "food", date, foodType, "foodOther");
+    await planFamilyMeal(world, "food", date, foodType, ["foodOther"]);
     expect(world.response?.status).toBe(201);
   },
 );

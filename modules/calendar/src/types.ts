@@ -6,6 +6,8 @@ import type { CurrentUserId } from "@offgrid/http";
 import type {
   CALENDAR_COLORS,
   CalendarEventResponse,
+  familyMemberAddedV1,
+  familyMemberRemovedV1,
   MealPlanItemPrepStep,
   mealPlanItemCreatedV1,
   mealPlanItemCreatedV2,
@@ -17,6 +19,7 @@ import type {
   mealPlanItemUpdatedV3,
 } from "@offgrid/contracts";
 import type { EventBus, EventOf } from "@offgrid/event-bus";
+import type { MembershipChange } from "@offgrid/family-projection";
 import type { Logger } from "@offgrid/observability";
 import type {
   SourceLinkKey,
@@ -193,6 +196,32 @@ export interface MealPlanItemEventInput {
   };
 }
 
+export interface FamilyMealPlanItemEventInput extends Omit<MealPlanItemEventInput, "userId"> {
+  readonly familyId: string;
+  readonly assigneeUserIds: readonly string[];
+}
+
+export interface FamilyMealPlanItemRemovalInput {
+  readonly familyId: string;
+  readonly itemId: string;
+  readonly sourceVersion: number;
+}
+
+export type SourceKey = Pick<SourceLinkKey, "sourceType" | "sourceId">;
+
+export type UserSourceKey = Pick<SourceLinkKey, "sourceType" | "sourceId" | "userId">;
+
+export interface SourceAudienceRecord extends SourceKey {
+  readonly familyId: string;
+  readonly userIds: readonly string[];
+  readonly sourceVersion: number;
+  readonly isRemoved: boolean;
+}
+
+export interface SourceMemberChange extends MembershipChange {
+  readonly occurredAt: Date;
+}
+
 export interface EventSlot {
   readonly startsAt: Date;
   readonly endsAt: Date;
@@ -232,6 +261,14 @@ export type MealPlanItemEvent =
   | EventOf<typeof mealPlanItemCreatedV3>
   | EventOf<typeof mealPlanItemUpdatedV3>
   | EventOf<typeof mealPlanItemRemovedV2>;
+
+export type MealPlanItemRemovalEvent =
+  EventOf<typeof mealPlanItemRemovedV1> | EventOf<typeof mealPlanItemRemovedV2>;
+
+export type MealPlanItemChangeEvent = Exclude<MealPlanItemEvent, MealPlanItemRemovalEvent>;
+
+export type MealPlanSubscriptionEvent =
+  MealPlanItemEvent | EventOf<typeof familyMemberAddedV1> | EventOf<typeof familyMemberRemovedV1>;
 
 export interface SourceLinkRow extends Omit<SourceLinkRecord, "plannedDate"> {
   readonly plannedDate: Date | null;

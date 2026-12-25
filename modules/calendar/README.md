@@ -15,9 +15,11 @@ Owner: module team (calendar)
 - `calendar.event_guest`: guests invited to an event, keyed by `(event_id, guest_user_id)`.
 - `calendar.event_reminder`: one row per reminder, for an event, its creator and an offset in minutes. Holds `fired_at` and `skipped_at`. See Reminders below.
 - `calendar.family_membership`: which people belong to each family, fed by family membership events. A removed membership stays as a row with `is_member = false` and the newest `source_version` applied, so an older join cannot bring it back.
+- `calendar.source_audience`: for each family plan item, the members who have its events and the newest item version applied, with scope `family`. A removed item stays as a row with `is_removed = true`, so a replay cannot bring its events back.
+- `calendar.source_departure`: the family members who have left, as seen in the order of the meal events, with scope `family`. See Meal plan events below.
 - `calendar.location`: named places.
 
-Migrations live in [packages/db/prisma/migrations](../../packages/db/prisma/migrations) as `*_calendar_init`, `*_calendar_color_and_default`, `*_calendar_family_membership`, `*_calendar_events`, `*_calendar_user_time_zone` and `*_calendar_event_range_index`. The last one adds the `(starts_at, ends_at)` index that the view query uses. `*_calendar_event_guests` and `*_calendar_event_reminders` follow. `*_calendar_family_default` lets a family default calendar exist and backfills one for each existing family.
+Migrations live in [packages/db/prisma/migrations](../../packages/db/prisma/migrations) as `*_calendar_init`, `*_calendar_color_and_default`, `*_calendar_family_membership`, `*_calendar_events`, `*_calendar_user_time_zone` and `*_calendar_event_range_index`. The last one adds the `(starts_at, ends_at)` index that the view query uses. `*_calendar_event_guests` and `*_calendar_event_reminders` follow. `*_calendar_family_default` lets a family default calendar exist and backfills one for each existing family. `*_calendar_source_audience` adds the two tables for family meal events.
 
 ## Routes
 
@@ -69,7 +71,9 @@ A person may move a meal or prep event ([ADR 0081](../../docs/adr/0081-moving-me
 
 The `v1` created and updated events carry no prep steps, so they only keep the meal event.
 
-The `v3` created and updated events and the `v2` removed event also carry assignee ids, which the calendar does not use. A family item's event names no user, so it creates nothing here.
+A family item's event names the family and no user, and carries the assignee ids ([ADR 0085](../../docs/adr/0085-family-meal-plan-events.md)). Each assignee gets the meal and prep events in their own Meal plan calendar, at the meal time in their own zone. An item with no chosen members names every member at the time it is published. A changed item removes the events of members who are no longer assigned, and a removed item removes those of every assignee.
+
+The same subscription handles `family-member-added-v1` and `family-member-removed-v1`, so they apply in outbox order. A member who leaves loses the events of that family's meals that start after the removal, with their reminders. Events that started at or before it stay, and later item changes and removals leave them alone. A member who joins or rejoins gets events from each item's next change.
 
 All plan item events go to one subscription, `calendar-meal-plan-events-from-items`, so a removal is never applied before an earlier creation or update. It starts at the beginning of the retained outbox, where events already applied to an item that still exists change nothing. A removed item can briefly get its events back until its removal is read again. The three earlier subscriber names stay registered and do nothing, so their cursors keep moving and the outbox can be pruned.
 

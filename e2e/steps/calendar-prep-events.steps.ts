@@ -3,6 +3,7 @@
 
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { dayFromToday } from "../support/day-from-today.js";
 import { ensureOats } from "../support/ensure-oats.js";
 import { eventually } from "../support/eventually.js";
 import { waitForOwnNotifications } from "../support/factories/notifications.js";
@@ -23,9 +24,6 @@ const { Given, When, Then } = createBdd(test);
 const DAY_MS = 24 * 60 * 60 * 1000;
 const REMINDER_TIMEOUT_MS = 45_000;
 const REMINDER_SCENARIO_TIMEOUT_MS = 90_000;
-
-const dayFromToday = (days: number): string =>
-  new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
 
 const dayBefore = (date: string): string =>
   new Date(Date.parse(`${date}T00:00:00Z`) - DAY_MS).toISOString().slice(0, 10);

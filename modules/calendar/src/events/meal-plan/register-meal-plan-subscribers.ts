@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import {
+  familyMemberAddedV1,
+  familyMemberRemovedV1,
   mealPlanItemCreatedV1,
   mealPlanItemCreatedV2,
   mealPlanItemCreatedV3,
@@ -13,7 +15,7 @@ import {
 } from "@offgrid/contracts";
 import { MEAL_PLAN_SUBSCRIBER } from "../../constants.js";
 import type { CalendarSubscriberContext } from "../../types.js";
-import { applyMealPlanItemEvent } from "./apply-meal-plan-item-event.js";
+import { applyMealPlanSubscriptionEvent } from "./apply-meal-plan-subscription-event.js";
 import { registerRetiredMealPlanSubscribers } from "./register-retired-meal-plan-subscribers.js";
 
 export const registerMealPlanSubscribers = (context: CalendarSubscriberContext): void => {
@@ -28,9 +30,11 @@ export const registerMealPlanSubscribers = (context: CalendarSubscriberContext):
       mealPlanItemCreatedV3,
       mealPlanItemUpdatedV3,
       mealPlanItemRemovedV2,
+      familyMemberAddedV1,
+      familyMemberRemovedV1,
     ],
     runAs: "calendar",
-    handler: (event) => applyMealPlanItemEvent(context.db, event),
+    handler: (event) => applyMealPlanSubscriptionEvent(context.db, event),
   });
   registerRetiredMealPlanSubscribers(context);
 };
