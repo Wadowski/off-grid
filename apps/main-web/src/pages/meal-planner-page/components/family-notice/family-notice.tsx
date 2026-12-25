@@ -10,7 +10,12 @@ export const FamilyNotice = ({ status, access, onRetry }: FamilyNoticeProps) => 
     return (
       <div role="status" style={noticeStyle}>
         <Text variant="status" element="span" textId="food.planner.membersFailed" />
-        <Button variant="secondary" size="small" onClick={onRetry}>
+        <Button
+          variant="secondary"
+          size="small"
+          onClick={onRetry}
+          data-testid="planner-members-retry"
+        >
           <Text variant="action" element="span" textId="food.planner.retry" />
         </Button>
       </div>

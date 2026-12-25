@@ -22,7 +22,12 @@ export const AssigneePicker = ({
     {status === "failed" ? (
       <>
         <Text variant="error" role="alert" textId="food.planner.membersFailed" />
-        <Button variant="secondary" size="small" onClick={onRetry}>
+        <Button
+          variant="secondary"
+          size="small"
+          onClick={onRetry}
+          data-testid="planner-members-retry"
+        >
           <Text variant="action" element="span" textId="food.planner.retry" />
         </Button>
       </>
