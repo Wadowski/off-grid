@@ -12,7 +12,7 @@ Feature: Meal plan calendar events
     Then the person's "Meal plan" calendar has one event "Breakfast: Porridge" on "2026-03-01" at "08:00" for 30 minutes
     And the event links to the planned meal
 
-  Scenario: Moving a planned meal to another food type updates its event
+  Scenario: Moving a planned meal to another food type renames its event and keeps its time
     Given a signed-in person
     And the person has the "Meal plan" calendar
     And the person has created the meal "Porridge"

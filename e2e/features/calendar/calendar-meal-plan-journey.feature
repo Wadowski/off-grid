@@ -17,6 +17,7 @@ Feature: From planned meal to calendar
     And the person has created the ingredient "Chickpeas"
     And the person has created the meal "Hummus" from their ingredients with the prep step "Soak chickpeas" 4 hours ahead
     And the person has planned the meal in 10 days as "breakfast" at "07:30"
+    And the person's "Meal plan" calendar has the event "Breakfast: Hummus" at "07:30" on the day of the meal
     When the person removes the planned meal
     Then the person's "Meal plan" calendar is empty
 
@@ -30,10 +31,14 @@ Feature: From planned meal to calendar
     Then the person's "Meal plan" calendar has the event "Breakfast: Hummus" at "08:30" on the day of the meal
     And the person's "Meal plan" calendar has the event "Soak chickpeas for breakfast: Hummus" at "20:00" on the day before the meal
 
-  Scenario: The Meal plan calendar cannot be renamed or deleted
+  Scenario: The Meal plan calendar cannot be renamed
     Given a signed-in person
     When the person tries to rename the "Meal plan" calendar to "Food"
     Then the person is told the calendar is managed by the system
+    And the person still has the "Meal plan" calendar
+
+  Scenario: The Meal plan calendar cannot be deleted
+    Given a signed-in person
     When the person tries to delete the "Meal plan" calendar
     Then the person is told the calendar is managed by the system
     And the person still has the "Meal plan" calendar

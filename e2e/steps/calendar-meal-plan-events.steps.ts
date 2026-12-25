@@ -8,12 +8,16 @@ import { eventBodyOf, readEvent } from "../support/factories/calendar-events.js"
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { personOf } from "../support/food-meal-helpers.js";
 import { knownPlanItem } from "../support/food-meal-plan-helpers.js";
-import { eventsIn, MEAL_PLAN_CALENDAR, waitForCalendar } from "../support/meal-plan-calendar.js";
+import {
+  eventsIn,
+  MEAL_PLAN_CALENDAR,
+  waitForCalendar,
+  DELIVERY_TIMEOUT_MS,
+} from "../support/meal-plan-calendar.js";
 import type { FoodKey } from "../support/types.js";
 
 const { Given, Then } = createBdd(test);
 
-const DELIVERY_TIMEOUT_MS = 10_000;
 const MINUTE_MS = 60_000;
 
 const expectOnlyEvent = async (

@@ -10,6 +10,7 @@ import { personOf } from "./food-meal-helpers.js";
 import type { FoodKey } from "./types.js";
 
 export const MEAL_PLAN_CALENDAR = "Meal plan";
+export const DELIVERY_TIMEOUT_MS = 10_000;
 
 const CALENDAR_CREATION_TIMEOUT_MS = 10_000;
 

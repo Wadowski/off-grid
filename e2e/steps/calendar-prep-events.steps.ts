@@ -10,14 +10,17 @@ import { eventBodyOf, readEvent } from "../support/factories/calendar-events.js"
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { bearer, knownMeal, personOf } from "../support/food-meal-helpers.js";
 import { knownPlanItem, PLANS_PATH } from "../support/food-meal-plan-helpers.js";
-import { eventsIn, MEAL_PLAN_CALENDAR } from "../support/meal-plan-calendar.js";
+import {
+  eventsIn,
+  MEAL_PLAN_CALENDAR,
+  DELIVERY_TIMEOUT_MS,
+} from "../support/meal-plan-calendar.js";
 import { createMealWithPrepStep } from "../support/meal-with-prep-step.js";
 import type { FoodPlanItemBody, FoodPlanListBody } from "../support/types.js";
 
 const { Given, When, Then } = createBdd(test);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const DELIVERY_TIMEOUT_MS = 10_000;
 const REMINDER_TIMEOUT_MS = 45_000;
 const REMINDER_SCENARIO_TIMEOUT_MS = 90_000;
 
