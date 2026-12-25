@@ -4,19 +4,18 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { discoveryMeal } from "../support/discovery-meals.js";
-import { eventually } from "../support/eventually.js";
+import { blockingViolationDescriptions } from "../support/accessibility.js";
 import { createFamilyAs } from "../support/factories/files.js";
 import { joinFamilyWithInvitation } from "../support/family-sessions.js";
 import {
-  ACCESS_PATH,
-  familyHeaders,
+  allowOnlyViewing,
   familyIdOf,
   familyItemsOn,
   planFamilyMeal,
   waitForFamilyMembers,
 } from "../support/food-family-meal-plan-helpers.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
-import { signedInPerson, type SignedInPerson } from "../support/factories/notifications.js";
+import type { SignedInPerson } from "../support/factories/notifications.js";
 import { bearer, knownMeal, personOf } from "../support/food-meal-helpers.js";
 import { scenarioClientAddress } from "../support/scenario-client-address.js";
 import { webBaseUrl } from "../support/stack.js";
@@ -31,6 +30,9 @@ const MEAL_SEARCH_URL = /\/api\/food\/meals(\?.*)?$/;
 const PLAN_LIST_URL = /\/api\/food\/meal-plans\?/;
 const PREP_WARNING_TEXT = "Start prep now: Proof dough";
 const MAX_TAB_PRESSES = 80;
+const FAMILY_ACCESS_URL = /\/api\/food\/meal-plan-access/;
+const OWN_NAME = "Food";
+const OTHER_NAME = "Other";
 
 const signedInPages = new WeakSet<Page>();
 
@@ -506,16 +508,11 @@ When("the person tries again once the planned meals can be loaded", async ({ pag
   await retry.click();
 });
 
-const otherMemberKey = (name: string): "food" | "foodOther" =>
-  name === "Food" ? "food" : "foodOther";
-
 const slotItem = (page: Page, date: string, foodType: string): Locator =>
   cellOf(page, date, foodType).locator("li");
 
-Given("the person shares a family with {string}", async ({ world }, name: string) => {
+Given("the two people are in a family run by the other person", async ({ world }) => {
   const person = personOf(world, "food");
-  world.people ??= {};
-  world.people.foodOther = await signedInPerson(world.api, name);
   const other = personOf(world, "foodOther");
   world.families.push(await createFamilyAs(world.api, other.session, "Planner family"));
   await joinFamilyWithInvitation(world.api, other.session, person.session, familyIdOf(world));
@@ -523,34 +520,19 @@ Given("the person shares a family with {string}", async ({ world }, name: string
 });
 
 Given(
-  "the person has planned the meal for the family on {string} as {string}",
+  "the person has planned the family meal for {string} as {string} for the other person only",
   async ({ world }, date: string, foodType: string) => {
-    await planFamilyMeal(world, "food", date, foodType);
+    await planFamilyMeal(world, "food", date, foodType, "foodOther");
     expect(world.response?.status).toBe(201);
   },
 );
 
-Given(
-  "the person has planned the meal for {string} in the family plan on {string} as {string}",
-  async ({ world }, name: string, date: string, foodType: string) => {
-    await planFamilyMeal(world, "food", date, foodType, otherMemberKey(name));
-    expect(world.response?.status).toBe(201);
-  },
-);
+Given("the other person lets the person only view the family plan", async ({ world }) => {
+  await allowOnlyViewing(world, "foodOther", "food");
+});
 
-Given("{string} lets the person only view the family plan", async ({ world }, name: string) => {
-  const userId = personOf(world, "food").session.userId;
-  await eventually(
-    async () => {
-      const response = await world.api.put(`${ACCESS_PATH}/${userId}`, {
-        headers: familyHeaders(world, otherMemberKey(name)),
-        data: { access: "view" },
-        failOnStatusCode: false,
-      });
-      expect(response.status()).toBe(200);
-    },
-    { timeout: 15_000 },
-  );
+Given("the family members cannot be loaded", async ({ page }) => {
+  await page.route(FAMILY_ACCESS_URL, (route) => route.abort());
 });
 
 When("the person shows the {string} plans", async ({ page }, scope: string) => {
@@ -570,14 +552,40 @@ When(
   },
 );
 
+const chooseEater = async (page: Page, name: string, count: number): Promise<void> => {
+  const dialog = page.getByTestId("planner-add-dialog");
+  await dialog.getByRole("checkbox", { name: new RegExp(`^${name}`) }).check();
+  await dialog.getByRole("spinbutton", { name: `Servings for ${name}` }).fill(String(count));
+};
+
 When(
-  "the person chooses {string} to eat {float} servings",
-  async ({ page }, name: string, count: number) => {
-    const dialog = page.getByTestId("planner-add-dialog");
-    await dialog.getByRole("checkbox", { name: new RegExp(`^${name}`) }).check();
-    await dialog.getByRole("spinbutton", { name: `Servings for ${name}` }).fill(String(count));
+  "the person chooses the other person to eat {float} servings",
+  async ({ page }, count: number) => {
+    await chooseEater(page, OTHER_NAME, count);
   },
 );
+
+When("the person chooses themselves to eat {float} servings", async ({ page }, count: number) => {
+  await chooseEater(page, OWN_NAME, count);
+});
+
+Then("the family meal cannot be added", async ({ page }) => {
+  await expect(page.getByTestId("planner-add-save")).toBeDisabled();
+});
+
+Then("the planner asks for servings above zero", async ({ page }) => {
+  await expect(page.getByText("Enter servings above 0")).toBeVisible();
+});
+
+Then("the planner says the family members could not be loaded", async ({ page }) => {
+  await expect(
+    page.getByTestId("planner-add-dialog").getByText("The family members could not be loaded."),
+  ).toBeVisible();
+});
+
+Then("the family planner has no serious accessibility violations", async ({ page }) => {
+  expect(await blockingViolationDescriptions(page)).toEqual([]);
+});
 
 When("the person adds the family meal", async ({ page }) => {
   const dialog = page.getByTestId("planner-add-dialog");
@@ -597,33 +605,26 @@ Then(
 );
 
 Then(
-  "the meal on {string} at {string} shows that {string} eats it",
-  async ({ page }, date: string, foodType: string, name: string) => {
-    await expect(slotItem(page, date, foodType).getByRole("img", { name })).toBeVisible();
+  "the meal on {string} at {string} shows that the other person eats it",
+  async ({ page }, date: string, foodType: string) => {
+    await expect(
+      slotItem(page, date, foodType).getByRole("img", { name: OTHER_NAME }),
+    ).toBeVisible();
   },
 );
 
 Then(
-  "the family meal on {string} is planned for {string} with {float} and {string} with {float} servings",
-  async (
-    { world },
-    date: string,
-    first: string,
-    firstServings: number,
-    second: string,
-    secondServings: number,
-  ) => {
+  "the family meal on {string} gives the person {float} and the other person {float} servings",
+  async ({ world }, date: string, own: number, others: number) => {
     const [item] = await familyItemsOn(world, "food", date);
+
     expect(item?.assignees).toHaveLength(2);
-    for (const [name, servings] of [
-      [first, firstServings],
-      [second, secondServings],
+    for (const [key, servings] of [
+      ["food", own],
+      ["foodOther", others],
     ] as const) {
       expect(item?.assignees).toContainEqual(
-        expect.objectContaining({
-          userId: personOf(world, otherMemberKey(name)).session.userId,
-          servings,
-        }),
+        expect.objectContaining({ userId: personOf(world, key).session.userId, servings }),
       );
     }
   },
@@ -655,8 +656,8 @@ Then(
 );
 
 When(
-  "the person plans {string} for {string} on {string} as {string} using only the keyboard",
-  async ({ page, world }, title: string, name: string, date: string, foodType: string) => {
+  "the person plans {string} for the other person on {string} as {string} using only the keyboard",
+  async ({ page, world }, title: string, date: string, foodType: string) => {
     const meal = discoveryMeal(world, title).title;
     await page.getByTestId(`planner-add-${foodType}-${date}`).focus();
     await page.keyboard.press("Enter");
@@ -669,7 +670,7 @@ When(
     await expect(radio).toHaveCount(1);
     await pressTabUntilFocused(page, radio);
     await page.keyboard.press("Space");
-    await pressTabUntilFocused(page, dialog.getByRole("checkbox", { name }));
+    await pressTabUntilFocused(page, dialog.getByRole("checkbox", { name: OTHER_NAME }));
     await page.keyboard.press("Space");
     await pressTabUntilFocused(page, dialog.getByTestId("planner-add-save"));
     await page.keyboard.press("Enter");

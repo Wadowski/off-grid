@@ -5,13 +5,7 @@ import { FOOD_PLAN_DEFAULT_START_TIMES } from "@offgrid/contracts";
 import { Button, Dialog, MaterialIcon, SegmentedControl, Text } from "@offgrid/ui";
 import { useRef, useState } from "react";
 import { isPlanEntryComplete } from "../../../../food/is-plan-entry-complete.js";
-import { toAssigneeRequests } from "../../../../food/to-assignee-requests.js";
-import type {
-  AssigneeSelection,
-  PlanFoodType,
-  PlanScope,
-  PlannerMeal,
-} from "../../../../food/types.js";
+import type { PlanFoodType, PlanScope, PlannerMeal } from "../../../../food/types.js";
 import { usePlannerMeals } from "../../../../food/use-planner-meals.js";
 import { useIsNarrow } from "../../../../media/use-is-narrow.js";
 import {
@@ -27,6 +21,7 @@ import { DialogActions } from "../dialog-actions/dialog-actions.js";
 import { MealPicker } from "../meal-picker/meal-picker.js";
 import { titleRowStyle } from "./styles.js";
 import type { AddMealDialogProps } from "./types.js";
+import { useFamilyPlanChoice } from "./use-family-plan-choice.js";
 
 export const AddMealDialog = ({
   days,
@@ -44,22 +39,18 @@ export const AddMealDialog = ({
   const [meal, setMeal] = useState<PlannerMeal | undefined>(undefined);
   const [chosenStartTime, setChosenStartTime] = useState<string | undefined>(undefined);
   const [chosenServings, setChosenServings] = useState<string | undefined>(undefined);
-  const [target, setTarget] = useState<PlanScope>(
-    family?.scope === "family" ? "family" : "personal",
-  );
-  const [selection, setSelection] = useState<AssigneeSelection>({});
+  const { planChoice, chosenFamily, target, setTarget, selection, choose, assignees, blocked } =
+    useFamilyPlanChoice(family);
   const library = usePlannerMeals(query);
   const mealId = meal?.id ?? "";
   const startTime = chosenStartTime ?? FOOD_PLAN_DEFAULT_START_TIMES[foodType];
   const servings = chosenServings ?? String(meal?.servings ?? 1);
   const close = () => dialogRef.current?.close();
-  const planChoice = family?.myAccess === "view" ? undefined : family;
-  const forFamily = planChoice !== undefined && target === "family";
-  const assignees = forFamily ? toAssigneeRequests(selection) : [];
+  const forFamily = chosenFamily !== undefined;
   const incomplete =
     meal === undefined ||
-    !isPlanEntryComplete({ date, startTime, servings: forFamily ? "1" : servings }) ||
-    (forFamily && (planChoice.membersStatus !== "ready" || assignees === undefined));
+    blocked ||
+    !isPlanEntryComplete({ date, startTime, ...(forFamily ? {} : { servings }) });
   const entry = { date, foodType, mealId, startTime };
   const { saving, failed, send } = useDialogSubmit(
     () =>
@@ -70,12 +61,6 @@ export const AddMealDialog = ({
       ),
     close,
   );
-  const choose = (userId: string, chosen: string | undefined) =>
-    setSelection((current) => ({
-      ...Object.fromEntries(Object.entries(current).filter(([id]) => id !== userId)),
-      ...(chosen === undefined ? {} : { [userId]: chosen }),
-    }));
-
   return (
     <Dialog
       dialogRef={dialogRef}
@@ -141,16 +126,16 @@ export const AddMealDialog = ({
           onStartTimeChange={setChosenStartTime}
           onServingsChange={setChosenServings}
         />
-        {forFamily ? (
+        {chosenFamily === undefined ? null : (
           <AssigneePicker
-            members={planChoice.members}
-            status={planChoice.membersStatus}
-            userId={planChoice.userId}
+            members={chosenFamily.members}
+            status={chosenFamily.membersStatus}
+            userId={chosenFamily.userId}
             selection={selection}
             onChange={choose}
-            onRetry={planChoice.reloadMembers}
+            onRetry={chosenFamily.reloadMembers}
           />
-        ) : null}
+        )}
         {failed ? <Text variant="error" role="alert" textId="food.planner.addFailed" /> : null}
         <DialogActions
           narrow={narrow}

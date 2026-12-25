@@ -79,15 +79,18 @@ export const PlannerHeader = ({
       </div>
     );
   }
-  return scopeFilter === undefined ? (
-    <div style={headerStyle}>
-      <div>
-        {heading}
-        {arrows}
+  if (scopeFilter === undefined) {
+    return (
+      <div style={headerStyle}>
+        <div>
+          {heading}
+          {arrows}
+        </div>
+        {actions}
       </div>
-      {actions}
-    </div>
-  ) : (
+    );
+  }
+  return (
     <div style={headerStackStyle}>
       <div style={headerStyle}>
         {heading}

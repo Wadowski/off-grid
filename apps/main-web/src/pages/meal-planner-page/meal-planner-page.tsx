@@ -11,6 +11,7 @@ import { addMealPlanItem, moveMealPlanItem, removeMealPlanItem } from "../../foo
 import { filterItemsByScope } from "../../food/filter-items-by-scope.js";
 import { isMyMeal } from "../../food/is-my-meal.js";
 import { addPlanDays, toPlanDate, weekDates } from "../../food/meal-plan-week.js";
+import { toPlanScopeFilter } from "../../food/to-plan-scope-filter.js";
 import { toPlannerItems } from "../../food/to-planner-items.js";
 import type { MealPlanItemMove, PlanFoodType, PlannerItem } from "../../food/types.js";
 import { useMealPlans } from "../../food/use-meal-plans.js";
@@ -86,7 +87,7 @@ export const MealPlannerPage = () => {
 
   const addMeal = async ({ date, ...input }: AddMealValues) => {
     await addMealPlanItem(date, input);
-    if (scope !== "all" && scope !== (input.scope === "family" ? "family" : "mine")) {
+    if (scope !== "all" && scope !== toPlanScopeFilter(input.scope)) {
       family.setScope("all");
     }
     void planner.reload();

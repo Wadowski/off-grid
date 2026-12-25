@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { Button, Text } from "@offgrid/ui";
+import { Text } from "@offgrid/ui";
+import { MembersFailed } from "../members-failed/members-failed.js";
 import { AssigneeRow } from "./components/assignee-row/assignee-row.js";
 import { sortPickerMembers } from "./sort-picker-members.js";
 import { fieldsetStyle, hintStyle, legendStyle } from "./styles.js";
@@ -20,17 +21,7 @@ export const AssigneePicker = ({
       <Text variant="label" element="span" textId="food.planner.whoIsEating" />
     </legend>
     {status === "failed" ? (
-      <>
-        <Text variant="error" role="alert" textId="food.planner.membersFailed" />
-        <Button
-          variant="secondary"
-          size="small"
-          onClick={onRetry}
-          data-testid="planner-members-retry"
-        >
-          <Text variant="action" element="span" textId="food.planner.retry" />
-        </Button>
-      </>
+      <MembersFailed retryTestId="planner-picker-members-retry" onRetry={onRetry} />
     ) : null}
     {status === "ready"
       ? sortPickerMembers(members, userId).map((member) => (

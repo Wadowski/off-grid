@@ -37,11 +37,7 @@ export const AssigneeAvatars = ({ item }: AssigneeAvatarsProps) => {
     <span style={avatarsStyle}>
       {item.assignees.map(({ userId, displayName }) => {
         const name = displayName ?? t("food.planner.unnamedMember");
-        return (
-          <span key={userId} role="img" aria-label={name}>
-            <Avatar initials={initialsOf(name)} size="1.25rem" />
-          </span>
-        );
+        return <Avatar key={userId} label={name} initials={initialsOf(name)} size="1.25rem" />;
       })}
     </span>
   );

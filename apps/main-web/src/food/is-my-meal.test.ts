@@ -6,12 +6,24 @@ import { isMyMeal } from "./is-my-meal.js";
 import type { FoodMealPlanItem } from "./types.js";
 
 const eatenBy = (...userIds: string[]) =>
-  ({ assignees: userIds.map((userId) => ({ userId })) }) as unknown as FoodMealPlanItem;
+  ({
+    everyone: false,
+    assignees: userIds.map((userId) => ({ userId })),
+  }) as unknown as FoodMealPlanItem;
+
+const eatenByEveryone = { everyone: true, assignees: [] } as unknown as FoodMealPlanItem;
 
 describe("isMyMeal", () => {
   it("is true only when the person is among the assignees", () => {
     expect(isMyMeal(eatenBy("me", "other"), "me")).toBe(true);
     expect(isMyMeal(eatenBy("other"), "me")).toBe(false);
+  });
+
+  it("is true for a meal planned for everyone, which names no one", () => {
+    expect(isMyMeal(eatenByEveryone, "me")).toBe(true);
+  });
+
+  it("is false once everyone assigned to a meal has left", () => {
     expect(isMyMeal(eatenBy(), "me")).toBe(false);
   });
 });

@@ -17,4 +17,10 @@ describe("Avatar", () => {
 
     expect(screen.getByText("AS")).toHaveAttribute("aria-hidden", "true");
   });
+
+  it("is an image named by its label when the name is not shown beside it", () => {
+    render(<Avatar initials="AS" label="Anna Smith" />);
+
+    expect(screen.getByRole("img", { name: "Anna Smith" })).toHaveTextContent("AS");
+  });
 });

@@ -58,6 +58,7 @@ describe("AssigneePicker", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("above 0");
     expect(screen.getByRole("spinbutton")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("spinbutton")).toHaveAccessibleDescription(/above 0/);
     const results = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
     expect(results.violations).toEqual([]);
   }, 30_000);

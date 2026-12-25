@@ -4,4 +4,4 @@
 import type { FoodMealPlanItem } from "./types.js";
 
 export const isMyMeal = (item: FoodMealPlanItem, userId: string): boolean =>
-  item.assignees.some((assignee) => assignee.userId === userId);
+  item.everyone || item.assignees.some((assignee) => assignee.userId === userId);

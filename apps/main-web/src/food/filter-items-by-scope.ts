@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { FoodMealPlanScopeFilter } from "@offgrid/contracts";
+import { toPlanScopeFilter } from "./to-plan-scope-filter.js";
 import type { PlannerItem } from "./types.js";
 
 export const filterItemsByScope = (
@@ -11,6 +12,5 @@ export const filterItemsByScope = (
   if (filter === "all") {
     return items;
   }
-  const wanted = filter === "mine" ? "personal" : "family";
-  return items.filter((item) => item.scope === wanted);
+  return items.filter((item) => toPlanScopeFilter(item.scope) === filter);
 };

@@ -572,4 +572,19 @@ describe("MealPlannerPage", () => {
 
     expect(await screen.findByTestId("planner-add")).toBeInTheDocument();
   });
+
+  it("counts a meal for everyone and leaves out a meal the person does not eat", async () => {
+    signInToFamily("edit");
+    const forEveryone = { ...familyItem, everyone: true, assignees: [] };
+    const forOther = { ...familyItem, id: "3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f" };
+    mocks.listMealPlans.mockResolvedValue({
+      plans: [planOf("personal", true, item), planOf("family", true, forEveryone, forOther)],
+    });
+
+    renderPlanner();
+
+    await waitFor(() =>
+      expect(screen.getByTestId("planner-day-total-2026-03-02")).toHaveTextContent("840 kcal"),
+    );
+  });
 });

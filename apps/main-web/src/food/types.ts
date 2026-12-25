@@ -7,6 +7,7 @@ import type { PLANNER_FOOD_TYPES, UNIT_CHOICE_TO_STORED_UNIT } from "./constants
 import type { MealCard } from "../meals/types.js";
 
 import type { components } from "@offgrid/api-client";
+import type { AddFoodMealPlanItemRequest, FoodMealPlanScopeFilter } from "@offgrid/contracts";
 import type { DisplayUnitCode } from "@offgrid/units";
 
 export type FoodIngredient = components["schemas"]["FoodIngredient"];
@@ -116,9 +117,11 @@ export type PlannerItem = FoodMealPlanItem & Pick<FoodMealPlan, "scope" | "canEd
 
 export type MealPlanMember = components["schemas"]["FoodMealPlanAccessList"]["members"][number];
 
+export type PlanScopeChoice = Exclude<FoodMealPlanScopeFilter, "all">;
+
 export type AssigneeSelection = Readonly<Record<string, string>>;
 
-export type AssigneeRequest = { userId: string; servings?: number };
+export type AssigneeRequest = NonNullable<AddFoodMealPlanItemRequest["assignees"]>[number];
 
 export type MealPlanMembers = {
   readonly members: readonly MealPlanMember[];
@@ -192,4 +195,4 @@ export type PlannerMealsResult = {
   readonly search: string;
 };
 
-export type PlanEntry = { date: string; startTime: string; servings: string };
+export type PlanEntry = { date: string; startTime: string; servings?: string };

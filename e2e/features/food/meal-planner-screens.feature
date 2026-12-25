@@ -298,8 +298,9 @@ Feature: Meal planner screens
     And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-02" as "breakfast"
     And there is a meal "Planner soup" to find
-    And the person shares a family with "Piotr"
-    And the person has planned the meal for the family on "2026-03-02" as "dinner"
+    And another signed-in person
+    And the two people are in one family
+    And the person has planned the family meal for "2026-03-02" as "dinner"
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     Then the week view shows "Planner oats" in the "breakfast" row on "2026-03-02"
     And the week view shows "Planner soup" in the "dinner" row on "2026-03-02"
@@ -315,21 +316,23 @@ Feature: Meal planner screens
     Given a signed-in person
     And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-02" as "breakfast"
-    And the person shares a family with "Piotr"
-    And the person has planned the meal for the family on "2026-03-02" as "dinner"
-    And the person has planned the meal for "Piotr" in the family plan on "2026-03-03" as "lunch"
+    And another signed-in person
+    And the two people are in one family
+    And the person has planned the family meal for "2026-03-02" as "dinner"
+    And the person has planned the family meal for "2026-03-03" as "lunch" for the other person only
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     Then the meal on "2026-03-02" at "breakfast" is marked "Only you"
     And the meal on "2026-03-02" at "dinner" is marked "Everyone"
-    And the meal on "2026-03-03" at "lunch" shows that "Piotr" eats it
+    And the meal on "2026-03-03" at "lunch" shows that the other person eats it
 
   @ui
   Scenario: A person sees who eats each meal of a day on a phone
     Given a signed-in person
     And there is a meal "Planner oats" to find
     And the person has planned the meal for "2026-03-02" as "breakfast"
-    And the person shares a family with "Piotr"
-    And the person has planned the meal for the family on "2026-03-02" as "dinner"
+    And another signed-in person
+    And the two people are in one family
+    And the person has planned the family meal for "2026-03-02" as "dinner"
     When the person opens the meal planner for "2026-03-02" on a phone
     Then the meal on "2026-03-02" at "breakfast" is marked "Only you"
     And the meal on "2026-03-02" at "dinner" is marked "Everyone"
@@ -338,42 +341,82 @@ Feature: Meal planner screens
   Scenario: A person chooses who eats a family meal
     Given a signed-in person
     And there is a meal "Planner oats" to find
-    And the person shares a family with "Piotr"
+    And another signed-in person
+    And the two people are in one family
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person starts a family meal "Planner oats" on "2026-03-03" as "dinner"
-    And the person chooses "Piotr" to eat 0.5 servings
+    And the person chooses the other person to eat 0.5 servings
     Then the family meal is ready to be added
 
   @ui
   Scenario: A person plans a family meal for two members with their own servings
     Given a signed-in person
     And there is a meal "Planner oats" to find
-    And the person shares a family with "Piotr"
+    And another signed-in person
+    And the two people are in one family
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person starts a family meal "Planner oats" on "2026-03-03" as "dinner"
-    And the person chooses "Food" to eat 2 servings
-    And the person chooses "Piotr" to eat 0.5 servings
+    And the person chooses themselves to eat 2 servings
+    And the person chooses the other person to eat 0.5 servings
     And the person adds the family meal
-    Then the meal on "2026-03-03" at "dinner" shows that "Piotr" eats it
-    And the family meal on "2026-03-03" is planned for "Food" with 2 and "Piotr" with 0.5 servings
+    Then the meal on "2026-03-03" at "dinner" shows that the other person eats it
+    And the family meal on "2026-03-03" gives the person 2 and the other person 0.5 servings
+
+  @ui
+  Scenario: A person cannot give a family member zero servings
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And another signed-in person
+    And the two people are in one family
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
+    And the person starts a family meal "Planner oats" on "2026-03-03" as "dinner"
+    And the person chooses the other person to eat 0 servings
+    Then the planner asks for servings above zero
+    And the family meal cannot be added
+
+  @ui
+  Scenario: A person cannot plan a family meal while the members cannot be loaded
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And another signed-in person
+    And the two people are in one family
+    And the family members cannot be loaded
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
+    And the person starts a family meal "Planner oats" on "2026-03-03" as "dinner"
+    Then the planner says the family members could not be loaded
+    And the family meal cannot be added
 
   @ui
   Scenario: A family meal with no one chosen is for everyone
     Given a signed-in person
     And there is a meal "Planner oats" to find
-    And the person shares a family with "Piotr"
+    And another signed-in person
+    And the two people are in one family
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person starts a family meal "Planner oats" on "2026-03-03" as "lunch"
     And the person adds the family meal
     Then the meal on "2026-03-03" at "lunch" is marked "Everyone"
 
+  @ui
+  Scenario: A person sees day totals of only the family meals they eat
+    Given a signed-in person
+    And the person has the ingredient "Planner flakes" with 400 kcal of energy per 100 g
+    And the person has created the meal "Planner muesli" with the ingredients "100 g Planner flakes" and 1 servings
+    And another signed-in person
+    And the two people are in one family
+    And the person has planned the family meal for "2026-03-02" as "dinner"
+    And the person has planned the family meal for "2026-03-02" as "lunch" for the other person only
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
+    Then the day "2026-03-02" shows a total of "400 kcal"
+
   @ui @screen:meal-planner-family-read-only
   Scenario: A person who may only view sees the family plan without changing it
     Given a signed-in person
     And there is a meal "Planner oats" to find
-    And the person shares a family with "Piotr"
-    And the person has planned the meal for the family on "2026-03-02" as "dinner"
-    And "Piotr" lets the person only view the family plan
+    And another signed-in person
+    And the two people are in a family run by the other person
+    And the person has planned the family meal for "2026-03-02" as "dinner"
+    And the other person lets the person only view the family plan
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person shows the "Family" plans
     Then the planner says the family plan can only be viewed
@@ -384,20 +427,23 @@ Feature: Meal planner screens
   Scenario: A person who may only view sees the family plan on a phone
     Given a signed-in person
     And there is a meal "Planner oats" to find
-    And the person shares a family with "Piotr"
-    And the person has planned the meal for the family on "2026-03-02" as "dinner"
-    And "Piotr" lets the person only view the family plan
+    And another signed-in person
+    And the two people are in a family run by the other person
+    And the person has planned the family meal for "2026-03-02" as "dinner"
+    And the other person lets the person only view the family plan
     When the person opens the meal planner for "2026-03-02" on a phone
     And the person shows the "Family" plans
     Then the planner says the family plan can only be viewed
+    And the day view shows "Planner oats" under "dinner"
     And the day view offers no meal to add
 
   @ui
   Scenario: A person who may only view the family plan still plans for themselves
     Given a signed-in person
     And there is a meal "Planner oats" to find
-    And the person shares a family with "Piotr"
-    And "Piotr" lets the person only view the family plan
+    And another signed-in person
+    And the two people are in a family run by the other person
+    And the other person lets the person only view the family plan
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person adds "Planner oats" to "2026-03-03" as "lunch"
     Then the meal on "2026-03-03" at "lunch" is marked "Only you"
@@ -406,7 +452,31 @@ Feature: Meal planner screens
   Scenario: A person plans a family meal using only the keyboard
     Given a signed-in person
     And there is a meal "Planner oats" to find
-    And the person shares a family with "Piotr"
+    And another signed-in person
+    And the two people are in one family
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
-    And the person plans "Planner oats" for "Piotr" on "2026-03-03" as "dinner" using only the keyboard
-    Then the meal on "2026-03-03" at "dinner" shows that "Piotr" eats it
+    And the person plans "Planner oats" for the other person on "2026-03-03" as "dinner" using only the keyboard
+    Then the meal on "2026-03-03" at "dinner" shows that the other person eats it
+
+  @ui @a11y
+  Scenario: The assignee picker has no serious accessibility violations
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And another signed-in person
+    And the two people are in one family
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
+    And the person starts a family meal "Planner oats" on "2026-03-03" as "dinner"
+    And the person chooses the other person to eat 0.5 servings
+    Then the family planner has no serious accessibility violations
+
+  @ui @a11y
+  Scenario: The read-only family plan has no serious accessibility violations
+    Given a signed-in person
+    And there is a meal "Planner oats" to find
+    And another signed-in person
+    And the two people are in a family run by the other person
+    And the person has planned the family meal for "2026-03-02" as "dinner"
+    And the other person lets the person only view the family plan
+    When the person opens the meal planner for the week of "2026-03-02" on a desktop
+    And the person shows the "Family" plans
+    Then the family planner has no serious accessibility violations

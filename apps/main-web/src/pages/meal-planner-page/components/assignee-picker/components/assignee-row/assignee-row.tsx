@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { Avatar, Checkbox, initialsOf, Text, TextField } from "@offgrid/ui";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { toAssigneeRequests } from "../../../../../../food/to-assignee-requests.js";
 import {
@@ -16,6 +17,7 @@ import type { AssigneeRowProps } from "./types.js";
 
 export const AssigneeRow = ({ member, isSelf, servings, onChange }: AssigneeRowProps) => {
   const { t } = useTranslation();
+  const errorId = useId();
   const name = member.displayName ?? t("food.planner.unnamedMember");
   const checked = servings !== undefined;
   const invalid = checked && toAssigneeRequests({ [member.userId]: servings }) === undefined;
@@ -66,6 +68,7 @@ export const AssigneeRow = ({ member, isSelf, servings, onChange }: AssigneeRowP
                   />
                 }
                 aria-invalid={invalid}
+                aria-describedby={invalid ? errorId : undefined}
                 data-testid={`planner-assignee-servings-${member.userId}`}
                 value={servings}
                 onChange={(event) => onChange(event.target.value)}
@@ -74,7 +77,11 @@ export const AssigneeRow = ({ member, isSelf, servings, onChange }: AssigneeRowP
           </div>
         ) : null}
       </div>
-      {invalid ? <Text variant="error" role="alert" textId="food.planner.servingsInvalid" /> : null}
+      {invalid ? (
+        <div id={errorId}>
+          <Text variant="error" role="alert" textId="food.planner.servingsInvalid" />
+        </div>
+      ) : null}
     </>
   );
 };

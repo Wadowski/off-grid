@@ -10,5 +10,5 @@ export const toAssigneeRequests = (selection: AssigneeSelection): AssigneeReques
       servings.trim() === "" ? { userId } : { userId, servings: Number(servings) },
     ),
   );
-  return parsed.success ? (parsed.data as AssigneeRequest[]) : undefined;
+  return parsed.success ? parsed.data : undefined;
 };

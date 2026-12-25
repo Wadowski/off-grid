@@ -4,8 +4,13 @@
 import { avatarStyle } from "./styles.js";
 import type { AvatarProps } from "./types.js";
 
-export const Avatar = ({ initials, size = "2.5rem" }: AvatarProps) => (
-  <span aria-hidden="true" style={avatarStyle(size)}>
+export const Avatar = ({ initials, size = "2.5rem", label }: AvatarProps) => (
+  <span
+    role={label === undefined ? undefined : "img"}
+    aria-label={label}
+    aria-hidden={label === undefined ? true : undefined}
+    style={avatarStyle(size)}
+  >
     {initials}
   </span>
 );
