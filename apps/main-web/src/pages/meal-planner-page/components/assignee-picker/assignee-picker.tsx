@@ -21,7 +21,7 @@ export const AssigneePicker = ({
       <Text variant="label" element="span" textId="food.planner.whoIsEating" />
     </legend>
     {status === "failed" ? (
-      <MembersFailed retryTestId="planner-picker-members-retry" onRetry={onRetry} />
+      <MembersFailed role="alert" retryTestId="planner-picker-members-retry" onRetry={onRetry} />
     ) : null}
     {status === "ready"
       ? sortPickerMembers(members, userId).map((member) => (

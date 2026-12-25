@@ -8,7 +8,9 @@ import type { FamilyNoticeProps } from "./types.js";
 
 export const FamilyNotice = ({ status, access, onRetry }: FamilyNoticeProps) => {
   if (status === "failed") {
-    return <MembersFailed retryTestId="planner-notice-members-retry" onRetry={onRetry} />;
+    return (
+      <MembersFailed role="status" retryTestId="planner-notice-members-retry" onRetry={onRetry} />
+    );
   }
   return access === "view" ? (
     <div role="status" style={noticeStyle}>

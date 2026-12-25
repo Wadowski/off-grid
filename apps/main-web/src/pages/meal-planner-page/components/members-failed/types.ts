@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 export type MembersFailedProps = {
+  readonly role: "status" | "alert";
   readonly retryTestId: string;
   readonly onRetry: () => void;
 };

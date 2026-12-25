@@ -479,4 +479,5 @@ Feature: Meal planner screens
     And the other person lets the person only view the family plan
     When the person opens the meal planner for the week of "2026-03-02" on a desktop
     And the person shows the "Family" plans
-    Then the family planner has no serious accessibility violations
+    Then the planner says the family plan can only be viewed
+    And the family planner has no serious accessibility violations
