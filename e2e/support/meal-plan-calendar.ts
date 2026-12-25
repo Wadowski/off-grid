@@ -6,11 +6,16 @@ import { listEventsOf } from "./factories/calendar-events.js";
 import { listCalendars } from "./factories/calendar.js";
 import type { ScenarioWorld } from "./fixtures.js";
 import { personOf } from "./food-meal-helpers.js";
+import type { FoodKey } from "./types.js";
 
 export const MEAL_PLAN_CALENDAR = "Meal plan";
 
-export const calendarIdNamed = async (world: ScenarioWorld, name: string): Promise<string> => {
-  const calendars = await listCalendars(world.api, personOf(world, "food").session);
+export const calendarIdNamed = async (
+  world: ScenarioWorld,
+  name: string,
+  key: FoodKey = "food",
+): Promise<string> => {
+  const calendars = await listCalendars(world.api, personOf(world, key).session);
   const found = calendars.find((calendar) => calendar.name === name);
   if (found === undefined) {
     throw new Error(`The calendar "${name}" is not there yet.`);
@@ -21,9 +26,10 @@ export const calendarIdNamed = async (world: ScenarioWorld, name: string): Promi
 export const eventsIn = async (
   world: ScenarioWorld,
   calendarName: string,
+  key: FoodKey = "food",
 ): Promise<{ id: string; title: string; startsAt: string; endsAt: string }[]> => {
-  const calendarId = await calendarIdNamed(world, calendarName);
-  const response = await listEventsOf(world.api, personOf(world, "food").session, calendarId);
+  const calendarId = await calendarIdNamed(world, calendarName, key);
+  const response = await listEventsOf(world.api, personOf(world, key).session, calendarId);
   const { events } = calendarEventListSchema.parse(await response.json());
   return events.flatMap(({ id, title, startsAt, endsAt, isAllDay }) =>
     isAllDay ? [] : [{ id, title, startsAt, endsAt }],
