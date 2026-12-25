@@ -114,6 +114,66 @@ Then("the micronutrient table is not shown", async ({ page }) => {
   await expect(page.getByTestId("nutrition-micros")).toHaveCount(0);
 });
 
+When("the person goes to the next week of the nutrition", async ({ page }) => {
+  await page.getByRole("button", { name: "Next week" }).click();
+});
+
+When("the person goes to the previous week of the nutrition", async ({ page }) => {
+  await page.getByRole("button", { name: "Previous week" }).click();
+});
+
+When("the person goes to the next day of the nutrition", async ({ page }) => {
+  await page.getByRole("button", { name: "Next day" }).click();
+});
+
+When("the person returns to today in the nutrition", async ({ page }) => {
+  await page.getByTestId("nutrition-today").click();
+});
+
+When("the person switches to the day totals", async ({ page }) => {
+  await page.getByTestId("segmented-option-day").click();
+});
+
+When("the person switches to the week totals", async ({ page }) => {
+  await page.getByTestId("segmented-option-week").click();
+});
+
+Then("the nutrition of today is shown", async ({ page }) => {
+  const today = new Date().toISOString().slice(0, 10);
+  await expect(page).toHaveURL(new RegExp(`date=${today}`));
+});
+
+Then("the totals are those of {string}", async ({ page }, weekday: string) => {
+  await expect(page.getByText(`${weekday} total`)).toBeVisible();
+});
+
+Then("the screen says no meals are planned", async ({ page }) => {
+  await expect(page.getByTestId("nutrition-no-meals")).toContainText("No meals planned for");
+});
+
+Then("the micronutrient table is shown", async ({ page }) => {
+  await expect(page.getByTestId("nutrition-micros")).toBeVisible();
+});
+
+Then("the allergens of the plan include {string}", async ({ page }, allergen: string) => {
+  await expect(page.getByTestId("nutrition-allergens")).toContainText(allergen);
+});
+
+Then(
+  "the diet type {string} fits {int} of {int} meals",
+  async ({ page }, dietType: string, fitting: number, total: number) => {
+    await expect(page.getByTestId("nutrition-diet-types")).toContainText(
+      `${dietType}: ${fitting} of ${total} meals`,
+    );
+  },
+);
+
+Then("the partial banner does not name the meal {string}", async ({ page }, title: string) => {
+  const banner = page.getByTestId("nutrition-partial-banner");
+  await expect(banner).not.toContainText(title);
+  await expect(banner).not.toContainText("more meal");
+});
+
 Then(
   "the energy total is shown as partial because of {string}",
   async ({ page }, title: string) => {

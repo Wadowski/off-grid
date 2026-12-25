@@ -24,7 +24,7 @@ export const askForNutrition = async (
     failOnStatusCode: false,
   });
 
-export const askForNutritionWithoutFamily = async (
+export const askForNutritionFromOwnFamily = async (
   world: ScenarioWorld,
   viewer: FoodKey,
   member: FoodKey,
@@ -34,7 +34,10 @@ export const askForNutritionWithoutFamily = async (
   recordResponse(
     world,
     await world.api.get(nutritionUrl(world, member, from, to), {
-      headers: bearer(personOf(world, viewer)),
+      headers: {
+        ...bearer(personOf(world, viewer)),
+        "x-offgrid-family-id": world.families[1]?.id ?? "",
+      },
       failOnStatusCode: false,
     }),
   );

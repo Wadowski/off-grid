@@ -3,16 +3,17 @@
 
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { createFamilyAs } from "../support/factories/files.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
-import { recordResponse } from "../support/food-meal-helpers.js";
+import { personOf, recordResponse } from "../support/food-meal-helpers.js";
 import {
   askForNutrition,
-  askForNutritionWithoutFamily,
+  askForNutritionFromOwnFamily,
   energyOf,
 } from "../support/food-nutrition-helpers.js";
 import type { FoodKey, FoodNutritionBody } from "../support/types.js";
 
-const { When, Then } = createBdd(test);
+const { Given, When, Then } = createBdd(test);
 
 const answers = new WeakMap<ScenarioWorld, Map<FoodKey, FoodNutritionBody>>();
 
@@ -47,10 +48,15 @@ When(
   },
 );
 
+Given("the other person has a family of their own", async ({ world }) => {
+  const outsider = personOf(world, "foodOther").session;
+  world.families.push(await createFamilyAs(world.api, outsider, "Other family"));
+});
+
 When(
-  "the other person, without a family, asks for the nutrition of the person from {string} to {string}",
+  "the other person, from their own family, asks for the nutrition of the person from {string} to {string}",
   async ({ world }, from: string, to: string) => {
-    await askForNutritionWithoutFamily(world, "foodOther", "food", from, to);
+    await askForNutritionFromOwnFamily(world, "foodOther", "food", from, to);
   },
 );
 
