@@ -4,6 +4,7 @@
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { familyHeaders } from "../support/food-family-meal-plan-helpers.js";
 import { bearer, MEALS_PATH, personOf } from "../support/food-meal-helpers.js";
 import { PLANS_PATH } from "../support/food-meal-plan-helpers.js";
 import { signIn } from "../support/food-web-helpers.js";
@@ -34,7 +35,8 @@ const openNutrition = async (
   viewport: { width: number; height: number },
 ): Promise<void> => {
   await openAt(page, world, `/meals/planner/nutrition?date=${date}`, viewport);
-  await expect(page.getByTestId("nutrition-energy-total")).toBeVisible();
+  const report = page.getByTestId("nutrition-energy-total");
+  await expect(report.or(page.getByTestId("nutrition-no-meals"))).toBeVisible();
 };
 
 Given(
@@ -46,8 +48,8 @@ Given(
     });
     const { meals } = (await found.json()) as FoodMealListBody;
     const response = await world.api.post(`${PLANS_PATH}/${date}/items`, {
-      headers: { ...bearer(person), "x-family-id": world.families[0]?.id ?? "" },
-      data: { mealId: meals.find((meal) => meal.title === title)?.id, foodType, scope: "family" },
+      headers: familyHeaders(world, "food"),
+      data: { mealId: meals.find((meal) => meal.currentVersion.title === title)?.id, foodType, scope: "family" },
     });
     expect(response.status()).toBe(201);
   },

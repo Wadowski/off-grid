@@ -139,5 +139,5 @@ export type FoodNutritionBody = {
 };
 
 export type FoodMealListBody = {
-  meals: { id: string; title: string }[];
+  meals: FoodMealBody[];
 };
