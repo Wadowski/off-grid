@@ -33,7 +33,7 @@ export const AssigneeRow = ({ member, isSelf, servings, onChange }: AssigneeRowP
             onChange={(event) => onChange(event.target.checked ? "1" : undefined)}
             label={
               <span style={nameStyle}>
-                <Avatar initials={initialsOf(name)} size="1.75rem" />
+                <Avatar initials={initialsOf(name)} size="1.75rem" outlined />
                 {isSelf ? (
                   <Text
                     variant="label"

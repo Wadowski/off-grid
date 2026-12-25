@@ -5,4 +5,5 @@ export type AvatarProps = {
   readonly initials: string;
   readonly size?: string;
   readonly label?: string;
+  readonly outlined?: boolean;
 };

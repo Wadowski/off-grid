@@ -23,4 +23,10 @@ describe("Avatar", () => {
 
     expect(screen.getByRole("img", { name: "Anna Smith" })).toHaveTextContent("AS");
   });
+
+  it("stands out from a tinted background when outlined", () => {
+    render(<Avatar initials="OL" outlined />);
+
+    expect(screen.getByText("OL").style.border).toBe("1px solid var(--og-color-line)");
+  });
 });
