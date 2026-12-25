@@ -127,3 +127,13 @@ export type FoodKey = "food" | "foodOther";
 export type DiscoveryMeal = { id: string; title: string };
 
 export type CoverPhoto = { id: string; name: string };
+
+export type FoodNutrientTotal = { code: string; amount: number; partial: boolean };
+
+export type FoodNutritionBody = {
+  days: { date: string; nutrients: FoodNutrientTotal[] }[];
+  totals: FoodNutrientTotal[];
+  daysWithMeals: number;
+  mealCount: number;
+  partialMeals: { date: string; title: string }[];
+};

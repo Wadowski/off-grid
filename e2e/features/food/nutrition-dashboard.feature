@@ -55,5 +55,5 @@ Feature: Nutrition totals of a family member
   @wip
   Scenario: A person outside the family cannot read a member's totals
     Given the other person has left the family
-    When the other person opens the nutrition of the person from "2026-03-02" to "2026-03-02"
+    When the other person, without a family, asks for the nutrition of the person from "2026-03-02" to "2026-03-02"
     Then it is refused with "NOT_FOUND"

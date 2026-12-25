@@ -53,3 +53,7 @@ export const MEAL_PLAN_ITEM_INCLUDE = {
 };
 
 export const MEAL_PLAN_ITEMS_ORDER_BY = [{ startTime: "asc" as const }, { id: "asc" as const }];
+
+export const DEFAULT_MEMBER_SERVINGS = 1;
+
+export const ENERGY_NUTRIENT_CODE = "energy";
