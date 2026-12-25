@@ -21,7 +21,7 @@ export const setListItemChecked = (
     if (loaded === null) {
       return { outcome: "not-found" };
     }
-    const refusal = await refuseListAccess(tx, loaded.list, actor.userId, "edit");
+    const refusal = await refuseListAccess(tx, loaded.list, actor, "edit");
     if (refusal !== null) {
       return refusal;
     }

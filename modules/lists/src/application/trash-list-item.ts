@@ -23,7 +23,7 @@ export const trashListItem = (
     if (loaded === null) {
       return { outcome: "not-found" };
     }
-    const refusal = await refuseListAccess(tx, loaded.list, actor.userId, "manage");
+    const refusal = await refuseListAccess(tx, loaded.list, actor, "manage");
     if (refusal !== null) {
       return refusal;
     }

@@ -8,7 +8,7 @@ Feature: Journeys through lists
   shared with them, and a deleted list comes back with its assignments.
 
   Scenario: A family shops from one list
-    Given I am signed in as "Anna Kowalska", a regular member
+    Given Anna is signed in
     And Anna and Ben are both members of the family "Home"
     When Anna creates the family shopping list "Groceries" for "Home" in the web app
     And Anna adds "Milk" and "Bread" to the open list
