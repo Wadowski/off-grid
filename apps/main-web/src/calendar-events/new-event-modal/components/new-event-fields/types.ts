@@ -13,6 +13,7 @@ export type NewEventFieldsProps = {
   readonly guestField: ReactNode;
   readonly linksField: ReactNode;
   readonly saving: boolean;
+  readonly allDayLocked: boolean;
   readonly reminderSubmitAttempt: number;
   readonly onRemindersChange: (offsets: readonly number[], valid: boolean) => void;
   readonly update: <K extends keyof EventFormValues>(field: K, value: EventFormValues[K]) => void;

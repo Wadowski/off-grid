@@ -18,7 +18,7 @@ Owner: module team (lists)
 > - `GET /lists/search?q=&limit=` searches the list titles and item texts the caller can see (ADR 0058). It skips archived and trashed lists and items, matches item text on the normalized text (case and accents ignored), and returns list hits first, then item hits. The query text is never logged.
 
 - `GET /lists/:id/items` returns the live items of a live list the caller can see, as `{ items }`. Open items come first in `position` order, then the checked items (ADR 0078). It has no paging. A trashed list or an item in the trash is not returned, and a list the caller cannot see answers 404.
-- `GET /lists/:id/mentionables` returns the display names of the people who can see a live list, without the caller, as `{ users }`, for the mention picker. It needs edit access: a view sharee is refused, and a list the caller cannot see answers 404 ([ADR 0081](../../docs/adr/0081-list-mentionables-endpoint.md)).
+- `GET /lists/:id/mentionables` returns the display names of the people who can see a live list, without the caller, as `{ users }`, for the mention picker. It needs edit access: a view sharee is refused, and a list the caller cannot see answers 404 ([ADR 0083](../../docs/adr/0083-list-mentionables-endpoint.md)).
 - `GET /lists/shared-with-me` returns the live lists shared with the caller, grouped by the sharer, and `GET /lists/share-targets` pages the display names of active accounts for the picker (names only, no email).
 
 ## Layout

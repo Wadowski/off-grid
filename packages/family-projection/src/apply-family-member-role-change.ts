@@ -3,29 +3,28 @@
 
 import { withFamilyContext, type ModuleTransaction } from "@offgrid/db";
 import { classifySourceVersion } from "@offgrid/event-bus";
-import type { FamilyMemberRoleChange } from "../../types.js";
-import { findFamilyMemberRoleSourceVersion } from "./find-family-member-role-source-version.js";
-import { updateFamilyMemberRoleFlag } from "./update-family-member-role-flag.js";
-import { writeFamilyMemberRole } from "./write-family-member-role.js";
+import { FamilyMemberChangeOutOfOrderError } from "./errors/family-member-change-out-of-order-error.js";
+import type { FamilyMemberRoleChange, FamilyMemberRoleStore } from "./types.js";
 
 export const applyFamilyMemberRoleChange = async (
   tx: ModuleTransaction,
   change: FamilyMemberRoleChange,
+  store: FamilyMemberRoleStore,
 ): Promise<void> => {
   await withFamilyContext(tx, change.familyId);
   if (change.sourceVersion === null) {
-    await updateFamilyMemberRoleFlag(tx, change.familyId, change.userId, change.isAdmin);
+    await store.updateFlag(tx, change.familyId, change.userId, change.isAdmin);
     return;
   }
-  const stored = await findFamilyMemberRoleSourceVersion(tx, change.familyId, change.userId);
+  const stored = await store.findSourceVersion(tx, change.familyId, change.userId);
   const outcome = classifySourceVersion(stored, change.sourceVersion);
   if (outcome === "duplicate" || outcome === "stale") {
     return;
   }
   if (outcome === "gap" && stored !== null) {
-    throw new Error("family member change arrived before an earlier change");
+    throw new FamilyMemberChangeOutOfOrderError();
   }
-  await writeFamilyMemberRole(
+  await store.write(
     tx,
     change.familyId,
     change.userId,

@@ -11,6 +11,7 @@ export const createFoodTestApp = async (db: FoodTestDatabase): Promise<FastifyIn
     foodModule.registerRoutes(api, {
       db: db.db,
       currentUserId: (request) => request.headers["x-user-id"]?.toString() ?? null,
+      currentFamilyId: (request) => request.headers["x-family-id"]?.toString() ?? null,
     }),
   );
   return app;

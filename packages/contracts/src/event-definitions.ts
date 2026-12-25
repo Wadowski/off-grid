@@ -19,6 +19,9 @@ import { mealPlanItemCreatedV1 } from "./meal-plan-item-created-v1.js";
 import { mealPlanItemUpdatedV1 } from "./meal-plan-item-updated-v1.js";
 import { mealPlanItemCreatedV2 } from "./meal-plan-item-created-v2.js";
 import { mealPlanItemUpdatedV2 } from "./meal-plan-item-updated-v2.js";
+import { mealPlanItemCreatedV3 } from "./meal-plan-item-created-v3.js";
+import { mealPlanItemUpdatedV3 } from "./meal-plan-item-updated-v3.js";
+import { mealPlanItemRemovedV2 } from "./meal-plan-item-removed-v2.js";
 import { mealCreatedV1 } from "./meal-created-v1.js";
 import { mealTypesChangedV1 } from "./meal-types-changed-v1.js";
 import { mealVersionPublishedV1 } from "./meal-version-published-v1.js";
@@ -48,6 +51,7 @@ import { userCreatedV1 } from "./user-created-v1.js";
 import { userProfileUpdatedV1 } from "./user-profile-updated-v1.js";
 import { passwordChangedV1 } from "./password-changed-v1.js";
 import { recoveryCodeRegeneratedV1 } from "./recovery-code-regenerated-v1.js";
+import { userTimeZoneUpdatedV1 } from "./user-time-zone-updated-v1.js";
 import { userNotifiedV1 } from "./user-notified-v1.js";
 import type { AnyEventDefinition } from "./types.js";
 
@@ -85,6 +89,7 @@ export const eventDefinitions: readonly AnyEventDefinition[] = [
   familyMemberRemovedV1,
   userCreatedV1,
   userProfileUpdatedV1,
+  userTimeZoneUpdatedV1,
   passwordChangedV1,
   recoveryCodeRegeneratedV1,
   userNotifiedV1,
@@ -99,5 +104,8 @@ export const eventDefinitions: readonly AnyEventDefinition[] = [
   mealPlanItemRemovedV1,
   mealPlanItemCreatedV2,
   mealPlanItemUpdatedV2,
+  mealPlanItemCreatedV3,
+  mealPlanItemUpdatedV3,
+  mealPlanItemRemovedV2,
   mealTypesChangedV1,
 ];

@@ -10,8 +10,10 @@ import {
   checkListItemAs,
   createListAs,
   listListItemsAs,
+  shareListAs,
 } from "../support/factories/lists.js";
 import type { ListItemRowBody, ListsWorld } from "../support/factories/types.js";
+import { joinFamilyWithInvitation } from "../support/family-sessions.js";
 import { addFieldOf } from "../support/list-screens.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { ownSessionOf } from "../support/own-session.js";
@@ -23,8 +25,10 @@ const { Given, When, Then } = createBdd(test);
 const DESKTOP_WIDTH = 1440;
 const DESKTOP_HEIGHT = 900;
 const LIST_PATH_PREFIX = "/lists/all";
+const SHARED_LIST_PATH_PREFIX = "/lists/shared-";
 const ANNA = "Anna";
 const BEN = "Ben";
+const KEYBOARD_TAB_LIMIT = 100;
 
 const bodyOf = (response: JsonResponse): unknown => response.body;
 
@@ -115,6 +119,19 @@ const openListAs = async (page: Page, world: ScenarioWorld, title: string): Prom
   await openListPathAs(page, `${webBaseUrl()}${LIST_PATH_PREFIX}/${encodeURIComponent(list.id)}`);
 };
 
+const markPageAsNotReloaded = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    Object.assign(window, { openedWithoutReload: true });
+  });
+
+const isStillTheOpenedPage = (page: Page): Promise<boolean> =>
+  page.evaluate(() => "openedWithoutReload" in window);
+
+const returnToWindow = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    window.dispatchEvent(new Event("focus"));
+  });
+
 const openListWithItemAs = async (
   page: Page,
   world: ScenarioWorld,
@@ -138,6 +155,20 @@ const itemRowOf = (page: Page, text: string): Locator =>
 
 const checkboxOf = (page: Page, text: string): Locator =>
   itemRowOf(page, text).getByRole("checkbox");
+
+const isFocused = (locator: Locator): Promise<boolean> =>
+  locator.evaluate((element) => element === document.activeElement);
+
+const tabToCheckboxOf = async (page: Page, text: string): Promise<void> => {
+  const checkbox = checkboxOf(page, text);
+  for (let press = 0; press < KEYBOARD_TAB_LIMIT; press++) {
+    if (await isFocused(checkbox)) {
+      return;
+    }
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`The keyboard could not reach the checkbox of the item ${text}.`);
+};
 
 const selectPhoneTabHoldingDoneState = async (page: Page, done: boolean): Promise<void> => {
   const detail = page.getByTestId("lists-mobile-detail");
@@ -199,6 +230,22 @@ Given(
   },
 );
 
+Given(/^Ben has joined Anna's family "([^"]*)"$/, async ({ world }, name: string) => {
+  const owner = await ownSessionOf(world);
+  const response = await world.api.get("/api/families", {
+    headers: { authorization: `Bearer ${owner.accessToken}` },
+    failOnStatusCode: false,
+  });
+  expect(response.status(), "Anna's families could not be read").toBe(200);
+  const { families } = (await response.json()) as { families: { id: string; name: string }[] };
+  const family = families.find((candidate) => candidate.name === name);
+  if (family === undefined) {
+    throw new Error(`Anna has no family named ${name}.`);
+  }
+  world.families.push({ id: family.id, name: family.name });
+  await joinFamilyWithInvitation(world.api, owner, await sessionOf(world, BEN), family.id);
+});
+
 Given(/^Anna and Ben have both opened the item "([^"]*)"$/, async ({ world }, text: string) => {
   const list = Object.values(listsOf(world).lists).find((stored) => stored.familyId !== null);
   if (list === undefined) {
@@ -243,6 +290,54 @@ When(/^Anna opens the list "([^"]*)"$/, async ({ page, world }, title: string) =
   await openListAs(page, world, title);
 });
 
+Given(/^Anna has opened the list "([^"]*)"$/, async ({ page, world }, title: string) => {
+  await openListAs(page, world, title);
+  await expect(page.getByRole("combobox", { name: "Add an item" })).toBeVisible();
+  await markPageAsNotReloaded(page);
+});
+
+Given(/^Ben has shared the list "([^"]*)" with Anna as view$/, async ({ world }, title: string) => {
+  const owner = await sessionOf(world, BEN);
+  const recipient = await ownSessionOf(world);
+  const list = storedListNamed(world, title);
+  await expect
+    .poll(
+      async () =>
+        (
+          await shareListAs(world.api, owner, list.id, {
+            sharedWithUserId: recipient.userId,
+            accessType: "view",
+          })
+        ).status,
+      { message: `Ben could not share ${title} with Anna`, timeout: 20_000 },
+    )
+    .toBe(201);
+});
+
+When(/^Anna opens the shared list "([^"]*)"$/, async ({ page, world }, title: string) => {
+  const owner = await sessionOf(world, BEN);
+  const list = storedListNamed(world, title);
+  await openListPathAs(
+    page,
+    `${webBaseUrl()}${SHARED_LIST_PATH_PREFIX}${owner.userId}/${encodeURIComponent(list.id)}`,
+  );
+});
+
+When(
+  /^Anna moves to the checkbox of the item "([^"]*)" with the keyboard$/,
+  async ({ page }, text: string) => {
+    await tabToCheckboxOf(page, text);
+  },
+);
+
+When(
+  /^Anna presses Space on the checkbox of the item "([^"]*)"$/,
+  async ({ page }, text: string) => {
+    await expect(checkboxOf(page, text)).toBeFocused();
+    await page.keyboard.press("Space");
+  },
+);
+
 When(/^Anna marks the item "([^"]*)" as bought$/, async ({ page, world }, text: string) => {
   await openListWithItemAs(page, world, text);
   await checkboxOf(page, text).check();
@@ -263,16 +358,21 @@ When(/^Ben marks the item "([^"]*)" as bought$/, async ({ world }, text: string)
   if (list === undefined) {
     throw new Error("No family list is set up for this scenario.");
   }
-  const staleVersion = seenVersionsOf(world).get(text);
-  if (staleVersion === undefined) {
-    throw new Error(`Ben has not opened the item ${text} in this scenario.`);
-  }
   const ben = await sessionOf(world, BEN);
-  const item = itemNamed(await itemsOf(world, ben, list.id, list.familyId), text);
-  conflictReplies.set(
-    world,
-    await checkListItemAs(world.api, ben, item.id, staleVersion, list.familyId),
+  const item = itemNamed(await pollItemsOf(world, BEN, ben, list.id, list.familyId), text);
+  const seenVersion = seenVersionsOf(world).get(text);
+  const reply = await checkListItemAs(
+    world.api,
+    ben,
+    item.id,
+    seenVersion ?? item.version,
+    list.familyId,
   );
+  if (seenVersion === undefined) {
+    expectStatus(reply, 200, `Ben could not mark ${item.text} as bought`);
+    return;
+  }
+  conflictReplies.set(world, reply);
 });
 
 Then(
@@ -287,6 +387,23 @@ Then(
 
 Then(/^Anna sees the item "([^"]*)" as bought$/, async ({ page }, text: string) => {
   await expect(itemRowOf(page, text)).toHaveAttribute("data-status", "bought");
+});
+
+Then(
+  /^Anna sees the item "([^"]*)" as bought without reloading the page$/,
+  async ({ page }, text: string) => {
+    await expect(async () => {
+      await returnToWindow(page);
+      await expect(itemRowOf(page, text)).toHaveAttribute("data-status", "bought", {
+        timeout: 1_000,
+      });
+    }).toPass({ timeout: 15_000 });
+    expect(await isStillTheOpenedPage(page), "The page must not have been reloaded").toBe(true);
+  },
+);
+
+Then("Anna is told the list was changed by someone else", async ({ page }) => {
+  await expect(page.getByTestId("list-item-changed-notice")).toBeVisible();
 });
 
 Then(/^Anna sees the item "([^"]*)" to buy$/, async ({ page }, text: string) => {
@@ -337,6 +454,10 @@ Then(/^the item "([^"]*)" is checked$/, async ({ page }, text: string) => {
 
 Then(/^the item "([^"]*)" is not checked$/, async ({ page }, text: string) => {
   await expect(checkboxOf(page, text)).not.toBeChecked();
+});
+
+Then("Anna cannot check the item {string}", async ({ page }, text: string) => {
+  await expect(checkboxOf(page, text)).toBeDisabled();
 });
 
 Then(/^Ben is told the item was changed by someone else$/, async ({ world }) => {

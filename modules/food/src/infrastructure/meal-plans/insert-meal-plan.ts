@@ -9,6 +9,11 @@ export const insertMealPlan = async (
   plan: MealPlanInsert,
 ): Promise<void> => {
   await tx.foodMealPlan.create({
-    data: { id: plan.id, userId: plan.userId, planDate: plan.planDate },
+    data: {
+      id: plan.id,
+      userId: plan.owner.userId,
+      familyId: plan.owner.familyId,
+      planDate: plan.planDate,
+    },
   });
 };

@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { foodMealPlanItemSchema } from "./food-meal-plan-schemas.js";
+import { foodMealPlanItemStateSchema } from "./food-meal-plan-schemas.js";
 import { uuidSchema } from "./uuid-schema.js";
 
-export const mealPlanItemEventPayloadSchema = foodMealPlanItemSchema
+export const mealPlanItemEventPayloadSchema = foodMealPlanItemStateSchema
   .omit({
     latestVersionNumber: true,
     newerVersionAvailable: true,
@@ -13,7 +13,7 @@ export const mealPlanItemEventPayloadSchema = foodMealPlanItemSchema
     id: true,
   })
   .extend({
-    itemId: foodMealPlanItemSchema.shape.id,
+    itemId: foodMealPlanItemStateSchema.shape.id,
     planId: uuidSchema,
   })
   .strict();

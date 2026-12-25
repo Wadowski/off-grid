@@ -6,11 +6,20 @@ import type {
   createFoodMealRequestSchema,
   moveFoodMealPlanItemRequestSchema,
   setFoodMealPlanNotesRequestSchema,
+  setFoodMealPlanItemAssigneesRequestSchema,
+  foodMealPlanAccessTypeSchema,
+  foodMealPlanAssigneeInputsSchema,
+  foodMealPlanAssigneeSchema,
+  foodMealPlanMemberAccessSchema,
+  foodMealPlanScopeFilterSchema,
+  foodMealPlanScopeSchema,
   updateFoodMealPlanItemRequestSchema,
   MealPlanItemPrepStep,
 } from "@offgrid/contracts";
 import type { ModuleDatabase } from "@offgrid/db";
+import type { EventBus } from "@offgrid/event-bus";
 import type { CurrentUserId } from "@offgrid/http";
+import type { FastifyRequest } from "fastify";
 import type { z } from "zod";
 import type { ComputedMealVersionNutrition } from "./domain/nutrition/compute-meal-version-nutrition.js";
 import type { FOOD_LOCALES } from "./constants.js";
@@ -18,6 +27,57 @@ import type { FOOD_LOCALES } from "./constants.js";
 export interface FoodRouteContext {
   readonly db: ModuleDatabase;
   readonly currentUserId: CurrentUserId;
+  readonly currentFamilyId: (request: FastifyRequest) => string | null;
+}
+
+export interface MealPlanActor {
+  readonly userId: string;
+  readonly familyId: string | null;
+}
+
+export type MealPlanOwner =
+  | { readonly userId: string; readonly familyId: null }
+  | { readonly userId: null; readonly familyId: string };
+
+export type MealPlanScope = z.infer<typeof foodMealPlanScopeSchema>;
+
+export type MealPlanScopeFilter = z.infer<typeof foodMealPlanScopeFilterSchema>;
+
+export type MealPlanAccessType = z.infer<typeof foodMealPlanAccessTypeSchema>;
+
+export type MealPlanAccessLevel = MealPlanAccessType | "none";
+
+export interface MealPlanMembership {
+  readonly isMember: boolean;
+  readonly isAdmin: boolean;
+  readonly accessType: MealPlanAccessType | null;
+}
+
+export type MealPlanMemberAccess = z.infer<typeof foodMealPlanMemberAccessSchema>;
+
+export type MealPlanAssigneeInput = z.infer<typeof foodMealPlanAssigneeInputsSchema>[number];
+
+export interface MealPlanAssigneeRow {
+  readonly memberUserId: string;
+  readonly servings: { toNumber(): number } | null;
+}
+
+export type MealPlanAssigneeRecord = z.infer<typeof foodMealPlanAssigneeSchema>;
+
+export interface MealPlanAudience {
+  readonly memberIds: readonly string[];
+  readonly displayNames: ReadonlyMap<string, string>;
+}
+
+export interface FoodSubscriberContext {
+  readonly eventBus: EventBus;
+  readonly db: ModuleDatabase;
+}
+
+export interface UserTimeZoneChange {
+  readonly userId: string;
+  readonly timeZone: string;
+  readonly sourceVersion: number;
 }
 
 export interface FoodUnitRecord {
@@ -358,6 +418,9 @@ export interface MealPlanPinnedVersionRow extends MealPlanItemVersionRow {
 
 export interface MealPlanItemRow {
   readonly id: string;
+  readonly userId: string | null;
+  readonly familyId: string | null;
+  readonly assignees: readonly MealPlanAssigneeRow[];
   readonly mealPlanId: string;
   readonly mealVersionId: string;
   readonly foodType: string;
@@ -375,6 +438,8 @@ export interface MealPlanItemRow {
 
 export interface MealPlanRow {
   readonly id: string;
+  readonly userId: string | null;
+  readonly familyId: string | null;
   readonly planDate: Date;
   readonly notes: string | null;
   readonly version: number;
@@ -383,6 +448,10 @@ export interface MealPlanRow {
 
 export interface MealPlanItemRecord {
   readonly id: string;
+  readonly owner: MealPlanOwner;
+  readonly everyone: boolean;
+  readonly assignees: readonly MealPlanAssigneeRecord[];
+  readonly assigneeUserIds: readonly string[];
   readonly planId: string;
   readonly planDate: string;
   readonly foodType: MealPlanFoodType;
@@ -405,6 +474,8 @@ export interface MealPlanItemRecord {
 
 export interface MealPlanRecord {
   readonly id: string;
+  readonly scope: MealPlanScope;
+  readonly canEdit: boolean;
   readonly planDate: string;
   readonly notes: string | null;
   readonly version: number;
@@ -414,7 +485,7 @@ export interface MealPlanRecord {
 export interface MealPlanItemInsert {
   readonly id: string;
   readonly mealPlanId: string;
-  readonly userId: string;
+  readonly owner: MealPlanOwner;
   readonly mealVersionId: string;
   readonly foodType: MealPlanFoodType;
   readonly startTime: Date;
@@ -437,7 +508,7 @@ export interface MealPlanItemUpdate {
 
 export interface MealPlanInsert {
   readonly id: string;
-  readonly userId: string;
+  readonly owner: MealPlanOwner;
   readonly planDate: Date;
 }
 
@@ -459,3 +530,7 @@ export type UpdateMealPlanItemRequest = z.infer<typeof updateFoodMealPlanItemReq
 export type MoveMealPlanItemRequest = z.infer<typeof moveFoodMealPlanItemRequestSchema>;
 
 export type SetMealPlanNotesRequest = z.infer<typeof setFoodMealPlanNotesRequestSchema>;
+
+export type SetMealPlanItemAssigneesRequest = z.infer<
+  typeof setFoodMealPlanItemAssigneesRequestSchema
+>;

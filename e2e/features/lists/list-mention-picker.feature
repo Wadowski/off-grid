@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
 # Decisions: ADR 0057 (plain-text mentions and the audience), ADR 0066 section 4
-# (a mention never grants access) and ADR 0081 (the list mentionables endpoint).
+# (a mention never grants access) and ADR 0083 (the list mentionables endpoint).
 
 @module:lists @ui
 Feature: Mention picker in list titles and item text

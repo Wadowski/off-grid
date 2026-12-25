@@ -12,6 +12,11 @@ export type ModuleDatabase = PrismaClient;
 
 export type ModuleTransaction = Prisma.TransactionClient;
 
+export interface ActorContext {
+  readonly userId: string;
+  readonly familyId: string | null;
+}
+
 export interface SettingExecutor {
   $executeRawUnsafe(query: string, ...values: unknown[]): PromiseLike<unknown>;
 }

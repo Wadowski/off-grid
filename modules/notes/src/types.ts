@@ -318,13 +318,6 @@ export type NotePurgeOutcome =
   | { readonly outcome: "forbidden" }
   | { readonly outcome: "not-trashed" };
 
-export interface FamilyMemberRoleChange {
-  readonly familyId: string;
-  readonly userId: string;
-  readonly isAdmin: boolean;
-  readonly sourceVersion: number | null;
-}
-
 export interface SharedNoteEntry {
   readonly sharedByUserId: string;
   readonly sharedByDisplayName: string;

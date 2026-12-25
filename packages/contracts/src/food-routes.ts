@@ -21,4 +21,7 @@ export const foodRoutes = {
   mealPlanItems: "/food/meal-plans/:date/items",
   mealPlanItem: "/food/meal-plans/:date/items/:itemId",
   moveMealPlanItem: "/food/meal-plans/:date/items/:itemId/move",
+  mealPlanItemAssignees: "/food/meal-plans/:date/items/:itemId/assignees",
+  mealPlanAccess: "/food/meal-plan-access",
+  mealPlanMemberAccess: "/food/meal-plan-access/:userId",
 } as const;

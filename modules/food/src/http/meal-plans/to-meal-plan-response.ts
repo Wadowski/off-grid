@@ -23,10 +23,14 @@ export const toMealPlanItemResponse = (item: MealPlanItemRecord, locale: FoodLoc
   version: item.version,
   createdAt: item.createdAt.toISOString(),
   updatedAt: item.updatedAt.toISOString(),
+  everyone: item.everyone,
+  assignees: [...item.assignees],
 });
 
 export const toMealPlanResponse = (plan: MealPlanRecord, locale: FoodLocale) => ({
   date: plan.planDate,
+  scope: plan.scope,
+  canEdit: plan.canEdit,
   notes: plan.notes,
   version: plan.version,
   items: plan.items.map((item) => toMealPlanItemResponse(item, locale)),

@@ -9,6 +9,7 @@ import type { EventFormValues } from "../types.js";
 export type EditingEvent = {
   readonly eventId: string;
   readonly initialValues: EventFormValues;
+  readonly isMealPlanEvent?: boolean;
 };
 
 export type AfterCreateStep = {
