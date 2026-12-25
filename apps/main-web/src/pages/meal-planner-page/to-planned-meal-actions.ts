@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { MenuAction } from "@offgrid/ui";
-import type { FoodMealPlanItem } from "../../food/types.js";
+import type { PlannerItem } from "../../food/types.js";
 import type { PlannedMealHandlers } from "./types.js";
 
 export const toPlannedMealActions = (
-  item: FoodMealPlanItem,
+  item: PlannerItem,
   { onView, onMove, onRemove }: PlannedMealHandlers,
 ): readonly MenuAction[] => [
   {

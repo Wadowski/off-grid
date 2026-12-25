@@ -8,9 +8,11 @@ import { AsyncResourceView } from "../../async-resource/async-resource-view/asyn
 import { toAsyncResource } from "../../async-resource/to-async-resource.js";
 import { PLANNER_LIBRARY_PROBE_LIMIT, PLANNER_WIDE_MEDIA_QUERY } from "../../food/constants.js";
 import { addMealPlanItem, moveMealPlanItem, removeMealPlanItem } from "../../food/food-api.js";
+import { filterItemsByScope } from "../../food/filter-items-by-scope.js";
+import { isMyMeal } from "../../food/is-my-meal.js";
 import { addPlanDays, toPlanDate, weekDates } from "../../food/meal-plan-week.js";
 import { toPlannerItems } from "../../food/to-planner-items.js";
-import type { FoodMealPlanItem, MealPlanItemMove, PlanFoodType } from "../../food/types.js";
+import type { MealPlanItemMove, PlanFoodType, PlannerItem } from "../../food/types.js";
 import { useMealPlans } from "../../food/use-meal-plans.js";
 import { useOverduePrepLabels } from "../../food/use-overdue-prep-labels.js";
 import { usePlannedMealNutrition } from "../../food/use-planned-meal-nutrition.js";
@@ -28,6 +30,7 @@ import { WeekGrid } from "./components/week-grid/week-grid.js";
 import { initialPlannerDate } from "./initial-planner-date.js";
 import { plannerPageStyle } from "./styles.js";
 import type { AddMealValues, PlannerDialog } from "./types.js";
+import { usePlannerFamily } from "./use-planner-family.js";
 
 export const MealPlannerPage = () => {
   const wide = useMediaQuery(PLANNER_WIDE_MEDIA_QUERY);
@@ -39,12 +42,17 @@ export const MealPlannerPage = () => {
   const days = weekDates(anchor);
   const from = days[0] ?? anchor;
   const to = days[6] ?? anchor;
-  const planner = useMealPlans({ from, to });
+  const family = usePlannerFamily();
+  const { familyId, userId, scope } = family;
+  const planner = useMealPlans({ from, to, familyId });
   const library = usePlannerMeals("", PLANNER_LIBRARY_PROBE_LIMIT);
   const items = useMemo(() => toPlannerItems(planner.plans), [planner.plans]);
   const overdueByItem = useOverduePrepLabels(items);
   const energyByItem = usePlannedMealNutrition(items);
-  const itemsOn = (date: string) => items.filter((item) => item.date === date);
+  const shownItems = filterItemsByScope(items, scope);
+  const myItems = familyId === null ? items : items.filter((item) => isMyMeal(item, userId));
+  const itemsOn = (date: string) => shownItems.filter((item) => item.date === date);
+  const myItemsOn = (date: string) => myItems.filter((item) => item.date === date);
   const today = toPlanDate(new Date());
   const status = library.status === "loading" ? "loading" : planner.status;
   const hasNoMeals =
@@ -57,7 +65,7 @@ export const MealPlannerPage = () => {
   const openAdd = (date: string, foodType: PlanFoodType) =>
     setDialog({ kind: "add", date, foodType });
 
-  const remove = async (item: FoodMealPlanItem) => {
+  const remove = async (item: PlannerItem) => {
     try {
       await removeMealPlanItem(item.date, item.id);
       await planner.reload();
@@ -71,18 +79,27 @@ export const MealPlannerPage = () => {
     void planner.reload();
   };
 
-  const move = async (item: FoodMealPlanItem, change: MealPlanItemMove) => {
+  const move = async (item: PlannerItem, change: MealPlanItemMove) => {
     await moveMealPlanItem(item, change);
     void planner.reload();
   };
 
   const handlers = {
-    onView: (item: FoodMealPlanItem) => navigate(`/meals/${item.mealId}`),
-    onMove: (item: FoodMealPlanItem) => setDialog({ kind: "move", item }),
-    onRemove: (item: FoodMealPlanItem) => void remove(item),
+    onView: (item: PlannerItem) => navigate(`/meals/${item.mealId}`),
+    onMove: (item: PlannerItem) => setDialog({ kind: "move", item }),
+    onRemove: (item: PlannerItem) => void remove(item),
   };
 
-  const views = { days, today, itemsOn, energyByItem, overdueByItem, onAdd: openAdd };
+  const views = {
+    days,
+    today,
+    itemsOn,
+    myItemsOn,
+    showAssignees: familyId !== null,
+    energyByItem,
+    overdueByItem,
+    onAdd: openAdd,
+  };
 
   return (
     <div style={plannerPageStyle}>
@@ -97,6 +114,9 @@ export const MealPlannerPage = () => {
             wide={wide}
             from={from}
             to={to}
+            scopeFilter={
+              familyId === null ? undefined : { value: scope, onChange: family.setScope }
+            }
             onStep={(step) => setAnchor(addPlanDays(anchor, step))}
             onToday={() => setAnchor(today)}
             onAdd={() => openAdd(days.includes(today) ? today : from, "breakfast")}

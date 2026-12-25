@@ -21,6 +21,7 @@ export const WeekGridCell = ({
   items,
   energyByItem,
   overdueByItem,
+  showAssignees,
   onAdd,
   ...handlers
 }: WeekGridCellProps) => {
@@ -46,6 +47,7 @@ export const WeekGridCell = ({
               item={item}
               energy={energyByItem[item.id]}
               overdue={overdueByItem[item.id] ?? []}
+              showAssignees={showAssignees}
               {...handlers}
             />
           ))}

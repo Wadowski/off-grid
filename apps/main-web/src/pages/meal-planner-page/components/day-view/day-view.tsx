@@ -15,12 +15,13 @@ export const DayView = ({
   days,
   today,
   itemsOn,
+  myItemsOn,
   selected,
   onSelect,
   ...sectionProps
 }: DayViewProps) => {
   const items = itemsOn(selected);
-  const energy = toDayEnergy(items, sectionProps.energyByItem);
+  const energy = toDayEnergy(myItemsOn(selected), sectionProps.energyByItem);
 
   return (
     <div style={dayViewStyle} data-testid="meal-planner-day">

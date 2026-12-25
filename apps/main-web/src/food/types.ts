@@ -120,6 +120,12 @@ export type AssigneeSelection = Readonly<Record<string, string>>;
 
 export type AssigneeRequest = { userId: string; servings?: number };
 
+export type MealPlanMembers = {
+  readonly members: readonly MealPlanMember[];
+  readonly status: AsyncStatus;
+  readonly reload: () => Promise<void>;
+};
+
 export type PlanFoodType = (typeof PLANNER_FOOD_TYPES)[number];
 
 export type AddMealPlanItemInput = {

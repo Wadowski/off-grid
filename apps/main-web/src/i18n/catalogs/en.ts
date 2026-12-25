@@ -1923,6 +1923,17 @@ export const en = {
       mealType: "Meal type",
       cancel: "Cancel",
       save: "Save",
+      plansToShow: "Plans to show",
+      scope: {
+        mine: "Mine",
+        family: "Family",
+        all: "All",
+      },
+      totalsNote: "Day totals are your meals",
+      onlyYou: "Only you",
+      everyone: "Everyone",
+      noOne: "No one",
+      unnamedMember: "Family member",
       actions: {
         title: "{{meal}}",
         move: "Move to another day",

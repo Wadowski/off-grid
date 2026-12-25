@@ -22,6 +22,7 @@ export const DaySection = ({
   items,
   energyByItem,
   overdueByItem,
+  showAssignees,
   onAdd,
   onOpenActions,
 }: DaySectionProps) => {
@@ -82,6 +83,7 @@ export const DaySection = ({
                 item={item}
                 energy={energyByItem[item.id]}
                 overdue={overdueByItem[item.id] ?? []}
+                showAssignees={showAssignees}
                 onOpenActions={onOpenActions}
               />
             ))}

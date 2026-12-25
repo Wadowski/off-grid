@@ -10,9 +10,7 @@ const planOf = (scope: string, canEdit: boolean, id: string) =>
 
 describe("toPlannerItems", () => {
   it("lists the items of every plan with the scope and edit right of their plan", () => {
-    expect(
-      toPlannerItems([planOf("personal", true, "a"), planOf("family", false, "b")]),
-    ).toEqual([
+    expect(toPlannerItems([planOf("personal", true, "a"), planOf("family", false, "b")])).toEqual([
       { id: "a", scope: "personal", canEdit: true },
       { id: "b", scope: "family", canEdit: false },
     ]);

@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   removeMealPlanItem: vi.fn(),
   addMealPlanItem: vi.fn(),
   moveMealPlanItem: vi.fn(),
+  listMealPlanAccess: vi.fn(),
+  useSession: vi.fn(),
 }));
 
 vi.mock("../../food/food-api.js", () => ({
@@ -25,7 +27,10 @@ vi.mock("../../food/food-api.js", () => ({
   removeMealPlanItem: mocks.removeMealPlanItem,
   addMealPlanItem: mocks.addMealPlanItem,
   moveMealPlanItem: mocks.moveMealPlanItem,
+  listMealPlanAccess: mocks.listMealPlanAccess,
 }));
+
+vi.mock("../../session/use-session.js", () => ({ useSession: mocks.useSession }));
 
 const MEAL_ID = "9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 const ITEM_ID = "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
@@ -43,12 +48,29 @@ const item = {
   newerVersionAvailable: false,
   title: "Porridge",
   version: 1,
+  everyone: false,
+  assignees: [{ userId: "me", displayName: "Anna", servings: null }],
 };
 
+const familyItem = {
+  ...item,
+  id: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+  foodType: "dinner",
+  title: "Pizza",
+  assignees: [{ userId: "other", displayName: "Piotr", servings: null }],
+};
+
+const planOf = (scope: string, canEdit: boolean, ...items: readonly object[]) => ({
+  date: "2026-03-02",
+  scope,
+  canEdit,
+  notes: null,
+  version: 1,
+  items,
+});
+
 const plansOf = (...items: readonly object[]) => ({
-  plans: [
-    { date: "2026-03-02", scope: "personal", canEdit: true, notes: null, version: 1, items },
-  ],
+  plans: [{ date: "2026-03-02", scope: "personal", canEdit: true, notes: null, version: 1, items }],
 });
 
 const libraryMeal = {
@@ -80,6 +102,28 @@ const renderPlanner = (width = 1280) => {
 const slot = (foodType: string, date = "2026-03-02") =>
   screen.getByTestId(`meal-planner-${foodType}-${date}`);
 
+const signInToFamily = (access: "view" | "edit") => {
+  mocks.useSession.mockReturnValue({
+    status: "signedIn",
+    user: { id: "me" },
+    activeFamilyId: "family",
+  });
+  mocks.listMealPlanAccess.mockResolvedValue({
+    members: [
+      { userId: "me", displayName: "Anna", access },
+      { userId: "other", displayName: "Piotr", access: "edit" },
+    ],
+  });
+  mocks.listMealPlans.mockResolvedValue({
+    plans: [planOf("personal", true, item), planOf("family", access === "edit", familyItem)],
+  });
+};
+
+const showPlans = (name: string) =>
+  fireEvent.click(
+    within(screen.getByRole("group", { name: "Plans to show" })).getByRole("button", { name }),
+  );
+
 const openActionsOnPhone = async () => {
   fireEvent.click(await screen.findByTestId(`planner-menu-${ITEM_ID}`));
 };
@@ -93,6 +137,7 @@ describe("MealPlannerPage", () => {
       this.removeAttribute("open");
       this.dispatchEvent(new Event("close"));
     };
+    mocks.useSession.mockReturnValue({ status: "loading" });
     mocks.listMealPlans.mockResolvedValue(plansOf(item));
     mocks.searchFoodMeals.mockResolvedValue({ meals: [libraryMeal], nextCursor: null });
     mocks.getMealVersion.mockResolvedValue({ steps: [] });
@@ -349,5 +394,45 @@ describe("MealPlannerPage", () => {
     fireEvent.click(screen.getByTestId("planner-move-cancel"));
 
     expect(screen.queryByTestId("planner-move-dialog")).not.toBeInTheDocument();
+  });
+
+  it("shows no plan filter and no assignee labels without a family", async () => {
+    renderPlanner();
+
+    await screen.findByTestId("meal-planner-week");
+
+    expect(screen.queryByRole("group", { name: "Plans to show" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Only you")).not.toBeInTheDocument();
+    expect(mocks.listMealPlanAccess).not.toHaveBeenCalled();
+  });
+
+  it("merges both plans by default and narrows them with the filter", async () => {
+    signInToFamily("edit");
+    renderPlanner();
+    await screen.findByTestId("meal-planner-week");
+
+    expect(slot("breakfast")).toHaveTextContent("Porridge");
+    expect(slot("breakfast")).toHaveTextContent("Only you");
+    expect(slot("dinner")).toHaveTextContent("Pizza");
+    expect(screen.getByRole("img", { name: "Piotr" })).toBeInTheDocument();
+
+    showPlans("Mine");
+    expect(slot("breakfast")).toHaveTextContent("Porridge");
+    expect(slot("dinner")).not.toHaveTextContent("Pizza");
+
+    showPlans("Family");
+    expect(slot("breakfast")).not.toHaveTextContent("Porridge");
+    expect(slot("dinner")).toHaveTextContent("Pizza");
+  });
+
+  it("counts only the meals the person eats in the day total of every scope", async () => {
+    signInToFamily("edit");
+    renderPlanner();
+    const total = () => screen.getByTestId("planner-day-total-2026-03-02");
+
+    await waitFor(() => expect(total()).toHaveTextContent("420 kcal"));
+    showPlans("Family");
+
+    expect(total()).toHaveTextContent("420 kcal");
   });
 });
