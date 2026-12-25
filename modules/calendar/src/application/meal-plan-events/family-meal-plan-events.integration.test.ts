@@ -162,6 +162,24 @@ describe("family meal plan events", { timeout: 60_000 }, () => {
     expect(await startsOf(ben)).toEqual([]);
   });
 
+  it("creates nothing for an item whose removal arrived before its creation", async () => {
+    await publishRemoval(1, payload([anna]));
+    await publishItem(mealPlanItemCreatedV3, 1, payload([anna]));
+
+    await deliver();
+
+    expect(await startsOf(anna)).toEqual([]);
+  });
+
+  it("skips a removal older than the version already applied", async () => {
+    await publishItem(mealPlanItemUpdatedV3, 2, payload([anna]));
+    await publishRemoval(1, payload([anna]));
+
+    await deliver();
+
+    expect(await startsOf(anna)).toEqual(bothStarts);
+  });
+
   it("removes the events of every assignee and does not recreate them on replay", async () => {
     await publishItem(mealPlanItemCreatedV3, 1, payload([anna, ben]));
     await publishRemoval(1, payload([anna, ben]));

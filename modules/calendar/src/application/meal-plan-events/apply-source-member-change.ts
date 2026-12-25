@@ -12,7 +12,7 @@ export const applySourceMemberChange = async (
 ): Promise<void> => {
   await withFamilyContext(tx, change.familyId);
   const isNewerChange = await writeSourceDeparture(tx, change);
-  if (isNewerChange && change.isDeparted) {
+  if (isNewerChange && !change.isMember) {
     await removeDepartedMemberEvents(tx, change);
   }
 };

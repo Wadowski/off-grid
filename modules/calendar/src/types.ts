@@ -19,6 +19,7 @@ import type {
   mealPlanItemUpdatedV3,
 } from "@offgrid/contracts";
 import type { EventBus, EventOf } from "@offgrid/event-bus";
+import type { MembershipChange } from "@offgrid/family-projection";
 import type { Logger } from "@offgrid/observability";
 import type {
   SourceLinkKey,
@@ -206,10 +207,7 @@ export interface FamilyMealPlanItemRemovalInput {
   readonly sourceVersion: number;
 }
 
-export interface SourceKey {
-  readonly sourceType: string;
-  readonly sourceId: string;
-}
+export type SourceKey = Pick<SourceLinkKey, "sourceType" | "sourceId">;
 
 export interface SourceAudienceRecord extends SourceKey {
   readonly familyId: string;
@@ -218,11 +216,7 @@ export interface SourceAudienceRecord extends SourceKey {
   readonly isRemoved: boolean;
 }
 
-export interface SourceMemberChange {
-  readonly familyId: string;
-  readonly userId: string;
-  readonly sourceVersion: number;
-  readonly isDeparted: boolean;
+export interface SourceMemberChange extends MembershipChange {
   readonly occurredAt: Date;
 }
 
@@ -265,6 +259,11 @@ export type MealPlanItemEvent =
   | EventOf<typeof mealPlanItemCreatedV3>
   | EventOf<typeof mealPlanItemUpdatedV3>
   | EventOf<typeof mealPlanItemRemovedV2>;
+
+export type MealPlanItemRemovalEvent =
+  EventOf<typeof mealPlanItemRemovedV1> | EventOf<typeof mealPlanItemRemovedV2>;
+
+export type MealPlanItemChangeEvent = Exclude<MealPlanItemEvent, MealPlanItemRemovalEvent>;
 
 export type MealPlanSubscriptionEvent =
   MealPlanItemEvent | EventOf<typeof familyMemberAddedV1> | EventOf<typeof familyMemberRemovedV1>;

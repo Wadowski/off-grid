@@ -1,30 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { mealPlanItemRemovedV1, mealPlanItemRemovedV2 } from "@offgrid/contracts";
 import type { ModuleDatabase } from "@offgrid/db";
-import { removeFamilyMealPlanItem } from "../../application/meal-plan-events/remove-family-meal-plan-item.js";
-import { removeMealPlanItemEvents } from "../../application/meal-plan-events/remove-meal-plan-item-events.js";
 import { syncFamilyMealPlanItem } from "../../application/meal-plan-events/sync-family-meal-plan-item.js";
 import { syncMealPlanItemEvent } from "../../application/meal-plan-events/sync-meal-plan-item-event.js";
-import type { MealPlanItemEvent } from "../../types.js";
+import type { MealPlanItemChangeEvent } from "../../types.js";
 
-export const applyMealPlanItemEvent = async (
+export const applyMealPlanItemChange = async (
   db: ModuleDatabase,
-  event: MealPlanItemEvent,
+  { userId, familyId, sourceVersion, payload }: MealPlanItemChangeEvent,
 ): Promise<void> => {
-  const { userId, familyId, sourceVersion, payload } = event;
-  if (event.type === mealPlanItemRemovedV1.name || event.type === mealPlanItemRemovedV2.name) {
-    const { itemId } = payload;
-    if (userId !== null) {
-      await db.$transaction((tx) => removeMealPlanItemEvents(tx, { userId, itemId }));
-    } else if (familyId !== null) {
-      await db.$transaction((tx) =>
-        removeFamilyMealPlanItem(tx, { familyId, itemId, sourceVersion }),
-      );
-    }
-    return;
-  }
   const item = {
     sourceVersion,
     itemId: payload.itemId,

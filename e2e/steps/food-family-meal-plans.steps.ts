@@ -7,6 +7,7 @@ import { createFamilyAs } from "../support/factories/files.js";
 import {
   ACCESS_PATH,
   askForFamilyPlan,
+  changeFamilyMealEaters,
   familyHeaders,
   familyIdOf,
   familyItemsOn,
@@ -48,7 +49,7 @@ When(
 When(
   "the person plans the meal for the family on {string} as {string} for the other person",
   async ({ world }, date: string, foodType: string) => {
-    await planFamilyMeal(world, "food", date, foodType, "foodOther");
+    await planFamilyMeal(world, "food", date, foodType, ["foodOther"]);
   },
 );
 
@@ -60,20 +61,7 @@ When(
 );
 
 When("the person changes the family meal to be eaten by the person", async ({ world }) => {
-  const item = knownPlanItem(world);
-  const current = (await familyItemsOn(world, "food", item.date))[0];
-  await recordResponse(
-    world,
-    await world.api.put(`${PLANS_PATH}/${item.date}/items/${item.id}/assignees`, {
-      headers: familyHeaders(world, "food"),
-      data: {
-        version: current?.version,
-        assignees: [{ userId: personOf(world, "food").session.userId }],
-      },
-      failOnStatusCode: false,
-    }),
-  );
-  expect(world.response?.status).toBe(200);
+  await changeFamilyMealEaters(world, knownPlanItem(world), ["food"]);
 });
 
 Given("the person lets the other person only view the family plan", async ({ world }) => {
@@ -94,6 +82,16 @@ Given("the person lets the other person only view the family plan", async ({ wor
 Given("the other person has left the family", async ({ world }) => {
   await leaveFamily(world.api, personOf(world, "foodOther").session, familyIdOf(world));
   await waitForFamilyMembers(world, "food", 1);
+});
+
+Given("the other person has joined the family again", async ({ world }) => {
+  await joinFamilyWithInvitation(
+    world.api,
+    personOf(world, "food").session,
+    personOf(world, "foodOther").session,
+    familyIdOf(world),
+  );
+  await waitForFamilyMembers(world, "food", 2);
 });
 
 When("the other person asks for the family plan of {string}", async ({ world }, date: string) => {
@@ -157,7 +155,7 @@ Then("the family meal of {string} is eaten by everyone", async ({ world }, date:
 When(
   "the person plans the meal for the family on {string} as {string} with {float} servings for the other person",
   async ({ world }, date: string, foodType: string, servings: number) => {
-    await planFamilyMeal(world, "food", date, foodType, "foodOther", servings);
+    await planFamilyMeal(world, "food", date, foodType, ["foodOther"], servings);
   },
 );
 

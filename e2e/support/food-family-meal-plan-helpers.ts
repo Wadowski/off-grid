@@ -46,19 +46,17 @@ export const planFamilyMeal = async (
   key: FoodKey,
   date: string,
   foodType: string,
-  assigneeKey?: FoodKey,
+  eaters: readonly FoodKey[] = [],
   servings?: number,
 ): Promise<void> => {
   const assignees =
-    assigneeKey === undefined
+    eaters.length === 0
       ? {}
       : {
-          assignees: [
-            {
-              userId: personOf(world, assigneeKey).session.userId,
-              ...(servings === undefined ? {} : { servings }),
-            },
-          ],
+          assignees: eaters.map((eater) => ({
+            userId: personOf(world, eater).session.userId,
+            ...(servings === undefined ? {} : { servings }),
+          })),
         };
   await recordResponse(
     world,
@@ -93,4 +91,24 @@ export const familyItemsOn = async (
   expect(world.response?.status).toBe(200);
   const list = world.response?.body as FoodPlanListBody;
   return (list.plans[0]?.items ?? []) as FoodFamilyPlanItemBody[];
+};
+
+export const changeFamilyMealEaters = async (
+  world: ScenarioWorld,
+  meal: { readonly id: string; readonly date: string },
+  eaters: readonly FoodKey[],
+): Promise<void> => {
+  const items = await familyItemsOn(world, "food", meal.date);
+  await recordResponse(
+    world,
+    await world.api.put(`${PLANS_PATH}/${meal.date}/items/${meal.id}/assignees`, {
+      headers: familyHeaders(world, "food"),
+      data: {
+        version: items.find((item) => item.id === meal.id)?.version,
+        assignees: eaters.map((eater) => ({ userId: personOf(world, eater).session.userId })),
+      },
+      failOnStatusCode: false,
+    }),
+  );
+  expect(world.response?.status).toBe(200);
 };

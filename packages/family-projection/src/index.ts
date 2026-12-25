@@ -6,6 +6,7 @@ export { createFamilyMemberRoleHandler } from "./create-family-member-role-handl
 export { familyMemberRoleSubscriptionOf } from "./family-member-role-subscription-of.js";
 export { createFamilyMembershipHandler } from "./create-family-membership-handler.js";
 export { familyMembershipSubscriptionOf } from "./family-membership-subscription-of.js";
+export { membershipChangeOf } from "./membership-change-of.js";
 export type {
   FamilyMemberRoleHandler,
   FamilyMemberRoleStore,

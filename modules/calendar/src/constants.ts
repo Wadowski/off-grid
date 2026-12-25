@@ -19,6 +19,15 @@ export const PREP_SUB_KEY_PREFIX = "prep:";
 
 export const MINUTE_MS = 60_000;
 
+export const SOURCE_AUDIENCE_FIELDS = {
+  sourceType: true,
+  sourceId: true,
+  familyId: true,
+  userIds: true,
+  sourceVersion: true,
+  isRemoved: true,
+} as const;
+
 export const MEAL_PLAN_SUBSCRIBER = "calendar-meal-plan-events-from-items";
 
 export const RETIRED_MEAL_PLAN_SUBSCRIBERS = [
