@@ -110,7 +110,7 @@ describe("meal plan subscriber", { timeout: 60_000 }, () => {
     expect(await eventsAndReminders()).toEqual({ events: [], reminders: 0 });
   });
 
-  it("creates nothing for a family item", async () => {
+  it("creates events for the assignee of a family item", async () => {
     await withTransaction(db.pool, (client) =>
       publishOwnedEvent(
         client,
@@ -122,7 +122,7 @@ describe("meal plan subscriber", { timeout: 60_000 }, () => {
 
     await deliver();
 
-    expect(await eventsAndReminders()).toEqual({ events: [], reminders: 0 });
+    expect((await eventsAndReminders()).events).toHaveLength(2);
   });
 
   it("applies a pending creation and removal in the order they happened", async () => {

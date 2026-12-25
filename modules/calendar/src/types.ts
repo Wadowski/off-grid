@@ -193,6 +193,29 @@ export interface MealPlanItemEventInput {
   };
 }
 
+export interface FamilyMealPlanItemEventInput extends Omit<MealPlanItemEventInput, "userId"> {
+  readonly familyId: string;
+  readonly assigneeUserIds: readonly string[];
+}
+
+export interface FamilyMealPlanItemRemovalInput {
+  readonly familyId: string;
+  readonly itemId: string;
+  readonly sourceVersion: number;
+}
+
+export interface SourceKey {
+  readonly sourceType: string;
+  readonly sourceId: string;
+}
+
+export interface SourceAudienceRecord extends SourceKey {
+  readonly familyId: string;
+  readonly userIds: readonly string[];
+  readonly sourceVersion: number;
+  readonly isRemoved: boolean;
+}
+
 export interface EventSlot {
   readonly startsAt: Date;
   readonly endsAt: Date;
