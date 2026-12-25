@@ -3,6 +3,8 @@
 
 import { randomUUID } from "node:crypto";
 import {
+  familyMemberAddedV1,
+  familyMemberRemovedV1,
   mealPlanItemCreatedV3,
   mealPlanItemRemovedV2,
   mealPlanItemUpdatedV3,
@@ -14,6 +16,7 @@ import { startCalendarTestDatabase } from "../../../test/start-calendar-test-dat
 import type { CalendarTestDatabase } from "../../../test/types.js";
 import { registerMealPlanSubscribers } from "../../events/meal-plan/register-meal-plan-subscribers.js";
 import { createMealPlanCalendar } from "../calendars/create-meal-plan-calendar.js";
+import { reconcileMealPlanEvents } from "./reconcile-meal-plan-events.js";
 
 describe("family meal plan events", { timeout: 60_000 }, () => {
   let db: CalendarTestDatabase;
@@ -210,5 +213,190 @@ describe("family meal plan events", { timeout: 60_000 }, () => {
 
     expect(await startsOf(withoutCalendar)).toEqual([]);
     expect(await startsOf(anna)).toEqual(bothStarts);
+  });
+
+  const leftAt = "2030-06-15T18:00:00.000Z";
+
+  const publishLeave = async (userId: string, sourceVersion = 2) => {
+    await withTransaction(db.pool, (client) =>
+      publishOwnedEvent(client, familyMemberRemovedV1, { familyId, sourceVersion }, { userId }),
+    );
+    await db.admin.query("UPDATE outbox.event SET occurred_at = $1 WHERE type = $2", [
+      leftAt,
+      familyMemberRemovedV1.name,
+    ]);
+  };
+
+  const publishJoin = (userId: string, sourceVersion: number) =>
+    withTransaction(db.pool, (client) =>
+      publishOwnedEvent(
+        client,
+        familyMemberAddedV1,
+        { familyId, sourceVersion },
+        { userId, role: "member" },
+      ),
+    );
+
+  const earlierStarts = ["2030-06-10T16:00:00.000Z", "2030-06-10T18:00:00.000Z"];
+
+  const planEarlierAndUpcomingMeals = async () => {
+    const earlier = { id: randomUUID(), date: "2030-06-10" };
+    const upcoming = { id: randomUUID(), date: "2030-06-20" };
+    for (const meal of [earlier, upcoming]) {
+      itemId = meal.id;
+      await publishItem(mealPlanItemCreatedV3, 1, payload([anna, ben], meal.date));
+    }
+    await deliver();
+    return { earlier, upcoming };
+  };
+
+  it("removes a departed member's upcoming events and reminders and keeps the earlier ones", async () => {
+    await planEarlierAndUpcomingMeals();
+
+    await publishLeave(ben);
+    await deliver();
+
+    expect(await startsOf(ben)).toEqual(earlierStarts);
+    expect(await remindersOf(ben)).toBe(1);
+    expect(await startsOf(anna)).toEqual([...earlierStarts, ...bothStarts]);
+  });
+
+  it("keeps an event that starts when the member leaves", async () => {
+    await publishItem(mealPlanItemCreatedV3, 1, payload([ben], "2030-06-15", "18:00"));
+    await publishLeave(ben);
+
+    await deliver();
+
+    expect(await startsOf(ben)).toEqual(["2030-06-15T16:00:00.000Z", leftAt]);
+  });
+
+  it("keeps the earlier prep step of an upcoming meal", async () => {
+    await publishItem(mealPlanItemCreatedV3, 1, payload([ben], "2030-06-15", "19:00"));
+    await publishLeave(ben);
+
+    await deliver();
+
+    expect(await startsOf(ben)).toEqual(["2030-06-15T17:00:00.000Z"]);
+  });
+
+  it("judges a moved event by its moved time", async () => {
+    await publishItem(mealPlanItemCreatedV3, 1, payload([ben]));
+    await deliver();
+    await db.admin.query(
+      `UPDATE calendar.source_link
+          SET starts_at = '2030-06-01T12:00:00Z', ends_at = '2030-06-01T12:30:00Z',
+              time_overridden = true
+        WHERE user_id = $1 AND sub_key = 'meal'`,
+      [ben],
+    );
+    await db.admin.query(
+      `UPDATE calendar.calendar_event
+          SET starts_at = '2030-06-01T12:00:00Z', ends_at = '2030-06-01T12:30:00Z'
+        WHERE user_id = $1 AND title = 'Dinner: Fish pie'`,
+      [ben],
+    );
+
+    await publishLeave(ben);
+    await deliver();
+
+    expect(await startsOf(ben)).toEqual(["2030-06-01T12:00:00.000Z"]);
+  });
+
+  it("leaves the events of another family untouched", async () => {
+    await publishItem(mealPlanItemCreatedV3, 1, payload([ben]));
+    await deliver();
+    familyId = randomUUID();
+
+    await publishLeave(ben);
+    await deliver();
+
+    expect(await startsOf(ben)).toEqual(bothStarts);
+  });
+
+  it("changes nothing for the departed member when the meals are later changed or removed", async () => {
+    const { earlier, upcoming } = await planEarlierAndUpcomingMeals();
+    await publishLeave(ben);
+    await deliver();
+    const kept = await eventsOf(ben);
+
+    itemId = earlier.id;
+    await publishItem(mealPlanItemUpdatedV3, 2, payload([anna, ben], earlier.date, "19:00"));
+    await publishRemoval(2, payload([anna, ben], earlier.date));
+    itemId = upcoming.id;
+    await publishItem(mealPlanItemUpdatedV3, 2, payload([anna, ben], upcoming.date));
+    await deliver();
+    await db.db.$transaction((tx) => reconcileMealPlanEvents(tx, ben));
+
+    expect(await eventsOf(ben)).toEqual(kept);
+  });
+
+  it("creates nothing for a departed member named by a new item", async () => {
+    await publishLeave(ben);
+    await publishItem(mealPlanItemCreatedV3, 1, payload([anna, ben]));
+
+    await deliver();
+
+    expect(await startsOf(ben)).toEqual([]);
+    expect(await startsOf(anna)).toEqual(bothStarts);
+  });
+
+  it("reaches the same events when the membership projection already shows the departure", async () => {
+    await db.admin.query(
+      `INSERT INTO calendar.family_membership (family_id, user_id, source_version, is_member)
+       VALUES ($1, $2, 2, false)`,
+      [familyId, ben],
+    );
+    await publishItem(mealPlanItemCreatedV3, 1, payload([ben], "2030-06-10"));
+    await publishLeave(ben);
+
+    await deliver();
+
+    expect(await startsOf(ben)).toEqual(earlierStarts);
+  });
+
+  it("rebuilds the same events from the retained outbox", async () => {
+    await planEarlierAndUpcomingMeals();
+    await publishLeave(ben);
+    await deliver();
+    const titlesAndStarts = async (userId: string) =>
+      (await eventsOf(userId)).map(({ title, startsAt }) => ({ title, startsAt }));
+    const delivered = [await titlesAndStarts(anna), await titlesAndStarts(ben)];
+
+    await db.admin.query(
+      `TRUNCATE calendar.event_reminder, calendar.calendar_event, calendar.source_link,
+                calendar.source_audience, calendar.source_departure, outbox.subscriber_cursor CASCADE`,
+    );
+    await deliver();
+
+    expect([await titlesAndStarts(anna), await titlesAndStarts(ben)]).toEqual(delivered);
+  });
+
+  it("gives a member who rejoins events only from the next change", async () => {
+    const { earlier, upcoming } = await planEarlierAndUpcomingMeals();
+    await publishLeave(ben);
+    await publishJoin(ben, 3);
+    await deliver();
+    const afterRejoin = await startsOf(ben);
+
+    itemId = upcoming.id;
+    await publishItem(mealPlanItemUpdatedV3, 2, payload([anna, ben], upcoming.date));
+    itemId = earlier.id;
+    await publishItem(mealPlanItemUpdatedV3, 2, payload([anna, ben], earlier.date));
+    await deliver();
+
+    expect(afterRejoin).toEqual(earlierStarts);
+    expect(await startsOf(ben)).toEqual([...earlierStarts, ...bothStarts]);
+  });
+
+  it("ignores a departure that is read again after the member rejoined", async () => {
+    await publishLeave(ben, 2);
+    await publishJoin(ben, 3);
+    await publishItem(mealPlanItemCreatedV3, 1, payload([ben]));
+    await deliver();
+
+    await publishLeave(ben, 2);
+    await deliver();
+
+    expect(await startsOf(ben)).toEqual(bothStarts);
   });
 });

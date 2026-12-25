@@ -3,6 +3,7 @@
 
 import { withFamilyContext, type ModuleTransaction } from "@offgrid/db";
 import { MEAL_PLAN_SOURCE_TYPE } from "../../domain/meal-plan-source.js";
+import { findDepartedMembers } from "../../infrastructure/source-audiences/find-departed-members.js";
 import { findSourceAudience } from "../../infrastructure/source-audiences/find-source-audience.js";
 import { writeSourceAudience } from "../../infrastructure/source-audiences/write-source-audience.js";
 import type { FamilyMealPlanItemEventInput } from "../../types.js";
@@ -19,7 +20,8 @@ export const syncFamilyMealPlanItem = async (
   if (audience !== null && (audience.isRemoved || audience.sourceVersion >= item.sourceVersion)) {
     return;
   }
-  const userIds = [...assigneeUserIds].sort();
+  const departed = await findDepartedMembers(tx, familyId);
+  const userIds = assigneeUserIds.filter((userId) => !departed.includes(userId)).sort();
   const unassigned = (audience?.userIds ?? []).filter((userId) => !userIds.includes(userId));
   for (const userId of unassigned) {
     await removeMealPlanItemEvents(tx, { userId, itemId: item.itemId });

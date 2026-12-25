@@ -6,6 +6,8 @@ import type { CurrentUserId } from "@offgrid/http";
 import type {
   CALENDAR_COLORS,
   CalendarEventResponse,
+  familyMemberAddedV1,
+  familyMemberRemovedV1,
   MealPlanItemPrepStep,
   mealPlanItemCreatedV1,
   mealPlanItemCreatedV2,
@@ -216,6 +218,14 @@ export interface SourceAudienceRecord extends SourceKey {
   readonly isRemoved: boolean;
 }
 
+export interface SourceMemberChange {
+  readonly familyId: string;
+  readonly userId: string;
+  readonly sourceVersion: number;
+  readonly isDeparted: boolean;
+  readonly occurredAt: Date;
+}
+
 export interface EventSlot {
   readonly startsAt: Date;
   readonly endsAt: Date;
@@ -255,6 +265,9 @@ export type MealPlanItemEvent =
   | EventOf<typeof mealPlanItemCreatedV3>
   | EventOf<typeof mealPlanItemUpdatedV3>
   | EventOf<typeof mealPlanItemRemovedV2>;
+
+export type MealPlanSubscriptionEvent =
+  MealPlanItemEvent | EventOf<typeof familyMemberAddedV1> | EventOf<typeof familyMemberRemovedV1>;
 
 export interface SourceLinkRow extends Omit<SourceLinkRecord, "plannedDate"> {
   readonly plannedDate: Date | null;
