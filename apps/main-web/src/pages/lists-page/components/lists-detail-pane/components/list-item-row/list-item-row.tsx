@@ -8,6 +8,7 @@ import { ListItemAssigneeMenu } from "../list-item-assignee-menu/list-item-assig
 import { ListItemTextEditor } from "../list-item-text-editor/list-item-text-editor.js";
 import { listItemDoneTextStyle, listItemRowStyle } from "./styles.js";
 import type { ListItemRowProps } from "./types.js";
+import { MentionedText } from "../../../../../../mentions/components/mentioned-text/mentioned-text.js";
 
 export const ListItemRow = ({ item, readOnly, assignees, handlers }: ListItemRowProps) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -16,6 +17,8 @@ export const ListItemRow = ({ item, readOnly, assignees, handlers }: ListItemRow
     return (
       <li data-testid="list-item-row" data-item-id={item.id} style={listItemRowStyle}>
         <ListItemTextEditor
+          listId={item.listId}
+          placement="desktop"
           initialText={item.text}
           onCancel={() => setIsEditing(false)}
           onSave={(text) => {
@@ -42,7 +45,9 @@ export const ListItemRow = ({ item, readOnly, assignees, handlers }: ListItemRow
         onChange={(event) => handlers.onToggle(item, event.target.checked)}
         label={
           <span style={item.checked ? listItemDoneTextStyle : undefined}>
-            <Text variant="body" value={item.text} />
+            <Text variant="body">
+              <MentionedText text={item.text} mentions={item.mentions} />
+            </Text>
           </span>
         }
       />

@@ -9,45 +9,8 @@ import { itemRowOf } from "../support/list-pages/item-row-of.js";
 import { openListDetail } from "../support/list-pages/open-list-detail.js";
 import { openShareDialogFor } from "../support/list-share/open-share-dialog-for.js";
 import { shareDialogOf } from "../support/list-share/share-dialog-of.js";
-import { openNewListDialog } from "../support/list-ui/open-new-list-dialog.js";
 
-const { Given, When, Then } = createBdd(test);
-
-When("Anna opens the new list dialog on a desktop screen", async ({ page }) => {
-  await openNewListDialog(page, "/lists/all", DESKTOP_VIEWPORT);
-});
-
-When("Anna opens the new list dialog on a phone", async ({ page }) => {
-  await openNewListDialog(page, "/lists", PHONE_VIEWPORT);
-});
-
-Given("Anna has opened the new list dialog", async ({ page }) => {
-  await openNewListDialog(page, "/lists/all", DESKTOP_VIEWPORT);
-});
-
-Then("the new list dialog asks for a name, a type and a place", async ({ page }) => {
-  await expect(page.getByTestId("new-list-name")).toBeVisible();
-  await expect(page.getByTestId("segmented-option-general")).toBeVisible();
-  await expect(page.getByTestId("segmented-option-shopping")).toBeVisible();
-  await expect(page.getByTestId("new-list-where")).toBeVisible();
-});
-
-When("Anna submits the new list dialog without a name", async ({ page }) => {
-  await page.getByTestId("new-list-submit").click();
-});
-
-Then("Anna is asked to enter a name for the list", async ({ page }) => {
-  await expect(page.getByTestId("new-list-dialog").getByRole("alert")).toBeVisible();
-});
-
-When(
-  /^Anna types the name "([^"]*)" and cancels the new list dialog$/,
-  async ({ page }, title: string) => {
-    await page.getByTestId("new-list-name").fill(title);
-    await page.getByTestId("new-list-cancel").click();
-    await expect(page.getByTestId("new-list-dialog")).toHaveCount(0);
-  },
-);
+const { When, Then } = createBdd(test);
 
 When(
   /^Anna chooses to move the list "([^"]*)" to the trash$/,

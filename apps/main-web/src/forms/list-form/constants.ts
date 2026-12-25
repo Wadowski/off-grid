@@ -1,12 +1,23 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { ListType } from "@offgrid/contracts";
-import type { SegmentedControlOption } from "@offgrid/ui";
+import type { ListTitleFormCopy } from "./types.js";
 
-export const PERSONAL_PLACE_VALUE = "";
+export const NEW_LIST_FORM_COPY: ListTitleFormCopy = {
+  testIdPrefix: "new-list",
+  submitTextId: "lists.create.submit",
+  submittingTextId: "lists.create.submitting",
+};
 
-export const LIST_TYPE_OPTIONS: readonly SegmentedControlOption<ListType>[] = [
-  { value: "general", labelTextId: "lists.list.typeGeneral" },
-  { value: "shopping", labelTextId: "lists.list.typeShopping" },
-];
+export const RENAME_LIST_FORM_COPY: ListTitleFormCopy = {
+  testIdPrefix: "rename-list",
+  submitTextId: "lists.rename.submit",
+  submittingTextId: "lists.rename.submitting",
+};
+
+export const LIST_TITLE_ERROR_TEXT_IDS = {
+  required: "lists.create.titleRequired",
+  tooLong: "lists.create.titleTooLong",
+} as const;
+
+export const PERSONAL_SPACE_VALUE = "personal";

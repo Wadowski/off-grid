@@ -31,18 +31,18 @@ vi.mock("../../../list-event-section/list-event-section.js", () => ({
   ),
 }));
 
-const buildScreen = (listType: string, canCreateEvent: boolean) => ({
+const buildScreen = (listType: string, canEdit: boolean) => ({
   detail: {
     resource: {
       status: "ready",
-      list: { id: "l1", title: "Groceries", listType, ownerFamilyId: null },
+      list: { id: "l1", title: "Groceries", mentions: [], listType, ownerFamilyId: null },
     },
   },
   items: { state: { status: "ready", items: [], notice: "none" } },
   actions: { add: vi.fn() },
   assignees: [],
-  readOnly: !canCreateEvent,
-  canCreateEvent,
+  readOnly: !canEdit,
+  canEdit,
   groups: { open: [], done: [] },
   isLoading: false,
   isFailed: false,
@@ -53,6 +53,20 @@ const buildScreen = (listType: string, canCreateEvent: boolean) => ({
 describe("ListDetailBody", () => {
   afterEach(() => {
     cleanup();
+  });
+
+  it("offers rename to a person who may edit the list", () => {
+    screenState.value = buildScreen("general", true);
+    render(<ListDetailBody listId="l1" />);
+
+    expect(screen.getByRole("button", { name: "Rename list" })).toBeInTheDocument();
+  });
+
+  it("offers no rename to a person who may only view the list", () => {
+    screenState.value = buildScreen("general", false);
+    render(<ListDetailBody listId="l1" />);
+
+    expect(screen.queryByRole("button", { name: "Rename list" })).toBeNull();
   });
 
   it("lets an editor create a calendar event from a shopping list", () => {

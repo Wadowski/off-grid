@@ -3,10 +3,6 @@
 
 import type { ListItemsState } from "./types.js";
 
-export const LIST_ITEM_CONFLICT_STATUS = 409;
-
-export const LIST_ITEM_CONFLICT_CODE = "VERSION_CONFLICT";
-
 export const EMPTY_LIST_ITEMS_STATE: ListItemsState = {
   status: "loading",
   items: [],

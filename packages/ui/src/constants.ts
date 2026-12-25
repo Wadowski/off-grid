@@ -220,3 +220,5 @@ export const EMPTY_STATE_DEFAULT_ICON_SIZE = "24px";
 export const EMPTY_STATE_DEFAULT_ICON_TILE_SIZE = "3rem";
 
 export const EMPTY_STATE_DEFAULT_PADDING = cssVar("space-6");
+
+export const MAX_BAR_HEIGHT_REM = { default: 7.5, compact: 6 } as const;

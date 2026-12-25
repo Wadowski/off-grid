@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { toMemberListFamilyId } from "../../../../../../lists/calendar-event/to-member-list-family-id.js";
 import { useListEventCreation } from "../../../../../../lists/calendar-event/use-list-event-creation.js";
@@ -10,6 +11,7 @@ import type { ListsOutletContext } from "../../../../../../lists/types.js";
 import { ListHeaderActions } from "../../../list-header-actions/list-header-actions.js";
 import { ListEventSection } from "../../../list-event-section/list-event-section.js";
 import { ListLinksSection } from "../../../list-links-section/list-links-section.js";
+import { RenameListDialog } from "../../../rename-list-dialog/rename-list-dialog.js";
 import { useListDetailScreen } from "../../../../../../lists/items/use-list-detail-screen.js";
 import { ListDetailHeader } from "../list-detail-header/list-detail-header.js";
 import { ListDetailStatus } from "../list-detail-status/list-detail-status.js";
@@ -26,7 +28,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
     actions,
     assignees,
     readOnly,
-    canCreateEvent,
+    canEdit,
     canManage,
     groups,
     isLoading,
@@ -36,6 +38,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
   } = useListDetailScreen(listId);
   const families = useOutletContext<ListsOutletContext | undefined>()?.families ?? [];
   const eventCreation = useListEventCreation(listId);
+  const [renaming, setRenaming] = useState(false);
   const loadedList = detail.resource.status === "ready" ? detail.resource.list : null;
   const readyList = isReady ? loadedList : null;
   const spaceName = toFamilyName(families, loadedList?.ownerFamilyId ?? null);
@@ -43,7 +46,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
   const links = useListLinks(
     readyList?.id,
     toMemberListFamilyId(readyList?.ownerFamilyId ?? null, families),
-    canCreateEvent ? "edit" : "view",
+    canEdit ? "edit" : "view",
   );
 
   const renderContent = () => {
@@ -78,6 +81,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
       {loadedList === null ? null : (
         <ListDetailHeader
           title={loadedList.title}
+          mentions={loadedList.mentions}
           listType={loadedList.listType}
           spaceName={spaceName}
           viewOnly={readOnly}
@@ -92,6 +96,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
               />
             ) : null
           }
+          onRename={canEdit ? () => setRenaming(true) : undefined}
         />
       )}
       {items.state.notice === "none" ? null : (
@@ -111,20 +116,22 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
           key={shoppingList.id}
           listId={shoppingList.id}
           listTitle={shoppingList.title}
-          canCreate={canCreateEvent}
+          canCreate={canEdit}
           compact={false}
           creation={eventCreation}
           links={links}
         />
       )}
       {readyList === null ? null : (
-        <ListLinksSection
-          listId={readyList.id}
-          links={links}
-          variant="full"
-          canEdit={canCreateEvent}
-        />
+        <ListLinksSection listId={readyList.id} links={links} variant="full" canEdit={canEdit} />
       )}
+      {renaming && loadedList !== null ? (
+        <RenameListDialog
+          list={loadedList}
+          onChanged={detail.applyList}
+          onClose={() => setRenaming(false)}
+        />
+      ) : null}
     </section>
   );
 };

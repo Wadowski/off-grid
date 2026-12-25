@@ -17,6 +17,7 @@ import {
   trashListAs,
 } from "../support/factories/lists.js";
 import type { ListsWorld, ListTypeName } from "../support/factories/types.js";
+import { addFieldOf } from "../support/list-screens.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { holdResponseUntilReleased } from "../support/hold-response-until-released.js";
 import { releaseHeld } from "../support/release-held-get.js";
@@ -36,7 +37,6 @@ const ANNA = "Anna";
 const BEN = "Ben";
 const ITEMS_ROUTE = /\/api\/lists\/[^/]+\/items/;
 const ITEMS_HELD_KEY = "list-items";
-const ADD_FIELD_NAME = "Add an item";
 const ITEM_SHEET_TEST_ID = "mobile-item-sheet";
 const SHOPPING_ITEM_ACTIONS = ["Mark as bought", "Assign", "Edit text", "Move to trash"];
 
@@ -111,8 +111,6 @@ const actionsButtonOf = (page: Page, text: string): Locator =>
 
 const assigneeButtonOf = (page: Page, text: string): Locator =>
   itemRowOf(page, text).getByTestId("list-item-assignee");
-
-const addFieldOf = (page: Page): Locator => page.getByRole("combobox", { name: ADD_FIELD_NAME });
 
 const openPhonePath = async (page: Page, path: string): Promise<void> => {
   await page.setViewportSize({ width: PHONE_WIDTH, height: PHONE_HEIGHT });

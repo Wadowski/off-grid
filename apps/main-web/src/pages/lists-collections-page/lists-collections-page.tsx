@@ -11,9 +11,7 @@ import {
   foldersHeaderTitleStyle,
 } from "@offgrid/ui";
 import { useOutletContext } from "react-router-dom";
-import { LISTS_DEFAULT_VIEW } from "../../lists/constants.js";
 import type { ListsOutletContext } from "../../lists/types.js";
-import { NewListBar } from "../lists-page/components/new-list-bar/new-list-bar.js";
 import { CollectionsRows } from "./components/collections-rows/collections-rows.js";
 import { listsCollectionsPageStyle } from "./styles.js";
 
@@ -73,7 +71,6 @@ export const ListsCollectionsPage = () => {
         }
       />
       {renderBody()}
-      <NewListBar view={LISTS_DEFAULT_VIEW} count={rail.counts.all} />
     </section>
   );
 };

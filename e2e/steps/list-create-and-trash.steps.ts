@@ -4,61 +4,17 @@
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { sessionOf } from "../support/factories/calendar-events.js";
-import {
-  countListsAs,
-  listListItemsAs,
-  trashListAs,
-  trashListItemAs,
-} from "../support/factories/lists.js";
+import { listListItemsAs, trashListAs, trashListItemAs } from "../support/factories/lists.js";
 import { ensureSignedIn } from "../support/ensure-signed-in.js";
 import { test } from "../support/fixtures.js";
 import { listedItemOf } from "../support/list-items-of.js";
-import { openListsAs } from "../support/list-browsers/open-lists-as.js";
-import { pageOpenedFor } from "../support/list-browsers/page-opened-for.js";
 import { cardTitled } from "../support/list-pages/card-titled.js";
 import { itemRowOf } from "../support/list-pages/item-row-of.js";
 import { openListDetail } from "../support/list-pages/open-list-detail.js";
 import { openListsPage } from "../support/list-pages/open-lists-page.js";
-import { createListInWeb } from "../support/list-ui/create-list-in-web.js";
 import { storedListNamed } from "../support/stored-list-named.js";
 
 const { Given, When, Then } = createBdd(test);
-
-const TYPE_LABELS = { general: "General", shopping: "Shopping" } as const;
-
-When(/^Anna creates a general list "([^"]*)"$/, async ({ page, world }, title: string) => {
-  await createListInWeb(page, world, title, "general");
-});
-
-When(/^Anna creates a shopping list "([^"]*)"$/, async ({ page, world }, title: string) => {
-  await createListInWeb(page, world, title, "shopping");
-});
-
-Then(/^Anna sees the list "([^"]*)" in her lists$/, async ({ page, world }, title: string) => {
-  await ensureSignedIn(page, world);
-  await openListsPage(page);
-  await expect(cardTitled(page, title)).toBeVisible();
-});
-
-Then(
-  /^the list "([^"]*)" is of type (general|shopping)$/,
-  async ({ page }, title: string, listType: string) => {
-    await expect(cardTitled(page, title).getByTestId("list-card-type")).toHaveText(
-      TYPE_LABELS[listType as keyof typeof TYPE_LABELS],
-    );
-  },
-);
-
-When("Ben opens his lists", async ({ browser, world }) => {
-  await openListsAs(browser, world, "Ben");
-});
-
-Then(/^Ben sees no list "([^"]*)"$/, async ({ world }, title: string) => {
-  const page = pageOpenedFor(world, "Ben");
-  await openListsPage(page);
-  await expect(page.getByTestId("lists-rail")).toBeVisible();
-  await expect(cardTitled(page, title)).toHaveCount(0);
-});
 
 When(/^Anna deletes the list "([^"]*)"$/, async ({ page, world }, title: string) => {
   await ensureSignedIn(page, world);
@@ -116,9 +72,3 @@ Then(
     await expect(itemRowOf(page, text)).toHaveCount(0);
   },
 );
-
-Then("Anna has no lists", async ({ world }) => {
-  const counted = await countListsAs(world.api, await sessionOf(world, "Anna"));
-  expect(counted.status).toBe(200);
-  expect(counted.body).toMatchObject({ all: 0 });
-});

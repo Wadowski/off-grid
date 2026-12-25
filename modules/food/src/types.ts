@@ -13,6 +13,7 @@ import type {
   foodMealPlanMemberAccessSchema,
   foodMealPlanScopeFilterSchema,
   foodMealPlanScopeSchema,
+  FoodMemberNutrition,
   updateFoodMealPlanItemRequestSchema,
   MealPlanItemPrepStep,
 } from "@offgrid/contracts";
@@ -374,9 +375,7 @@ export interface MealSearchInput {
   readonly cursor?: NameCursor | undefined;
 }
 
-export interface MealSearchRecord extends MealRecord {
-  readonly nutrition: ComputedMealVersionNutrition;
-}
+export type MealSearchRecord = WithNutrition<MealRecord>;
 
 export interface MealPage {
   readonly records: readonly MealSearchRecord[];
@@ -534,3 +533,41 @@ export type SetMealPlanNotesRequest = z.infer<typeof setFoodMealPlanNotesRequest
 export type SetMealPlanItemAssigneesRequest = z.infer<
   typeof setFoodMealPlanItemAssigneesRequestSchema
 >;
+
+export interface MemberNutritionRequest {
+  readonly member: string;
+  readonly from: string;
+  readonly to: string;
+  readonly locale: FoodLocale;
+}
+
+export interface MemberPlannedMeal {
+  readonly date: string;
+  readonly itemId: string;
+  readonly mealId: string;
+  readonly mealVersionId: string;
+  readonly versionServings: number;
+  readonly foodType: MealPlanFoodType;
+  readonly startTime: string;
+  readonly title: string;
+  readonly servings: number;
+}
+
+export interface VersionToRead {
+  readonly mealVersionId: string;
+  readonly servings: number;
+}
+
+export type WithNutrition<Item> = Item & {
+  readonly nutrition: ComputedMealVersionNutrition;
+};
+
+export type PlannedMealNutrition = WithNutrition<MemberPlannedMeal>;
+
+export type MemberNutritionSummary = Omit<FoodMemberNutrition, "member">;
+
+export type NutrientTotal = FoodMemberNutrition["totals"][number];
+
+export type NutritionMeal = FoodMemberNutrition["days"][number]["meals"][number];
+
+export type DietTypeCount = FoodMemberNutrition["dietTypes"][number];

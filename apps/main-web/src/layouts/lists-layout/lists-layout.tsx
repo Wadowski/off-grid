@@ -25,6 +25,7 @@ export const ListsLayout = () => {
   const shared = useListSharedWithMe();
   useListsChanged(() => {
     void rail.refresh();
+    void shared.refresh();
   });
 
   if (

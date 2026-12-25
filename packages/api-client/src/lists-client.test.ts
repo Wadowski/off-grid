@@ -310,30 +310,33 @@ describe("createListsClient getList", () => {
   });
 });
 
-const NEW_LIST = {
+const storedList = {
   id: LIST_ID,
-  ownerUserId: null,
-  ownerFamilyId: FAMILY_ID,
+  ownerUserId: "2d9b7c14-5e3a-4f81-a6c2-9b0d1e2f3a4b",
+  ownerFamilyId: null,
   title: "Groceries",
   listType: "shopping",
+  version: 1,
+  mentions: [],
+  createdAt: "2026-01-01T00:00:00.000Z",
+  updatedAt: "2026-01-01T00:00:00.000Z",
   archived: false,
   deletedAt: null,
-  version: 1,
-  createdAt: "2026-12-18T10:00:00.000Z",
-  updatedAt: "2026-12-18T10:00:00.000Z",
-  mentions: [],
 };
 
 describe("createListsClient createList", () => {
-  it("creates a family list with the chosen family header", async () => {
-    const { lists, transport } = listsWith(NEW_LIST);
+  it("posts the list with the family header for a family list", async () => {
+    const { lists, transport } = listsWith({
+      ...storedList,
+      ownerUserId: null,
+      ownerFamilyId: FAMILY_ID,
+    });
 
-    const created = await lists.createList(
+    await lists.createList(
       { scope: "family", title: "Groceries", listType: "shopping" },
       FAMILY_ID,
     );
 
-    expect(created.title).toBe("Groceries");
     const [url, init] = transport.mock.calls[0];
     expect(String(url)).toBe(`${BASE_URL}/lists`);
     expect(init?.method).toBe("POST");
@@ -344,11 +347,47 @@ describe("createListsClient createList", () => {
     });
     expect(new Headers(init?.headers).get("x-offgrid-family-id")).toBe(FAMILY_ID);
   });
+
+  it("sends no family header for a personal list", async () => {
+    const { lists, transport } = listsWith(storedList);
+
+    await lists.createList({ scope: "personal", title: "Groceries" }, FAMILY_ID);
+
+    const [, init] = transport.mock.calls[0];
+    expect(new Headers(init?.headers).get("x-offgrid-family-id")).toBeNull();
+  });
+});
+
+describe("createListsClient updateList", () => {
+  it("patches the title with the expected version", async () => {
+    const { lists, transport } = listsWith({ ...storedList, version: 2 });
+
+    await lists.updateList(LIST_ID, { title: "Groceries", expectedVersion: 1 });
+
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists/${LIST_ID}`);
+    expect(init?.method).toBe("PATCH");
+    expect(JSON.parse(String(init?.body))).toEqual({ title: "Groceries", expectedVersion: 1 });
+  });
+});
+
+describe("createListsClient listListMentionables", () => {
+  it("reads the people who can be mentioned", async () => {
+    const users = [{ userId: "2d9b7c14-5e3a-4f81-a6c2-9b0d1e2f3a4b", displayName: "Ben" }];
+    const { lists, transport } = listsWith({ users });
+
+    await expect(lists.listListMentionables(LIST_ID)).resolves.toEqual({ users });
+    const [url] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists/${LIST_ID}/mentionables`);
+  });
 });
 
 describe("createListsClient trashList", () => {
   it("deletes the list and returns the trashed list", async () => {
-    const { lists, transport } = listsWith({ ...NEW_LIST, deletedAt: "2026-12-19T10:00:00.000Z" });
+    const { lists, transport } = listsWith({
+      ...storedList,
+      deletedAt: "2026-12-19T10:00:00.000Z",
+    });
 
     const trashed = await lists.trashList(LIST_ID);
 

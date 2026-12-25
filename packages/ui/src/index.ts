@@ -192,7 +192,11 @@ export type {
 } from "./suggestion-picker/types.js";
 export { MentionPicker } from "./mention-picker/mention-picker.js";
 export type { MoveDialogSection } from "./move-dialog/types.js";
-export type { MentionPickerViewModel } from "./mention-picker/types.js";
+export type {
+  MentionPickerAnchor,
+  MentionPickerPlacement,
+  MentionPickerViewModel,
+} from "./mention-picker/types.js";
 export { FolderRow } from "./mobile-collections/folder-row/folder-row.js";
 export { FolderSection } from "./mobile-collections/folder-section/folder-section.js";
 export { SectionHeading } from "./mobile-collections/section-heading/section-heading.js";
@@ -208,3 +212,8 @@ export {
 } from "./mobile-collections/folders-header/styles.js";
 export { FoldersSkeleton } from "./mobile-collections/folders-skeleton/folders-skeleton.js";
 export { FoldersError } from "./mobile-collections/folders-error/folders-error.js";
+export { DayBarChart } from "./day-bar-chart/day-bar-chart.js";
+export type { DayBar } from "./day-bar-chart/types.js";
+export { NutrientTile } from "./nutrient-tile/nutrient-tile.js";
+export { NutrientTable } from "./nutrient-table/nutrient-table.js";
+export type { NutrientTableRow } from "./nutrient-table/types.js";

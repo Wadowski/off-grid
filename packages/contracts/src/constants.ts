@@ -134,3 +134,5 @@ export const FOOD_PLAN_DEFAULT_START_TIMES = {
   dinner: "18:00",
   snack: "16:00",
 } as const;
+
+export const MAX_PLAN_RANGE_DAYS = 62;

@@ -2,36 +2,11 @@
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
 @module:lists @ui
-Feature: The controls to create, trash and share lists
+Feature: The controls to trash and share lists
 
-  A person creates a list, moves a list to the trash and shares a list from the
+  A person moves a list to the trash and shares a list from the
   lists page, on a desktop screen and on a phone. A person who can only view a
   list sees that, and has none of these controls.
-
-  @screen:lists-desktop-new
-  Scenario: The new list dialog on a desktop screen
-    Given I am signed in as "Anna Kowalska", a regular member
-    When Anna opens the new list dialog on a desktop screen
-    Then the new list dialog asks for a name, a type and a place
-
-  @screen:lists-mobile-new
-  Scenario: The new list dialog on a phone
-    Given I am signed in as "Anna Kowalska", a regular member
-    When Anna opens the new list dialog on a phone
-    Then the new list dialog asks for a name, a type and a place
-
-  Scenario: A list without a name is not created
-    Given I am signed in as "Anna Kowalska", a regular member
-    And Anna has opened the new list dialog
-    When Anna submits the new list dialog without a name
-    Then Anna is asked to enter a name for the list
-    And Anna has no lists
-
-  Scenario: Cancelling the new list dialog creates nothing
-    Given I am signed in as "Anna Kowalska", a regular member
-    And Anna has opened the new list dialog
-    When Anna types the name "Groceries" and cancels the new list dialog
-    Then Anna has no lists
 
   @screen:lists-desktop-trash-confirm
   Scenario: Moving a list to the trash asks for confirmation
@@ -75,8 +50,6 @@ Feature: The controls to create, trash and share lists
   Scenario: The list dialogs have no accessibility violations in light and dark themes
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
-    When Anna opens the new list dialog on a desktop screen
-    Then the lists page has no accessibility violations in the light and dark themes
     When Anna chooses to move the list "Groceries" to the trash
     Then the lists page has no accessibility violations in the light and dark themes
     When Anna opens the share dialog for the list "Groceries" on a desktop screen
@@ -87,8 +60,6 @@ Feature: The controls to create, trash and share lists
   Scenario: The list dialogs on a phone have no accessibility violations in light and dark themes
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal shopping list "Groceries"
-    When Anna opens the new list dialog on a phone
-    Then the lists page has no accessibility violations in the light and dark themes
     When Anna opens the list actions of "Groceries" on a phone
     Then the list actions offer to move the list to the trash
     And the lists page has no accessibility violations in the light and dark themes

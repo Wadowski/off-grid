@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { FoodMemberNutrition } from "@offgrid/contracts";
 import type { ListItemBody, StoredList } from "./factories/types.js";
 
 export type PageColumnMeasurement = {
@@ -133,4 +134,13 @@ export type CoverPhoto = { id: string; name: string };
 export type ListedItem = {
   readonly list: StoredList;
   readonly item: ListItemBody & { readonly text: string; readonly status: string };
+};
+
+export type FoodNutritionBody = Pick<
+  FoodMemberNutrition,
+  "days" | "totals" | "daysWithMeals" | "mealCount" | "partialMeals"
+>;
+
+export type FoodMealListBody = {
+  meals: FoodMealBody[];
 };

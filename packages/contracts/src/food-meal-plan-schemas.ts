@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { z } from "zod";
+import { checkFoodPlanRange } from "./check-food-plan-range.js";
 import {
   foodMealPlanAssigneeInputsSchema,
   foodMealPlanAssigneeSchema,
@@ -12,7 +13,6 @@ import {
 } from "./food-meal-plan-scope-schemas.js";
 import { foodMealIdSchema } from "./food-meal-schemas.js";
 import { foodPlanDateSchema } from "./food-plan-date-schema.js";
-import { foodPlanDayCount } from "./food-plan-day-count.js";
 import {
   foodPlanItemStatusSchema,
   foodPlanStartTimeSchema,
@@ -20,8 +20,6 @@ import {
 } from "./food-plan-types-schema.js";
 import { timestampSchema } from "./timestamp-schema.js";
 import { uuidSchema } from "./uuid-schema.js";
-
-export const MAX_PLAN_RANGE_DAYS = 62;
 
 const durationSchema = z.number().int().min(1).max(1440);
 
@@ -48,17 +46,7 @@ export const foodMealPlanRangeQuerySchema = z
     to: foodPlanDateSchema,
     scope: foodMealPlanScopeFilterSchema.optional(),
   })
-  .superRefine((range, context) => {
-    if (range.from > range.to) {
-      context.addIssue({ code: "custom", path: ["to"], message: "to is before from." });
-    } else if (foodPlanDayCount(range.from, range.to) > MAX_PLAN_RANGE_DAYS) {
-      context.addIssue({
-        code: "custom",
-        path: ["to"],
-        message: `The range is longer than ${MAX_PLAN_RANGE_DAYS} days.`,
-      });
-    }
-  });
+  .superRefine(checkFoodPlanRange);
 
 export const addFoodMealPlanItemRequestSchema = z
   .strictObject({

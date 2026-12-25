@@ -24,6 +24,7 @@ export const ListSummaryCard = ({
   selected,
   icon,
   title,
+  titleContent,
   untitledTextId,
   meta,
   timeLabel,
@@ -47,7 +48,11 @@ export const ListSummaryCard = ({
           </IconTile>
           <span style={listSummaryCardBodyStyle}>
             <span style={listSummaryCardTitleRowStyle}>
-              {title.trim().length === 0 ? (
+              {titleContent !== undefined ? (
+                <Text variant="subheading" data-testid={testIds.title}>
+                  {titleContent}
+                </Text>
+              ) : title.trim().length === 0 ? (
                 <Text variant="subheading" textId={untitledTextId} data-testid={testIds.title} />
               ) : (
                 <Text variant="subheading" value={title} data-testid={testIds.title} />

@@ -10,9 +10,10 @@ export const listFormStyle: CSSProperties = {
   textAlign: "left",
 };
 
-export const listFormGroupStyle: CSSProperties = {
+export const listFormFieldStyle: CSSProperties = {
   display: "grid",
-  gap: tokens.space[2],
+  gap: tokens.space[1],
+  minWidth: 0,
 };
 
 export const listFormActionsStyle: CSSProperties = {

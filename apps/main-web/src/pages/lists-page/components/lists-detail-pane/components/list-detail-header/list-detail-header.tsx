@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { IconTile, MaterialIcon, Text, cssVar } from "@offgrid/ui";
+import { ListRenameButton } from "../../../list-rename-button/list-rename-button.js";
 import { ListDetailProgress } from "../list-detail-progress/list-detail-progress.js";
 import {
   listDetailHeaderStyle,
@@ -10,15 +11,18 @@ import {
   listDetailTitleRowStyle,
 } from "./styles.js";
 import type { ListDetailHeaderProps } from "./types.js";
+import { MentionedText } from "../../../../../../mentions/components/mentioned-text/mentioned-text.js";
 
 export const ListDetailHeader = ({
   title,
+  mentions,
   listType,
   spaceName,
   doneCount,
   totalCount,
   viewOnly = false,
   actions,
+  onRename,
 }: ListDetailHeaderProps) => (
   <header data-testid="list-detail-header" style={listDetailHeaderStyle}>
     <div style={listDetailTitleRowStyle}>
@@ -37,7 +41,9 @@ export const ListDetailHeader = ({
         {title.length === 0 ? (
           <Text variant="heading" textId="lists.list.untitled" />
         ) : (
-          <Text variant="heading" value={title} />
+          <Text variant="heading">
+            <MentionedText text={title} mentions={mentions} />
+          </Text>
         )}
         <div className="og-meta-list" style={listDetailMetaStyle}>
           <Text
@@ -48,6 +54,7 @@ export const ListDetailHeader = ({
           {viewOnly ? <Text variant="caption" textId="lists.shared.viewOnly" /> : null}
         </div>
       </div>
+      {onRename === undefined ? null : <ListRenameButton onClick={onRename} />}
       {actions}
     </div>
     {totalCount === 0 ? null : (

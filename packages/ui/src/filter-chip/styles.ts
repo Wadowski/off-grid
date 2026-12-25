@@ -32,6 +32,17 @@ export const filterChipSelectedStyle: CSSProperties = {
   color: cssVar("color-primary"),
 };
 
+export const filterChipOutlinedStyle: CSSProperties = {
+  paddingLeft: cssVar("space-2"),
+  borderWidth: "2px",
+  borderColor: cssVar("color-surface-2"),
+  color: cssVar("color-fg"),
+};
+
+export const filterChipOutlinedSelectedStyle: CSSProperties = {
+  borderColor: cssVar("color-accent"),
+};
+
 export const filterChipCountStyle: CSSProperties = {
   fontVariantNumeric: "tabular-nums",
 };

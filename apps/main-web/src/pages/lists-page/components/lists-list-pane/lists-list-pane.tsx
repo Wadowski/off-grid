@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOutletContext } from "react-router-dom";
 import { useDebouncedValue } from "../../../../files/use-debounced-value.js";
+import { PHONE_CHROME_MEDIA_QUERY } from "../../../../constants.js";
 import { LISTS_LIST_FILTER_DEBOUNCE_MS } from "../../../../lists/constants.js";
 import { readListsSortPreference } from "../../../../lists/read-lists-sort-preference.js";
 import { toListCardLabel } from "../../../../lists/to-list-card-label.js";
@@ -15,18 +16,19 @@ import type { ListsOutletContext, ListsSortValue } from "../../../../lists/types
 import { useListsChanged } from "../../../../lists/use-lists-changed.js";
 import { useListsList } from "../../../../lists/use-lists-list.js";
 import { writeListsSortPreference } from "../../../../lists/write-lists-sort-preference.js";
+import { useMediaQuery } from "../../../../media/use-media-query.js";
+import { ListCreateControl } from "../list-create-control/list-create-control.js";
 import { ListsListCard } from "./components/lists-list-card/lists-list-card.js";
 import { ListsListEmpty } from "./components/lists-list-empty/lists-list-empty.js";
 import { ListsListEnd } from "./components/lists-list-end/lists-list-end.js";
 import { ListsListError } from "./components/lists-list-error/lists-list-error.js";
 import { ListsListHeader } from "./components/lists-list-header/lists-list-header.js";
 import { ListsListSkeleton } from "./components/lists-list-skeleton/lists-list-skeleton.js";
-import { NewListButton } from "../new-list-button/new-list-button.js";
 import type { ListsListPaneProps } from "./types.js";
 
 export const ListsListPane = ({ selection, title }: ListsListPaneProps) => {
   const { t } = useTranslation();
-  const { families } = useOutletContext<ListsOutletContext>();
+  const { rail, families } = useOutletContext<ListsOutletContext>();
   const [filterInput, setFilterInput] = useState("");
   const filterText = useDebouncedValue(filterInput, LISTS_LIST_FILTER_DEBOUNCE_MS);
   const [sort, setSort] = useState<ListsSortValue>(readListsSortPreference);
@@ -36,9 +38,11 @@ export const ListsListPane = ({ selection, title }: ListsListPaneProps) => {
     [selection.view, filterText, sort],
   );
   const list = useListsList(request);
+  const phone = useMediaQuery(PHONE_CHROME_MEDIA_QUERY);
 
   useListsChanged(() => {
     void list.refreshQuietly();
+    void rail.refresh();
   });
 
   const changeSort = (value: ListsSortValue) => {
@@ -84,14 +88,15 @@ export const ListsListPane = ({ selection, title }: ListsListPaneProps) => {
     );
   };
 
+  const createControl = (
+    <ListCreateControl view={selection.view} phone={phone} count={list.total} families={families} />
+  );
+
   return (
     <ListPane label={t("lists.list.label")} testId="lists-list-pane" frame="plain">
+      {title}
+      {phone ? null : createControl}
       <ListsListHeader
-        heading={
-          title === undefined
-            ? undefined
-            : { title, action: <NewListButton view={selection.view} /> }
-        }
         filterValue={filterInput}
         onFilterChange={setFilterInput}
         sort={sort}
@@ -101,6 +106,7 @@ export const ListsListPane = ({ selection, title }: ListsListPaneProps) => {
         countKind={isFiltering ? "results" : "items"}
       />
       {renderBody()}
+      {phone ? createControl : null}
     </ListPane>
   );
 };
