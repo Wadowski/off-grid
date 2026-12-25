@@ -13,5 +13,6 @@ export type FilterChipProps = {
   readonly count?: number;
   readonly showCheck?: boolean;
   readonly size?: FilterChipSize;
+  readonly outlined?: boolean;
   readonly "data-testid"?: string;
 };

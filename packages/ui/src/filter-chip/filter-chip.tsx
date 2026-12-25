@@ -6,6 +6,8 @@ import {
   filterChipBaseStyle,
   filterChipCountStyle,
   filterChipDotStyle,
+  filterChipOutlinedSelectedStyle,
+  filterChipOutlinedStyle,
   filterChipSelectedStyle,
   filterChipSizeStyles,
 } from "./styles.js";
@@ -19,6 +21,7 @@ export const FilterChip = ({
   count,
   showCheck = false,
   size = "default",
+  outlined = false,
   ...rest
 }: FilterChipProps) => (
   <button
@@ -29,6 +32,8 @@ export const FilterChip = ({
       ...filterChipBaseStyle,
       ...filterChipSizeStyles[size],
       ...(selected ? filterChipSelectedStyle : {}),
+      ...(outlined ? filterChipOutlinedStyle : {}),
+      ...(outlined && selected ? filterChipOutlinedSelectedStyle : {}),
     }}
     onClick={onToggle}
     {...rest}

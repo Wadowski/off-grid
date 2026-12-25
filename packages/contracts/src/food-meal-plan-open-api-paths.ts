@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { acceptLanguageParameter } from "./food-meal-open-api-paths.js";
-import { MAX_PLAN_RANGE_DAYS } from "./food-meal-plan-schemas.js";
+import { MAX_PLAN_RANGE_DAYS } from "./constants.js";
 
 const jsonContent = (schemaName: string) => ({
   "application/json": { schema: { $ref: `#/components/schemas/${schemaName}` } },

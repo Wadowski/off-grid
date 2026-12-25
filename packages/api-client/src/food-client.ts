@@ -7,6 +7,7 @@ import type {
   FoodMealSearchQuery,
   CreateFoodIngredientRequest,
   FoodIngredientSearchQuery,
+  FoodMemberNutritionQuery,
   MoveFoodMealPlanItemRequest,
   PublishFoodMealVersionRequest,
   FoodMealPlanScopeFilter,
@@ -18,6 +19,8 @@ import {
   createFoodMealRequestSchema,
   foodMealSchema,
   foodMealVersionNutritionSchema,
+  foodMemberNutritionQuerySchema,
+  foodMemberNutritionSchema,
   publishFoodMealVersionRequestSchema,
   addFoodMealPlanItemRequestSchema,
   foodMealPlanItemSchema,
@@ -238,6 +241,17 @@ export const createFoodClient = (client: ApiClient) => ({
       await client.request(
         "POST",
         mealVersionRoute(mealId, versionNumber, foodRoutes.forkMealVersion),
+      ),
+    ),
+
+  getMemberNutrition: async (query: FoodMemberNutritionQuery, signal?: AbortSignal) =>
+    foodMemberNutritionSchema.parse(
+      await client.request(
+        "GET",
+        withNoteListQuery(foodRoutes.nutrition, foodMemberNutritionQuerySchema.parse(query)),
+        undefined,
+        undefined,
+        signal,
       ),
     ),
 

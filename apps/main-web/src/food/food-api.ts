@@ -3,6 +3,7 @@
 
 import type {
   FoodIngredientSearchQuery,
+  FoodMemberNutritionQuery,
   UpdateFoodIngredientRequest,
   CreateFoodIngredientRequest,
   FoodMealSearchQuery,
@@ -69,3 +70,6 @@ export const getMealVersion = (mealId: string, versionNumber: number) =>
 
 export const getMealVersionNutrition = (mealId: string, versionNumber: number) =>
   webFoodClient.getMealVersionNutrition(mealId, versionNumber);
+
+export const getMemberNutrition = (query: FoodMemberNutritionQuery) =>
+  webFoodClient.getMemberNutrition(query);

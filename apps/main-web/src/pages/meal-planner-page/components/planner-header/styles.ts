@@ -30,3 +30,9 @@ export const buttonLabelStyle: CSSProperties = {
   whiteSpace: "nowrap",
   minHeight: "1.5rem",
 };
+
+export const headerTitleRowStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: tokens.space[5],
+};

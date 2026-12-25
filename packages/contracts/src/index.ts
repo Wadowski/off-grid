@@ -52,6 +52,7 @@ export * from "./food-plan-types-schema.js";
 export { FOOD_PLAN_DEFAULT_START_TIMES } from "./constants.js";
 export * from "./food-meal-type-schemas.js";
 export * from "./food-meal-nutrition-schemas.js";
+export * from "./food-nutrition-schemas.js";
 export * from "./ingredient-archived-v1.js";
 export * from "./ingredient-created-v1.js";
 export * from "./ingredient-event-payload-schema.js";

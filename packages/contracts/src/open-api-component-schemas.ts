@@ -69,6 +69,7 @@ import {
   setFoodMealPlanAccessRequestSchema,
 } from "./food-meal-plan-access-schemas.js";
 import { foodUnitListSchema } from "./food-unit-list-schema.js";
+import { foodMemberNutritionSchema } from "./food-nutrition-schemas.js";
 import {
   createFoodIngredientCategoryRequestSchema,
   foodAllergenListSchema,
@@ -175,6 +176,7 @@ export const openApiComponentSchemas = {
   SelectActiveFamilyRequest: selectActiveFamilyRequestSchema,
   FamilyList: familyListSchema,
   FoodUnitList: foodUnitListSchema,
+  FoodMemberNutrition: foodMemberNutritionSchema,
   FoodNutrientList: foodNutrientListSchema,
   FoodAllergenList: foodAllergenListSchema,
   FoodDietTypeList: foodDietTypeListSchema,

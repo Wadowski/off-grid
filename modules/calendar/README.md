@@ -71,7 +71,7 @@ A person may move a meal or prep event ([ADR 0081](../../docs/adr/0081-moving-me
 
 The `v1` created and updated events carry no prep steps, so they only keep the meal event.
 
-A family item's event names the family and no user, and carries the assignee ids ([ADR 0084](../../docs/adr/0084-family-meal-plan-events.md)). Each assignee gets the meal and prep events in their own Meal plan calendar, at the meal time in their own zone. An item with no chosen members names every member at the time it is published. A changed item removes the events of members who are no longer assigned, and a removed item removes those of every assignee.
+A family item's event names the family and no user, and carries the assignee ids ([ADR 0085](../../docs/adr/0085-family-meal-plan-events.md)). Each assignee gets the meal and prep events in their own Meal plan calendar, at the meal time in their own zone. An item with no chosen members names every member at the time it is published. A changed item removes the events of members who are no longer assigned, and a removed item removes those of every assignee.
 
 The same subscription handles `family-member-added-v1` and `family-member-removed-v1`, so they apply in outbox order. A member who leaves loses the events of that family's meals that start after the removal, with their reminders. Events that started at or before it stay, and later item changes and removals leave them alone. A member who joins or rejoins gets events from each item's next change.
 

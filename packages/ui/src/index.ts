@@ -207,3 +207,8 @@ export {
 } from "./mobile-collections/folders-header/styles.js";
 export { FoldersSkeleton } from "./mobile-collections/folders-skeleton/folders-skeleton.js";
 export { FoldersError } from "./mobile-collections/folders-error/folders-error.js";
+export { DayBarChart } from "./day-bar-chart/day-bar-chart.js";
+export type { DayBar } from "./day-bar-chart/types.js";
+export { NutrientTile } from "./nutrient-tile/nutrient-tile.js";
+export { NutrientTable } from "./nutrient-table/nutrient-table.js";
+export type { NutrientTableRow } from "./nutrient-table/types.js";
