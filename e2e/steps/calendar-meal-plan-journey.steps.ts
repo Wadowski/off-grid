@@ -3,10 +3,15 @@
 
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { test } from "../support/fixtures.js";
+import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { bearer, personOf, recordResponse } from "../support/food-meal-helpers.js";
+import { waitForCalendar } from "../support/meal-plan-calendar.js";
 import { createMealWithPrepStep } from "../support/meal-with-prep-step.js";
 
-const { Given } = createBdd(test);
+const { Given, When, Then } = createBdd(test);
+
+const calendarPath = async (world: ScenarioWorld, name: string): Promise<string> =>
+  `/api/calendars/${await waitForCalendar(world, name)}`;
 
 Given(
   "the person has created the meal {string} from their ingredients with the prep step {string} {int} hours ahead",
@@ -21,3 +26,31 @@ Given(
     });
   },
 );
+
+When(
+  "the person tries to rename the {string} calendar to {string}",
+  async ({ world }, calendar: string, newName: string) => {
+    await recordResponse(
+      world,
+      await world.api.patch(await calendarPath(world, calendar), {
+        headers: bearer(personOf(world, "food")),
+        data: { name: newName },
+        failOnStatusCode: false,
+      }),
+    );
+  },
+);
+
+When("the person tries to delete the {string} calendar", async ({ world }, calendar: string) => {
+  await recordResponse(
+    world,
+    await world.api.delete(await calendarPath(world, calendar), {
+      headers: bearer(personOf(world, "food")),
+      failOnStatusCode: false,
+    }),
+  );
+});
+
+Then("the person still has the {string} calendar", async ({ world }, calendar: string) => {
+  await waitForCalendar(world, calendar);
+});

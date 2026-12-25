@@ -29,3 +29,11 @@ Feature: From planned meal to calendar
     When the person changes the planned meal time to "08:30"
     Then the person's "Meal plan" calendar has the event "Breakfast: Hummus" at "08:30" on the day of the meal
     And the person's "Meal plan" calendar has the event "Soak chickpeas for breakfast: Hummus" at "20:00" on the day before the meal
+
+  Scenario: The Meal plan calendar cannot be renamed or deleted
+    Given a signed-in person
+    When the person tries to rename the "Meal plan" calendar to "Food"
+    Then the person is told the calendar is managed by the system
+    When the person tries to delete the "Meal plan" calendar
+    Then the person is told the calendar is managed by the system
+    And the person still has the "Meal plan" calendar
