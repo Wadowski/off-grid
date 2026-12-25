@@ -35,10 +35,11 @@ export type PlannerViewProps = PlannedMealHandlers & {
 };
 
 export type AddMealValues = Required<
-  Omit<AddMealPlanItemInput, "versionNumber" | "scope" | "assignees">
-> & {
-  date: string;
-};
+  Pick<AddMealPlanItemInput, "mealId" | "foodType" | "startTime" | "scope">
+> &
+  Pick<AddMealPlanItemInput, "servings" | "assignees"> & {
+    date: string;
+  };
 
 export type PlannerFamily = {
   readonly familyId: string | null;

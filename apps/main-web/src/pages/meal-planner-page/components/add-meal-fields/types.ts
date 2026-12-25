@@ -7,6 +7,7 @@ export type AddMealFieldsProps = {
   readonly date: string;
   readonly startTime: string;
   readonly servings: string;
+  readonly servingsShown: boolean;
   readonly onDateChange: (date: string) => void;
   readonly onStartTimeChange: (startTime: string) => void;
   readonly onServingsChange: (servings: string) => void;

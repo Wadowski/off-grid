@@ -76,6 +76,9 @@ export const MealPlannerPage = () => {
 
   const addMeal = async ({ date, ...input }: AddMealValues) => {
     await addMealPlanItem(date, input);
+    if (scope !== "all" && scope !== (input.scope === "family" ? "family" : "mine")) {
+      family.setScope("all");
+    }
     void planner.reload();
   };
 
@@ -150,6 +153,7 @@ export const MealPlannerPage = () => {
       {dialog?.kind === "add" ? (
         <AddMealDialog
           days={days}
+          family={familyId === null ? undefined : family}
           initialDate={dialog.date}
           initialFoodType={dialog.foodType}
           onClose={closeDialog}

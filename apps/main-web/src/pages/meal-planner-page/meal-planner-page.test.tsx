@@ -207,6 +207,7 @@ describe("MealPlannerPage", () => {
         foodType: "lunch",
         mealId: MEAL_ID,
         startTime: "13:00",
+        scope: "personal",
         servings: 2,
       }),
     );
@@ -434,5 +435,82 @@ describe("MealPlannerPage", () => {
     showPlans("Family");
 
     expect(total()).toHaveTextContent("420 kcal");
+  });
+
+  const startAddingFamilyMeal = async () => {
+    fireEvent.click(await screen.findByTestId("planner-add-lunch-2026-03-03"));
+    const dialog = await screen.findByTestId("planner-add-dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Family plan" }));
+    fireEvent.click(await within(dialog).findByRole("radio", { name: /Porridge/ }));
+    return dialog;
+  };
+
+  it("adds a family meal for everyone without servings of its own", async () => {
+    signInToFamily("edit");
+    mocks.addMealPlanItem.mockResolvedValue(undefined);
+    renderPlanner();
+
+    const dialog = await startAddingFamilyMeal();
+    expect(within(dialog).queryByTestId("planner-add-servings")).not.toBeInTheDocument();
+    fireEvent.click(within(dialog).getByTestId("planner-add-save"));
+
+    await waitFor(() =>
+      expect(mocks.addMealPlanItem).toHaveBeenCalledWith("2026-03-03", {
+        foodType: "lunch",
+        mealId: MEAL_ID,
+        startTime: "13:00",
+        scope: "family",
+      }),
+    );
+  });
+
+  it("sends the chosen members and leaves out a cleared override", async () => {
+    signInToFamily("edit");
+    const anna = "9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+    mocks.listMealPlanAccess.mockResolvedValue({
+      members: [{ userId: anna, displayName: "Anna", access: "edit" }],
+    });
+    mocks.addMealPlanItem.mockResolvedValue(undefined);
+    renderPlanner();
+
+    const dialog = await startAddingFamilyMeal();
+    fireEvent.click(await within(dialog).findByRole("checkbox", { name: /Anna/ }));
+    fireEvent.change(within(dialog).getByRole("spinbutton", { name: "Servings for Anna" }), {
+      target: { value: "" },
+    });
+    fireEvent.click(within(dialog).getByTestId("planner-add-save"));
+
+    await waitFor(() =>
+      expect(mocks.addMealPlanItem).toHaveBeenCalledWith(
+        "2026-03-03",
+        expect.objectContaining({ assignees: [{ userId: anna }] }),
+      ),
+    );
+  });
+
+  it("cannot add a family meal while the members cannot be loaded", async () => {
+    signInToFamily("edit");
+    mocks.listMealPlanAccess.mockRejectedValue(new Error("refused"));
+    renderPlanner();
+
+    const dialog = await startAddingFamilyMeal();
+
+    expect(
+      await within(dialog).findByText("The family members could not be loaded."),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByTestId("planner-add-save")).toBeDisabled();
+  });
+
+  it("shows both plans again when the added meal would be hidden", async () => {
+    signInToFamily("edit");
+    mocks.addMealPlanItem.mockResolvedValue(undefined);
+    renderPlanner();
+    await screen.findByTestId("meal-planner-week");
+    showPlans("Mine");
+
+    const dialog = await startAddingFamilyMeal();
+    fireEvent.click(within(dialog).getByTestId("planner-add-save"));
+
+    await waitFor(() => expect(slot("dinner")).toHaveTextContent("Pizza"));
   });
 });

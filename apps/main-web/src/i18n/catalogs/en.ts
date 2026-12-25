@@ -1934,6 +1934,18 @@ export const en = {
       everyone: "Everyone",
       noOne: "No one",
       unnamedMember: "Family member",
+      plan: "Plan",
+      planTarget: {
+        personal: "My plan",
+        family: "Family plan",
+      },
+      whoIsEating: "Who is eating",
+      you: "{{name}} (you)",
+      servingsFor: "Servings for {{name}}",
+      servingsInvalid: "Enter servings above 0, up to 1000, with at most 2 decimals.",
+      everyoneHint: "Select no one to plan it for everyone in the family.",
+      membersFailed: "The family members could not be loaded.",
+      retry: "Try again",
       actions: {
         title: "{{meal}}",
         move: "Move to another day",
