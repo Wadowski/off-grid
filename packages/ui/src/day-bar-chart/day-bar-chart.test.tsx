@@ -52,7 +52,7 @@ describe("DayBarChart", () => {
     render(<DayBarChart bars={bars} onSelect={vi.fn()} />);
 
     expect(screen.getByRole("button", { name: "Mon 2: 800 kcal. Show day" }).textContent).toBe(
-      "Mon 2800",
+      "Mon 2 800",
     );
   });
 });

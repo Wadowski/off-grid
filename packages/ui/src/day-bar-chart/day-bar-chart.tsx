@@ -22,7 +22,7 @@ export const DayBarChart = ({ bars, onSelect, size = "default", testId }: DayBar
         style={dayBarButtonStyle}
         onClick={() => onSelect(bar.id)}
       >
-        <span style={dayBarLabelStyle}>{bar.label}</span>
+        <span style={dayBarLabelStyle}>{bar.label}</span>{" "}
         <span style={dayBarValueStyle}>{bar.valueLabel}</span>
         <span aria-hidden="true" style={dayBarStyle(size, bar.ratio, bar.striped)} />
       </button>
