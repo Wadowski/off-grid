@@ -16,6 +16,7 @@ export const DayView = ({
   today,
   itemsOn,
   myItemsOn,
+  notice,
   selected,
   onSelect,
   ...sectionProps
@@ -32,6 +33,7 @@ export const DayView = ({
         itemsOn={itemsOn}
         onSelect={onSelect}
       />
+      {notice}
       <div style={daySummaryStyle} data-testid="planner-day-summary">
         <Text
           variant="status"

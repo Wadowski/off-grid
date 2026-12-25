@@ -19,6 +19,7 @@ export const PlannerHeader = ({
   wide,
   from,
   to,
+  addAllowed,
   scopeFilter,
   onStep,
   onToday,
@@ -50,12 +51,14 @@ export const PlannerHeader = ({
     <div style={headerActionsStyle}>
       {todayButton}
       {findMealsButton}
-      <Button size="small" onClick={onAdd} data-testid="planner-add">
-        <span style={buttonLabelStyle}>
-          <MaterialIcon name="add" size="1.125rem" color="currentColor" />
-          <Text variant="action" element="span" textId="food.planner.addMeal" />
-        </span>
-      </Button>
+      {addAllowed ? (
+        <Button size="small" onClick={onAdd} data-testid="planner-add">
+          <span style={buttonLabelStyle}>
+            <MaterialIcon name="add" size="1.125rem" color="currentColor" />
+            <Text variant="action" element="span" textId="food.planner.addMeal" />
+          </span>
+        </Button>
+      ) : null}
     </div>
   );
   const heading = <Text variant="heading" textId="food.planner.heading" />;

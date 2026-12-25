@@ -1946,6 +1946,8 @@ export const en = {
       everyoneHint: "Select no one to plan it for everyone in the family.",
       membersFailed: "The family members could not be loaded.",
       retry: "Try again",
+      viewOnly: "You can view the family plan. Ask a family member with edit rights to change it.",
+      nothingPlanned: "Nothing planned",
       actions: {
         title: "{{meal}}",
         move: "Move to another day",

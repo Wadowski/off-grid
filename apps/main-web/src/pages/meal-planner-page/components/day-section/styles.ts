@@ -52,3 +52,7 @@ export const sectionAddLabelStyle: CSSProperties = {
   gap: tokens.space[1],
   color: cssVar("color-primary"),
 };
+
+export const nothingPlannedStyle: CSSProperties = {
+  color: cssVar("color-muted"),
+};

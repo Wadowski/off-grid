@@ -8,29 +8,35 @@ import type { PlannedMealHandlers } from "./types.js";
 export const toPlannedMealActions = (
   item: PlannerItem,
   { onView, onMove, onRemove }: PlannedMealHandlers,
-): readonly MenuAction[] => [
-  {
+): readonly MenuAction[] => {
+  const view: MenuAction = {
     id: "view",
     textId: "food.planner.viewMeal",
     icon: "menu_book",
     tone: "default",
     testId: `planner-view-${item.id}`,
     onSelect: () => onView(item),
-  },
-  {
-    id: "move",
-    textId: "food.planner.actions.move",
-    icon: "event_repeat",
-    tone: "default",
-    testId: `planner-move-${item.id}`,
-    onSelect: () => onMove(item),
-  },
-  {
-    id: "remove",
-    textId: "food.planner.actions.remove",
-    icon: "delete",
-    tone: "danger",
-    testId: `planner-remove-${item.id}`,
-    onSelect: () => onRemove(item),
-  },
-];
+  };
+  if (!item.canEdit) {
+    return [view];
+  }
+  return [
+    view,
+    {
+      id: "move",
+      textId: "food.planner.actions.move",
+      icon: "event_repeat",
+      tone: "default",
+      testId: `planner-move-${item.id}`,
+      onSelect: () => onMove(item),
+    },
+    {
+      id: "remove",
+      textId: "food.planner.actions.remove",
+      icon: "delete",
+      tone: "danger",
+      testId: `planner-remove-${item.id}`,
+      onSelect: () => onRemove(item),
+    },
+  ];
+};

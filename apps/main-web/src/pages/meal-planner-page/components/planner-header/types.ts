@@ -4,6 +4,7 @@
 import type { PlanScopeFilterProps } from "../plan-scope-filter/types.js";
 
 export type PlannerHeaderProps = {
+  readonly addAllowed: boolean;
   readonly scopeFilter: PlanScopeFilterProps | undefined;
   readonly wide: boolean;
   readonly from: string;

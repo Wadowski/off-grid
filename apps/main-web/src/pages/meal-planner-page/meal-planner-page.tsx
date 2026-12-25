@@ -21,6 +21,7 @@ import { useMediaQuery } from "../../media/use-media-query.js";
 import { useToast } from "../../toasts/use-toast.js";
 import { AddMealDialog } from "./components/add-meal-dialog/add-meal-dialog.js";
 import { DayView } from "./components/day-view/day-view.js";
+import { FamilyNotice } from "./components/family-notice/family-notice.js";
 import { MovePlannedMealDialog } from "./components/move-planned-meal-dialog/move-planned-meal-dialog.js";
 import { NoMealsState } from "./components/no-meals-state/no-meals-state.js";
 import { PlannedMealActions } from "./components/planned-meal-actions/planned-meal-actions.js";
@@ -51,6 +52,15 @@ export const MealPlannerPage = () => {
   const energyByItem = usePlannedMealNutrition(items);
   const shownItems = filterItemsByScope(items, scope);
   const myItems = familyId === null ? items : items.filter((item) => isMyMeal(item, userId));
+  const addAllowed = scope !== "family" || family.myAccess === "edit";
+  const notice =
+    scope === "family" ? (
+      <FamilyNotice
+        status={family.membersStatus}
+        access={family.myAccess}
+        onRetry={family.reloadMembers}
+      />
+    ) : null;
   const itemsOn = (date: string) => shownItems.filter((item) => item.date === date);
   const myItemsOn = (date: string) => myItems.filter((item) => item.date === date);
   const today = toPlanDate(new Date());
@@ -99,6 +109,7 @@ export const MealPlannerPage = () => {
     itemsOn,
     myItemsOn,
     showAssignees: familyId !== null,
+    addAllowed,
     energyByItem,
     overdueByItem,
     onAdd: openAdd,
@@ -117,6 +128,7 @@ export const MealPlannerPage = () => {
             wide={wide}
             from={from}
             to={to}
+            addAllowed={addAllowed}
             scopeFilter={
               familyId === null ? undefined : { value: scope, onChange: family.setScope }
             }
@@ -132,11 +144,13 @@ export const MealPlannerPage = () => {
           >
             {() => (
               <>
+                {wide ? notice : null}
                 {wide ? (
                   <WeekGrid {...views} {...handlers} />
                 ) : (
                   <DayView
                     {...views}
+                    notice={notice}
                     selected={anchor}
                     onSelect={setAnchor}
                     onOpenActions={(item) => setDialog({ kind: "actions", item })}

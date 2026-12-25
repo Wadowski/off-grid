@@ -6,7 +6,7 @@ import type { DayViewProps } from "../day-view/types.js";
 
 export type DaySectionProps = Pick<
   DayViewProps,
-  "energyByItem" | "overdueByItem" | "showAssignees" | "onAdd" | "onOpenActions"
+  "energyByItem" | "overdueByItem" | "showAssignees" | "addAllowed" | "onAdd" | "onOpenActions"
 > & {
   readonly date: string;
   readonly foodType: PlanFoodType;

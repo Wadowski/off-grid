@@ -29,6 +29,7 @@ export type PlannerViewProps = PlannedMealHandlers & {
   readonly itemsOn: (date: string) => readonly PlannerItem[];
   readonly myItemsOn: (date: string) => readonly PlannerItem[];
   readonly showAssignees: boolean;
+  readonly addAllowed: boolean;
   readonly energyByItem: EnergyByItem;
   readonly overdueByItem: Readonly<Record<string, readonly string[]>>;
   readonly onAdd: (date: string, foodType: PlanFoodType) => void;

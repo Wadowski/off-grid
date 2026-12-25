@@ -513,4 +513,63 @@ describe("MealPlannerPage", () => {
 
     await waitFor(() => expect(slot("dinner")).toHaveTextContent("Pizza"));
   });
+
+  it("shows a view-only member the family plan without ways to add", async () => {
+    signInToFamily("view");
+    renderPlanner();
+    await screen.findByTestId("meal-planner-week");
+
+    showPlans("Family");
+
+    expect(screen.getByText(/You can view the family plan/).parentElement).toHaveAttribute(
+      "role",
+      "status",
+    );
+    expect(screen.queryByTestId("planner-add")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("planner-add-lunch-2026-03-03")).not.toBeInTheDocument();
+  });
+
+  it("lets a view-only member plan for themselves without a plan choice", async () => {
+    signInToFamily("view");
+    renderPlanner();
+
+    fireEvent.click(await screen.findByTestId("planner-add-lunch-2026-03-03"));
+
+    expect(await screen.findByTestId("planner-add-dialog")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Family plan" })).not.toBeInTheDocument();
+  });
+
+  it("offers a view-only member only to view a family meal on a phone", async () => {
+    signInToFamily("view");
+    renderPlanner(390);
+
+    fireEvent.click(await screen.findByTestId(`planner-menu-${familyItem.id}`));
+
+    expect(screen.getByTestId(`planner-view-${familyItem.id}`)).toBeInTheDocument();
+    expect(screen.queryByTestId(`planner-move-${familyItem.id}`)).not.toBeInTheDocument();
+    expect(screen.queryByTestId(`planner-remove-${familyItem.id}`)).not.toBeInTheDocument();
+  });
+
+  it("says nothing is planned on a phone when a view-only member cannot add", async () => {
+    signInToFamily("view");
+    renderPlanner(390);
+    await screen.findByTestId("meal-planner-day");
+
+    showPlans("Family");
+
+    expect(screen.getAllByText("Nothing planned")).toHaveLength(3);
+    expect(screen.queryByRole("button", { name: /^Add / })).not.toBeInTheDocument();
+  });
+
+  it("offers to retry under the family filter when the members cannot be loaded", async () => {
+    signInToFamily("edit");
+    mocks.listMealPlanAccess.mockRejectedValueOnce(new Error("refused"));
+    renderPlanner();
+    await screen.findByTestId("meal-planner-week");
+    showPlans("Family");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByTestId("planner-add")).toBeInTheDocument();
+  });
 });
