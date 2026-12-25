@@ -9,6 +9,9 @@ import type {
   FoodIngredientSearchQuery,
   MoveFoodMealPlanItemRequest,
   PublishFoodMealVersionRequest,
+  FoodMealPlanScopeFilter,
+  SetFoodMealPlanAccessRequest,
+  SetFoodMealPlanItemAssigneesRequest,
   UpdateFoodIngredientRequest,
 } from "@offgrid/contracts";
 import {
@@ -36,6 +39,10 @@ import {
   foodNutrientListSchema,
   foodRoutes,
   foodUnitListSchema,
+  foodMealPlanAccessListSchema,
+  foodMealPlanMemberAccessSchema,
+  setFoodMealPlanAccessRequestSchema,
+  setFoodMealPlanItemAssigneesRequestSchema,
   updateFoodIngredientRequestSchema,
 } from "@offgrid/contracts";
 import { fillRoute } from "./fill-route.js";
@@ -118,14 +125,44 @@ export const createFoodClient = (client: ApiClient) => ({
       await client.request("POST", ingredientRoute(ingredientId, foodRoutes.archiveIngredient)),
     ),
 
-  listMealPlans: async (range: { from: string; to: string }, signal?: AbortSignal) =>
+  listMealPlans: async (
+    range: { from: string; to: string; scope?: FoodMealPlanScopeFilter },
+    signal?: AbortSignal,
+  ) =>
     foodMealPlanListSchema.parse(
       await client.request(
         "GET",
-        `${foodRoutes.mealPlans}?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`,
+        withNoteListQuery(foodRoutes.mealPlans, range),
         undefined,
         undefined,
         signal,
+      ),
+    ),
+
+  setMealPlanItemAssignees: async (
+    date: string,
+    itemId: string,
+    input: SetFoodMealPlanItemAssigneesRequest,
+  ) =>
+    foodMealPlanItemSchema.parse(
+      await client.request(
+        "PUT",
+        mealPlanItemRoute(date, itemId, foodRoutes.mealPlanItemAssignees),
+        setFoodMealPlanItemAssigneesRequestSchema.parse(input),
+      ),
+    ),
+
+  listMealPlanAccess: async (signal?: AbortSignal) =>
+    foodMealPlanAccessListSchema.parse(
+      await client.request("GET", foodRoutes.mealPlanAccess, undefined, undefined, signal),
+    ),
+
+  setMealPlanAccess: async (userId: string, input: SetFoodMealPlanAccessRequest) =>
+    foodMealPlanMemberAccessSchema.parse(
+      await client.request(
+        "PUT",
+        fillRoute(foodRoutes.mealPlanMemberAccess, { userId }),
+        setFoodMealPlanAccessRequestSchema.parse(input),
       ),
     ),
 

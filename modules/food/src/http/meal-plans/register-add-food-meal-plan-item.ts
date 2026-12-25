@@ -13,6 +13,7 @@ import type { FoodRouteContext } from "../../types.js";
 import { parseRequestedLocale } from "../parse-requested-locale.js";
 import { sendMealPlanError } from "./send-meal-plan-error.js";
 import { toMealPlanItemResponse } from "./to-meal-plan-response.js";
+import { toMealPlanActor } from "./to-meal-plan-actor.js";
 
 export const registerAddFoodMealPlanItem = (
   api: FastifyInstance,
@@ -30,7 +31,12 @@ export const registerAddFoodMealPlanItem = (
         return sendValidationFailed(reply, body.error);
       }
       try {
-        const item = await addMealPlanItem(context.db, userId, params.data.date, body.data);
+        const item = await addMealPlanItem(
+          context.db,
+          toMealPlanActor(context, request, userId),
+          params.data.date,
+          body.data,
+        );
         const locale = parseRequestedLocale(request.headers["accept-language"]);
         return reply
           .code(201)

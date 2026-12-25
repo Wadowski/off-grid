@@ -7,7 +7,9 @@ import type { FastifyInstance } from "fastify";
 import { listFoodMealPlans } from "../../application/meal-plans/list-food-meal-plans.js";
 import type { FoodRouteContext } from "../../types.js";
 import { parseRequestedLocale } from "../parse-requested-locale.js";
+import { sendMealPlanError } from "./send-meal-plan-error.js";
 import { toMealPlanResponse } from "./to-meal-plan-response.js";
+import { toMealPlanActor } from "./to-meal-plan-actor.js";
 
 export const registerListFoodMealPlans = (
   api: FastifyInstance,
@@ -20,13 +22,19 @@ export const registerListFoodMealPlans = (
       if (!query.success) {
         return sendValidationFailed(reply, query.error);
       }
-      const plans = await listFoodMealPlans(context.db, userId, query.data.from, query.data.to);
-      const locale = parseRequestedLocale(request.headers["accept-language"]);
-      return reply.send(
-        foodMealPlanListSchema.parse({
-          plans: plans.map((plan) => toMealPlanResponse(plan, locale)),
-        }),
-      );
+      try {
+        const { from, to, scope = "mine" } = query.data;
+        const actor = toMealPlanActor(context, request, userId);
+        const plans = await listFoodMealPlans(context.db, actor, { from, to, scope });
+        const locale = parseRequestedLocale(request.headers["accept-language"]);
+        return reply.send(
+          foodMealPlanListSchema.parse({
+            plans: plans.map((plan) => toMealPlanResponse(plan, locale)),
+          }),
+        );
+      } catch (error) {
+        return sendMealPlanError(reply, error);
+      }
     }),
   );
 };

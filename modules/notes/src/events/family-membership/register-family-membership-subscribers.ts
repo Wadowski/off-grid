@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { familyMemberRemovedV1 } from "@offgrid/contracts";
-import { familyMembershipSubscriptionOf } from "@offgrid/family-projection";
-import { FAMILY_MEMBER_ROLE_EVENTS } from "../../constants.js";
+import {
+  familyMemberRoleSubscriptionOf,
+  familyMembershipSubscriptionOf,
+} from "@offgrid/family-projection";
 import type { NotesSubscriberContext } from "../../types.js";
 import { familyMemberRoleHandler } from "./family-member-role-handler.js";
 import { familyMembershipHandler } from "./family-membership-handler.js";
@@ -15,10 +17,7 @@ export const registerFamilyMembershipSubscribers = (context: NotesSubscriberCont
     handler: (event) => familyMembershipHandler(context.db, event),
   });
   context.eventBus.subscribeToEvents({
-    name: "notes-family-member-role",
-    events: FAMILY_MEMBER_ROLE_EVENTS,
-    runAs: "notes",
-    onFailure: "halt",
+    ...familyMemberRoleSubscriptionOf("notes"),
     handler: (event) => familyMemberRoleHandler(context.db, event),
   });
   context.eventBus.subscribe({

@@ -4,6 +4,7 @@
 import type { TimeZoneSetting } from "@offgrid/contracts";
 import { withUserContext, type ModuleDatabase } from "@offgrid/db";
 import { DEFAULT_TIME_ZONE } from "../../domain/time-zone.js";
+import { publishUserTimeZoneUpdated } from "../../events/time-zone/publish-user-time-zone-updated.js";
 import { findTimeZone } from "../../infrastructure/time-zones/find-time-zone.js";
 import { upsertTimeZone } from "../../infrastructure/time-zones/upsert-time-zone.js";
 
@@ -21,6 +22,7 @@ export const setTimeZone = (
 ): Promise<TimeZoneSetting> =>
   db.$transaction(async (tx) => {
     await withUserContext(tx, userId);
-    await upsertTimeZone(tx, userId, timeZone);
+    const version = await upsertTimeZone(tx, userId, timeZone);
+    await publishUserTimeZoneUpdated(tx, { userId, timeZone, version });
     return { timeZone, isSet: true };
   });

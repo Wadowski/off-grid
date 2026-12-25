@@ -156,11 +156,22 @@ describe("createFoodClient meal plans", () => {
     version: 1,
     createdAt: NOW,
     updatedAt: NOW,
+    everyone: false,
+    assignees: [],
   };
 
   it("lists the plans of a range and parses them", async () => {
     const { food, transport } = foodWith({
-      plans: [{ date: "2026-03-01", notes: null, version: 1, items: [item] }],
+      plans: [
+        {
+          date: "2026-03-01",
+          scope: "personal",
+          canEdit: true,
+          notes: null,
+          version: 1,
+          items: [item],
+        },
+      ],
     });
 
     const list = await food.listMealPlans({ from: "2026-03-01", to: "2026-03-07" });
@@ -183,6 +194,54 @@ describe("createFoodClient meal plans", () => {
     const [url, init] = transport.mock.calls[0];
     expect(String(url)).toBe(`${BASE_URL}/food/meal-plans/2026-03-01/items`);
     expect(init?.method).toBe("POST");
+  });
+
+  it("lists the plans of a scope", async () => {
+    const { food, transport } = foodWith({ plans: [] });
+
+    await food.listMealPlans({ from: "2026-03-01", to: "2026-03-07", scope: "family" });
+
+    expect(String(transport.mock.calls[0][0])).toBe(
+      `${BASE_URL}/food/meal-plans?from=2026-03-01&to=2026-03-07&scope=family`,
+    );
+  });
+
+  it("replaces the assignees of an item", async () => {
+    const { food, transport } = foodWith(item);
+
+    await food.setMealPlanItemAssignees("2026-03-01", ITEM_ID, {
+      version: 1,
+      assignees: [{ userId: CREATOR_ID, servings: 2 }],
+    });
+
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/food/meal-plans/2026-03-01/items/${ITEM_ID}/assignees`);
+    expect(init?.method).toBe("PUT");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      version: 1,
+      assignees: [{ userId: CREATOR_ID, servings: 2 }],
+    });
+  });
+
+  it("lists who can edit or only view the family plan", async () => {
+    const member = { userId: CREATOR_ID, displayName: "Sam", access: "view" };
+    const { food, transport } = foodWith({ members: [member] });
+
+    const list = await food.listMealPlanAccess();
+
+    expect(list.members).toEqual([member]);
+    expect(String(transport.mock.calls[0][0])).toBe(`${BASE_URL}/food/meal-plan-access`);
+  });
+
+  it("sets the access of a member", async () => {
+    const member = { userId: CREATOR_ID, displayName: null, access: "view" };
+    const { food, transport } = foodWith(member);
+
+    await expect(food.setMealPlanAccess(CREATOR_ID, { access: "view" })).resolves.toEqual(member);
+
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/food/meal-plan-access/${CREATOR_ID}`);
+    expect(init?.method).toBe("PUT");
   });
 
   it("removes an item", async () => {
