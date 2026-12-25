@@ -13,14 +13,18 @@ import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { personOf, recordResponse } from "../support/food-meal-helpers.js";
 import { knownPlanItem, planBearer, PLANS_PATH } from "../support/food-meal-plan-helpers.js";
 import { openAs } from "../support/food-web-helpers.js";
-import { calendarIdNamed, eventsIn, MEAL_PLAN_CALENDAR } from "../support/meal-plan-calendar.js";
+import {
+  calendarIdNamed,
+  eventsIn,
+  MEAL_PLAN_CALENDAR,
+  DELIVERY_TIMEOUT_MS,
+} from "../support/meal-plan-calendar.js";
 import { captureScreen } from "../support/screenshots.js";
 import type { FoodPlanListBody } from "../support/types.js";
 
 const { Given, When, Then } = createBdd(test);
 
 const FEATURE = "Moving meal and prep events";
-const DELIVERY_TIMEOUT_MS = 10_000;
 
 const mealPlanEvent = (world: ScenarioWorld, title: string) =>
   eventually(
