@@ -122,6 +122,7 @@ export { ListPaneHeader } from "./list-pane/components/list-pane-header/list-pan
 export type {
   ListPaneHeaderLabels,
   ListPaneHeaderTestIds,
+  ListPaneHeading,
 } from "./list-pane/components/list-pane-header/types.js";
 export { ListPaneSkeleton } from "./list-pane/components/list-pane-skeleton/list-pane-skeleton.js";
 export { ListPaneError } from "./list-pane/components/list-pane-error/list-pane-error.js";
@@ -164,6 +165,10 @@ export type {
 export type { MobileListLinkRenderProps } from "./mobile-list/types.js";
 export { MobileListHeader } from "./mobile-list/components/mobile-list-header/mobile-list-header.js";
 export { MobileListAccessoryBar } from "./mobile-list/components/mobile-list-accessory-bar/mobile-list-accessory-bar.js";
+export type {
+  MobileListAccessoryBarLabels,
+  MobileListAccessoryBarTestIds,
+} from "./mobile-list/components/mobile-list-accessory-bar/types.js";
 export { MobileListStatus } from "./mobile-list/components/mobile-list-status/mobile-list-status.js";
 export { MobileListFiltersButton } from "./mobile-list/components/mobile-list-filters-button/mobile-list-filters-button.js";
 export { MobileListSearchField } from "./mobile-list/components/mobile-list-search-field/mobile-list-search-field.js";

@@ -20,6 +20,8 @@ export const ListDetailHeader = ({
   spaceName,
   doneCount,
   totalCount,
+  viewOnly = false,
+  actions,
   onRename,
 }: ListDetailHeaderProps) => (
   <header data-testid="list-detail-header" style={listDetailHeaderStyle}>
@@ -49,9 +51,11 @@ export const ListDetailHeader = ({
             textId={listType === "shopping" ? "lists.rail.shopping" : "lists.rail.general"}
           />
           {spaceName === null ? null : <Text variant="caption" value={spaceName} />}
+          {viewOnly ? <Text variant="caption" textId="lists.shared.viewOnly" /> : null}
         </div>
       </div>
       {onRename === undefined ? null : <ListRenameButton onClick={onRename} />}
+      {actions}
     </div>
     {totalCount === 0 ? null : (
       <ListDetailProgress listType={listType} doneCount={doneCount} totalCount={totalCount} />

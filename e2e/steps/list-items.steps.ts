@@ -18,6 +18,10 @@ import { addFieldOf } from "../support/list-screens.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { webBaseUrl } from "../support/stack.js";
+import { ensureSignedIn } from "../support/ensure-signed-in.js";
+import { checkboxOf } from "../support/list-pages/checkbox-of.js";
+import { itemRowOf } from "../support/list-pages/item-row-of.js";
+import { markPageAsNotReloaded } from "../support/list-pages/mark-page-as-not-reloaded.js";
 import { storedListNamed } from "../support/stored-list-named.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -119,11 +123,6 @@ const openListAs = async (page: Page, world: ScenarioWorld, title: string): Prom
   await openListPathAs(page, `${webBaseUrl()}${LIST_PATH_PREFIX}/${encodeURIComponent(list.id)}`);
 };
 
-const markPageAsNotReloaded = (page: Page): Promise<void> =>
-  page.evaluate(() => {
-    Object.assign(window, { openedWithoutReload: true });
-  });
-
 const isStillTheOpenedPage = (page: Page): Promise<boolean> =>
   page.evaluate(() => "openedWithoutReload" in window);
 
@@ -147,14 +146,6 @@ const openListWithItemAs = async (
   }
   throw new Error(`No list of this scenario has the item ${text}.`);
 };
-
-const itemRowOf = (page: Page, text: string): Locator =>
-  page
-    .locator('[data-testid="list-item-row"], [data-testid="mobile-item-row"]')
-    .filter({ hasText: text });
-
-const checkboxOf = (page: Page, text: string): Locator =>
-  itemRowOf(page, text).getByRole("checkbox");
 
 const isFocused = (locator: Locator): Promise<boolean> =>
   locator.evaluate((element) => element === document.activeElement);
@@ -354,9 +345,10 @@ When(/^Anna checks the item "([^"]*)"$/, async ({ page, world }, text: string) =
 });
 
 When(/^Ben marks the item "([^"]*)" as bought$/, async ({ world }, text: string) => {
-  const list = Object.values(listsOf(world).lists).find((stored) => stored.familyId !== null);
+  const lists = Object.values(listsOf(world).lists);
+  const list = lists.find((stored) => stored.familyId !== null) ?? lists[0];
   if (list === undefined) {
-    throw new Error("No family list is set up for this scenario.");
+    throw new Error("No list is set up for this scenario.");
   }
   const ben = await sessionOf(world, BEN);
   const item = itemNamed(await pollItemsOf(world, BEN, ben, list.id, list.familyId), text);
@@ -378,6 +370,7 @@ When(/^Ben marks the item "([^"]*)" as bought$/, async ({ world }, text: string)
 Then(
   /^Anna sees the item "([^"]*)" on the list "([^"]*)"$/,
   async ({ page, world }, text: string, title: string) => {
+    await ensureSignedIn(page, world);
     if (!page.url().includes(storedListNamed(world, title).id)) {
       await openListAs(page, world, title);
     }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import type { FoodMemberNutrition } from "@offgrid/contracts";
+import type { ListItemBody, StoredList } from "./factories/types.js";
 
 export type PageColumnMeasurement = {
   readonly path: string;
@@ -129,6 +130,11 @@ export type FoodKey = "food" | "foodOther";
 export type DiscoveryMeal = { id: string; title: string };
 
 export type CoverPhoto = { id: string; name: string };
+
+export type ListedItem = {
+  readonly list: StoredList;
+  readonly item: ListItemBody & { readonly text: string; readonly status: string };
+};
 
 export type FoodNutritionBody = Pick<
   FoodMemberNutrition,

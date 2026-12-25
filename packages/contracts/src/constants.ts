@@ -13,6 +13,8 @@ export const MAX_MEAL_PLAN_ASSIGNEES = 50;
 
 export const EVENT_TITLE_MAX_LENGTH = 200;
 
+export const LIST_TITLE_MAX_LENGTH = 200;
+
 export const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export const TIME_PATTERN = /^(\d{2}):(\d{2})$/;

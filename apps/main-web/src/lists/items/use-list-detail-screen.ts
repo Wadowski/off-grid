@@ -12,8 +12,9 @@ export const useListDetailScreen = (listId: string) => {
   const detail = useListDetail(listId);
   const items = useListItems(listId);
   const actions = useListItemActions(listId, items);
-  const assignees = useListAssignees(listId);
-  const { readOnly, isResolved } = useListReadOnly(listId);
+  const list = detail.resource.status === "ready" ? detail.resource.list : null;
+  const assignees = useListAssignees(listId, list?.ownerFamilyId ?? null);
+  const { readOnly, isResolved, canManage } = useListReadOnly(listId, list);
   const canEdit = isResolved && !readOnly;
   const groups = toListItemGroups(items.state.items);
   const isLoading = detail.resource.status === "loading" || items.state.status === "loading";
@@ -31,6 +32,7 @@ export const useListDetailScreen = (listId: string) => {
     assignees,
     readOnly,
     canEdit,
+    canManage: isReady && canManage,
     groups,
     isLoading,
     isFailed,

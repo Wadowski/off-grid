@@ -93,3 +93,11 @@ Feature: Items on a list
     When Anna opens the shared list "Groceries"
     Then Anna cannot check the item "Milk"
     And the list detail shows no add field
+
+  @a11y
+  Scenario: The list detail with items has no accessibility violations in light and dark themes
+    Given I am signed in as "Anna Kowalska", a regular member
+    And Anna has a personal shopping list "Groceries" with the item "Milk" marked as bought and the item "Bread" to buy
+    When Anna opens the list "Groceries"
+    Then Anna sees the item "Bread" to buy
+    And the lists page has no accessibility violations in the light and dark themes

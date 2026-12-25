@@ -23,7 +23,10 @@ export const ListsLayout = () => {
   const selection = toListsSelection(params);
   const rail = useListsRail();
   const shared = useListSharedWithMe();
-  useListsChanged(() => void shared.refresh());
+  useListsChanged(() => {
+    void rail.refresh();
+    void shared.refresh();
+  });
 
   if (
     !isKnownListsView(

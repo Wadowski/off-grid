@@ -9,6 +9,7 @@ import { setListItemTrashed } from "../infrastructure/items/set-list-item-trashe
 import { toListItemRecord } from "../infrastructure/items/to-list-item-record.js";
 import type { ListItemOutcome, ListItemRecord, ListsActor } from "../types.js";
 import { loadListItem } from "./load-list-item.js";
+import { refuseListAccess } from "./access/refuse-list-access.js";
 import { runAsActor } from "./run-as-actor.js";
 import { readMentionsOfItem } from "./mentions/read-mentions-of-item.js";
 
@@ -21,6 +22,10 @@ export const trashListItem = (
     const loaded = await loadListItem(tx, itemId, "live");
     if (loaded === null) {
       return { outcome: "not-found" };
+    }
+    const refusal = await refuseListAccess(tx, loaded.list, actor, "manage");
+    if (refusal !== null) {
+      return refusal;
     }
     await setListItemTrashed(tx, itemId, new Date(), actor.userId);
     const row = await findListItemRow(tx, itemId);

@@ -22,6 +22,8 @@ import { listCardTitled } from "../support/list-screens.js";
 import { ownSessionOf } from "../support/own-session.js";
 import { captureScreen, screenOptionsFor } from "../support/screenshots.js";
 import { webBaseUrl } from "../support/stack.js";
+import { ensureSignedIn } from "../support/ensure-signed-in.js";
+import { openListsPage } from "../support/list-pages/open-lists-page.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -257,12 +259,14 @@ When(/^Anna chooses "([^"]*)"$/, async ({ page }, label: string) => {
   await paneOf(page).getByRole("button", { name: label }).click();
 });
 
-When(/^Anna restores the list "([^"]*)"$/, async ({ page }, title: string) => {
-  await page
-    .getByTestId("trash-list-row")
-    .filter({ hasText: title })
-    .getByTestId("trash-list-restore")
-    .click();
+When(/^Anna restores the list "([^"]*)"$/, async ({ page, world }, title: string) => {
+  if (!page.url().includes("/lists/trash")) {
+    await ensureSignedIn(page, world);
+    await openListsPage(page, "/lists/trash");
+  }
+  const row = page.getByTestId("trash-list-row").filter({ hasText: title });
+  await row.getByTestId("trash-list-restore").click();
+  await expect(row).toHaveCount(0);
 });
 
 When(

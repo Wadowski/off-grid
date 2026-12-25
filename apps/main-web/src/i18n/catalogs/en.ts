@@ -1333,6 +1333,18 @@ export const en = {
         body: "Lists shared with you will appear here.",
       },
     },
+    actions: {
+      label: "List actions",
+      trash: "Move to trash",
+      trashed: "List moved to the trash",
+      trashFailed: "Could not move the list to the trash. Try again.",
+    },
+    delete: {
+      confirmTitle: "Move this list to the trash?",
+      confirmBody: "You can restore it from the trash. Its items go with it.",
+      cancel: "Cancel",
+      confirm: "Move to trash",
+    },
     share: {
       title: "Share this list",
       close: "Close",

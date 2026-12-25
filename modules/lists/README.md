@@ -21,6 +21,12 @@ Owner: module team (lists)
 - `GET /lists/:id/mentionables` returns the display names of the people who can see a live list, without the caller, as `{ users }`, for the mention picker. It needs edit access: a view sharee is refused, and a list the caller cannot see answers 404 ([ADR 0083](../../docs/adr/0083-list-mentionables-endpoint.md)).
 - `GET /lists/shared-with-me` returns the live lists shared with the caller, grouped by the sharer, and `GET /lists/share-targets` pages the display names of active accounts for the picker (names only, no email).
 
+## In the web app
+
+On desktop and phone a person creates a personal or family list (general or shopping) and renames a list. The owner of a list, or a member of its family, also shares it with one person for viewing or editing, and moves it to the trash after a confirmation. A list is restored from the Trash view. A person who can only view a list sees "View only" and cannot check, add, assign, share or delete. On a family list, every family member and share recipient can be chosen as assignee. The web app lets a person manage a personal list they own, or a list of a family they belong to, even when it is also shared with them; the server enforces the access rules below.
+
+The journeys are covered in `e2e/features/lists/`, including `list-journeys.feature` and `list-controls-screens.feature`.
+
 ## Layout
 
 Under `src/`, the standard layout of [modules/README.md](../README.md) applies.
@@ -40,11 +46,13 @@ Under `src/`, the standard layout of [modules/README.md](../README.md) applies.
 
 Row-level security is the second wall. A personal list is visible to its owner only. A family list is visible to the members of its family, through the `lists.family_membership` projection fed by family events. A list is also visible to a sharee while it is live (`list_sharee_read`). A sharee with `edit` may update it, and the guard trigger `lists.guard_list_update` lets them change only the title and the version. The purge runs in a transaction that sets `app.lists_trash_purge`, and the purge policies only allow it on trashed rows.
 
-The first wall is `packages/access-control`. `resolveListAccess` gives the owner of a personal list and the members of its family `manage`, a sharee the access of the share (`view` or `edit`), and everyone else nothing (not found). Reads need `view`, the title needs `edit`, and archive, trash, restore and share need `manage`. A `view` or `edit` sharee who tries a forbidden action gets 403 `FORBIDDEN`. A share can be changed or removed by its sharer, by the owner of a personal list, or by a family admin of a family list (`lists.family_member_role`); a sharee can always remove their own share.
+The first wall is `packages/access-control`. `resolveListAccess` gives the owner of a personal list and the members of its family `manage`, a sharee the access of the share (`view` or `edit`), and everyone else nothing (not found). Reads need `view`, the title needs `edit`, and archive, trash, restore and share need `manage`. A `view` or `edit` sharee who tries a forbidden action gets 403 `FORBIDDEN`. On items, adding, checking and changing need `edit`, and trashing and restoring an item need `manage`. For item changes, a family list whose family is the active family of the request counts as `manage`, because the server has already verified that membership and the projection may not have arrived yet. A share can be changed or removed by its sharer, by the owner of a personal list, or by a family admin of a family list (`lists.family_member_role`); a sharee can always remove their own share.
 
 An item's assignee must be able to see the list: the owner of a personal list, a member of the family of a family list, or a person the list is shared with (ADR 0066 section 3). Removing a share does not clear the assignments of that person yet.
 
 Migration `20261224000000_lists_item_sharee_read` (from OG-272) adds `item_sharee_read`, so a sharee can read the items of a shared list (same test as `list_sharee_read`).
+
+Migration `20270102000000_lists_item_sharee_edit` lets an `edit` sharee add and change the live items of the shared list (`item_sharee_insert`, `item_sharee_edit`) and write their mentions. The guard trigger `lists.guard_item_update` limits a sharee to the text, status, assignee and version, so a sharee cannot trash, restore or move an item.
 
 Migrations `20261223000000_lists_family_member_role`, `20261223000100_lists_sharing` and `20261223000200_lists_user_directory` add the tables and the policies. `lists.can_insert_list_share(list_id, target)` is the only `SECURITY DEFINER` function of the module (ADR 0068). It is owned by `offgrid_migrator`, has `search_path = lists, pg_temp`, is `STABLE`, takes two ids and returns a boolean, and is granted to `offgrid_app` alone. It returns true only for the owner of a personal list or a member of the family that owns a family list, when the target is neither the caller nor a member of that family. The insert policy on `lists.list_access` calls it. `lists.user_directory` is a read-only copy of display names, fed by `user-created-v1` and `user-profile-updated-v1`, for the share picker. When a member leaves a family, `lists-sharer-left-family` deletes the shares that person made on that family's lists, in a context that only allows family rows.
 
@@ -54,8 +62,7 @@ A title or item text names a person as `@Display Name` (ADR 0057 rules, shared w
 
 ## Not built yet
 
-- Items and their statuses (OG-269). Item-level checks and the "a view share cannot check an item" test belong to OG-269, which must use `resolveListAccess`.
 - Notices for shares (see ADR 0068). Mentions in list titles and item text are stored and notified (OG-283, ADR 0066 section 4), and the web app offers the picker and shows chips.
 - Recurring events, guests and linking items from the calendar event flow. A failed removal after a failed link leaves the event in the calendar (ADR 0073).
-- Some e2e scenarios in `e2e/features/lists/` stay `@wip` until their part of the web app exists (OG-271 and its follow-ups). `item-suggestions.feature` runs since OG-280.
-- The list detail scenarios of `list-items.feature` (OG-279) are `@wip` until their steps exist and CI runs them.
+- Archiving and permanently deleting a list, and reordering items, have no web controls.
+- Two scenarios in `e2e/features/lists/list-search.feature` stay `@wip`.

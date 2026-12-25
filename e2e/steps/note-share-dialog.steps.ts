@@ -3,8 +3,12 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { sessionOf } from "../support/factories/calendar-events.js";
-import { test, type ScenarioWorld } from "../support/fixtures.js";
+import { test } from "../support/fixtures.js";
+import { clickLoadMore } from "../support/share-targets/click-load-more.js";
+import { loadMoreOf } from "../support/share-targets/load-more-of.js";
+import { revealShareTarget } from "../support/share-targets/reveal-share-target.js";
+import { waitForSettledResults } from "../support/share-targets/wait-for-settled-results.js";
+import { userIdOf } from "../support/user-id-of.js";
 import { openIn } from "./desktop-note-editor.steps.js";
 
 const { When, Then } = createBdd(test);
@@ -14,25 +18,17 @@ const RESULT_TIMEOUT_MS = 15_000;
 const MAX_RESULT_PAGES = 100;
 const NO_PEOPLE_FOUND = "No people found.";
 const SHARE_BUTTON_NAME = "Share";
-const LOAD_MORE_NAME = "Load more";
 const SHARE_TARGETS_PATH = "/notes/share-targets";
-const SHARE_RESULTS_SKELETON_ID = "share-results-skeleton";
 
 const levelValueOf = (label: string): string => (label === "Can edit" ? "edit" : "view");
 
 const dialogOf = (page: Page): Locator => page.getByTestId("note-share-dialog");
-
-const userIdOf = async (world: ScenarioWorld, name: string): Promise<string> =>
-  (await sessionOf(world, name)).userId;
 
 const targetOptionOf = (page: Page, userId: string): Locator =>
   dialogOf(page).locator(`[data-testid="share-target-option"][data-user-id="${userId}"]`);
 
 const shareRowOf = (page: Page, userId: string): Locator =>
   dialogOf(page).locator(`[data-testid="share-row"][data-user-id="${userId}"]`);
-
-const loadMoreOf = (page: Page): Locator =>
-  dialogOf(page).getByRole("button", { name: LOAD_MORE_NAME, exact: true });
 
 const shareButtonOf = (page: Page): Locator =>
   dialogOf(page).getByRole("button", { name: SHARE_BUTTON_NAME, exact: true });
@@ -45,52 +41,13 @@ const isShareTargetsRequest = (url: string, query?: string): boolean => {
   );
 };
 
-const waitForSettledResults = async (page: Page): Promise<void> => {
-  await expect(dialogOf(page).getByTestId(SHARE_RESULTS_SKELETON_ID)).toHaveCount(0, {
-    timeout: RESULT_TIMEOUT_MS,
-  });
-  await expect(async () => {
-    const loadMore = loadMoreOf(page);
-    if ((await loadMore.count()) > 0 && (await loadMore.isDisabled())) {
-      throw new Error("A page of share targets is still loading.");
-    }
-  }).toPass({ timeout: RESULT_TIMEOUT_MS });
-};
-
-const clickLoadMore = async (page: Page): Promise<void> => {
-  const loaded = page.waitForResponse(
-    (response) =>
-      response.request().method() === "GET" &&
-      isShareTargetsRequest(response.url()) &&
-      new URL(response.url()).searchParams.has("cursor"),
-  );
-  await loadMoreOf(page).click();
-  expect((await loaded).ok()).toBe(true);
-  await waitForSettledResults(page);
-};
-
-const revealTargetOption = async (page: Page, userId: string): Promise<Locator> => {
-  const option = targetOptionOf(page, userId);
-  for (let loaded = 0; loaded < MAX_RESULT_PAGES; loaded++) {
-    await waitForSettledResults(page);
-    if ((await option.count()) > 0) {
-      return option;
-    }
-    if ((await loadMoreOf(page).count()) === 0) {
-      break;
-    }
-    await clickLoadMore(page);
-  }
-  throw new Error("The share dialog does not offer this person.");
-};
-
 const loadEveryTarget = async (page: Page): Promise<void> => {
-  await waitForSettledResults(page);
+  await waitForSettledResults(dialogOf(page));
   for (let loaded = 0; loaded < MAX_RESULT_PAGES; loaded++) {
-    if ((await loadMoreOf(page).count()) === 0) {
+    if ((await loadMoreOf(dialogOf(page)).count()) === 0) {
       return;
     }
-    await clickLoadMore(page);
+    await clickLoadMore(dialogOf(page));
   }
   throw new Error("The search lists more people than this scenario can check.");
 };
@@ -121,7 +78,7 @@ When(/^(?:Anna|Ben) searches for people named "([^"]*)"$/, async ({ page }, quer
   );
   await dialogOf(page).locator('input[name="share-person-search"]').fill(query);
   expect((await searched).ok()).toBe(true);
-  await waitForSettledResults(page);
+  await waitForSettledResults(dialogOf(page));
   await expect(
     dialogOf(page)
       .getByTestId("share-target-results")
@@ -132,7 +89,7 @@ When(/^(?:Anna|Ben) searches for people named "([^"]*)"$/, async ({ page }, quer
 When(
   /^(?:Anna|Ben) chooses "([^"]*)" in the share dialog$/,
   async ({ page, world }, name: string) => {
-    const option = await revealTargetOption(page, await userIdOf(world, name));
+    const option = await revealShareTarget(dialogOf(page), await userIdOf(world, name));
     await option.click();
     await expect(option).toHaveAttribute("aria-pressed", "true");
   },

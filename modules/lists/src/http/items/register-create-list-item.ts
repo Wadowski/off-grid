@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { createListItemRequestSchema, listItemSchema, listParamsSchema } from "@offgrid/contracts";
-import { sendNotFound, sendValidationFailed, withUser } from "@offgrid/http";
+import { sendAccessDenied, sendNotFound, sendValidationFailed, withUser } from "@offgrid/http";
 import type { FastifyInstance } from "fastify";
 import { createListItem } from "../../application/create-list-item.js";
 import type { ListsRouteContext } from "../../types.js";
@@ -30,6 +30,9 @@ export const registerCreateListItem = (api: FastifyInstance, context: ListsRoute
       );
       if (outcome.outcome === "not-found") {
         return sendNotFound(reply);
+      }
+      if (outcome.outcome === "forbidden") {
+        return sendAccessDenied(reply);
       }
       if (outcome.outcome === "invalid") {
         return sendInvalidListItem(reply, outcome.reason);

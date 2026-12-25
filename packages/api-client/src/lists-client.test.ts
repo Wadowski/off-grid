@@ -381,3 +381,19 @@ describe("createListsClient listListMentionables", () => {
     expect(String(url)).toBe(`${BASE_URL}/lists/${LIST_ID}/mentionables`);
   });
 });
+
+describe("createListsClient trashList", () => {
+  it("deletes the list and returns the trashed list", async () => {
+    const { lists, transport } = listsWith({
+      ...storedList,
+      deletedAt: "2026-12-19T10:00:00.000Z",
+    });
+
+    const trashed = await lists.trashList(LIST_ID);
+
+    expect(trashed.deletedAt).not.toBeNull();
+    const [url, init] = transport.mock.calls[0];
+    expect(String(url)).toBe(`${BASE_URL}/lists/${LIST_ID}`);
+    expect(init?.method).toBe("DELETE");
+  });
+});

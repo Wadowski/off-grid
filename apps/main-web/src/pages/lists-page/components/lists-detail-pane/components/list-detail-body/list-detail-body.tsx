@@ -6,7 +6,9 @@ import { useOutletContext } from "react-router-dom";
 import { toMemberListFamilyId } from "../../../../../../lists/calendar-event/to-member-list-family-id.js";
 import { useListEventCreation } from "../../../../../../lists/calendar-event/use-list-event-creation.js";
 import { useListLinks } from "../../../../../../lists/links/use-list-links.js";
+import { toFamilyName } from "../../../../../../lists/to-family-name.js";
 import type { ListsOutletContext } from "../../../../../../lists/types.js";
+import { ListHeaderActions } from "../../../list-header-actions/list-header-actions.js";
 import { ListEventSection } from "../../../list-event-section/list-event-section.js";
 import { ListLinksSection } from "../../../list-links-section/list-links-section.js";
 import { RenameListDialog } from "../../../rename-list-dialog/rename-list-dialog.js";
@@ -27,6 +29,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
     assignees,
     readOnly,
     canEdit,
+    canManage,
     groups,
     isLoading,
     isFailed,
@@ -38,6 +41,7 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
   const [renaming, setRenaming] = useState(false);
   const loadedList = detail.resource.status === "ready" ? detail.resource.list : null;
   const readyList = isReady ? loadedList : null;
+  const spaceName = toFamilyName(families, loadedList?.ownerFamilyId ?? null);
   const shoppingList = readyList?.listType === "shopping" ? readyList : null;
   const links = useListLinks(
     readyList?.id,
@@ -79,11 +83,19 @@ export const ListDetailBody = ({ listId }: ListDetailBodyProps) => {
           title={loadedList.title}
           mentions={loadedList.mentions}
           listType={loadedList.listType}
-          spaceName={
-            families.find((family) => family.id === loadedList.ownerFamilyId)?.name ?? null
-          }
+          spaceName={spaceName}
+          viewOnly={readOnly}
           doneCount={groups.done.length}
           totalCount={items.state.items.length}
+          actions={
+            canManage ? (
+              <ListHeaderActions
+                listId={listId}
+                ownerFamilyId={loadedList.ownerFamilyId}
+                ownerName={spaceName}
+              />
+            ) : null
+          }
           onRename={canEdit ? () => setRenaming(true) : undefined}
         />
       )}

@@ -6,10 +6,9 @@ import { findDefaultListItemStatus } from "../infrastructure/items/find-list-ite
 import type { ListItemOutcome, ListItemRecord, ListsActor } from "../types.js";
 import { applyListItemChanges } from "./apply-list-item-changes.js";
 import { loadListItem } from "./load-list-item.js";
+import { refuseListAccess } from "./access/refuse-list-access.js";
 import { runAsActor } from "./run-as-actor.js";
 
-// Check sets the done value of the item's list type; uncheck sets the open value. Both are
-// version checked (ADR 0066 section 2).
 export const setListItemChecked = (
   db: ModuleDatabase,
   actor: ListsActor,
@@ -21,6 +20,10 @@ export const setListItemChecked = (
     const loaded = await loadListItem(tx, itemId, "live");
     if (loaded === null) {
       return { outcome: "not-found" };
+    }
+    const refusal = await refuseListAccess(tx, loaded.list, actor, "edit");
+    if (refusal !== null) {
+      return refusal;
     }
     const target = await findDefaultListItemStatus(tx, loaded.list.listType, checked);
     if (target === null) {

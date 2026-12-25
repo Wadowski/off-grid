@@ -27,6 +27,7 @@ import type {
 import type { listTypeSchema } from "./list-type-schema.js";
 import type { mealPlanItemEventPayloadV2Schema } from "./meal-plan-item-event-payload-v2-schema.js";
 import type { createListCalendarEventRequestSchema } from "./create-list-calendar-event-request-schema.js";
+import type { createListRequestSchema } from "./create-list-request-schema.js";
 import type { createListShareRequestSchema } from "./create-list-share-request-schema.js";
 import type { updateListShareRequestSchema } from "./update-list-share-request-schema.js";
 import type { listShareTargetListQuerySchema } from "./list-share-target-list-query-schema.js";
@@ -34,7 +35,6 @@ import type { listListQuerySchema } from "./list-list-query-schema.js";
 import type { listSearchQuerySchema } from "./list-search-query-schema.js";
 import type { listItemSuggestionListQuerySchema } from "./list-item-suggestion-list-query-schema.js";
 import type { createListItemRequestSchema } from "./create-list-item-request-schema.js";
-import type { createListRequestSchema } from "./create-list-request-schema.js";
 import type { updateListRequestSchema } from "./update-list-request-schema.js";
 import type { updateListItemRequestSchema } from "./update-list-item-request-schema.js";
 import type { setListItemCheckedRequestSchema } from "./set-list-item-checked-request-schema.js";
@@ -167,6 +167,7 @@ export type RenameNoteFolderRequest = z.input<typeof renameNoteFolderRequestSche
 export type MoveNoteFolderRequest = z.input<typeof moveNoteFolderRequestSchema>;
 
 export type ListType = z.infer<typeof listTypeSchema>;
+export type CreateListRequest = z.input<typeof createListRequestSchema>;
 export type CreateListShareRequest = z.input<typeof createListShareRequestSchema>;
 
 export type CreateListCalendarEventRequest = z.input<typeof createListCalendarEventRequestSchema>;
@@ -176,7 +177,6 @@ export type ListShareTargetListQuery = z.input<typeof listShareTargetListQuerySc
 export type ListListQuery = z.input<typeof listListQuerySchema>;
 export type ListSearchQuery = z.input<typeof listSearchQuerySchema>;
 export type ListItemSuggestionListQuery = z.input<typeof listItemSuggestionListQuerySchema>;
-export type CreateListRequest = z.input<typeof createListRequestSchema>;
 export type UpdateListRequest = z.input<typeof updateListRequestSchema>;
 export type CreateListItemRequest = z.input<typeof createListItemRequestSchema>;
 export type UpdateListItemRequest = z.input<typeof updateListItemRequestSchema>;

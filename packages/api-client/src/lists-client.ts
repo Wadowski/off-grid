@@ -88,6 +88,16 @@ export const createListsClient = (client: ApiClient) => ({
       ),
     ),
 
+  trashList: async (listId: string, familyId?: string) =>
+    listSchema.parse(
+      await client.request(
+        "DELETE",
+        listRoute(listId, listsRoutes.list),
+        undefined,
+        familyHeaders(familyId),
+      ),
+    ),
+
   listListMentionables: async (listId: string, familyId?: string) =>
     listMentionableListSchema.parse(
       await client.request(

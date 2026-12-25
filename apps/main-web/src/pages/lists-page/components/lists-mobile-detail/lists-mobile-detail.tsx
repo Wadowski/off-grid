@@ -7,7 +7,9 @@ import { useOutletContext } from "react-router-dom";
 import { toMemberListFamilyId } from "../../../../lists/calendar-event/to-member-list-family-id.js";
 import { useListEventCreation } from "../../../../lists/calendar-event/use-list-event-creation.js";
 import { useListLinks } from "../../../../lists/links/use-list-links.js";
+import { toFamilyName } from "../../../../lists/to-family-name.js";
 import type { ListsOutletContext } from "../../../../lists/types.js";
+import { ListHeaderActions } from "../list-header-actions/list-header-actions.js";
 import { ListEventSection } from "../list-event-section/list-event-section.js";
 import { ListLinksSection } from "../list-links-section/list-links-section.js";
 import { ListRenameButton } from "../list-rename-button/list-rename-button.js";
@@ -45,6 +47,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
     assignees,
     readOnly,
     canEdit,
+    canManage,
     groups,
     isLoading,
     isFailed,
@@ -61,7 +64,7 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
     toMemberListFamilyId(readyList?.ownerFamilyId ?? null, families),
     canEdit ? "edit" : "view",
   );
-  const familyName = families.find((family) => family.id === list?.ownerFamilyId)?.name;
+  const familyName = toFamilyName(families, list?.ownerFamilyId ?? null);
 
   const handlers: ListItemHandlers = {
     onToggle: (item, checked) => void actions.setChecked(item, checked),
@@ -159,7 +162,18 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
         title={renderTitle()}
         backTo={toListsPath({ view })}
         trailing={
-          canEdit && list !== null ? <ListRenameButton onClick={() => setRenaming(true)} /> : null
+          list === null ? null : (
+            <>
+              {canEdit ? <ListRenameButton onClick={() => setRenaming(true)} /> : null}
+              {canManage ? (
+                <ListHeaderActions
+                  listId={listId}
+                  ownerFamilyId={list.ownerFamilyId}
+                  ownerName={familyName}
+                />
+              ) : null}
+            </>
+          )
         }
       />
       <div style={mobileDetailBodyStyle}>
@@ -169,7 +183,8 @@ export const ListsMobileDetail = ({ listId, view }: ListsMobileDetailProps) => {
               variant="caption"
               textId={listType === "shopping" ? "lists.rail.shopping" : "lists.rail.general"}
             />
-            {familyName === undefined ? null : <Text variant="caption" value={familyName} />}
+            {familyName === null ? null : <Text variant="caption" value={familyName} />}
+            {readOnly ? <Text variant="caption" textId="lists.shared.viewOnly" /> : null}
           </div>
         )}
         {items.state.notice === "none" ? null : (

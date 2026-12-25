@@ -2,17 +2,26 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useMemo } from "react";
+import { useOutletContext } from "react-router-dom";
 import { useListSharedWithMe } from "../../list-shares/use-list-shared-with-me.js";
-import type { ListAccess } from "./types.js";
+import { useSession } from "../../session/use-session.js";
+import type { ListsOutletContext } from "../types.js";
+import { isOwnedByCaller } from "./is-owned-by-caller.js";
+import type { ListAccess, ListOwner } from "./types.js";
 
-export const useListReadOnly = (listId: string | null): ListAccess => {
+export const useListReadOnly = (listId: string | null, list: ListOwner | null): ListAccess => {
   const shared = useListSharedWithMe();
-  const readOnly = useMemo(
-    () =>
-      shared.groups.some((group) =>
-        group.lists.some((list) => list.id === listId && list.accessType === "view"),
-      ),
+  const session = useSession();
+  const families = useOutletContext<ListsOutletContext | null>()?.families ?? [];
+  const received = useMemo(
+    () => shared.groups.flatMap((group) => group.lists).find((entry) => entry.id === listId),
     [listId, shared.groups],
   );
-  return { readOnly, isResolved: shared.hasLoaded };
+  const userId = session.status === "signedIn" ? session.user.id : null;
+  const canManage = list !== null && isOwnedByCaller(list, userId, families);
+  return {
+    readOnly: !canManage && received?.accessType === "view",
+    isResolved: canManage || shared.hasLoaded,
+    canManage,
+  };
 };

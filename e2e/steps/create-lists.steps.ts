@@ -5,6 +5,7 @@ import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { eventsState } from "../support/factories/calendar-events.js";
 import { createFamilyOfOwn } from "../support/factories/family-of-own.js";
+import { ensureSignedIn } from "../support/ensure-signed-in.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { listCardTitled, openDesktopPath, startNewList } from "../support/list-screens.js";
 import { signInThroughUi, type WebAccount } from "../support/web-session.js";
@@ -51,7 +52,11 @@ When("Ben opens his lists", async ({ page, world }) => {
   await openListsAs(page, ben);
 });
 
-Then(/^Anna sees the list "([^"]*)" in her lists$/, async ({ page }, title: string) => {
+Then(/^Anna sees the list "([^"]*)" in her lists$/, async ({ page, world }, title: string) => {
+  await ensureSignedIn(page, world);
+  if ((await page.getByTestId("lists-list-pane").count()) === 0) {
+    await openDesktopPath(page, "/lists/all");
+  }
   await expect(listCardTitled(page, title)).toBeVisible();
 });
 

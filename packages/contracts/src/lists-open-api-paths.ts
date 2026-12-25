@@ -230,6 +230,7 @@ export const listsOpenApiPaths = {
         "201": { description: "The created item.", content: listItemContent },
         "400": validationFailed,
         "401": unauthenticated,
+        "403": forbidden,
         "404": notFound,
         "422": invalidListItem,
       },
@@ -245,6 +246,7 @@ export const listsOpenApiPaths = {
         "200": { description: "The changed item.", content: listItemContent },
         "400": validationFailed,
         "401": unauthenticated,
+        "403": forbidden,
         "404": notFound,
         "409": conflict,
         "422": invalidListItem,
@@ -252,12 +254,13 @@ export const listsOpenApiPaths = {
     },
     delete: {
       operationId: "trashListItem",
-      summary: "Move a live item to the trash",
+      summary: "Move a live item to the trash, for the owner or a member of the owning family",
       parameters: [itemIdParameter],
       responses: {
         "200": { description: "The trashed item.", content: listItemContent },
         "400": validationFailed,
         "401": unauthenticated,
+        "403": forbidden,
         "404": notFound,
       },
     },
@@ -272,6 +275,7 @@ export const listsOpenApiPaths = {
         "200": { description: "The checked item.", content: listItemContent },
         "400": validationFailed,
         "401": unauthenticated,
+        "403": forbidden,
         "404": notFound,
         "409": conflict,
         "422": invalidListItem,
@@ -286,6 +290,7 @@ export const listsOpenApiPaths = {
         "200": { description: "The unchecked item.", content: listItemContent },
         "400": validationFailed,
         "401": unauthenticated,
+        "403": forbidden,
         "404": notFound,
         "409": conflict,
         "422": invalidListItem,
@@ -295,12 +300,14 @@ export const listsOpenApiPaths = {
   [toOpenApiPath(listsRoutes.restoreListItem)]: {
     post: {
       operationId: "restoreListItem",
-      summary: "Restore a trashed item whose list is live",
+      summary:
+        "Restore a trashed item whose list is live, for the owner or a member of the owning family",
       parameters: [itemIdParameter],
       responses: {
         "200": { description: "The restored item.", content: listItemContent },
         "400": validationFailed,
         "401": unauthenticated,
+        "403": forbidden,
         "404": notFound,
       },
     },

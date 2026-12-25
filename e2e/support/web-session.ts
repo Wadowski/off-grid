@@ -47,6 +47,10 @@ export const runAdminAccount = async (api: APIRequestContext): Promise<WebAccoun
   return { email: RUN_ADMIN_EMAIL, password: STRONG_PASSWORD, displayName: "Run Admin" };
 };
 
+const signedInPages = new WeakSet<Page>();
+
+export const isSignedInPage = (page: Page): boolean => signedInPages.has(page);
+
 export const signInThroughUi = async (page: Page, account: WebAccount): Promise<void> => {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": scenarioClientAddress() });
   await page.goto(`${webBaseUrl()}/sign-in`);
@@ -57,6 +61,7 @@ export const signInThroughUi = async (page: Page, account: WebAccount): Promise<
   await expect(
     sidebarAccountLink(page).or(page.getByRole("heading", { name: "Create a Family Space" })),
   ).toBeVisible();
+  signedInPages.add(page);
 };
 
 export const sidebarAccountLink = (page: Page): Locator =>
