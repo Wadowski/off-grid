@@ -71,9 +71,10 @@ export const AddMealDialog = ({
     close,
   );
   const choose = (userId: string, chosen: string | undefined) =>
-    setSelection(({ [userId]: _previous, ...others }) =>
-      chosen === undefined ? others : { ...others, [userId]: chosen },
-    );
+    setSelection((current) => ({
+      ...Object.fromEntries(Object.entries(current).filter(([id]) => id !== userId)),
+      ...(chosen === undefined ? {} : { [userId]: chosen }),
+    }));
 
   return (
     <Dialog
