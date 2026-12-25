@@ -375,9 +375,7 @@ export interface MealSearchInput {
   readonly cursor?: NameCursor | undefined;
 }
 
-export interface MealSearchRecord extends MealRecord {
-  readonly nutrition: ComputedMealVersionNutrition;
-}
+export type MealSearchRecord = WithNutrition<MealRecord>;
 
 export interface MealPage {
   readonly records: readonly MealSearchRecord[];
@@ -564,9 +562,7 @@ export type WithNutrition<Item> = Item & {
   readonly nutrition: ComputedMealVersionNutrition;
 };
 
-export interface PlannedMealNutrition extends MemberPlannedMeal {
-  readonly nutrition: ComputedMealVersionNutrition;
-}
+export type PlannedMealNutrition = WithNutrition<MemberPlannedMeal>;
 
 export type MemberNutritionSummary = Omit<FoodMemberNutrition, "member">;
 

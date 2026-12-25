@@ -205,8 +205,10 @@ export type NutritionTile = NutritionRow & {
   readonly detail: NutritionAmount;
 };
 
+export type NutritionDayMeal = FoodMemberNutrition["days"][number]["meals"][number];
+
 export type NutritionMealRow = Pick<
-  FoodMemberNutrition["days"][number]["meals"][number],
+  NutritionDayMeal,
   "itemId" | "mealId" | "foodType" | "title" | "servings"
 > & {
   readonly energy: NutritionAmount;

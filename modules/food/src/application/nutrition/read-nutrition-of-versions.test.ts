@@ -45,6 +45,7 @@ describe("readNutritionOfVersions", () => {
       { from: "second" },
     ]);
     expect(mocks.runAsActor).toHaveBeenCalledTimes(2);
+    expect(mocks.runAsActor).toHaveBeenCalledWith(db, "actor", expect.any(Function));
     expect(mocks.compute).toHaveBeenCalledWith({}, "first", 2);
   });
 

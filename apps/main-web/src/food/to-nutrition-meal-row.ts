@@ -3,10 +3,10 @@
 
 import { ENERGY_CODE } from "./constants.js";
 import { toNutritionAmount } from "./to-nutrition-amount.js";
-import type { FoodMemberNutrition, FoodNutrientUnit, NutritionMealRow } from "./types.js";
+import type { FoodNutrientUnit, NutritionDayMeal, NutritionMealRow } from "./types.js";
 
 export const toNutritionMealRow = (
-  meal: FoodMemberNutrition["days"][number]["meals"][number],
+  meal: NutritionDayMeal,
   energyUnit: FoodNutrientUnit | undefined,
 ): NutritionMealRow => ({
   itemId: meal.itemId,
