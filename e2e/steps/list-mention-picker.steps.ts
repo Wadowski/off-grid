@@ -9,6 +9,7 @@ import { test } from "../support/fixtures.js";
 import { addFieldOf, listCardTitled, listTitleField } from "../support/list-screens.js";
 import { CHIP_TEST_ID, PICKER_TEST_ID } from "../support/mention-test-ids.js";
 import { storedListNamed } from "../support/stored-list-named.js";
+import { ownSessionOf } from "../support/own-session.js";
 import { MEMBER_READY_INTERVAL_MS, MEMBER_READY_TIMEOUT_MS } from "../support/timing.js";
 
 const { Given, When, Then } = createBdd(test);
@@ -43,6 +44,32 @@ Given(
         { timeout: MEMBER_READY_TIMEOUT_MS, intervals: [MEMBER_READY_INTERVAL_MS] },
       )
       .toBe(true);
+  },
+);
+
+Given(
+  /^Ben can see that "([^"]*)" shared the list "([^"]*)" with him$/,
+  async ({ world }, sharer: string, title: string) => {
+    const session = await ownSessionOf(world);
+    await expect
+      .poll(
+        async () => {
+          const response = await world.api.get("/api/lists/shared-with-me", {
+            headers: bearer(session),
+            failOnStatusCode: false,
+          });
+          if (response.status() !== 200) {
+            return `status ${response.status()}`;
+          }
+          const body = (await response.json()) as {
+            groups: { sharedByDisplayName: string; lists: { title: string }[] }[];
+          };
+          return body.groups.find((group) => group.lists.some((list) => list.title === title))
+            ?.sharedByDisplayName;
+        },
+        { timeout: MEMBER_READY_TIMEOUT_MS, intervals: [MEMBER_READY_INTERVAL_MS] },
+      )
+      .toBe(sharer);
   },
 );
 

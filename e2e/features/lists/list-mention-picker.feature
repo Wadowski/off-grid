@@ -199,6 +199,7 @@ Feature: Mention picker in list titles and item text
     And Ben belongs to a family of his own
     And Anna has shared the list "Groceries" with Ben as view only with the item "Milk"
     And the people who can see the list "Groceries" include "Ben Kowalski"
+    And Ben can see that "Anna" shared the list "Groceries" with him
     And Anna renames the list "Groceries" to "Groceries for @Ben Kowalski" in another session
     When Ben opens the lists Anna shared with him on a desktop screen
     Then the shared card of the list "Groceries for @Ben Kowalski" shows the name chip "@Ben Kowalski"
