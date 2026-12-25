@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-FROM node:24.22.1-alpine AS manifests
+FROM offgrid-node-ca:local AS manifests
 WORKDIR /src
 COPY . .
 RUN mkdir /out \
@@ -10,7 +10,7 @@ RUN mkdir /out \
       \( -name package.json -o -name pnpm-lock.yaml -o -name pnpm-workspace.yaml -o -name .npmrc \) -print \
       | tar -cf - -T - | tar -xf - -C /out
 
-FROM node:24.22.1-alpine AS build
+FROM offgrid-node-ca:local AS build
 RUN corepack enable
 WORKDIR /repo
 COPY --from=manifests /out /repo

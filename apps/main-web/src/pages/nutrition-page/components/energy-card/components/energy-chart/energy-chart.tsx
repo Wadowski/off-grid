@@ -41,7 +41,10 @@ export const EnergyChart = ({ bars, wide, onOpenDay }: EnergyChartProps) => {
                   style={inheritTypeStyle}
                 />
               ) : (
-                <NutritionAmountText amount={{ text: bar.valueText, partial: bar.partial }} />
+                <>
+                  <NutritionAmountText amount={{ text: bar.valueText, partial: false }} />
+                  {bar.partial ? <span aria-hidden="true">*</span> : null}
+                </>
               ),
             accessibleName,
             ratio: bar.ratio,

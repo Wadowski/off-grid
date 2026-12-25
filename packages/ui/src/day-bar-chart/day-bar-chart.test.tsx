@@ -47,4 +47,12 @@ describe("DayBarChart", () => {
       "repeating-linear-gradient",
     );
   });
+
+  it("reads the day before its value, so the accessible name contains the visible text", () => {
+    render(<DayBarChart bars={bars} onSelect={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "Mon 2: 800 kcal. Show day" }).textContent).toBe(
+      "Mon 2800",
+    );
+  });
 });

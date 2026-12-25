@@ -30,7 +30,12 @@ export const dayBarButtonStyle: CSSProperties = {
   cursor: "pointer",
 };
 
+export const dayBarLabelStyle: CSSProperties = {
+  order: 1,
+};
+
 export const dayBarValueStyle: CSSProperties = {
+  order: -1,
   fontFamily: cssVar("font-family-mono"),
   color: cssVar("color-muted"),
 };
