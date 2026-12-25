@@ -30,7 +30,7 @@ export const createListItem = (
     if (list === null || list.deletedAt !== null) {
       return { outcome: "not-found" };
     }
-    const refusal = await refuseListAccess(tx, list, actor, "edit");
+    const refusal = await refuseListAccess(tx, list, actor.userId, "edit");
     if (refusal !== null) {
       return refusal;
     }

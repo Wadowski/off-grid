@@ -23,7 +23,7 @@ export const restoreListItem = (
     if (loaded === null) {
       return { outcome: "not-found" };
     }
-    const refusal = await refuseListAccess(tx, loaded.list, actor, "manage");
+    const refusal = await refuseListAccess(tx, loaded.list, actor.userId, "manage");
     if (refusal !== null) {
       return refusal;
     }

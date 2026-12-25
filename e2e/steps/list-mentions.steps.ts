@@ -20,6 +20,7 @@ import type {
 } from "../support/factories/types.js";
 import { test, type ScenarioWorld } from "../support/fixtures.js";
 import { storedListNamed } from "../support/stored-list-named.js";
+import { waitUntilFamilyListReadable } from "../support/wait-until-family-list-readable.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -86,6 +87,7 @@ const createFamilyList = async (
     )
     .toBe(201);
   const created = (response as JsonResponse).body as { id: string };
+  await waitUntilFamilyListReadable(world, created.id, familyId, family);
   listsOf(world).lists[title] = {
     id: created.id,
     title,

@@ -11,6 +11,7 @@ import { checkboxOf } from "../support/list-pages/checkbox-of.js";
 import { itemRowOf } from "../support/list-pages/item-row-of.js";
 import { openListDetail } from "../support/list-pages/open-list-detail.js";
 import { createListInWeb } from "../support/list-ui/create-list-in-web.js";
+import { waitUntilFamilyListReadable } from "../support/wait-until-family-list-readable.js";
 
 import { markPageAsNotReloaded } from "../support/list-pages/mark-page-as-not-reloaded.js";
 
@@ -21,6 +22,7 @@ When(
   async ({ page, world }, title: string, family: string) => {
     const familyId = familyIdNamed(world, family);
     const id = await createListInWeb(page, world, title, "shopping", familyId);
+    await waitUntilFamilyListReadable(world, id, familyId, family);
     world.lists ??= { lists: {} };
     world.lists.lists[title] = { id, title, ownerName: "Anna", familyId, familyName: family };
     await expect(page.getByTestId("list-detail-header")).toContainText(title);

@@ -132,20 +132,6 @@ describe("list item access by share level", { timeout: 60_000 }, () => {
     },
   );
 
-  it("lets a member of the active family change items before the membership arrives", async () => {
-    const actor = { userId: owner, familyId };
-    const list = await createList(
-      db.db,
-      actor,
-      { ownerUserId: null, ownerFamilyId: familyId },
-      { scope: "family", title: "Groceries", listType: "shopping" },
-    );
-
-    const created = await createListItem(db.db, actor, list.id, { text: "Milk" });
-
-    expect(created).toMatchObject({ outcome: "found", value: { text: "Milk" } });
-  });
-
   it("refuses trash and restore of an item by an edit sharee", async () => {
     const { itemId } = await sharedItem();
 
