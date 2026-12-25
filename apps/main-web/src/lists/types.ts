@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { ListListQuery } from "@offgrid/contracts";
+import type { ListListQuery, ListType } from "@offgrid/contracts";
 import type { webListsClient } from "../api/web-api-client.js";
+import type { ListDetail } from "./items/types.js";
 import type { AsyncStatus } from "../async-resource/types.js";
 import type { useListSharedWithMe } from "../list-shares/use-list-shared-with-me.js";
 import type { FamilySummary } from "../types.js";
@@ -119,3 +120,14 @@ export type ListLinks = EntityLinkItemsState & {
   readonly familyId: Drive["familyId"];
   readonly linkedIdsByType: LinkedIdsByType;
 };
+
+export type NewListDefaults = {
+  readonly listType: ListType;
+  readonly familyId: string | null;
+};
+
+export type NewList = NewListDefaults & {
+  readonly title: string;
+};
+
+export type CreatedList = Pick<ListDetail, "listType" | "ownerFamilyId">;

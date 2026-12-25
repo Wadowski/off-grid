@@ -7,9 +7,9 @@ import { useHidePhoneTabBar } from "../../../../../../layouts/app-shell/phone-ch
 import { useIsNarrow } from "../../../../../../media/use-is-narrow.js";
 import { handleRawBlur } from "../../../../../../notes/editor/handle-raw-blur.js";
 import { handleRawKeyDown } from "../../../../../../notes/editor/handle-raw-key-down.js";
-import { handleMentionKeyDown } from "../../../../../../notes/editor/handle-mention-key-down.js";
+import { handleMentionKeyDown } from "../../../../../../mentions/handle-mention-key-down.js";
 import { useKeyboardInset } from "../../../../../../notes/editor/use-keyboard-inset.js";
-import { useMentionPicker } from "../../../../../../notes/editor/use-mention-picker.js";
+import { useMentionPicker } from "../../../../../../mentions/use-mention-picker.js";
 import { useNoteFormatting } from "../../../../../../notes/editor/use-note-formatting.js";
 import { useNoteMentionables } from "../../../../../../notes/editor/use-note-mentionables.js";
 import { useNoteLinkItems } from "../../../../../../notes/links/use-note-link-items.js";

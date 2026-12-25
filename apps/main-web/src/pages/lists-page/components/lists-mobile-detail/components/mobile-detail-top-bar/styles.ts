@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 
 export const mobileDetailTopBarStyle: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "auto minmax(0, 1fr)",
+  gridTemplateColumns: "auto minmax(0, 1fr) auto",
   alignItems: "center",
   gap: tokens.space[2],
   padding: `${tokens.space[3]} ${tokens.space[4]} ${tokens.space[7]}`,

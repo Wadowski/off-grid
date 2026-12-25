@@ -2,14 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 import { useEffect, useRef, useState } from "react";
-import type {
-  MutableSelection,
-  NoteEditorMode,
-  NoteFormat,
-  TextChange,
-  TextChangeResult,
-  TextSelection,
-} from "../types.js";
+import type { MutableSelection, NoteEditorMode, NoteFormat, TextChange } from "../types.js";
+import type { TextChangeResult, TextSelection } from "../../text-editing/types.js";
 import { applyFormat } from "./apply-format.js";
 import { applyPendingSelection } from "./apply-pending-selection.js";
 import { applyTextChange } from "./apply-text-change.js";

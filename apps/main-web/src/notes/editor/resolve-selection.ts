@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import type { TextSelection } from "../types.js";
+import type { TextSelection } from "../../text-editing/types.js";
 
 export const resolveSelection = (
   element: HTMLTextAreaElement | null,

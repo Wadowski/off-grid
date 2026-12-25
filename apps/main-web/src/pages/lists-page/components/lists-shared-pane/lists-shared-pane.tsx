@@ -12,6 +12,7 @@ import { ListsListError } from "../lists-list-pane/components/lists-list-error/l
 import { ListsListSkeleton } from "../lists-list-pane/components/lists-list-skeleton/lists-list-skeleton.js";
 import { LISTS_SHARED_CARD_TEST_IDS, LISTS_SHARED_TYPE_TEXT_IDS } from "./constants.js";
 import type { ListsSharedPaneProps } from "./types.js";
+import { MentionedText } from "../../../../mentions/components/mentioned-text/mentioned-text.js";
 
 export const ListsSharedPane = ({ view, sharerId, selectedListId }: ListsSharedPaneProps) => {
   const { t, i18n } = useTranslation();
@@ -38,6 +39,11 @@ export const ListsSharedPane = ({ view, sharerId, selectedListId }: ListsSharedP
             selected={list.id === selectedListId}
             icon={list.listType === "shopping" ? "shopping_cart" : "checklist"}
             title={list.title}
+            titleContent={
+              list.mentions.length === 0 ? undefined : (
+                <MentionedText text={list.title} mentions={list.mentions} />
+              )
+            }
             untitledTextId="lists.list.untitled"
             meta={
               <>

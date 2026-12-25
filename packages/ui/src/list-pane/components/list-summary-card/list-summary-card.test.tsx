@@ -44,6 +44,15 @@ describe("ListSummaryCard", () => {
     expect(screen.queryByTestId("card-shared")).toBeNull();
   });
 
+  it("shows the given title content in the title place", () => {
+    renderWithI18n(
+      <ListSummaryCard {...props({ titleContent: <span data-testid="chip">@Ben</span> })} />,
+    );
+
+    expect(screen.getByTestId("card-title")).toContainElement(screen.getByTestId("chip"));
+    expect(screen.getByTestId("card-title")).not.toHaveTextContent("Groceries");
+  });
+
   it("marks the selected card as current and shows its progress and sharing", () => {
     renderWithI18n(
       <ListSummaryCard

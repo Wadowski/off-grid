@@ -97,4 +97,5 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0080](0080-meal-plan-prep-events.md)                               | Meal plan prep events, the plan item event v2 and the sleep window                               | Accepted                  |
 | [0081](0081-moving-meal-plan-events.md)                             | Moving meal and prep events keeps the meal plan unchanged                                        | Accepted                  |
 | [0082](0082-food-family-meal-plans.md)                              | Food: family meal plans with assignees, view-only access and family member projections           | Proposed                  |
-| [0083](0083-food-member-nutrition-totals.md)                        | Food: member nutrition totals computed on read, with servings, visibility and partial rules      | Proposed                  |
+| [0083](0083-list-mentionables-endpoint.md)                          | List mentionables endpoint and shared web mention code                                           | Accepted                  |
+| [0084](0084-food-member-nutrition-totals.md)                        | Food: member nutrition totals computed on read, with servings, visibility and partial rules      | Proposed                  |

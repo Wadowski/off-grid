@@ -4,13 +4,14 @@
 import { MaterialIcon, Text, TextField, VisuallyHidden, cssVar } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { useItemAddField } from "../../../../../../lists/suggestions/use-item-add-field.js";
+import { ListMentionPicker } from "../../../../../../mentions/components/list-mention-picker/list-mention-picker.js";
 import { ListItemSuggestions } from "../../../list-item-suggestions/list-item-suggestions.js";
 import { listItemAddFieldStyle } from "./styles.js";
 import type { ListItemAddFieldProps } from "./types.js";
 
 export const ListItemAddField = (props: ListItemAddFieldProps) => {
   const { t } = useTranslation();
-  const { isTooLong, inputProps, picker, handleBlur } = useItemAddField(props);
+  const { isTooLong, inputProps, picker, mentionPicker, handleBlur } = useItemAddField(props);
 
   return (
     <div style={listItemAddFieldStyle} onBlur={handleBlur}>
@@ -27,6 +28,7 @@ export const ListItemAddField = (props: ListItemAddFieldProps) => {
         {...inputProps}
       />
       <ListItemSuggestions {...picker} placement="desktop" />
+      <ListMentionPicker {...mentionPicker} anchor="field" placement="desktop" />
     </div>
   );
 };

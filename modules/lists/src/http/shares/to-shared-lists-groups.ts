@@ -9,6 +9,7 @@ export const toSharedListsGroups = (groups: readonly SharedListsGroup[]) => ({
     lists: group.lists.map((list) => ({
       id: list.id,
       title: list.title,
+      mentions: list.mentions,
       listType: list.listType,
       archived: list.archived,
       accessType: list.accessType,

@@ -24,6 +24,7 @@ const item = (id: string, title: string, familyId: string | null = null): ListSu
     ownerUserId: familyId === null ? "u1" : null,
     ownerFamilyId: familyId,
     title,
+    mentions: [],
     listType: "general",
     archived: false,
     deletedAt: null,

@@ -15,7 +15,8 @@ export const MentionPicker = ({
   labelId,
   activeIndex,
   placement,
-  bottomOffset,
+  bottomOffset = "0",
+  anchor = "editor",
   onPick,
 }: MentionPickerProps) => (
   <>
@@ -31,7 +32,7 @@ export const MentionPicker = ({
       </span>
     </VisuallyHidden>
     {view.kind === "closed" ? null : (
-      <div style={mentionPickerStyle(placement, bottomOffset)} data-testid={testIds.picker}>
+      <div style={mentionPickerStyle(anchor, placement, bottomOffset)} data-testid={testIds.picker}>
         <Text variant="caption" element="span" id={labelId} textId={labels.listLabel} />
         <MentionPickerList
           labels={labels}

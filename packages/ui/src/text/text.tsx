@@ -8,11 +8,20 @@ import type { TextProps, TextValues } from "./types.js";
 
 type Translate = (key: string, values?: TextValues) => string;
 
-export const Text = ({ variant, textId, value, values, style, element, ...rest }: TextProps) => {
+export const Text = ({
+  variant,
+  textId,
+  value,
+  values,
+  style,
+  element,
+  children,
+  ...rest
+}: TextProps) => {
   const { t } = useTranslation();
   const translate = t as unknown as Translate;
   const Element = element ?? TEXT_VARIANT_ELEMENTS[variant];
-  const content = textId === undefined ? value : translate(textId, values);
+  const content = textId === undefined ? (value ?? children) : translate(textId, values);
 
   return (
     <Element style={{ ...textVariantStyles[variant], ...style }} {...rest}>

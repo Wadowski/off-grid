@@ -5,13 +5,15 @@ import { Button, Text, TextField, VisuallyHidden } from "@offgrid/ui";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useItemAddField } from "../../../../../../lists/suggestions/use-item-add-field.js";
+import { ListMentionPicker } from "../../../../../../mentions/components/list-mention-picker/list-mention-picker.js";
 import { ListItemSuggestions } from "../../../list-item-suggestions/list-item-suggestions.js";
 import { addTypedLabelStyle, frameStyle } from "./styles.js";
 import type { MobileItemAddFieldProps } from "./types.js";
 
 export const MobileItemAddField = (props: MobileItemAddFieldProps) => {
   const { t } = useTranslation();
-  const { text, isTooLong, inputProps, picker, handleBlur, addTyped } = useItemAddField(props);
+  const { text, isTooLong, inputProps, picker, mentionPicker, handleBlur, addTyped } =
+    useItemAddField(props);
   const [focused, setFocused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -39,6 +41,7 @@ export const MobileItemAddField = (props: MobileItemAddFieldProps) => {
           {...inputProps}
         />
       </div>
+      <ListMentionPicker {...mentionPicker} anchor="flow" placement="phone" />
       <ListItemSuggestions
         {...picker}
         placement="phone"

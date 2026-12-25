@@ -14,6 +14,7 @@ import { registerTrashListItem } from "./items/register-trash-list-item.js";
 import { registerUpdateListItem } from "./items/register-update-list-item.js";
 import { registerGetList } from "./lists/register-get-list.js";
 import { registerListLists } from "./lists/register-list-lists.js";
+import { registerListListMentionables } from "./lists/register-list-list-mentionables.js";
 import { registerRestoreList } from "./lists/register-restore-list.js";
 import { registerListItemSuggestions } from "./suggestions/register-list-item-suggestions.js";
 import { registerListSharesRoutes } from "./shares/register-list-shares-routes.js";
@@ -26,6 +27,7 @@ export const registerListsRoutes = (api: FastifyInstance, context: ListsRouteCon
   registerCountLists(api, context);
   registerListLists(api, context);
   registerGetList(api, context);
+  registerListListMentionables(api, context);
   registerUpdateList(api, context);
   registerTrashList(api, context);
   registerRestoreList(api, context);

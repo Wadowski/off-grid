@@ -59,7 +59,7 @@ describe("useListDetailScreen", () => {
     const canCreate = (isResolved: boolean, readOnly: boolean) => {
       subject.isResolved = isResolved;
       subject.readOnly = readOnly;
-      return renderHook(() => useListDetailScreen("l1")).result.current.canCreateEvent;
+      return renderHook(() => useListDetailScreen("l1")).result.current.canEdit;
     };
 
     expect(canCreate(false, false)).toBe(false);
