@@ -1,14 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { cssVar, MaterialIcon, Text } from "@offgrid/ui";
+import { Button, cssVar, MaterialIcon, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { formatDayHeading } from "../../../../calendar-views/time-format.js";
 import { GuestsSkeleton } from "../../../guests/components/guests-skeleton/guests-skeleton.js";
 import { detailsCardStyle, detailsRowStyle } from "../../event-details-body/styles.js";
 import { usePlannedMeal } from "../../use-planned-meal.js";
-import { openPlannerLinkStyle } from "./styles.js";
 import type { PlannedMealCardProps } from "./types.js";
 
 export const PlannedMealCard = ({ plannedMeal }: PlannedMealCardProps) => {
@@ -36,14 +35,17 @@ export const PlannedMealCard = ({ plannedMeal }: PlannedMealCardProps) => {
           />
         </>
       )}
-      <Link
-        to={`/meals/planner?date=${plannedMeal.date}`}
-        className="og-focusable"
-        style={openPlannerLinkStyle}
-        data-testid="event-details-open-planner"
-      >
-        <Text variant="action" textId="calendar.eventDetails.plannedMeal.openInPlanner" />
-      </Link>
+      <div style={detailsRowStyle}>
+        <Button
+          as={Link}
+          to={`/meals/planner?date=${plannedMeal.date}`}
+          variant="secondary"
+          size="small"
+          data-testid="event-details-open-planner"
+        >
+          <Text variant="action" textId="calendar.eventDetails.plannedMeal.openInPlanner" />
+        </Button>
+      </div>
     </div>
   );
 };
