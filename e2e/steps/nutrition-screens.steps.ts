@@ -49,7 +49,11 @@ Given(
     const { meals } = (await found.json()) as FoodMealListBody;
     const response = await world.api.post(`${PLANS_PATH}/${date}/items`, {
       headers: familyHeaders(world, "food"),
-      data: { mealId: meals.find((meal) => meal.currentVersion.title === title)?.id, foodType, scope: "family" },
+      data: {
+        mealId: meals.find((meal) => meal.currentVersion.title === title)?.id,
+        foodType,
+        scope: "family",
+      },
     });
     expect(response.status()).toBe(201);
   },
@@ -110,7 +114,10 @@ Then("the micronutrient table is not shown", async ({ page }) => {
   await expect(page.getByTestId("nutrition-micros")).toHaveCount(0);
 });
 
-Then("the energy total is shown as partial because of {string}", async ({ page }, title: string) => {
-  await expect(page.getByTestId("nutrition-energy-partial")).toBeVisible();
-  await expect(page.getByTestId("nutrition-partial-banner")).toContainText(title);
-});
+Then(
+  "the energy total is shown as partial because of {string}",
+  async ({ page }, title: string) => {
+    await expect(page.getByTestId("nutrition-energy-partial")).toBeVisible();
+    await expect(page.getByTestId("nutrition-partial-banner")).toContainText(title);
+  },
+);
