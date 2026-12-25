@@ -7,8 +7,8 @@ import {
   deleteSourceLinks,
   findSourceLinksOfSource,
   lockSourceLinks,
-  type SourceLinkRecord,
 } from "../../infrastructure/source-links/index.js";
+import type { SourceLinkRecord } from "../../infrastructure/source-links/source-link-types.js";
 import type { UserSourceKey } from "../../types.js";
 
 export const removeSourceEvents = async (
