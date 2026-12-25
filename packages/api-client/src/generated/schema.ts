@@ -834,6 +834,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/food/nutrition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getFoodMemberNutrition"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/notifications": {
         parameters: {
             query?: never;
@@ -1636,6 +1652,45 @@ export interface components {
             units: {
                 code: "g" | "ml" | "piece";
                 kind: "mass" | "volume" | "count";
+            }[];
+        };
+        FoodMemberNutrition: {
+            member: string;
+            days: {
+                date: string;
+                nutrients: {
+                    code: string;
+                    amount: number;
+                    partial: boolean;
+                }[];
+                meals: {
+                    itemId: string;
+                    mealId: string;
+                    foodType: "breakfast" | "lunch" | "dinner" | "snack";
+                    startTime: string;
+                    title: string;
+                    servings: number;
+                    energy: {
+                        amount: number;
+                        partial: boolean;
+                    } | null;
+                }[];
+            }[];
+            totals: {
+                code: string;
+                amount: number;
+                partial: boolean;
+            }[];
+            daysWithMeals: number;
+            mealCount: number;
+            partialMeals: {
+                date: string;
+                title: string;
+            }[];
+            allergenCodes: string[];
+            dietTypes: {
+                code: string;
+                mealCount: number;
             }[];
         };
         FoodNutrientList: {
@@ -6479,6 +6534,55 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getFoodMemberNutrition: {
+        parameters: {
+            query: {
+                member: string;
+                from: string;
+                to: string;
+            };
+            header?: {
+                "Accept-Language"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodMemberNutrition"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
