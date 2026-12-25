@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { tokens } from "@offgrid/ui";
+import { cssVar, tokens } from "@offgrid/ui";
 import type { CSSProperties } from "react";
 
 export const energyHeadingRowStyle: CSSProperties = {
@@ -33,4 +33,8 @@ export const energyTotalStyle: CSSProperties = {
   fontSize: tokens.font.size["headline-xl"],
   lineHeight: tokens.font.lineHeight["headline-xl"],
   fontWeight: tokens.font.weight.semibold,
+};
+
+export const energyMutedStyle: CSSProperties = {
+  color: cssVar("color-muted"),
 };

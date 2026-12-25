@@ -4,6 +4,7 @@
 import { DayBarChart, Text } from "@offgrid/ui";
 import { useTranslation } from "react-i18next";
 import { formatWeekdayDay } from "../../../../../../food/format-weekday-day.js";
+import { energyMutedStyle } from "../../styles.js";
 import type { EnergyChartProps } from "../../types.js";
 
 export const EnergyChart = ({ bars, wide, onOpenDay }: EnergyChartProps) => {
@@ -35,7 +36,7 @@ export const EnergyChart = ({ bars, wide, onOpenDay }: EnergyChartProps) => {
           };
         })}
       />
-      <Text variant="caption" textId="food.nutrition.legend" />
+      <Text variant="caption" textId="food.nutrition.legend" style={energyMutedStyle} />
     </>
   );
 };

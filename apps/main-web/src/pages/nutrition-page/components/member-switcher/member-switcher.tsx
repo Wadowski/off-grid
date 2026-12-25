@@ -16,11 +16,16 @@ export const MemberSwitcher = ({ members, memberId, wide, onSelect }: MemberSwit
           key={member.userId}
           size={wide ? "medium" : "large"}
           selected={member.userId === memberId}
+          outlined
           onToggle={() => onSelect(member.userId)}
           data-testid={`nutrition-member-${member.userId}`}
           label={
             <span style={memberChipLabelStyle}>
-              <Avatar initials={member.initials} size="1.5rem" />
+              <Avatar
+                initials={member.initials}
+                size="1.5rem"
+                tone={member.userId === memberId ? "solid" : "soft"}
+              />
               {member.name === undefined ? (
                 <Text variant="label" element="span" textId="food.nutrition.unnamedMember" />
               ) : (

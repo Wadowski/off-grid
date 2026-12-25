@@ -10,6 +10,7 @@ import {
   energyChipStyle,
   energyHeadingRowStyle,
   energyHeadingStyle,
+  energyMutedStyle,
   energyTotalRowStyle,
   energyTotalStyle,
 } from "./styles.js";
@@ -38,7 +39,9 @@ export const EnergyCard = (props: EnergyCardProps) => {
         <span style={energyTotalStyle} data-testid="nutrition-energy-total">
           <NutritionAmountText amount={{ text: view.energy.text, partial: false }} />
         </span>
-        <EnergyCaption {...props} />
+        <span style={energyMutedStyle}>
+          <EnergyCaption {...props} />
+        </span>
       </div>
       {period === "week" ? (
         <EnergyChart bars={view.bars} wide={wide} onOpenDay={onOpenDay} />

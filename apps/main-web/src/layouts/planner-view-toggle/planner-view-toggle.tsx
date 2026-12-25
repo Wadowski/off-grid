@@ -4,6 +4,7 @@
 import { SegmentedControl } from "@offgrid/ui";
 import { useNavigate } from "react-router-dom";
 import { NUTRITION_PATH, PLANNER_PATH } from "../../food/constants.js";
+import { plannerViewToggleStyle } from "./styles.js";
 import type { PlannerView, PlannerViewToggleProps } from "./types.js";
 
 export const PlannerViewToggle = ({ view, date, wide }: PlannerViewToggleProps) => {
@@ -15,15 +16,17 @@ export const PlannerViewToggle = ({ view, date, wide }: PlannerViewToggleProps) 
   };
 
   return (
-    <SegmentedControl
-      labelTextId="food.nutrition.viewLabel"
-      size={wide ? "default" : "tall"}
-      value={view}
-      onChange={open}
-      options={[
-        { value: "plan", labelTextId: "food.nutrition.plan" },
-        { value: "nutrition", labelTextId: "food.nutrition.nutrition" },
-      ]}
-    />
+    <div style={plannerViewToggleStyle(wide)}>
+      <SegmentedControl
+        labelTextId="food.nutrition.viewLabel"
+        size={wide ? "default" : "tall"}
+        value={view}
+        onChange={open}
+        options={[
+          { value: "plan", labelTextId: "food.nutrition.plan" },
+          { value: "nutrition", labelTextId: "food.nutrition.nutrition" },
+        ]}
+      />
+    </div>
   );
 };

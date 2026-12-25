@@ -29,6 +29,8 @@ export const mealTypeStyle = (wide: boolean): CSSProperties => ({
 });
 
 export const mealTitleStyle: CSSProperties = {
+  color: cssVar("color-primary"),
+  textDecoration: "none",
   flex: 1,
   minWidth: 0,
   fontWeight: tokens.font.weight.medium,
