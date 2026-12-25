@@ -11,15 +11,15 @@ import type { MealPlanActor, MemberNutritionRequest, MemberNutritionSummary } fr
 import { loadMealPlanAudience } from "../meal-plans/load-meal-plan-audience.js";
 import { listMemberPlannedMeals } from "./list-member-planned-meals.js";
 import { listNutritionPlanOwners } from "./list-nutrition-plan-owners.js";
-import { readNutritionOfPlannedMeals } from "./read-nutrition-of-planned-meals.js";
+import { readNutritionOfVersions } from "./read-nutrition-of-versions.js";
 import { requireNutritionMember } from "./require-nutrition-member.js";
 
-export const getMemberNutrition = (
+export const getMemberNutrition = async (
   db: ModuleDatabase,
   actor: MealPlanActor,
   request: MemberNutritionRequest,
-): Promise<MemberNutritionSummary> =>
-  runAsActorContext(db, actor, async (tx) => {
+): Promise<MemberNutritionSummary> => {
+  const { planned, macroCodes } = await runAsActorContext(db, actor, async (tx) => {
     const audience = await loadMealPlanAudience(tx, actor);
     requireNutritionMember(actor, audience, request.member);
     const plans = await findMealPlansInRange(
@@ -28,10 +28,17 @@ export const getMemberNutrition = (
       parsePlanDate(request.from),
       parsePlanDate(request.to),
     );
-    const planned = listMemberPlannedMeals(plans, audience, request.member, request.locale);
-    const meals = await readNutritionOfPlannedMeals(tx, planned);
-    const macroCodes = (await findFoodNutrients(tx))
-      .filter((nutrient) => nutrient.nutrientGroup === "macro")
-      .map((nutrient) => nutrient.code);
-    return summarizeMemberNutrition(request, meals, macroCodes);
+    const nutrients = await findFoodNutrients(tx);
+    return {
+      planned: listMemberPlannedMeals(plans, audience, request.member, request.locale),
+      macroCodes: nutrients
+        .filter((nutrient) => nutrient.nutrientGroup === "macro")
+        .map((nutrient) => nutrient.code),
+    };
   });
+  const meals = await readNutritionOfVersions(db, actor.userId, planned, (meal) => ({
+    mealVersionId: meal.mealVersionId,
+    servings: meal.versionServings,
+  }));
+  return summarizeMemberNutrition(request, meals, macroCodes);
+};

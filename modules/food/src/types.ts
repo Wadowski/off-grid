@@ -555,6 +555,15 @@ export interface MemberPlannedMeal {
   readonly servings: number;
 }
 
+export interface VersionToRead {
+  readonly mealVersionId: string;
+  readonly servings: number;
+}
+
+export type WithNutrition<Item> = Item & {
+  readonly nutrition: ComputedMealVersionNutrition;
+};
+
 export interface PlannedMealNutrition extends MemberPlannedMeal {
   readonly nutrition: ComputedMealVersionNutrition;
 }
