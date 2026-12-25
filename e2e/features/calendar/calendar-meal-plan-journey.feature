@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:calendar @wip
+@module:calendar
 Feature: From planned meal to calendar
 
   Scenario: A planned meal with a long soak creates the meal and the prep events
