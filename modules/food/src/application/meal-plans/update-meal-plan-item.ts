@@ -1,31 +1,35 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import { runAsActorContext } from "@offgrid/db";
 import type { ModuleDatabase } from "@offgrid/db";
 import { parseTimeOfDay } from "../../domain/meal-plans/parse-time-of-day.js";
 import { publishMealPlanItemUpdated } from "../../events/meal-plans/publish-meal-plan-item-updated.js";
 import { updateMealPlanItemRow } from "../../infrastructure/meal-plans/update-meal-plan-item-row.js";
 import type {
+  MealPlanActor,
   MealPlanFoodType,
   MealPlanItemRecord,
   MealPlanItemStatus,
   UpdateMealPlanItemRequest,
 } from "../../types.js";
-import { runAsActor } from "../run-as-actor.js";
+import { toMealPlanOwner } from "../../infrastructure/meal-plans/to-meal-plan-owner.js";
 import { loadMealPlanItem } from "./load-meal-plan-item.js";
+import { requireEditAccess } from "./require-edit-access.js";
 import { readMealPlanItemRecord } from "./read-meal-plan-item-record.js";
 import { resolveMealVersionForPlan } from "./resolve-meal-version-for-plan.js";
 import { throwItemRevisionConflict } from "./throw-item-revision-conflict.js";
 
 export const updateMealPlanItem = (
   db: ModuleDatabase,
-  actorUserId: string,
+  actor: MealPlanActor,
   date: string,
   itemId: string,
   request: UpdateMealPlanItemRequest,
 ): Promise<MealPlanItemRecord> =>
-  runAsActor(db, actorUserId, async (tx) => {
-    const item = await loadMealPlanItem(tx, actorUserId, date, itemId);
+  runAsActorContext(db, actor, async (tx) => {
+    const item = await loadMealPlanItem(tx, actor, date, itemId);
+    await requireEditAccess(tx, actor, toMealPlanOwner(item));
     const pinnedVersionNumber = item.mealVersion.versionNumber;
     const switchesVersion =
       request.versionNumber !== undefined && request.versionNumber !== pinnedVersionNumber;
@@ -46,7 +50,7 @@ export const updateMealPlanItem = (
     if (updated === 0) {
       await throwItemRevisionConflict(tx, item.id);
     }
-    const record = await readMealPlanItemRecord(tx, item.id);
-    await publishMealPlanItemUpdated(tx, actorUserId, record);
+    const record = await readMealPlanItemRecord(tx, actor, item.id);
+    await publishMealPlanItemUpdated(tx, record);
     return record;
   });

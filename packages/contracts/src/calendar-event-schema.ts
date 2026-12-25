@@ -30,4 +30,5 @@ export const calendarEventSchema = z.object({
   calendarName: nameSchema.optional(),
   calendarColor: calendarColorSchema.optional(),
   reminderOffsetsMinutes: reminderOffsetsSchema.optional(),
+  plannedMeal: z.object({ itemId: z.uuid(), date: eventDateSchema }).optional(),
 });

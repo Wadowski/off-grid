@@ -7,10 +7,12 @@ export const upsertTimeZone = async (
   tx: ModuleTransaction,
   userId: string,
   timeZone: string,
-): Promise<void> => {
-  await tx.userTimeZone.upsert({
+): Promise<number> => {
+  const { version } = await tx.userTimeZone.upsert({
     where: { userId },
     create: { userId, timeZone },
-    update: { timeZone, updatedAt: new Date() },
+    update: { timeZone, updatedAt: new Date(), version: { increment: 1 } },
+    select: { version: true },
   });
+  return version;
 };

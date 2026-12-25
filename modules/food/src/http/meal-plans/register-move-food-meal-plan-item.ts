@@ -13,6 +13,7 @@ import type { FoodRouteContext } from "../../types.js";
 import { parseRequestedLocale } from "../parse-requested-locale.js";
 import { sendMealPlanError } from "./send-meal-plan-error.js";
 import { toMealPlanItemResponse } from "./to-meal-plan-response.js";
+import { toMealPlanActor } from "./to-meal-plan-actor.js";
 
 export const registerMoveFoodMealPlanItem = (
   api: FastifyInstance,
@@ -32,7 +33,7 @@ export const registerMoveFoodMealPlanItem = (
       try {
         const item = await moveMealPlanItem(
           context.db,
-          userId,
+          toMealPlanActor(context, request, userId),
           params.data.date,
           params.data.itemId,
           body.data,

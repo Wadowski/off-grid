@@ -152,13 +152,6 @@ export interface ListsTrashPurgeCounts {
   readonly purgedCount: number;
 }
 
-export interface FamilyMemberRoleChange {
-  readonly familyId: string;
-  readonly userId: string;
-  readonly isAdmin: boolean;
-  readonly sourceVersion: number | null;
-}
-
 export type ListShareAccess = GrantableAccess;
 
 export interface DirectoryEntry {

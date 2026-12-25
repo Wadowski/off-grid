@@ -16,6 +16,7 @@ export const writeSourceLink = async (
     endsAt: link.endsAt,
     sourceVersion: link.sourceVersion,
     timeOverridden: link.timeOverridden,
+    plannedDate: link.plannedDate === null ? null : new Date(`${link.plannedDate}T00:00:00Z`),
     updatedAt: new Date(),
   };
   await tx.calendarSourceLink.upsert({

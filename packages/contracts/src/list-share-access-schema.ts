@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import { z } from "zod";
+import { viewEditAccessSchema } from "./view-edit-access-schema.js";
 
-export const listShareAccessSchema = z.enum(["view", "edit"]);
+export const listShareAccessSchema = viewEditAccessSchema;

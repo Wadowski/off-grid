@@ -11,7 +11,7 @@ Owner: module team (calendar)
 - `calendar.calendar`: named calendars with a `color` from the palette in `src/domain/calendar-colors.ts`. Each user has one personal default calendar (`is_default`, created when the user is created and never deleted). Each family has one family default calendar (`is_default` with `family_id` set, created when the family is created, named after the family and never deleted). Families that existed before the family default migration got one named `Family`, which a member can rename. A default calendar is unique per user and per family. Users created before this change have no default calendar.
 - Family calendars can be created, renamed, recolored and deleted by any family member, as ADR 0021 gives members rights over family-shared entities. Policies on `calendar.calendar`, `calendar.calendar_event` and `calendar.event_guest` check `calendar.family_membership`. `calendar.event_reminder` is private to its creator instead ([ADR 0030](../../docs/adr/0030-calendar-reminder-dispatch.md)).
 - `calendar.calendar_event`: events in one calendar, with `starts_at` and `ends_at` (UTC), `is_all_day`, `title`, `location` and `description` (both nullable), and `version`, which starts at 1 and is incremented on every change.
-- `calendar.user_time_zone`: the IANA time zone each user set, with scope `user`. A user with no row is treated as UTC, and `GET /calendar/time-zone` reports `isSet: false`.
+- `calendar.user_time_zone`: the IANA time zone each user set, with scope `user`. A user with no row is treated as UTC, and `GET /calendar/time-zone` reports `isSet: false`. `version` starts at 1 and is incremented on every save.
 - `calendar.event_guest`: guests invited to an event, keyed by `(event_id, guest_user_id)`.
 - `calendar.event_reminder`: one row per reminder, for an event, its creator and an offset in minutes. Holds `fired_at` and `skipped_at`. See Reminders below.
 - `calendar.family_membership`: which people belong to each family, fed by family membership events. A removed membership stays as a row with `is_member = false` and the newest `source_version` applied, so an older join cannot bring it back.
@@ -31,6 +31,8 @@ Migrations live in [packages/db/prisma/migrations](../../packages/db/prisma/migr
 - The end may not be before the start, after the merge with stored values. A refusal answers 400 `VALIDATION_FAILED` with a fixed message, never the title.
 - A PATCH may send only one bound. The other bound comes from the stored event. Sending the other kind of timing switches the event to that kind. Sending both kinds in one request answers 400.
 - `location` and `description` accept `null` to clear the field. Omitting the field keeps it.
+- A calendar that the system manages refuses new events and events moved into it with 409 `SYSTEM_CALENDAR`. An event of the meal plan cannot be deleted or moved to another calendar (409 `SYSTEM_CALENDAR`), or made an all-day event (400 `VALIDATION_FAILED`).
+- `GET /events/:id` returns `plannedMeal: { itemId, date }` for a meal or prep event, to its owner only.
 - A PATCH with `calendarId` moves the event only to a calendar of the same owner. A different owner answers 409 `EVENT_MOVE_OWNER_MISMATCH` and nothing is written. A target calendar the caller cannot see answers 404.
 - Create, update, move and delete publish their event in the same transaction as the change, so a rollback leaves no row and no outbox row.
 - `reminderOffsetsMinutes` on create and PATCH sets the caller's own reminders: up to 5 distinct whole offsets from 0 to 40320 minutes. `[]` clears them, and omitting it keeps them. The response carries the caller's offsets (`reminderOffsetsMinutes`). A PATCH that sends only `reminderOffsetsMinutes` changes no event field and publishes nothing, so a guest may use it for their own reminders.
@@ -63,7 +65,11 @@ Each prep step of the pinned meal version that has a lead time has one more even
 - A changed plan item adds, moves or deletes prep events, and a removed one deletes them all. The same or an older source version changes nothing.
 - The nightly reconcile job recreates a deleted event. A recreated prep event whose start has passed does not notify again.
 
+A person may move a meal or prep event ([ADR 0081](../../docs/adr/0081-moving-meal-plan-events.md)). The food data does not change. A changed start or end is kept on the source link with `time_overridden`, so later plan updates and the reconcile job use it, while the title and the planned date still follow the plan. Moving a meal event does not move its prep events. Removing the planned meal deletes moved events too.
+
 The `v1` created and updated events carry no prep steps, so they only keep the meal event.
+
+The `v3` created and updated events and the `v2` removed event also carry assignee ids, which the calendar does not use. A family item's event names no user, so it creates nothing here.
 
 All plan item events go to one subscription, `calendar-meal-plan-events-from-items`, so a removal is never applied before an earlier creation or update. It starts at the beginning of the retained outbox, where events already applied to an item that still exists change nothing. A removed item can briefly get its events back until its removal is read again. The three earlier subscriber names stay registered and do nothing, so their cursors keep moving and the outbox can be pruned.
 
@@ -90,6 +96,8 @@ All plan item events go to one subscription, `calendar-meal-plan-events-from-ite
 ## Events
 
 `calendar-event-created-v1` and `calendar-event-updated-v1` carry the full state of the event after the change, so a projection can upsert it. Their payload holds `title`, `location` and `description`. Their envelope `sourceVersion` is the row's `version`. `calendar-event-removed-v1` carries only `eventId` and `calendarId`, and its `sourceVersion` is the deleted row's `version + 1`. `calendar-event-guest-invited-v1` carries `eventId`, `guestUserId` and `calendarId`, and no title or other personal data. `calendar-reminder-due-v1` carries `eventId` and `userId` only, and no offset or time. Outbox rows keep these copies for the retention period, 7 days by default (`OFFGRID_OUTBOX_RETENTION_DAYS`). The server's prune job deletes an outbox row only after it is older than that period and every registered subscriber has passed it. It does not touch the calendar tables ([privacy statement](../../docs/privacy.md)).
+
+`user-time-zone-updated-v1` is published by every successful `PUT /calendar/time-zone`, in the same transaction, with `userId` and `timeZone` and the row's `version` as `sourceVersion`. It is the full state, so a consumer applies any newer version, also after a gap. A time zone saved before this event existed has no event.
 
 `src/events/default-calendar` subscribes to `user-created-v1` (from identity) and creates the user's default calendar. The insert is idempotent, so a repeated event creates nothing. The same directory subscribes to `family-created-v1` and creates the family's default calendar, with the family name, through the same kind of idempotent insert. The subscriber does not read the family membership projection, because the creator's membership event follows the creation event.
 

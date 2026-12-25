@@ -5,15 +5,23 @@ import type { ModuleDatabase } from "@offgrid/db";
 import type { CurrentUserId } from "@offgrid/http";
 import type {
   CALENDAR_COLORS,
+  CalendarEventResponse,
   MealPlanItemPrepStep,
   mealPlanItemCreatedV1,
   mealPlanItemCreatedV2,
+  mealPlanItemCreatedV3,
   mealPlanItemRemovedV1,
+  mealPlanItemRemovedV2,
   mealPlanItemUpdatedV1,
   mealPlanItemUpdatedV2,
+  mealPlanItemUpdatedV3,
 } from "@offgrid/contracts";
 import type { EventBus, EventOf } from "@offgrid/event-bus";
 import type { Logger } from "@offgrid/observability";
+import type {
+  SourceLinkKey,
+  SourceLinkRecord,
+} from "./infrastructure/source-links/source-link-types.js";
 
 export interface CalendarSubscriberContext {
   readonly eventBus: EventBus;
@@ -124,6 +132,8 @@ export interface CalendarEventChanges {
   readonly endsAt?: Date;
 }
 
+export type PlannedMeal = NonNullable<CalendarEventResponse["plannedMeal"]>;
+
 export interface CalendarViewEventRecord extends CalendarEventRecord {
   readonly calendarName: string;
   readonly calendarColor: string;
@@ -196,6 +206,7 @@ export interface MealPlanPrepContext {
   readonly foodType: string;
   readonly mealTitle: string;
   readonly mealStartsAt: Date;
+  readonly plannedDate: string;
   readonly mealVersionId: string;
   readonly timeZone: string;
   readonly now: Date;
@@ -217,4 +228,15 @@ export type MealPlanItemEvent =
   | EventOf<typeof mealPlanItemUpdatedV1>
   | EventOf<typeof mealPlanItemCreatedV2>
   | EventOf<typeof mealPlanItemUpdatedV2>
-  | EventOf<typeof mealPlanItemRemovedV1>;
+  | EventOf<typeof mealPlanItemRemovedV1>
+  | EventOf<typeof mealPlanItemCreatedV3>
+  | EventOf<typeof mealPlanItemUpdatedV3>
+  | EventOf<typeof mealPlanItemRemovedV2>;
+
+export interface SourceLinkRow extends Omit<SourceLinkRecord, "plannedDate"> {
+  readonly plannedDate: Date | null;
+}
+
+export type SourceLinkFilter =
+  | Pick<SourceLinkRecord, "eventId">
+  | (Pick<SourceLinkKey, "sourceType" | "userId"> & Partial<Pick<SourceLinkKey, "sourceId">>);

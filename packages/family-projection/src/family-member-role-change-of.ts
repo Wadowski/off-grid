@@ -6,17 +6,11 @@ import {
   familyMemberRemovedV1,
   familyMemberUpdatedV1,
 } from "@offgrid/contracts";
-import type { EventOf } from "@offgrid/event-bus";
-import type { FAMILY_MEMBER_ROLE_EVENTS } from "../../constants.js";
-import type { FamilyMemberRoleChange } from "../../types.js";
+import { requireFamilyId } from "./require-family-id.js";
+import type { FamilyMemberRoleChange, FamilyMemberRoleEvent } from "./types.js";
 
-export const familyMemberRoleChangeOf = (
-  event: EventOf<(typeof FAMILY_MEMBER_ROLE_EVENTS)[number]>,
-): FamilyMemberRoleChange => {
-  if (event.familyId === null) {
-    throw new Error("family member event without a family");
-  }
-  const change = { familyId: event.familyId, userId: event.payload.userId };
+export const familyMemberRoleChangeOf = (event: FamilyMemberRoleEvent): FamilyMemberRoleChange => {
+  const change = { familyId: requireFamilyId(event.familyId), userId: event.payload.userId };
   switch (event.type) {
     case familyMemberAddedV1.name:
       return {

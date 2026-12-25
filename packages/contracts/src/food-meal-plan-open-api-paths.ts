@@ -31,6 +31,18 @@ const versionConflict = errorResponse(
   "VERSION_CONFLICT: version is not the current version of the item or the plan, and the body carries currentVersion.",
 );
 
+const forbidden = errorResponse(
+  "FORBIDDEN: the caller can only view the meal plan of the active family.",
+);
+
+const adminOnly = errorResponse(
+  "FORBIDDEN: only a family admin can change who can edit the meal plan.",
+);
+
+const familyRequired = errorResponse(
+  "VALIDATION_FAILED: the request needs an active family, named with the x-offgrid-family-id header.",
+);
+
 const dateParameter = {
   name: "date",
   in: "path",
@@ -44,6 +56,22 @@ const itemIdParameter = {
   in: "path",
   required: true,
   schema: { type: "string", format: "uuid" },
+};
+
+const userIdParameter = {
+  name: "userId",
+  in: "path",
+  required: true,
+  schema: { type: "string", format: "uuid" },
+};
+
+const scopeParameter = {
+  name: "scope",
+  in: "query",
+  required: false,
+  description:
+    "mine (default) returns the caller's own plans, family the active family's plans and needs an active family, all returns both.",
+  schema: { type: "string", enum: ["mine", "family", "all"] },
 };
 
 const rangeParameters = [
@@ -68,8 +96,8 @@ export const foodMealPlanOpenApiPaths = {
     get: {
       operationId: "listFoodMealPlans",
       description:
-        "Returns the caller's plans with their items for the inclusive date range, ordered by date, then by start time. Only plans that exist are returned. Each item keeps its pinned meal version and says whether a newer version exists.",
-      parameters: [...rangeParameters, acceptLanguageParameter],
+        "Returns the plans of the chosen scope with their items for the inclusive date range, ordered by date, personal before family, items by start time. Only plans that exist are returned. A date can appear once per scope. Each item keeps its pinned meal version and says whether a newer version exists.",
+      parameters: [...rangeParameters, scopeParameter, acceptLanguageParameter],
       responses: {
         "200": { description: "", content: jsonContent("FoodMealPlanList") },
         "400": validationFailed,
@@ -81,13 +109,14 @@ export const foodMealPlanOpenApiPaths = {
     post: {
       operationId: "addFoodMealPlanItem",
       description:
-        "Adds a meal version to the caller's plan for the date, creating the plan on first use. The version defaults to the meal's current version. The start time and duration default from the food type. The item is pinned to that version.",
+        "Adds a meal version to the caller's plan or, with scope family, to the active family's plan for the date, creating the plan on first use. Only a family item takes assignees, and a family item with none is for everyone. The version defaults to the meal's current version. The start time and duration default from the food type. The item is pinned to that version.",
       parameters: [dateParameter, acceptLanguageParameter],
       requestBody: { required: true, content: jsonContent("AddFoodMealPlanItemRequest") },
       responses: {
         "201": { description: "", content: jsonContent("FoodMealPlanItem") },
         "400": validationFailed,
         "401": unauthenticated,
+        "403": forbidden,
         "404": notFound,
         "409": archivedMeal,
       },
@@ -104,6 +133,7 @@ export const foodMealPlanOpenApiPaths = {
         "200": { description: "", content: jsonContent("FoodMealPlanItem") },
         "400": validationFailed,
         "401": unauthenticated,
+        "403": forbidden,
         "404": notFound,
         "409": errorResponse(
           "VERSION_CONFLICT: version is stale and the body carries currentVersion. CONFLICT: a version switch targets an archived meal.",
@@ -112,12 +142,13 @@ export const foodMealPlanOpenApiPaths = {
     },
     delete: {
       operationId: "removeFoodMealPlanItem",
-      description: "Removes an item from the caller's plan.",
+      description: "Removes an item from a plan of the caller or of the active family.",
       parameters: [dateParameter, itemIdParameter],
       responses: {
         "204": { description: "" },
         "400": validationFailed,
         "401": unauthenticated,
+        "403": forbidden,
         "404": notFound,
       },
     },
@@ -133,21 +164,74 @@ export const foodMealPlanOpenApiPaths = {
         "200": { description: "", content: jsonContent("FoodMealPlanItem") },
         "400": validationFailed,
         "401": unauthenticated,
+        "403": forbidden,
         "404": notFound,
         "409": versionConflict,
+      },
+    },
+  },
+  "/food/meal-plans/{date}/items/{itemId}/assignees": {
+    put: {
+      operationId: "setFoodMealPlanItemAssignees",
+      description:
+        "Replaces who eats a family item. An empty list means everyone. The item's version must be sent. A personal item takes no assignees.",
+      parameters: [dateParameter, itemIdParameter, acceptLanguageParameter],
+      requestBody: {
+        required: true,
+        content: jsonContent("SetFoodMealPlanItemAssigneesRequest"),
+      },
+      responses: {
+        "200": { description: "", content: jsonContent("FoodMealPlanItem") },
+        "400": validationFailed,
+        "401": unauthenticated,
+        "403": forbidden,
+        "404": notFound,
+        "409": versionConflict,
+      },
+    },
+  },
+  "/food/meal-plan-access": {
+    get: {
+      operationId: "listFoodMealPlanAccess",
+      description:
+        "Returns the members of the active family and whether each can edit or only view its meal plan.",
+      responses: {
+        "200": { description: "", content: jsonContent("FoodMealPlanAccessList") },
+        "400": familyRequired,
+        "401": unauthenticated,
+        "403": errorResponse(
+          "FORBIDDEN: the caller is not a member of the active family as far as food knows.",
+        ),
+      },
+    },
+  },
+  "/food/meal-plan-access/{userId}": {
+    put: {
+      operationId: "setFoodMealPlanAccess",
+      description: "Lets a member of the active family edit or only view its meal plan.",
+      parameters: [userIdParameter],
+      requestBody: { required: true, content: jsonContent("SetFoodMealPlanAccessRequest") },
+      responses: {
+        "200": { description: "", content: jsonContent("FoodMealPlanMemberAccess") },
+        "400": familyRequired,
+        "401": unauthenticated,
+        "403": adminOnly,
+        "404": errorResponse("NOT_FOUND: the user is not a member of the active family."),
       },
     },
   },
   "/food/meal-plans/{date}": {
     patch: {
       operationId: "setFoodMealPlanNotes",
-      description: "Sets or clears the notes of the caller's plan for the date.",
+      description:
+        "Sets or clears the notes of the plan for the date: the caller's own plan, or with scope family the active family's.",
       parameters: [dateParameter],
       requestBody: { required: true, content: jsonContent("SetFoodMealPlanNotesRequest") },
       responses: {
         "200": { description: "", content: jsonContent("FoodMealPlan") },
         "400": validationFailed,
         "401": unauthenticated,
+        "403": forbidden,
         "404": notFound,
         "409": versionConflict,
       },

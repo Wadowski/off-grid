@@ -4,6 +4,7 @@
 import type { FastifyInstance } from "fastify";
 import type { FoodRouteContext } from "./types.js";
 import { registerFoodMealRoutes } from "./http/meals/register-food-meal-routes.js";
+import { registerFoodMealPlanAccessRoutes } from "./http/meal-plan-access/register-food-meal-plan-access-routes.js";
 import { registerFoodMealPlanRoutes } from "./http/meal-plans/register-food-meal-plan-routes.js";
 import { registerFoodMealTypeRoutes } from "./http/meal-types/register-food-meal-type-routes.js";
 import { registerFoodIngredientRoutes } from "./http/ingredients/register-food-ingredient-routes.js";
@@ -14,7 +15,7 @@ import { registerListFoodIngredientCategories } from "./http/register-list-food-
 import { registerListFoodNutrients } from "./http/register-list-food-nutrients.js";
 import { registerListFoodUnits } from "./http/register-list-food-units.js";
 import { registerGetFoodMealVersionNutrition } from "./http/nutrition/register-get-food-meal-version-nutrition.js";
-import { registerNutritionSubscribers } from "./events/nutrition/register-nutrition-subscribers.js";
+import { registerFoodSubscribers } from "./events/register-food-subscribers.js";
 
 export const foodModule = {
   name: "food",
@@ -29,7 +30,8 @@ export const foodModule = {
     registerFoodMealTypeRoutes(api, context);
     registerFoodMealRoutes(api, context);
     registerFoodMealPlanRoutes(api, context);
+    registerFoodMealPlanAccessRoutes(api, context);
     registerGetFoodMealVersionNutrition(api, context);
   },
-  registerSubscribers: registerNutritionSubscribers,
+  registerSubscribers: registerFoodSubscribers,
 };

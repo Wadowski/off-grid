@@ -5,7 +5,9 @@ import { randomUUID } from "node:crypto";
 import {
   mealPlanItemCreatedV1,
   mealPlanItemCreatedV2,
+  mealPlanItemCreatedV3,
   mealPlanItemRemovedV1,
+  mealPlanItemRemovedV2,
   mealPlanItemUpdatedV2,
 } from "@offgrid/contracts";
 import { createEventBus, publishOwnedEvent, withTransaction } from "@offgrid/event-bus";
@@ -64,9 +66,14 @@ describe("meal plan subscriber", { timeout: 60_000 }, () => {
       | typeof mealPlanItemCreatedV2
       | typeof mealPlanItemUpdatedV2
       | typeof mealPlanItemCreatedV1
-      | typeof mealPlanItemRemovedV1,
+      | typeof mealPlanItemRemovedV1
+      | typeof mealPlanItemCreatedV3
+      | typeof mealPlanItemRemovedV2,
     sourceVersion: number,
-    body: ReturnType<typeof payload> & { prepSteps?: typeof prepSteps },
+    body: ReturnType<typeof payload> & {
+      prepSteps?: typeof prepSteps;
+      assigneeUserIds?: string[];
+    },
   ) =>
     withTransaction(db.pool, (client) =>
       publishOwnedEvent(client, event, { userId, familyId: null, sourceVersion }, body),
@@ -89,6 +96,34 @@ describe("meal plan subscriber", { timeout: 60_000 }, () => {
     const reminders = await db.admin.query("SELECT 1 FROM calendar.event_reminder");
     return { events: events.rows, reminders: reminders.rows.length };
   };
+
+  it("creates and removes the events of a personal item published with assignees", async () => {
+    const assigneeUserIds = [userId];
+    await publishing(mealPlanItemCreatedV3, 1, { ...payload(), prepSteps, assigneeUserIds });
+    await deliver();
+    const created = await eventsAndReminders();
+
+    await publishing(mealPlanItemRemovedV2, 1, { ...payload(), assigneeUserIds });
+    await deliver();
+
+    expect(created.events).toHaveLength(2);
+    expect(await eventsAndReminders()).toEqual({ events: [], reminders: 0 });
+  });
+
+  it("creates nothing for a family item", async () => {
+    await withTransaction(db.pool, (client) =>
+      publishOwnedEvent(
+        client,
+        mealPlanItemCreatedV3,
+        { userId: null, familyId: randomUUID(), sourceVersion: 1 },
+        { ...payload(), prepSteps, assigneeUserIds: [userId] },
+      ),
+    );
+
+    await deliver();
+
+    expect(await eventsAndReminders()).toEqual({ events: [], reminders: 0 });
+  });
 
   it("applies a pending creation and removal in the order they happened", async () => {
     await publishing(mealPlanItemCreatedV2, 1, { ...payload(), prepSteps });

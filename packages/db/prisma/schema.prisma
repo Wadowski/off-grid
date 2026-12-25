@@ -309,6 +309,7 @@ model CalendarSourceLink {
   endsAt         DateTime @map("ends_at") @db.Timestamptz(6)
   sourceVersion  Int      @map("source_version")
   timeOverridden Boolean  @default(false) @map("time_overridden")
+  plannedDate    DateTime? @map("planned_date") @db.Date
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
 
@@ -351,6 +352,7 @@ model UserTimeZone {
   userId    String   @id @map("user_id") @db.Uuid
   timeZone  String   @map("time_zone") @db.VarChar(64)
   updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  version   Int      @default(1)
 
   @@map("user_time_zone")
   @@schema("calendar")
@@ -1204,26 +1206,92 @@ model FoodMealPlan {
 }
 
 model FoodMealPlanItem {
-  id              String          @id @db.Uuid
-  mealPlanId      String          @map("meal_plan_id") @db.Uuid
-  familyId        String?         @map("family_id") @db.Uuid
-  userId          String?         @map("user_id") @db.Uuid
-  mealVersionId   String          @map("meal_version_id") @db.Uuid
-  foodType        String          @map("food_type") @db.VarChar(20)
-  startTime       DateTime        @map("start_time") @db.Time(6)
-  durationMinutes Int             @map("duration_minutes")
+  id              String                     @id @db.Uuid
+  mealPlanId      String                     @map("meal_plan_id") @db.Uuid
+  familyId        String?                    @map("family_id") @db.Uuid
+  userId          String?                    @map("user_id") @db.Uuid
+  mealVersionId   String                     @map("meal_version_id") @db.Uuid
+  foodType        String                     @map("food_type") @db.VarChar(20)
+  startTime       DateTime                   @map("start_time") @db.Time(6)
+  durationMinutes Int                        @map("duration_minutes")
   servings        Int
-  notes           String?         @db.VarChar(500)
-  status          String          @default("planned") @db.VarChar(10)
-  createdBy       String          @map("created_by") @db.Uuid
-  version         Int             @default(1)
-  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime        @default(now()) @map("updated_at") @db.Timestamptz(6)
-  plan            FoodMealPlan    @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
-  mealVersion     FoodMealVersion @relation(fields: [mealVersionId], references: [id])
+  notes           String?                    @db.VarChar(500)
+  status          String                     @default("planned") @db.VarChar(10)
+  createdBy       String                     @map("created_by") @db.Uuid
+  version         Int                        @default(1)
+  createdAt       DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime                   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  plan            FoodMealPlan               @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  mealVersion     FoodMealVersion            @relation(fields: [mealVersionId], references: [id])
+  assignees       FoodMealPlanItemAssignee[]
 
   @@index([mealPlanId, startTime])
   @@index([mealVersionId])
   @@map("meal_plan_item")
+  @@schema("food")
+}
+
+model FoodMealPlanItemAssignee {
+  mealPlanItemId String           @map("meal_plan_item_id") @db.Uuid
+  memberUserId   String           @map("member_user_id") @db.Uuid
+  familyId       String           @map("family_id") @db.Uuid
+  servings       Decimal?         @db.Decimal(6, 2)
+  item           FoodMealPlanItem @relation(fields: [mealPlanItemId], references: [id], onDelete: Cascade)
+
+  @@id([mealPlanItemId, memberUserId])
+  @@map("meal_plan_item_assignee")
+  @@schema("food")
+}
+
+model FoodMealPlanAccess {
+  familyId     String   @map("family_id") @db.Uuid
+  memberUserId String   @map("member_user_id") @db.Uuid
+  accessType   String   @map("access_type") @db.VarChar(10)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@id([familyId, memberUserId])
+  @@map("meal_plan_access")
+  @@schema("food")
+}
+
+model FoodFamilyMembership {
+  familyId      String  @map("family_id") @db.Uuid
+  userId        String  @map("user_id") @db.Uuid
+  sourceVersion Int     @map("source_version")
+  isMember      Boolean @map("is_member")
+
+  @@id([familyId, userId])
+  @@map("family_membership")
+  @@schema("food")
+}
+
+model FoodFamilyMemberRole {
+  familyId      String  @map("family_id") @db.Uuid
+  userId        String  @map("user_id") @db.Uuid
+  isAdmin       Boolean @map("is_admin")
+  sourceVersion Int     @map("source_version")
+
+  @@id([familyId, userId])
+  @@map("family_member_role")
+  @@schema("food")
+}
+
+model FoodUserDirectory {
+  userId        String  @id @map("user_id") @db.Uuid
+  displayName   String  @map("display_name") @db.Text
+  avatarFileId  String? @map("avatar_file_id") @db.Uuid
+  sourceVersion Int     @map("source_version")
+
+  @@map("user_directory")
+  @@schema("food")
+}
+
+model FoodUserTimeZone {
+  userId        String @id @map("user_id") @db.Uuid
+  timeZone      String @map("time_zone") @db.Text
+  sourceVersion Int    @map("source_version")
+
+  @@map("user_time_zone")
   @@schema("food")
 }

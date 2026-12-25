@@ -31,6 +31,10 @@ export const MEAL_PLAN_SLOTS = {
 
 export const MEAL_PLAN_ITEM_INCLUDE = {
   plan: { select: { planDate: true } },
+  assignees: {
+    select: { memberUserId: true, servings: true },
+    orderBy: { memberUserId: "asc" as const },
+  },
   mealVersion: {
     include: {
       translations: true,

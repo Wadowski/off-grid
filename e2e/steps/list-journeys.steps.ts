@@ -12,6 +12,8 @@ import { itemRowOf } from "../support/list-pages/item-row-of.js";
 import { openListDetail } from "../support/list-pages/open-list-detail.js";
 import { createListInWeb } from "../support/list-ui/create-list-in-web.js";
 
+import { markPageAsNotReloaded } from "../support/list-pages/mark-page-as-not-reloaded.js";
+
 const { When } = createBdd(test);
 
 When(
@@ -34,6 +36,7 @@ When(
       await field.press("Enter");
       await expect(itemRowOf(page, text)).toBeVisible();
     }
+    await markPageAsNotReloaded(page);
   },
 );
 

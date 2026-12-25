@@ -11,3 +11,10 @@ export interface FoodTestDatabase {
   reset(): Promise<void>;
   stop(): Promise<void>;
 }
+
+export interface FamilyMemberSeed {
+  readonly familyId: string;
+  readonly userId: string;
+  readonly displayName: string;
+  readonly isAdmin?: boolean;
+}

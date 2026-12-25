@@ -10,7 +10,6 @@ import { openListDetail } from "../support/list-pages/open-list-detail.js";
 import { openShareDialogFor } from "../support/list-share/open-share-dialog-for.js";
 import { shareDialogOf } from "../support/list-share/share-dialog-of.js";
 import { openNewListDialog } from "../support/list-ui/open-new-list-dialog.js";
-import { shareListForViewing } from "../support/share-list-for-viewing.js";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -76,10 +75,6 @@ Then("the list actions offer to move the list to the trash", async ({ page }) =>
   await expect(
     page.getByTestId("list-actions-sheet").getByTestId("list-action-trash"),
   ).toBeVisible();
-});
-
-Given(/^Ben has shared the list "([^"]*)" with Anna as view$/, async ({ world }, title: string) => {
-  await shareListForViewing(world, "Ben", title, "Anna");
 });
 
 Then("Anna sees that the list is view only", async ({ page }) => {

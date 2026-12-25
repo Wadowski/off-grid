@@ -115,7 +115,13 @@ export type FoodPlanItemBody = {
 };
 
 export type FoodPlanListBody = {
-  plans: { date: string; items: FoodPlanItemBody[] }[];
+  plans: { date: string; scope?: string; items: FoodPlanItemBody[] }[];
+};
+
+export type FoodFamilyPlanItemBody = FoodPlanItemBody & {
+  title: string;
+  everyone: boolean;
+  assignees: { userId: string }[];
 };
 
 export type FoodKey = "food" | "foodOther";

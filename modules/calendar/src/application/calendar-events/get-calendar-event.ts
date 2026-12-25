@@ -9,6 +9,7 @@ import { findCalendar } from "../../infrastructure/calendars/find-calendar.js";
 import { findEventGuest } from "../../infrastructure/event-guests/find-event-guest.js";
 import { findTimeZone } from "../../infrastructure/time-zones/find-time-zone.js";
 import type { CalendarOutcome } from "../../types.js";
+import { findPlannedMeal } from "./find-planned-meal.js";
 import { guestCalendarFields } from "../event-guests/guest-calendar-fields.js";
 import { toEventView, type CalendarEventView } from "./event-view.js";
 
@@ -28,6 +29,7 @@ export const getCalendarEvent = (
     const view = {
       ...toEventView(record, timeZone, readOnly),
       reminderOffsetsMinutes: await findOwnReminderOffsets(tx, record.eventId, userId),
+      plannedMeal: await findPlannedMeal(tx, record.eventId),
     };
     if (!readOnly) {
       return { outcome: "found", value: view };

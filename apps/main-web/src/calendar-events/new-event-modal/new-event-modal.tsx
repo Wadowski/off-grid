@@ -8,6 +8,7 @@ import { DiscardChangesDialog } from "../../forms/discard-changes-dialog/discard
 import { useDiscardGuard } from "../../forms/discard-changes-dialog/use-discard-guard.js";
 import { hasUnsavedEventChanges } from "./has-unsaved-event-changes.js";
 import { calendarAccentColor, calendarTintBackground } from "../../calendars/calendar-accents.js";
+import { toPickerCalendars } from "./to-picker-calendars.js";
 import { useIsNarrow } from "../../media/use-is-narrow.js";
 import { webCalendarClient } from "../../api/web-api-client.js";
 import { useSession } from "../../session/use-session.js";
@@ -79,7 +80,11 @@ export const NewEventModal = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const narrow = useIsNarrow();
   const session = useSession();
-  const defaultCalendarId = initialCalendarId ?? calendars[0]?.id ?? "";
+  const offeredCalendars = toPickerCalendars(calendars, editing);
+  const defaultCalendarId =
+    offeredCalendars.find((calendar) => calendar.id === initialCalendarId)?.id ??
+    offeredCalendars[0]?.id ??
+    "";
   const [initialValues] = useState<EventFormValues>(
     () =>
       editing?.initialValues ??
@@ -378,7 +383,7 @@ export const NewEventModal = ({
       labelTextId="calendar.event.calendar"
       value={calendarId}
       onChange={(event) => chooseCalendar(event.target.value)}
-      options={calendars.map((calendar) => ({ value: calendar.id, label: calendar.name }))}
+      options={offeredCalendars.map((calendar) => ({ value: calendar.id, label: calendar.name }))}
       swatch={selectedAccent?.background}
       tint={
         selectedAccent === undefined ? undefined : calendarTintBackground(selectedAccent.background)
@@ -389,7 +394,7 @@ export const NewEventModal = ({
       labelTextId="calendar.event.calendar"
       value={calendarId}
       onChange={(event) => chooseCalendar(event.target.value)}
-      options={calendars.map((calendar) => ({ value: calendar.id, label: calendar.name }))}
+      options={offeredCalendars.map((calendar) => ({ value: calendar.id, label: calendar.name }))}
       accent={selectedAccent}
     />
   );
@@ -495,6 +500,7 @@ export const NewEventModal = ({
               linksField={linksSection}
               saving={saving}
               reminderSubmitAttempt={reminderSubmitAttempt}
+              allDayLocked={editing?.isMealPlanEvent === true}
               update={update}
               onRemindersChange={changeReminders}
             />

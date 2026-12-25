@@ -25,4 +25,5 @@ export const toCalendarEvent = (view: CalendarEventView): CalendarEventResponse 
   ...(view.reminderOffsetsMinutes === undefined
     ? {}
     : { reminderOffsetsMinutes: [...view.reminderOffsetsMinutes] }),
+  ...(view.plannedMeal === undefined ? {} : { plannedMeal: view.plannedMeal }),
 });

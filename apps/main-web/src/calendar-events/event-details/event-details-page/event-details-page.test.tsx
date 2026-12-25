@@ -114,6 +114,14 @@ describe("EventDetailsPage layout", () => {
     vi.unstubAllGlobals();
   });
 
+  it("offers editing but no delete control for a meal plan event", () => {
+    stubFetch([]);
+    renderPage({ ...EVENT, plannedMeal: { itemId: EVENT_ID, date: "2026-11-16" } });
+
+    expect(screen.getByRole("button", { name: "Edit Event" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Delete event" })).toBeNull();
+  });
+
   it("lays the cards out with no body padding and the compact gap", async () => {
     stubFetch([]);
     renderPage();
