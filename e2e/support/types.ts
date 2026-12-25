@@ -137,3 +137,7 @@ export type FoodNutritionBody = {
   mealCount: number;
   partialMeals: { date: string; title: string }[];
 };
+
+export type FoodMealListBody = {
+  meals: { id: string; title: string }[];
+};

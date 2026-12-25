@@ -12,7 +12,7 @@ import type { FoodKey } from "./types.js";
 const signedInAs = new WeakMap<Page, FoodKey>();
 const peopleWithFamily = new WeakSet<SignedInPerson>();
 
-const signIn = async (page: Page, person: SignedInPerson): Promise<void> => {
+export const signIn = async (page: Page, person: SignedInPerson): Promise<void> => {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": scenarioClientAddress() });
   await page.goto(`${webBaseUrl()}/sign-in`);
   await page.getByTestId("sign-in-email").fill(person.email);
