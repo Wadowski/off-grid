@@ -319,6 +319,33 @@ model CalendarSourceLink {
   @@schema("calendar")
 }
 
+model CalendarSourceAudience {
+  sourceType    String   @map("source_type")
+  sourceId      String   @map("source_id") @db.Uuid
+  familyId      String   @map("family_id") @db.Uuid
+  userIds       String[] @map("user_ids") @db.Uuid
+  sourceVersion Int      @map("source_version")
+  isRemoved     Boolean  @default(false) @map("is_removed")
+  updatedAt     DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@id([sourceType, sourceId])
+  @@index([familyId], map: "source_audience_family_idx")
+  @@map("source_audience")
+  @@schema("calendar")
+}
+
+model CalendarSourceDeparture {
+  familyId      String   @map("family_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  sourceVersion Int      @map("source_version")
+  isDeparted    Boolean  @map("is_departed")
+  updatedAt     DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@id([familyId, userId])
+  @@map("source_departure")
+  @@schema("calendar")
+}
+
 model EventGuest {
   eventId     String   @map("event_id") @db.Uuid
   guestUserId String   @map("guest_user_id") @db.Uuid
