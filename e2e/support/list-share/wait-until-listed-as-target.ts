@@ -17,14 +17,22 @@ export const waitUntilListedAsTarget = async (
   const userId = await userIdOf(world, sharee);
   await eventually(
     async () => {
-      const response = await world.api.get("/api/lists/share-targets", {
-        headers: bearer(session),
-        params: { query: sharee, limit: 100 },
-      });
-      const body = (await response.json()) as { users: { userId: string }[] };
-      if (!body.users.some((user) => user.userId === userId)) {
-        throw new Error(`${sharee} is not yet listed as a share target`);
-      }
+      let cursor: string | null = null;
+      do {
+        const response = await world.api.get("/api/lists/share-targets", {
+          headers: bearer(session),
+          params: { query: sharee, limit: 100, ...(cursor === null ? {} : { cursor }) },
+        });
+        const body = (await response.json()) as {
+          users: { userId: string }[];
+          nextCursor: string | null;
+        };
+        if (body.users.some((user) => user.userId === userId)) {
+          return;
+        }
+        cursor = body.nextCursor;
+      } while (cursor !== null);
+      throw new Error(`${sharee} is not yet listed as a share target`);
     },
     { timeout: MEMBER_READY_TIMEOUT_MS },
   );
