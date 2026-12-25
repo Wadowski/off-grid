@@ -98,3 +98,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0081](0081-moving-meal-plan-events.md)                             | Moving meal and prep events keeps the meal plan unchanged                                        | Accepted                  |
 | [0082](0082-food-family-meal-plans.md)                              | Food: family meal plans with assignees, view-only access and family member projections           | Proposed                  |
 | [0083](0083-list-mentionables-endpoint.md)                          | List mentionables endpoint and shared web mention code                                           | Accepted                  |
+| [0084](0084-family-meal-plan-events.md)                             | Calendar: family meal events per assigned member and cleanup on departure                        | Accepted                  |

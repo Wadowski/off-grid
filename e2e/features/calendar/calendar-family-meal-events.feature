@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dominik Wadowski
 # SPDX-License-Identifier: FSL-1.1-ALv2
 
-@module:calendar @wip
+@module:calendar
 Feature: Family meal events in personal calendars
 
   A family meal shows in the Meal plan calendar of the members who eat it.
