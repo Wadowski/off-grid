@@ -11,7 +11,6 @@ const { Given, When, Then } = createBdd(test);
 
 const INGREDIENTS_PATH = "/api/food/ingredients";
 
-// Ingredient ids by name, kept for the length of one scenario.
 const idsByName = new WeakMap<ScenarioWorld, Map<string, string>>();
 
 const idsOf = (world: ScenarioWorld): Map<string, string> => {
@@ -24,7 +23,6 @@ const idsOf = (world: ScenarioWorld): Map<string, string> => {
   return created;
 };
 
-// Meal ids by title, so a step can name the meal it opens.
 const mealIdsByTitle = new WeakMap<ScenarioWorld, Map<string, string>>();
 
 const mealIdOf = (world: ScenarioWorld, title: string): string => {
@@ -57,6 +55,17 @@ const createIngredient = async (
   const ingredient = (await response.json()) as FoodIngredientBody;
   idsOf(world).set(name, ingredient.id);
 };
+
+const MACRO_CODES = [
+  "energy",
+  "carbohydrates",
+  "sugars",
+  "protein",
+  "fat",
+  "saturated_fat",
+  "fiber",
+  "salt",
+];
 
 const energy = (amount: number) => [{ code: "energy", amount }];
 
@@ -94,6 +103,15 @@ Given(
   "the person has the ingredient {string} with no energy value",
   async ({ world }, name: string) => {
     await createIngredient(world, name, {});
+  },
+);
+
+Given(
+  "the person has the ingredient {string} with every macro value per 100 g",
+  async ({ world }, name: string) => {
+    await createIngredient(world, name, {
+      nutrients: MACRO_CODES.map((code) => ({ code, amount: 10 })),
+    });
   },
 );
 

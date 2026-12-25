@@ -9,6 +9,7 @@ export type PlannerHeaderProps = {
   readonly wide: boolean;
   readonly from: string;
   readonly to: string;
+  readonly date: string;
   readonly onStep: (days: number) => void;
   readonly onToday: () => void;
   readonly onAdd: () => void;

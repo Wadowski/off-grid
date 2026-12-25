@@ -196,3 +196,60 @@ export type PlannerMealsResult = {
 };
 
 export type PlanEntry = { date: string; startTime: string; servings?: string };
+
+export type FoodMemberNutrition = components["schemas"]["FoodMemberNutrition"];
+
+export type NutritionPeriod = "day" | "week";
+
+export type NutritionAmount = {
+  readonly text: string | undefined;
+  readonly partial: boolean;
+};
+
+export type NutritionBar = {
+  readonly date: string;
+  readonly valueText: string | undefined;
+  readonly ratio: number;
+  readonly partial: boolean;
+  readonly hasMeals: boolean;
+};
+
+export type NutritionRow = {
+  readonly code: string;
+  readonly name: string;
+  readonly total: NutritionAmount;
+  readonly average: NutritionAmount;
+};
+
+export type NutritionTile = NutritionRow & {
+  readonly detailName: string;
+  readonly detail: NutritionAmount;
+};
+
+export type NutritionDayMeal = FoodMemberNutrition["days"][number]["meals"][number];
+
+export type NutritionMealRow = Pick<
+  NutritionDayMeal,
+  "itemId" | "mealId" | "foodType" | "title" | "servings"
+> & {
+  readonly energy: NutritionAmount;
+};
+
+export type NutritionView = {
+  readonly energy: NutritionAmount;
+  readonly averageEnergy: string | undefined;
+  readonly daysWithMeals: number;
+  readonly mealCount: number;
+  readonly bars: readonly NutritionBar[];
+  readonly tiles: readonly NutritionTile[];
+  readonly micros: readonly NutritionRow[];
+  readonly meals: readonly NutritionMealRow[];
+  readonly partialMeals: FoodMemberNutrition["partialMeals"];
+  readonly allergens: readonly string[];
+  readonly dietTypes: readonly { readonly name: string; readonly mealCount: number }[];
+};
+
+export type LoadedNutrition = {
+  readonly key: string;
+  readonly nutrition: FoodMemberNutrition;
+};

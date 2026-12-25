@@ -6,4 +6,5 @@ export type AvatarProps = {
   readonly size?: string;
   readonly label?: string;
   readonly outlined?: boolean;
+  readonly tone?: "soft" | "solid";
 };

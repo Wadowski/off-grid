@@ -50,6 +50,19 @@ describe("MentionPicker", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
+  it("sits below a one-line field when anchored to a field", () => {
+    renderWithI18n(<MentionPicker {...props({ anchor: "field" })} />);
+
+    expect(screen.getByTestId("picker")).toHaveStyle({ position: "absolute", left: "0px" });
+    expect(screen.getByTestId("picker").style.top).toContain("100%");
+  });
+
+  it("takes its place in the layout when anchored in flow", () => {
+    renderWithI18n(<MentionPicker {...props({ anchor: "flow" })} />);
+
+    expect(screen.getByTestId("picker").style.position).toBe("");
+  });
+
   it("renders nothing when the picker is closed", () => {
     renderWithI18n(<MentionPicker {...props({ view: { kind: "closed" } })} />);
 

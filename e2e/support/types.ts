@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Dominik Wadowski
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import type { FoodMemberNutrition } from "@offgrid/contracts";
+
 export type PageColumnMeasurement = {
   readonly path: string;
   readonly columnCount: number;
@@ -127,3 +129,12 @@ export type FoodKey = "food" | "foodOther";
 export type DiscoveryMeal = { id: string; title: string };
 
 export type CoverPhoto = { id: string; name: string };
+
+export type FoodNutritionBody = Pick<
+  FoodMemberNutrition,
+  "days" | "totals" | "daysWithMeals" | "mealCount" | "partialMeals"
+>;
+
+export type FoodMealListBody = {
+  meals: FoodMealBody[];
+};

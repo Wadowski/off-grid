@@ -74,3 +74,7 @@ export const CALENDAR_PROBLEM_TEXT_IDS = {
   "load-failed": "lists.event.calendarsFailed",
   "none-offered": "lists.event.noCalendar",
 } as const;
+
+export const LIST_VERSION_CONFLICT_STATUS = 409;
+
+export const LIST_VERSION_CONFLICT_CODE = "VERSION_CONFLICT";

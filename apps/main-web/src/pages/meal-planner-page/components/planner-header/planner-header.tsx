@@ -4,13 +4,15 @@
 import { Button, MaterialIcon, Text } from "@offgrid/ui";
 import { Link } from "react-router-dom";
 import { MEAL_DISCOVERY_PATH } from "../../../../food/constants.js";
+import { PlannerViewToggle } from "../../../../layouts/planner-view-toggle/planner-view-toggle.js";
+import { WeekArrows } from "../../../../layouts/week-arrows/week-arrows.js";
 import { PlanScopeFilter } from "../plan-scope-filter/plan-scope-filter.js";
-import { WeekArrows } from "../week-arrows/week-arrows.js";
 import {
   buttonLabelStyle,
   headerActionsStyle,
   headerStackStyle,
   headerStyle,
+  headerTitleRowStyle,
   totalsNoteStyle,
 } from "./styles.js";
 import type { PlannerHeaderProps } from "./types.js";
@@ -19,6 +21,7 @@ export const PlannerHeader = ({
   wide,
   from,
   to,
+  date,
   addAllowed,
   scopeFilter,
   onStep,
@@ -62,6 +65,7 @@ export const PlannerHeader = ({
     </div>
   );
   const heading = <Text variant="heading" textId="food.planner.heading" />;
+  const viewToggle = <PlannerViewToggle view="plan" date={date} wide={wide} />;
   const arrows = <WeekArrows from={from} to={to} spread={!wide} onStep={onStep} />;
 
   if (!wide) {
@@ -74,16 +78,23 @@ export const PlannerHeader = ({
             {todayButton}
           </div>
         </div>
+        {viewToggle}
         {arrows}
         {scopeFilter === undefined ? null : <PlanScopeFilter {...scopeFilter} />}
       </div>
     );
   }
+  const title = (
+    <div style={headerTitleRowStyle}>
+      {heading}
+      {viewToggle}
+    </div>
+  );
   if (scopeFilter === undefined) {
     return (
       <div style={headerStyle}>
         <div>
-          {heading}
+          {title}
           {arrows}
         </div>
         {actions}
@@ -93,7 +104,7 @@ export const PlannerHeader = ({
   return (
     <div style={headerStackStyle}>
       <div style={headerStyle}>
-        {heading}
+        {title}
         {actions}
       </div>
       <div style={headerStyle}>

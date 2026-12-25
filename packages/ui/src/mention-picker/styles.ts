@@ -4,7 +4,7 @@
 import { cssVar } from "../css-var.js";
 import { tokens } from "../tokens.js";
 import type { CSSProperties } from "react";
-import type { MentionPickerPlacement } from "./types.js";
+import type { MentionPickerAnchor, MentionPickerPlacement } from "./types.js";
 
 const MENTION_PICKER_BASE_STYLE: CSSProperties = {
   zIndex: 30,
@@ -19,7 +19,7 @@ const MENTION_PICKER_BASE_STYLE: CSSProperties = {
   boxShadow: cssVar("elevation-2"),
 };
 
-export const mentionPickerStyle = (
+const mentionPickerEditorStyle = (
   placement: MentionPickerPlacement,
   bottomOffset: string,
 ): CSSProperties =>
@@ -38,3 +38,23 @@ export const mentionPickerStyle = (
         bottom: 0,
         width: "min(20rem, 100%)",
       };
+
+export const mentionPickerStyle = (
+  anchor: MentionPickerAnchor,
+  placement: MentionPickerPlacement,
+  bottomOffset: string,
+): CSSProperties => {
+  if (anchor === "field") {
+    return {
+      ...MENTION_PICKER_BASE_STYLE,
+      position: "absolute",
+      left: 0,
+      top: `calc(100% + ${tokens.space[1]})`,
+      width: "min(20rem, 100%)",
+    };
+  }
+  if (anchor === "flow") {
+    return { ...MENTION_PICKER_BASE_STYLE, width: "100%" };
+  }
+  return mentionPickerEditorStyle(placement, bottomOffset);
+};

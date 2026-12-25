@@ -69,6 +69,7 @@ import {
   setFoodMealPlanAccessRequestSchema,
 } from "./food-meal-plan-access-schemas.js";
 import { foodUnitListSchema } from "./food-unit-list-schema.js";
+import { foodMemberNutritionSchema } from "./food-nutrition-schemas.js";
 import {
   createFoodIngredientCategoryRequestSchema,
   foodAllergenListSchema,
@@ -125,6 +126,7 @@ import { noteTagCountListSchema } from "./note-tag-count-list-schema.js";
 import { sharedNotesGroupListSchema } from "./shared-notes-group-list-schema.js";
 import { noteShareTargetListSchema } from "./note-share-target-list-schema.js";
 import { noteMentionableListSchema } from "./note-mentionable-list-schema.js";
+import { listMentionableListSchema } from "./list-mentionable-list-schema.js";
 import { createNoteRequestSchema } from "./create-note-request-schema.js";
 import { updateNoteRequestSchema } from "./update-note-request-schema.js";
 import { moveNoteRequestSchema } from "./move-note-request-schema.js";
@@ -174,6 +176,7 @@ export const openApiComponentSchemas = {
   SelectActiveFamilyRequest: selectActiveFamilyRequestSchema,
   FamilyList: familyListSchema,
   FoodUnitList: foodUnitListSchema,
+  FoodMemberNutrition: foodMemberNutritionSchema,
   FoodNutrientList: foodNutrientListSchema,
   FoodAllergenList: foodAllergenListSchema,
   FoodDietTypeList: foodDietTypeListSchema,
@@ -288,6 +291,7 @@ export const openApiComponentSchemas = {
   NoteShareList: noteShareListSchema,
   CreateNoteShareRequest: createNoteShareRequestSchema,
   UpdateNoteShareRequest: updateNoteShareRequestSchema,
+  ListMentionableList: listMentionableListSchema,
   ListShare: listShareSchema,
   ListShareList: listShareListSchema,
   ListShareTargetList: listShareTargetListSchema,

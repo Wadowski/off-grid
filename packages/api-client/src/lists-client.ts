@@ -4,12 +4,14 @@
 import type {
   CreateListCalendarEventRequest,
   CreateListItemRequest,
+  CreateListRequest,
   CreateListShareRequest,
   ListListQuery,
   ListSearchQuery,
   ListItemSuggestionListQuery,
   ListShareTargetListQuery,
   UpdateListItemRequest,
+  UpdateListRequest,
   UpdateListShareRequest,
 } from "@offgrid/contracts";
 import {
@@ -18,6 +20,7 @@ import {
   listItemPageSchema,
   listItemSchema,
   listItemSuggestionPageSchema,
+  listMentionableListSchema,
   listPageSchema,
   listSchema,
   listShareListSchema,
@@ -62,6 +65,36 @@ export const createListsClient = (client: ApiClient) => ({
         undefined,
         familyHeaders(familyId),
         signal,
+      ),
+    ),
+
+  createList: async (input: CreateListRequest, familyId?: string) =>
+    listSchema.parse(
+      await client.request(
+        "POST",
+        listsRoutes.lists,
+        input,
+        familyHeaders(input.scope === "family" ? familyId : undefined),
+      ),
+    ),
+
+  updateList: async (listId: string, input: UpdateListRequest, familyId?: string) =>
+    listSchema.parse(
+      await client.request(
+        "PATCH",
+        listRoute(listId, listsRoutes.list),
+        input,
+        familyHeaders(familyId),
+      ),
+    ),
+
+  listListMentionables: async (listId: string, familyId?: string) =>
+    listMentionableListSchema.parse(
+      await client.request(
+        "GET",
+        listRoute(listId, listsRoutes.listMentionables),
+        undefined,
+        familyHeaders(familyId),
       ),
     ),
 

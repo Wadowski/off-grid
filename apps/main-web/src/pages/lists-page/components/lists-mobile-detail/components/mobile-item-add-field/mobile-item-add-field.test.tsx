@@ -17,6 +17,7 @@ describe("MobileItemAddField", () => {
       items: [{ text: "Oat milk", useCount: 1 }],
       nextCursor: null,
     });
+    vi.spyOn(webListsClient, "listListMentionables").mockResolvedValue({ users: [] });
   });
 
   afterEach(() => vi.restoreAllMocks());

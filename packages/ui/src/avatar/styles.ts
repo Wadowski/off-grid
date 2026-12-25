@@ -20,3 +20,8 @@ export const avatarStyle = (size: string, outlined: boolean): CSSProperties => (
   fontSize: cssVar("font-size-label-md"),
   fontWeight: cssVar("font-weight-semibold"),
 });
+
+export const avatarSolidStyle: CSSProperties = {
+  background: cssVar("color-accent"),
+  color: cssVar("color-accent-fg"),
+};

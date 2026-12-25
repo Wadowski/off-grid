@@ -20,6 +20,10 @@ import type {
 import type { setFoodMealPlanItemAssigneesRequestSchema } from "./food-meal-plan-assignee-schemas.js";
 import type { setFoodMealPlanAccessRequestSchema } from "./food-meal-plan-access-schemas.js";
 import type { foodMealPlanScopeFilterSchema } from "./food-meal-plan-scope-schemas.js";
+import type {
+  foodMemberNutritionQuerySchema,
+  foodMemberNutritionSchema,
+} from "./food-nutrition-schemas.js";
 import type { listTypeSchema } from "./list-type-schema.js";
 import type { mealPlanItemEventPayloadV2Schema } from "./meal-plan-item-event-payload-v2-schema.js";
 import type { createListCalendarEventRequestSchema } from "./create-list-calendar-event-request-schema.js";
@@ -30,6 +34,8 @@ import type { listListQuerySchema } from "./list-list-query-schema.js";
 import type { listSearchQuerySchema } from "./list-search-query-schema.js";
 import type { listItemSuggestionListQuerySchema } from "./list-item-suggestion-list-query-schema.js";
 import type { createListItemRequestSchema } from "./create-list-item-request-schema.js";
+import type { createListRequestSchema } from "./create-list-request-schema.js";
+import type { updateListRequestSchema } from "./update-list-request-schema.js";
 import type { updateListItemRequestSchema } from "./update-list-item-request-schema.js";
 import type { setListItemCheckedRequestSchema } from "./set-list-item-checked-request-schema.js";
 import type { notificationCategorySchema } from "./notification-category-schema.js";
@@ -170,6 +176,8 @@ export type ListShareTargetListQuery = z.input<typeof listShareTargetListQuerySc
 export type ListListQuery = z.input<typeof listListQuerySchema>;
 export type ListSearchQuery = z.input<typeof listSearchQuerySchema>;
 export type ListItemSuggestionListQuery = z.input<typeof listItemSuggestionListQuerySchema>;
+export type CreateListRequest = z.input<typeof createListRequestSchema>;
+export type UpdateListRequest = z.input<typeof updateListRequestSchema>;
 export type CreateListItemRequest = z.input<typeof createListItemRequestSchema>;
 export type UpdateListItemRequest = z.input<typeof updateListItemRequestSchema>;
 export type SetListItemCheckedRequest = z.input<typeof setListItemCheckedRequestSchema>;
@@ -188,6 +196,8 @@ export type SetFoodMealPlanItemAssigneesRequest = z.input<
 export type SetFoodMealPlanAccessRequest = z.input<typeof setFoodMealPlanAccessRequestSchema>;
 export type FoodMealPlanScopeFilter = z.infer<typeof foodMealPlanScopeFilterSchema>;
 export type FoodMealSearchQuery = z.input<typeof foodMealSearchQuerySchema>;
+export type FoodMemberNutritionQuery = z.input<typeof foodMemberNutritionQuerySchema>;
+export type FoodMemberNutrition = z.infer<typeof foodMemberNutritionSchema>;
 export type ListItemSuggestion = z.infer<typeof listItemSuggestionSchema>;
 
 export type CoverMediaType = (typeof COVER_MEDIA_TYPES)[number];

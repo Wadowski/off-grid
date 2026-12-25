@@ -34,3 +34,9 @@ export const buttonLabelStyle: CSSProperties = {
 export const totalsNoteStyle: CSSProperties = {
   color: cssVar("color-muted"),
 };
+
+export const headerTitleRowStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: tokens.space[5],
+};

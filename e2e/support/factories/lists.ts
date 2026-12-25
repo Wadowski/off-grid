@@ -181,3 +181,18 @@ export const countListsAs = async (
   toJsonResponse(
     await api.get("/api/lists/counts", { headers: headersFor(session), failOnStatusCode: false }),
   );
+
+export const renameListAs = async (
+  api: APIRequestContext,
+  session: Session,
+  listId: string,
+  data: { title: string; expectedVersion: number },
+  familyId?: string | null,
+): Promise<JsonResponse> =>
+  toJsonResponse(
+    await api.patch(`/api/lists/${listId}`, {
+      headers: headersFor(session, familyId),
+      data,
+      failOnStatusCode: false,
+    }),
+  );
