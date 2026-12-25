@@ -123,7 +123,10 @@ describe("food member nutrition routes", { timeout: 60_000 }, () => {
       member,
       daysWithMeals: 2,
       mealCount: 2,
-      partialMeals: [],
+      partialMeals: [
+        { date: "2026-03-02", title: "Porridge" },
+        { date: "2026-03-05", title: "Porridge" },
+      ],
       allergenCodes: ["gluten"],
       dietTypes: [{ code: "vegan", mealCount: 2 }],
     });
