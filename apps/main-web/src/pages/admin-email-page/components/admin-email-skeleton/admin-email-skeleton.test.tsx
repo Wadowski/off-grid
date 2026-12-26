@@ -13,6 +13,6 @@ describe("AdminEmailSkeleton", () => {
     expect(screen.getByTestId("admin-email-skeleton")).toHaveAttribute("aria-busy", "true");
     expect(screen.getByText("Email address")).toBeInTheDocument();
     expect(screen.getByText("App password")).toBeInTheDocument();
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(8);
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(8);
   });
 });

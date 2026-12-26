@@ -11,6 +11,6 @@ describe("FamilySpaceListSkeleton", () => {
 
     expect(screen.getAllByRole("status")).toHaveLength(1);
     expect(screen.getByTestId("family-spaces-skeleton")).toHaveAttribute("aria-busy", "true");
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(18);
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(18);
   });
 });

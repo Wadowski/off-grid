@@ -24,7 +24,7 @@ describe("ShellContentSkeleton", () => {
   it("hides its shapes from assistive technology", () => {
     const { container } = render(<ShellContentSkeleton />);
 
-    const shapes = container.querySelectorAll(".og-pulse");
+    const shapes = container.querySelectorAll(".og-skeleton");
     expect(shapes.length).toBeGreaterThan(0);
     shapes.forEach((shape) => {
       expect(shape.closest('[aria-hidden="true"]')).not.toBeNull();

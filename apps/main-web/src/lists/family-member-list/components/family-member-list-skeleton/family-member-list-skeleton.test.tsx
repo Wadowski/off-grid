@@ -11,6 +11,6 @@ describe("FamilyMemberListSkeleton", () => {
 
     expect(screen.getAllByRole("status")).toHaveLength(1);
     expect(screen.getByTestId("family-members-skeleton")).toHaveAttribute("aria-busy", "true");
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(9);
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(9);
   });
 });

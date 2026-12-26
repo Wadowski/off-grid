@@ -4,15 +4,15 @@ Motion in Offgrid is a set of design tokens in `packages/ui`, not a library. Eve
 
 ## Tokens
 
-| Token                          | Value                      | Use for                                                                            |
-| ------------------------------ | -------------------------- | ---------------------------------------------------------------------------------- |
-| `--og-motion-duration-instant` | 75ms                       | Press and hover feedback, and state flips with no travel                           |
-| `--og-motion-duration-fast`    | 150ms                      | Small controls: switch, switch thumb, progress fill, checkbox, chips               |
-| `--og-motion-duration-base`    | 200ms                      | Menus, popovers and tooltips                                                       |
-| `--og-motion-duration-slow`    | 300ms                      | Dialogs, sheets, larger surface changes, the file drop zone and the skeleton pulse |
-| `--og-motion-ease-standard`    | ease-in-out                | A state changing in place                                                          |
-| `--og-motion-ease-enter`       | cubic-bezier(0, 0, 0.2, 1) | Something appearing (decelerates into place)                                       |
-| `--og-motion-ease-exit`        | cubic-bezier(0.4, 0, 1, 1) | Something leaving (accelerates away)                                               |
+| Token                          | Value                      | Use for                                                              |
+| ------------------------------ | -------------------------- | -------------------------------------------------------------------- |
+| `--og-motion-duration-instant` | 75ms                       | Press and hover feedback, and state flips with no travel             |
+| `--og-motion-duration-fast`    | 150ms                      | Small controls: switch, switch thumb, progress fill, checkbox, chips |
+| `--og-motion-duration-base`    | 200ms                      | Menus, popovers and tooltips                                         |
+| `--og-motion-duration-slow`    | 300ms                      | Dialogs, sheets, larger surface changes, the file drop zone          |
+| `--og-motion-ease-standard`    | ease-in-out                | A state changing in place                                            |
+| `--og-motion-ease-enter`       | cubic-bezier(0, 0, 0.2, 1) | Something appearing (decelerates into place)                         |
+| `--og-motion-ease-exit`        | cubic-bezier(0.4, 0, 1, 1) | Something leaving (accelerates away)                                 |
 
 Use them in styles as `transition: ... ${cssVar("motion-duration-fast")} ${cssVar("motion-ease-standard")}`. Do not write a literal `ms` or `s` duration in a `transition` or `animation`; `pnpm check:rules` flags it. The token files and tests are the only exceptions.
 
@@ -154,12 +154,12 @@ The active destination in the desktop sidebar (`app-nav`) and in the phone botto
 - Focus rings. The keyboard focus outline is drawn instantly. Only the field
   highlight (background and focus shadow of a text field or select) eases in.
 - Anything essential to meaning.
-- Looping decorative motion, except the skeleton pulse.
+- Looping decorative motion, except the skeleton shimmer and the upload queue pulse dot.
 - The first paint of data in a table or list.
 
-## Skeleton pulse
+## Skeleton shimmer
 
-The skeleton pulse loop moved from 1.5s to the `slow` token (300ms), approved as decision D1 in [ADR 0045](adr/0045-motion-tokens-and-reduced-motion.md). It is about five times faster than before and looks busier. This is the only visible change in normal-motion mode. If it looks wrong in review, the fix is a follow-up decision, not a literal duration.
+A loading skeleton shimmers: a soft band of light (`color-skeleton-highlight`) crosses each shape from left to right and then rests. One loop takes `--og-motion-loop-skeleton` (1800ms, `motion.loop.skeleton` in `tokens.ts`), with the `standard` easing; the band travels for the first 60% of it. The band is an `::after` layer that moves with `transform` only. Under reduced motion the global rule runs it once, instantly, and it ends outside the shape, so the skeleton is a flat block. Decision: [ADR 0086](adr/0086-skeleton-shimmer.md).
 
 ## Skeleton
 
@@ -167,7 +167,7 @@ The skeleton pulse loop moved from 1.5s to the `slow` token (300ms), approved as
 
 - Variants: `line` (text line, default `100%` x `0.875rem`), `block` (default `100%` x `4rem`), `circle` (`1.25rem` square), `avatar` (`2.5rem` square, same as `Avatar`). The default variant is `block`.
 - `width` and `height` override the variant defaults. Pass the size of the loaded content so the layout does not shift when content arrives.
-- The shape pulses with the `og-pulse` class (the `slow` and `standard` motion tokens). Reduced motion is handled only by the global rule.
+- The shape shimmers with the `og-skeleton` class (see Skeleton shimmer). Reduced motion is handled only by the global rule.
 - Colour is `color-surface-high` in both themes.
 - `SkeletonGroup` renders `role="status"` with `aria-busy="true"`, hides its shapes from assistive technology, and holds one visually hidden "Loading…" label from the catalog key `skeleton.loading`. Its default test id is `skeleton-group`; pass `testId` to override it.
 
@@ -216,4 +216,4 @@ Every Calendar skeleton holds for at least the `motion.skeletonMinimum` token (1
 - A resource that starts ready never shows a skeleton.
 - A load that fails early keeps the skeleton until the minimum has elapsed, so a failure does not flash the skeleton away either.
 
-This is a display-timing rule for state changes, not an animation. The hook `useMinimumSkeletonTime` sets no transition, duration or easing, and the skeleton pulse still reads its duration from the motion tokens. It is recorded only here, not in an ADR. Reviewers who read `.claude/rules/motion.md` should treat it as state display, not a motion helper.
+This is a display-timing rule for state changes, not an animation. The hook `useMinimumSkeletonTime` sets no transition, duration or easing, and the skeleton shimmer still reads its duration from the motion tokens. It is recorded only here, not in an ADR. Reviewers who read `.claude/rules/motion.md` should treat it as state display, not a motion helper.

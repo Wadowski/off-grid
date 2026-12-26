@@ -12,7 +12,7 @@ const renderLoading = (layout: FolderLoadingLayout) => {
 };
 
 const placeholderCount = (container: HTMLElement) =>
-  container.querySelectorAll("[aria-hidden='true'].og-pulse").length;
+  container.querySelectorAll("[aria-hidden='true'].og-skeleton").length;
 
 describe("FolderLoading", () => {
   it("is a busy status with the stable test id and one hidden loading label", () => {

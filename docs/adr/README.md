@@ -100,3 +100,4 @@ Statuses: `Proposed`, `Accepted`, `Superseded`.
 | [0083](0083-list-mentionables-endpoint.md)                          | List mentionables endpoint and shared web mention code                                           | Accepted                  |
 | [0084](0084-food-member-nutrition-totals.md)                        | Food: member nutrition totals computed on read, with servings, visibility and partial rules      | Proposed                  |
 | [0085](0085-family-meal-plan-events.md)                             | Calendar: family meal events per assigned member and cleanup on departure                        | Accepted                  |
+| [0086](0086-skeleton-shimmer.md)                                    | A slow shimmer replaces the skeleton pulse                                                       | Accepted                  |

@@ -6,7 +6,7 @@ import type { SkeletonProps } from "./types.js";
 
 export const Skeleton = ({ variant = "block", width, height, testId }: SkeletonProps) => (
   <span
-    className="og-pulse"
+    className="og-skeleton"
     aria-hidden="true"
     style={skeletonStyle(variant, width, height)}
     data-testid={testId}

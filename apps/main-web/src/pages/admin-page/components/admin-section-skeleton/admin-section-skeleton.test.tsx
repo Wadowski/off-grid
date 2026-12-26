@@ -15,7 +15,7 @@ describe("AdminSectionSkeleton", () => {
 
     expect(container.querySelector("section")).not.toBeNull();
     expect(container.querySelector(".content-marker")).not.toBeNull();
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(1);
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(1);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });

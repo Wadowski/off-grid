@@ -34,7 +34,7 @@ describe("SkeletonGroup", () => {
   it("hides every shape from assistive technology", () => {
     const { container } = renderGroup();
 
-    const shapes = container.querySelectorAll(".og-pulse");
+    const shapes = container.querySelectorAll(".og-skeleton");
     expect(shapes).toHaveLength(3);
     shapes.forEach((shape) => {
       expect(shape.closest('[aria-hidden="true"]')).not.toBeNull();

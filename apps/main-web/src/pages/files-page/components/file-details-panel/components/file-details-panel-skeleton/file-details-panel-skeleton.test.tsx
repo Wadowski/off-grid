@@ -13,6 +13,6 @@ describe("FileDetailsPanelSkeleton", () => {
     expect(status).toHaveAttribute("role", "status");
     expect(status).toHaveAttribute("aria-busy", "true");
     expect(status).toHaveTextContent("Loading…");
-    expect(container.querySelectorAll(".og-pulse").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".og-skeleton").length).toBeGreaterThan(0);
   });
 });

@@ -13,36 +13,36 @@ After(({ page }) => {
   releaseEveryHeld(page);
 });
 
-const PULSE_SELECTOR = ".og-pulse";
-const MOTION_DURATION_SLOW_SECONDS = 0.3;
+const SKELETON_SELECTOR = ".og-skeleton";
+const SHIMMER_LOOP_SECONDS = 1.8;
 const NO_MOTION_SECONDS = 0.001;
 const INFINITE = "infinite";
 const SINGLE_RUN = "1";
 
-const pulseTimingOf = (page: Page): Promise<{ iterations: string[]; seconds: number[] }> =>
+const shimmerTimingOf = (page: Page): Promise<{ iterations: string[]; seconds: number[] }> =>
   page.evaluate(
-    ([testId, pulseSelector]) => {
-      const element = document.querySelector(`[data-testid="${testId}"] ${pulseSelector}`);
+    ([testId, skeletonSelector]) => {
+      const element = document.querySelector(`[data-testid="${testId}"] ${skeletonSelector}`);
       if (element === null) {
         return { iterations: [], seconds: [] };
       }
-      const style = getComputedStyle(element);
+      const style = getComputedStyle(element, "::after");
       return {
         iterations: style.animationIterationCount.split(",").map((value) => value.trim()),
         seconds: style.animationDuration.split(",").map((value) => parseFloat(value.trim())),
       };
     },
-    [FILES_FOLDER_LOADING_TEST_ID, PULSE_SELECTOR] as const,
+    [FILES_FOLDER_LOADING_TEST_ID, SKELETON_SELECTOR] as const,
   );
 
-Then("the loading skeleton does not pulse", async ({ page }) => {
-  const timing = await pulseTimingOf(page);
+Then("the loading skeleton does not shimmer", async ({ page }) => {
+  const timing = await shimmerTimingOf(page);
   expect(timing.iterations).toEqual([SINGLE_RUN]);
   expect(timing.seconds.every((seconds) => seconds < NO_MOTION_SECONDS)).toBe(true);
 });
 
-Then("the loading skeleton pulses", async ({ page }) => {
-  const timing = await pulseTimingOf(page);
+Then("the loading skeleton shimmers slowly", async ({ page }) => {
+  const timing = await shimmerTimingOf(page);
   expect(timing.iterations).toEqual([INFINITE]);
-  expect(timing.seconds).toEqual([MOTION_DURATION_SLOW_SECONDS]);
+  expect(timing.seconds).toEqual([SHIMMER_LOOP_SECONDS]);
 });

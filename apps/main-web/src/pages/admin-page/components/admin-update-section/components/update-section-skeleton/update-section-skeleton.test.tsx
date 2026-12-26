@@ -11,6 +11,6 @@ describe("UpdateSectionSkeleton", () => {
 
     expect(screen.getAllByRole("status")).toHaveLength(1);
     expect(screen.getByTestId("admin-update-skeleton")).toHaveAttribute("aria-busy", "true");
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(8);
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(8);
   });
 });

@@ -27,12 +27,12 @@ describe("RouteFallback", () => {
 
   it("draws a heading line and three blocks for a page", () => {
     const { container } = render(<RouteFallback variant="page" />);
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(4);
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(4);
   });
 
   it("draws the same number of placeholders for the card variant", () => {
     const { container } = render(<RouteFallback variant="card" />);
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(4);
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(4);
   });
 
   it("has no axe violations", async () => {

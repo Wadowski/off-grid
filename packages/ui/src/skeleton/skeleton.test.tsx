@@ -12,12 +12,12 @@ const renderSkeleton = (element: ReactElement) => {
 };
 
 describe("Skeleton", () => {
-  it("renders a decorative pulsing block that is hidden from assistive technology", () => {
+  it("renders a decorative shimmering block that is hidden from assistive technology", () => {
     const block = renderSkeleton(<Skeleton testId="block" />);
 
     expect(block).toHaveAttribute("aria-hidden", "true");
     expect(block).toHaveAttribute("data-testid", "block");
-    expect(block).toHaveClass("og-pulse");
+    expect(block).toHaveClass("og-skeleton");
   });
 
   it.each([

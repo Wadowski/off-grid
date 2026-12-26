@@ -12,7 +12,7 @@ describe("NotificationRowSkeleton", () => {
       const { container } = render(<NotificationRowSkeleton density={density} />);
 
       expect(screen.getByTestId("notification-row-skeleton")).toBeInTheDocument();
-      expect(container.querySelectorAll(".og-pulse")).toHaveLength(4);
+      expect(container.querySelectorAll(".og-skeleton")).toHaveLength(4);
     },
   );
 });

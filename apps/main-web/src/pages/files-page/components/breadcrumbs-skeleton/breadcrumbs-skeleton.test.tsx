@@ -13,7 +13,7 @@ describe("BreadcrumbsSkeleton", () => {
     const status = screen.getByTestId("files-breadcrumbs-skeleton");
     expect(status).toHaveAttribute("role", "status");
     expect(status).toHaveAttribute("aria-busy", "true");
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(
       BREADCRUMBS_SKELETON_WIDTHS.length,
     );
   });

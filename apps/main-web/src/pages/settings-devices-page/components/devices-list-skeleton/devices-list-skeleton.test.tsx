@@ -12,6 +12,6 @@ describe("DevicesListSkeleton", () => {
     expect(screen.getAllByRole("status")).toHaveLength(1);
     expect(screen.getByTestId("settings-devices-skeleton")).toHaveAttribute("aria-busy", "true");
     expect(container.querySelectorAll("li")).toHaveLength(2);
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(6);
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(6);
   });
 });

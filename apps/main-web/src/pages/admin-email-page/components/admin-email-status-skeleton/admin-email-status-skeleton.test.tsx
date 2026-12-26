@@ -11,6 +11,6 @@ describe("AdminEmailStatusSkeleton", () => {
 
     expect(screen.getAllByRole("status")).toHaveLength(1);
     expect(screen.getByTestId("admin-email-status-skeleton")).toHaveAttribute("aria-busy", "true");
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(3);
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(3);
   });
 });

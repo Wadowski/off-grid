@@ -11,6 +11,6 @@ describe("SettingsVersionSkeleton", () => {
 
     expect(screen.getAllByRole("status")).toHaveLength(1);
     expect(screen.getByTestId("settings-version-skeleton")).toHaveAttribute("aria-busy", "true");
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(1);
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(1);
   });
 });

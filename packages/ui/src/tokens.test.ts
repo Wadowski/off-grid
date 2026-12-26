@@ -197,7 +197,7 @@ describe("tokens", () => {
     expect(tokensStylesheet.slice(fullSheetRule).split("}")[0]).not.toMatch(/\d+m?s\b/);
   });
 
-  it("drives the switch, progress fill and skeleton pulse from motion tokens", () => {
+  it("drives the switch, progress fill, pulse dot and skeleton shimmer from motion tokens", () => {
     expect(tokensStylesheet).toContain(
       "transition: background-color var(--og-motion-duration-fast) var(--og-motion-ease-standard);",
     );
@@ -211,6 +211,10 @@ describe("tokens", () => {
       ".og-pulse { animation: og-pulse var(--og-motion-duration-slow) var(--og-motion-ease-standard) infinite; }",
     );
     expect(tokensStylesheet).not.toContain("--og-motion-duration-pulse");
+    expect(tokensStylesheet).toContain("--og-motion-loop-skeleton: 1800ms;");
+    expect(tokensStylesheet).toContain(
+      "animation: og-skeleton-sweep var(--og-motion-loop-skeleton) var(--og-motion-ease-standard) infinite;",
+    );
   });
 
   it("animates only the main area on route changes, from the motion tokens", () => {

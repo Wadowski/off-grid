@@ -7,13 +7,13 @@ Feature: Reduced motion is the default in the end-to-end suite
   Scenarios run with the reduced-motion preference set, so the suite does not wait on
   animation. A scenario tagged @motion runs with motion on and checks the animation itself.
 
-  Scenario: A loading skeleton does not pulse while reduced motion is on
+  Scenario: A loading skeleton does not shimmer while reduced motion is on
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive folder "Photos"
     And the folder contents load slowly
     When Anna opens the Files page in the browser
     Then the Files screen shows a folder loading skeleton
-    And the loading skeleton does not pulse
+    And the loading skeleton does not shimmer
 
   Scenario: A dialog opens without animation while reduced motion is on
     Given I am signed in as "Anna Kowalska", a regular member
@@ -23,10 +23,10 @@ Feature: Reduced motion is the default in the end-to-end suite
     And the New folder dialog does not animate
 
   @motion
-  Scenario: A loading skeleton pulses when motion is on
+  Scenario: A loading skeleton shimmers slowly when motion is on
     Given I am signed in as "Anna Kowalska", a regular member
     And Anna has a personal-drive folder "Photos"
     And the folder contents load slowly
     When Anna opens the Files page in the browser
     Then the Files screen shows a folder loading skeleton
-    And the loading skeleton pulses
+    And the loading skeleton shimmers slowly

@@ -12,7 +12,7 @@ describe("NotificationsListSkeleton", () => {
     expect(screen.getAllByRole("status")).toHaveLength(1);
     expect(screen.getByTestId("notifications-skeleton")).toHaveAttribute("aria-busy", "true");
     expect(screen.getAllByTestId("notification-row-skeleton")).toHaveLength(3);
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(14);
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(14);
   });
 
   it("renders five compact rows in the sheet layout", () => {

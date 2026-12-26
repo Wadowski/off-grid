@@ -14,6 +14,6 @@ describe("FamilyManagerActionsSkeleton", () => {
       "aria-busy",
       "true",
     );
-    expect(container.querySelectorAll(".og-pulse")).toHaveLength(2);
+    expect(container.querySelectorAll(".og-skeleton")).toHaveLength(2);
   });
 });

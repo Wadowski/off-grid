@@ -17,4 +17,5 @@ export const sharedDeclarations = [
   declarations("selected-row", tokens.selectedRow),
   declarations("motion-duration", tokens.motion.duration),
   declarations("motion-ease", tokens.motion.ease),
+  declarations("motion-loop", tokens.motion.loop),
 ].join(" ");
