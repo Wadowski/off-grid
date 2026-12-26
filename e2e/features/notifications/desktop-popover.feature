@@ -29,7 +29,7 @@ Feature: Notifications popover on a desktop
     And Anna belongs to a family of her own
     And she has 3 unread inbox items
     When Anna opens the notifications popover from the bell on a desktop screen
-    Then the notifications popover offers the filters "All", "Unread", "Calendar" and "Account & security"
+    Then the notifications popover offers the filters "All", "Unread", "Calendar", "Meal planner" and "Account & security"
 
   @ui @screen:notifications-popover-empty
   Scenario: The notifications popover says there is nothing to show when she has no notices

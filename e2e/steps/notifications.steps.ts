@@ -29,6 +29,7 @@ function personOf(world: ScenarioWorld, key: string): SignedInPerson {
 const INBOX_FILTERS: Record<string, NonNullable<Parameters<typeof listOwnNotifications>[2]>> = {
   "the account-security category": { category: "account-security" },
   "the calendar category": { category: "calendar" },
+  "the meal planner category": { category: "meal-planner" },
   "unread notices only": { unread: "true" },
   "the calendar category and unread": { category: "calendar", unread: "true" },
 };

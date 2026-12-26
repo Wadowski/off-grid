@@ -13,7 +13,8 @@ export type NotificationCardProps = {
   readonly onMarkRead: (noticeId: Notice["id"]) => void;
 };
 
-export type NoticeIconName = "key" | "encrypted" | "calendar_clock" | "share" | "alternate_email";
+export type NoticeIconName =
+  "key" | "encrypted" | "calendar_clock" | "restaurant" | "share" | "alternate_email";
 
 export type NoticeCopy = {
   readonly titleId: ParseKeys;

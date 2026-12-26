@@ -3,6 +3,12 @@
 
 import { z } from "zod";
 
-const NOTIFICATION_CATEGORIES = ["calendar", "account-security", "notes", "lists"] as const;
+const NOTIFICATION_CATEGORIES = [
+  "calendar",
+  "meal-planner",
+  "account-security",
+  "notes",
+  "lists",
+] as const;
 
 export const notificationCategorySchema = z.enum(NOTIFICATION_CATEGORIES);

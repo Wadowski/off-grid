@@ -23,7 +23,8 @@ export type DatedItem = { readonly createdAt: string };
 
 export type NotificationsLayout = "desktop" | "phone" | "popover";
 
-export type NotificationFilterOption = "all" | "unread" | "calendar" | "account-security" | "notes";
+export type NotificationFilterOption =
+  "all" | "unread" | "calendar" | "meal-planner" | "account-security" | "notes";
 
 export type NotificationFilterOptionDefinition = {
   readonly id: NotificationFilterOption;

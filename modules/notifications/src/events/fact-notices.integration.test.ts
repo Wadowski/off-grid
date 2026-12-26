@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import {
   calendarEventGuestInvitedV1,
+  calendarMealPlanReminderDueV1,
   listMentionAddedV1,
   noteMentionAddedV1,
   calendarReminderDueV1,
@@ -310,6 +311,36 @@ describe("domain fact subscribers", { timeout: 60_000 }, () => {
 
     expect(await inboxRowsOf(anna)).toEqual([
       expect.objectContaining({ type: "event-reminder", data: { eventId } }),
+    ]);
+  });
+
+  it("maps a meal plan reminder fact to one meal-reminder item, carrying the event id", async () => {
+    const anna = randomUUID();
+    const eventId = randomUUID();
+
+    await deliverWith(() =>
+      db.db.$transaction(async (tx) => {
+        await withUserContext(tx, anna);
+        await publish(
+          rawSqlExecutor(tx),
+          calendarMealPlanReminderDueV1,
+          {
+            id: randomUUID(),
+            type: calendarMealPlanReminderDueV1.name,
+            version: calendarMealPlanReminderDueV1.version,
+            occurredAt: new Date().toISOString(),
+            traceId: resolveTraceId(currentTraceId()),
+            familyId: null,
+            sourceVersion: 1,
+            payload: { eventId, userId: anna },
+          },
+          { userId: anna },
+        );
+      }),
+    );
+
+    expect(await inboxRowsOf(anna)).toEqual([
+      expect.objectContaining({ type: "meal-reminder", data: { eventId } }),
     ]);
   });
 

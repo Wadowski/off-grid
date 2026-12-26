@@ -2495,8 +2495,8 @@ export interface components {
         NotificationList: {
             notifications: {
                 id: string;
-                type: "password-changed" | "recovery-code-regenerated" | "event-invited" | "event-reminder" | "note-shared" | "note-mentioned" | "list-mentioned";
-                category: "calendar" | "account-security" | "notes" | "lists";
+                type: "password-changed" | "recovery-code-regenerated" | "event-invited" | "event-reminder" | "meal-reminder" | "note-shared" | "note-mentioned" | "list-mentioned";
+                category: "calendar" | "meal-planner" | "account-security" | "notes" | "lists";
                 data: {
                     [key: string]: string;
                 };
@@ -6631,7 +6631,7 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: number;
-                category?: "calendar" | "account-security" | "notes" | "lists";
+                category?: "calendar" | "meal-planner" | "account-security" | "notes" | "lists";
                 unread?: "true";
             };
             header?: never;

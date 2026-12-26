@@ -113,6 +113,7 @@ export * from "./calendar-view-schema.js";
 export * from "./calendar-event-payload-schema.js";
 export * from "./calendar-event-created-v1.js";
 export * from "./calendar-event-guest-invited-v1.js";
+export * from "./calendar-meal-plan-reminder-due-v1.js";
 export * from "./calendar-reminder-due-v1.js";
 export * from "./invite-event-guest-request-schema.js";
 export * from "./event-guest-list-schema.js";

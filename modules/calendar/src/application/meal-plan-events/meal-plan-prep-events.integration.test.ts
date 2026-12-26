@@ -91,6 +91,17 @@ describe("meal plan prep events", { timeout: 60_000 }, () => {
     expect(await reminders()).toEqual([["2030-03-01T16:00:00.000Z", 0, false]]);
   });
 
+  it("publishes a due meal plan reminder as a meal plan fact", async () => {
+    await sync();
+
+    await tick("2030-03-01T16:00:00.000Z");
+
+    const { rows } = await db.admin.query(
+      "SELECT type FROM outbox.event WHERE type LIKE '%reminder-due%'",
+    );
+    expect(rows).toEqual([{ type: "calendar-meal-plan-reminder-due-v1" }]);
+  });
+
   it("changes nothing when the same event is replayed", async () => {
     await sync();
     await sync();

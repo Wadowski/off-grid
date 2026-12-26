@@ -22,7 +22,7 @@ Feature: Notifications modal on a phone
     And she has 3 unread inbox items
     And Anna signs in on a phone
     When Anna opens the notifications modal from the bell on a phone
-    Then the notifications modal offers the filters "All", "Unread", "Calendar" and "Account & security"
+    Then the notifications modal offers the filters "All", "Unread", "Calendar", "Meal planner" and "Account & security"
 
   @ui @screen:notifications-modal-empty
   Scenario: The notifications modal says there is nothing to show when she has no notices

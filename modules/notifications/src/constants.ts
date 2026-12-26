@@ -3,6 +3,7 @@
 
 import {
   calendarEventGuestInvitedV1,
+  calendarMealPlanReminderDueV1,
   calendarReminderDueV1,
   listMentionAddedV1,
   noteMentionAddedV1,
@@ -48,6 +49,7 @@ export const NOTIFICATION_CATEGORY_BY_TYPE: Record<NotificationType, Notificatio
   "recovery-code-regenerated": "account-security",
   "event-invited": "calendar",
   "event-reminder": "calendar",
+  "meal-reminder": "meal-planner",
   "note-shared": "notes",
   "note-mentioned": "notes",
   "list-mentioned": "lists",
@@ -89,6 +91,12 @@ export const FACT_NOTICES = [
   factNotice({
     event: calendarReminderDueV1,
     noticeType: "event-reminder",
+    recipientKey: "userId",
+    dataKeys: ["eventId"],
+  }),
+  factNotice({
+    event: calendarMealPlanReminderDueV1,
+    noticeType: "meal-reminder",
     recipientKey: "userId",
     dataKeys: ["eventId"],
   }),

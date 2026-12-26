@@ -87,7 +87,7 @@ Feature: Notifications inbox surfaces
   Scenario: Mobile page and modal offer the same filters
     Given Anna is signed in
     When Anna opens her inbox on a phone
-    Then she can filter by "All", "Unread", "Calendar" and "Account & security"
+    Then she can filter by "All", "Unread", "Calendar", "Meal planner" and "Account & security"
 
   Scenario: A new notice appears without a reload
     Given Anna is signed in

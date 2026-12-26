@@ -5394,6 +5394,7 @@
               "type": "string",
               "enum": [
                 "calendar",
+                "meal-planner",
                 "account-security",
                 "notes",
                 "lists"
@@ -15441,6 +15442,7 @@
                     "recovery-code-regenerated",
                     "event-invited",
                     "event-reminder",
+                    "meal-reminder",
                     "note-shared",
                     "note-mentioned",
                     "list-mentioned"
@@ -15450,6 +15452,7 @@
                   "type": "string",
                   "enum": [
                     "calendar",
+                    "meal-planner",
                     "account-security",
                     "notes",
                     "lists"

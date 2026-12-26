@@ -65,6 +65,7 @@ Feature: Notifications
       | filter                            | shown |
       | the account-security category     | 2     |
       | the calendar category             | 0     |
+      | the meal planner category         | 0     |
       | unread notices only               | 1     |
       | the calendar category and unread  | 0     |
 

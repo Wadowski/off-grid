@@ -29,7 +29,7 @@ Feature: Meal plan prep events
     And the person has created the meal "Sourdough toast" with the prep step "Feed the starter" 14 days ahead
     When the person plans the meal in 2 days as "lunch" at "13:00"
     Then the person's "Meal plan" calendar has the event "Start now: Feed the starter for lunch: Sourdough toast"
-    And the person gets an event reminder notification
+    And the person gets a meal reminder in the meal planner group
 
   Scenario: Changing the meal time moves its prep event
     Given a signed-in person
@@ -50,4 +50,4 @@ Feature: Meal plan prep events
     And the person has created the meal "Porridge" with the prep step "Soak oats" 2 hours ahead
     When the person plans the meal for yesterday as "lunch" at "13:00"
     Then the person's "Meal plan" calendar has the event "Start now: Soak oats for lunch: Porridge" at "11:00" on the day of the meal
-    And the person gets an event reminder notification
+    And the person gets a meal reminder in the meal planner group

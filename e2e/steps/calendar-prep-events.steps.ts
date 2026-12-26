@@ -197,12 +197,16 @@ Then("the person's {string} calendar is empty", async ({ world }, calendar: stri
   });
 });
 
-Then("the person gets an event reminder notification", async ({ world, $testInfo }) => {
+Then("the person gets a meal reminder in the meal planner group", async ({ world, $testInfo }) => {
   $testInfo.setTimeout(REMINDER_SCENARIO_TIMEOUT_MS);
   await waitForOwnNotifications(
     world.api,
     personOf(world, "food").session,
-    (list) => list.notifications.some((notification) => notification.type === "event-reminder"),
+    (list) =>
+      list.notifications.some(
+        (notification) =>
+          notification.type === "meal-reminder" && notification.category === "meal-planner",
+      ),
     REMINDER_TIMEOUT_MS,
   );
 });

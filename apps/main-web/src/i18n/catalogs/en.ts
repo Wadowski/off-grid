@@ -1685,6 +1685,7 @@ export const en = {
   notifications: {
     categories: {
       calendar: "Calendar",
+      "meal-planner": "Meal planner",
       "account-security": "Account & security",
       notes: "Notes",
       lists: "Lists",
@@ -1693,6 +1694,7 @@ export const en = {
       all: "All",
       unread: "Unread",
       calendar: "Calendar",
+      "meal-planner": "Meal planner",
       "account-security": "Account & security",
       notes: "Notes",
       lists: "Lists",
@@ -1759,6 +1761,10 @@ export const en = {
       "event-reminder": {
         title: "Event reminder",
         body: "An event you set a reminder for is coming up.",
+      },
+      "meal-reminder": {
+        title: "Meal reminder",
+        body: "A planned meal or its preparation is coming up.",
       },
       "note-shared": {
         title: "A note was shared with you",
